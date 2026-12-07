@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',baseline=process.argv.includes('--baseline');
 const cases=[
+ ['podcast-opml-feed-url-preflight','media','FreshRSS OPML subscription address missing after import','FreshRSS 导入 OPML 后订阅地址丢失'],
+ ['ofx-fitid-account-scope-check','commerce','OFX same FITID different bank accounts duplicate only within account','OFX 不同银行账户相同 FITID 仅检查账户内重复'],
  ['csv-import-header-collision-review','commerce','compare CSV source with TSV importer header','CSV 源文件和 TSV 回读表头核对'],
  ['csv-import-header-collision-review','commerce','excel unicode text duplicate column headings','Excel UTF-16 制表符导出表头重复'],
  ['png-indexed-background-index-review','print','indexed png background color points outside palette','索引色 PNG 的背景色编号超出调色板'],
