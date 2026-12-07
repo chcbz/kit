@@ -113,6 +113,15 @@ test('saved CSV mapping Bagisto exercise isolates a renamed heading and excludes
   assert.equal(t.isFictionalRun({...after,data:'sku,category,type'}),false);
   assert.throws(()=>t.validateJsonFile('mapping','["not a pair"]'),/saved mapping/);
 });
+test('saved CSV mapping imports only the first destination record and rejects ambiguous destination names',async()=>{
+  const tool=tools.get('csv-saved-mapping-header-review');
+  const file=new Blob(['\ufeffsku,"Type, label",TITLE\r\nPRIVATE-ROW,2,3\r\n']);
+  assert.equal(await tool.readCsvHeader(file,{},'targets'),'["sku","Type, label","TITLE"]');
+  assert.equal(await tool.readCsvHeader(file,{},'data'),'sku,"Type, label",TITLE');
+  await assert.rejects(tool.readCsvHeader(new Blob(['sku,sku\n']),{},'targets'),/unique names/);
+  await assert.rejects(tool.readCsvHeader(new Blob(['sku,\n']),{},'targets'),/Invalid current destination fields/);
+  await assert.rejects(tool.readCsvHeader(new Blob(['"'+ 'x'.repeat(65536)+'"']),{},'targets'),/64 KiB/);
+});
 test('saved CSV mapping preflight distinguishes absent, ambiguous and repeated-target rules',()=>{
   const id='csv-saved-mapping-header-review',t=tools.get(id);
   const data='\ufeff"private\r\ncode",active,duplicate,duplicate\r\nignored';

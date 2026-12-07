@@ -1574,7 +1574,7 @@
       <title>Why a saved CSV mapping can fail even when the source header matches</title>
       <link>https://kit.chcbz.net/tools/csv-saved-mapping-header-review/?via=kit-field-notes#example</link>
       <guid>https://kit.chcbz.net/tools/csv-saved-mapping-header-review/</guid>
-      <description>Try a fictional mapping whose source header still exists. Enter the current destination fields to detect a removed target before importing. Nothing is uploaded; the downloadable report contains positions and codes only.</description>
+      <description>Open a local destination sample CSV instead of retyping the field list. Compare its first record with the targets in a saved mapping before using the destination’s own validation. Nothing is uploaded; the report contains positions and codes only.</description>
     </item>
     <item>
       <title>Why two missing keys on each side can produce four merged rows</title>

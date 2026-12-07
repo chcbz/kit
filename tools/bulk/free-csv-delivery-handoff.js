@@ -2344,9 +2344,13 @@ globalThis.KitPack=[
      f('mapping','Saved mapping as JSON pairs of [source heading, target field]',savedMapExample,'area'),
      f('required','Exact required target to verify (optional)','Title'),
      f('targets','Current destination field names as a JSON list (optional)','','area')],
-   async readCsvHeader(file){
+   async readCsvHeader(file,_input,key){
      const bytes=new Uint8Array(await file.slice(0,65536).arrayBuffer());
-     return headerPrefix(bytes,file.size>bytes.length);
+     const header=headerPrefix(bytes,file.size>bytes.length);
+     if(key!=='targets')return header;
+     const targets=JSON.stringify(savedMappingHeader(header).cells);
+     savedMappingDefinition({mapping:'[]',required:'',targets});
+     return targets;
    },
    discardPriorOnFile:true,holdFailedFileInputs:true,acceptsJsonArray:true,
    bagistoDemo,bagistoRepair,
