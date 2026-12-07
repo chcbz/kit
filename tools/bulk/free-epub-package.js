@@ -551,11 +551,16 @@ const pageListControl=pageListMixed.replace('<a href="one.xhtml#iv">1','<a href=
   .replace('<li><a>2</a><ol><li><a href="two.xhtml#p3">3</a></li></ol></li>',
     '<li><a href="one.xhtml#p2">2</a></li><li><a href="two.xhtml#p3">3</a></li>');
 const pageListExample=JSON.stringify({navTotal:2,pageNavs:[2],listCount:2,anchorCount:4,findings:[[0,'list_shape'],[2,'repeated_href'],[3,'blank_href']],fictional:true});
+const pageListReviewed=JSON.stringify({...JSON.parse(pageListExample),listCount:1,findings:[]});
 const pageListCodes={no_page_list:'no EPUB page-list declaration in this file',multiple_page_lists:'more than one declared page-list',
   list_shape:'expected one ordered list without nested sublists',no_anchors:'no XHTML anchors to review',
   blank_href:'missing or blank href',repeated_href:'literal href repeats an earlier link destination'};
-async function readEpubPageList(file){
-  const {data,root}=await readChapterXhtml(file);
+async function readEpubPageList(file,canceled=()=>false){
+  const signature=new Uint8Array(await file.slice(0,4).arrayBuffer());
+  const zip=/\.epub$/i.test(file.name||'')||(signature[0]===80&&signature[1]===75&&signature[2]===3&&signature[3]===4);
+  const {data,root}=zip
+    ?await readNavigationArchive(file,canceled).then(({navData,root})=>({data:navData,root}))
+    :await readChapterXhtml(file);
   if(root.getElementsByTagName('*').length>=40000)throw Error('Use a navigation document with at most 40,000 elements.');
   const navs=[...root.getElementsByTagNameNS(xhtmlNS,'nav')],pageNavs=[];
   navs.forEach((nav,i)=>{if((nav.getAttributeNS(epubTypeNS,'type')??'').split(/[\t\n\r ]+/).includes('page-list'))pageNavs.push(i+1);});
@@ -1349,10 +1354,11 @@ globalThis.KitPack=[
    reviewCsv({capture}){return 'landmarks_section,link,issue_code\r\n'+parseLandmarks(capture).findings.map(([n,i,code])=>[n||'',i||'',code].join(',')+'\r\n').join('');},
    expected:landmarkReport({capture:landmarkExample})},
   {id:'epub-nav-page-list-declaration-review',title:'EPUB navigation page-list declaration check',zh:'EPUB 导航页码表声明核对',
-   desc:'Open the extracted navigation XHTML and confirm whether it declares one page-list rather than a TOC or landmarks list. Check its basic list shape and empty or repeated literal link destinations.',
-   zhDesc:'本地打开 EPUB 导航 XHTML，区分已声明的页码表、普通目录和地标列表，并核对空白或原样重复的目标；不验证外部章节。',
+   desc:'Open a local EPUB 3 export or extracted navigation XHTML. Check whether it declares one page-list, its basic list shape, and empty or repeated literal link destinations.',
+   zhDesc:'本地打开 EPUB 3 或提取后的导航 XHTML，区分页码表、普通目录和地标列表，并核对空白或原样重复的目标；不验证外部章节。',
    evidence:[spec+'#sec-nav-pagelist','https://github.com/gutenbergtools/ebookmaker/issues/299','https://github.com/BCLibCoop/nnels-a11y-publishing/issues/18'],
    fields:[f('capture','Local EPUB page-list readback',pageListExample,'area')],fixture:pageListMixed,repairedFixture:pageListControl,
+   quickDemos:{readestMixed:{capture:pageListExample},readestReviewed:{capture:pageListReviewed}},
    readLocal:readEpubPageList,offlineInvalidFile:'epub-page-list-file',maxInputChars:450000,
    isFictionalRun({capture}){try{return JSON.parse(capture)?.fictional===true;}catch{return false;}},
    run:epubPageListReport,

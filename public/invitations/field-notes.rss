@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Check an EPUB print page list without unpacking the book</title>
+      <link>https://kit.chcbz.net/tools/epub-nav-page-list-declaration-review/#readest-page-list-example</link>
+      <guid isPermaLink="false">kit:epub:page-list-declaration-pair</guid>
+      <pubDate>Mon, 07 Dec 2026 08:54:06 +0000</pubDate>
+      <description>Open the two fictional EPUBs or run the examples in place. The chapter TOC stays the same while the revised print page list clears the nested list, repeated target and missing target findings. Checking declarations does not test actual pagination or links in a reader.</description>
+      <category>EPUB delivery</category>
+    </item>
+    <item>
       <title>Check the unpaid-bill filter before asking for a missing receipt</title>
       <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html?via=kit-field-notes#paid-bill-filter</link>
       <guid isPermaLink="false">kit:receipt-gap:paid-bill-filter</guid>
