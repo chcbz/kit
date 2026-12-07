@@ -68,6 +68,20 @@ test('choose exact native date and currency headings without rewriting or leakin
  assert.throws(()=>scope.run({...input,docDate:'CCY'}),/different date and currency/);
  assert.throws(()=>scope.run({...input,index:'CCY,CCY,Invoice Date\nUSD,USD,2026-11-29'}),/matching currency column/);
 });
+test('the downloadable unpaid-filter exercise stays fictional even with a non-sample bank file',()=>{
+ const capacity=pack.find(x=>x.id==='receipt-pilot-csv-capacity-check');
+ const rows=fs.readFileSync(receiptFiles+'/fictional-unpaid-bill-index.csv','utf8').trim().split('\n');
+ const input={...scopeFixture,bank:'payment_date,currency\n2026-12-09,USD',index:[rows[0],...rows.slice(1).reverse()].join('\r\n')};
+ assert.equal(scope.isFictionalRun(input),true);
+ assert.equal(capacity.isFictionalRun(input),true);
+ assert.match(scope.run(input),/document rows checked: 2.\nScope findings: 0/);
+ assert.equal(scope.runWithOffer(input).showOffer,false);
+ assert.equal(capacity.pilotHandoff(input),null);
+ const changed={...input,index:input.index.replace('DEMO-US-017','DOCUMENT-17')};
+ assert.equal(scope.isFictionalRun(changed),false);
+ assert.equal(scope.runWithOffer(changed).showOffer,true);
+ assert.equal(capacity.pilotHandoff(changed).index,2);
+});
 test('date order is explicit per file and only payments are checked against the close month',()=>{
  const input={...scopeFixture,bank:'payment_date,currency\n04/12/2026,USD',index:'document_date,currency\n10/31/2026,USD',bankFormat:'dmy',docFormat:'mdy'};
  const header='source,physical_line,issue\r\n';

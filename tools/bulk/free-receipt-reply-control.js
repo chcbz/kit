@@ -87,9 +87,13 @@ globalThis.KitPack=(()=>{
   bank:'bank_source_row,payment_date,description,outgoing_amount,currency\n18,2026-12-04,Harbor Office payment,84.10,USD\n21,2026-12-09,Pier Transit fare,34.80,USD\n27,2026-12-14,Seabrook Parts payment,148.00,USD',
   index:'document_source_row,document_date,vendor,document_total,currency,fictional_reference\n7,2026-11-28,Harbor Office,84.10,USD,DEMO-US-007\n12,2026-12-03,Harbor Office,84.10,USD,DEMO-US-012\n16,2026-12-10,Seabrook Parts,59.00,USD,DEMO-US-016\n17,2026-12-11,Seabrook Parts,89.00,USD,DEMO-US-017'
  };
- const scopeDemoKeys=Object.fromEntries(['bank','index'].map(key=>[key,new Set([scopeSample,offerSample,scopedRegional].map(demo=>capacitySide(demo[key],'Fictional CSV').signature))]));
- const scopeFictional=input=>['bank','index'].some(key=>{
-  try{return scopeDemoKeys[key].has(capacitySide(input[key],'CSV').signature);}
+ const unpaidIndex=[offerSample.index.split('\n')[0],...offerSample.index.split('\n').filter(row=>/^(16|17),/.test(row))].join('\n');
+ const receiptDemoSignatures=new Set([
+  ...[capacityDemo,scopeSample,offerSample,scopedRegional].flatMap(demo=>[demo.bank,demo.index]),
+  unpaidIndex
+ ].map(value=>capacitySide(value,'Fictional CSV').signature));
+ const receiptDemoRun=input=>['bank','index'].some(key=>{
+  try{return receiptDemoSignatures.has(capacitySide(input[key],'CSV').signature);}
   catch{return false;}
  });
  const civilDate=value=>{
@@ -118,7 +122,7 @@ globalThis.KitPack=(()=>{
    if(!dateFormats.has(format))throw Error(label+': select the date format explicitly.');
    const {header,records,signature}=capacitySide(input,label);
    signatures[side]=signature;
-   fictional ||= scopeDemoKeys[side].has(signature);
+   fictional ||= receiptDemoSignatures.has(signature);
    const col=(key,kind)=>{
     if(key.length>240||/[\r\n]/.test(key))throw Error(label+': use a single-line '+kind+' heading of up to 240 characters.');
     const candidates=header.flatMap((name,i)=>name.trim()===key?[i]:[]);
@@ -343,19 +347,13 @@ globalThis.KitPack=(()=>{
   fields:[['bank','Bank export CSV',capacityDemo.bank,'area'],['index','Independent receipt index CSV',capacityDemo.index,'area']],
   validateCsvFile:(key,input)=>capacitySide(input,key==='bank'?'Bank CSV':'Receipt index CSV'),
   normalizeExample:capacityNorm,
-  isFictionalRun(input){
-   const demo=new Set(Object.values(capacityDemo).map(value=>capacitySide(value,'Fictional CSV').signature));
-   return ['bank','index'].some(key=>{
-    try{return demo.has(capacitySide(input[key],'CSV').signature);}catch{return false;}
-   });
-  },
+  isFictionalRun:receiptDemoRun,
   clearExamplePeersWhen:(key,input)=>capacityNorm(key,input)!==capacityDemo[key],
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
   examplePeerNotice:'The other fictional CSV was cleared. Open the matching real export before comparing.',
   pilotHandoff({bank,index}){
    const a=capacitySide(bank,'Bank CSV'),b=capacitySide(index,'Receipt index CSV');
-   const demo=new Set(Object.values(capacityDemo).map(input=>capacitySide(input,'Fictional CSV').signature));
-   if([a,b].some(x=>x.count<1||x.count>pilotRowLimit||demo.has(x.signature))||a.signature===b.signature)return null;
+   if([a,b].some(x=>x.count<1||x.count>pilotRowLimit||receiptDemoSignatures.has(x.signature))||a.signature===b.signature)return null;
    return {bank:a.count,index:b.count};
   },
   run:capacityReport,
@@ -374,7 +372,7 @@ globalThis.KitPack=(()=>{
   normalizeExample:capacityNorm,
   scopedRegional,
   quickDemos:{regionalScope:{...scopedRegional,bankFormat:'dmy',docFormat:'mdy'}},
-  isFictionalRun:scopeFictional,
+  isFictionalRun:receiptDemoRun,
   clearExamplePeersWhen:(key,input)=>Object.hasOwn(scopeSample,key)&&capacityNorm(key,input)!==scopeSample[key],
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
   examplePeerFields:['bank','index'],
