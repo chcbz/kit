@@ -30,10 +30,20 @@ test('does not infer across missing bounds, invalid intervals, different sequenc
   const json=JSON.parse(summary);
   assert.equal(json.checked,1);
   assert.equal(json.unresolved,3);
+  assert.deepEqual(json.pending,[7,8,9]);
   assert.deepEqual(json.findings,[[0,8,'nonpositive_interval','0']]);
   assert.equal(tool.isFictionalRun({capture:summary}),false);
   assert.doesNotMatch(summary,/there\.mp3|THERE\.mp3/);
   assert.match(tool.reviewCsv({capture:summary}),/\r\n,8,nonpositive_interval\r\n/);
+});
+test('retains the missing-end boundary in a zero-findings handoff without exporting source values',()=>{
+  const capture=tool.quickDemos.smilUnverified.capture;
+  assert.match(tool.run({capture}),/unverified|unsupported boundaries: 1; findings: 0/);
+  assert.match(tool.run({capture}),/Par 1 → 2: boundary not verified/);
+  assert.equal(tool.reviewCsv({capture}),'prior_par,current_par,issue\r\n1,2,unverified_boundary\r\n');
+  assert.equal(tool.isFictionalRun({capture}),true);
+  assert.throws(()=>tool.run({capture:capture.replace('"pending":[2]','"pending":[1]')}),/Open a local/);
+  assert.throws(()=>tool.run({capture:capture.replace(',"pending":[2]','')}),/Open a local/);
 });
 test('range-checks internal captures and includes all candidate positions beyond preview',()=>{
   const s=capture(Array.from({length:64},(_,i)=>['sample.mp3',(i*3)+'s',(i*3+2)+'s',i>0]));

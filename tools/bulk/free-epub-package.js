@@ -1097,10 +1097,11 @@ const smilNs='http://www.w3.org/ns/SMIL',xmlNs='http://www.w3.org/XML/1998/names
 const smilExampleRows=[['../Audio/demo.mp3','0s','2s'],['../Audio/demo.mp3','2.2s','4s'],
  ['../Audio/demo.mp3','3.75s','6s'],['../Audio/other.mp3','0s','1s'],['../Audio/other.mp3','1s','2s']];
 const smilControlRows=smilExampleRows.map((r,i)=>i===1?[r[0],'2s',r[2]]:i===2?[r[0],'4s',r[2]]:r);
+const smilUnverifiedRows=smilControlRows.map((r,i)=>i===0?[r[0],r[1],null]:r);
 const smilFixture=rows=>'<smil xmlns="'+smilNs+'" version="3.0"><body><seq>\n'+
- rows.map(([src,start,end],i)=>'  <par><text src="../Text/demo.xhtml#p'+(i+1)+'"/><audio src="'+src+'" clipBegin="'+start+'" clipEnd="'+end+'"/></par>').join('\n')+
+ rows.map(([src,start,end],i)=>'  <par><text src="../Text/demo.xhtml#p'+(i+1)+'"/><audio src="'+src+'" clipBegin="'+start+'"'+(end===null?'':' clipEnd="'+end+'"')+'/></par>').join('\n')+
  '\n</seq></body></smil>\n';
-const smilExamples=[smilFixture(smilExampleRows),smilFixture(smilControlRows)];
+const smilExamples=[smilFixture(smilExampleRows),smilFixture(smilControlRows),smilFixture(smilUnverifiedRows)];
 const smilTimingBoundary='Continuity cues only, not EPUB conformance or playback findings. No audio, URL resolution, or different sibling sequences were checked.';
 function smilNanos(raw){
  if(typeof raw!=='string'||raw.length>40)return null;
@@ -1113,8 +1114,8 @@ function smilNanos(raw){
  return BigInt(offset[1])*unit+(frac(offset[2])*unit)/scale;
 }
 function smilProjection(rows,fictional=false){
- let prior=null,checked=0,unresolved=0,clips=0;
- const findings=[];
+ let prior=null,checked=0,clips=0;
+ const findings=[],pending=[];
  for(const [i,row] of rows.entries()){
    const pos=i+1;
    if(!row){prior=null;continue;}
@@ -1123,7 +1124,7 @@ function smilProjection(rows,fictional=false){
    const clip={src,begin,end,invalid};clips++;
    if(invalid)findings.push([0,pos,'nonpositive_interval','0']);
    if(sameScope&&src&&src===prior?.src){
-     if(invalid||prior.invalid||begin===null||prior.end===null)unresolved++;
+     if(invalid||prior.invalid||begin===null||prior.end===null)pending.push(pos);
      else {
        checked++;
        const delta=begin-prior.end;
@@ -1132,7 +1133,7 @@ function smilProjection(rows,fictional=false){
    }
    prior=clip;
  }
- return {positions:rows.length,clips,checked,unresolved,findings,fictional};
+ return {positions:rows.length,clips,checked,unresolved:pending.length,findings,fictional,...(pending.length?{pending}:{})};
 }
 function smilDemo(rows){return JSON.stringify(smilProjection(rows.map((row,i)=>[...row,i>0]),true));}
 async function readSmilContinuity(file){
@@ -1158,11 +1159,13 @@ async function readSmilContinuity(file){
  const source=new TextDecoder('utf-8',{fatal:true}).decode(raw).replace(/\r\n/g,'\n');
  return JSON.stringify(smilProjection(projected,smilExamples.includes(source)));
 }
-const smilDemoGap=smilDemo(smilExampleRows),smilDemoControl=smilDemo(smilControlRows);
+const smilDemoGap=smilDemo(smilExampleRows),smilDemoControl=smilDemo(smilControlRows),smilDemoUnverified=smilDemo(smilUnverifiedRows);
 function smilCapture(raw){
  let c;try{c=JSON.parse(raw);}catch{}
  if(!c||![c.positions,c.clips,c.checked,c.unresolved].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1600)||c.positions<1||c.clips>c.positions||
     c.checked+c.unresolved>Math.max(0,c.clips-1)||!Array.isArray(c.findings)||c.findings.length>c.positions*2||
+    (c.unresolved||Object.hasOwn(c,'pending'))&&(!Array.isArray(c.pending)||c.pending.length!==c.unresolved||
+      !c.pending.every((n,i,a)=>Number.isSafeInteger(n)&&n>=2&&n<=c.positions&&(i===0||n>a[i-1])))||
     !c.findings.every(row=>Array.isArray(row)&&row.length===4&&Number.isSafeInteger(row[1])&&row[1]>0&&row[1]<=c.positions&&
      (/^-?\d{1,24}$/.test(row[3])&&(row[2]==='nonpositive_interval'?row[0]===0&&row[3]==='0':
        ['gap','overlap'].includes(row[2])&&row[1]>1&&row[0]===row[1]-1&&(row[2]==='gap'?BigInt(row[3])>0n:BigInt(row[3])<0n)))))
@@ -1176,19 +1179,26 @@ function smilTimingReport({capture}){
   'Adjacent same-source pairs compared: '+x.checked+'; omitted or unsupported boundaries: '+x.unresolved+'; findings: '+x.findings.length+'.',
   ...x.findings.slice(0,60).map(([left,right,kind,ns])=>kind==='nonpositive_interval'?'Par '+right+': explicit end is not after begin.':
    'Par '+left+' → '+right+': '+seconds(BigInt(ns))+' s '+kind+'.'),
-  ...(x.findings.length>60?['Preview shows 60 findings; download all positions.']:[]),smilTimingBoundary].join('\n');
+  ...(x.findings.length>60?['Preview shows 60 findings; download all positions.']:[]),
+  ...(x.pending??[]).slice(0,60).map(right=>'Par '+(right-1)+' → '+right+': boundary not verified; check missing, unsupported or invalid timing.'),
+  ...(x.unresolved>60?['Preview shows 60 unverified boundaries; download all positions.']:[]),smilTimingBoundary].join('\n');
 }
 globalThis.KitPack=[
   {id:'epub-smil-audio-clip-continuity-review',title:'EPUB SMIL audio clip continuity review',zh:'EPUB SMIL 音频剪辑衔接核对',
    desc:'Scan a local EPUB Media Overlay SMIL for timing gaps or overlaps between adjacent sibling par elements naming the same audio file. Mark editorial candidates without opening the audio.',
    zhDesc:'读取本地 EPUB 媒体叠加 SMIL，检查相邻同级 par 中引用同一音频的剪辑是否存在间隙或重叠；仅提示编辑复核，不打开音频。',
    evidence:['https://github.com/w3c/epubcheck/issues/494',spec+'#sec-smil-audio-elem',spec+'#clock-examples'],
-   fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl}},
-   fixture:smilExamples[0],repairedFixture:smilExamples[1],readLocal:readSmilContinuity,smilProjection,smilNanos,
+   fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl},smilUnverified:{capture:smilDemoUnverified}},
+   fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,smilProjection,smilNanos,
    offlineInvalidFile:'epub-smil-continuity-file',
-   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl].includes(capture);},
+   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified].includes(capture);},
    run:smilTimingReport,
-   reviewCsv({capture}){return ['prior_par,current_par,issue',...smilCapture(capture).findings.map(([a,b,k])=>[a||'',b,k].join(','))].join('\r\n')+'\r\n';},
+   reviewCsv({capture}){
+     const x=smilCapture(capture),rows=x.findings.map(([a,b,k])=>[a,b,k]);
+     for(const right of x.pending??[])rows.push([right-1,right,'unverified_boundary']);
+     rows.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+     return ['prior_par,current_par,issue',...rows.map(([a,b,k])=>[a||'',b,k].join(','))].join('\r\n')+'\r\n';
+   },
    expected:smilTimingReport({capture:smilDemoGap})},
   {id:'epub-opf-manifest-zip-member-review',title:'EPUB manifest href to ZIP member check',zh:'EPUB 清单 href 与 ZIP 成员核对',
    desc:'Open an EPUB 3 export locally to identify manifest items whose relative href does not match a ZIP directory entry. Distinguishes an absent member from remote or unsupported URLs. Never opens resource contents.',
