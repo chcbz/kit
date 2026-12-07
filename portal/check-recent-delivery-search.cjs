@@ -7,6 +7,8 @@ const cases=[
  ['png-indexed-background-index-review','print','indexed png background color points outside palette','索引色 PNG 的背景色编号超出调色板'],
  ['tilejson-endpoint-origin-review','print','tilejson advertises the wrong tile host behind proxy','代理返回的 TileJSON 瓦片域名不对'],
  ['docx-adjacent-numbering-instance-review','print','separate word numbered lists merged after html export','Word 转 HTML 把两个编号列表合成了一个'],
+ ['receipt-close-export-scope-check','commerce','bank payments receipt index different currencies month end','月结 银行流水和票据索引 不是同币种'],
+ ['receipt-pilot-csv-capacity-check','commerce','are both CSV exports under 100 data rows for a receipt review','月结缺单检查 银行和票据两份CSV都不超过100行'],
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
