@@ -1,40 +1,44 @@
-# Kit — 交付前，再检查一遍
+# Kit — Handoff checks before you deliver
 
-[kit.chcbz.net](https://kit.chcbz.net/) 是电商、印刷和媒体交付工具的导航。单个工具保留独立地址，文件处理在浏览器中进行。
+[Kit](https://kit.chcbz.net/) is a directory of small tools for ecommerce, print production, and media delivery. Each tool has its own shareable URL and processes files locally in the browser. English is the primary language; a [Chinese directory](https://kit.chcbz.net/zh/) is also available.
 
-## 构建与本地预览
+## Build and preview locally
 
-需要 Node.js 22 和 Python 3.11。下面的命令重建当前检出的静态站，无须服务端账号或 API 密钥。在开发副本里执行，不要把生产 webroot 用作本地测试目录。
+Requires Node.js 22 and Python 3.11. These commands rebuild the static site from your checkout without a server account or API keys. Run them in a development checkout, not in the production web root.
 
-    bash ops/build-site.sh
-    python3.11 -m http.server 8080 --directory public
+```sh
+bash ops/build-site.sh
+python3.11 -m http.server 8080 --directory public
+```
 
-在本地打开 http://localhost:8080/ 。询盘和线上分析服务不属于本地静态预览，预览时不要提交真实资料。
+Open [localhost:8080](http://localhost:8080/). Inquiry forms and production analytics are not part of the local static preview. Do not submit real customer information when testing the preview.
 
-- `tools/bulk/`：工具定义、样例和本地计算。
-- `portal/`：导航模板、搜索词、静态站点地图入口及共用资源。
-- `public/`：手工维护的指南、独立工具页和公开样张。构建补齐自动生成的工具页和目录。
-- `ops/`：静态构建脚本及链接检查。线上部署和运行数据不在这个仓库里。
+- `tools/bulk/`: tool definitions, examples, and browser-local processing.
+- `portal/`: directory templates, search terms, static sitemap entries, and shared assets.
+- `public/`: hand-maintained guides, standalone tools, and public sample files. The build generates the remaining tool pages and directory pages here.
+- `ops/`: static build scripts and link checks. Production deployment configuration and runtime data are not part of this repository.
 
-改工具时请维护其源码，不直接提交生成的 `public/tools/`。其余页面如使用第三方组件，保留各组件自带的许可证。
+When changing a tool, edit its source and rebuild. Do not commit generated pages under `public/tools/`. Keep the original licenses for any third-party components used on other pages.
 
-向 `main` 推送或发起 Pull Request 时，`Check Kit` 会在干净副本重建站点并运行工具回归。检查不部署站点，也不读取生产数据。
+On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the site from a clean checkout and runs regression tests. It does not deploy the site or access production data.
 
-## 原始原型：Redirect Desk — 迁店前的重定向表体检
+## Original prototype: Redirect Desk
 
-**买家假设**：接 WooCommerce → Shopify 迁店项目的自由职业者。对他们而言，每个新项目都是一次使用机会；对单个商家，这往往是一次性需求。因此先按项目卖检查服务，不先卖月费。
+Redirect Desk checks CSV redirect maps before a store migration. The original buyer hypothesis was freelancers handling WooCommerce-to-Shopify migrations. They could use the check on each new project, while an individual merchant might only need it once. The experiment therefore tested per-project pricing before a subscription.
 
-**试样品**：用浏览器打开同目录的 `index.html`，点 **Try example**，或选自己的 UTF-8 CSV。无需安装、联网、开店铺权限。保留 `preflight.js` 与页面同目录。示例输入和可交付的英文报告分别见 `example-map.csv`、`example-findings.csv`。运行 `node --test preflight.test.cjs` 可复查规则测试。
+To try the prototype, open the root `index.html` in a browser. Select **Try example** or open your own UTF-8 CSV. Keep `preflight.js` alongside `index.html`. No installation, internet connection, or store access is required. See `example-map.csv` for the sample input and `example-findings.csv` for the example report. Run `node --test preflight.test.cjs` to check the prototype's rules.
 
-**交付边界**：这是文件内的精确路径比对，不是线上 SEO 爬虫，也不是 Shopify 导入器。记录号含表头；一行可能有多项发现。绝对 URL、查询串等留给人复核。不会推断两个冲突目标中谁是正确页面；发现清单不能当成修正后的映射表导入。默认不上传客户文件。
+The prototype compares exact paths in the file. It does not crawl live pages or import redirects into Shopify. Record numbers include the header, and one record can have multiple findings. Absolute URLs, query strings, and conflicting destinations need human review. The findings report is not a corrected redirect map and should not be imported as one. Customer files are not uploaded by default.
 
-## 一周试单：先试有人买吗，再决定上线
+## Original one-week pricing experiment
 
-1. **只找正需要交付的人**：在 Upwork 搜 `WooCommerce to Shopify migration 301 redirects`、`Shopify URL redirect mapping`。区分在招买单的项目和服务商挂出的广告。记录 10 个当前项目或正在承接迁店的服务商；找不到就先换渠道，不把无曝光当作无需求。遵守站内联系与交易规则，不群发。
-2. **展示一对结果**：先给出虚构的前后对照（示例 4/5 行把 /uk-sale 和 /sale 互相指回），不索取店铺授权。有意向后，可用打码的路径子集，但要保留源与目标之间的对应关系；子集可能漏掉跨子集的链路。
-3. **试报 $19/表（≤500 行且标记记录 ≤20 行）**：免费样品是自查；付费试单是人工复核标记项、合并重复项，交一份带记录号的修改清单，把需要客户决定的目标单列。不代改线上店铺、不保证自然流量、不承诺验证目标页存在。先确认文件处理授权与可用的合规交易渠道，再接单。
-4. **记录而非猜测**：触达数、有效回复、愿意拿样表的数量、实付、交付花费时间。首笔实付只支持再试一轮，不代表订阅需求。若 3 个客户给了样表但都不买，问他们现有工具是否已经够用、还是需要另一种交付；不加功能掩盖问题。若根本没人回复，先换渠道或文案。以上数字是本轮试验规则，不是市场数据。
+The following was a test plan, not current pricing or evidence of demand.
 
-可直接改的英文报价：
+1. **Find people with a migration in progress.** Search Upwork for `WooCommerce to Shopify migration 301 redirects` or `Shopify URL redirect mapping`. Distinguish open buyer requests from seller ads. Look for ten active projects or migration providers. If the channel does not reach enough qualified people, try another one before drawing conclusions. Follow platform rules and do not send bulk messages.
+2. **Show the inputs and findings together.** Start with the fictional example: rows 4 and 5 redirect `/uk-sale` and `/sale` to each other. Do not ask for store access. If a buyer is interested, use a redacted subset that preserves the source-to-destination relationships. A subset may miss chains that cross its boundaries.
+3. **Test US$19 for one map of up to 500 rows and 20 flagged records.** The free example is a self-check. The proposed paid review covers flagged records and duplicate entries, with a row-numbered fix list and any destination decisions clearly left to the buyer. It excludes store edits, organic-traffic guarantees, and verification that destination pages exist. Confirm permission to process the file and an approved payment channel before accepting work.
+4. **Track outcomes rather than opinions.** Record outreach, relevant replies, sample files offered, payments, and delivery time. A first payment justifies another test; it does not prove subscription demand. If three people provide samples but none buys, ask whether their existing tools suffice or the deliverable is wrong. If nobody responds, test the channel or wording before adding features.
+
+Sample offer:
 
 > I review redirect maps before a Shopify migration. In this sample, rows 4 and 5 point back to each other. For $19, I’ll review one CSV (up to 500 rows with up to 20 flagged records) and return a row-numbered fix list, with any destination choices left for you to confirm. No store access required. Would that be useful for your current migration?
