@@ -239,7 +239,8 @@
       ((pdfTextGuide||catalogGuide||iiifSearchGuide)&&entryLabels.includes(entry))||
       (id==='pdf-proof-final-trim-bleed-review'&&entry==='ai_tool_lab_builder_call');
     const redirectEntry=(redirectReview&&['kit_invitations','kit_redirect_desk','kit_redirect_guide'].includes(entry))||
-      (id==='redirect-check'&&entry==='kit_redirect_review');
+      (id==='redirect-check'&&entry==='kit_redirect_review')||
+      (id==='redirect-signoff-verifier'&&entryLabels.includes(entry));
     const mapGuideEntry=id==='maplibre-line-gradient-source-check'&&entry==='kit_print_guide';
     const printGuideEntry=id==='print-size-check'&&entry==='kit_print_guide';
     const txtLocatorEntry=id==='utf8-txt-hidden-character-locator'&&['kit_print_guide','kit_invitations'].includes(entry);

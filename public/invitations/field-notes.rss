@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Send just the redirect warning, not the full launch checklist</title>
+      <link>https://kit.chcbz.net/redirect-desk/verify-signoff.html?example=launch-scope&amp;via=kit-field-notes#launch-export</link>
+      <guid isPermaLink="false">kit:redirect-desk:launch-warning-handoff</guid>
+      <pubDate>Mon, 07 Dec 2026 07:50:01 +0000</pubDate>
+      <description>Two fictional paths match the approvals, but one loops in the revised CSV. Export either just the warning or both eligible matches. A third approved path is missing from the revision and remains in the review.</description>
+      <category>Store migration</category>
+    </item>
+    <item>
       <title>Keep three supplier XML SKU fields distinct</title>
       <link>https://kit.chcbz.net/tools/xml-namespace-expanded-name-readback/?via=kit-field-notes#example</link>
       <guid isPermaLink="false">kit:catalog:supplier-expanded-sku-names</guid>

@@ -140,7 +140,13 @@ const SignoffVerify = ((qa) => {
   const rugOriginal=rugRevised+'\n/old-rug,/collections/rugs';
   const rugSecondHop=rugRevised+'\n/products/rug,/collections/rugs';
   const rugLoop=rugSecondHop+'\n/collections/rugs,/products/rug';
-  return {review,exceptions,csv,openChecksCsv,outsideCsv,canPrepareLiveCheck,launchRows,launchWorksheet,labels,actions,nextHopActions,sampleSheet,sampleRevised,rugSheet,rugRevised,rugOriginal,rugSecondHop,rugLoop};
+  const launchSampleSheet=qa.asCsv([headers,
+    ['/old-rug','/products/rug','2','/products/rug',''],
+    ['/old-light','/products/light','3','/products/light',''],
+    ['/old-cup','/collections/cups','4','/collections/cups','']
+  ]);
+  const launchSampleRevision=rugLoop+'\n/old-light,/products/light';
+  return {review,exceptions,csv,openChecksCsv,outsideCsv,canPrepareLiveCheck,launchRows,launchWorksheet,labels,actions,nextHopActions,sampleSheet,sampleRevised,rugSheet,rugRevised,rugOriginal,rugSecondHop,rugLoop,launchSampleSheet,launchSampleRevision};
 })(typeof module!=='undefined' ? require('./preflight.js') : RedirectQA);
 if(typeof module!=='undefined')module.exports=SignoffVerify;
 
@@ -237,7 +243,11 @@ if(typeof document!=='undefined')(() => {
   });
   function example(kind){
     clear();el('sheet').value='';el('revised').value='';
-    if(Object.hasOwn(rugScenarios,kind)){
+    if(kind==='launch-scope'){
+      el('filter').value='all';
+      show(SignoffVerify.launchSampleSheet,SignoffVerify.launchSampleRevision,'Fictional launch handoff · one loop, one other match and one approved path missing from the revision');
+      launchScope.value='warning';showLaunchScope();
+    }else if(Object.hasOwn(rugScenarios,kind)){
       const loop=kind==='rug-loop', second=kind==='rug-second-hop', revised=kind==='rug-revised';
       el('filter').value=loop||second?'paths':'all';
       show(SignoffVerify.rugSheet,loop?SignoffVerify.rugLoop:second?SignoffVerify.rugSecondHop:revised?SignoffVerify.rugRevised:SignoffVerify.rugOriginal,
@@ -287,6 +297,10 @@ if(typeof document!=='undefined')(() => {
     }catch(error){elError.textContent=error.message;}
   });
   for(const id of ['launch-old-origin','launch-new-origin'])el(id).addEventListener('input',()=>{el('launch-origin-error').textContent='';});
-  const preset={'?example=merchant':'merchant','?example=rug-revised':'rug-revised','?example=rug-original':'rug-original','?example=rug-second-hop':'rug-second-hop','?example=rug-loop':'rug-loop'}[location.search];
-  if(preset)example(preset);
+  const preset={'?example=merchant':'merchant','?example=rug-revised':'rug-revised','?example=rug-original':'rug-original','?example=rug-second-hop':'rug-second-hop','?example=rug-loop':'rug-loop',
+    '?example=launch-scope':'launch-scope','?example=launch-scope&via=kit-field-notes':'launch-scope','?example=launch-scope&via=kit-invitations':'launch-scope'}[location.search];
+  if(preset){
+    example(preset);
+    if(preset==='launch-scope'&&location.hash==='#launch-export')requestAnimationFrame(()=>el('launch-export').scrollIntoView());
+  }
 })();

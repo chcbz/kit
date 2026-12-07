@@ -201,6 +201,7 @@
   const iiifSearchGuide = id === 'iiif-search-target-guide';
   const catalogGuide = id === 'catalog-capture-guide';
   const catalogCheck = id === 'catalog-capture-product-link-review';
+  const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
     'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row'],
@@ -244,6 +245,8 @@
   const entry = id === 'pdf-proof-final-trim-bleed-review' &&
     location.search === '?utm_source=github&utm_medium=referral&utm_campaign=ai_tool_lab_builder_call'
     ? 'ai_tool_lab_builder_call'
+    : signoffLaunchExample && location.search === '?example=launch-scope&via=kit-field-notes' ? 'field_notes_rss'
+    : signoffLaunchExample && location.search === '?example=launch-scope&via=kit-invitations' ? 'kit_invitations'
     : id === 'maplibre-line-gradient-source-check' && location.search === '?via=kit-print-guide' && location.hash === '#example' ? 'kit_print_guide'
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
@@ -299,7 +302,8 @@
     ? !location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash)
     : captureGuide ? ['', '#onboarding-observation-card'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup'].includes(location.hash)
-    : promotedGuide ? !location.search && ['',...promotedGuideBookmarks].includes(location.hash)
+    : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
+      (signoffLaunchExample && (location.search === '?example=launch-scope' || entry !== null))
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
     : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
