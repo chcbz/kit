@@ -862,12 +862,13 @@
       const url=URL.createObjectURL(new Blob([data],{type:(tsv?'text/tab-separated-values':'text/csv')+';charset=utf-8'}));
       const link=document.createElement('a');
       link.href=url;
-      const positional=details&&tool.detailExportSuffix==='positions';
-      link.download=tool.id+(details?((isExample(entries)?'-example-':'-')+(positional?'positions':'blockers')+'.csv'):
+      const detailSuffix=tool.detailExportSuffix==='positions'?'positions':tool.detailExportSuffix==='summary'?'summary':'blockers';
+      const detailLabel=detailSuffix==='positions'?'Positions':detailSuffix==='summary'?'Summary':'Blocker';
+      link.download=tool.id+(details?((isExample(entries)?'-example-':'-')+detailSuffix+'.csv'):
         prepared?(tsv?'-prepared.tsv':'-prepared.csv'):isExample(entries)?'-example-findings.csv':'-findings.csv');
       document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-      el('tool-status').textContent=(details?(positional?'Positions':'Blocker'):prepared?'Prepared':'Findings')+' '+format+' download requested. Your data stayed on this device.';
+      el('tool-status').textContent=(details?detailLabel:prepared?'Prepared':'Findings')+' '+format+' download requested. Your data stayed on this device.';
     }catch{el('tool-status').textContent='Could not export the file. Run the check again.';}
   }
   el('tool-review-csv')?.addEventListener('click',()=>downloadReview(false));

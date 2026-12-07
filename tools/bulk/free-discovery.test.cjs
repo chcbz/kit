@@ -22,6 +22,11 @@ test('supplier activity honors named columns and reports physical lines without 
   const rows='\uFEFF\r\n"ap_count",statement_gross_amount,activity,statement_count,ap_gross_amount\r\n1,120,invoice,1,120\r\n1,90,payment,1,120\r\n0,30,credit,1,0\r\n';
   assert.match(tool.run({rows}),/Net activity: agrees.*findings: 3/);
   assert.equal(tool.reviewCsv({rows}),'input_line,activity_type,issue_code\r\n4,payment,total_differs\r\n5,credit,count_differs\r\n5,credit,total_differs\r\n');
+  assert.equal(tool.detailCsv({rows}),'input_line,activity_type,check,status\r\n,,signed_net_activity,agrees\r\n'+
+    '3,invoice,document_count,agrees\r\n3,invoice,gross_amount,agrees\r\n4,payment,document_count,agrees\r\n'+
+    '4,payment,gross_amount,differs\r\n5,credit,document_count,differs\r\n5,credit,gross_amount,differs\r\n');
+  assert.equal(tool.detailCsv({rows:tool.csvFixtures.matching}).split('\r\n').filter(line=>line.endsWith(',agrees')).length,7);
+  assert.match(tool.detailCsv({rows:rows.replace(',90,',',89.99,')}),/\r\n,,signed_net_activity,differs\r\n/);
   assert.equal(tool.isFictionalRun({rows}),true);
   assert.equal(tool.isFictionalRun({rows:rows.replace(',90,',',89.99,')}),false);
   assert.throws(()=>tool.run({rows:rows.replace('ap_gross_amount','ap_count')}),/exact activity summary column names/);

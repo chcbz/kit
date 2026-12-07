@@ -31,7 +31,7 @@ function supplierActivity(rows){
     lines.shift();firstLine++;
   }
   requireThat(lines.length===3,'Enter all three summary rows: invoice, credit, and payment.');
-  const byKind=new Map(),findings=[];
+  const byKind=new Map(),findings=[],checks=[];
   let statementNet=0n,apNet=0n;
   for(const [i,line] of lines.entries()){
     const n=firstLine+i,values=split(line),[kind,countS,amountS,countA,amountA]=order.map(j=>values[j]);
@@ -43,10 +43,12 @@ function supplierActivity(rows){
     requireThat((nS!==0||s===0n)&&(nA!==0||a===0n),'Line '+n+': zero documents cannot have a positive gross amount.');
     const direction=kind==='invoice'?1n:-1n;
     statementNet+=direction*s;apNet+=direction*a;byKind.set(kind,[nS,String(s),nA,String(a)]);
+    checks.push([n,kind,'document_count',nS===nA?'agrees':'differs'],
+      [n,kind,'gross_amount',s===a?'agrees':'differs']);
     if(nS!==nA)findings.push([n,kind,'count_differs']);
     if(s!==a)findings.push([n,kind,'total_differs']);
   }
-  return {netsAgree:statementNet===apNet,findings,signature:JSON.stringify(supplierActivityKinds.map(kind=>byKind.get(kind)))};
+  return {netsAgree:statementNet===apNet,findings,checks,signature:JSON.stringify(supplierActivityKinds.map(kind=>byKind.get(kind)))};
 }
 const activityFixtureSignatures=[supplierActivitySample,supplierActivityControl].map(rows=>supplierActivity(rows).signature);
 const activityCsv=tsv=>activityColumns.join(',')+'\n'+tsv.replace(/\t/g,',');
@@ -133,11 +135,18 @@ globalThis.KitPack=[
     fields:[['rows','Three prepared activity summary rows (CSV or TSV)',supplierActivitySample,'area']],
     cleanFixture:supplierActivityControl,
     csvFixtures:{offset:activityCsv(supplierActivitySample),matching:activityCsv(supplierActivityControl)},
+    quickDemos:{offset:{rows:activityCsv(supplierActivitySample)},matching:{rows:activityCsv(supplierActivityControl)}},
     holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{rows:'activity summary'},
     isFictionalRun({rows}){try{return activityFixtureSignatures.includes(supplierActivity(rows).signature);}catch{return false;}},
     validateTextFileForField(rows){supplierActivity(rows);},
     run:supplierActivityReport,
     reviewCsv({rows}){return 'input_line,activity_type,issue_code\r\n'+supplierActivity(rows).findings.map(r=>r.join(',')+'\r\n').join('');},
+    detailExportSuffix:'summary',
+    detailCsv({rows}){
+      const {netsAgree,checks}=supplierActivity(rows);
+      return ['input_line,activity_type,check,status',',,signed_net_activity,'+(netsAgree?'agrees':'differs'),
+        ...checks.map(r=>r.join(','))].join('\r\n')+'\r\n';
+    },
     expected:'Net activity: agrees. Count or gross amount findings: 3.\nLine 2 (credit): document count differs.\nLine 2 (credit): gross amount differs.\nLine 3 (payment): gross amount differs.\nCompares only the supplied summaries. Equal totals do not match individual documents or reconcile the account.'},
   {id:'merchant-metric-unit-price',title:'Merchant metric unit price preview',zh:'商品公制单位价预览',
     desc:'Check the arithmetic behind a merchant feed unit price per stated weight or volume. Supports mg, g, kg, ml and l and a price with up to two decimals. Rounds half up for this preview; does not validate allowed base quantities, tax or storefront display.',
