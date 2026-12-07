@@ -2608,6 +2608,7 @@ globalThis.KitPack=[
    quickDemos:{messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rustPositions:{data:rustLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
+     excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
    isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
@@ -2627,8 +2628,13 @@ globalThis.KitPack=[
      return {text:text||summary,positions,summary:text?summary:'',countOnly:!results.length};
    },
    reviewCsv(input){
+     const {results,hasDirective}=locateRecords(input);
      return ['lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status',
-       ...locateRecords(input).results.map(({kind,n,record,row})=>[kind,n,...(row?[record,row.start,row.end,row.fields,'matched']:['','','','','out_of_range'])].join(','))
+       ...results.map(({kind,n,record,row})=>{
+         const result=row?[record,row.start,row.end,row.fields,'matched']:
+           hasDirective&&kind==='line'&&n===1?['',1,1,'','excel_separator_directive']:['','','','','out_of_range'];
+         return [kind,n,...result].join(',');
+       })
      ].join('\r\n')+'\r\n';
    },expected:'Source record 2: physical lines 2–3. Fields counted: 2.'},
   {id:'csv-field-source-span-locator',title:'CSV field source line and column locator',zh:'CSV 单字段源文件行列范围定位',

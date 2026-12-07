@@ -1391,7 +1391,7 @@ test('CSV line locator keeps original physical spans when an Excel separator dec
     assert.match(result.summary,/Source records: 3.*Physical lines: 5/);
     assert.doesNotMatch(result.text,/PRIVATE|continuation/);
     assert.equal(tool.reviewCsv(input),
-      'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\nrecord,1,1,2,2,2,matched\r\ndata,1,2,3,4,2,matched\r\nline,4,2,3,4,2,matched\r\nline,1,,,,,out_of_range\r\nnonblank-data,2,3,5,5,2,matched\r\n');
+      'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\nrecord,1,1,2,2,2,matched\r\ndata,1,2,3,4,2,matched\r\nline,4,2,3,4,2,matched\r\nline,1,,1,1,,excel_separator_directive\r\nnonblank-data,2,3,5,5,2,matched\r\n');
     assert.match(tool.run({...input,delimiter:'semicolon'}),/line=1 → Source record 1: physical line 1/);
     assert.throws(()=>tool.run({...input,delimiter:'excel-comma'}),/disagrees/);
   }
