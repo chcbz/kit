@@ -8,6 +8,12 @@ const rfc='https://www.rfc-editor.org/rfc/rfc4648.html';
 const f=(k,l,v,t='text')=>[k,l,v,t], H=x=>x.toString(16).toUpperCase().padStart(2,'0');
 const wire=['varint','fixed64','length-delimited','start group','end group','fixed32'];
 const limit=536870911;
+const fieldMaskPaths=value=>String(value??'').split(',').map(path=>path.trim());
+const fieldMaskDemos={
+ roundtrip:{paths:'display_name,billing_address.postal_code'},
+ underscoreDigit:{paths:'route_2'},
+ doubleUnderscore:{paths:'http__route'}
+};
 function s(x,label,cap=48000){const v=String(x??'').trim();if(!v||v.length>cap)throw Error('Enter '+label+' (up to '+cap+' characters).');return v;}
 function bytes(x){
  const a=s(x,'hex bytes').replace(/\s/g,'');
@@ -108,8 +114,15 @@ globalThis.KitPack=[
  {id:'protobuf-field-mask-json-path-preview',title:'Protobuf FieldMask JSON path preview',zh:'Protobuf FieldMask JSON 路径转换预览',
   desc:'Convert conventional lower_snake_case FieldMask paths to their comma-separated lowerCamelCase ProtoJSON string. Rejects underscore patterns that cannot round-trip under this spelling rule. Does not validate against a schema.',zhDesc:'将常规 lower_snake_case 的 FieldMask 路径转换为逗号连接的 lowerCamelCase ProtoJSON 字符串。拒绝不能按此规则往返的下划线写法，不核对具体模式。',evidence:[wkt+'#field-mask','https://protobuf.dev/programming-guides/json/'],
   fields:[f('paths','Comma-separated field paths in protobuf spelling','user.display_name,user.photo_url')],
-  run({paths}){const a=s(paths,'field paths',5000).split(',').map(x=>x.trim()),seg=/^[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*$/;
-   if(a.length>300||!a.every(p=>p.split('.').every(k=>seg.test(k))))throw Error('Use nonempty round-trippable lower_snake_case path segments.');
+  quickDemos:fieldMaskDemos,
+  isFictionalRun({paths}){
+   const normalized=fieldMaskPaths(paths).join(',');
+   return normalized==='user.display_name,user.photo_url'||Object.values(fieldMaskDemos).some(demo=>demo.paths===normalized);
+  },
+  run({paths}){const a=fieldMaskPaths(s(paths,'field paths',5000)),seg=/^[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*$/;
+   if(a.length>300)throw Error('Enter at most 300 field paths.');
+   for(const [i,p] of a.entries())for(const [j,k] of p.split('.').entries())
+    if(!seg.test(k))throw Error('Path '+(i+1)+', segment '+(j+1)+': use a nonempty round-trippable lower_snake_case segment.');
    return 'Paths: '+a.length+'.\nProtoJSON string: '+JSON.stringify(a.map(x=>x.replace(/_([a-z])/g,(_,c)=>c.toUpperCase())).join(','));},
   expected:'Paths: 2.\nProtoJSON string: "user.displayName,user.photoUrl"'},
  {id:'grpc-message-length-prefix-boundary-review',title:'gRPC message length prefix boundary review',zh:'gRPC 五字节消息前缀与边界核对',

@@ -735,6 +735,14 @@ test('Protobuf Timestamp and Duration preserve exact fractional JSON formatting'
   assert.match(run('protobuf-field-mask-json-path-preview',{paths:'photo_i_d,v2.display_name'}),/"photoID,v2.displayName"/);
   assert.throws(()=>run('protobuf-field-mask-json-path-preview',{paths:'foo_2'}),/round-trippable/);
 });
+test('Buf FieldMask controls match the public examples and locate a bad segment',()=>{
+  const id='protobuf-field-mask-json-path-preview';
+  assert.equal(run(id,{paths:'display_name, billing_address.postal_code'}),'Paths: 2.\nProtoJSON string: "displayName,billingAddress.postalCode"');
+  assert.throws(()=>run(id,{paths:'display_name,billing_address.route_2'}),/Path 2, segment 2:.*round-trippable/);
+  assert.throws(()=>run(id,{paths:'http__route'}),/Path 1, segment 1:/);
+  assert.throws(()=>run(id,{paths:'display_name,'}),/Path 2, segment 1:/);
+  assert.match(run(id,{paths:'route_v2'}),/"routeV2"/);
+});
 test('gRPC message framing rejects truncated payloads, nonstandard flags and incomplete prefixes',()=>{
   const t='grpc-message-length-prefix-boundary-review';
   assert.match(run(t,{data:'00 00 00 00 00'}),/payload \[5, 5\), 0 bytes/);
