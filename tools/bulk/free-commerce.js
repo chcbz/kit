@@ -9,32 +9,47 @@ function fixed(value,label,places){
 }
 const amount=cents=>cents/100n+'.'+String(cents%100n).padStart(2,'0');
 const supplierActivityKinds=['invoice','credit','payment'];
+const activityColumns=['activity','statement_count','statement_gross_amount','ap_count','ap_gross_amount'];
 const supplierActivitySample='invoice\t1\t120.00\t1\t120.00\ncredit\t1\t30.00\t0\t0.00\npayment\t1\t90.00\t1\t120.00';
 const supplierActivityControl='invoice\t1\t120.00\t1\t120.00\ncredit\t1\t30.00\t1\t30.00\npayment\t1\t90.00\t1\t90.00';
 const supplierActivityText=s=>String(s??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
 const activityIssues={count_differs:'document count differs',total_differs:'gross amount differs'};
 function supplierActivity(rows){
-  const source=supplierActivityText(rows);
+  const source=String(rows??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   requireThat(source.length<=1200,'Use three summary rows (up to 1,200 characters).');
   const lines=source.split('\n');
+  let firstLine=1;
+  while(lines.length&&!lines[0].trim()){lines.shift();firstLine++;}
+  while(lines.length&&!lines.at(-1).trim())lines.pop();
+  const csv=Boolean(lines.length&&!lines[0].includes('\t')&&lines[0].includes(','));
+  const split=line=>line.split(csv?',':'\t').map(v=>csv?v.trim().replace(/^"([^"]*)"$/,'$1').trim():v.trim());
+  const header=lines.length?split(lines[0]):[];
+  let order=activityColumns.map((_,i)=>i);
+  if(csv||lines.length===4||header.includes('activity')){
+    order=activityColumns.map(name=>header.indexOf(name));
+    requireThat(header.length===5&&order.every(i=>i>=0),'Line '+firstLine+': use the five exact activity summary column names; CSV requires headers.');
+    lines.shift();firstLine++;
+  }
   requireThat(lines.length===3,'Enter all three summary rows: invoice, credit, and payment.');
   const byKind=new Map(),findings=[];
   let statementNet=0n,apNet=0n;
   for(const [i,line] of lines.entries()){
-    const values=line.split('\t').map(v=>v.trim()),[kind,countS,amountS,countA,amountA]=values;
+    const n=firstLine+i,values=split(line),[kind,countS,amountS,countA,amountA]=order.map(j=>values[j]);
     requireThat(values.length===5&&supplierActivityKinds.includes(kind)&&!byKind.has(kind),
-      'Line '+(i+1)+': use a unique invoice, credit or payment row and exactly five tab-separated fields.');
-    const count=v=>{requireThat(/^\d{1,7}$/.test(v),'Line '+(i+1)+': each count must be a non-negative integer up to 9,999,999.');return +v;};
+      'Line '+n+': use a unique invoice, credit or payment row and exactly five fields.');
+    const count=v=>{requireThat(/^\d{1,7}$/.test(v),'Line '+n+': each count must be a non-negative integer up to 9,999,999.');return +v;};
     const [nS,nA]=[count(countS),count(countA)];
-    const [s,a]=[fixed(amountS,'Line '+(i+1)+' statement gross amount',2),fixed(amountA,'Line '+(i+1)+' AP gross amount',2)];
-    requireThat((nS!==0||s===0n)&&(nA!==0||a===0n),'Line '+(i+1)+': zero documents cannot have a positive gross amount.');
+    const [s,a]=[fixed(amountS,'Line '+n+' statement gross amount',2),fixed(amountA,'Line '+n+' AP gross amount',2)];
+    requireThat((nS!==0||s===0n)&&(nA!==0||a===0n),'Line '+n+': zero documents cannot have a positive gross amount.');
     const direction=kind==='invoice'?1n:-1n;
-    statementNet+=direction*s;apNet+=direction*a;byKind.set(kind,i+1);
-    if(nS!==nA)findings.push([i+1,kind,'count_differs']);
-    if(s!==a)findings.push([i+1,kind,'total_differs']);
+    statementNet+=direction*s;apNet+=direction*a;byKind.set(kind,[nS,String(s),nA,String(a)]);
+    if(nS!==nA)findings.push([n,kind,'count_differs']);
+    if(s!==a)findings.push([n,kind,'total_differs']);
   }
-  return {netsAgree:statementNet===apNet,findings};
+  return {netsAgree:statementNet===apNet,findings,signature:JSON.stringify(supplierActivityKinds.map(kind=>byKind.get(kind)))};
 }
+const activityFixtureSignatures=[supplierActivitySample,supplierActivityControl].map(rows=>supplierActivity(rows).signature);
+const activityCsv=tsv=>activityColumns.join(',')+'\n'+tsv.replace(/\t/g,',');
 function supplierActivityReport({rows}){
  const {netsAgree,findings}=supplierActivity(rows);
  return ['Net activity: '+(netsAgree?'agrees':'differs')+'. Count or gross amount findings: '+findings.length+'.',
@@ -115,10 +130,12 @@ globalThis.KitPack=[
     desc:'Compare invoice, credit note, and payment counts and gross amounts in two prepared summaries. Flag offsetting differences even when net activity agrees, without opening supplier transaction files.',
     zhDesc:'核对同一供应商两份已汇总的发票、贷项和付款笔数及金额；净额相同也显示抵消的差异，不读取交易明细。',
     evidence:['https://www.freelancer.com/projects/sap/Supplier-Reconciliation-Project-SAP-HANA','https://github.com/DT-09/LedgerTrace/issues/11'],
-    fields:[['rows','Three prepared activity summary lines (TSV)',supplierActivitySample,'area']],
+    fields:[['rows','Three prepared activity summary rows (CSV or TSV)',supplierActivitySample,'area']],
     cleanFixture:supplierActivityControl,
-    isFictionalRun({rows}){return [supplierActivitySample,supplierActivityControl].includes(supplierActivityText(rows));},
-    validateTsvFile(_key,rows){supplierActivity(rows);},
+    csvFixtures:{offset:activityCsv(supplierActivitySample),matching:activityCsv(supplierActivityControl)},
+    holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{rows:'activity summary'},
+    isFictionalRun({rows}){try{return activityFixtureSignatures.includes(supplierActivity(rows).signature);}catch{return false;}},
+    validateTextFileForField(rows){supplierActivity(rows);},
     run:supplierActivityReport,
     reviewCsv({rows}){return 'input_line,activity_type,issue_code\r\n'+supplierActivity(rows).findings.map(r=>r.join(',')+'\r\n').join('');},
     expected:'Net activity: agrees. Count or gross amount findings: 3.\nLine 2 (credit): document count differs.\nLine 2 (credit): gross amount differs.\nLine 3 (payment): gross amount differs.\nCompares only the supplied summaries. Equal totals do not match individual documents or reconcile the account.'},

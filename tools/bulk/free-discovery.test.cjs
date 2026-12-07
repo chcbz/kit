@@ -17,6 +17,17 @@ for(const t of tools.values()){
   const native=nativeXmlChecks[t.id];
   test(t.id+' example',native?{skip:'Native DOMParser exercised in '+native}:{},()=>assert.equal(run(t.id),t.expected));
 }
+test('supplier activity honors named columns and reports physical lines without amounts',()=>{
+  const tool=tools.get('supplier-ap-activity-summary-tieout');
+  const rows='\uFEFF\r\n"ap_count",statement_gross_amount,activity,statement_count,ap_gross_amount\r\n1,120,invoice,1,120\r\n1,90,payment,1,120\r\n0,30,credit,1,0\r\n';
+  assert.match(tool.run({rows}),/Net activity: agrees.*findings: 3/);
+  assert.equal(tool.reviewCsv({rows}),'input_line,activity_type,issue_code\r\n4,payment,total_differs\r\n5,credit,count_differs\r\n5,credit,total_differs\r\n');
+  assert.equal(tool.isFictionalRun({rows}),true);
+  assert.equal(tool.isFictionalRun({rows:rows.replace(',90,',',89.99,')}),false);
+  assert.throws(()=>tool.run({rows:rows.replace('ap_gross_amount','ap_count')}),/exact activity summary column names/);
+  assert.throws(()=>tool.run({rows:tool.csvFixtures.offset.split('\n').slice(1).join('\n')}),/CSV requires headers/);
+  assert.throws(()=>tool.run({rows:rows.replace(',90,',',,')}),/Line 4 statement gross amount/);
+});
 test('HLS variant group references are exact by ID and type and keep private values out of findings',()=>{
   const id='hls-variant-rendition-group-check',t=tools.get(id);
   const check=(refs,declarations='')=>run(id,{playlist:'#EXTM3U\r\n'+declarations+'#EXT-X-STREAM-INF:BANDWIDTH=1,'+refs+'\r\nhttps://private.test/f.m3u8'});
