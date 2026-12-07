@@ -72,11 +72,17 @@
     <section aria-labelledby="browser-print-crop-marks">
       <h2 id="browser-print-crop-marks">Browser printing: crop marks are not PDF box declarations</h2>
       <p>The one-page <a href="https://github.com/pagedjs/pagedjs/discussions/371">Paged.js example</a> requests <code>size: 100mm 150mm</code>, <code>bleed: 3mm</code> and <code>marks: crop</code>. A Paged.js 0.4.3 render gave one preview page with eight crop-mark elements. The PDF saved by Chromium declared <code>MediaBox</code>, but not <code>TrimBox</code> or <code>BleedBox</code>. This is a result for that browser pipeline, not a statement about Paged.js CLI or all PDF exporters.</p>
+      <p><a href="/tools/pdf-production-box-audit/#local-audit-pdf">Run the two-PDF comparison in your browser</a> using <strong>Compare both sample PDFs</strong>. You do not need to pick a file or enter box coordinates to run the comparison.</p>
       <ol>
-        <li>Download the <a href="/tools/pdf-production-box-audit/fictional-pagedjs-crop-marks.pdf" download>reproduced browser PDF</a> and the <a href="/collections/print/pdf-trim-bleed-final-example.pdf" download>separate declared-box control</a>. The control did not come from Paged.js and is not a repaired version of the first file.</li>
-        <li>Open the <a href="/tools/pdf-production-box-audit/#local-audit-pdf">local PDF box reader</a> and select <strong>Compare both sample PDFs</strong>. It reads the two samples without changing your current inputs. For your own file, enable the reader and select the physical page separately.</li>
-        <li>Treat “both declarations found” as a geometry starting point. The control has only 7 pt of top bleed and would miss a 9 pt requirement. Neither case proves where the artwork ends, whether crop marks are visible in the exported PDF, or whether a printer will accept it.</li>
+        <li><a href="/tools/pdf-production-box-audit/fictional-pagedjs-crop-marks.pdf" download>Reproduced browser PDF:</a> expect missing explicit production boxes on page 1. Do not infer a trim rectangle from the crop marks.</li>
+        <li><a href="/collections/print/pdf-trim-bleed-final-example.pdf" download>Separate control PDF:</a> expect both declarations on page 1. The control is not a repaired browser export. Its top bleed measures 7 pt, short of a 9 pt requirement.</li>
+        <li>To check your own PDF, enable the local reader and select the physical page separately. Neither sample establishes where the artwork ends, whether marks are visible in the saved PDF, or whether a printer will accept the export.</li>
       </ol>
+      <details>
+        <summary>Reproduce the browser export</summary>
+        <p><a href="pagedjs-crop-marks-source.txt" download>Download the exact demo HTML and CSS as text</a>. Use it as the document body in a local Paged.js 0.4.3 test, leaving the page size, bleed, marks and margin unchanged. Wait for the paginated preview to finish. The original test exported through Chromium with Playwright’s <code>page.pdf({preferCSSPageSize: true, printBackground: true})</code>.</p>
+        <p>Read the declarations on physical page 1 and record your renderer version and print settings. Compare the declarations rather than the file hash: a fresh PDF may include different timestamps.</p>
+      </details>
     </section>
     <section id="all-page-review">
       <h2>Scan every page before handing off a print PDF</h2>
