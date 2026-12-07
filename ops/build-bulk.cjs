@@ -2303,7 +2303,7 @@ function page(t,theme,category,bundle,runner){
     const localMarketplace=!stripeRefund&&marketplaceJson[t.id]?.[key]?`<label for="json-${key}">${e(marketplaceJson[t.id][key])}</label><input id="json-${key}" data-kit-json-field="${key}" type="file" accept=".json,application/json" disabled>`+
       (stripeBalance?'<p class="muted"><a href="fictional-balance-transactions.json" download>Download four fictional balance transactions</a>. Open an individual Balance Transaction, an array, or one saved list page. Nothing is uploaded. Remove descriptions or other unrelated details before copying or sharing source JSON.</p>':
        t.id==='stripe-payout-status-snapshot-review'?'<p class="muted"><a href="fictional-'+key+'.json" download>Download the fictional '+(key==='before'?'earlier':'later')+' Payout JSON</a>. Open only the saved Payout object, not a webhook envelope, API key or bank data. Verify account and capture order outside the tool.</p>':
-       t.id==='ffprobe-chapter-boundary-audit'?'<p class="muted"><a href="fictional-chapters.json" download>Download fictional chapter JSON</a>. Opening it does not change the entered duration or run the check. Nothing is uploaded.</p>':
+       t.id==='ffprobe-chapter-boundary-audit'?'<p class="muted"><a href="fictional-chapters.json" download>Download the original fictional chapter JSON</a>. Opening it does not change the entered duration or run the check. Nothing is uploaded.</p><section aria-labelledby="m4b-readback-example"><h2 id="m4b-readback-example">Compare the detached metadata with the final M4B</h2><p>In the <a href="https://github.com/advplyr/audiobookshelf/discussions/5822">three-second Audiobookshelf walkthrough</a>, the second chapter ended at 3.250 s in detached metadata and 3.000 s in the final file. Both checks use the same 3.000 s audio duration and a zero start. This is one FFmpeg export, not a claim about other muxers or Audiobookshelf playback.</p><p><button type="button" data-kit-demo="detachedMetadata" disabled>Run detached metadata (one finding)</button> <button type="button" data-kit-demo="finalM4b" disabled>Run final M4B readback (no findings)</button></p><p>To repeat through file import, download the <a href="fictional-m4b-detached-metadata.json" download>detached chapter JSON</a> or <a href="fictional-m4b-final-readback.json" download>final chapter JSON</a>, open one above and enter <strong>3</strong> seconds. The downloads retain only the chapter ticks used by the checker.</p></section>':
        t.id==='podcast-episode-duration-readback'?'<p class="muted"><a href="fictional-probe-duration.json" download>Download fictional duration JSON</a>. Open the UTF-8 JSON report, not the audio file. The RSS duration and tolerance are kept. Nothing is uploaded or run automatically.</p>':''):'';
     if(t.id==='epub-mimetype-prefix-check'&&key==='prefix'){
       const book=require('./epub-rootfile-case-fixture.cjs');
@@ -2997,8 +2997,11 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set('tools/'+t.id+'/chapter-readback-example.ffmetadata',t.run({src:'0:00 Opening\n0:01.250 Demo = A; B # C \\ D',end:'0:03'})+'\n');
       artifacts.set('tools/'+t.id+'/chapter-vtt-export-v3.js',fs.readFileSync(path.join(ROOT,'tools/bulk/chapter-vtt-export.js')));
     }
-    if(t.id==='ffprobe-chapter-boundary-audit')
+    if(t.id==='ffprobe-chapter-boundary-audit'){
       artifacts.set('tools/'+t.id+'/fictional-chapters.json',t.fields.find(([key])=>key==='src')[2]+'\n');
+      artifacts.set('tools/'+t.id+'/fictional-m4b-detached-metadata.json',t.quickDemos.detachedMetadata.src+'\n');
+      artifacts.set('tools/'+t.id+'/fictional-m4b-final-readback.json',t.quickDemos.finalM4b.src+'\n');
+    }
     if(t.id==='bagit-custom-tag-coverage')
       artifacts.set('tools/'+t.id+'/fictional-tagmanifest-sha256.txt',t.rawSample.listed+'\n');
     if(t.id==='bagit-payload-manifest-inventory-review'){

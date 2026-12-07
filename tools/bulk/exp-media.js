@@ -57,6 +57,13 @@ globalThis.KitPack=(()=>{
    return {index:i+1,start:[BigInt(c.start)*num,den],end:[BigInt(c.end)*num,den]};
   });
  };
+ const m4bReadback=end=>({duration:'3',src:JSON.stringify({chapters:[
+  {time_base:'1/1000',start:0,end:1250},
+  {time_base:'1/1000',start:1250,end}
+ ]},null,2)});
+ const m4bDemos={detachedMetadata:m4bReadback(3250),finalM4b:m4bReadback(3000)};
+ const chapterTimingSignature=src=>chapterRows(src).map(({start,end})=>start.join('/')+':'+end.join('/')).join(',');
+ const m4bDemoSignatures=new Set(Object.values(m4bDemos).map(({src})=>chapterTimingSignature(src)));
  const chapterReview=({duration,src})=>{
   const dm=/^(\d{1,8})(?:\.(\d{1,6}))?$/.exec(String(duration));
   if(!dm)error('Use seconds with at most six fractional digits for final audio duration.');
@@ -174,10 +181,15 @@ globalThis.KitPack=(()=>{
    zhDesc:'按最终音轨时长检查 ffprobe JSON 的导出章节，标出重叠或超出音轨，不改写媒体。',
    evidence:['https://github.com/itsbryanman/bookbot/pull/10','https://github.com/Borewit/music-metadata/pull/2994','https://ffmpeg.org/ffprobe-all.html'],
    fields:[['duration','Final audio duration, seconds (up to six decimal places)','42.242','number'],['src','Paste ffprobe -show_chapters -of json output',JSON.stringify({chapters:[{time_base:'1/1000',start:0,end:7079},{time_base:'1/1000',start:7079,end:21181},{time_base:'1/1000',start:21060,end:42325}]},null,2),'area']],
+   quickDemos:m4bDemos,
+   isFictionalRun({duration,src}){
+    if(!/^3(?:\.0{1,6})?$/.test(String(duration)))return false;
+    try{return m4bDemoSignatures.has(chapterTimingSignature(src));}catch{return false;}
+   },
    validateJsonFile(_key,src){chapterRows(src);},
    normalizeExample(key,value){
     if(key!=='src')return value;
-    try{return chapterRows(value).map(({start,end})=>start.join('/')+':'+end.join('/')).join(',');}
+    try{return chapterTimingSignature(value);}
     catch{return value;}
    },
    run(values){

@@ -404,6 +404,7 @@
       (tiffOrientation && location.hash === '#local-scan') ||
       (id === 'payout-itemized-net-tieout' && location.hash === '#payout-inputs') ||
       (id === 'podcast-rss-episode-art-preflight' && location.hash === '#episode-art-input') ||
+      (id === 'ffprobe-chapter-boundary-audit' && location.hash === '#m4b-readback-example') ||
       (id === 'epub-opf-navigation-declaration-review' && ['#opf-nav-input','#navigation-zip-example'].includes(location.hash)) ||
       (id === 'epub-chapter-local-fragment-review' && location.hash === '#mdzip-html-exercise') ||
       (id === 'epub-toc-fragment-target-review' && location.hash === '#stale-fragment-example') ||

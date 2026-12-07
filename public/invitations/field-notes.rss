@@ -2492,7 +2492,7 @@
       <title>Read back exported audiobook chapter bounds</title>
       <link>https://kit.chcbz.net/tools/ffprobe-chapter-boundary-audit/#example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/ffprobe-chapter-boundary-audit/</guid>
-      <description>Open a local ffprobe chapter JSON file or paste its text, and supply the measured final audio duration. The sample has one overlapping chapter whose end also extends beyond the audio. Download the exact findings without chapter titles or filenames. This is not a remux or metadata writer.</description>
+      <description>Open local ffprobe chapter JSON and supply the measured final audio duration. The three-second M4B comparison shows one finding for detached metadata and none for the final file; the original overlap sample is still available. Download findings without chapter titles or filenames. This is not a remux or metadata writer.</description>
       <category>Audio handoff</category>
     </item>
     <item>
