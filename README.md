@@ -1,6 +1,6 @@
 # Kit — Handoff checks before you deliver
 
-[Kit](https://kit.chcbz.net/) is a directory of small tools for ecommerce, print production, and media delivery. Each tool has its own shareable URL and processes files locally in the browser. English is the primary language; a [Chinese directory](https://kit.chcbz.net/zh/) is also available.
+[Kit](https://kit.chcbz.net/) is a directory of small tools for ecommerce, print production, and media delivery. The directory helps you find the right check; each tool runs on its own shareable page. When a tool accepts files, it processes them locally in your browser. English is the primary language; a [Chinese directory](https://kit.chcbz.net/zh/) is also available.
 
 ## Build and preview locally
 
@@ -21,6 +21,10 @@ Open [localhost:8080](http://localhost:8080/). Inquiry forms and production anal
 When changing a tool, edit its source and rebuild. Do not commit generated pages under `public/tools/`. Keep the original licenses for any third-party components used on other pages.
 
 On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the site from a clean checkout and runs regression tests. It does not deploy the site or access production data.
+
+## Contributing
+
+Use English for repository documentation and the default product copy, including tool titles, labels, help text, and examples. If a change affects a localized directory listing, keep the translation in sync. Keep existing tool URLs stable so bookmarked and shared links still work.
 
 ## Original prototype: Redirect Desk
 
