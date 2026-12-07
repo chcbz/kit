@@ -1,0 +1,50 @@
+{
+  "source": "https://github.com/pikepdf/pikepdf/discussions/768",
+  "cases": [
+    {
+      "page": 1,
+      "media_box": [
+        0,
+        0,
+        630,
+        810
+      ],
+      "trim_box": [
+        18,
+        18,
+        612,
+        792
+      ]
+    },
+    {
+      "page": 2,
+      "media_box": [
+        100,
+        200,
+        730,
+        1010
+      ],
+      "trim_box": [
+        118,
+        218,
+        712,
+        992
+      ]
+    },
+    {
+      "page": 3,
+      "media_box": [
+        100,
+        200,
+        730,
+        1010
+      ],
+      "trim_box": [
+        120,
+        218,
+        714,
+        992
+      ]
+    }
+  ]
+}

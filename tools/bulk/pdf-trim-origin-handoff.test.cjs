@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const receipt=require('../../outreach/pikepdf-trim-origin-show-and-tell-768-20261205.json');
+const {cases}=require('./pdf-trim-origin-public-fixture.json');
 require('./free-pdf-trim-origin-handoff.js');
 const [tool]=globalThis.KitPack, csv=(inventory,baseline='1')=>tool.reviewCsv({inventory,baseline});
 const columns='physical_page,issue,shift_x_pt,shift_y_pt\r\n';
@@ -9,7 +9,7 @@ const edit=(index,transform)=>{
   transform(cells);lines[index]=cells.join('\t');return lines.join('\n');
 };
 test('sample matches the independently read-back public reproduction',()=>{
-  assert.deepEqual(tool.fixture.split('\n').slice(1),receipt.reproduction.cases.map(x=>[x.page,0,1,x.media_box.join(' '),x.trim_box.join(' ')].join('\t')));
+  assert.deepEqual(tool.fixture.split('\n').slice(1),cases.map(x=>[x.page,0,1,x.media_box.join(' '),x.trim_box.join(' ')].join('\t')));
   assert.equal(csv(tool.fixture),columns+'3,origin_shift,-2,0\r\n');
   assert.equal(csv(tool.repairedFixture),columns);
   assert.equal(csv(tool.fixture,'3'),columns+'1,origin_shift,2,0\r\n2,origin_shift,2,0\r\n');

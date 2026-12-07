@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{test}=require('node:test');
 const PDFLib=require('../vendor/pdf-lib-1.17.1/pdf-lib.min.js'),{PDFDocument,PDFName,PDFNumber}=PDFLib;
-const {reproduction:{cases}}=require('../../outreach/pikepdf-trim-origin-show-and-tell-768-20261205.json');
+const {cases}=require('./pdf-trim-origin-public-fixture.json');
 const source=fs.readFileSync(require.resolve('./pdf-trim-origin-worker.js'),'utf8');
 const toolSource=fs.readFileSync(require.resolve('./free-pdf-trim-origin-handoff.js'),'utf8');
 const kit={};vm.runInNewContext(toolSource,kit);
