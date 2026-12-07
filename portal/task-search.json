@@ -4,6 +4,8 @@
   "tools/gettext-po-source-duplicate-key-review": ["msgfmt duplicate message definition original PO line", "find duplicate msgctxt msgid directly in UTF-8 PO file", "PO 文件重复 msgctxt msgid 源行", "gettext 编译前定位重复消息所在行"],
   "tools/webvtt-track-inline-timestamp-review": ["WebVTT full track karaoke timestamp goes backward", "check inline word timestamps across an entire WebVTT file", "WebVTT 整轨逐词时间标签倒退", "字幕文件 卡拉 OK 标签等于起点"],
   "tools/csv-record-terminator-review": ["unquoted carriage return found in data", "CSV import fails because of mixed line endings", "CSV mixed line endings", "CSV 表头是 LF 其余是 CRLF", "CSV 导入失败 混合换行符", "CSV 记录行尾不一致"],
+  "tools/csv-record-physical-line-locator": ["Excel sep= count as a CSV record", "last line of a quoted multiline record", "CSV physical line versus record number", "Excel CSV 首行 sep= 算不算记录", "报错行号在引号内换行之后", "CSV 物理行号和记录号对不上"],
+  "tools/supplier-ap-activity-summary-tieout": ["AP net agrees but credit and invoice totals differ", "AP agree in net but credit and payment offset", "supplier statement net matches but activity totals differ", "应付净额相同但发票和贷项不同", "净额相等但贷项和付款抵消", "供应商对账余额一致但分项不符"],
   "tools/srt-missing-cue-separator-review": ["SRT space-only separator", "DataForge DF258", "SRT whitespace-only separator", "SRT 空行有空格", "缺少分隔空行字幕合并"],
   "tools/pdf-production-box-audit": ["Paged.js crop marks", "PDF does not declare TrimBox", "Paged.js 预览有裁切标记", "PDF 没有裁切框", "浏览器打印 PDF 缺少出血框"],
   "tools/perfect-bind-cover-spine": ["paperback cover rejected PDF width missing outer bleed", "perfect bound cover trim width versus full PDF width", "胶装封面 PDF 宽度 被拒 左右出血", "封面裁切宽和含出血展开宽对不上"],
