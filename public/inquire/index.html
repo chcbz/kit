@@ -44,6 +44,18 @@
   </div>
   <p id="caption-brief-status" role="status"></p>
 </fieldset>
+<fieldset id="print-fit" hidden style="min-width:0">
+  <legend>What do you need for your artwork?</legend>
+  <label for="print-need">Choose a result (optional)</label>
+  <select id="print-need">
+    <option value="">Choose if helpful</option>
+    <option value="ready">One buyer-facing guide for up to 10 artworks</option>
+    <option value="size-only">Just check the dimensions or crop for one artwork</option>
+    <option value="over-limit">One guide for more than 10 artworks</option>
+  </select>
+  <p id="print-fit-status" role="status"></p>
+  <p><a id="print-fit-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a> (opens in a new tab and keeps this draft).</p>
+</fieldset>
 <fieldset id="inquiry-send-fields" aria-label="Inquiry message and reply details" style="padding:0;margin:0;border:0;min-width:0">
 <label>Reply email<input required type="email" maxlength="254" name="email" autocomplete="email"></label>
 <p id="scope-hint" aria-live="polite">A short description is enough; no client files needed.</p>
@@ -181,6 +193,24 @@ const captionRoutes={
  other:['The US$19 proposal covers SRT only. For WebVTT, start with the free deployment guide.','/caption-preflight/webvtt-for-html-video.html','Open the WebVTT guide']
 };
 let captionInserted='';
+const printFit=document.getElementById('print-fit'),printNeed=document.getElementById('print-need');
+const printWorksheet=['/print-size-check/collection-guide-sample.html#worksheet-brief','Open the free collection dimensions worksheet'];
+const printRoutes={
+ 'size-only':['Use the free checker for a single artwork’s print dimensions and crop. If you need a guide written for buyers, choose the guide option above. Draft entries stay here.','/print-size-check/','Open the free single-artwork checker'],
+ 'over-limit':['A guide for more than 10 artworks is outside the US$15 pilot. You can review dimensions locally in separate worksheets of up to 10 artworks each. This does not create a paid order. Draft entries stay here.',...printWorksheet]
+};
+function printOutsidePilot(){
+ return !feedback && s.value==='print-size-check' && Object.hasOwn(printRoutes,printNeed.value);
+}
+function showPrintChoice(){
+ const route=Object.hasOwn(printRoutes,printNeed.value)?printRoutes[printNeed.value]:null;
+ const [message,path,label]=route??['If you already have your dimensions, you can write a brief below. The worksheet is optional.',...printWorksheet];
+ const status=document.getElementById('print-fit-status');
+ status.textContent=message;
+ const link=document.getElementById('print-fit-link');
+ link.href=path;link.textContent=label;
+}
+printNeed.addEventListener('change',updateHint);
 function captionOutsidePilot(){
  return !feedback && s.value==='caption-preflight' && Object.hasOwn(captionRoutes,captionNeed.value);
 }
@@ -208,10 +238,10 @@ captionNeed.addEventListener('change',()=>{
  updateHint();
 });
 note.form.addEventListener('submit',event=>{
- if(!captionOutsidePilot())return;
+ if(!captionOutsidePilot()&&!printOutsidePilot())return;
  event.preventDefault();
  event.stopImmediatePropagation();
- captionNeed.focus();
+ (printOutsidePilot()?printNeed:captionNeed).focus();
 },true);
 document.getElementById('caption-add-brief').addEventListener('click',()=>{
  if(feedback||s.value!=='caption-preflight'||captionNeed.value!=='ready')return;
@@ -245,8 +275,10 @@ function updateHint(){
    removeUneditedCaptionDetails();
    captionInserted='';
  }
- const freeCaption=captionOutsidePilot(),sendFields=document.getElementById('inquiry-send-fields');
- sendFields.hidden=sendFields.disabled=freeCaption;
+ printFit.hidden=feedback||s.value!=='print-size-check';
+ if(!printFit.hidden)showPrintChoice();
+ const outsidePilot=captionOutsidePilot()||printOutsidePilot(),sendFields=document.getElementById('inquiry-send-fields');
+ sendFields.hidden=sendFields.disabled=outsidePilot;
  if(s.value!=='print-size-check'&&printBrief){
    if(note.value.startsWith(printBrief+'\n\n'))note.value=note.value.slice(printBrief.length+2);
    countsNotice.hidden=true;printBrief='';
@@ -268,7 +300,7 @@ function updateHint(){
  }
  const offer=document.getElementById('offer-summary'),purpose=document.getElementById('purpose');
  const preview=previews[s.value],previewRow=document.getElementById('preview-row'),link=document.getElementById('delivery-preview');
- previewRow.hidden=feedback || freeCaption || !preview;
+ previewRow.hidden=feedback || outsidePilot || !preview;
  if(!previewRow.hidden){
    link.href=preview[0];
    link.textContent=large?'Preview a small example of the review format':preview[1];
@@ -279,7 +311,7 @@ function updateHint(){
  document.getElementById('scope-hint').textContent=brief;
  note.placeholder=!feedback && s.value==='print-size-check'
    ?'Example: 6 artworks, mostly 3600 × 4800 px. Buyers ask about 12 × 16 in and 30 × 40 cm.' : '';
- offer.textContent=large?'Custom quote: your file is outside the US$19 pilot limits. We’ll confirm scope and price before work.':(!feedback && !freeCaption && offers[s.value])||'';
+ offer.textContent=large?'Custom quote: your file is outside the US$19 pilot limits. We’ll confirm scope and price before work.':(!feedback && !outsidePilot && offers[s.value])||'';
  offer.hidden=!offer.textContent;
  purpose.value=feedback?'feedback':large?'custom-quote':'';
  purpose.disabled=!purpose.value;
