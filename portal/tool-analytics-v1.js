@@ -336,6 +336,7 @@
       (id === 'epub-nav-page-list-declaration-review' && location.hash === '#readest-page-list-example') ||
       (id === 'wmts-tile-matrix-limits-readback' && location.hash === '#openlayers-layer-edge') ||
       (id === 'protobuf-field-mask-json-path-preview' && location.hash === '#buf-fieldmask-roundtrip') ||
+      (id === 'csv-repeated-header-row-review' && location.hash === '#visidata-stock-example') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
@@ -444,7 +445,7 @@
   const githubLandings = ['csv-record-physical-line-locator','csv-import-header-collision-review',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
     'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight',
-    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview'];
+    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review'];
   let observedEntry = entry;
   if (!observedEntry && !location.search && githubLandings.includes(id)) {
     try {

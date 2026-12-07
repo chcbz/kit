@@ -201,7 +201,7 @@
   const githubLandings = ['csv-record-physical-line-locator','csv-import-header-collision-review',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
     'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight',
-    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview'];
+    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review'];
   const push = function () { window.dataLayer.push(arguments); };
   window.addEventListener('message', ({ origin, source, data }) => {
     if (window.parent === window || origin !== site || source !== window.parent ||

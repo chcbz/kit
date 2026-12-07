@@ -162,6 +162,9 @@ const messageLocatorSample='guid,text,earlier_text\nfiction-01,"Morning, Ada!\n\
 const rustLocatorSample='id,notes\n6,"a\n\nb"\n8,ready';
 const rapidcsvLocatorSample='id,notes\n1,"top\n\nbottom"\n\n2,top\\nbottom';
 const boundaryLocatorSample='id,note,tag\n1,"said ""hi""\ncontinued",\n2,"",done\n3,plain,';
+const visidataStockBase='sku,bin,count\nT-11,"notes\nsku,bin,count",5';
+const visidataStockRows=visidataStockBase+'\n"sku","bin","count"\nT-12,B-02,0\ncount,sku,bin\nT-13,B-03,2';
+const visidataStockControl=visidataStockBase+'\nT-12,B-02,0\nT-13,B-03,2';
 const signedAmountSample='date,description,amount\n2026-01-03,"Groceries\ncredit",12.50\n2026-01-04,Bus,bad\n2026-01-05,Refund,-1.234\n2026-01-06,Parking,"5,25"';
 const signedRangeSample='amount\n9999999999.99\n-9999999999.99\n10000000000.00\n-10000000000.00\n000000000001.23';
 const splitAmountSample='memo,debit,credit\n"Coffee\nmeeting",4.25,0\nAdjustment,1.00,2.00\nPending,0.00,\nRefund,,5.00\nBuy,-1.00,';
@@ -2548,7 +2551,8 @@ globalThis.KitPack=[
    evidence:[rfc+'#section-2','https://github.com/anthonydresser/testissues/issues/4448','https://github.com/doenietzomoeilijk/navbot/issues/76'],
    fields:[f('data','CSV export: first record is the header','account,note,units\nA1,"first\naccount,note,units",2\n"account","note","units"\nA2,ready,3\nunits,account,note','area'),f('delimiter','Field separator','comma')],
    discardPriorOnFile:true,holdFailedFileInputs:true,validateCsvFile(){/* Parse after choosing the delimiter. */},
-   isFictionalRun({data}){return csvSampleMatch(data,this.fields[0][2]);},
+   quickDemos:{visidataMixed:{data:visidataStockRows,delimiter:'comma'},visidataFixed:{data:visidataStockControl,delimiter:'comma'}},
+   isFictionalRun({data}){return csvSampleMatch(data,this.fields[0][2],visidataStockRows,visidataStockControl);},
    findings({data,delimiter}){
     const rows=records(data,dialect(delimiter),true,false,0,false,160000);
     const header=rows[0]?.cells??[],names=new Set(header);

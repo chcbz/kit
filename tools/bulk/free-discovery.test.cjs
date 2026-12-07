@@ -1324,6 +1324,16 @@ test('Rust comparison fixtures map both newline encodings to the same editor pos
       'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\ndata,1,2,2,4,2,matched\r\nline,3,2,2,4,2,matched\r\ndata,2,3,5,5,2,matched\r\n');
   }
 });
+test('VisiData handoff control removes only standalone repeated headers',()=>{
+ const tool=tools.get('csv-repeated-header-row-review'),{visidataMixed,visidataFixed}=tool.quickDemos;
+ assert.equal(tool.reviewCsv(visidataMixed),'source_record,start_line,end_line,issue_code\r\n3,4,4,repeated_header\r\n5,6,6,reordered_header\r\n');
+ assert.match(tool.run(visidataFixed),/Records after the first header: 3\. Header-like records: 0\./);
+ assert.match(visidataFixed.data,/"notes\nsku,bin,count",5/);
+ for(const demo of [visidataMixed,visidataFixed]){
+  assert.equal(tool.isFictionalRun({...demo,data:demo.data.replaceAll('\n','\r\n')+'\r\n'}),true);
+  assert.equal(tool.isFictionalRun({...demo,data:demo.data.replace('T-11','T-01')}),false);
+ }
+});
 test('CSV boundary control keeps quoted newlines and trailing fields when imported with CRLF',()=>{
  const tool=tools.get('csv-record-physical-line-locator'),demo=tool.quickDemos.boundaryRows;
  const input={...demo,data:demo.data.replaceAll('\n','\r\n')+'\r\n'};
