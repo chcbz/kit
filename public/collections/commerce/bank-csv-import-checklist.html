@@ -63,6 +63,7 @@
     <h2 id="ofx-fitid-account-scope">Check account scope before using OFX transaction IDs to deduplicate</h2>
     <p>Open the <a href="/tools/ofx-fitid-account-scope-check/fictional-two-accounts.ofx" download>fictional two-account XML export</a> in the <a href="/tools/ofx-fitid-account-scope-check/#example">OFX FITID checker</a>. It has one repeat in the first account, one ID reused in the second account, and one transaction with no ID. It is a test for those cases, not a file to post to a ledger.</p>
     <p>In the <a href="/tools/ofx-fitid-account-scope-check/fictional-two-accounts-repaired.ofx" download>corrected fictional export</a>, the in-account repeat and missing ID are gone. The cross-account hint stays: a matching ID alone does not justify dropping a transaction in a different account. Review your importer's account selection separately. For an old SGML export, use the bank's XML option if available; this check does not guess the missing structure.</p>
+    <p>For the shorter <a href="/tools/ofx-fitid-account-scope-check/#ofxtools-three-row">ofxtools comparison</a>, remove only the extra row from account A. The same-account finding clears while the cross-account hint remains. Both OFX files are available to replay in your own parser.</p>
   </section>
   <section aria-labelledby="mt940-page-handoff">
     <h2 id="mt940-page-handoff">Check an MT940 intermediate balance before converting to CSV</h2>

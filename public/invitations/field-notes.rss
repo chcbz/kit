@@ -1362,7 +1362,7 @@
       <title>Distinguish a repeated OFX transaction ID from another account's ID</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#ofx-fitid-account-scope</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#ofx-fitid-account-scope</guid>
-      <description>Two fictional OFX 2.x exports show the difference between an in-account repeat and an ID used by two accounts. The handoff CSV contains only positions and issue codes.</description>
+      <description>Run the ofxtools three-row exercise and its two-row control. Removing only the extra row within one account clears the repeat, while reuse across accounts remains. Download both OFX 2.x originals or a findings CSV containing positions and issue codes only.</description>
       <category>Bank import handoff</category>
     </item>
     <item>

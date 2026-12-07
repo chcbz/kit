@@ -253,6 +253,8 @@ const response=(id,rows)=>'<STMTTRNRS><TRNUID>REQUEST-'+id+'</TRNUID><STATUS><CO
 const ofxFixture='<?xml version="1.0" encoding="UTF-8"?>\n<?OFX OFXHEADER="200" VERSION="220" SECURITY="NONE" OLDFILEUID="NONE" NEWFILEUID="NONE"?>\n<OFX><BANKMSGSRSV1>\n'+
  response('DEMO-A',['FIXTURE-SHARED','FIXTURE-SHARED'])+'\n'+response('DEMO-B',['FIXTURE-SHARED',''])+'\n</BANKMSGSRSV1></OFX>';
 const ofxFixed=ofxFixture.replace(record('FIXTURE-SHARED')+record('FIXTURE-SHARED'),record('FIXTURE-SHARED')+record('FIXTURE-A2')).replace(record(''),record('FIXTURE-B2'));
+const ofxThreadRepeat=ofxFixture.replace(record(''),'');
+const ofxThreadControl=ofxThreadRepeat.replace(record('FIXTURE-SHARED')+record('FIXTURE-SHARED'),record('FIXTURE-SHARED'));
 function ofxRead(text){
   if(/<!DOCTYPE/i.test(text))throw Error('Custom or external DOCTYPE declarations are not supported.');
   if(/^\s*OFXHEADER\s*:/i.test(text))throw Error('Legacy OFX/SGML is not supported. Select an OFX 2.x XML export.');
@@ -304,6 +306,7 @@ function ofxRead(text){
   return {statements,entries,accounts:scopeKeys.size,hits};
 }
 const ofxExample={statements:2,entries:4,accounts:2,hits:[[1,2,1,1,'repeat_in_account'],[2,1,1,1,'shared_across_accounts'],[2,2,'','','missing_fitid']],fictional:true};
+const ofxDemo=(entries,hits)=>({capture:JSON.stringify({...ofxExample,entries,hits})});
 function ofxCapture(capture){
   let d;try{d=JSON.parse(capture);}catch{throw Error('Open an OFX 2.x XML file or run the fictional example first.');}
   const count=(v,lo,max)=>Number.isSafeInteger(v)&&v>=lo&&v<=max;
@@ -320,11 +323,13 @@ globalThis.KitPack.push({
  evidence:['https://actualbudget.org/docs/transactions/importing/#avoiding-duplicate-transactions','https://github.com/monstercameron/CashFlux/issues/161','https://github.com/NickvisionApps/Denaro/issues/818'],
  fields:[['capture','Local OFX account scope summary',JSON.stringify(ofxExample),'area']],
  fixture:ofxFixture,repairedFixture:ofxFixed,offlineInvalidFile:'ofx-fitid-file',
+ threadFixtures:{repeat:ofxThreadRepeat,control:ofxThreadControl},
+ quickDemos:{ofxThreadRepeat:ofxDemo(3,ofxExample.hits.slice(0,2)),ofxThreadControl:ofxDemo(2,ofxExample.hits.slice(1,2))},
  async readLocal(file){
    if(!file.size||file.size>2*1024*1024)throw Error('Open one uncompressed UTF-8 OFX 2.x XML file up to 2 MiB.');
    let text;try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
    catch{throw Error('Choose a UTF-8 OFX 2.x XML file.');}
-   return JSON.stringify({...ofxRead(text),fictional:[ofxFixture,ofxFixed].some(v=>shape(v)===shape(text))});
+   return JSON.stringify({...ofxRead(text),fictional:[ofxFixture,ofxFixed,ofxThreadRepeat,ofxThreadControl].some(v=>shape(v)===shape(text))});
  },
  isFictionalRun({capture}){try{return ofxCapture(capture).fictional===true;}catch{return false;}},
  run({capture}){

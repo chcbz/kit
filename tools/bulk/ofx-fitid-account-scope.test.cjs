@@ -12,3 +12,11 @@ test('refuses malformed captured data, excessive entry counts and invented issue
   for(const changes of [{entries:2001},{accounts:0},{hits:[[1,1,'','','unknown_code']]},{hits:[[0,1,'','','missing_fitid']]}])
     assert.throws(()=>tool.reviewCsv({capture:JSON.stringify({...JSON.parse(capture),...changes})}),/summary is not valid/);
 });
+test('public three-row and two-row controls preserve cross-account reuse',()=>{
+  const {ofxThreadRepeat,ofxThreadControl}=tool.quickDemos;
+  assert.deepEqual(Object.values(tool.threadFixtures).map(xml=>[...xml.matchAll(/<STMTTRN>/g)].length),[3,2]);
+  assert.equal(tool.reviewCsv(ofxThreadRepeat),header+'1,2,1,1,repeat_in_account\r\n2,1,1,1,shared_across_accounts\r\n');
+  assert.equal(tool.reviewCsv(ofxThreadControl),header+'2,1,1,1,shared_across_accounts\r\n');
+  assert.equal(tool.isFictionalRun(ofxThreadRepeat),true);
+  assert.equal(tool.isFictionalRun(ofxThreadControl),true);
+});

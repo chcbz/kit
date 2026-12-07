@@ -361,6 +361,7 @@
       (id === 'ocr-sidecar-page-coverage' && location.hash === '#ocr-merged-sidecar-range') ||
       (id === 'zip-unicode-path-name-crc-review' && location.hash === '#zipjs-name-crc-control') ||
       (id === 'flac-streaminfo-md5-handoff-review' && location.hash === '#flac-retag-pair') ||
+      (id === 'ofx-fitid-account-scope-check' && location.hash === '#ofxtools-three-row') ||
       (id === 'pdf-print-crop-media-size-readback' && location.hash === '#local-label-pdf') ||
       (id === 'pdffonts-embedding-handoff' && location.hash === '#compare-font-names') ||
       (id === 'csvw-composite-primary-key-duplicates' && ['#airport-alias-example','#conversation-billing-repeats'].includes(location.hash)) ||
