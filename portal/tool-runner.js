@@ -681,7 +681,7 @@
     });
     csvFile.disabled=false;
   }
-  function loadExample(values={}){
+  function loadExample(values={},rawDemo=false){
     fictionalAllDayFile=null;
     clear();
     rawCsvInputs.clear();
@@ -690,9 +690,12 @@
     if(quick)quick.textContent='Run the fictional example';
     fields.forEach(input=>{input.value=values[input.dataset.field]??exampleByField.get(input.dataset.field);});
     for(const input of fields){
-      const key=input.dataset.field,text=tool.rawCsvExample?.[key];
-      if(typeof text==='string'&&!Object.hasOwn(values,key))
-        rawCsvInputs.set(key,{text,preview:input.value});
+      const key=input.dataset.field,provided=Object.hasOwn(values,key);
+      // Textareas normalize line endings. Only bundled, opted-in quick demos
+      // may seed raw snapshots, just like the default bundled example.
+      const text=provided ? (rawDemo&&tool.rawCsvQuickDemos&&tool.rawCsvFields?.includes(key)?values[key]:undefined)
+        : tool.rawCsvExample?.[key];
+      if(typeof text==='string')rawCsvInputs.set(key,{text,preview:input.value});
     }
     if(clearExample)clearExample.hidden=false;
     el('tool-status').textContent='Example loaded. Select Run to see the result.';
@@ -736,7 +739,7 @@
         const inputs=fields.map(input=>[input.dataset.field,input.value]);
         if((pendingFiles.size||(hasDraft&&inputs.some(([,value])=>value)&&!isExample(inputs)))&&
           !confirm(tool.demoReplacePrompt||'Replace your current inputs with a fictional sample?'))return;
-        loadExample(tool.quickDemos[key]);
+        loadExample(tool.quickDemos[key],true);
         for(const picker of form.querySelectorAll('input[type=file]'))picker.value='';
         form.requestSubmit(run);
         if(!el('tool-result').hidden)result.focus();

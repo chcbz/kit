@@ -2503,6 +2503,9 @@ globalThis.KitPack=[
      f('key','Exact heading of the separate stable key','row_key'),f('notes','Exact heading of the multiline column to check','notes'),
      f('delimiter','Field separator','comma'),f('lineEndings','Embedded line endings','equivalent')],
    rawCsvFields:['before','after'],requiresRawCsv:({lineEndings})=>lineEndings==='exact',
+   rawCsvQuickDemos:true,quickDemos:{
+     exactChanged:{before:multilineExactBefore,after:multilineExactAfter,lineEndings:'exact'},
+     exactPreserved:{before:multilineExactBefore,after:multilineExactControl,lineEndings:'exact'}},
    holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
    exactFixtures:{'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl},
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},

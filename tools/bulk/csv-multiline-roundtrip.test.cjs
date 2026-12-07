@@ -21,6 +21,17 @@ test('exact mode compares embedded breaks, not CSV record terminators',()=>{
   ['2,2,3,2,2,3,multiline_value_changed']);
  assert.equal(tool.isFictionalRun({before,after:control}),true);
 });
+test('both exact demonstrations use the downloadable raw fixtures and remain fictional',()=>{
+ const {exactChanged,exactPreserved}=tool.quickDemos;
+ for(const [sample,fixture] of [[exactChanged,'crlf-after'],[exactPreserved,'lf-after']]){
+  assert.equal(sample.before,tool.exactFixtures['lf-before']);
+  assert.equal(sample.after,tool.exactFixtures[fixture]);
+  assert.equal(sample.lineEndings,'exact');
+  assert.equal(tool.isFictionalRun(sample),true);
+ }
+ assert.deepEqual(rows(exactChanged),['2,2,3,2,2,3,break_encoding_changed']);
+ assert.deepEqual(rows(exactPreserved),[]);
+});
 test('added, moved and content-changed line breaks remain distinct; single-line values not compared',()=>{
  const before='row_key;notes\na;first\nb;"a\nbc"\nc;"p\nq"\nd;unchanged layout';
  const after='notes;row_key\n"first\nsecond";a\n"ab\nc";b\n"p\nr";c\nrewritten;d';
