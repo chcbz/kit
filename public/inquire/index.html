@@ -14,14 +14,14 @@
 <p id="offer-summary" aria-live="polite" hidden></p><p id="preview-row" hidden><a id="delivery-preview" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Preview a fictional delivery</a> (opens in a new tab; keeps this form open).</p><input id="purpose" type="hidden" name="purpose" disabled>
 <fieldset id="redirect-fit" hidden style="min-width:0">
   <legend>Does your redirect CSV fit the US$19 pilot?</legend>
-  <p id="redirect-fit-help">Optional. Enter counts from one CSV, excluding its header. No URLs or files needed.</p>
+  <p id="redirect-fit-help">Optional. Enter counts from one CSV, excluding its header. No URLs or files needed. <a href="/redirect-desk/check.html#input-title" target="_blank" rel="noopener noreferrer">Check the map for free</a> (opens in a new tab and keeps this draft).</p>
   <label for="redirect-count">CSV records</label>
   <input id="redirect-count" inputmode="numeric" maxlength="5" aria-describedby="redirect-fit-help">
   <label for="redirect-flagged">Flagged records</label>
   <input id="redirect-flagged" inputmode="numeric" maxlength="5" aria-describedby="redirect-fit-help">
   <button type="button" id="redirect-add-counts">Check fit and add counts to my message</button>
   <p id="redirect-fit-status" role="status"></p>
-  <p id="redirect-free-row" hidden><a href="/redirect-desk/signoff/" target="_blank" rel="noopener noreferrer">Open the free redirect checker</a> (opens in a new tab).</p>
+  <p id="redirect-free-row" hidden><a href="/redirect-desk/check.html#input-title" target="_blank" rel="noopener noreferrer">Open the free redirect checker</a> (opens in a new tab).</p>
 </fieldset>
 <fieldset id="caption-fit" hidden style="min-width:0">
   <legend>Does the subtitle checklist fit?</legend>
@@ -166,9 +166,9 @@ redirectAdd.addEventListener('click',()=>{
  manualCounts=addition;
  note.value=base+addition;
  localCounts='';countsNotice.hidden=true;
- manualQuote=requiresCustomFileReview||count>500||affected>20;
+ manualQuote=customQuote||count>500||affected>20;
  updateHint();
- redirectStatus.textContent=(requiresCustomFileReview?'The checker found an incomplete map; counts alone cannot bring this file into the pilot. Fix it and rerun the free checker, or ask for a custom quote.':manualQuote?'Outside the pilot limits; ask for a custom quote.':'Within the proposed US$19 count limits, provided the CSV has both URL cells filled in every record and matches the header.')
+ redirectStatus.textContent=(requiresCustomFileReview?'The checker found an incomplete map. Correct it and rerun the free checker for a new scope decision. This inquiry stays a custom quote.':customQuote?'This inquiry stays a custom quote. For a different or corrected map, rerun the free checker and start a new inquiry from its result.':manualQuote?'Outside the pilot limits; ask for a custom quote.':'Within the proposed US$19 count limits, provided the CSV has both URL cells filled in every record and matches the header.')
    +' Counts added to your editable message. Nothing has been sent.';
 });
 const captionFit=document.getElementById('caption-fit'), captionNeed=document.getElementById('caption-need'),
