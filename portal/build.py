@@ -562,6 +562,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/':'2026-12-07',
   'https://kit.chcbz.net/tools/flac-streaminfo-md5-handoff-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/catalog-gtin-normalized-sharing-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/xml-namespace-expanded-name-readback/':'2026-12-07',
+  'https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html':'2026-12-07',
   'https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/csv-money-integer-scale-readback/':'2026-12-07',
   'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-07',
