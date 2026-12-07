@@ -6,7 +6,7 @@ function addExport(html){
   const anchor='Download result as TXT</button>';if(!html.includes(anchor))throw Error('Missing TXT control');
   html=html.replace(anchor,anchor+' <button id="variance-csv-download" type="button" hidden>Download variance review CSV</button>');
   html=html.replace('A plain-text copy of the result, not an import file.','TXT is a plain-text copy. The review CSV contains only discrepancies, with the original data row (excluding the header and blank lines) and a zero-net recheck flag. A flag of yes means the variances for that exact SKU cancel across the entered bins; recheck those bins anyway. It does not adjust stock. Import bin and SKU as text in your spreadsheet to keep leading zeros.');
-  return html.replace('</head>','<script defer src="variance-export-v1.js?v=source-rows"></script></head>');
+  return html.replace('</head>','<script defer src="variance-export-v2.js"></script></head>');
 }
 module.exports=addExport;
 if(require.main===module){

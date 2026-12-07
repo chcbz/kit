@@ -2,7 +2,8 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 require('./commerce.js');
 const availability=KitPack.find(t=>t.id==='inventory-available-units');
-const variance=KitPack.find(t=>t.id==='stock-count-variance').run;
+const stockCountTool=KitPack.find(t=>t.id==='stock-count-variance');
+const variance=stockCountTool.run;
 const availabilityCsv=require('./availability-export.js');
 const varianceCsv=require('./stock-variance-export.js');
 
@@ -24,7 +25,16 @@ test('stock count rejects a fractured bin and reports slash-bearing pairs distin
  const header='bin,sku,system,counted\n';
  const csv=header+'"A\nB",C,5,4';
  assert.throws(()=>variance({csv}),/Bin at data row 1 must be on one line/);
- assert.throws(()=>varianceCsv(csv,variance),/Bin at data row 1 must be on one line/);
+ assert.throws(()=>varianceCsv(csv,stockCountTool.stockVarianceReview),/Bin at data row 1 must be on one line/);
  assert.equal(variance({csv:header+'A / B,C,3,2\nA,B / C,3,2'}),
   'Bin "A / B" · SKU "C": -1\nBin "A" · SKU "B / C": -1');
+});
+test('cycle count refuses to change identifiers or treat a missing count as zero',()=>{
+ const header='bin,sku,system,counted\n',valid='007,0002,4,0';
+ for(const run of [csv=>variance({csv}),csv=>varianceCsv(csv,stockCountTool.stockVarianceReview)]){
+  assert.throws(()=>run(header+'A,B,2,2\n\n"007 ",0002,4,0'),/Bin at data row 2 has leading or trailing whitespace/);
+  assert.throws(()=>run(header+'007,"0002\n",4,0'),/SKU at data row 1 must be on one line/);
+  assert.throws(()=>run(header+'007,0002,4,'),/at data row 1 is blank.*confirmed zero/);
+  assert.match(run(header+valid),/007.*0002.*-4/);
+ }
 });

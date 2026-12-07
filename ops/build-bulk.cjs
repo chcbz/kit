@@ -873,7 +873,7 @@ function page(t,theme,category,bundle,runner){
   const transferHelp=transferQueue?'<p><a href="#worked-example">Try one overdue partial receipt, one transfer due today and one fully received</a>. Only the overdue partial receipt appears. Each CSV row is a cumulative count as of your chosen date; merge split receipts first. A departure date plus allowed calendar days is due that day, not overdue until the next day.</p>':'';
   const transferExtras=transferQueue?' <button id="transfer-queue-download" type="button" hidden>Download overdue review CSV</button><p class="muted">Only overdue rows with units not received. Includes the source row, dates, counts and a blank follow-up column. Import identifiers as text; never use this review as an inventory update or evidence of a lost shipment.</p>':'';
   const stockVariance=t.id==='stock-count-variance';
-  const stockIdHelp=availability||stockVariance?'<p>Keep each identifier on one line, with no control characters. If a quoted CSV cell contains an accidental line break, the checker reports its data record after the header. Verify your original code before correcting the export; a quoted comma is still allowed.</p>':'';
+  const stockIdHelp=stockVariance?'<p>Keep bin and SKU identifiers on one line, without leading or trailing spaces or control characters. Keep an uncounted record out of the comparison; use 0 only after confirming a zero count. Error positions count data records, excluding the header and blank lines.</p>':availability?'<p>Keep each identifier on one line, with no control characters. If a quoted CSV cell contains an accidental line break, the checker reports its data record after the header. Verify your original code before correcting the export; a quoted comma is still allowed.</p>':'';
   const receiving=t.id==='purchase-order-receiving';
   const expiry=t.id==='lot-expiry-window';
   const shipment=t.id==='order-shipment-balance';
@@ -4236,7 +4236,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set('tools/'+t.id+'/cmyk-export-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/cmyk-export.js')));
     }
     if(t.id==='stock-count-variance'){
-      artifacts.set('tools/'+t.id+'/variance-export-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/stock-variance-export.js')));
+      artifacts.set('tools/'+t.id+'/variance-export-v2.js',fs.readFileSync(path.join(ROOT,'tools/bulk/stock-variance-export.js')));
       artifacts.set('tools/'+t.id+'/index.html',addStockVarianceExport(html));
     }else artifacts.set('tools/'+t.id+'/index.html',html);
   }

@@ -339,18 +339,30 @@ function stockCount(raw,label){
  ok(/^\d+(?:\.0+)?$/.test(string(raw)),label+' must be a whole number ≥ 0.');
  return units;
 }
-csv('stock-count-variance','Cycle count variance sheet','盘点差异清单','Compare counted with system units, one row per bin and SKU, and omit exact matches.','按库位和 SKU 对比实盘与系统库存，每个组合一行，只列差异。','bin,sku,system,counted','A1,CUP,10,8\nB1,CUP,4,4\nC1,PEN,5,6',rows=>{
- const out=[],seen=new Map(),totals=new Map();rows.forEach(([b,s,q,c],i)=>{singleLineId(b,'Bin',i);singleLineId(s,'SKU',i);
- distinctRow(seen,JSON.stringify([b,s]),i,'bin/SKU');const v=stockCount(c,'Counted')-stockCount(q,'System');
- if(v){
+const stockVarianceHeader='bin,sku,system,counted';
+function stockVarianceRows(rows){
+ const findings=[],seen=new Map(),totals=new Map();
+ rows.forEach(([bin,sku,q,c],i)=>{
+  unpaddedId(bin,'Bin',i);unpaddedId(sku,'SKU',i);
+  distinctRow(seen,JSON.stringify([bin,sku]),i,'bin/SKU');
+  const row=i+1,at=' at data row '+row;
+  ok(c!=='','Counted quantity'+at+' is blank. Enter 0 only for a confirmed zero count.');
+  const system=stockCount(q,'System'+at),counted=stockCount(c,'Counted'+at),diff=counted-system;
+  if(diff){findings.push({bin,sku,system,counted,diff,row});add(totals,sku,diff);}
+ });
+ return {findings,totals};
+}
+csv('stock-count-variance','Cycle count variance sheet','盘点差异清单','Compare counted with system units, one row per bin and SKU, and omit exact matches.','按库位和 SKU 对比实盘与系统库存，每个组合一行，只列差异。',stockVarianceHeader,'A1,CUP,10,8\nB1,CUP,4,4\nC1,PEN,5,6',rows=>{
+ const {findings,totals}=stockVarianceRows(rows);
+ const out=findings.map(({bin:b,sku:s,diff:v})=>{
   const label=(b+' / '+s).split(' / ').length===2?b+' / '+s:'Bin '+JSON.stringify(b)+' · SKU '+JSON.stringify(s);
-  out.push(label+': '+(v>0?'+':'')+v);
-  add(totals,s,v);
- }});
+  return label+': '+(v>0?'+':'')+v;
+ });
  const zero=[...totals].filter(([,net])=>net===0);
  if(zero.length)out.push('', 'Zero net across entered bins; still recheck bin differences (not proof of transfer):', ...zero.map(([sku])=>JSON.stringify(sku)));
  return out.join('\n')||'No count variances.';
-},'A1 / CUP: -2\nC1 / PEN: +1');
+},'A1 / CUP: -2\nC1 / PEN: +1',[],2);
+pack.at(-1).stockVarianceReview=({csv:raw})=>stockVarianceRows(table(raw,stockVarianceHeader,2));
 function pickWaveLine([order,bin,sku,qty],i){
   unpaddedId(order,'Order',i);unpaddedId(bin,'Bin',i);unpaddedId(sku,'SKU',i);
   const label='Qty at data row '+(i+1);

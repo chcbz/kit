@@ -33,6 +33,7 @@
 MAIN-A3,CB-42,18,16
 MAIN-B8,CB-42,10,10</pre>
       <p>The <a href="/tools/stock-count-variance/">count variance tool</a> returns <code>MAIN-A3 / CB-42: -2</code>. Download the review CSV to hand over the original 18 system units, 16 counted units and the signed difference in separate columns. The unchanged bin is omitted. Have the stock owner confirm the count and any stock movement between snapshots before posting an adjustment elsewhere.</p>
+      <p>If a copied bin or SKU has leading or trailing spaces or contains a line break, the checker stops at the affected data record. Compare the original label and source export before editing the ID. For a blank count, find out whether the bin was counted. Only enter zero for a verified empty bin; otherwise leave that record out and track it as not yet counted.</p>
     </section>
     <aside id="zero-net" aria-labelledby="zero-net-title">
       <h2 id="zero-net-title">When the SKU total agrees but the bins don’t</h2>
