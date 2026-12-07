@@ -44,6 +44,19 @@ test('sample separates variant URL parameters and flags exact links with conflic
  assert.equal(t.run({src}),t.expected);
  assert.deepEqual(codeRows(src),['3,3,same_url_different_fields','4,3,same_url_different_fields','5,,blank_price','5,,invalid_url']);
 });
+test('re-exported fixtures stay fictional; compared cells and repeat counts stay exact',()=>{
+ const rows=t.fields[0][2].split('\n').slice(1).map(row=>row.split(',')).reverse();
+ const reformatted='\ufeffProduct Link\tOther\tPrice\tProduct Name\r\n'+rows.map(([name,price,url])=>
+  [url,'metadata',price,name].map(cell=>'"'+cell+'"').join('\t')).join('\r\n');
+ assert.equal(t.isFictionalField('src',reformatted),true);
+ assert.equal(t.isFictionalRun({src:reformatted}),true);
+ assert.match(t.findingPositionLists({src:reformatted}).followup,/^FICTIONAL EXAMPLE/);
+ assert.equal(t.isFictionalField('src',reformatted.replace('"Notebook"','"Notebook rev 2"')),false);
+ assert.equal(t.isFictionalField('src',reformatted.replace('USD 14.00','USD 14')),false);
+ assert.equal(t.isFictionalField('src',reformatted+'\r\n'+reformatted.split('\r\n').at(-1)),false);
+ assert.equal(t.isFictionalField('src',reformatted.replace('Product Link','Incompatible column')),false);
+ assert.equal(t.isFictionalField('src',t.referenceExample),false);
+});
 test('suggests only follow-ups supported by the results, never raw capture values',()=>{
  const head='product_name,price,product_url\n';
  const actions=(src,reference)=>t.findingPositionLists({src,reference}).actions;

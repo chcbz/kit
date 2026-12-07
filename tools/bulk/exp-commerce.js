@@ -819,9 +819,6 @@ globalThis.KitPack=(()=>{
   store:'store_sku,store_id\n008,A\n7,B\nALPHA,C'};
  const skuColumn=sample=>sample.split('\n').slice(1).map(row=>row.split(',')[0]).join('\n');
  const skuExampleSignature=raw=>captureExampleText(raw).split('\n').filter(Boolean).sort().join('\n');
- const captureFictionalField=(key,raw)=>key==='src'
-  ?[captureExample,captureRegionalDemo,captureWideDemo,captureTabDemo,captureMedusaDemo.src].includes(captureExampleText(raw))
-  :key==='reference'&&[captureReferenceDemo,captureMedusaDemo.reference].includes(captureExampleText(raw));
  const captureIssues={
   blank_name:'product name is blank',
   blank_price:'displayed price is blank',
@@ -865,6 +862,28 @@ globalThis.KitPack=(()=>{
    if(cells.length!==head.cells.length)bail(label+' line '+line+': column count differs from the CSV header (expected '+head.cells.length+').');
    return {line,endLine,cells:order.map(i=>cells[i])};
   });
+ }
+ // Compare exactly the cells used by this checker, not the export's physical
+ // ordering, headers, or discarded fields. Repetitions remain significant.
+ const captureFixtureSignature=rows=>JSON.stringify(rows.map(({cells})=>JSON.stringify(cells)).sort());
+ const captureFixtures=Object.fromEntries(Object.entries({
+  src:[captureExample,captureRegionalDemo,captureWideDemo,captureTabDemo,captureMedusaDemo.src],
+  reference:[captureReferenceDemo,captureMedusaDemo.reference]
+ }).map(([key,examples])=>[key,examples.map(example=>{
+  const rows=captureRows(example);
+  return {firstUrl:rows[0].cells[2],signature:captureFixtureSignature(rows)};
+ })]));
+ function captureFictionalField(key,raw){
+  const text=String(raw??'');
+  if(!text.length||text.length>160000)return false;
+  // The known URLs have no escaped characters; skip parsing typical user
+  // data during edits unless at least one fixture URL appears.
+  const possible=Object.hasOwn(captureFixtures,key)?captureFixtures[key].filter(f=>text.includes(f.firstUrl)):[];
+  if(!possible.length)return false;
+  try{
+   const signature=captureFixtureSignature(captureRows(text));
+   return possible.some(f=>f.signature===signature);
+  }catch{return false;}
  }
  function validProductLink(raw){
   const authority=/^https?:\/\/([^/?#]+)/i.exec(raw)?.[1];
