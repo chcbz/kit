@@ -439,7 +439,8 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = ['csv-record-physical-line-locator','csv-import-header-collision-review',
-    'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback'];
+    'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
+    'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight'];
   let observedEntry = entry;
   if (!observedEntry && !location.search && githubLandings.includes(id)) {
     try {
