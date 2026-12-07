@@ -146,8 +146,11 @@ globalThis.KitPack=[
      outsideMatrix:{matrix:'8,8',limits:'2,4,1,5',request:'8,5'}
    },
    isFictionalRun(input){
-     return Object.values(this.quickDemos).some(demo=>Object.entries(demo).every(([key,value])=>
-       String(input[key]??'').split(',').map(part=>part.trim()).join(',')===value));
+     const defaults=Object.fromEntries(this.fields.map(([key,,value])=>[key,value]));
+     return [defaults,...Object.values(this.quickDemos)].some(demo=>Object.entries(demo).every(([key,value])=>{
+       const actual=String(input[key]??'').split(',').map(part=>part.trim()),expected=value.split(',');
+       return actual.length===expected.length&&actual.every((part,i)=>/^\d{1,10}$/.test(part)&&Number(part)===Number(expected[i]));
+     }));
    },
    run({matrix,limits,request}){
      const parse=(raw,count,label,min)=>{
@@ -164,11 +167,16 @@ globalThis.KitPack=[
      const invalid=[maxRow>=height?'MaxTileRow must be at most MatrixHeight − 1.':'',
        maxCol>=width?'MaxTileCol must be at most MatrixWidth − 1.':''].filter(Boolean);
      if(invalid.length)return [full,layer,'Invalid layer limits: '+invalid.join(' ')].join('\n');
-     const outcome=row>=height||col>=width?'Request is outside the full matrix.':
-       row<minRow||row>maxRow||col<minCol||col>maxCol?'Request is inside the full matrix but outside the layer limits.':
+     const edges=(rowMin,rowMax,colMin,colMax)=>[
+       row<rowMin?'TileRow '+row+' is below '+rowMin+'.':row>rowMax?'TileRow '+row+' exceeds '+rowMax+'.':'',
+       col<colMin?'TileCol '+col+' is below '+colMin+'.':col>colMax?'TileCol '+col+' exceeds '+colMax+'.':''
+     ].filter(Boolean);
+     const outsideMatrix=edges(0,height-1,0,width-1),outsideLayer=edges(minRow,maxRow,minCol,maxCol);
+     const outcome=outsideMatrix.length?'Request is outside the full matrix.':
+       outsideLayer.length?'Request is inside the full matrix but outside the layer limits.':
        'Request is inside the advertised layer limits; this does not verify the tile exists.';
-     return [full,layer,outcome].join('\n');
-   },expected:'Matrix bounds (inclusive): rows 0–3, columns 0–7.\nLayer limits (inclusive): rows 1–2, columns 2–6.\nRequest is inside the full matrix but outside the layer limits.'},
+     return [full,layer,outcome,...(outsideMatrix.length?outsideMatrix:outsideLayer)].join('\n');
+   },expected:'Matrix bounds (inclusive): rows 0–3, columns 0–7.\nLayer limits (inclusive): rows 1–2, columns 2–6.\nRequest is inside the full matrix but outside the layer limits.\nTileRow 3 exceeds 2.'},
   {id:'geotiff-single-nodata-tag-fit',title:'GeoTIFF shared NoData tag fit',zh:'GeoTIFF 多波段共用 NoData 标签核对',
    desc:'Check whether intended GeoTIFF band NoData values agree for the single GDAL_NODATA tag used by the GDALGeoTIFF profile. Enter decimal values, NaN, or unset. Does not inspect TIFF bytes, masks, sidecars or pixel type ranges.',
    zhDesc:'核对多波段计划使用的 NoData 是否能共用 GDALGeoTIFF 的单个 GDAL_NODATA 标签。可填十进制、NaN 或 unset。不查看 TIFF 字节、掩膜、旁车或像素类型范围。',
