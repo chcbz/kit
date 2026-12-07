@@ -2101,7 +2101,7 @@ function page(t,theme,category,bundle,runner){
     if(t.id==='campaign-tag-coverage'&&key==='format')
       return '<label for="f-format">Input format</label><select id="f-format" data-field="format"><option value="lines">One URL per line</option><option value="csv">CSV destination column</option></select>';
     if(t.id==='campaign-tag-coverage'&&key==='links')
-      return '<p id="campaign-csv-input"><label for="campaign-link-file">Open a local UTF-8 list or CSV</label> <input id="campaign-link-file" type="file" accept=".txt,.csv,text/plain,text/csv" data-kit-tsv-field="links" data-kit-text-file disabled></p><p>Choose CSV for one exact destination heading: <code>url</code>, <code>Destination URL</code> or <code>Long URL</code>. Titles and short URLs are ignored. Source line means the physical start of each record. <a href="fictional-campaign-export.csv" download>Download the fictional export</a>. No column or URL is guessed, fetched, or sent.</p><label for="f-links">'+e(label)+'</label><textarea id="f-links" data-field="links" rows="7" maxlength="180000" autocomplete="off" spellcheck="false"></textarea>';
+      return '<p id="campaign-csv-input"><label for="campaign-link-file">Open a local UTF-8 list or CSV</label> <input id="campaign-link-file" type="file" accept=".txt,.csv,text/plain,text/csv" data-kit-tsv-field="links" data-kit-text-file disabled></p><p>Choose CSV for one exact destination heading: <code>url</code>, <code>Destination URL</code> or <code>Long URL</code>. Titles and short URLs are ignored. Source line means the physical start of each record. <a href="fictional-campaign-export.csv" download>Download the fictional export</a>. No column or URL is guessed, fetched, or sent.</p><section aria-labelledby="umami-campaign-example"><h2 id="umami-campaign-example">Try the two-record CSV from the Umami walkthrough</h2><p>In the <a href="https://github.com/umami-software/umami/discussions/4863">walkthrough</a>, the first title spans two physical lines: the missing campaign is on line 2, and the repeated source is on line 4. The corrected export changes only the two affected destination URLs.</p><p><button type="button" data-kit-demo="umamiBefore" disabled>Run the CSV with two findings</button> <button type="button" data-kit-demo="umamiAfter" disabled>Run the corrected CSV</button></p><p><a href="fictional-umami-campaign-before.csv" download>Download the original CSV</a> or <a href="fictional-umami-campaign-after.csv" download>download the corrected CSV</a>. For manual replay, choose CSV and enter <code>newsletter</code>, <code>email</code> and <code>launch</code> as the expected values. This does not test redirects or how Umami reports visits.</p></section><label for="f-links">'+e(label)+'</label><textarea id="f-links" data-field="links" rows="7" maxlength="180000" autocomplete="off" spellcheck="false"></textarea>';
     if(t.id==='ical-recurrence-range-roundtrip-check'){
       const first=key==='before',inputId='range-'+key+'-file';
       return (first?'<p>Compare one complete UTF-8 VCALENDAR per side (up to 100,000 characters and 4,000 physical lines each). A pair must share the exact unfolded UID, original RECURRENCE-ID value, time form and TZID. Moved DTSTART is not used to pair. To avoid false matches, repeated or unreadable keys are not compared.</p>':'')+
@@ -3440,8 +3440,11 @@ for(const [file,count,theme,category,zhCategory] of configs){
       for(const [name,fixture] of [['before',t.fields[0][2]],['after',t.fields[1][2]],['case-control',t.cleanFixture]])
         artifacts.set(base+'fictional-'+name+'.ics',fixture.replaceAll('\n','\r\n')+'\r\n');
     }
-    if(t.id==='campaign-tag-coverage')
+    if(t.id==='campaign-tag-coverage'){
       artifacts.set('tools/'+t.id+'/fictional-campaign-export.csv','\uFEFF'+t.csvFixture.replaceAll('\n','\r\n')+'\r\n');
+      artifacts.set('tools/'+t.id+'/fictional-umami-campaign-before.csv',t.quickDemos.umamiBefore.links+'\n');
+      artifacts.set('tools/'+t.id+'/fictional-umami-campaign-after.csv',t.quickDemos.umamiAfter.links+'\n');
+    }
     if(t.id==='ical-exdate-start-kind-review'){
       const base='tools/'+t.id+'/';
       artifacts.set(base+'fictional-mixed-exdate.ics',t.fields[0][2].replace(/\n/g,'\r\n')+'\r\n');

@@ -4,6 +4,16 @@ require('./commerce.js');
 const tool=globalThis.KitPack.find(x=>x.id==='campaign-tag-coverage');
 const clean='https://shop.example/?utm_source=letter&utm_medium=email&utm_campaign=spring';
 const head='source_line,parameter,issue\r\n';
+test('Umami walkthrough keeps the multiline title and changes only two destination tags',()=>{
+ const {umamiBefore:before,umamiAfter:after}=tool.quickDemos;
+ assert.deepEqual({...before,links:before.links.replace('utm_medium=email\n','utm_medium=email&utm_campaign=launch\n').replace('&utm_source=partner','')},after);
+ assert.equal(tool.reviewCsv(before),head+'2,utm_campaign,missing\r\n4,utm_source,repeated\r\n');
+ assert.equal(tool.reviewCsv(after),head);
+ for(const {links} of [before,after]){
+  assert.equal(tool.isFictionalRun({links:'\uFEFF'+links.replaceAll('\n','\r\n')+'\r\n'}),true);
+  assert.equal(tool.isFictionalRun({links:links.replace('shop.example','real.example')}),false);
+ }
+});
 test('findings preserve physical lines and distinguish missing, blank and duplicate tags',()=>{
  const links=clean+'\r\n  \r\nhttps://shop.example/?utm_source=private&ut%6d_source=%20&utm_medium=email#utm_campaign=private';
  assert.equal(tool.run({links}),'Row 1: complete\nRow 3: empty utm_source; repeated utm_source; missing utm_campaign');

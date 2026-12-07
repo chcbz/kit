@@ -332,7 +332,7 @@
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
       location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide')
     : (!location.search || entry !== null) && (!location.hash || ['#example','#worked-example'].includes(location.hash) ||
-      (id === 'campaign-tag-coverage' && location.hash === '#campaign-csv-input') ||
+      (id === 'campaign-tag-coverage' && ['#campaign-csv-input','#umami-campaign-example'].includes(location.hash)) ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||

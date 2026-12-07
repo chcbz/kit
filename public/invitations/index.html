@@ -544,6 +544,7 @@
       <h2 id="campaign-tag-handoff">Newsletter teams: hand off tag issues without exposing campaign URLs</h2>
       <p><a href="/tools/campaign-tag-coverage/#example">Try the two-link UTM example and download the tag findings</a>. Enter <code>Launch</code> as the expected campaign and rerun: the second link says <code>launch</code>, so it now needs review. Share the CSV without exposing URLs or tag values. Test real click destinations in the sending platform separately.</p>
       <p>Already have a link export? <a href="/tools/campaign-tag-coverage/#campaign-csv-input">Open the destination column directly</a>. In the fictional CSV a title wraps over two lines; the finding still points to physical line 2 in the original file. This checks destination URLs as written, not the short links or where they redirect.</p>
+      <p><a href="/tools/campaign-tag-coverage/#umami-campaign-example">Run the CSV from the Umami walkthrough before and after correction</a>. The report flags only lines 2 and 4; the corrected export has no findings.</p>
       <p>If a landing page has a lead form, a clean URL is only the first check. In your test environment, follow a fictional tagged link, submit a dummy record, then inspect the saved source, medium and campaign in the receiving system. A successful submission doesn’t prove those fields survived.</p>
     </section>
     <section aria-labelledby="pcb-assembly-handoff">

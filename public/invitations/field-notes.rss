@@ -2261,7 +2261,7 @@
       <title>Hand off UTM tag findings without sharing the campaign URLs</title>
       <link>https://kit.chcbz.net/tools/campaign-tag-coverage/#example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/campaign-tag-coverage/#example</guid>
-      <description>Try two fictional landing links or open a local CSV destination column without extracting it. The report keeps original physical lines even when a title wraps. It omits URLs and tag values; check redirect and lead-form behavior separately.</description>
+      <description>Try the Umami walkthrough's two-record CSV before and after correcting a missing campaign and a repeated source. The report keeps original physical lines even when a title wraps. It omits URLs and tag values; check redirect and lead-form behavior separately.</description>
       <category>Campaign handoff</category>
     </item>
     <item>

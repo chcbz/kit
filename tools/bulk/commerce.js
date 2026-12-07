@@ -848,6 +848,9 @@ pack.at(-1).reviewCsv=values=>{
 const campaignTags=['utm_source','utm_medium','utm_campaign'];
 const campaignLinkSample='https://shop.example/s?utm_source=letter&utm_medium=email\nhttps://shop.example/p?utm_source=x&utm_medium=social&utm_campaign=launch';
 const campaignCsvSample='Link,Title,Destination URL,,Status\nhttps://short.example/one,"First campaign\nnewsletter",https://shop.example/s?utm_source=letter&utm_medium=email,,Active\nhttps://short.example/two,Second campaign,https://shop.example/p?utm_source=x&utm_medium=social&utm_campaign=launch,,Active';
+const umamiCampaignCsv='Link,Title,Destination URL\nhttps://short.example/one,"Two physical lines\nin the title",https://shop.example/a?utm_source=newsletter&utm_medium=email\nhttps://short.example/two,Another link,https://shop.example/b?utm_source=newsletter&utm_source=partner&utm_medium=email&utm_campaign=launch';
+const umamiCampaignCorrected=umamiCampaignCsv.replace('utm_medium=email\n','utm_medium=email&utm_campaign=launch\n').replace('&utm_source=partner','');
+const umamiCampaignDemo=links=>({format:'csv',links,utm_source:'newsletter',utm_medium:'email',utm_campaign:'launch'});
 function campaignInput(raw,format){
  const src=String(raw??'');
  ok(src.length<=180000,'Use at most 180,000 characters.');
@@ -895,10 +898,11 @@ tool('campaign-tag-coverage','Campaign tag coverage','活动链接标记完整�
 pack.at(-1).reviewCsv=settings=>['source_line,parameter,issue',...campaignReview(settings).flatMap(({line,issues})=>issues.map(([kind,key])=>[line,key,kind].join(',')))].join('\r\n')+'\r\n';
 Object.assign(pack.at(-1),{
  csvFixture:campaignCsvSample,
+ quickDemos:{umamiBefore:umamiCampaignDemo(umamiCampaignCsv),umamiAfter:umamiCampaignDemo(umamiCampaignCorrected)},
  evidence:['https://github.com/AmoabaKelvin/ishortn.ink/issues/536','https://github.com/josecerv/search-costs-experiment/blob/059cfd507f25625385e7497b91a5b3d18e392efe/02_intervention_materials/email_campaigns/launch-prep/bitly-export.csv'],
  holdFailedFileInputs:true,
  validateTextFile(text){if(text.length>180000)fail('Use at most 180,000 characters.');},
- isFictionalRun({links}){return [campaignLinkSample,campaignCsvSample].includes(String(links??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,''));}
+ isFictionalRun({links}){return [campaignLinkSample,campaignCsvSample,umamiCampaignCsv,umamiCampaignCorrected].includes(String(links??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,''));}
 });
 function canonicalTarget(host){
  const raw=string(host).toLowerCase();
