@@ -44,6 +44,30 @@
   <p>Both versions contain three data records. One note loses everything after its embedded line break even though its key survives and the CSV is valid. <a href="/tools/csv-multiline-field-roundtrip-review/?via=kit-csv-guide#example">Run the fictional check</a> or download the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-before.csv" download>before CSV</a> and the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-after.csv" download>after CSV</a>. Use <code>row_key</code> and <code>notes</code>: expect one finding at before lines 2–3 and after line 5. A different note with two embedded breaks is preserved after reordering. This checks one selected column only.</p>
   <h4 id="csv-exact-line-endings">Check whether a quoted field changed from LF to CRLF</h4>
   <p>Download the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-before.csv" download>original</a>, <a href="/tools/csv-multiline-field-roundtrip-review/fictional-crlf-after.csv" download>changed export</a>, and <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-after.csv" download>preserving export</a>. In the <a href="/tools/csv-multiline-field-roundtrip-review/#example">multiline checker</a>, open the original and changed export rather than pasting them. Select <strong>Check exact CRLF, LF and CR inside fields</strong>. The quoted note keeps its Arabic text, comma and literal quotes, but its embedded LF becomes CRLF. Expect one finding. With the preserving export, expect zero even though the record separators and column order differ. The report does not include any note text.</p>
+  <details id="csv-python-line-ending-control">
+    <summary>Verify the three downloads independently with Python</summary>
+    <p>Save the files above in the same folder, without opening and resaving them in a spreadsheet. Python’s <a href="https://docs.python.org/3/library/csv.html#csv.reader">CSV reader</a> needs <code>newline=""</code> to retain embedded line endings. This fixture check compares the sequence of line endings inside the decoded <code>notes</code> field, not the separators between CSV records. It prints counts only.</p>
+    <pre style="max-width:100%;overflow:auto"><code>import csv
+import re
+
+def endings(filename):
+    with open(filename, encoding="utf-8-sig", newline="") as stream:
+        signature = {}
+        for row in csv.DictReader(stream, strict=True):
+            key = row["row_key"]
+            if not key or key in signature:
+                raise ValueError("Expected one nonempty key per row")
+            signature[key] = re.findall(r"\r\n|\n|\r", row["notes"])
+        return signature
+
+before = endings("fictional-lf-before.csv")
+for name in ("fictional-crlf-after.csv", "fictional-lf-after.csv"):
+    after = endings(name)
+    if before.keys() != after.keys():
+        raise ValueError("The exports contain different keys")
+    print(name, sum(before[key] != after[key] for key in before))</code></pre>
+    <p>Expected counts: <strong>1</strong> for the changed export and <strong>0</strong> for the preserving export. This short control compares line-ending sequences only; use the checker for positions and other differences in the selected field.</p>
+  </details>
   <section aria-labelledby="csv-copy-record-endings">
     <h3 id="csv-copy-record-endings">PostgreSQL COPY: one LF header can make a CRLF file fail</h3>
     <p>Download <a href="/tools/csv-record-terminator-review/fictional-mixed.csv" download>the mixed CSV</a> and <a href="/tools/csv-record-terminator-review/fictional-consistent.csv" download>the CRLF record control</a> without resaving them. They differ by one byte: a CR before the header’s LF. The LF inside the quoted note is unchanged, and neither final record has a trailing terminator. The <a href="/tools/csv-record-terminator-review/#example">browser check</a> locates the mismatch on physical line 1; it does not upload or fix either file.</p>
