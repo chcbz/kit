@@ -1526,7 +1526,7 @@ function page(t,theme,category,bundle,runner){
   const speakerOverlapNotes=webvtt?'<p id="speaker-overlap-example"><a href="#speaker-overlap-example" target="_blank" rel="noopener noreferrer">Open the fictional two-speaker SRT in a new tab</a>. Run to check that the minute rollover, overlap and multiline text survive. <a href="/caption-preflight/webvtt-for-html-video.html#speaker-minute-overlap">Compare with the expected WebVTT</a>.</p>':'';
   const audiobookNotes=t.audiobookAnchorExample?'<p id="audiobook-position-example"><a href="#audiobook-position-example" target="_blank" rel="noopener noreferrer">Open the fictional audiobook positions in a new tab</a>. One jump is 27 seconds late even though the totals match. For your own anchors, use an independently identified position in the audiobook, not the output of the same mapping in reverse. Offsets are observed minus expected; the one-second recommendation applies only to the declared duration total. <a href="/collections/print/epub-container-and-isbn-handoff.html#audiobook-position">Read the handoff example</a>.</p>':'';
   const rapidcsvExample=t.id==='csv-record-physical-line-locator'
-    ?'<section id="rapidcsv-empty-line-example"><h2>rapidcsv example: blank row or quoted blank line?</h2><p>In this six-line file, line 3 is inside the quoted field, but line 5 is a blank record. Compare data record 2 before and after skipping blank records. The final field contains a literal backslash and n.</p><p><button type="button" data-kit-demo="rapidcsvEmptyLines" disabled>Run the fictional rapidcsv example</button> · <a href="fictional-rapidcsv-empty-lines.csv" download>Download the six-line CSV</a></p></section>':'';
+    ?'<section id="rapidcsv-empty-line-example"><h2>rapidcsv example: blank row or quoted blank line?</h2><p>In this six-line file, line 3 is inside the quoted field, but line 5 is a blank record. Compare data record 2 before and after skipping blank records. The final field contains a literal backslash and n.</p><p><button type="button" data-kit-demo="rapidcsvEmptyLines" disabled>Run the fictional rapidcsv example</button> · <a href="fictional-rapidcsv-empty-lines.csv" download>Download the six-line CSV</a></p></section><section id="csv-boundary-readback"><h2>Reproduce four source records with CRLF and trailing empty cells</h2><p>Line 3 is still part of record 2, whose quoted field includes doubled quotes. Record 3 has a quoted empty field. Records 2 and 4 retain their third field even when empty. The final CRLF does not create line 6.</p><p><button type="button" data-kit-demo="boundaryRows" disabled>Run the fictional boundary example</button> · <a href="fictional-boundary-readback.csv" download>Download the CRLF CSV</a></p><p>Use the downloaded bytes for another parser. This tool checks source positions and field counts; it does not certify parser equivalence or measure performance.</p></section>':'';
   const inputFields=t.id==='csv-import-header-collision-review'
     ?['delimiter','data','matching','observedDelimiter','observed'].map(name=>t.fields.find(([key])=>key===name))
     :t.fields;
@@ -2729,6 +2729,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set('tools/'+t.id+'/fictional-rust-positions-lf.csv',t.rustFixture+'\n');
       artifacts.set('tools/'+t.id+'/fictional-rust-positions-crlf.csv',t.rustFixture.replaceAll('\n','\r\n')+'\r\n');
       artifacts.set('tools/'+t.id+'/fictional-rapidcsv-empty-lines.csv',t.quickDemos.rapidcsvEmptyLines.data+'\n');
+      artifacts.set('tools/'+t.id+'/fictional-boundary-readback.csv',t.quickDemos.boundaryRows.data.replaceAll('\n','\r\n')+'\r\n');
       artifacts.set('tools/'+t.id+'/fictional-closing-quote-error.csv',t.syntaxFixture.replaceAll('\n','\r\n')+'\r\n');
     }
     if(t.id==='csv-composite-key-integer-collision')artifacts.set('tools/'+t.id+'/fictional-composite-key.csv',t.fixture.replace(/\n/g,'\r\n')+'\r\n');
@@ -4338,6 +4339,7 @@ const csvGuideAlternates=[
   [0,'csv-saved-mapping-header-review','bagisto-example'],
   [1,'pandas-merge-null-key-preview','different-keys-example'],
   [2,'csv-identifier-roundtrip-review','dbt-seed-readback'],
+  [2,'csv-record-physical-line-locator','csv-boundary-readback'],
 ];
 if(csvGuideAlternates.some(([i,id,fragment])=>fs.readFileSync(path.join(ROOT,'public',csvGuidePaths[i]),'utf8')
    .split('href="/tools/'+id+'/?via=kit-csv-guide#'+fragment+'"').length!==2)||

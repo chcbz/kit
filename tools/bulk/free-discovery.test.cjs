@@ -1324,6 +1324,14 @@ test('Rust comparison fixtures map both newline encodings to the same editor pos
       'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\ndata,1,2,2,4,2,matched\r\nline,3,2,2,4,2,matched\r\ndata,2,3,5,5,2,matched\r\n');
   }
 });
+test('CSV boundary control keeps quoted newlines and trailing fields when imported with CRLF',()=>{
+ const tool=tools.get('csv-record-physical-line-locator'),demo=tool.quickDemos.boundaryRows;
+ const input={...demo,data:demo.data.replaceAll('\n','\r\n')+'\r\n'};
+ const report=tool.reviewCsv(input);
+ assert.equal(report,'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\nline,3,2,2,3,3,matched\r\nrecord,3,3,4,4,3,matched\r\nrecord,4,4,5,5,3,matched\r\nline,6,,,,,out_of_range\r\n');
+ assert.equal(tool.isFictionalRun(input),true);
+ assert.equal(tool.isFictionalRun({...input,data:input.data.replace('plain','altered')}),false);
+});
 test('rapidcsv empty-line example distinguishes blank source record, embedded blank line and backslash-n',()=>{
   const tool=tools.get('csv-record-physical-line-locator');
   const data='id,notes\n1,"top\n\nbottom"\n\n2,top\\nbottom';

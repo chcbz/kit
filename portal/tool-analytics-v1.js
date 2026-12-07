@@ -337,7 +337,7 @@
       (id === 'wmts-tile-matrix-limits-readback' && location.hash === '#openlayers-layer-edge') ||
       (id === 'protobuf-field-mask-json-path-preview' && location.hash === '#buf-fieldmask-roundtrip') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
-      (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file'].includes(location.hash)) ||
+      (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
       (id === 'flac-vorbis-comment-block-review' && ['#flac-comment-examples','#flac-comment-file'].includes(location.hash)) ||

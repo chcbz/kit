@@ -161,6 +161,7 @@ const lineLocatorExcelSample='sep=;\nid;memo\n1;"Example note\ncontinued"\n2;don
 const messageLocatorSample='guid,text,earlier_text\nfiction-01,"Morning, Ada!\n\nHe said ""ready"".","First draft\nSecond draft\nEnd of draft"\nfiction-02,All set,';
 const rustLocatorSample='id,notes\n6,"a\n\nb"\n8,ready';
 const rapidcsvLocatorSample='id,notes\n1,"top\n\nbottom"\n\n2,top\\nbottom';
+const boundaryLocatorSample='id,note,tag\n1,"said ""hi""\ncontinued",\n2,"",done\n3,plain,';
 const signedAmountSample='date,description,amount\n2026-01-03,"Groceries\ncredit",12.50\n2026-01-04,Bus,bad\n2026-01-05,Refund,-1.234\n2026-01-06,Parking,"5,25"';
 const signedRangeSample='amount\n9999999999.99\n-9999999999.99\n10000000000.00\n-10000000000.00\n000000000001.23';
 const splitAmountSample='memo,debit,credit\n"Coffee\nmeeting",4.25,0\nAdjustment,1.00,2.00\nPending,0.00,\nRefund,,5.00\nBuy,-1.00,';
@@ -2602,8 +2603,9 @@ globalThis.KitPack=[
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
    quickDemos:{messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rustPositions:{data:rustLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
-     rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,
+     rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
+     boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
+   isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
