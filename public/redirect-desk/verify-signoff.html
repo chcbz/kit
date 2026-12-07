@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="/portal-assets/pilot.css">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://metrics.chcbz.net/kit/tool-analytics-frame-v1.html; base-uri 'none'; form-action 'none'">
 <style>label{display:block;margin:.75rem 0}input,select,button{font:inherit;max-width:100%}input{display:block;margin:.3rem 0 .7rem}#sheet{scroll-margin-top:1.5rem}button{margin:.3rem .5rem .3rem 0;padding:.4rem .7rem}li{overflow-wrap:anywhere}#error{color:#842a22}</style>
-<script defer src="preflight.js?v=signoff-source-review1"></script><script defer src="verify-signoff.js?v=open-checks1"></script>
+<script defer src="preflight.js?v=signoff-source-review1"></script><script defer src="verify-signoff.js?v=launch-scope1"></script>
 <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-landings1"></script>
 </head><body><main data-kit-id="redirect-signoff-verifier"><nav aria-label="Site"><a href="./">← Redirect Desk</a></nav>
 <header><p class="kicker">Shopify migration · After merchant sign-off</p><h1>Did the revised file follow the merchant’s decisions?</h1>
@@ -42,7 +42,11 @@
 <label>Old store origin (optional)<input id="launch-old-origin" type="text" inputmode="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://old-store.example"></label>
 <label>New store origin (optional)<input id="launch-new-origin" type="text" inputmode="url" maxlength="512" autocomplete="off" spellcheck="false" placeholder="https://new-store.example"></label>
 <p id="launch-origin-error" role="alert"></p>
-<button id="download-launch" type="button">Download manual launch checklist CSV</button>
+<label for="launch-scope">Rows to include</label>
+<select id="launch-scope" aria-describedby="launch-scope-help launch-row-count"><option value="all">All eligible worksheet matches</option><option value="warning">Only matches with an in-file warning</option><option value="no-warning">Only matches without an in-file warning</option></select>
+<p id="launch-scope-help" class="muted">Use the warning-only file to hand off matches that point to another rule, a loop, or competing destinations. Review them before import. Rows without a warning still need a live browser check.</p>
+<p id="launch-row-count" role="status"></p>
+<button id="download-launch" type="button" disabled>Download manual launch checklist CSV</button>
 <p>Once you've filled in the observations, <a href="/tools/shopify-redirect-launch-evidence-review/?via=kit-redirect-guide#tool-csv-file">open your completed worksheet to check whether any PASS contradicts the recorded destination or status</a>. The tool does not need your store login.</p></div></section>
 <section><h2>What a match means</h2><p>The worksheet old path has exactly one distinct revised target, and its text exactly matches the approved target. Case, trailing slash and encoding are not normalized. An empty approval is never marked as a match. <a href="?example=rug-loop#results" target="_blank" rel="noopener noreferrer">Try a fictional match that leads to a redirect loop</a>. The first rule still matches; the pre-import note reports the loop or conflicting destinations found by comparing exact store-relative paths. It does not follow live redirects or determine the final URL. Run the <a href="check.html">full checker</a> to review the rest of the map.</p>
 <p>The outside-worksheet CSV lists revised paths with no corresponding worksheet decision, with all their distinct revised targets. They are not necessarily new, wrong or unapproved. To establish what changed, <a href="compare.html">compare the full baseline and revised maps</a>. Once imported, use the <a href="signoff-invite.html#live-check">separate live launch checklist</a>.</p></section>

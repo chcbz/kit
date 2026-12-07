@@ -109,13 +109,17 @@ const SignoffVerify = ((qa) => {
     const full=origin+path;
     try{return new URL(full).href===full?full:'';}catch{return '';}
   }
+  function launchRows(rows,followups,scope='all'){
+    if(!['all','warning','no-warning'].includes(scope))throw Error('Choose a launch checklist scope.');
+    return rows.filter(row=>canPrepareLiveCheck(row)&&(scope==='all'||Boolean(followups?.has(row.source))===(scope==='warning')));
+  }
   function launchWorksheet(rows,origins){
     const old=storeOrigin(origins?.old??'','Old store origin'), next=storeOrigin(origins?.next??'','New store origin');
     const prefill=Boolean(old||next);
     return qa.asCsv([
       ['old_path_from_file','approved_target_from_file','source_url','approved_destination_url',
         'observed_first_status_or_behavior','observed_final_url','result','checked_at_utc','next_action'],
-      ...rows.filter(canPrepareLiveCheck).map(row=>[row.source,row.approved,
+      ...launchRows(rows,origins?.followups,origins?.scope).map(row=>[row.source,row.approved,
         addOrigin(old,row.source),!prefill?'':row.approved.startsWith('/')?addOrigin(next,row.approved):row.approved,
         '','','','',nextHopActions[origins?.followups?.get(row.source)]??''])
     ]);
@@ -136,7 +140,7 @@ const SignoffVerify = ((qa) => {
   const rugOriginal=rugRevised+'\n/old-rug,/collections/rugs';
   const rugSecondHop=rugRevised+'\n/products/rug,/collections/rugs';
   const rugLoop=rugSecondHop+'\n/collections/rugs,/products/rug';
-  return {review,exceptions,csv,openChecksCsv,outsideCsv,canPrepareLiveCheck,launchWorksheet,labels,actions,nextHopActions,sampleSheet,sampleRevised,rugSheet,rugRevised,rugOriginal,rugSecondHop,rugLoop};
+  return {review,exceptions,csv,openChecksCsv,outsideCsv,canPrepareLiveCheck,launchRows,launchWorksheet,labels,actions,nextHopActions,sampleSheet,sampleRevised,rugSheet,rugRevised,rugOriginal,rugSecondHop,rugLoop};
 })(typeof module!=='undefined' ? require('./preflight.js') : RedirectQA);
 if(typeof module!=='undefined')module.exports=SignoffVerify;
 
@@ -150,9 +154,17 @@ if(typeof document!=='undefined')(() => {
   };
   const rugButtons=[...el('rug-scenarios').querySelectorAll('[data-rug]')];
   let generation=0, rows=[], issues=[],outsideRows=[],followups=new Map(),offset=0,isExample=false;
+  const launchScope=el('launch-scope'),launchCount=el('launch-row-count'),launchDownload=el('download-launch');
+  function showLaunchScope(){
+    const selected=SignoffVerify.launchRows(rows,followups,launchScope.value).length;
+    const eligible=SignoffVerify.launchRows(rows,followups).length;
+    launchCount.textContent=selected+' of '+eligible+' eligible worksheet rows will be downloaded. This is not a live verification.';
+    launchDownload.disabled=!selected;
+  }
   function clear(){
     rows=[];issues=[];outsideRows=[];offset=0;isExample=false;el('results').hidden=true;el('download-issues').hidden=true;el('download-outside').hidden=true;el('launch-export').hidden=true;el('rows').replaceChildren();
     el('filter').value='issues';el('status').textContent='';el('error').textContent='';
+    launchScope.value='all';launchCount.textContent='';launchDownload.disabled=true;
     followups=new Map();
     el('launch-old-origin').value='';el('launch-new-origin').value='';el('launch-origin-error').textContent='';
     el('launch-next-hop').hidden=true;el('launch-next-hop').textContent='';
@@ -203,6 +215,7 @@ if(typeof document!=='undefined')(() => {
     el('download-open-checks').hidden=!followups.size;
     el('download-outside').hidden=!outsideRows.length;
     el('launch-export').hidden=!eligible;
+    if(eligible)showLaunchScope();
     const notice=el('launch-excluded');
     if(notice){
       notice.hidden=!excludedMatches;
@@ -262,13 +275,15 @@ if(typeof document!=='undefined')(() => {
   el('download-outside').addEventListener('click',()=>{
     if(outsideRows.length)download(SignoffVerify.outsideCsv(outsideRows),(isExample?'example-':'')+'redirect-paths-outside-worksheet.csv');
   });
-  el('download-launch').addEventListener('click',()=>{
-    if(!rows.some(SignoffVerify.canPrepareLiveCheck))return;
+  launchScope.addEventListener('change',showLaunchScope);
+  launchDownload.addEventListener('click',()=>{
+    const scope=launchScope.value;
+    if(!SignoffVerify.launchRows(rows,followups,scope).length)return;
     const elError=el('launch-origin-error');
     elError.textContent='';
     try{
-      const options={old:el('launch-old-origin').value,next:el('launch-new-origin').value,followups};
-      download(SignoffVerify.launchWorksheet(rows,options),(isExample?'example-':'')+'redirect-launch-checklist.csv');
+      const options={old:el('launch-old-origin').value,next:el('launch-new-origin').value,followups,scope};
+      download(SignoffVerify.launchWorksheet(rows,options),(isExample?'example-':'')+'redirect-launch-checklist'+(scope==='all'?'':'-'+scope)+'.csv');
     }catch(error){elError.textContent=error.message;}
   });
   for(const id of ['launch-old-origin','launch-new-origin'])el(id).addEventListener('input',()=>{el('launch-origin-error').textContent='';});
