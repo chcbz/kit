@@ -1159,6 +1159,29 @@ async function readSmilContinuity(file){
  const source=new TextDecoder('utf-8',{fatal:true}).decode(raw).replace(/\r\n/g,'\n');
  return JSON.stringify(smilProjection(projected,smilExamples.includes(source)));
 }
+function smilMemberChoices(items,root,archive){
+ const seen=new Set(),choices=[];let skipped=0;
+ for(const [i,item] of items.entries()){
+   if(item.getAttribute('media-type')!=='application/smil+xml')continue;
+   const base=[root,item.parentElement,item].some(el=>el?.hasAttributeNS(xmlNs,'base'));
+   const path=base?null:relativeOpfMember(archive.path,item.getAttribute('href'));
+   if(path===null||!archive.hasMember(path)||seen.has(path)){skipped++;continue;}
+   if(choices.length>=500)throw Error('More than 500 distinct SMIL members. Open an extracted member instead.');
+   seen.add(path);choices.push({position:i+1,path});
+ }
+ return {choices,skipped};
+}
+async function selectSmilMembers(file,canceled){
+ const {items,root,archive}=await readOpfParts(file,canceled,true);
+ if(!archive)throw Error('Choose an EPUB 3 archive or an extracted SMIL file.');
+ const {choices,skipped}=smilMemberChoices(items,root,archive);
+ if(!choices.length)throw Error('No supported SMIL member is declared and present in this EPUB. Open the extracted SMIL if available.');
+ return {choices,skipped,async read(index){
+   const choice=choices[index];
+   if(!Number.isSafeInteger(index)||!choice)throw Error('Choose a declared SMIL member.');
+   return readSmilContinuity(new Blob([await archive.readMember(choice.path,131072)]));
+ }};
+}
 const smilDemoGap=smilDemo(smilExampleRows),smilDemoControl=smilDemo(smilControlRows),smilDemoUnverified=smilDemo(smilUnverifiedRows);
 function smilCapture(raw){
  let c;try{c=JSON.parse(raw);}catch{}
@@ -1185,11 +1208,11 @@ function smilTimingReport({capture}){
 }
 globalThis.KitPack=[
   {id:'epub-smil-audio-clip-continuity-review',title:'EPUB SMIL audio clip continuity review',zh:'EPUB SMIL 音频剪辑衔接核对',
-   desc:'Scan a local EPUB Media Overlay SMIL for timing gaps or overlaps between adjacent sibling par elements naming the same audio file. Mark editorial candidates without opening the audio.',
-   zhDesc:'读取本地 EPUB 媒体叠加 SMIL，检查相邻同级 par 中引用同一音频的剪辑是否存在间隙或重叠；仅提示编辑复核，不打开音频。',
+   desc:'Choose one declared Media Overlay SMIL from a local EPUB 3 archive, or open an extracted SMIL. Check gaps and overlaps between adjacent sibling par elements without opening the audio.',
+   zhDesc:'从本地 EPUB 3 中选择一份已声明的 SMIL，或直接打开提取的 SMIL。核对相邻剪辑的间隙或重叠，不打开音频。',
    evidence:['https://github.com/w3c/epubcheck/issues/494',spec+'#sec-smil-audio-elem',spec+'#clock-examples'],
    fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl},smilUnverified:{capture:smilDemoUnverified}},
-   fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,smilProjection,smilNanos,
+   fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,selectSmilMembers,smilMemberChoices,smilProjection,smilNanos,
    offlineInvalidFile:'epub-smil-continuity-file',
    isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified].includes(capture);},
    run:smilTimingReport,

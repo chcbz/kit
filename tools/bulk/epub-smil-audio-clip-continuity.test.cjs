@@ -58,3 +58,13 @@ test('file entry enforces bounds and rejects external XML declarations before in
   await assert.rejects(tool.readLocal(new Blob(['<!DOCTYPE smil SYSTEM "https://example.invalid/remote"><smil/>'])),/DOCTYPE/);
   await assert.rejects(tool.readLocal(new Blob([Buffer.from([0xc0,0xaf])])),/UTF-8/);
 });
+test('archive choices are declared, local, present, unique and retain OPF positions',()=>{
+  const root={hasAttributeNS:()=>false};
+  const item=(href,type='application/smil+xml',base=false)=>({parentElement:root,hasAttributeNS:()=>base,
+    getAttribute:key=>key==='href'?href:type});
+  const archive={path:'EPUB/package.opf',hasMember:path=>['EPUB/one.smil','EPUB/two name.smil'].includes(path)};
+  const {choices,skipped}=tool.smilMemberChoices([item('one.smil','audio/mpeg'),item('one.smil'),item('one.smil'),item('two%20name.smil'),
+    item('https://example.test/else.smil'),item('absent.smil'),item('one.smil','application/smil+xml',true)],root,archive);
+  assert.deepEqual(JSON.parse(JSON.stringify(choices)),[{position:2,path:'EPUB/one.smil'},{position:4,path:'EPUB/two name.smil'}]);
+  assert.equal(skipped,4);
+});

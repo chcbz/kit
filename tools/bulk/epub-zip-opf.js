@@ -42,10 +42,10 @@ async function kitZipMetadata(file,canceled,rootfile,{format,index,selected,incl
     i=next;
   }
   need(i===length,bounds);
-  async function member(name,missing){
+  async function member(name,missing,cap=Infinity){
     const m=members.get(name);
     need(m,missing);
-    const max=gerber?100000:format==='3MF'&&name!==index?4194304:524288;
+    const max=Math.min(cap,gerber?100000:format==='3MF'&&name!==index?4194304:524288);
     need(!m.disk&&!(m.flags&~0x080e)&&[0,8].includes(m.method)&&m.expanded>0&&m.expanded<=max&&
       m.compressed<=max+65536&&m.offset+30<start,
       'Unsupported, encrypted or oversized '+format+' metadata member.'+retry);
@@ -137,7 +137,7 @@ async function kitZipMetadata(file,canceled,rootfile,{format,index,selected,incl
   // An exact central-directory lookup, not a URL resolution or directory write.
   const data=await member(path,'The selected '+selected+' is absent from the '+format+' ZIP.');
   return includeDirectory?{data,path,hasMember:name=>members.has(name),
-    ...(format==='EPUB'?{readMember:name=>member(name,'The declared navigation document is absent from the EPUB ZIP.')}: {})}:data;
+    ...(format==='EPUB'?{readMember:(name,cap)=>member(name,'The selected metadata member is absent from the EPUB ZIP.',cap)}: {})}:data;
 }
 globalThis.KitEpubZip=(file,canceled,rootfile,includeDirectory=false)=>
   kitZipMetadata(file,canceled,rootfile,{format:'EPUB',index:'META-INF/container.xml',selected:'OPF package',includeDirectory});
