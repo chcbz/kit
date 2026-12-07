@@ -236,7 +236,7 @@
     const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope'].includes(entry))||
       (receiptPreflight&&['kit_receipt_guide','kit_receipt_offer'].includes(entry))||
       (captureGuide&&['field_notes_rss','kit_invitations','software_testing_weekly'].includes(entry))||
-      ((pdfTextGuide||catalogGuide||iiifSearchGuide)&&entryLabels.includes(entry))||
+      ((pdfTextGuide||catalogGuide||iiifSearchGuide||receiptGuide)&&entryLabels.includes(entry))||
       (id==='pdf-proof-final-trim-bleed-review'&&entry==='ai_tool_lab_builder_call');
     const redirectEntry=(redirectReview&&['kit_invitations','kit_redirect_desk','kit_redirect_guide'].includes(entry))||
       (id==='redirect-check'&&entry==='kit_redirect_review')||

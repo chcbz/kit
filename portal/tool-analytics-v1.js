@@ -196,6 +196,7 @@
   const receiptPilot = id === 'receipt-gap-review';
   const redirectReview = id === 'redirect-review-example';
   const receiptGuide = id === 'receipt-gap-workflow';
+  const receiptFilterExample = receiptGuide && location.hash === '#paid-bill-filter';
   const captureGuide = id === 'questionnaire-capture-guide';
   const pdfTextGuide = id === 'pdf-text-proof-guide';
   const iiifSearchGuide = id === 'iiif-search-target-guide';
@@ -247,6 +248,8 @@
     ? 'ai_tool_lab_builder_call'
     : signoffLaunchExample && location.search === '?example=launch-scope&via=kit-field-notes' ? 'field_notes_rss'
     : signoffLaunchExample && location.search === '?example=launch-scope&via=kit-invitations' ? 'kit_invitations'
+    : receiptFilterExample && location.search === '?via=kit-field-notes' ? 'field_notes_rss'
+    : receiptFilterExample && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : id === 'maplibre-line-gradient-source-check' && location.search === '?via=kit-print-guide' && location.hash === '#example' ? 'kit_print_guide'
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
@@ -299,7 +302,8 @@
     : receiptPilot
     ? (!location.search || entry !== null) && ['', '#interest','#choose-review','#inputs','#export-coverage','#export-readiness','#one-item-check','#deliverables','#example'].includes(location.hash)
     : receiptGuide
-    ? !location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash)
+    ? (receiptFilterExample && (!location.search || entry !== null)) ||
+      (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
     : captureGuide ? ['', '#onboarding-observation-card'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup'].includes(location.hash)
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
