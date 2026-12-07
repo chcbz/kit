@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SCORM ZIP triage: root manifest, launch path, and missing files · Kit</title>
+  <meta name="description" content="Separate a wrapped SCORM ZIP, a launch filename mismatch and a missing dependency. Try the fictional archive locally before testing your package in the LMS.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/scorm-zip-launch-triage.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/collections/media/">← Subtitle and media tools</a></nav>
+  <article>
+    <header><p class="kicker">Course delivery · before LMS upload</p>
+      <h1>When a SCORM ZIP won’t launch, check three separate things</h1>
+      <p>Find out whether the package is wrapped in an extra folder, whether the intended launch filename exists, or whether the launch page loads but a dependency does not. A successful filename check is not a successful LMS launch.</p>
+    </header>
+    <section><h2>1. Check the root of the archive</h2>
+      <p><a href="/tools/scorm-zip-root-manifest-check/#example">Run the wrapped and root-layout examples in the browser</a> without downloading them first. The buttons use the same archive entry names as the files below.</p>
+      <p><a href="/tools/scorm-zip-root-manifest-check/fictional-wrapped-course.zip" download>Download the fictional wrapped ZIP</a> and open it in the <a href="/tools/scorm-zip-root-manifest-check/#example">local SCORM ZIP checker</a>. Keep <code>launch/index.html</code> as the test launch path and select Run. Expect zero exact root manifests and one launch suffix under an extra folder.</p>
+      <p>Next, open the <a href="/tools/scorm-zip-root-manifest-check/fictional-root-layout.zip" download>same fixture with its wrapping folder removed</a>, keeping the identical launch path. Expect one exact root manifest and one exact launch entry. This contrast tests directory layout only; neither ZIP is an LMS upload sample.</p>
+      <p>The fixture is intentionally not a runnable course. In a real export, check the exact name <code>imsmanifest.xml</code> at the archive root, not <code>course/imsmanifest.xml</code> or <code>IMSMANIFEST.XML</code>. <a href="https://scorm.com/scorm-explained/technical-scorm/content-packaging/">Rustici’s content packaging reference</a> describes the root requirement.</p>
+      <p>If the export is an <code>.h5p</code> file, a root <code>h5p.json</code> is expected instead. Do not repack it as SCORM: <a href="/tools/h5p-library-version-presence-review/#version-presence-example">check the exact H5P library versions</a> and confirm the recipient supports the format.</p>
+    </section>
+    <section id="canvas-question-banks">
+      <h2>Canvas question banks: check the source before blaming the import</h2>
+      <p>A Canvas <code>.imscc</code> course export is not a SCORM launch test. <a href="/tools/canvas-imscc-question-bank-inventory/fictional-banks.imscc" download>Download the fictional Canvas cartridge</a>, then <a href="/tools/canvas-imscc-question-bank-inventory/#bank-inventory-example">open the local question bank inventory</a> and run it. Expect two bank-only files with three direct items, one ordinary assessment, and one manifest-listed QTI file that is missing.</p>
+      <ul>
+        <li><strong>Banks are present:</strong> save the position-only CSV as your source baseline before a draft import. Compare with the destination's own inventory afterward; the CSV does not verify imported questions or resolve bank references.</li>
+        <li><strong>Only assessments were found:</strong> check the export scope and ask how the banks were exported. Zero bank-only files in this scan does not mean the destination lost them, and it says nothing about parts of the archive this check does not read.</li>
+        <li><strong>A listed file is missing or unreadable:</strong> record the source finding before testing any importer. Do not count that file as an empty bank.</li>
+      </ul>
+      <p lang="zh-CN">这是 Canvas 源文件复核，不是 SCORM 启动检查。虚构包有 2 个独立题库、3 道直接题目、1 份普通测验和 1 项清单声明但缺失的文件。先记录源包，再比较目标系统；本工具不判断导入成功，也不上传课程内容。</p>
+    </section>
+    <section><h2 id="launch-filename">2. Check the item’s resource and the actual launch filename</h2>
+      <p>If the ZIP root is right but an item has no launch target, <a href="/tools/scorm-item-resource-reference-check/#example">check the resource ID referenced by that item</a>. The fictional ZIP has two broken references: one differs only by case and one has no matching declaration. The corrected manifest has three exact matches. This step does not verify whether any resource’s launch file exists.</p>
+      <p>If you know the final relative filename inside the ZIP, compare it character for character, including case. In the <a href="/tools/scorm-zip-root-manifest-check/#example">local checker</a>, select <strong>Run the launch case mismatch</strong>. The root-layout ZIP has <code>launch/index.html</code>, but the lookup asks for <code>Launch/Index.html</code>. Expect zero exact matches and one case-only candidate, with the actual name on input line 2. The wrapped example instead points to <code>course/launch/index.html</code> under an extra folder. These are clues, not replacements you should apply without checking the resource. Two identical exact entries are ambiguous, not a pass.</p>
+      <p>When you swap a sample for your own ZIP, the checker clears the untouched example launch filename. You can run just the root check. If you typed a launch path yourself, the checker keeps it; confirm it applies to the new ZIP. Use the launch resource for the intended item and account for its base path or URI encoding before entering a literal ZIP filename. Don’t paste a full LMS URL, a query string, or a raw encoded reference.</p>
+      <p id="launch-case-siblings">If the archive includes both <code>launch/index.html</code> and <code>launch/Index.html</code>, a lookup for the first still has one exact match. The checker also shows the case sibling’s input line. Before relying on the exact match, verify the spelling in the resource and check how the target extraction or hosting environment handles both names. The report does not predict which file an LMS will serve.</p>
+      <p>The same distinction applies at the root: one exact <code>imsmanifest.xml</code> plus <code>IMSMANIFEST.XML</code> is not equivalent to one unambiguous manifest. Resolve the two names before testing a learner launch.</p>
+    </section>
+    <section><h2 id="course-assets">3. If the names match, check what the learner actually gets</h2>
+      <p><a href="/tools/scorm-zip-relative-asset-readback/#example">Try the fictional script and stylesheet check</a>. Enter one exact HTML filename from the ZIP and paste its relative <code>src</code> or stylesheet <code>href</code> values, one per line. The example has a matching stylesheet, a script with different letter case, and a missing script. The CSV reports line numbers and result codes only.</p>
+      <p>If the HTML sets a different base URL, or the request starts at the web server root, establish the real deployment base first. This check uses the HTML file’s directory and does not follow CSS imports, runtime requests, or dependencies declared elsewhere.</p>
+      <p>In an authorized draft LMS activity, reproduce the issue as a test learner. Separate a missing launch document from a failed script or stylesheet request after the document loads. Use the failing request to identify the expected archive filename only if you can map it confidently. For example, the <a href="https://github.com/exelearning/exelearning/issues/2387">eXeLearning export report</a> describes a drag-and-drop activity that appeared but could not initialize because a required script was missing from the archive.</p>
+      <p>Record the package revision, which step failed, and the request category or status. Keep private course URLs, filenames and learner data out of public support threads unless you have permission to share them. The checker reads ZIP directory names locally; it does not open content, follow dependencies, or certify LMS behavior.</p>
+    </section>
+    <section><h2 id="launch-handoff">Hand off what was checked, and what was not</h2>
+      <p><a href="scorm-zip-launch-handoff-template.txt" download>Download the blank launch handoff worksheet (TXT)</a>. Keep it with the exact package revision. Leave the LMS test as <strong>Not checked</strong> if you only checked the archive. If the launch document loaded but a script failed, record those as separate outcomes, with the failing request category or status if observed.</p>
+      <p><strong>Example handoff:</strong> “Revision B: one exact root manifest; the intended resource resolves to an exact launch entry. In an authorized learner test, the launch document loaded; one script request returned 404. Builder to check packaging, then QA to retest the same activity.” This is a fictional report, not a claimed SCORM conformance result.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

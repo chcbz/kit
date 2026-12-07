@@ -1,0 +1,6 @@
+sku,field,evidence_ref,label_text,listing_text,decision,proposed_text,review_note
+DEMO-001,net_content,photo-A/front,50 mL,50ml,EDIT,50 mL,Match the label spacing and capitalisation.
+DEMO-001,ingredients,photo-A/back,,Water; Glycerin,HOLD_UNREADABLE,,Retake the back label photo before approving or changing this field.
+DEMO-001,price,photo-A/all-panels,,USD 12.00,HOLD_NO_LABEL_VALUE,,Confirm the approved price source separately.
+DEMO-002,net_content,photo-B/front,100 mL,100 mL,MATCH,,Verified from the correct variant.
+DEMO-002,usage_directions,photo-B/back,"Apply to clean skin, then rinse.",Apply to clean skin then rinse.,EDIT,"Apply to clean skin, then rinse.",Preserve the printed punctuation.

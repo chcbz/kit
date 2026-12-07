@@ -1,0 +1,16 @@
+Merchant price readback (blank)
+Keep completed copies internal. Do not place a test order or include customer details.
+
+Variant / options (internal reference):
+Market / currency:
+Quantity and comparable tax basis:
+Observation date, time and timezone:
+Effective feed field (price or active sale_price):
+Feed amount and currency:
+Selected variant on landing page, amount and currency:
+Checkout item amount and currency, or NOT CHECKED:
+
+Mismatch and where it first appears:
+Owner of the next check:
+Expected price confirmed by:
+Retest time and outcome:

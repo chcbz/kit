@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>When Shopify inventory changeFromQuantity does not match · Kit</title>
+  <meta name="description" content="A fictional Shopify Admin API 2026-04 incident: distinguish a stale old value, an omitted guard, explicit null and a location missing from one readback page.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/shopify-inventory-write-review.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="When Shopify inventory changeFromQuantity does not match">
+  <meta property="og:description" content="A three-location worked example and a safe handoff for Shopify inventory guard findings.">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Site"><a href="/collections/commerce/">← Commerce and migration tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Shopify integration · Worked example</p>
+      <h1>When Shopify inventory <code>changeFrom<wbr>Quantity</code> does not match</h1>
+      <p>An old-value mismatch can be a sign of intervening stock movement. It is not a reason to disable the guard or to retry unchanged. This example uses fictional data with the Shopify Admin API 2026-04 variables shape. Nothing is sent to Shopify.</p>
+      <p><a href="/tools/shopify-inventory-change-from-quantity-review/#example">Open the fictional case in the browser checker</a>.</p>
+    </header>
+    <section aria-labelledby="incident">
+      <h2 id="incident">The incident: three locations, one item, one selected state</h2>
+      <p>Download the <a href="shopify-change-from-variables-example.json" download>fictional variables JSON</a> and the <a href="shopify-inventory-state-example.json" download>fictional readback JSON</a>. The plan says to set <code>available</code> to 9 at three locations. Run the check using these two files.</p>
+      <ul>
+        <li><strong>Row 1:</strong> Expected old value 7, readback 7. This matches the supplied snapshot, not necessarily the current store.</li>
+        <li><strong>Row 2:</strong> Expected 6, readback 7. Confirm what changed since the plan was prepared before deciding whether 9 is still the right target.</li>
+        <li><strong>Row 3:</strong> The old value is explicitly <code>null</code>. This bypasses the Shopify comparison; it is not the same as omission.</li>
+      </ul>
+      <p>Try deleting the entire <code>changeFromQuantity</code> member in row 3 in a local copy of the variables. Keep the JSON valid. Run it again: the row now reports a missing guard, not a disabled guard. Do not perform either experiment against a live store.</p>
+    </section>
+    <section aria-labelledby="handoff">
+      <h2 id="handoff">What to hand back to the plan owner</h2>
+      <ol>
+        <li>Record the shop, state, cutoff and plan revision in your internal incident record. Compare the exact item and location; <code>on_hand</code> is not an alternate source of <code>available</code>.</li>
+        <li>If a location is not in this response page, leave it unresolved. Use the <a href="shopify-inventory-state-readonly.graphql" download>read-only query</a> in your authorized client for another page or a fresh readback. Keep pages and timestamps identifiable.</li>
+        <li>Share the findings CSV with the unchanged plan retained internally. It carries plan-row positions and reason codes only. Keep quantities, IDs and credentials out of public reports.</li>
+      </ol>
+      <p>The tool does not validate shop identity, permissions, the mutation or idempotency. A matching snapshot does not approve a stock update. Refer to <a href="https://shopify.dev/docs/api/admin-graphql/2026-04/mutations/inventorySetQuantities">Shopify's versioned mutation documentation</a> when reviewing the application code.</p>
+      <p>If the underlying physical count looks off, <a href="/tools/shopify-on-hand-inventory-state-tieout/#example">check the on-hand state arithmetic separately</a>.</p>
+    </section>
+    <section lang="zh-CN" aria-labelledby="zh-note">
+      <h2 id="zh-note">中文摘要：旧值不符，先查库存变化</h2>
+      <p>示例第 1 行仅与快照一致；第 2 行旧值是 6，读取值是 7，应先核对库存变动，再决定原目标数量是否仍然正确；第 3 行显式填了 null，表示跳过保护，不等于字段缺失。仓点不在本页也不代表库存是零。<a href="/tools/shopify-inventory-change-from-quantity-review/#example">打开示例</a>，不连接真实店铺。</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

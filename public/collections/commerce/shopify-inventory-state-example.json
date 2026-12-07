@@ -1,0 +1,13 @@
+{
+  "data":{"inventoryItem":{"id":"gid://shopify/InventoryItem/501","inventoryLevels":{"pageInfo":{"hasNextPage":true},"nodes":[
+    {"location":{"id":"gid://shopify/Location/101"},"quantities":[
+      {"name":"on_hand","quantity":12},{"name":"available","quantity":7},{"name":"committed","quantity":3},{"name":"reserved","quantity":1},{"name":"damaged","quantity":0},{"name":"safety_stock","quantity":1},{"name":"quality_control","quantity":0},{"name":"incoming","quantity":9}
+    ]},
+    {"location":{"id":"gid://shopify/Location/102"},"quantities":[
+      {"name":"on_hand","quantity":11},{"name":"available","quantity":7},{"name":"committed","quantity":3},{"name":"reserved","quantity":1},{"name":"damaged","quantity":0},{"name":"safety_stock","quantity":1},{"name":"quality_control","quantity":0}
+    ]},
+    {"location":{"id":"gid://shopify/Location/103"},"quantities":[
+      {"name":"on_hand","quantity":12},{"name":"available","quantity":7},{"name":"committed","quantity":3},{"name":"damaged","quantity":0},{"name":"safety_stock","quantity":1},{"name":"quality_control","quantity":0}
+    ]}
+  ]}}}
+}

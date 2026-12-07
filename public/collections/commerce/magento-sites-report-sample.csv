@@ -1,0 +1,4 @@
+approved_source_line,observed_source_line,website_code,finding
+2,2,base,extra_website
+3,3,b2c,missing_website
+4,,,observed_sku_unverified

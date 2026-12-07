@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Three findings in one SRT cue — a worked delivery check</title><meta name="description" content="A short SRT example shows how to check overlap, line length and reading speed separately before a client handoff."><link rel="canonical" href="https://kit.chcbz.net/caption-preflight/worked-example.html"><style>*{box-sizing:border-box}body{max-width:760px;margin:0 auto;padding:22px;background:#f6f6ef;color:#20372f;font:17px/1.6 system-ui,sans-serif}h1{font-size:clamp(2.3rem,7vw,3.7rem);line-height:1.05;letter-spacing:-.045em}a{color:#185842}pre{background:white;border:1px solid #ccd6ca;padding:14px;border-radius:8px;overflow-x:auto;font-size:.88rem}li{margin:.6em 0}small{color:#476251}h2{line-height:1.2}</style></head><body><nav><a href="./">← Caption Preflight</a></nav><main><p><small>WORKED EXAMPLE / SRT HANDOFF</small></p><h1>Three findings in one subtitle cue.</h1><p>A single cue can need more than a line break. Take these two synthetic cues from the built-in example:</p>
+<pre>1
+00:00:01,000 --> 00:00:03,000
+A quiet street.
+
+2
+00:00:02,750 --> 00:00:04,000
+The camera pans across the empty square as morning breaks.</pre>
+<h2>Use the client's rules, not a universal preset</h2><p>For this example only, check a 42-character line cap and 20 characters per second. Delivery specs can differ: the <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide">Netflix English (USA) style guide</a>, for instance, distinguishes adult and children's reading speeds. This is an independent example, not a Netflix compliance test.</p>
+<ol><li><b>Overlap:</b> cue 1 ends at 3.000 s while cue 2 starts at 2.750 s: 250 ms of overlap. Review the actual scene and speech before changing either time.</li>
+<li><b>Line length:</b> cue 2 has 58 characters in one line (spaces and punctuation count), exceeding the example limit of 42.</li>
+<li><b>Reading speed:</b> 58 characters in 1.250 s is 46.4 CPS. A new line alone does not create more viewing time. Review wording or timing against the source and the brief; a timing change must not introduce a new overlap.</li></ol>
+<p><a href="./">Open Caption Preflight</a> and choose <b>Try example</b>. Change a limit to match a client brief, then download the finding list. It contains cue numbers, timestamps and the selected thresholds, not the caption text.</p>
+<h2>Check encoding separately</h2><p>A clean cue report does not make the source file UTF-8. <a href="utf8/?example=utf16">Open a built-in UTF-16 example and download its UTF-8 copy</a>, or <a href="utf8/?example=utf8-bom">try removing a UTF-8 BOM</a> if a client requires plain UTF-8. Both examples use fictional subtitles.</p></main></body></html>

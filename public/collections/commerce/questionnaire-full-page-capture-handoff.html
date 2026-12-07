@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Capture a multi-step questionnaire on desktop and mobile · Kit</title>
+  <meta name="description" content="Plan a two-device questionnaire capture, take a full-page screenshot of each agreed state, and check the files before handing them off. Includes a three-state example index.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=questionnaire-guide2"></script>
+</head>
+<body><main data-kit-id="questionnaire-capture-guide">
+  <nav aria-label="Site"><a href="/collections/commerce/">← Commerce and migration tools</a></nav>
+  <article>
+    <header><p class="kicker">Web QA · screenshot delivery</p><h1>How to capture a multi-step questionnaire on desktop and mobile</h1>
+      <p>A full-page screenshot shows one scrollable state. It can’t show questions that only appear after you select <strong>Next</strong>. Capture each agreed state separately, including the final confirmation when you are allowed to trigger it.</p>
+    </header>
+    <section><h2>1. Agree on the path and name the states before you start</h2>
+      <p>For a fictional three-state form, use <code>001</code> for Welcome, <code>002</code> for Questions, and <code>003</code> for Confirmation. <a id="capture-example-index" href="questionnaire-capture-index-example.tsv" download>Download the six-row example index</a>. Duplicate the rows for a second branch rather than assuming both paths have the same states. Keep branch sets in separate folders.</p>
+      <p>Use a test session and synthetic answers. If submitting would contact someone, trigger a real workflow, or write production data, use an authorized test environment or label confirmation as not captured. A blocked state is not proof of completion.</p>
+    </section>
+    <section><h2>2. Take one full-page capture per state</h2>
+      <p><strong>Desktop:</strong> In Chrome, open DevTools, open its Command Menu (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> or <kbd>⌘</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>), and choose <strong>Capture full size screenshot</strong>. Save it as <code>desktop-001.png</code>, and repeat after each agreed state change. Wait for the state to settle; if content loads as you scroll, first inspect the whole page. If the form sits in an independently scrolling panel, check that all questions and controls are actually present in the capture rather than trusting the image height.</p>
+      <p><strong>Phone:</strong> Repeat the same path on the requested physical device if the scope calls for one. Use the system or browser scrolling-capture option if it supports that page, and save one PNG or PDF per state: <code>mobile-001.png</code>, <code>mobile-002.png</code>, and so on. If only manual stitching works, overlap adjacent views and check that no text or options were lost at the seams. Desktop emulation is an alternative only when agreed; label it as emulated.</p>
+      <p>Reference: <a href="https://developer.chrome.com/docs/devtools/command-menu">Chrome DevTools Command Menu</a> and <a href="https://playwright.dev/docs/screenshots#full-page-screenshots">Playwright’s definition of a full-page screenshot</a>.</p>
+    </section>
+    <section><h2>3. Check the index, then inspect the images</h2>
+      <p>Sort the filenames by device and compare them with the original index. Mark a missing number, a number listed twice, or a number beyond the agreed final state. For example, if the mobile set contains <code>mobile-001.png</code>, <code>mobile-003.png</code> and <code>mobile-003.pdf</code>, state 002 is missing and state 003 has two versions. Keep only the intended version, and check whether state 002 can be captured without changing the scope.</p>
+      <p>Open the actual deliverables separately. Verify questions and options are legible, stitching did not duplicate or cut rows, and confirmation is genuine. Record device/browser, scope and any missing or blocked states in the handoff. Share only authorized screenshots and crop or redact test account identifiers before sending.</p>
+    </section>
+    <section id="onboarding-observation-card"><h2>When an onboarding step fails, hand off what someone can retest</h2>
+      <p>A screenshot of a stalled form does not show the action, the expected destination or how long the tester waited. Use one row per observed outcome. <a id="onboarding-example-index" href="onboarding-observation-card.tsv" download>Download the fictional example card and outcome log</a>.</p>
+      <p>If your client also asks for numbered steps, a screenshot, and a recording for each actual defect, <a href="/tools/bug-report-evidence-handoff-review/#bug-evidence-example">compare the bug worksheet against the final attachments</a>. Select all the attachments you plan to send, not the files still in your working folder. The checker uses only their names and catches missing handoff pieces; you still need to open the media and confirm they show the described failure.</p>
+      <p>If the brief asks for screenshots but not a recording, <a href="/tools/bug-report-evidence-handoff-review/#screenshot-only-example">try the screenshot-only worksheet</a>. Its first screenshot is listed and the second is missing. Keep the recording column blank unless you plan to send a clip; a named clip still has to match the delivery folder. This check does not evaluate the mobile site or the screenshots themselves.</p>
+      <p>Match filenames exactly. If the worksheet says <code>proof.png</code> but the folder lists only <code>Proof.PNG</code>, the report marks a case-only mismatch instead of an unlisted attachment. If more than one file differs only in ASCII letter case, the report flags an ambiguous choice. Verify the intended file and update the worksheet yourself; the checker never guesses or changes a name.</p>
+      <dl>
+        <dt><strong>Reproduced failure</strong></dt>
+        <dd>In a fictional staging session, selecting <strong>Continue</strong> on step 2 should open Review. The page kept showing “Saving…” after 15 seconds, twice from a fresh draft. Attach the <a id="onboarding-example-image" href="onboarding-observation-after.svg" download>synthetic after-action reference</a> beside the exact steps. Report the visible state, not an assumed server cause.</dd>
+        <dt><strong>Passed in this run</strong></dt>
+        <dd>Opening the Welcome page displayed Start as expected in the recorded browser and viewport. This is one observation, not confirmation on all browsers.</dd>
+        <dt><strong>Not run</strong></dt>
+        <dd>Confirmation was outside the authorized staging scope. No submission was attempted and there is no screenshot. Do not treat it as a failure, a pass or a missing file to recreate.</dd>
+      </dl>
+      <p>Keep the environment, action, expectation, observation and evidence filename together. Before handing over a screenshot, remove accounts, tokens and personal data. These are practice materials, not findings from a client site.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

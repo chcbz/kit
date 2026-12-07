@@ -1,0 +1,12 @@
+1
+00:00:59,999 --> 00:01:00,120
+Speaker A: Check A & B.
+Keep the second line.
+
+2
+00:01:00,000 --> 00:01:00,080
+Speaker B: Right.
+
+3
+00:01:00,120 --> 00:01:01,100
+Speaker A: Next item.

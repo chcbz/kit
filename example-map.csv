@@ -1,0 +1,10 @@
+Redirect from,Redirect to
+/old-lamp,/lighting
+/lighting,/collections/lighting
+/uk-sale,/sale
+/sale,/uk-sale
+/old-rug,/products/rug
+/old-rug,/collections/rugs
+/old-mug,/products/mug
+/old-mug,/products/mug
+/linen,/collections/linen

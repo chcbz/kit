@@ -1,0 +1,47 @@
+Receipt Gap Review — private preflight for a possible US$29 pilot
+
+Keep this checklist with your own records. Do not send it or attach statements,
+receipts, credentials, account numbers or client names to an interest form.
+
+1. Scope
+[ ] I am reviewing one account, one month of bank payments and one currency.
+[ ] Each of the two exports has at most 100 data rows (excluding its header).
+    For two CSV copies, use the local record counter:
+    https://kit.chcbz.net/tools/receipt-pilot-csv-capacity-check/#receipt-capacity-inputs
+
+2. Bank side
+[ ] My bank CSV shows transaction date, description and outgoing amount.
+[ ] I checked the date range and payment count against the source view.
+[ ] If the sheet uses signed amounts, I know how it marks outgoing payments.
+[ ] I have put unclear transfers and incoming credits aside for review.
+    Matching amounts do not establish that a credit reverses a debit.
+[ ] I can identify source rows without copying account numbers into a handoff.
+
+3. Document side
+[ ] My separate receipt or invoice index shows document date, vendor and total.
+    If the documents are ready but there is no list, build a private one:
+    https://kit.chcbz.net/receipt-gap-review/receipt-index-template.csv
+[ ] It comes from actual documents, not from a second copy of the bank CSV.
+    I traced one known payment to the posted bank record and its document
+    row to an original bill or receipt, even if both came from the same app.
+    A posted account ledger is not a document index. Use the separate worksheet:
+    https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#bank-versus-ledger
+[ ] It includes relevant earlier-dated documents if paid in the chosen month.
+[ ] No "Unpaid only" filter or export row limit hides relevant documents.
+    "Not in this export" is not proof that a document is missing.
+    I did not trim either list just to fit the 100-row limit.
+
+4. Decide whether this pilot fits
+[ ] I want a one-off exception CSV and draft questions for the client.
+[ ] I do not need receipt entry, multi-account reconciliation, a signed
+    financial review, OCR, posting or tax advice.
+Try one unresolved item in your own workflow (private or fictional):
+[ ] The client can identify the payment by date, description and amount.
+[ ] The message says exactly what to send or confirm.
+[ ] After a partial reply, the client can see what is still open.
+If your current process covers all three, skip the pilot. A document export
+alone is not a client follow-up list.
+
+If only one export is ready, keep the other open. A folder of PDFs is not an index.
+If a section does not fit, you can still use the public sample worksheet for free.
+The price page records interest only; it is not checkout or an upload request.

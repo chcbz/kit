@@ -1,0 +1,19 @@
+MOODLE VIDEO CAPTION READBACK — draft activity / authorized test learner
+
+Course or lesson reference (non-sensitive):
+Saved activity revision / video revision:
+Track label / language:
+Browser / date:
+
+Mark each item: passed / failed / not checked
+[ ] Saved activity opens in the authorized learner view
+[ ] Captions menu lists the expected track label
+[ ] At the opening cue, wording and timing match the video
+[ ] At a middle cue, wording and timing match the video
+[ ] At a late cue, wording and timing match the video
+[ ] Relevant non-speech sounds are conveyed where needed
+
+First failed check, observed player behavior, and next owner:
+
+Do not send private URLs, accounts, student details or caption text with
+this record. Playback checks alone are not accessibility certification.

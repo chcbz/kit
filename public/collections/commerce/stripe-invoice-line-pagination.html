@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stripe Invoice Lines Missing After the First Page? · Kit</title>
+  <meta name="description" content="Check Stripe invoice lines.has_more and the saved starting_after cursor. Try clean, overlapping and empty next-page JSON examples offline without an API key.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Stripe Invoice Lines Missing After the First Page?">
+  <meta property="og:description" content="Work through clean, overlapping and empty Stripe invoice line pages with saved JSON. No API calls or API key.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Kit Field Notes</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header><p class="kicker">Billing handoff · Worked example</p>
+      <h1>Stripe invoice lines missing after the first page?</h1>
+      <p>Check the saved invoice’s <code>lines.has_more</code> first. If it is true, the embedded <code>lines.data</code> is not the full list. If you already saved the next response, <a href="#empty-next-page">see how to handle an empty page</a> or try the overlap exercise below.</p>
+    </header>
+    <section id="missing-lines">
+      <h2>Where to look for the rest of a Stripe invoice’s lines</h2>
+      <p><a href="https://docs.stripe.com/api/invoices/invoice_lines">Stripe’s invoice-line endpoint</a> lists the lines for one invoice; it is separate from the endpoint that lists invoices. For a new export, collect from the dedicated list from its first page and follow <a href="https://docs.stripe.com/api/pagination">Stripe’s pagination rules</a> until the response says <code>has_more: false</code>. Don’t append the embedded lines to that first page as if they were new rows. Don’t infer an invoice total or coverage period from a truncated response.</p>
+      <p>To diagnose an existing capture instead, keep two consecutive responses from the same invoice and account. The actual <code>starting_after</code> for the later request should be the last line item ID of the earlier page, not the invoice ID. A matching cursor alone does not rule out repeated rows or a capture from a different run.</p>
+    </section>
+    <section>
+      <h2>Start with a clean transition</h2>
+      <p>Download the <a href="/tools/stripe-invoice-line-page-handoff/fictional-invoice.json" download>fictional invoice</a> and <a href="/tools/stripe-invoice-line-page-handoff/fictional-next.json" download>clean next page</a>. Open the <a href="/tools/stripe-invoice-line-page-handoff/?via=kit-stripe-guide">invoice line checker</a>, choose the files in the earlier and following fields, then enter <code>il_KitDemoB</code> as the saved <code>starting_after</code>. Run the check. The cursor matches, and the following page supplies one line with no overlap.</p>
+    </section>
+    <section>
+      <h2>Keep the cursor; replace the response</h2>
+      <p>Open the <a href="/tools/stripe-invoice-line-page-handoff/fictional-overlap.json" download>overlapping next page</a> in the following field. Leave the earlier invoice and cursor unchanged. This time the result reports one repeated line ID across the two pages and does not verify the continuation. The report gives a count, not the ID.</p>
+      <p>With your own captures, use the response from the same invoice and account and the cursor from the actual request. Do not edit the cursor to force a match. A clean result only describes those two captures; it does not prove that outside pages were collected or that the invoice stayed unchanged.</p>
+      <p>The Kit checker does not send requests, ask for API credentials, or write billing data.</p>
+    </section>
+    <section id="empty-next-page">
+      <h2>What if has_more was true but the next page is empty?</h2>
+      <p>Keep the same earlier invoice and cursor. Replace only the following file with the <a href="/tools/stripe-invoice-line-page-handoff/fictional-empty.json" download>empty next-page sample</a>. It says <code>has_more: false</code> and has no rows. The checker marks this handoff unverified rather than treating the earlier rows as complete.</p>
+      <p>Before using your own empty capture, verify the request path, account and mode, the cursor actually sent, and whether the captures were made against the same invoice state. No cause is proven by these two files alone.</p>
+    </section>
+    <section id="zh-note" lang="zh-CN">
+      <h2>中文摘要</h2>
+      <p>发票外层的 <code>lines.has_more</code> 为 true 时，内嵌明细还不完整。先导入虚构发票和正常下一页，填入游标 <code>il_KitDemoB</code>；保持游标不变，换成重叠样本会报告一条重复，换成<a href="#empty-next-page">空页样本</a>则不能确认衔接。使用实际请求记录，不要补写一个能对上的游标。</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

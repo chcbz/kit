@@ -1,0 +1,17 @@
+FICTIONAL DATA ONLY — worked example, not a message to send as-is.
+
+Subject: Two open receipt questions — December close
+
+Hi [client name],
+
+Thanks for the documents. Could you help with just these two items?
+
+1. Dec 9 — US$34.80, Pier Transit fare: could you send the receipt?
+   The description helps identify the payment, but we still need the document.
+2. Dec 14 — US$148.00, Seabrook Parts payment: we received support for US$59.00.
+   What does the remaining US$89.00 cover? Please send the receipt or payment
+   reference for that part only. No need to resend the US$59.00 document.
+
+Please reply through [our usual secure channel]. No full bank statement needed.
+Thanks,
+[your name]

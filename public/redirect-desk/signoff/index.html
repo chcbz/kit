@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+  <title>Redirect Sign-off Sheet · Kit</title>
+  <meta name="description" content="Group competing Shopify redirect targets into a short merchant approval sheet. Process a CSV locally, without store access.">
+  <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/signoff/">
+<link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce and migration","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Redirect Desk","item":"https://kit.chcbz.net/redirect-desk/"},{"@type":"ListItem","position":4,"name":"Redirect Sign-off Sheet","item":"https://kit.chcbz.net/redirect-desk/signoff/"}]}</script>
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://kit.chcbz.net/redirect-desk/signoff/">
+  <meta property="og:title" content="Redirect Sign-off Sheet · Kit">
+  <meta property="og:description" content="Two destinations for the same Shopify redirect? Group them into one decision for the merchant. Free and local; no upload.">
+  <meta property="og:image" content="https://kit.chcbz.net/redirect-desk/signoff/share.png">
+  <meta property="og:image:width" content="1270">
+  <meta property="og:image:height" content="760">
+  <meta property="og:image:alt" content="Fictional Shopify CSV preview showing two possible destinations for one old path and a download button for the merchant sign-off sheet.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}#choices{overflow-wrap:anywhere}#choices ul{padding-inline-start:1.1rem}#preview-title{scroll-margin-block-start:1rem}</style>
+  <script defer src="../preflight.js?v=pilot-completeness1"></script>
+  <script defer src="/kit-events.js?v=signoff-export1"></script>
+  <script defer src="../review-scope.js?v=pilot-completeness1"></script>
+  <script defer src="signoff.js?v=pilot-completeness1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=signoff-entry3"></script>
+</head>
+<body>
+<main data-kit-id="redirect-signoff" data-ga4>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/commerce/">Commerce and migration</a></li><li><a href="/redirect-desk/">Redirect Desk</a></li><li aria-current="page">Redirect Sign-off Sheet</li></ol></nav>
+  <header>
+    <p class="kicker">Redirect Desk companion · Free</p>
+    <h1>Let the merchant choose the final URL.</h1>
+    <p>Turn competing destinations in a Shopify redirect CSV into one review row per old path. The approved target stays blank for the merchant to fill in.</p>
+    <p><a class="cta" href="?example=two-targets">See the two-target example with no file</a> <a class="cta" href="#run-title">Use your own redirect CSV</a></p>
+    <p>Both are free. No Shopify login or upload: “Choose file” opens the CSV on this device.</p>
+    <p>Need to find loops or extra hops first? <a href="../check.html">Open the full redirect checker</a>.</p>
+  </header>
+  <section aria-labelledby="run-title">
+    <h2 id="run-title">Make a sign-off sheet</h2>
+    <p><label>Choose a Shopify redirect CSV <input id="source" type="file" accept=".csv,text/csv"></label></p>
+    <p><a href="../signoff-invite.html#choose-csv">Which CSV should I use?</a></p>
+    <button type="button" id="example">Try the example</button>
+    <a id="sample-link" href="?example=two-targets">Open a shareable example</a>
+    <p class="muted">UTF-8, up to 2 MiB and 10,000 records. Only your browser reads the file. <a href="/privacy.html">Anonymous counts</a> do not include file details or redirect paths.</p>
+    <p id="status" role="status"></p>
+    <p id="delimiter-help" hidden><a href="../check.html#csv-format-help">See how to re-export a comma-delimited UTF-8 CSV</a>. The file is not passed between pages.</p>
+    <div id="full-check-followup" hidden>
+      <p id="other-findings"></p>
+      <ul id="other-finding-types"></ul>
+      <p>These checks are separate from the merchant’s destination decisions. A record can appear under more than one type. <a href="../check.html">Open the full checker</a> and select the same CSV to see which records need work. The file is not passed between pages.</p>
+    </div>
+    <p id="live-check-followup" hidden>No sign-off sheet is needed for this file. This check only reads the CSV; it doesn’t test your live redirects. <a href="../signoff-invite.html#live-check">Use the live verification worksheet before launch.</a></p>
+    <div id="output" hidden>
+      <h3 id="preview-title" tabindex="-1">Review preview</h3>
+      <p class="muted">Each destination shows where it came from in the original CSV. The header is record 1. If a destination was proposed more than once, it is still one option.</p>
+      <p id="preview-range" role="status"></p>
+      <ul id="choices"></ul>
+      <div id="preview-pages" role="group" aria-label="Preview pages" hidden>
+        <button type="button" id="preview-prev" aria-controls="choices">Previous 20</button>
+        <button type="button" id="preview-next" aria-controls="choices">Next 20</button>
+      </div>
+      <button type="button" id="download">Download the sign-off CSV</button>
+      <button type="button" id="download-source-records">Download conflicting source records (CSV)</button>
+      <p class="muted">Use the separate source-record CSV to find each proposal in the original file, including repeated proposals. It contains only rows for conflicting paths and uses the original record order. For the merchant's decision, use the sign-off CSV instead. Neither download is a Shopify import.</p>
+      <section id="download-handoff" hidden aria-labelledby="handoff-title">
+        <h4 id="handoff-title">When the merchant returns the worksheet</h4>
+        <p>Keep the original redirect CSV unchanged. Ask the merchant to fill in <strong>Approved target</strong> for each old path. A blank is still pending, not permission to remove the redirect.</p>
+        <p>Apply only confirmed decisions to a separate copy of the original two-column map. Do not import the sign-off worksheet or use its candidate list as a destination. <a href="../verify-signoff.html">Check the completed worksheet against the revised map</a>, or <a href="../compare.html">compare the original and revised maps</a>. You select the files again; nothing is transferred automatically.</p>
+      </section>
+      <button type="button" id="copy">Copy questions for the merchant</button>
+      <p id="copy-status" role="status"></p>
+      <div id="manual-copy" hidden>
+        <label for="merchant-questions">Merchant questions (copy manually)</label>
+        <textarea id="merchant-questions" rows="8" style="display:block;width:100%;box-sizing:border-box" readonly></textarea>
+      </div>
+      <p class="muted">Copy includes the decisions on the current preview page in plain text. The sign-off CSV always includes the complete list. Example copies and downloads are marked as fictional; the local filename for your own worksheet uses the input name. Rename it before sharing if that name contains client details. Nothing is sent automatically.</p>
+      <div id="example-next" hidden>
+        <h4>Try the same check on your own map</h4>
+        <p>The example started with two rows in the <a href="two-targets-example.csv" download>fictional input CSV</a>. The downloaded sign-off is a different file, for the merchant to fill in. Choose your two-column redirect map to run the check on real work.</p>
+        <button type="button" id="example-use-own">Choose your own redirect CSV</button>
+        <p><a href="../signoff-invite.html#close-the-example">See how to verify this same rug decision after approval</a>.</p>
+        <p><a href="../verify-signoff.html?example=rug-revised" target="_blank" rel="noopener noreferrer">Open the matched rug example (new tab)</a>. No files required; your current worksheet stays open.</p>
+      </div>
+    </div>
+    <p id="review-offer" hidden>Want a second pair of eyes on the flagged records? <a href="../sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet (opens in a new tab)</a> without leaving your sign-off. <a id="review-link" href="/inquire/?tool=redirect-desk">Ask about an optional manual review</a> (opens a blank inquiry). <span id="review-limit-reason"></span> Or use the button below to bring only the two counts, if your browser allows it. Nothing is sent until you submit the form.</p>
+    <div id="review-counts" hidden></div>
+    <p>This is a review sheet, <strong>not a Shopify import file</strong>. It only groups conflicting targets for literal store-relative source paths. It does not resolve loops, test live links, decide which destination is right, or modify the store.</p>
+  </section>
+  <section aria-labelledby="optional-review-title" id="optional-review">
+    <h2 id="optional-review-title">Optional: get a second pair of eyes</h2>
+    <p>The tool and both CSV downloads are free. The <a href="../#manual-review">optional US$19 pilot</a> covers one CSV with up to 500 records and 20 flagged records. You get a reviewed fix list that separates straightforward edits from decisions the merchant needs to make. This is file review only, not a live crawl or store access.</p>
+    <p><a href="../sample-review.html#review-scope">See a fictional review packet</a> or <a id="blank-review-inquiry" href="/inquire/?tool=redirect-desk">ask about a US$19 review</a>. The inquiry starts blank: no CSV, redirect paths or counts are carried over. No charge or booking happens on this page. Above either limit, use the separate quote option after running the checker.</p>
+  </section>
+  <footer><a href="../signoff-invite.html">See the merchant review workflow</a> · <a href="/inquire/?tool=redirect-desk&amp;purpose=feedback">Tell us what still takes time</a> · <a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,206 @@
+/* Browser/Node, dependency-free. Reports omit all subtitle text. */
+'use strict';
+const CaptionPreflight = (() => {
+  const MAX_BYTES = 512 * 1024, MAX_BLOCKS = 5000;
+  const sample = '1\n00:00:01,000 --> 00:00:03,000\nA quiet street.\n\n2\n00:00:02,750 --> 00:00:04,000\nThe camera pans across the empty square as morning breaks.\n\n3\n00:00:04,000 --> 00:00:06,500\nThe market opens.\n';
+  // A byte-order mark is unambiguous; legacy code pages are not. Never silently
+  // replace undecodable bytes: doing so can change the measured character count.
+  const encodingSample = '1\r\n00:00:00,000 --> 00:00:02,000\r\nCafé — 東京.\r\n\r\n2\r\n00:00:02,000 --> 00:00:04,000\r\nRésumé: £12.\r\n';
+  const replacementSample = '1\r\n00:00:00,000 --> 00:00:02,000\r\nCaf\uFFFD is the fictional example.\r\n';
+  const lateAccentSample = [
+    'Welcome to the fictional practice session.',
+    'Open the project and check the title.',
+    'Leave a moment for the opening card.',
+    'Move on when the next slide appears.',
+    'Check the spelling in the final caption.',
+    'The example ends with a menu price.',
+    'Café — €5.'
+  ].map((line,i)=>{
+    const time = seconds => '00:00:'+String(seconds).padStart(2,'0')+',000';
+    return [i+1,time(i*2)+' --> '+time(i*2+2),line].join('\r\n');
+  }).join('\r\n\r\n')+'\r\n';
+  const checklistSample = '1\n00:00:08,000 --> 00:00:11,200\nThe Beacon Gate indicator is green.\n\n2\n00:00:11,320 --> 00:00:11,920\nCheck Bay 4.';
+  const checklistRevised = '1\n00:00:08,000 --> 00:00:11,200\nThe Beacon Gate indicator\nis green.\n\n2\n00:00:11,350 --> 00:00:12,100\nCheck Bay 4.';
+  const lineCountSample = '1\n00:00:01,000 --> 00:00:04,000\nBring the blue\ncase to\nBay 4.';
+  const lineCountRevised = '1\n00:00:01,000 --> 00:00:04,000\nBring the blue\ncase to Bay 4.';
+  const repeatedBlockSample = '7\n00:00:01,000 --> 00:00:03,000\nThe first gate is open.\n\n7\n00:00:04,000 --> 00:00:06,000\nThe second gate is shut.';
+  const separatorExample = '1\n00:00:01,000 --> 00:00:02,500\nBonjour.\n\n2\n00:00:03,000 --> 00:00:04,000\nÀ bientôt.';
+  const japaneseLine = '1\n00:00:01,000 --> 00:00:03,000\n展示の準備が終わったら、入口の案内を交換し、来場者用の照明を点けてください。';
+  const japaneseWrapped = japaneseLine.replace('交換し、来場者','交換し、\n来場者');
+  const collapsedDurationSample = '1\n00:00:01,000 --> 00:00:02,000\nStart.\n\n2\n00:00:03,000 --> 00:00:03,000\nCheck.';
+  const positiveDurationSample = collapsedDurationSample.replace('--> 00:00:03,000','--> 00:00:04,000');
+  const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
+  const knownSamples = new Set([
+    sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
+    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,
+    '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
+    '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
+  ].map(sampleText));
+  const isExample = text => text.length <= 2048 && knownSamples.has(sampleText(text));
+  const newlines=text=>text.match(/\n/g)?.length||0;
+  function blockSpans(raw){
+    const normalized=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),startTrimmed=normalized.trimStart(),body=startTrimmed.trimEnd();
+    if(!body)return [];
+    const blocks=[];
+    let cursor=0,line=1+newlines(normalized.slice(0,normalized.length-startTrimmed.length));
+    for(const gap of body.matchAll(/\n[ \t]*\n(?:[ \t]*\n)*/g)){
+      const text=body.slice(cursor,gap.index),end=line+newlines(text);
+      blocks.push({text,start:line,end});
+      if(blocks.length>MAX_BLOCKS)return blocks;
+      line=end+newlines(gap[0]);
+      cursor=gap.index+gap[0].length;
+    }
+    blocks.push({text:body.slice(cursor),start:line,end:line+newlines(body.slice(cursor))});
+    return blocks;
+  }
+  function inspectBlockSpan(raw,position){
+    if(typeof raw!=='string'||raw.length>MAX_BYTES||!Number.isInteger(position)||position<1||position>MAX_BLOCKS)return null;
+    return blockSpans(raw)[position-1]||null;
+  }
+  const inspectBlock=(raw,position)=>inspectBlockSpan(raw,position)?.text||'';
+  const lineRange=({start,end})=>start===end?'line '+start:'lines '+start+'–'+end;
+  function readFileBytes(input) {
+    const b=input instanceof Uint8Array?input:new Uint8Array(input);
+    if (b.byteLength>MAX_BYTES) throw Error('File is too large. Split it into batches of up to 512 KiB.');
+    if ((b[0]===0xff && b[1]===0xfe && b[2]===0 && b[3]===0) || (b[0]===0 && b[1]===0 && b[2]===0xfe && b[3]===0xff)) throw Error('UTF-32 is not supported. Re-export a copy as UTF-8.');
+    const label=b[0]===0xff && b[1]===0xfe?'UTF-16LE':b[0]===0xfe && b[1]===0xff?'UTF-16BE':'UTF-8';
+    const bom=label!=='UTF-8'||(b[0]===0xef && b[1]===0xbb && b[2]===0xbf);
+    let text;
+    try {text=new TextDecoder(label,{fatal:true}).decode(b);}
+    catch {
+      if(label==='UTF-8') {
+        const error=Error('Cannot decode as UTF-8. Legacy encodings such as Windows-1252 are not guessed. Reopen using the original encoding and export a UTF-8 copy.');
+        error.code='INVALID_UTF8';
+        throw error;
+      }
+      throw Error('Invalid '+label+' data. Re-export a UTF-8 copy from the source editor.');
+    }
+    if (text.includes('\u0000')) throw Error('Unexpected NUL bytes: this may be UTF-16 without a BOM or a binary file. Re-export a UTF-8 copy from the source editor.');
+    return {text, encoding:label+(bom?' (BOM)':'')};
+  }
+  const timeRE = /^(\d{2,3}):([0-5]\d):([0-5]\d),(\d{3})$/;
+  function ms(v) {
+    const m = timeRE.exec(v);
+    return m ? ((Number(m[1])*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4]) : NaN;
+  }
+  const limits = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  function validateRuleNumbers(chars,speed,minGap,maxLines,minDuration) {
+    if (!limits(chars,1,200) || !limits(speed,1,100)) throw Error('Enter whole-number limits: 1–200 characters per line and 1–100 characters per second.');
+    if (!limits(minGap,0,10000)) throw Error('Enter a whole-number minimum gap from 0 to 10,000 ms. Use 0 to turn off this check.');
+    if (!limits(maxLines,0,20)) throw Error('Enter a whole-number maximum of 0–20 lines per cue. Use 0 to turn off this check.');
+    if (!limits(minDuration,0,60000)) throw Error('Enter a whole-number minimum cue duration from 0 to 60,000 ms. Use 0 to turn off this check.');
+  }
+  const PROFILE_MAX_BYTES=2048;
+  const PROFILE_FORMAT='kit-caption-preflight-limits-v1';
+  const profileKeys=['format','chars','speed','minGap','maxLines','minDuration','requirePlainUtf8'];
+  function decodeProfile(text) {
+    if(typeof text!=='string'||new TextEncoder().encode(text).length>PROFILE_MAX_BYTES)throw Error('Choose a limits JSON file up to 2 KiB.');
+    let data;
+    try{data=JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('Choose a valid Caption Preflight limits JSON file.');}
+    if(!data||typeof data!=='object'||Array.isArray(data)||data.format!==PROFILE_FORMAT||
+      Object.keys(data).length!==profileKeys.length||!profileKeys.every(key=>Object.hasOwn(data,key))||
+      typeof data.requirePlainUtf8!=='boolean')throw Error('Expected only the six reusable Caption Preflight limits and the supported format.');
+    const {chars,speed,minGap,maxLines,minDuration}=data;
+    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration);
+    return Object.fromEntries(profileKeys.map(key=>[key,data[key]]));
+  }
+  function encodeProfile({chars,speed,minGap,maxLines,minDuration,requirePlainUtf8}) {
+    const data=decodeProfile(JSON.stringify({format:PROFILE_FORMAT,chars,speed,minGap,maxLines,minDuration,requirePlainUtf8}));
+    return JSON.stringify(data,null,2)+'\n';
+  }
+  function check(raw, chars=42, speed=20, fileEncoding='', minGap=0, maxLines=0, requirePlainUtf8=false, videoEnd='', minDuration=0) {
+    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration);
+    videoEnd=String(videoEnd).trim();
+    const videoEndMs=videoEnd?ms(videoEnd):0;
+    if (videoEnd && !(videoEndMs>0)) throw Error('Enter the final video duration as HH:MM:SS,mmm, or leave it blank.');
+    if (typeof raw !== 'string' || raw.length>MAX_BYTES || (!fileEncoding && new TextEncoder().encode(raw).length>MAX_BYTES)) throw Error('Use an SRT up to 512 KiB.');
+    const blocks = blockSpans(raw);
+    if (!blocks.length) throw Error('Choose a non-empty SRT or try the example.');
+    if(blocks.length>MAX_BLOCKS) throw Error('Please split the file into batches of at most 5,000 cues.');
+    const rows = [], cues = [], seen = new Set();
+    let prior = -1;
+    for (let b=0;b<blocks.length;b++) {
+      const block=blocks[b],lines=block.text.split('\n'), id=lines.shift().trim(), time=lines.shift() || '';
+      const times=/^\s*(\S+)\s+-->\s+(\S+)\s*$/.exec(time);
+      const timingInPayload=lines.findIndex(t=>/^\s*\d{2,3}:\d{2}:\d{2},\d{3}\s+-->/.test(t));
+      if (!/^\d{1,10}$/.test(id) || !times || !Number.isFinite(ms(times[1])) || !Number.isFinite(ms(times[2])) || timingInPayload!==-1){
+        const message='Cannot parse block '+(b+1)+' (physical '+lineRange(block)+').';
+        if(timingInPayload!==-1){
+          const error=Error(message+' Another timecode appears on line '+(block.start+2+timingInPayload)+'. Check whether a blank cue separator is missing.');
+          error.code='TIMECODE_IN_BLOCK';
+          throw error;
+        }
+        throw Error(message+' Use numbered SRT blocks, HH:MM:SS,mmm timecodes, a blank line between cues, and no position settings.');
+      }
+      const start=ms(times[1]), end=ms(times[2]);
+      const cue = {block:b+1, id, at:times[1], start, end};
+      const flag=(rule,note)=>rows.push({block:b+1,id,at:cue.at,rule,note});
+      if (seen.has(Number(id))) flag('Repeated cue number','Use block number to identify this occurrence.');
+      seen.add(Number(id));
+      if (start < prior) flag('Out-of-order start','This cue starts before the preceding file block.');
+      prior=start;
+      if(end<=start) flag('Nonpositive duration','Timing line '+(block.start+1)+': '+(end===start?'start and end are equal':'end is earlier than start')+'. CPS and overlap not evaluated for this cue.');
+      else cues.push(cue);
+      if(end>start && end-start<minDuration) flag('Cue duration too short',(end-start)+' ms on screen; minimum '+minDuration+' ms.');
+      if(videoEndMs && end>videoEndMs) flag('Cue ends after video','Cue ends at '+times[2]+', '+(end-videoEndMs)+' ms after the entered video end.');
+      const lengths=lines.map(l=> Array.from(l.replace(/<\/?(?:i|b|u)>/gi,'').trim()).length);
+      const total=lengths.reduce((a,n)=>a+n,0);
+      if(!total) flag('Empty cue','No countable subtitle text.');
+      const over=[];let overCount=0;
+      for(const [i,n] of lengths.entries())if(n>chars){
+        overCount++;
+        if(over.length<5)over.push('Line '+(i+1)+': '+n+' characters');
+      }
+      if(overCount)flag('Long line',over.join('; ')+' (max '+chars+').'+
+        (overCount>over.length?' '+(overCount-over.length)+' more '+(overCount-over.length===1?'line exceeds':'lines exceed')+' the limit.':''));
+      if(maxLines && lines.length>maxLines) flag('Too many lines',lines.length+' written lines in this cue (max '+maxLines+').');
+      if(end>start && total*1000>speed*(end-start)) flag('Fast reading',total+' characters / '+((end-start)/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
+    }
+    cues.sort((a,b)=>a.start-b.start||a.block-b.block);
+    let latest;
+    for(const cue of cues){
+      if(latest){
+        const gap=cue.start-latest.end;
+        if(gap<0) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',note:'Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.'});
+        else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
+      }
+      if(!latest || cue.end>latest.end) latest=cue;
+    }
+    rows.sort((a,b)=>a.block-b.block);
+    const utf8Gate=!requirePlainUtf8?'':!fileEncoding?'Not checked — select the original file':
+      fileEncoding==='UTF-8'?'Pass — UTF-8 without BOM':'Fail — '+fileEncoding+' is not UTF-8 without BOM';
+    return {count:blocks.length,rows,chars,speed,minGap,maxLines,sourceEncoding:fileEncoding||'Not inspected (text input)',utf8Gate,videoEnd,minDuration};
+  }
+  function report(r){
+    const fields = [['block','cue','start','finding','detail','max_chars_per_line','max_chars_per_second','cues_checked','source_encoding','min_gap_ms','max_lines_per_cue']];
+    if(r.utf8Gate)fields[0].push('utf8_without_bom_gate');
+    if(r.videoEnd)fields[0].push('entered_video_end');
+    if(r.minDuration)fields[0].push('min_cue_duration_ms');
+    const lines=r.rows.length?r.rows:[{block:'',id:'',at:'',rule:r.utf8Gate?'No cue findings':'No findings',note:r.utf8Gate?'See the separate file-encoding requirement column.':'No findings within these checks.'}];
+    for(const v of lines) fields.push([v.block,v.id,v.at,v.rule,v.note,r.chars,r.speed,r.count,r.sourceEncoding,r.minGap,r.maxLines,...(r.utf8Gate?[r.utf8Gate]:[]),...(r.videoEnd?[r.videoEnd]:[]),...(r.minDuration?[r.minDuration]:[])]);
+    return '\uFEFF'+fields.map(c=>c.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
+  }
+  function handoff(r){
+    const grouped=new Map();
+    for(const row of r.rows){
+      if(!grouped.has(row.block))grouped.set(row.block,[]);
+      grouped.get(row.block).push(row);
+    }
+    const count=(n,label)=>n+' '+label+(n===1?'':'s');
+    const lines=['SRT delivery check: '+count(r.count,'cue')+' checked; '+count(r.rows.length,'finding')+' in '+count(grouped.size,'block')+'.',
+      'Limits used: '+r.chars+' characters per line, '+r.speed+' CPS. '+(r.minGap?'Minimum gap: '+r.minGap+' ms.':'Minimum gap check off.')];
+    lines.push(r.maxLines?'Maximum lines per cue: '+r.maxLines+'.':'Lines-per-cue check off.');
+    if(r.utf8Gate)lines.push('Required UTF-8 without BOM: '+r.utf8Gate+'.');
+    if(r.videoEnd)lines.push('Entered video end: '+r.videoEnd+' (not read from media).');
+    if(r.minDuration)lines.push('Minimum cue duration: '+r.minDuration+' ms.');
+    for(const rows of Array.from(grouped.values()).slice(0,20)){
+      const {block,id,at}=rows[0];
+      lines.push('Block '+block+' (cue '+id+', '+at+'): '+rows.map(x=>x.rule).join('; ')+'.');
+    }
+    if(grouped.size>20)lines.push('Showing the first 20 flagged blocks. See the QA CSV for the rest.');
+    lines.push('Content, video sync and platform acceptance were not checked.');
+    return lines.join('\n');
+  }
+  return {MAX_BYTES,PROFILE_MAX_BYTES,sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
+})();
+if(typeof module!=='undefined' && module.exports) module.exports=CaptionPreflight;

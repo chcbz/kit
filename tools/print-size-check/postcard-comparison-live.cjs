@@ -1,0 +1,62 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs/promises');
+const {chromium}=require(process.argv[2]||'playwright');
+const site='https://kit.chcbz.net',pageUrl=site+'/print-size-check/';
+async function onlyOwnGets(context){
+ await context.route('**/*',r=>r.request().method()==='GET'&&new URL(r.request().url()).origin===site&&!new URL(r.request().url()).pathname.startsWith('/api/')?r.continue():r.abort());
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const ctx=await browser.newContext({viewport:{width:360,height:740},acceptDownloads:true});await onlyOwnGets(ctx);
+  const p=await ctx.newPage();p.setDefaultTimeout(9000);
+  await p.goto(pageUrl+'metric-frame-guide.html#postcard-size-label');
+  await p.getByRole('link',{name:'Compare both sizes and download a lab note'}).click();
+  await p.waitForURL(pageUrl+'#postcard-comparison');
+  const panel=p.locator('#postcard-comparison');
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);
+  assert.match(await panel.innerText(),/100 × 150 mm[\s\S]*1,182 × 1,772[\s\S]*101.6 × 152.4 mm[\s\S]*1,200 × 1,800/);
+  await p.locator('#target-width').fill('15');
+  await p.locator('#target-height').fill('22');
+  await p.getByRole('button',{name:'Calculate pixel target'}).click();
+  const before=await p.locator('#target-result').innerText();
+  await p.evaluate(()=>{window.printRunCount=0;document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.printRunCount++);});
+  await ctx.setOffline(true);
+  const short=p.getByLabel('Image short side (px)'),long=p.getByLabel('Image long side (px)'),result=p.locator('#postcard-image-result');
+  const compare=p.getByRole('button',{name:'Compare my image'});
+  await short.fill('1188');await long.fill('1782');await compare.click();
+  assert.match(await result.innerText(),/10 × 15 cm: meets both pixel minimums.*4 × 6 in: short by 12 px on the short side and 18 px on the long side.*image is 2:3/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);
+  await short.fill('1200');assert.ok(await result.isHidden());
+  await long.fill('1800');await compare.click();
+  assert.match(await result.innerText(),/4 × 6 in: meets both pixel minimums/);
+  await short.fill('1201');await compare.click();
+  assert.match(await result.innerText(),/not exactly 2:3/);
+  await short.fill('2000');await compare.click();
+  assert.match(await result.innerText(),/shorter pixel dimension first/);
+  await short.fill('1200');await compare.click();
+  await p.getByLabel('Comparison image PPI').selectOption('360');
+  assert.ok(await result.isHidden());
+  await compare.click();
+  assert.match(await result.innerText(),/360 PPI.*4 × 6 in: short by 240 px on the short side and 360 px on the long side/);
+  assert.match(await panel.locator('caption').innerText(),/360 PPI/);
+  assert.match(await panel.innerText(),/1,418 × 2,126[\s\S]*1,440 × 2,160/);
+  assert.equal(await p.locator('#target-width').inputValue(),'15');
+  assert.equal(await p.locator('#target-height').inputValue(),'22');
+  assert.equal(await p.locator('#target-result').innerText(),before);
+  assert.equal(await p.locator('#file').evaluate(input=>input.files.length),0);
+  const [d]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Download comparison note (.txt)'}).click()]);
+  assert.equal(d.suggestedFilename(),'print-cut-size-comparison.txt');
+  const note=await fs.readFile(await d.path(),'utf8');
+  assert.match(note,/360 image PPI[\s\S]*100 × 150 mm; minimum 1,418 × 2,126 px[\s\S]*101.6 × 152.4 mm; minimum 1,440 × 2,160 px/);
+  assert.doesNotMatch(note,/15 × 22 cm|1,188|1,782|short by/);
+  assert.equal(await p.evaluate(()=>window.printRunCount),0);
+  const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:360,height:740}});await onlyOwnGets(plain);
+  const noJs=await plain.newPage();await noJs.goto(pageUrl+'#postcard-comparison');
+  assert.equal(await noJs.locator('#postcard-actions').isHidden(),true);
+  assert.equal(await noJs.locator('#postcard-image-check').isHidden(),true);
+  assert.equal(await noJs.locator('#postcard-download').isHidden(),true);
+  assert.match(await noJs.locator('#postcard-comparison').innerText(),/300 PPI[\s\S]*1,182 × 1,772[\s\S]*1,200 × 1,800/);
+  console.log('Live 360px: exact cut size links, offline PPI and note, unrelated draft untouched, no sample usage event, and static 300 PPI fallback.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

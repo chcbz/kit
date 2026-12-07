@@ -1,0 +1,30 @@
+EDITABLE EXAMPLE — FICTIONAL DATA ONLY. Replace it before sending.
+
+Subject: Three items to confirm for the December close
+
+Hi [client name],
+
+Could you help me confirm these three payments for December? No need to send
+the full statement. Please use our usual secure channel for any documents.
+
+1. Dec 4 — US$84.10, Harbor Office payment
+   I found two documents for this amount: Nov 28 and Dec 3.
+   Which one did this payment settle?
+
+2. Dec 9 — US$34.80, Pier Transit fare
+   I don't have the supporting receipt in the index.
+   Could you share just the receipt for this payment?
+
+3. Dec 14 — US$148.00, Seabrook Parts payment
+   Two documents for US$59.00 and US$89.00 add up to the payment.
+   Did this payment cover both, or was it for something else?
+
+Thanks,
+[your name]
+
+EDITOR NOTE — REMOVE BEFORE SHARING:
+These questions do not establish a match or mark an invoice paid. Use your own
+approved client channel and replace the examples with verified facts. If the
+client cannot distinguish two documents by date alone, supply the minimum
+additional reference needed, not a full ledger.
+Keep source row numbers in the bookkeeper's exception list, not in this message.

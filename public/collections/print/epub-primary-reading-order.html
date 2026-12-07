@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check an EPUB’s reading order before text or narration handoff | Kit</title>
+<meta name="description" content="Compare an EPUB's spine order with an extracted chapter list. Try a fictional chapter 10 vs chapter 1 mismatch without uploading a book.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/epub-primary-reading-order.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/print/">Publishing and print tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Did your EPUB extractor reorder the chapters?</h1>
+  <p>Chapter files can all be present and still arrive in the wrong order. The EPUB manifest lists resources. The spine expresses the default reading order. Alphabetical paths and the ZIP listing are not substitutes.</p>
+  <h2>Run the fictional delivery</h2>
+  <p>Editorial approved <code>preface</code>, <code>chapter-1</code>, then <code>chapter-10</code>. The extractor returned <code>preface</code>, <code>chapter-10</code>, <code>chapter-1</code> and an unexpected <code>notes</code> item. This produces three position findings, not three missing files.</p>
+  <p><a href="/tools/epub-body-reading-order-handoff/#example">Open the prefilled example and run it</a>. Or download the <a href="/tools/epub-body-reading-order-handoff/fictional-approved-order.opf" download>approved OPF</a> and <a href="/tools/epub-body-reading-order-handoff/fictional-delivered-order.opf" download>reordered OPF</a> to try the local file pickers. Both OPFs include a supplementary entry marked <code>linear="no"</code>, so it does not appear in the two lists. The exceptions CSV shares positions 2, 3 and 4 without chapter IDs.</p>
+  <h2>Check your handoff</h2>
+  <ol>
+    <li>Use the final package document's spine. If both sides use the same package IDs, open each extracted UTF-8 OPF directly. If identifiers changed, map each list to the same editor-approved keys before comparing. Do not treat regenerated IDs as proof that chapter order changed.</li>
+    <li>List the IDs in the order your extractor or narrator actually produced them. Do not sort either list. If the job excludes nonlinear resources, leave them out of the approved list, and look for any unwanted ones on the delivered side.</li>
+    <li>Compare the two lists and review the earliest mismatch first. One omission can shift every following position. Open the target reading system and verify the start, end, and any unexpected transitions separately.</li>
+  </ol>
+  <p>This check compares text lists in your browser. There is an optional local reader for extracted EPUB 3 OPF metadata, not for the whole book. It does not verify the table of contents, archive members, or what a particular reader plays. Run <a href="https://www.w3.org/publishing/epubcheck/">EPUBCheck</a> for structural conformance. Then test on the target reading app or device separately; for Kindle, use <a href="https://kdp.amazon.com/en_US/help/topic/G202131170">Kindle Previewer</a> to check the converted book. See the <a href="https://www.w3.org/TR/epub-33/#sec-spine-elem">W3C EPUB spine specification</a>. A <a href="https://github.com/jgm/pandoc/discussions/12190">Pandoc community example</a> compares an upstream fixture with a deliberately sorted list; it does not report a Pandoc conversion bug.</p>
+  <p id="media-overlay-clip-continuity">If the spine order is correct but adjacent narration clips sound choppy or repeat words, <a href="/tools/epub-smil-audio-clip-continuity-review/#example">review gaps and overlaps in the extracted SMIL</a>. The checklist compares only neighbouring clips that name the same source within a sequence. Confirm the timing and intentional pauses in the target reading system.</p>
+</main>
+</html>

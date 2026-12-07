@@ -1,0 +1,3 @@
+﻿"block","cue","start","finding","detail","max_chars_per_line","max_chars_per_second","cues_checked","source_encoding"
+"1","1","00:00:08,000","Long line","Line 1: 35 characters (max 30).","30","16","2","UTF-8"
+"2","2","00:00:11,320","Fast reading","12 characters / 0.600 s exceeds 16 CPS.","30","16","2","UTF-8"

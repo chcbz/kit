@@ -1,0 +1,54 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {box,fixture}=require('../../ops/mp4-sync-table-fixture.cjs');
+require('./mp4-sync-table-read.js');require('./free-mp4-box-handoff.js');
+const tool=KitPack.find(t=>t.id==='mp4-sync-sample-table-readback');
+const parse=raw=>tool.readLocal(new Blob([raw]));
+test('distinguishes explicitly empty, absent and listed using one video track',async()=>{
+ const empty=await parse(fixture([],{audio:true})),missing=await parse(fixture(null)),listed=await parse(fixture([1,5,9],{compact:true,timing:12}));
+ assert.equal(tool.run({capture:empty}),tool.expected);
+ assert.match(tool.run({capture:missing}),/No stss box: container convention treats all samples as sync/);
+ assert.match(tool.run({capture:listed}),/Explicit sync rows: 3. Findings: 0/);
+  assert.match(tool.run({capture:listed}),/stts timing rows declare 12 samples: agrees/);
+ for(const capture of [empty,missing,listed])assert.equal(tool.isFictionalRun({capture}),true);
+});
+test('distinct count mismatch is still visible when all explicit sync rows fit the size table',async()=>{
+ const capture=await parse(fixture([1,5,9],{timing:8}));
+ assert.match(tool.run({capture}),/stts timing rows declare 8 samples: does not match[\s\S]*Explicit sync rows: 3. Findings: 0/);
+ assert.equal(tool.isFictionalRun({capture}),true);
+ assert.equal(tool.isFictionalRun({capture:await parse(fixture([1,5,9]))}),true);
+ const missing=await parse(fixture(null,{timing:12}));
+ assert.match(tool.run({capture:missing}),/agrees with the size table[\s\S]*No stss box/);
+});
+test('malformed timing count is inconclusive without discarding the sync result',async()=>{
+ const raw=fixture([1],{timing:0});
+ assert.match(tool.run({capture:await parse(raw)}),/malformed, unsupported, or duplicate stts[\s\S]*Explicit sync rows: 1/);
+ raw.writeUInt32BE(2,raw.indexOf('stts')+8);
+ assert.equal(JSON.parse(await parse(raw)).timing,'invalid');
+});
+test('sums timing runs without 32-bit wrap and skips over-limit timing data',async()=>{
+ const sample=fixture([1],{timing:[0xffffffff,2]});
+ assert.equal(JSON.parse(await parse(sample)).timing,4294967297);
+ const large=fixture([1],{timing:Array(16001).fill(1)}),blob=new Blob([large]),slices=[];
+ const result=await tool.readLocal({size:large.length,slice(a,b){slices.push([a,b]);return blob.slice(a,b);}});
+ assert.equal(JSON.parse(result).timing,'limit');
+ const start=large.indexOf('stts')+12;
+ assert.ok(slices.every(([,b])=>b<=start));
+});
+test('checks ranges and ordering without reading the mdat payload',async()=>{
+ const raw=fixture([1,12,12,10,13,0],{media:12345}),blob=new Blob([raw]),slices=[];
+ const result=await tool.readLocal({size:raw.length,slice(a,b){slices.push([a,b]);return blob.slice(a,b);}});
+ const start=raw.indexOf('mdat')+4,end=start+12345;
+ assert.ok(slices.every(([a,b])=>b<=start||a>=end));
+ assert.match(tool.run({capture:result}),/Row 3: duplicate[\s\S]+Row 4: sample number decreases[\s\S]+Row 5: outside[\s\S]+Row 6: outside/);
+});
+test('rejects unsupported structure or unfinished reads without returning a verdict',async()=>{
+ const raw=fixture([]);
+ await assert.rejects(parse(raw.subarray(0,-1)),/does not fit/);
+ await assert.rejects(parse(Buffer.concat([raw,box('moof')])),/Fragmented/);
+ const changed=Buffer.from(raw);changed.write('soun',changed.indexOf('vide'),'ascii');
+ await assert.rejects(parse(changed),/exactly one video/);
+ const missing=Buffer.from(raw);missing.write('free',missing.indexOf('stsz'),'ascii');
+ await assert.rejects(parse(missing),/exactly one stsz or stz2/);
+ await assert.rejects(tool.readLocal(new Blob([raw]),()=>true),/selected file changed/);
+});

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>JSON Feed release checks: authors and a looping next_url · Kit</title>
+  <meta name="description" content="Use fictional JSON Feed samples to distinguish legacy author conflicts, missing pagination snapshots, and real loops before a publisher migration.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/json-feed-release-readback.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Site"><a href="/invitations/">← Kit Field Notes</a> · <a href="/collections/media/">Media tools</a></nav>
+    <article>
+      <header>
+        <p class="kicker">Feed publishing · Worked example</p>
+        <h1>Before moving a JSON Feed, check which author wins and where the next page leads</h1>
+        <p>A feed reader can give you two confusing migration symptoms: a different attribution from an older reader, or a list that appears to stop after the first page. Check the exported fields separately. The samples here are fictional, run in your browser, and don't fetch your feed.</p>
+      </header>
+      <section>
+        <h2>1. Catch competing author fields</h2>
+        <p><a href="/tools/json-feed-author-migration-field-review/#example">Open the author migration example and select Run</a>. The feed has <code>author</code> set to “Old Desk” and <code>authors</code> set to “News Desk.” A 1.1 reader should prefer <code>authors</code> when present. Item 1 has only the legacy field and needs its own array if you want to preserve its byline for modern readers. Item 2 has no local byline fields, so the feed-level <code>authors</code> provides its 1.1 attribution.</p>
+        <p>Keeping both fields can help when supporting older readers, but confirm which byline each is intended to see. The check reports different records, not different people; human review is still needed if a display name or profile URL changed.</p>
+      </section>
+      <section>
+        <h2>2. Separate a loop from missing evidence</h2>
+        <p><a href="/tools/json-feed-pagination-next-url-loop/#example">Open the pagination example and select Run</a>. <code>/feed</code> points to <code>/page2</code>, which points back to <code>/feed</code>. The tool reports a loop after two supplied pages. Remove the second page entry and rerun: the tool now reports a missing supplied page, not a loop. Restore it and remove its <code>next_url</code> to see a normal end.</p>
+        <p>To repeat the check with sanitized material, use the actual retrieval URL for each page and place the copied JSON object in its <code>feed</code> field. If you already have a link inventory, use <code>next_url</code> directly instead. Use absolute HTTP(S) pagination URLs. A clean result does not prove that caches, redirects or real readers will follow the same chain.</p>
+      </section>
+      <p>Source: <a href="https://www.jsonfeed.org/version/1.1/">JSON Feed Version 1.1</a>, including the <code>next_url</code>, item attribution and legacy <code>author</code> provisions.</p>
+    </article>
+    <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+  </main>
+</body>
+</html>

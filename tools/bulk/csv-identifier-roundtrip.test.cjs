@@ -1,0 +1,57 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+require('./free-csv-delivery-handoff.js');
+const t=KitPack.find(x=>x.id==='csv-identifier-roundtrip-review');
+const d=Object.fromEntries(t.fields.map(([k,,v])=>[k,v]));
+const head='before_record,before_start_line,before_end_line,after_record,after_start_line,after_end_line,issue\r\n';
+test('published dbt seed example distinguishes default inference from explicit text',()=>{
+  const {dbtSeedInferred,dbtSeedTyped}=t.quickDemos;
+  assert.match(t.run(dbtSeedInferred),/Findings: 4/);
+  assert.match(t.run(dbtSeedInferred),/New shared-identifier groups among matched rows: 1/);
+  assert.equal(t.reviewCsv(dbtSeedTyped),head);
+  for(const input of [dbtSeedInferred,dbtSeedTyped]){
+    assert.equal(t.isFictionalRun({...input,after:'\ufeff'+input.after.replaceAll('\n','\r\n')+'\r\n'}),true);
+  }
+  assert.equal(t.isFictionalRun({...dbtSeedTyped,after:dbtSeedTyped.after.replace('0012','0013')}),false);
+});
+test('matches by separate exact key despite row and column reordering and quoted newlines',()=>{
+  const input={...d,before:'\ufeff'+d.before.replace(/\n/g,'\r\n')+'\r\n'};
+  assert.equal(t.run(input),t.expected);
+  assert.equal(t.reviewCsv(input),head+'2,2,3,4,4,4,leading_zero_loss\r\n3,4,4,3,3,3,leading_zero_loss\r\n');
+  assert.equal(t.isFictionalRun(input),true);
+});
+test('ambiguous, invalid and missing keys are not guessed or disclosed',()=>{
+  const input={...d,before:'row_key,code\nprivate,0007\nprivate,0008\n,0010\n1,0000',
+    after:'row_key,code\nprivate,7\n01,0'};
+  assert.equal(t.reviewCsv(input),head+
+    '4,4,4,,,,invalid_key\r\n2,2,2,,,,ambiguous_key\r\n3,3,3,,,,ambiguous_key\r\n,,,2,2,2,ambiguous_key\r\n5,5,5,,,,only_before\r\n,,,3,3,3,only_after\r\n');
+  assert.doesNotMatch(t.run(input),/private|0007|0010/);
+  assert.match(t.run(input),/Exact unique key pairs: 0/);
+});
+test('preserves long digits as text, distinguishes blank, and reports other changes',()=>{
+  const input={...d,delimiter:'semicolon',before:'row_key;code\na;0009007199254740993\nb;0000\nc;009\nd;01\ne;08\nf;"02\n"',
+    after:'row_key;code\na;9007199254740993\nb;\nc;0009\nd;01\ne;8.0\nf;2'};
+  assert.match(t.run(input),/Exact unique key pairs: 6; unchanged digit identifiers: 1/);
+  assert.deepEqual(t.reviewCsv(input).trimEnd().split('\r\n').slice(1).map(line=>line.split(',').at(-1)),
+    ['leading_zero_loss','identifier_blank_after','identifier_changed','identifier_changed','non_digit_identifier_before']);
+});
+test('fails closed for non-unique selected headers and malformed data instead of emitting a partial match',()=>{
+  assert.throws(()=>t.run({...d,before:'row_key,code,code\na,0007,7'}),/exactly once/);
+  assert.throws(()=>t.reviewCsv({...d,after:'row_key,code\na'}),/physical line 2/);
+  assert.throws(()=>t.run({...d,after:'row_key,code\na,"3'}),/not closed/);
+});
+test('flags partial padding loss without treating added zeros as loss',()=>{
+  const input={...d,before:'row_key,code\na,0007\nb,000\nc,07',
+    after:'row_key,code\na,007\nb,00\nc,0007'};
+  assert.deepEqual(t.reviewCsv(input).trimEnd().split('\r\n').slice(1).map(line=>line.split(',').at(-1)),
+    ['leading_zero_loss','leading_zero_loss','identifier_changed']);
+});
+test('reports newly shared identifiers, not pre-existing duplicates or ambiguous-key guesses',()=>{
+  const input={...d,before:'row_key,code\na,0007\nb,7\nc,0009\nd,0009\ne,0015\ne,15\nf,15\ng,4',
+    after:'row_key,code\nb,7\na,7\nd,9\nc,9\ne,15\nf,15\nx,4'};
+  assert.match(t.run(input),/New shared-identifier groups among matched rows: 1\./);
+  assert.match(t.run(input),/Different original identifiers now share one value \(group 1\)/);
+  const collision=t.reviewCsv(input).trimEnd().split('\r\n').filter(line=>line.endsWith('new_identifier_collision'));
+  assert.deepEqual(collision,['2,2,2,3,3,3,new_identifier_collision','3,3,3,2,2,2,new_identifier_collision']);
+  assert.equal(t.reviewCsv(input).split('\r\n')[0],head.trimEnd());
+});

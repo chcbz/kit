@@ -1,0 +1,37 @@
+Month-end exception routing — keep this note private
+
+Scope: [account alias] | [close month and cutoff] | [currency]
+Bank statement/export reference: [internal reference only]
+Other source: [posted ledger / receipt index / not available]
+
+If both sources are a supplier statement and the AP ledger, use a
+separate supplier-account review. Record the supplier, currency, cutoff,
+sign convention and source row from each export. Equal closing balances
+do not clear an invoice, credit note or payment discrepancy.
+
+Start with the first unresolved question, one source row at a time:
+
+1. Export or date issue: Confirm the bank's posting date format,
+   selected account, cutoff and whether the posted export is complete.
+   Compare with statement opening and closing balances; a matching
+   total does not prove that every row is correct.
+   For overlapping downloads, check a documented stable bank ID.
+   If unresolved, ask the bank/export owner. Do not chase a receipt yet.
+
+2. Bank-versus-ledger issue: Which source contains the row?
+   Mark bank only, ledger only or unconfirmed pair. Equal amounts alone
+   do not prove two rows match.
+   If unresolved, ask the bookkeeper for matching evidence.
+
+3. Document issue: For the confirmed outgoing payment, check
+   coverage of the independent receipt or invoice index.
+   If a filter may be hiding the receipt, ask about the export first.
+   Otherwise, ask the client for the specific document or allocation
+   via your usual secure channel, not for a whole bank statement.
+
+Private progress note:
+Source row(s): [references] | Path: [1 / 2 / 3]
+Open question: [one question] | Owner: [role] | By: [date]
+Evidence still needed: [short description]
+
+Routing note only. Does not confirm posting, matching or completeness.

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Who approves a Shopify redirect with two destinations? · Kit</title>
+  <meta name="description" content="A short merchant approval workflow for conflicting destinations in Shopify migration CSVs, with an example and an invitation to try it.">
+  <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/signoff-invite.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Site"><a href="/invitations/">← Kit invitations</a> · <a href="./">Redirect Desk</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Migration teams · Open invitation</p>
+      <h1>Who approves a redirect with two destinations?</h1>
+      <p>In a storefront migration, a product page and its category can both look like reasonable destinations. Finding two answers is a file check. Choosing one is a decision for the person who owns the store.</p>
+      <nav aria-label="Start the redirect handoff">
+        <a class="cta" href="signoff/?example=two-targets#preview-title">See one conflict grouped for the merchant</a>
+        <a href="signoff/#run-title">Use your own CSV</a>
+      </nav>
+      <p>No upload or Shopify login. The merchant decides the destination; the tool does not import or publish the redirect.</p>
+    </header>
+    <section>
+      <h2>Send one decision, not two error rows</h2>
+      <p>In the <a href="signoff/?example=two-targets">fictional preview</a>, <code>/old-rug</code> points to <code>/products/rug</code> in CSV record 2 and <code>/collections/rugs</code> in record 3. The header is record 1. Check which record proposed each destination before grouping the options into one row. Leave the final destination blank and ask: “Is the original item still available, or should visitors see the full collection?”</p>
+      <p>To send each candidate back to the person who supplied it, use <strong>Download conflicting source records (CSV)</strong>. It preserves original record order and shows every proposal, including repeated rows. Give the merchant the separate one-row-per-path sign-off CSV to record the decision. Neither download is a Shopify import file.</p>
+      <p>A map can have no competing destinations and still need work. For example, adding <code>/retired,/retired</code> gives you a self-redirect to review separately, not another merchant decision. The sign-off page counts these other findings by type; use the full checker on the same file for individual records before importing.</p>
+      <p>For a message instead of an attachment, copy the decisions on the current preview page. The question numbers stay the same as you move between pages. Use the sign-off CSV when the merchant needs the complete list in one file.</p>
+      <p>When the merchant has chosen, edit a copy of the original map, then run the <a href="check.html">full checker</a> again. Check the source and destination in the store before import. <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect">Shopify’s instructions</a> cover when a source path can redirect and how to import the final file.</p>
+      <p>Already using the full checker? If it finds competing targets, use <strong>Download merchant sign-off CSV</strong> right on the results page. No second file selection is needed.</p>
+      <p>Working through a longer list? The sign-off preview lets you page through all old paths that need a decision, 20 at a time. The download includes the full worksheet regardless of which page is open.</p>
+    </section>
+    <section id="choose-csv" aria-labelledby="choose-csv-title">
+      <h2 id="choose-csv-title">Which CSV should you check?</h2>
+      <p>Only have the map in a ticket or a text editor? <a href="check.html#paste-csv">Paste the CSV text into the checker</a>, including the two-column header. The file and paste routes apply the same checks; neither fetches the redirect targets.</p>
+      <ul>
+        <li><strong>Reviewing a migration before import?</strong> Use the proposed two-column mapping with <code>Redirect from</code> and <code>Redirect to</code>. If the SEO team and merchant have competing proposals, keep both candidate rows for that old path until approval. Start with the <a href="check.html">full checker</a> if you need more than conflict grouping.</li>
+        <li><strong>Auditing what is already configured?</strong> In Shopify admin, go to <strong>Content → Menus → URL redirects → Export</strong>. Choose the redirects and CSV type, then select <strong>Export URL redirects</strong>. Follow <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect#export-your-url-redirects">Shopify’s export instructions</a>. This export is a snapshot of configured redirects, not a record of proposals the merchant has not approved.</li>
+      </ul>
+      <p>Keep the original file. Don’t select a product export or re-import a merchant decision sheet. With no file, <a href="signoff/?example=two-targets">try the fictional conflict</a> or <a href="signoff/two-targets-example.csv" download>download the two-row fictional input CSV</a> and select it in the tool.</p>
+    </section>
+    <section id="worksheet-check" aria-labelledby="worksheet-check-title">
+      <h2 id="worksheet-check-title">Before import: compare the completed worksheet with the revised map</h2>
+      <h3 id="close-the-example">Finish the one-row rug example</h3>
+      <p><a class="cta" href="verify-signoff.html?example=rug-original#results">Start with the original two-target map</a> · <a href="verify-signoff.html?example=rug-revised#results">Open the revised map</a>. In the results, switch between four maps for the same fictional approval, including a second redirect and a loop. No files are required. To practice selecting the actual files, follow the steps below.</p>
+      <ol>
+        <li>Download the <a href="signoff/two-targets-approved-example.csv" download>completed fictional rug worksheet</a>. The merchant chose <code>/products/rug</code> because it still sells the original product. The candidate list stays as it was.</li>
+        <li>Download the <a href="signoff/two-targets-revised-example.csv" download>revised fictional rug map</a>. It has one row for <code>/old-rug</code>, with the confirmed product destination.</li>
+        <li><a href="verify-signoff.html">Open the worksheet verifier</a>, select the completed worksheet first and the revised map second, then run the check. Expect one match. As a cross-check, use the <a href="signoff/two-targets-example.csv" download>original two-target map</a> as the second file instead: it still needs review. A match verifies the file decision, not a live redirect. Do not import the fictional files.</li>
+      </ol>
+      <h3>Try a worksheet with several exceptions</h3>
+      <p><a href="verify-signoff.html?example=merchant">Try a fictional handoff with five decisions</a>. One matches, one is blank, one old path is missing, one target differs and one path still has two targets. Download the four exceptions, the full five-row review, or the separate list of paths the worksheet never covered. Neither source file changes.</p>
+      <p>Need help reviewing the import map itself? <a href="./#manual-review">See what the optional US$19 single-map review covers</a>. The worksheet comparison is free; no store access or client file is needed to ask about the review.</p>
+    </section>
+    <section id="one-row-import" aria-labelledby="one-row-import-title">
+      <h2 id="one-row-import-title">Before a bulk redirect import, verify one real row</h2>
+      <p>A list of 404s is not a redirect map. If you started with a Search Console export, use it to identify old URLs, then choose an approved destination for each. When Shopify rejects the CSV or accepts it but the URL still fails, isolate one representative row first.</p>
+      <ol>
+        <li><strong>Choose one approved pair.</strong> On the intended storefront host, check that the old path is broken and the destination loads the intended page. Review <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect">Shopify’s rules for broken sources and reserved paths</a>. If the source still works, do not delete or unpublish it just to test a redirect.</li>
+        <li><strong>Separate the test from the batch.</strong> Export and keep the existing redirects. Use the <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official CSV template</a> and enter only the pair you approved, with the headers <code>Redirect from</code> and <code>Redirect to</code>. Use a relative source path beginning with <code>/</code>. <a href="check.html">Check the test file locally</a> and make sure you are not replacing an existing rule by mistake.</li>
+        <li><strong>Import just that row and record the outcome.</strong> In Shopify admin, use <strong>Content → Menus → URL redirects → Import</strong>. If the file is rejected, keep the exact admin error and fix the test file before retrying. If the import is accepted, request the full old URL on the intended host and confirm it reaches the approved destination, not just any page with HTTP 200.</li>
+        <li><strong>Only then prepare the remaining rows.</strong> If the test rule is already in place and verified, omit it from the next batch unless you intend to update it. Review the rest of the map for collisions, then <a href="#live-check">check important live results separately</a>. If the test still fails, hold the batch.</li>
+      </ol>
+      <p>To rehearse without store access, <a href="check.html?example=one-row-import#result">run the fictional one-row check</a> or <a href="signoff/two-targets-revised-example.csv" download>download the fictional CSV</a> and open it in the local checker. It should show one checked record with no file findings. Do not import the fictional file into Shopify; a local pass does not verify an actual redirect.</p>
+    </section>
+    <section id="shopify-source-limits" aria-labelledby="shopify-source-limits-title">
+      <h2 id="shopify-source-limits-title">Before you import: check the old path, not just the destination</h2>
+      <p>A CSV can be well-formed even when Shopify won't honor a source. In this example, Shopify lists <code>/shop</code> and <code>/collections/all</code> as restricted sources. The latter is not flagged merely for appearing in the destination column. The example also shows <code>/old-shipping.html</code> → <code>/old-shipping</code>, which Shopify documents as the same URL.</p>
+      <p><a class="cta" href="check.html?example=shopify-source-limits#result">Run the four-row fictional CSV</a> · <a href="shopify-source-limits-example.csv" download>Download the example CSV</a>. Expect three flagged rows, not four: <code>/shop-all</code> is not automatically treated as a <code>/shop</code> directory. A row without a finding is not approved for import. Verify how the store handles active pages, domains, market subfolders and any other cases outside these literal checks. See <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect">Shopify’s redirect limitations</a> and <a href="#one-row-import">rehearse one approved row</a> before importing a large file.</p>
+    </section>
+    <section id="printed-qr-inventory" aria-labelledby="printed-qr-inventory-title">
+      <h2 id="printed-qr-inventory-title">After a site change: account for URLs already printed on packaging</h2>
+      <p>Start with the old packaging or print proof, not the current sitemap or the redirect file. Copy the full URL encoded in each printed variant and record the approved final URL. After the change, test the original addresses and save the observed final URL and HTTP status separately. An untouched print run can still carry a different query string.</p>
+      <p><a href="/tools/printed-qr-url-receipt-coverage-check/#printed-scan-example">Compare the print inventory against the saved tests</a>. The fictional example separates a missing observation, a link that goes to the homepage with HTTP 200, a link that returns 404, and two observations that need resolving. An address match does not verify that a physical code scans or that the destination content is correct.</p>
+    </section>
+    <section id="live-check" aria-labelledby="live-check-title">
+      <h2 id="live-check-title">After import: verify the live result separately</h2>
+      <ol>
+        <li>Start with a small set of important old URLs. Record each full source URL, including its original hostname and any query string from a QR code or campaign. Open it in a signed-out browser session and confirm the intended storefront and market.</li>
+        <li>Record what happens first and where the browser lands. If you need the actual status, inspect the first document request in the browser’s Network panel rather than guessing from the address bar.</li>
+        <li>Mark the result as expected only when the old URL actually redirects and reaches the approved live page. An HTTP 200 on the homepage isn’t a pass if the approved destination was a product page. If a source on an old subdomain fails, check which platform controls that hostname before changing the CSV. If it still shows the old page, first check whether the source is active. Don’t delete or unpublish content just to pass the test.</li>
+      </ol>
+      <p><a href="launch-verification-worksheet.csv" download>Download the launch verification worksheet (CSV)</a>. The two example rows use fictional domains; replace them with the full source and expected destination URLs, including hosts and relevant query parameters. If you already have a completed sign-off sheet, the <a href="verify-signoff.html?example=merchant#launch-export">worked comparison</a> can also make a checklist from matching rows with a store-relative or HTTP(S) destination. A text match with an unusable destination stays in the review, not in the live checklist. In both cases observations and results stay blank until you check the live store. Neither checklist is a Shopify import file.</p>
+      <h3>How to record a pass and a misleading HTTP 200</h3>
+      <p>For the matching rug row in the worked comparison, enter <code>https://old-store.invalid</code> and <code>https://new-store.invalid</code> once before downloading. The checklist fills the old rug URL and approved product URL without touching the observation columns. Leave the origin fields blank for a manual draft. If you have more than one host or market, prepare separate drafts or fill the relevant rows by hand.</p>
+      <p>These are fictional observations, not network tests:</p>
+      <ul>
+        <li><strong>Pass:</strong> The old rug URL responds with a 301 redirect, and the approved product page loads.</li>
+        <li><strong>Fail:</strong> The old lighting URL redirects, but the new store’s homepage returns HTTP 200 instead of the approved collection page. Keep it open and route it to whoever controls the old hostname. Check whether the original campaign query is meant to survive before changing any rule.</li>
+      </ul>
+      <p><a href="launch-verification-worked-example.csv" download>Download the filled-in fictional example (CSV)</a>. Do not reuse its timestamps or results for your own checks.</p>
+      <p>Checking what the new sitemap published as a separate step? <a href="/tools/sitemap-child-url-coverage-review/#example">Compare the saved child sitemaps against a separate list of approved page URLs</a>. A good row count alone does not show that all approved pages are present.</p>
+      <p id="retest-cutoff">If redirects changed after the first test, enter the deployment time in <strong>Retest cutoff in UTC</strong> (for example, <code>2026-01-15T14:31:00Z</code>). A matching destination marked PASS still needs review if its check predates that cutoff, has no time, or uses an invalid UTC value. Enter the real deployment time, not the example. Leaving the cutoff blank preserves the ordinary URL and status checks. This compares recorded times; it cannot prove a retest happened.</p>
+      <p><a href="/tools/shopify-redirect-launch-evidence-review/?via=kit-redirect-guide#example">Try the completed-checklist review</a>. In the built-in example, both rows say PASS, but the second ended on the homepage. The downloadable example already marks that second row FAIL. To check a real handoff, <a href="/tools/shopify-redirect-launch-evidence-review/?via=kit-redirect-guide#tool-csv-file">open your completed UTF-8 CSV locally</a>. Write <code>301 then final 200</code> only if those are the statuses you observed. If your plan requires a permanent first response, select that policy: <code>302 then final 200</code> can land correctly and still fail that requirement. Download the findings by worksheet record number without sharing URLs, notes or timestamps.</p>
+      <h3>Why a 302 instead of a 301 can fail a Shopify migration check</h3>
+      <p>A 302 can take shoppers to the right page while still describing the move as temporary. For a permanent move, <a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects">Google treats server-side 301 and 308 redirects as signals to use the destination as canonical</a>. Record the status you actually saw rather than assuming a redirect was permanent from the final page alone. The worksheet review does not check any live URL, intermediate redirect, page content, or search index.</p>
+      <p>Captured several document requests? <a href="/tools/http-redirect-captured-hop-linkage-review/#example">Check whether each recorded request follows the previous Location</a> before writing the status pair. A missing captured hop does not prove the store failed to redirect. Copy only the document URL, status and Location; do not share the full Network export or HAR.</p>
+      <p>When the approved page loads but a campaign tag is missing, <a href="/tools/redirect-utm-hop-check/?via=kit-redirect-guide#utm-hop-inputs">open a single-navigation HAR locally to find the affected hop</a>. Attach the findings CSV instead of the HAR: it identifies the captured request positions and affected UTM keys without copying URLs, campaign values or headers. A clean file is not a GA4 attribution check.</p>
+      <p><a href="verify-signoff.html?example=rug-second-hop#results">See a fictional approved target that also appears as a redirect source</a>, then <a href="verify-signoff.html?example=rug-loop#results">see how a later rule creates a loop</a>. The first row still matches the merchant’s worksheet. Download the open checks CSV to hand off both decision exceptions and these file-only path warnings without the clean matches. Record real browser behavior separately.</p>
+      <p>Shopify community members <a href="https://community.shopify.com/t/701802">describe old pages still loading after a redirect is created</a>. This file checker cannot observe that behavior; keep live evidence separate from a clean file result.</p>
+      <p>Checking the destination pages' canonical declarations too? <a href="/tools/canonical-host-handoff/#worked-example">Review the exported canonical CSV separately</a>. An HTTPS origin check can flag HTTP or a staging port even when the hostname matches. It does not verify where a redirect lands.</p>
+    </section>
+    <section>
+      <h2>Test it on your next handoff</h2>
+      <p><a class="cta" href="signoff/?example=two-targets">Open the rug example</a> · <a href="check.html?example=map-findings#signoff-next">Try the full checker with its sample map</a> · <a href="signoff/">Check your own CSV</a></p>
+      <p>No account, upload, or store permissions. The example opens with both destinations already grouped. If you handled a recent migration, <a href="/inquire/?tool=redirect-desk&amp;purpose=feedback">tell us which approvals still took time</a>. A short, anonymized description is enough; don’t send your map or store credentials.</p>
+      <p>Still preparing the map <em>before</em> import? <a href="sample-review.html?via=kit-redirect-guide#review-scope">Preview the optional US$19 file review and check the limits</a>, or <a href="/inquire/?tool=redirect-desk">ask about reviewing your draft map</a>. The inquiry form can check fit from just the total and flagged row counts, without the CSV. The review does not include a live redirect or indexing audit. If you've already launched and want to tell us where the checklist fell short, use the feedback link above.</p>
+      <p>Checking someone else’s edits? <a href="sample-review.html#new-conflicts">Try two fictional maps that separate new conflicts from unresolved old ones.</a> Once the comparison page loads, you can replay the example offline or check the same exports in reverse without selecting either file again.</p>
+    </section>
+  </article>
+  <footer><a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

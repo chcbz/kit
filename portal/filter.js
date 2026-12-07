@@ -1,0 +1,215 @@
+(() => {
+ const input=document.querySelector('input[type=search]'), buttons=[...document.querySelectorAll('[data-filter]')],cards=[...document.querySelectorAll('[data-tool]')],empty=document.querySelector('#empty'),status=document.querySelector('#status'), directory=document.querySelector('#tools');
+ const categoryHashes={route:'#commerce-tools',print:'#print-tools',caption:'#media-tools'};
+ const filterForHash=()=>buttons.length?(Object.keys(categoryHashes).find(key=>categoryHashes[key]===location.hash)||'all'):'all';
+ const isEnglish=document.documentElement.lang==='en';
+ // A category bookmark should not strand a useful search in the wrong category.
+ const outside=document.createElement('button');
+ outside.type='button';outside.id='search-everywhere';outside.hidden=true;
+ const fileType=document.createElement('button');
+ fileType.type='button';fileType.id='search-file-type';fileType.hidden=true;
+ empty.querySelector('#reset').before(fileType);
+ const grid=directory.querySelector('.grid');
+ const counter=document.querySelector('#directory-count'), pager=document.querySelector('#directory-pager');
+ const more=document.querySelector('#directory-more'), showAll=document.querySelector('#directory-all');
+ const paged=Boolean(counter&&pager&&more&&showAll);
+ const pageSize=paged?24:Infinity; // Older cached directory HTML has no paging controls.
+ if(buttons.length)grid.before(outside);
+ const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
+ const pathKey=path=>path.replace(/\/index\.html$/,'/').replace(/\/$/,'')||'/';
+ function searchKey(value){
+  const input=value.trim();
+  if(!input.startsWith('/')&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(input))return normalize(input);
+  // Only compare known tool paths; never navigate to, fetch, or retain the pasted URL.
+  const match=/^(?:https:\/\/kit\.chcbz\.net)?(\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\/|\.html)?)$/i.exec(input.split(/[?#]/,1)[0]);
+  return match?pathKey(match[1]):'!';
+ }
+ const supportedExtensions=new Set('csv tsv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr'.split(' '));
+ function fileExtension(value){
+  // This only accepts a basename, never a URL, path, or arbitrary suffix from the user.
+  const match=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]{0,149}\.([a-z0-9]{2,8})$/iu.exec(value.normalize('NFKC').trim());
+  const extension=match?.[1].toLowerCase();
+  return supportedExtensions.has(extension)?extension:null;
+ }
+ const prepareTasks=phrases=>phrases.map(normalize).filter(Boolean).map(phrase=>({phrase,han:/\p{Script=Han}/u.test(phrase)}));
+ function taskScore(tasks,query,wordQuery){
+  let score=0;
+  for(const {phrase,han} of tasks)
+   if(han?query.includes(phrase):wordQuery.includes(' '+phrase+' '))score=Math.max(score,10+phrase.length);
+  return score;
+ }
+ const other=document.querySelector('#other-directory-results'),otherList=other?.querySelector('ul');
+ const remoteState=document.querySelector('#other-directory-state'), retry=document.querySelector('#retry-directory-index');
+ const checkOther=document.querySelector('#check-other-categories');
+ let otherIndex=null,indexLoading=false,indexUnavailable=false,lookupTimer=null,expandedQuery=null;
+ const searchable=cards.map((node,index)=>({node,index,category:node.dataset.category,path:pathKey(node.querySelector('h3 a').pathname)}));
+ function prepareItem(item){
+  if(item.names)return item;
+  const {node}=item;
+  const names=[node.dataset.nameEn,node.dataset.nameZh,node.querySelector('h3').textContent].filter(Boolean).map(normalize);
+  const aliases=normalize(node.dataset.aliases||'');
+  return Object.assign(item,{names,aliases,tasks:prepareTasks(JSON.parse(node.dataset.taskPhrases||'[]')),
+   text:normalize(node.dataset.tags+' '+names.join(' ')+' '+aliases+' '+node.textContent)});
+ }
+ let filter=filterForHash(), searchOrder=false, lastQuery=null, lastFilter=null, limit=pageSize, currentCards=[];
+ let cachedQuery=null, cachedFilter=null, localMatches=[], otherMatches=0, composing=false;
+ let visibleNodes=new Set(cards.filter(node=>!node.hidden));
+ function relevance({names,aliases},query,terms,task){
+  if(names.includes(query))return 1000;
+  if(task)return task;
+  if(names.some(name=>name.startsWith(query)))return 3;
+  if(names.some(name=>terms.every(term=>name.includes(term))))return 2;
+  return terms.every(term=>aliases.includes(term))?1:0;
+ }
+ function loadOtherIndex(){
+  if(!other||indexLoading||indexUnavailable||otherIndex)return;
+  indexLoading=true;
+  const deadline=new AbortController();
+  const timeout=setTimeout(()=>deadline.abort(),8000);
+  // The fixed same-origin index URL does not contain the typed search.
+  fetch(directory.dataset.directoryIndex,{credentials:'omit',signal:deadline.signal}).then(r=>{
+   if(!r.ok)throw Error('Directory index unavailable.');
+   return r.json();
+  }).then(rows=>{
+   if(!Array.isArray(rows))throw Error('Invalid directory index.');
+   otherIndex=rows.flatMap(({url,group,en,zh,text,aliases,tasks},index)=>{
+    if(group===directory.dataset.directoryGroup||typeof url!=='string'||!/^\/(?!\/)[a-z0-9_\/.-]+$/i.test(url))return [];
+    const names=[en,zh].filter(Boolean).map(normalize),terms=normalize(aliases);
+    return [{url,index,name:isEnglish?en:zh,names,aliases:terms,tasks:prepareTasks(Array.isArray(tasks)?tasks:[]),text:normalize(text+' '+names.join(' ')+' '+terms)}];
+   });
+  }).catch(()=>{indexUnavailable=true;}).finally(()=>{clearTimeout(timeout);indexLoading=false;update();});
+ }
+ function showRemoteState(message,canRetry=false){
+  if(remoteState){
+   if(remoteState.textContent!==message)remoteState.textContent=message;
+   remoteState.hidden=!message;
+  }
+  if(retry)retry.hidden=!canRetry;
+ }
+ function otherResults(query,terms,shown){
+  if(!other)return 0;
+  other.hidden=true;
+  otherList.replaceChildren();
+  if(lookupTimer!==null){clearTimeout(lookupTimer);lookupTimer=null;}
+  const pathSearch=query.startsWith('/');
+  const offer=Boolean(checkOther&&query&&!pathSearch&&shown&&query!==expandedQuery);
+  if(checkOther)checkOther.hidden=!offer;
+  if(offer||!query||query==='!'||(shown&&(pathSearch||!checkOther))){showRemoteState('');return 0;}
+  if(indexUnavailable){showRemoteState(isEnglish?'Could not check other categories.':'无法检查其他分类。',true);return 0;}
+  if(!otherIndex){
+   showRemoteState(indexLoading?(isEnglish?'Checking other categories…':'正在检查其他分类…'):'');
+   if(!indexLoading)lookupTimer=setTimeout(()=>{lookupTimer=null;loadOtherIndex();update();},300);
+   return 0;
+  }
+  const wordQuery=' '+query+' ';
+  const matches=otherIndex.flatMap(x=>{
+   if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
+   const task=taskScore(x.tasks,query,wordQuery);
+   return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
+  }).sort((a,b)=>b.score-a.score||a.index-b.index);
+  if(!matches.length){showRemoteState(isEnglish?'No matches in other categories.':'其他分类也没有匹配的工具。');return 0;}
+  showRemoteState('');
+  const display=matches.slice(0,4);
+  for(const {url,name} of display){
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.href=url;a.textContent=name;li.append(a);otherList.append(li);
+  }
+  other.querySelector('p').textContent=isEnglish
+   ?'Matching tools in other categories ('+display.length+' of '+matches.length+'):'
+   :'其他分类中的工具（显示 '+display.length+' / '+matches.length+' 项）：';
+  other.hidden=false;
+  return matches.length;
+ }
+ function localResults(query,terms){
+  if(query===cachedQuery&&filter===cachedFilter)return;
+  cachedQuery=query;cachedFilter=filter;
+  localMatches=[];otherMatches=0;
+  const wordQuery=' '+query+' ';
+  const pathSearch=query.startsWith('/'),textSearch=query&&!pathSearch&&query!=='!';
+  for(const item of searchable){
+   if(textSearch)prepareItem(item);
+   const {node,text,category,path}=item;
+   const outsideCategory=filter!=='all'&&filter!==category;
+   const task=textSearch?taskScore(item.tasks,query,wordQuery):0;
+   const matches=!query||(pathSearch?path===query:textSearch&&(task||terms.every(t=>text.includes(t))));
+   if(outsideCategory&&matches)otherMatches++;
+   if(!outsideCategory&&matches)localMatches.push(textSearch?{node,index:item.index,score:relevance(item,query,terms,task)}:item);
+  }
+  if(query)localMatches.sort((a,b)=>b.score-a.score||a.index-b.index);
+ }
+ function update(){
+  const query=composing?(lastQuery||''):searchKey(input.value), terms=query?query.split(' '):[];
+  if(query!==lastQuery||filter!==lastFilter){limit=pageSize;expandedQuery=null;lastQuery=query;lastFilter=filter;}
+  localResults(query,terms);
+  currentCards=localMatches.slice(0,limit);
+  const visible=new Set(currentCards.map(({node})=>node));
+  for(const node of visibleNodes)if(!visible.has(node))node.hidden=true;
+  for(const node of visible)if(!visibleNodes.has(node))node.hidden=false;
+  visibleNodes=visible;
+  // Reorder the actual DOM so reading and keyboard order match the visible search order.
+  // Hidden cards do not affect reading order; leave them where they are until reset.
+  if(query||searchOrder){
+   const order=query?currentCards:searchable;
+   let at=grid.firstElementChild;
+   for(const {node} of order){if(node===at)at=at.nextElementSibling;else grid.insertBefore(node,at);}
+  }
+  searchOrder=Boolean(query);
+  const n=currentCards.length,total=localMatches.length;
+  const crossCategory=otherResults(query,terms,total);
+  const count=isEnglish?'Showing '+n+' of '+total+' tools':'显示 '+n+' / '+total+' 个工具';
+  if(paged){
+   counter.hidden=total===0;
+   if(counter.textContent!==count)counter.textContent=count;
+   pager.hidden=n===total;
+   if(!pager.hidden){
+    const next=Math.min(pageSize,total-n);
+    more.textContent=isEnglish?'Show '+next+' more':'再显示 '+next+' 个';
+    showAll.textContent=isEnglish?'Show all '+total:'显示全部 '+total+' 个';
+    showAll.hidden=next===total-n;
+   }
+  }
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+  empty.hidden=n>0;
+  const extension=!composing&&!total&&!otherMatches&&!crossCategory?fileExtension(input.value):null;
+  fileType.hidden=!extension;
+  const extensionLabel=extension?(isEnglish?'Show .'+extension+' tools':'查看 .'+extension+' 工具'):'';
+  if(fileType.textContent!==extensionLabel)fileType.textContent=extensionLabel;
+  outside.hidden=!buttons.length||!query||!otherMatches;
+  outside.textContent=outside.hidden?'':isEnglish?'Search all categories ('+otherMatches+(otherMatches===1?' match)':' matches)'):'搜索全部分类（'+otherMatches+' 项匹配）';
+  const announcement=count+(crossCategory||!outside.hidden?(isEnglish?'; '+(crossCategory||otherMatches)+' found in other categories':'；其他分类有 '+(crossCategory||otherMatches)+' 项匹配'):'');
+  if(status.textContent!==announcement)status.textContent=announcement;
+ }
+ function reveal(all){
+  const previous=currentCards.length;
+  limit=all?Infinity:limit+pageSize;update();
+  currentCards[previous]?.node.querySelector('h3 a')?.focus();
+ }
+ // Only fixed category names are shared. Free-text searches never enter the URL.
+ function choose(category){filter=category;history.replaceState(history.state,'',categoryHashes[category]||'#tools');update();}
+ function onHash(){filter=filterForHash();update();if(filter!=='all')directory.scrollIntoView();}
+ input.addEventListener('compositionstart',()=>{composing=true;});
+ input.addEventListener('compositionend',()=>{composing=false;update();});
+ input.addEventListener('input',event=>{if(!composing&&!event.isComposing)update();});
+ buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.filter)));
+ outside.addEventListener('click',()=>{choose('all');input.focus()});
+ fileType.addEventListener('click',()=>{
+  const extension=fileExtension(input.value);
+  if(fileType.hidden||!extension)return;
+  input.value='.'+extension;
+  if(buttons.length&&filter!=='all')choose('all');else update();
+  input.focus();
+ });
+ checkOther?.addEventListener('click',()=>{expandedQuery=lastQuery;loadOtherIndex();input.focus();update();});
+ retry?.addEventListener('click',()=>{indexUnavailable=false;loadOtherIndex();input.focus();update();});
+ if(paged){
+  more.addEventListener('click',()=>reveal(false));
+  showAll.addEventListener('click',()=>reveal(true));
+ }
+ window.addEventListener('hashchange',onHash);
+ if(other)window.addEventListener('online',()=>{indexUnavailable=false;update()});
+ document.querySelector('#reset').addEventListener('click',()=>{input.value='';if(buttons.length)choose('all');else update();input.focus()});
+ if(buttons.length)document.querySelector('.filters').hidden=false;
+ input.placeholder=isEnglish?'Name, task, file type, or Kit URL…':'搜索名称、用途、文件类型或 Kit 链接…';
+ input.closest('label').hidden=false;update();
+ if(filter!=='all')directory.scrollIntoView();
+})();

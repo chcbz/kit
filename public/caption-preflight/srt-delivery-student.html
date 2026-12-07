@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRT caption handoff: student worksheet</title>
+<meta name="description" content="A one-page student worksheet for comparing two fictional SRT files, calculating characters per second and cue gaps, and deciding what to check before release.">
+<link rel="canonical" href="https://kit.chcbz.net/caption-preflight/srt-delivery-student.html">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:47rem;padding:clamp(1rem,4vw,2rem);font:100%/1.55 system-ui,sans-serif;color:#20372f;background:#fafaf4}h1,h2{line-height:1.15}h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.35em 0}a{color:#15563f}.brief{padding:.7rem 1rem;border-left:4px solid #356445;background:#f1f5ed}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}.pair h2{font-size:1.1rem;margin:0 0 .3rem}pre{margin:0;padding:.65rem;font:.82rem/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #c4d1c6}li{margin:.4rem 0}.blank{display:block;min-height:1.35rem;border-bottom:1px solid #8b9e91}
+@page{margin:14mm}@media print{body{padding:0;max-width:none;background:white;color:black;font:10.5pt/1.35 system-ui,sans-serif}h1{font-size:22pt}h2{font-size:14pt}.screen{display:none}.pair{grid-template-columns:1fr 1fr;break-inside:avoid}.brief,pre{background:white}}
+</style>
+</head>
+<body><main>
+<p>Media production · Student worksheet · 10 minutes</p>
+<h1>Can you sign off these captions?</h1>
+<p>Compare the draft and revised English SRT. Use the same brief both times. No video is provided.</p>
+<p class="brief"><strong>Fictional brief:</strong> At most 30 characters per written line, at most 16 characters per second (CPS), and at least 150 ms between cues. Count spaces and punctuation, not line breaks. These exercise limits are not a platform or accessibility standard.</p>
+<p class="screen">Use the excerpts below, or download the <a href="checklist-sample.srt" download>draft SRT</a> and <a href="checklist-revised.srt" download>revised SRT</a>. Print this page or write your answers separately.</p>
+<div class="pair">
+<section aria-labelledby="draft"><h2 id="draft">Draft</h2><pre>1
+00:00:08,000 --&gt; 00:00:11,200
+The Beacon Gate indicator is green.
+
+2
+00:00:11,320 --&gt; 00:00:11,920
+Check Bay 4.</pre></section>
+<section aria-labelledby="revision"><h2 id="revision">Revision</h2><pre>1
+00:00:08,000 --&gt; 00:00:11,200
+The Beacon Gate indicator
+is green.
+
+2
+00:00:11,350 --&gt; 00:00:12,100
+Check Bay 4.</pre></section>
+</div>
+<h2>Write your findings</h2>
+<ol>
+<li>Find the draft cue with a line over 30 characters. Which change fixes it?<span class="blank" aria-hidden="true"></span></li>
+<li>Calculate cue 2’s CPS in both files: characters divided by its duration in seconds. Which result meets the brief?<span class="blank" aria-hidden="true"></span></li>
+<li>Subtract cue 1’s end from cue 2’s start in each file. Which gap meets the brief?<span class="blank" aria-hidden="true"></span></li>
+<li>Write a two-part handoff: what the revised file passed, and whether you would release it.<span class="blank" aria-hidden="true"></span><span class="blank" aria-hidden="true"></span></li>
+</ol>
+</main></body>
+</html>

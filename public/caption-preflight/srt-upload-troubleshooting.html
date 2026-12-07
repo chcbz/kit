@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SRT Upload Rejected? Check Encoding, WebVTT and Timecodes · Kit</title>
+  <meta name="description" content="An SRT upload failed or captions are out of sync? Separate encoding, file format and timecode errors from a fixed delay or gradual drift.">
+  <link rel="canonical" href="https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html">
+  <meta property="og:title" content="SRT upload rejected? Separate format and timecode problems · Kit"><meta property="og:description" content="Use small downloadable examples to distinguish encoding, missing cue separators and invalid timing from delay or drift.">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=srt-upload-guide3"></script>
+</head>
+<body><main data-kit-id="srt-upload-guide">
+  <nav aria-label="Site"><a href="./">← Caption Preflight</a> · <a href="/invitations/">Kit Field Notes</a></nav>
+  <header>
+    <p class="kicker">Subtitle delivery · Troubleshooting</p>
+    <h1>Why won’t my SRT upload?</h1>
+    <p>A subtitle editor may open a file that an uploader rejects. Check the text encoding, the actual file format and the timecodes separately. Keep the original and work on a copy.</p>
+  </header>
+  <section>
+    <h2>1. Accents look wrong, or the file isn’t UTF-8</h2>
+    <p><a href="https://support.google.com/youtube/answer/2734698?hl=en">YouTube asks for plain UTF-8 in basic SubRip files</a>. If the source is known to be Windows-1252 or Windows-1256, choose that encoding, compare important names and punctuation with the original, then save a UTF-8 copy. If you do not know the source encoding, reopen it with the originating editor rather than guessing. Re-encoding does not restore characters that were already replaced and saved as <code>�</code>.</p>
+    <p><a href="utf8/?example=windows-1252#convert-title">Try the Windows-1252 preview</a> and check that it shows “Café — €5.” before downloading.</p>
+    <p>Chinese subtitles exported as GB18030? <a href="utf8/?example=gb18030#convert-title">Try the GB18030 preview</a> and check both the Chinese characters and the final emoji. This option uses the known export encoding; it does not detect the encoding for you.</p>
+    <p>Accents only appear later? <a href="utf8/?example=late-accent#convert-title">Try the seven-cue example</a>. The first six cues contain only ASCII. The preview finds the first accent in cue 7, so you can check the decoded word before approving a copy.</p>
+    <p>Checking a long or bilingual track? If the last non-ASCII character falls outside the first excerpt, the converter shows a second excerpt. Compare both against the original, then spot-check the downloaded file in your subtitle editor before delivery. The excerpts cannot verify the entire track or identify an unknown encoding.</p>
+    <p><a href="utf8/?example=replacement#convert-title">Try a readable UTF-8 file containing a saved replacement character</a>. The warning shows an excerpt around the first <code>�</code>, even if it is well past the first cue. If it was not intentional, work from a copy made before the character was replaced.</p>
+  </section>
+  <section>
+    <h2>2. The .srt name doesn’t match the subtitle format</h2>
+    <p>This is a format mismatch, not an encoding problem. If your uploader accepts WebVTT, use the original format and the proper extension. If it requests SRT, export as SubRip from your caption editor. Renaming the file does not change its content.</p>
+    <p><a href="utf8/?example=renamed-vtt#convert-title">Try the renamed WebVTT sample</a>. It decodes, but the SRT converter declines to create a copy.</p>
+    <p>If you have a plain-text SRT but the destination asks for WebVTT, <a href="/tools/srt-webvtt-export/#example">try converting a fictional SRT to a .vtt file</a>. Select Run, download the new track and preview it in the destination player. This does not convert caption styling or placement.</p>
+    <p>If your editor needs a quote list rather than a subtitle track, <a href="/tools/srt-paper-edit/#worked-example">open the SRT locally and make a timecoded review sheet</a>. The CSV is for producer review, not a player or timeline import.</p>
+    <p>If you see <code>[Script Info]</code>, <code>[Events]</code> and <code>Dialogue:</code> entries instead, the file may be ASS or SSA. <a href="utf8/?example=renamed-ass#convert-title">Try a renamed ASS sample</a>. Export SubRip from the source editor and check placement and effects against the original; basic SRT cannot carry every ASS/SSA feature.</p>
+    <p id="srt-alignment-markers">If a genuine SRT still contains literal <code>{\an8}</code> after an ASS export, <a href="/tools/srt-ass-alignment-marker-review/?via=kit-srt-upload-guide">locate standalone and combined alignment markers</a>. Open your own UTF-8 file locally, or choose <strong>Run the fictional example</strong> to see the first cue repeat the same standalone marker on two physical lines. YouTube documents that basic SubRip uploads do not recognize style markup. Review the destination's rules and preview in the receiving player; a marker in the text does not establish rendering, and the check does not remove it.</p>
+  </section>
+  <section>
+    <h2>3. It’s readable but a numbered block won’t parse</h2>
+    <p>Basic SubRip has a cue number, a range such as <code>00:00:00,000 --&gt; 00:00:02,000</code>, subtitle text and a blank line between blocks. Check the block named in the error. In the fixture below, milliseconds use a period instead of a comma. Re-export from the editor rather than replacing punctuation throughout the file.</p>
+    <p><a href="utf8/?example=bad-timecode#convert-title">Try the invalid-timecode sample</a>. It decodes as UTF-8, but fails the SubRip check in block 1.</p>
+    <p>If several numbered cues look like one block, <a href="/tools/srt-missing-cue-separator-review/?via=kit-srt-upload-guide#worked-example">try the one-blank-line SRT comparisons</a> before checking your original file. The French UTF-8/CRLF example is downloadable and locates the missing split at source lines 4 and 5. Compare any flagged number and timing lines with your source and re-export from your editor. The report does not change subtitle text or timing.</p>
+    <details id="srt-separator-parser-readback" open>
+      <summary>When a missing blank line looks like a markup error</summary>
+      <p>Try the <a href="/tools/srt-missing-cue-separator-review/fictional-french-crlf-missing-separator.srt" download>SRT with the missing blank line</a> and the <a href="/tools/srt-missing-cue-separator-review/fictional-french-crlf-separated-control.srt" download>separated control</a>. One extra CRLF before cue 2 is the only byte change. Both files decode as UTF-8.</p>
+      <p>In this <a href="https://github.com/rikkurea-boop/DataForge/blob/c316c2f674d94212dc2bcfa2e507d34e6c69c9a4/src/dataforge/subtitles/parser.py">pinned DataForge parser</a>, the missing line produced <code>DF258</code>: the second timestamp arrow was treated as cue text, so its <code>&gt;</code> reached the markup check. The control produced two cues (1,000–2,500 ms and 3,000–4,000 ms). Adding a UTF-8 BOM to both fixtures did not change those results. This reads back a specific parser revision, not every cause of <code>DF258</code> or the behavior of every importer.</p>
+      <p><a href="/tools/srt-missing-cue-separator-review/?via=kit-srt-upload-guide#french-crlf-example">Run the same French pair in the browser</a> without downloading it first. Expect one likely missing separator at cue number line 4, timing line 5, then none in the control. This checks the boundary, not the DataForge error code.</p>
+      <p>Seeing the same pattern in your file? <a href="/tools/srt-missing-cue-separator-review/?via=kit-srt-upload-guide#srt-separator-local-file">Open your SRT in the separator checker</a> and compare any flagged lines with the original. The file stays in your browser; the checker does not rewrite it.</p>
+      <p>Back in <a href="./">Caption Preflight</a>, the broken file reports a second timecode on physical line 5 and does not give partial results. The separated control gives two cues to check against your delivery limits. This is a structural check, not a substitute for playback.</p>
+    </details>
+    <p id="srt-blank-looking-separator">The separator looks empty but the destination still joins the cues? <a href="/tools/srt-missing-cue-separator-review/#srt-space-tab-example">Compare a line containing a space and tab with a truly empty line</a>. The checker keeps that compatibility warning separate from a missing separator. <a href="https://github.com/OpenMontageInc/OpenMontage/pull/712">OpenMontage documented this behavior</a> and updated its parser; a warning is not a prediction about your importer.</p>
+    <p>With the exact French files, the <a href="https://github.com/rodrigopolo/srtsync/blob/5e65519eed15f1a8a64c53f79ede619b34c3608f/src/parser.ts">pinned srtsync parser</a> treated the second cue’s number and timestamp as text in the first cue when the separator contained spaces and tabs. With an actually empty line, it returned two cues with their original timestamps. This is a test of that revision, not a claim about current srtsync versions or DataForge.</p>
+    <p>If the first visible line is a timestamp or an export note, <a href="/tools/srt-import-header-numbering-review/#example">check the first header and numbering of the original file</a>. Some importers accept unnumbered tracks and others do not. Keep the original and confirm the receiver's requirement.</p>
+    <h3 id="zero-duration-srt">The file parses, but a cue starts and ends at the same time</h3>
+    <p>Download the <a href="fictional-equal-cue-times.srt" download>equal-time SRT</a> and the <a href="fictional-positive-cue-times.srt" download>positive-duration control</a>, then open each in <a href="./">Caption Preflight</a>. With the default limits, the first file reports <strong>Nonpositive duration</strong> at cue 2, timing line 6. The control changes only that cue's end from 3 to 4 seconds and has no findings. The control illustrates the difference; a one-second duration is not a universal repair.</p>
+    <p>If the SRT already exists, check its exported timecodes. A <a href="https://github.com/fossasia/voxbento/issues/1466">documented transcript-export case</a> shows that two distinct source times can round to the same millisecond. If no SRT was produced, check the source transcript or exporter first; <a href="https://github.com/soumatheusgomes/editonny/issues/9">another exporter reports a zero-length source word aborting export</a>. These are different failure stages. If you have pre-export timing values, <a href="/tools/subtitle-millisecond-rounding-collapse-review/#example">compare how they land on millisecond boundaries</a>, then confirm timing with the source media before re-exporting.</p>
+  </section>
+  <section>
+    <h2>Check a corrected copy before retrying</h2>
+    <p><a class="cta" href="utf8/#convert-title">Check your own file locally</a></p>
+    <p>If it parses, <a href="./">check reading speed and timing separately</a>, then retry against the platform’s current rules. These file checks don’t inspect your video or guarantee acceptance.</p>
+  </section>
+  <section id="missing-glyphs" aria-labelledby="missing-glyphs-heading">
+    <h2 id="missing-glyphs-heading">Readable in a text editor, but boxes in the player?</h2>
+    <p>First open the same file explicitly as UTF-8 in a text editor. If the letters are correct there but only one script becomes boxes on the target player, test font coverage or font fallback before converting the file again. A readable ASCII line cannot prove that the player has the required glyphs.</p>
+    <p>Delivering a separate styled ASS track rather than SRT? <a href="/tools/ass-style-font-family-handoff/#font-family-example">Compare the ASS base styles with the delivered font family list</a> before testing playback. A family-name match alone says nothing about how a font is loaded or which glyphs it contains.</p>
+    <p><a href="fictional-glyph-probe.srt" download>Download the fictional ASCII-and-Thai test track</a> and try it with a video at least six seconds long. Compare the original file on the target device, then try a known font with Thai support if the player lets you choose one. This probe does not identify the player’s decoder or promise that changing its font will fix the issue.</p>
+  </section>
+  <section id="plays-out-of-sync" aria-labelledby="sync-heading">
+    <h2 id="sync-heading">The file plays, but the subtitles are out of sync</h2>
+    <p>Compare a spoken line near the start, middle and end of the actual delivery video. Re-saving a readable file as UTF-8 won’t move its cues.</p>
+    <ul>
+      <li><strong>Same delay at all three points:</strong> <a href="/tools/subtitle-offset-copy/#example">try a fixed-offset SRT and download the shifted track</a>. For your own captions consistently 500 ms late, enter <code>-500</code>; check the beginning and end before replacing the source.</li>
+      <li><strong>Delay changes steadily:</strong> follow the <a href="fix-srt-drift.html">two-anchor subtitle drift example</a>. Use two matched lines to correct the timing and compare the third independently before exporting.</li>
+      <li><strong>The video is one uninterrupted extract:</strong> if the SRT still uses the original timeline, <a href="/tools/clip-subtitle-extract/#worked-example">try clipping and resetting it to zero</a>. For your own clip, use <strong>Open SRT from your device</strong> on the <a href="/tools/clip-subtitle-extract/">blank tool page</a>. Nothing is uploaded. Enter the extract’s in and out points on the original video, not its duration; check the first and last spoken lines in the exported clip.</li>
+      <li><strong>Delay jumps at an edit:</strong> match the subtitle file to the delivered cut or retime the affected sections in an editor. A single offset or two-anchor correction won’t fix a timing jump inside the video.</li>
+    </ul>
+  </section>
+  <footer><a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

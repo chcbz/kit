@@ -1,0 +1,6 @@
+source_id,kind,reference,change_to_payable_usd,balance_usd
+S01,opening,,0,1000
+S02,invoice,INV-19,120,1120
+S03,credit_note,CR-08,-30,1090
+S04,payment,PAY-12,-90,1000
+S05,closing,,0,1000

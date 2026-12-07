@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XLIFF and Gettext export checks: approvals, placeholders and catalog keys | Kit</title>
+<meta name="description" content="Choose a local check for your localization export: XLIFF 1.2 approval changes, XLIFF 2.0 inline codes, Gettext PO keys and plurals, or compiled MO table bounds.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/localization-export-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/">Kit tools</a> · <a href="/invitations/#locale-handoff">Handoff examples</a> · <a href="#zh-note" lang="zh-CN">中文速查</a></nav>
+  <h1>Which check fits your XLIFF or Gettext export?</h1>
+  <p>Start with the file you are handing over. Compare saved approvals in XLIFF 1.2, inspect inline codes in XLIFF 2.0, or check a Gettext source inventory or compiled header. The linked checks run locally; the examples use fictional data.</p>
+  <h2 id="xliff12">Two XLIFF 1.2 saves: did review markers change?</h2>
+  <p><a href="/tools/xliff12-review-state-roundtrip/#approval-roundtrip-example">Try the two-save approval example</a>. Compare two saved versions of the same workfile to see changes to the written <code>approved</code> and target <code>state</code> attributes. The changed example flags two rows; the unchanged example flags none. This does not compare translation text or predict how another editor will import the file.</p>
+  <h2 id="xliff20">One bilingual XLIFF 2.0 export: did inline codes survive?</h2>
+  <p><a href="/tools/xliff20-segment-inline-code-review/#segment-code-example">Try the bilingual segment example</a>. One segment is missing a placeholder; another changes the kind of a paired code. The check compares segment-local <code>ph</code> and <code>pc</code> codes by ID and kind, not XLIFF 1.2 or 2.1, language quality, or the full XML schema. In Swordfish, start with the built-in F9 check; use this example to inspect an exported file separately. It does not repair the export.</p>
+  <h3 id="xliff20-deletion-hints">Prioritize a missing code that the source marked non-deletable</h3>
+  <p><a href="/tools/xliff20-segment-inline-code-review/#deletion-hint-example">Try three missing placeholders with different source hints</a>. The position report gives the code whose source says <code>canDelete="no"</code> a distinct issue label. Explicit <code>yes</code> and no hint still get the ordinary missing-ID flag. The <a href="https://docs.oasis-open.org/xliff/xliff-core/v2.0/os/xliff-core-v2.0-os.html#candelete">XLIFF 2.0 default is <code>yes</code></a>; that default does not waive your project requirements. A missing ID in one segment is not proof it was deleted from the whole file.</p>
+  <h2 id="gettext">Gettext: check source entries separately from the compiled header</h2>
+  <ul>
+    <li><a href="/tools/gettext-context-message-key-collision/#example">Review duplicate message keys</a> in an active extracted inventory. No context and an explicitly empty context are different keys.</li>
+    <li><a href="/tools/gettext-plural-index-coverage/#example">Review missing or empty plural slots</a> in the supplied entries. Slot coverage says nothing about whether a translation reads correctly.</li>
+    <li><a href="/tools/gettext-mo-table-bounds-review/#example">Review compiled MO table bounds</a> using the first 28 bytes and the full file size. This checks declared table spans, not strings, lookups, or runtime behavior.</li>
+  </ul>
+  <h3 id="gettext-before-catalog-merge">Run the duplicate-key check before catalog parsing merges entries</h3>
+  <p>In this inventory, two named contexts legitimately use the same message ID. The third row repeats the first key:</p>
+  <p><code>[["toolbar","Save"],["dialog","Save"],["toolbar","Save"]]</code></p>
+  <p>Paste the three rows as one JSON array in the <a href="/tools/gettext-context-message-key-collision/">message key checker</a> and select Run. Download the position-only CSV to report row 3 against row 1 without including the context or message ID. Remove the third pair and run again: the findings CSV contains only its header.</p>
+  <p>If you have the original PO, <a href="/tools/gettext-po-source-duplicate-key-review/#example">find duplicates by original msgid line number</a> before loading it into a catalog library. The inventory step cannot recover duplicates already collapsed by a parser. Run <a href="https://www.gnu.org/software/gettext/manual/html_node/msgfmt-Invocation.html">GNU <code>msgfmt</code></a> as a separate compiler check; the local review cannot validate translations. See the <a href="https://github.com/python-babel/babel/discussions/1543">fictional Babel and msgfmt comparison</a>.</p>
+  <section id="zh-note" lang="zh-CN">
+    <h2>中文速查：按交付文件选工具</h2>
+    <ul>
+      <li>同一份 XLIFF 1.2 有两个保存版本：<a href="/tools/xliff12-review-state-roundtrip/#approval-roundtrip-example">核对审批标记与译文状态</a>，不比对译文。</li>
+      <li>只有一份双语 XLIFF 2.0 导出：<a href="/tools/xliff20-segment-inline-code-review/#segment-code-example">检查段内占位符及成对标记</a>，不改文件。</li>
+      <li>Gettext：先按<a href="/tools/gettext-po-source-duplicate-key-review/#example">原始 PO 行号定位重复键</a>，已有提取清单则<a href="/tools/gettext-context-message-key-collision/#example">核对上下文与消息键</a>。也可以单独核对<a href="/tools/gettext-plural-index-coverage/#example">复数槽位</a>或<a href="/tools/gettext-mo-table-bounds-review/#example">检查编译后的 MO 表范围</a>。</li>
+    </ul>
+    <p>工具在本地运行，不上传文件；仍需在交付使用的编辑器或程序里实测。</p>
+  </section>
+</main>
+</html>

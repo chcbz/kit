@@ -1,0 +1,4 @@
+SEOPress record,Old path,Rule to preserve or review,Proposed Shopify destination,Decision,Include in Shopify CSV
+1,/old-wool-rug,Active literal permanent redirect for all visitors,/products/wool-rug,Confirmed replacement product,Yes
+2,/old-lighting,Active literal permanent redirect for all visitors,/collections/lighting,Confirmed current lighting collection,Yes
+3,/member-discount,Only for logged-in customers,,Confirm eligibility and destination outside the two-column import,No

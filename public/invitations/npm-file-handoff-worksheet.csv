@@ -1,0 +1,4 @@
+package_version,required_path,reason,observed_exact_path,status
+fictional-widget@1.0.0,dist/index.js,CommonJS entry,dist/index.js,present
+fictional-widget@1.0.0,dist/types/index.d.ts,TypeScript declaration,,missing
+fictional-widget@1.0.0,dist/data/components.json,CLI data file,,missing

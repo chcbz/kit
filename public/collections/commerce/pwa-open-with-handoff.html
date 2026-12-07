@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>When a PWA imports a file but is missing from Open with · Kit</title>
+  <meta name="description" content="Isolate manifest declarations, desktop registration, and file delivery to an installed PWA. Includes a fictional extension comparison and a reusable test log.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=pwa-open-with-guide1"></script>
+</head>
+<body><main data-kit-id="pwa-open-with-guide">
+  <nav aria-label="Site"><a href="/">Kit directory</a> · <a href="/invitations/#web-manifest">Web app handoff exercises</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Installed web apps · desktop QA</p>
+      <h1>The picker imports it. Why is the PWA missing from Open with?</h1>
+      <p>“I can import the file” and “my operating system offers this app” test different things. Check the shipped declaration first, then test the registered app on the intended browser and OS. Keep file delivery and parsing separate.</p>
+    </header>
+    <section id="declaration">
+      <h2>1. Compare explicit extensions in the shipped manifest and the picker</h2>
+      <p>Copy the <code>file_handlers</code> section from the manifest served by the build you installed, not from an earlier source template. Copy the in-app file input’s <code>accept</code> value from that same build.</p>
+      <pre tabindex="0" aria-label="Fictional manifest JSON" style="overflow-x:auto"><code>{
+  "file_handlers": [{
+    "action": "/open",
+    "accept": {
+      "text/csv": [".csv"],
+      "application/json": [".json"]
+    }
+  }]
+}</code></pre>
+      <p>Fictional picker: <code>.csv,.html,text/plain</code>. The lists share <code>.csv</code>; <code>.html</code> is picker-only and <code>.json</code> manifest-only. <code>text/plain</code> is not an explicit extension. A difference can be intentional; it does not tell you what to register.</p>
+      <p><a href="/tools/web-manifest-open-with-extension-drift/#example">Try the local extension comparison</a>. The link prefills the same fiction. Select <strong>Run</strong> to see the lists; paste two new declarations to compare your own. It does not fetch URLs, infer MIME mappings, or test OS registration.</p>
+    </section>
+    <section id="retest">
+      <h2>2. Retest the actual desktop path with non-sensitive fixtures</h2>
+      <p>Use a supported browser and an authorized test installation. Start with a known file type that already works, then the target extension. Keep the browser, OS, build, and permission state the same. Record whether the app appears under <strong>Open with</strong>; if it appears, select it, note any consent prompt, and record whether the app opens.</p>
+      <p>When the app opens, check whether its <code>launchQueue</code> consumer receives a file and whether the importer accepts it. Getting a handle and successfully parsing its contents are separate observations. If permission was denied or an earlier step failed, mark later steps <em>not tested</em>. Do not change system defaults or disable security controls just to make the test pass.</p>
+      <p>See <a href="https://developer.chrome.com/docs/capabilities/web-apis/file-handling">Chrome’s File Handling API guide</a> for manifest, launch and permission behavior. This workflow is not a compatibility matrix.</p>
+    </section>
+    <section id="handoff">
+      <h2>3. Hand off the first failing step</h2>
+      <p><a href="pwa-open-with-test-log.tsv" download>Download a two-row fictional test log (TSV)</a>. In this exercise the CSV control reaches the importer; HTML passes the in-app picker but the app is not offered for it, so OS launch, handle delivery and the launched importer were not tested. These are illustrative rows, not observations from an installed Kit app.</p>
+      <p>The public <a href="https://github.com/BootBlock/Gubbins/issues/1257">Gubbins report</a> is a real example of this split: the picker lists <code>.htm</code> and <code>.html</code> but the pinned manifest does not. That mismatch can be confirmed in the source; adding the extensions does not by itself prove an operating system will offer the app.</p>
+      <p>If the failure occurs in the system <em>Share</em> sheet rather than <em>Open with</em>, check the <a href="/tools/web-manifest-share-target-file-field-check/#example">Web Share Target form field instead</a>. It uses a different manifest member and a different delivery path.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

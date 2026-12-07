@@ -1,0 +1,4 @@
+review_state,reason,supplier_lines,store_line,supplier_sku,store_sku,supplier_reported_usd,store_snapshot_usd,decision_owner,next_action
+REVIEW,EXACT_SKU_PRICE_DIFF,2,2,COAT-01,COAT-01,24.00,22.00,merchant,Confirm whether the supplier field represents retail price
+HOLD,PADDING_ONLY,3,3,0007,7,13.00,12.00,supplier,Return the original supplier SKU or an approved correspondence
+HOLD,CONFLICTING_SUPPLIER_ROWS,4 and 5,4,CAP-14,CAP-14,16.00 or 17.00,15.00,supplier,Identify the one authorized source row

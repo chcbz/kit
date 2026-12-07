@@ -1,0 +1,13 @@
+FICTIONAL REVIEW SHEET — NOT FOR IMPORT
+The identifiers are invented strings for this exercise, not assigned barcodes.
+Line numbers count the header as line 1 in each TSV.
+
+Supplier line 2: destination line 2 is the only matching code and type.
+In a compatible update-mode importer this is a candidate for staging, not a guarantee.
+
+Supplier line 3: proposed ID points to destination line 2, but proposed SKU
+points to destination line 3. Stop and confirm the intended record with the owner.
+Do not remove one identifier merely to get past the preflight.
+
+Supplier line 4: destination lines 4 and 5 share the supplied code.
+Retain both positions and confirm the correct identifier before any update.

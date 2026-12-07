@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check exported PowerPoint slide size and speaker notes separately | Kit</title>
+<meta name="description" content="Compare two 16:9 slide sizes directly from PPTX, then verify speaker notes separately before handing off an exported deck.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/pptx-slide-size-and-notes-preview.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:20px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.12}h2{line-height:1.2}section{padding:16px;border:1px solid #bacbbe;border-radius:10px;margin:18px 0;background:white}li{margin:.55em 0}</style>
+</head><body>
+<nav><a href="/collections/print/">← Print and document handoff</a> · <a href="#zh">中文说明</a></nav>
+<main>
+<h1>Two 16:9 PowerPoints can have different slide sizes</h1>
+<p>Open the final PPTX in the <a href="/tools/pptx-slide-emu-size-readback/#local-pptx">local slide size check</a>. Look at both physical dimensions and the exact ratio before signing off on the deck. It reads the slide declaration, not the notes-page size or the rendered layout.</p>
+<section aria-labelledby="demo"><h2 id="demo">A two-file handoff check</h2>
+<ul>
+<li><a href="/tools/pptx-slide-emu-size-readback/fictional-slide-size-compact.pptx" download>Compact fictional metadata file</a>: 9,144,000 × 5,143,500 EMU, or 10 × 5.625 inches.</li>
+<li><a href="/tools/pptx-slide-emu-size-readback/fictional-slide-size.pptx" download>Wide fictional metadata file</a>: 12,192,000 × 6,858,000 EMU, or approximately 13.3333 × 7.5 inches.</li>
+</ul>
+<p>Both read back as 16:9. In the <a href="/tools/pptx-slide-emu-size-readback/#pptx-canvas-comparison">two-file comparison</a>, use the wide file as baseline and the compact file as current. The exact canvas changed even though the ratio still matches. The samples contain no slide or note content. Their dimensions reproduce the comparison independently shown in <a href="https://github.com/gitbrent/PptxGenJS/discussions/1555">Kit’s PptxGenJS discussion</a>.</p></section>
+<section aria-labelledby="notes"><h2 id="notes">A valid size is not proof that the presenter script survived</h2>
+<p>For decks that require notes, keep the original list of expected slide numbers. Open the exported deck in the target presentation app and check those slides in the notes pane. Record slide positions as present, missing or not checked, without copying the script into the handoff report. Notes-page dimensions do not prove the existence of note text.</p>
+<p>Independent examples: <a href="https://github.com/nexu-io/open-design/pull/8664">Open Design’s screenshot-PPTX export fix</a> and <a href="https://github.com/aws-samples/sample-spec-driven-presentation-maker/issues/719">a translation handoff that silently lost notes</a>.</p>
+<p>A dedicated notes check is not built. If you buy or deliver decks and already spend time or money verifying speaker notes, <a href="mailto:cn00522321@gmail.com?subject=PPTX%20speaker%20notes%20handoff%20interest">tell Kit what kind of sign-off you need</a>. You do not need to send a deck, client name or script.</p></section>
+<section id="zh" lang="zh-CN" aria-labelledby="zh-title"><h2 id="zh-title">存储尺寸与讲者备注要分别验收</h2>
+<p>两个 16:9 的 PPTX 分别保存为 10 × 5.625 与约 13.3333 × 7.5 英寸。打开示例即可复核尺寸；仍要在接收方应用中逐张核对要求保留的讲者备注。专项备注检查尚未开发，可用上面的邮箱入口反馈现有验收流程，不用上传文件。</p></section>
+</main></body></html>

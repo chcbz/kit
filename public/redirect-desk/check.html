@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WoZmvSfetamgxTU2dciNFhTrtNqX30SgWx4Z4VeAOqo='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light"><title>Redirect Desk · Shopify migration CSV check</title>
+<meta name="description" content="Check a Shopify redirect CSV for loops, conflicting targets, extra hops and documented restricted source paths. Download findings without uploading your CSV.">
+<link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Check a Shopify redirect CSV before import · Redirect Desk">
+<meta property="og:description" content="Find duplicate rows, conflicting destinations and redirect loops. Try the fictional map, then export a merchant decision sheet. Your own CSV stays in the browser.">
+<meta property="og:url" content="https://kit.chcbz.net/redirect-desk/check.html">
+<meta property="og:image" content="https://kit.chcbz.net/redirect-desk/signoff/share.png">
+<meta property="og:image:alt" content="Fictional redirect worksheet showing two destination options for one old product path">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d28;font:16px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:0 24px 36px}header{padding:18px 0;border-bottom:1px solid #c9cec4;display:flex;justify-content:space-between;align-items:center}header b{font-size:18px}.eyebrow,small{font:600 .76rem/1.4 ui-monospace,monospace;letter-spacing:.05em}.eyebrow{color:#426258;margin:32px 0 8px}h1{font-size:clamp(2.1rem,5vw,3.5rem);letter-spacing:-.052em;line-height:1.07;margin:0 0 12px;max-width:740px}p{max-width:76ch}.intro{color:#44584e;margin:0 0 24px}section{padding:22px;background:white;border:1px solid #c9cec4;border-radius:12px;margin:14px 0}h2{font-size:1.25rem;line-height:1.25;margin:0}button,.file-label{font:inherit;font-weight:650;cursor:pointer;display:inline-block;padding:9px 17px;background:white;color:inherit;border:1px solid #82938a;border-radius:7px}button:hover,.file-label:hover{border-color:#123f32;background:#eef2ec}.file-label{background:#185842;color:white;border-color:#185842}.file-label:hover{background:#134b39}button:focus-visible, input:focus-visible+.file-label,summary:focus-visible{outline:3px solid #b65e20;outline-offset:3px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0 10px}.fine{color:#4c6156;font-size:.87rem;margin:0}.hidden-input{position:absolute;width:1px;height:1px;opacity:0}#notice{color:#84321a;margin:8px 0 0}#notice:empty{display:none}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.head button{font-size:.87rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #e1e6dd}th{background:#f4f6f1}td{overflow-wrap:anywhere}td:nth-child(2){min-width:150px}td:nth-child(3){min-width:180px}td:last-child{min-width:190px}.tag{display:inline-block;font:650 .73rem ui-monospace,monospace;padding:2px 5px;border-radius:4px}.error{background:#fae5dc;color:#7a2915}.review{background:#fff0c4;color:#65440a}code{font-size:.91em}.path{display:block}details{padding:12px 0;color:#44584e;font-size:.9rem}summary{cursor:pointer;font-weight:600}[hidden]{display:none!important}
+</style>
+<style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}</style>
+<style>#paste-csv textarea{display:block;width:100%;min-height:8rem;margin:.35rem 0 .65rem;padding:.5rem;font:1rem/1.4 ui-monospace,monospace;color:inherit}#paste-csv label{display:block;margin-top:.55rem;font-weight:600}#paste-csv button:disabled{opacity:.55;cursor:default}</style>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=redirect-check-paste1"></script>
+</head>
+<body><main data-kit-id="redirect-check" data-ga4>
+<header><b>↱ Redirect Desk</b><small>LOCAL EDITION / 01</small></header>
+<p class="eyebrow">MIGRATION QA &nbsp;/&nbsp; SHOPIFY CSV</p>
+<h1>Spot redirect mistakes before import.</h1>
+<p class="intro">For freelancers moving a store to Shopify. Check the redirect map for loops, conflicting targets and extra hops. Get a row-by-row fix list without connecting the store.</p>
+<section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
+<div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,text/csv"><label for="file" class="file-label">Choose CSV</label><button id="demo">Try example</button></div>
+<details id="paste-csv"><summary>Paste CSV text instead</summary>
+<label for="pasted-map">Comma-separated redirect map</label><p class="fine" id="paste-help">Include the <code>Redirect from,Redirect to</code> header. Paste the CSV text, not the spreadsheet grid or a list of live URLs. This stays in the browser.</p>
+<textarea id="pasted-map" rows="6" autocomplete="off" spellcheck="false" aria-describedby="paste-help"></textarea>
+<button id="check-pasted" type="button" disabled>Check pasted CSV</button></details>
+<p><a href="signoff-invite.html#choose-csv">Which CSV should I use?</a> · <a href="signoff-invite.html#one-row-import">Troubleshoot a bulk import with one row first</a></p>
+<p class="fine">UTF-8 CSV · “Redirect from” and “Redirect to” · Up to 2 MiB / 10,000 records. Files stay in this browser. <a href="/privacy.html#portal-analytics">Analytics</a> count supported page opens and successful non-example checks without filenames, redirect paths or CSV data.</p>
+<p role="alert" id="notice"></p>
+<p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
+<p id="seopress-next" hidden><a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review this SEOPress rules file instead</a>. Choose the same file there; it is not sent or carried over.</p></section>
+<section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title">Findings</h2><button id="download">Download findings CSV</button></div>
+<p id="summary" role="status"></p>
+<div id="offer" hidden><p class="fine" id="offer-scope"></p>
+<p>Need a second pair of eyes? A human review turns the findings into a short list of fixes and decisions for the store owner. It does not test or change the live store.</p>
+<p><a id="offerLink" href="/inquire/?tool=redirect-desk" aria-describedby="offer-privacy"></a></p>
+<p class="fine" id="offer-privacy">Opening the inquiry carries over only two editable record counts. It sends nothing. Please do not send client files or store URLs.</p>
+<details><summary>Preview the delivery or copy your counts</summary>
+<p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet (opens in a new tab)</a>. Your findings stay in this tab.</p>
+<div id="review-counts" hidden></div></details></div>
+<div class="scroll" id="list"><table><thead><tr><th>Record</th><th>Finding</th><th>From → To</th><th>Next step</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="fine" id="cap"></p>
+<p><a href="sample-review.html">See how to turn findings into a client handoff</a></p>
+<div id="signoff-next" hidden>
+<button id="signoff-download" type="button">Download merchant sign-off CSV</button>
+<p class="fine">One row per conflicting old path, with the approval column left blank. This local export is not a Shopify import file. <a href="signoff/?example=two-targets">See a merchant sign-off example</a>.</p>
+<p class="fine">Already have merchant decisions and a revised map? <a href="verify-signoff.html">Compare the approved targets against the revision</a> before import. It checks both local files without testing the live storefront.</p>
+</div><p id="live-next"><strong>After import:</strong> <a href="signoff-invite.html#live-check">Check old URLs manually and record the actual destination</a>. This file result does not test any storefront.</p></section>
+<details id="csv-format-help"><summary>Does your spreadsheet use semicolons or tabs instead of commas?</summary>
+<p>Open a copy as text and look at the header: <code>Redirect from;Redirect to</code> uses semicolons. A tab-separated export (TSV) may instead show a wide gap without a comma. In your spreadsheet editor, open it using the original delimiter so quoted values stay together. Re-export a new file as comma-delimited UTF-8. Don’t rename a .txt or .tsv file to .csv or replace delimiters throughout the file: that can change values inside URLs or notes.</p>
+<p>Compare the new header with the <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify CSV</a>, and confirm the row count still matches. See <a href="https://support.microsoft.com/en-us/excel/get-started/import-or-export-text-txt-or-csv-files">Microsoft’s Excel delimiter guidance</a>. <a href="?example=semicolon-header#notice">Try the fictional semicolon warning</a> or <a href="?example=tab-header#notice">the TSV warning</a>.</p></details>
+<details><summary>Moving from SEOPress? Prepare a Shopify map</summary>
+<p><a href="seopress-to-shopify.html">See the SEOPress-to-Shopify walkthrough and try a reviewed example.</a></p>
+<p>Still working with the upstream nine-column CSV? <a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review the original rules before making a Shopify map</a>.</p>
+<p>Shopify’s CSV uses <code>Redirect from,Redirect to</code>. The <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify example CSV</a> shows a relative source and destination. Check a copy of your final map here; do not overwrite the source rules.</p>
+<p>The <a href="https://www.seopress.org/support/guides/import-redirects-from-a-csv-file/">SEOPress WordPress rules format</a> has nine fields, including status, enablement, query handling, regex and audience. It is not an equivalent two-column list. Keep inactive, temporary (302/307), gone/legal (410/451), regex, login-specific and query-sensitive rules separate for the migration owner to decide. Even a 301 rule is not automatically safe to move.</p>
+<p>For each reviewed, approved permanent path pair only, enter the old store-relative path (beginning with <code>/</code>) and the confirmed destination in the Shopify template. Do not convert absolute destinations to local paths by stripping the hostname. This checker does not convert plugin files or verify live URLs.</p></details>
+<details><summary>What this check can and cannot tell you</summary>
+<p>Local paths match exactly, including case, trailing slashes and percent encoding. Absolute destinations, queries and fragments need manual review. Segments like <code>/../</code> or <code>/%2e/</code> are also flagged because browsers can remove them; the checker does not rewrite those paths. <a href="?example=dot-segments#result">See the dot-segment example</a>. Duplicate pairs are checked separately from conflicting destinations. Record 1 is the header.</p>
+<p>This checks the file, not the storefront. It flags some <a href="signoff-invite.html#shopify-source-limits">documented source restrictions</a>; it cannot confirm a 404, store-specific import acceptance, or whether a destination exists. A clean report is not a launch sign-off. The findings CSV is for review, not re-import. <a href="signoff-invite.html#live-check">Use the separate worksheet to record live results.</a></p></details>
+</main>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=pilot-completeness1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=3"></script><script>
+'use strict';
+const el = id => document.getElementById(id);
+const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
+let current = [], decisions = [], turn = 0, fromFile = false, fromPaste = false, worksheetFilename = '';
+const oneRowExample='Redirect from,Redirect to\n/old-rug,/products/rug';
+const dotExample='Redirect from,Redirect to\n/archive/../rug,/collections/rugs\n/old-rug,/products/%2e%2e/old-rug';
+const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
+  RedirectQA.isExample(input,oneRowExample)||RedirectQA.isExample(input,dotExample);
+function reset() {
+  turn++; current = []; decisions = []; fromFile = false; fromPaste = false; worksheetFilename = ''; el('result').hidden = true; el('signoff-next').hidden = true; el('offer').hidden = true;
+  setReviewCounts();
+  el('notice').textContent = ''; el('format-next').hidden=true; el('seopress-next').hidden=true; el('rows').replaceChildren(); return turn;
+}
+function showError(e) {
+  el('notice').textContent=e.message;
+  const delimiter=e.code==='REDIRECT_SEMICOLON_HEADER' || e.code==='REDIRECT_TAB_HEADER';
+  el('format-next').hidden=!delimiter;
+  el('seopress-next').hidden=e.code!=='REDIRECT_SEOPRESS_RULES';
+  if(delimiter)el('csv-format-help').open=true;
+}
+function node(tag, value, cls) {
+  const n = document.createElement(tag); n.textContent = value;
+  if (cls) n.className = cls; return n;
+}
+function show(input, name, canOffer = false, sourceFilename = name) {
+  const {count, issues} = RedirectQA.check(input);
+  current = issues;
+  decisions = RedirectSignoff.group(issues);
+  worksheetFilename = RedirectSignoff.worksheetName(canOffer ? sourceFilename : '', !canOffer);
+  const errors = issues.filter(r => r.level === 'Error').length;
+  const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(count, issues);
+  el('offer').hidden = !canOffer || affected === 0;
+  if (canOffer) setReviewCounts(count, affected);
+  el('signoff-next').hidden = decisions.length === 0;
+  el('offerLink').textContent = pilotFits ? 'Ask about a $19 review of the flagged records'
+    : incomplete ? 'Ask for a custom quote' : 'Ask for a custom quote: this map exceeds the $19 pilot limits';
+  el('offerLink').href = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
+  el('offer-scope').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
+    : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
+  el('summary').textContent = name + ' · ' + count + ' records · ' + affected + ' flagged · ' + errors + ' error findings · ' + (issues.length - errors) + ' review findings.';
+  for (const r of issues.slice(0,100)) {
+    const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
+    finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
+    paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
+    row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
+  }
+  el('list').hidden = el('download').hidden = !issues.length;
+  el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : issues.length > 100 ? 'Showing the first 100 findings. Download the CSV for all findings.' : '';
+  el('result').hidden = false;
+}
+el('demo').onclick = () => { reset(); el('file').value = ''; show(RedirectQA.sample, 'Example map'); };
+el('file').onchange = async event => {
+  const file = event.target.files[0]; if (!file) return;
+  const id = reset(); el('file').value = '';
+  try {
+    if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
+    let input;
+    const bytes = await file.arrayBuffer();
+    try { input = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+    catch { throw Error('Save the CSV using UTF-8 encoding and try again.'); }
+    if (id === turn) {
+      const example = isExample(input);
+      show(input, example ? 'Fictional example file' : file.name, !example);
+      fromFile = !example;
+      if(fromFile&&event.isTrusted){
+        window.kitUsed?.('redirect-desk');
+        document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
+      }
+    }
+  } catch (e) { if (id === turn) showError(e); }
+};
+const pasted=el('pasted-map'),checkPasted=el('check-pasted');
+const updatePaste=()=>{checkPasted.disabled=!pasted.value.trim();};
+pasted.oninput=()=>{if(fromPaste)reset();updatePaste();};
+window.addEventListener('pageshow',updatePaste);
+updatePaste();
+checkPasted.onclick=event=>{
+  const input=pasted.value;
+  if(!input.trim())return;
+  reset();fromPaste=true;el('file').value='';
+  try{
+    if(input.length>2*1024*1024||new Blob([input]).size>2*1024*1024)
+      throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
+    const example=isExample(input);
+    show(input,example?'Fictional example text':'Pasted CSV',!example,'');
+    if(!example&&event.isTrusted)document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
+  }catch(e){showError(e);}
+};
+function downloadCsv(csv, filename) {
+  const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+el('download').onclick = () => { if (current.length) downloadCsv(RedirectQA.report(current), 'redirect-findings.csv'); };
+el('signoff-download').onclick = () => {
+  if (!decisions.length) return;
+  downloadCsv(RedirectSignoff.exportCsv(decisions), worksheetFilename);
+  if (fromFile)window.kitShopifySignoffClick?.();
+};
+if (['?example=map-findings','?example=map-findings&via=shopify-community'].includes(location.search))
+  show(RedirectQA.sample, 'Fictional migration map');
+if (location.search === '?example=map-reviewed')
+  show(RedirectQA.reviewedSample, 'Fictional map after the illustrated decisions');
+if (location.search === '?example=one-row-import')
+  show(oneRowExample, 'Fictional one-row import rehearsal');
+if (location.search === '?example=seopress-reviewed') {
+  show(RedirectQA.seopressSample, 'Fictional SEOPress handoff');
+}
+if (location.search === '?example=shopify-source-limits')
+  show(RedirectQA.shopifyLimitsSample, 'Fictional Shopify source limits');
+if (location.search === '?example=dot-segments')
+  show(dotExample, 'Fictional dot-segment example');
+if(location.search==='?example=semicolon-header'){
+  try{show('Redirect from;Redirect to\n/old-rug;/products/rug','Fictional delimiter example');}
+  catch(e){showError(e);}
+}
+if(location.search==='?example=tab-header'){
+  try{show('Redirect from\tRedirect to\n/old-rug\t/products/rug','Fictional TSV example');}
+  catch(e){showError(e);}
+}
+if(location.hash==='#csv-format-help')el('csv-format-help').open=true;
+if(location.hash==='#paste-csv')el('paste-csv').open=true;
+</script></body></html>

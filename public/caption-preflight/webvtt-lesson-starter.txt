@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebVTT caption lesson — local starter</title>
+<main>
+  <h1>Verify a separate caption track</h1>
+  <p>Use your own video longer than three seconds. Put lesson.mp4 and
+    captions-example.vtt beside this page on the same web server.
+    Turn on English captions, then listen and watch between one and
+    three seconds. The fictional cue says “Welcome!”.</p>
+  <video controls preload="metadata" width="640" style="max-width:100%" src="lesson.mp4">
+    <track kind="captions" src="captions-example.vtt" srclang="en" label="English" default>
+    Your browser does not support the HTML video player.
+  </video>
+  <p>If the cue does not appear, check the caption request first.
+    It should return the WebVTT file, not an HTML error page.
+    A visible cue is not a check of timing or text in a real lesson.</p>
+</main>
+</html>

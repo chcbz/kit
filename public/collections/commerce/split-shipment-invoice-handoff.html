@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review split-shipment tracking and billed parcel weight | Kit</title>
+<meta name="description" content="Walk through two parcel handoff examples: verify which tracking IDs reached the right order, then compare final carrier billed weight with the quoted billable weight.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/split-shipment-invoice-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Two parcels shipped. Did both reach the store export?</h1>
+  <p>Start with the same batch and cutoff in the warehouse and store exports. Matching shipped quantities do not prove that each parcel’s tracking number appears on the right order. The carrier invoice is a separate check.</p>
+  <h2>1. Match tracking to the correct order</h2>
+  <p>Fictional order O7 ships in two parcels. The store repeats <code>000245</code> and omits <code>000246</code>. A third parcel appears under a different order. Keep the leading zeros and use the same carrier names in both lists.</p>
+  <p><a href="/tools/split-shipment-tracking-readback/#example">Run the split-shipment example</a>. If the order also has units still to ship, <a href="/tools/order-shipment-balance/">check quantities separately</a>.</p>
+  <h3 id="handoff-by-row">Hand off exceptions without copying tracking numbers</h3>
+  <p>In the tracking tool, select <strong>Download findings CSV</strong>. The example identifies a duplicate on store row 3 (first seen on row 2), a missing parcel on warehouse row 3, and a wrong-order match between warehouse and store row 4. The CSV contains only finding types and row references, not order IDs, carriers, or tracking numbers; the on-screen result and TXT still show those identifiers.</p>
+  <p>Have the reviewer use the same revisions of both TSVs. The header is line 1, blank lines count, and a blank CSV cell means there is no row for that reference. A header-only result means no findings in the supplied records; it does not verify carrier delivery or the completeness of either export.</p>
+  <h3 id="shopify-export">Prepare a Shopify order export with multiple tracking numbers</h3>
+  <p>If you export with Matrixify, its <a href="https://matrixify.app/documentation/orders/#fulfillments-fulfillment-tracking-number">order column documentation</a> describes semicolon-separated tracking numbers in a single fulfillment cell. Copy the order, carrier and tracking columns into the three-column store TSV. For a cell like <code>000245; 000246</code>, choose <strong>Semicolon-separated IDs under the same order and carrier</strong> instead of manually splitting rows. Both IDs retain their leading zeros and findings point to the original TSV line. A repeated ID in one cell is reported separately from a repeat across store rows.</p>
+  <p>Keep one parcel per warehouse row. Split mixed-carrier store cells before using the tool, and do not fill order or carrier values by guessing. Kit does not read the full Matrixify export or update Shopify.</p>
+  <h2>2. Compare the final invoice’s billable weights</h2>
+  <p>Fictional parcel P1 is recorded at 4.50 kg expected billable weight but 5.00 kg billed. P2 differs by exactly the 0.05 kg tolerance, so it is not flagged. A missing parcel or invoice-only parcel is listed separately. Use the carrier’s final corrected billed weight, not both versions of an adjustment. If the two lists use different units, <a href="/collections/commerce/parcel-weight-unit-preview.html">walk through the kg/lb example</a>.</p>
+  <p><a href="/tools/parcel-billed-weight-variance-review/#example">Run the billed-weight readback</a>. To prepare a baseline, <a href="/tools/parcel-billable-weight/#worked-example">check how the rounding increment affects a weight estimate</a>.</p>
+  <p>For a billing review, download the exceptions CSV. The example points to line 2 in both tables for the weight difference, expected line 4 for the missing invoice entry, and invoice line 4 for the parcel outside the expected list. The file shares positions and reason codes, not parcel IDs or weights. It does not tell you a surcharge is wrong: the billed weight and the charge are separate checks.</p>
+  <h3 id="before-quoting">Measure the packed carton, not the item grid</h3>
+  <p>Before quoting a new pack, <a href="/tools/carton-grid-pack/#example">try the three-way tie in the carton orientation review</a>. Three orientations fit 12 units in this fictional empty carton, but leave zero nominal room on every axis. Download the orientation list for the packing bench; approve a real position after checking product direction, liners, and clearance. Use the closed carton’s outside dimensions and actual scale reading for the billable-weight estimate. The inside dimensions used for the fit check are not carrier measurements.</p>
+  <p>Both checks compare existing records in your browser. They do not query a carrier, calculate a surcharge, change a fulfillment, or send a notification. Share a report only with someone authorized to review those parcel IDs.</p>
+</main>
+</html>

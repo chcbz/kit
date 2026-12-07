@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portrait MP4 handoff: stored raster vs display rotation | Kit</title>
+<meta name="description" content="Tell a native 1080 × 1920 MP4 from a landscape raster tagged to display vertically. Compare two ffprobe JSON examples before reviewing a vertical video export.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/media/portrait-mp4-orientation-handoff.html">
+<style>*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:22px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741}h1{font-size:clamp(2rem,7vw,3rem);line-height:1.12}h2{line-height:1.2}section{padding:16px;border:1px solid #bacbbe;border-radius:10px;margin:18px 0;background:white}pre{overflow:auto;padding:12px;background:#edf2ed;white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.55em 0}</style>
+</head><body>
+<nav><a href="/collections/media/">← Subtitles and media</a></nav>
+<main><h1>Does the final MP4 store a portrait raster, or only display one?</h1>
+<p>Two files can both look vertical in a player. One stores a 1080 × 1920 raster; the other may store 1920 × 1080 and depend on display rotation. This distinction matters when a brief specifies the stored export dimensions, or an ingest path handles the rotation differently.</p>
+<section aria-labelledby="readback"><h2 id="readback">Read the final export, not the editor preview</h2>
+<p>On a system with ffprobe installed, run this read-only command in the folder of your final export. Change the filename; the command neither modifies nor uploads it. <code>V:0</code> selects the first video stream excluding attached cover art. Confirm this is the intended stream if the export has several.</p>
+<pre><code>ffprobe -v error -select_streams V:0 -show_entries "stream=width,height,sample_aspect_ratio:stream_side_data=side_data_type,rotation" -of json "final-short.mp4"</code></pre>
+<ul>
+<li><strong>Sample A:</strong> <a href="portrait-mp4-native-illustrative.ffprobe.json" download>1080 × 1920 stored sample</a>, with square pixels and no display matrix reported in this illustration.</li>
+<li><strong>Sample B:</strong> <a href="portrait-mp4-rotated-illustrative.ffprobe.json" download>1920 × 1080 stored sample with a 90° tag</a>. For a pure quarter-turn with square pixels, its expected displayed shape is 1080 × 1920 if the player honors the transform. It still stores 1920 × 1080.</li>
+</ul>
+<p>These are stream excerpts from synthetic exports, not video files or certification results. Your ffprobe build may print additional sections. A missing rotation field means this readback did not report it; it does not prove the absence of every transform. For nonsquare pixels, inspect the <a href="/tools/anamorphic-display-ratio/#example">sample-aspect-ratio calculation</a> separately. Mirroring, clean aperture, cropping, non-quarter-turn rotation and complex matrices are out of scope.</p>
+</section>
+<section aria-labelledby="delivery"><h2 id="delivery">Record the two facts separately</h2>
+<ol><li>Write down the stored raster and the reported rotation for the exact MP4 you will deliver.</li>
+<li>If the client requires a native 1080 × 1920 raster, do not mark a 1920 × 1080 raster as passing just because your phone displays it vertically. For a display-only requirement, confirm the destination renders the intended orientation.</li>
+<li>Review captions and faces on the actual destination. A native portrait raster does not prove the subtitle text is visible or synchronized. Use the <a href="/caption-preflight/checklist-sample.html#burned-in-shorts">three-clip burned-in caption handoff</a> for the final preview.</li></ol>
+<p>References: <a href="https://ffmpeg.org/ffprobe.html">ffprobe options</a> and <a href="https://ffmpeg.org/ffmpeg.html#Video-Options">FFmpeg display-rotation documentation</a>.</p></section>
+<section id="zh-note" lang="zh-CN" aria-labelledby="zh-title"><h2 id="zh-title">竖屏交付：保存尺寸与显示方向分开记</h2><p>原生 1080 × 1920 与附带四分之一圈旋转标记的 1920 × 1080，都可能显示为竖屏。如果客户要求写入画面的实际尺寸，不能用播放器的竖屏效果替代核对。上面的两个 JSON 可作对照；未上报旋转不等于不存在其他变换。最后还要在目标终端检查字幕和构图。</p></section>
+</main></body></html>

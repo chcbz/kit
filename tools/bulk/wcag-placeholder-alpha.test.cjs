@@ -1,0 +1,30 @@
+'use strict';
+const assert=require('node:assert/strict'),test=require('node:test');
+require('./free-accessibility-handoff.js');
+const t=KitPack.find(t=>t.id==='wcag-placeholder-alpha-contrast-readback');
+const old=KitPack.find(t=>t.id==='wcag-text-contrast-size-threshold');
+const sample=Object.fromEntries(t.fields.map(([k,,v])=>[k,v]));
+const run=overrides=>t.run({...sample,...overrides});
+
+test('composes independent alpha and opacity before linearizing sRGB luminance',()=>{
+  assert.equal(run({}),t.expected);
+  assert.match(t.run(t.placeholderControl),/Effective ink alpha: 0\.64\.[\s\S]*6\.707584:1[\s\S]*Meets/);
+  assert.match(run({ink:'rgb(100% 0% 0% / 50%)',opacity:'50%',back:'#00f'}),/rgb\(63\.75 0 191\.25\)/);
+  assert.match(run({ink:'#0008',opacity:'.5'}),/Effective ink alpha: 0\.266667/);
+  assert.match(run({ink:'#00000000',opacity:'0.68'}),/1\.000000:1/);
+  assert.ok(t.isFictionalRun({ink:'rgb(0 0 0 / 64%)',back:'rgb(100% 100% 100%)',opacity:'100%'}));
+});
+test('the exact threshold is compared before rounding display',()=>{
+  const down=run({ink:'rgb(118.656356 118.656356 118.656356)',opacity:'1'});
+  const up=run({ink:'rgb(118.656357 118.656357 118.656357)',opacity:'1'});
+  for(const text of [down,up])assert.match(text,/4\.500000:1 \(display rounded\)/);
+  assert.match(down,/Meets the 4\.5:1/);
+  assert.match(up,/Below the 4\.5:1/);
+});
+test('does not guess transparent backgrounds, clamping, unsupported spaces or layer groups',()=>{
+  for(const back of ['#fff8','rgba(255,255,255,.9)','linear-gradient(#eee,#fff)'])assert.throws(()=>run({back}),/opaque/);
+  for(const opacity of ['', '1.2', '101%', '50 %', '-.5'])assert.throws(()=>run({opacity}),/decimal/);
+  for(const ink of ['color(display-p3 0 0 0 / .4)','rgb(300 0 0 / .5)','rgba(0,0,0,1000%)'])assert.throws(()=>run({ink}),/sRGB|Ink alpha/);
+  assert.throws(()=>old.run({...old.lithosCase,text:'rgb(255 255 255 / .5)'}),/fully opaque/);
+  assert.equal(old.run(old.lithosCase),old.expected);
+});

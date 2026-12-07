@@ -1,0 +1,17 @@
+Paperback cover barcode reserve — proof handoff
+
+Use this only when the print provider will supply the barcode.
+Keep this checklist with the cover revision; do not post private job details.
+
+Cover revision:
+Edition-specific template or job reference:
+Page, units, and template placement reference:
+Template reserve width × height:
+Measured reserve width × height (or not checked):
+Observed background (or not checked):
+Text or art crossing the reserve that must remain visible (or not checked):
+Provider's notice, if applicable:
+Next action and owner:
+
+This is a visual/layout handoff, not barcode verification, color-separation
+verification, or approval to print.

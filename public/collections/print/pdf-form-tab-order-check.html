@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check PDF Form Tab Order by Keyboard · Practice PDFs and Worksheet | Kit</title>
+<meta name="description" content="Check why Tab jumps to the wrong field in a fillable PDF. Compare two blank forms in your PDF viewer, see a Chromium test, and log focus order in a CSV.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Check PDF Form Tab Order by Keyboard · Practice PDFs and Worksheet | Kit">
+<meta property="og:description" content="The same PDF layout can send focus to different fields. Try two blank forms and compare your PDF viewer's behavior with a real Chromium observation.">
+<meta property="og:url" content="https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/print/">Print and PDF tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Check the Tab order of a fillable PDF</h1>
+  <p>If Tab jumps to the wrong field in a fillable PDF, compare the intended order with the focus you actually see in the recipient’s PDF viewer. These two blank forms have the same layout and different tab settings. No accounts, uploads, or completed forms are required. <a href="#viewer-observation">See what Chromium did</a> or <a href="#tab-order-worksheet">get the blank worksheet</a>.</p>
+  <h2>Download two forms with the same four fields</h2>
+  <ul>
+    <li><a href="fictional-pdf-tab-columns.pdf" download>Download the column-order PDF</a>. Its page requests column order.</li>
+    <li><a href="fictional-pdf-tab-rows.pdf" download>Download the row-order PDF</a>. Its page requests row order. The field positions and labels are the same as the first form.</li>
+  </ul>
+  <p>The approved sequence for this exercise is <strong>Request ID → Priority → Queue → Backup queue</strong>. Treat it as the order you want, not a prediction. A file’s tab setting does not establish the order a viewer actually uses.</p>
+  <section id="viewer-observation">
+    <h2>One viewer test: what happens after Request ID?</h2>
+    <p>In the built-in PDF viewer of Chromium <strong>151.0.7922.34 on Linux</strong>, we clicked Request ID to give both forms the same starting point, then pressed Tab twice. The visible focus highlight moved as follows:</p>
+    <dl>
+      <dt>Column-order sample</dt><dd>Request ID → Queue → Backup queue.</dd>
+      <dt>Row-order sample</dt><dd>Request ID → Backup queue → Priority.</dd>
+    </dl>
+    <p>Neither first jump matches the approved next field, Priority. This observation covers two keypresses from a known field, not how focus first enters the form or the full traversal. It does not predict Acrobat, your browser or another version. For acceptance, start a fresh pass with the keyboard in your recipient’s viewer and leave the fields empty.</p>
+    <h3 id="partial-tab-report">Hand off the difference without calling an untested field missing</h3>
+    <p><a href="pdf-form-tab-order-observed.csv" download>Download the four observed steps (CSV)</a>. The report records the expected and observed field for each press in each sample. The clicked field is a starting point, not a Tab stop counted by this report.</p>
+    <p>For the column-order sample, Priority was <strong>not reached in the two presses tested</strong>. The report does not say it was skipped for the whole form. For the row-order sample, Priority was reached on the second press rather than the first. Record that as a position difference, not a missing field. For a full acceptance check, use the blank worksheet and record the entire pass.</p>
+  </section>
+  <h2>Record the observation, not just the settings</h2>
+  <ol>
+    <li>Open a fresh copy in the PDF viewer your recipient will use. Note its name and version. Put focus on the document without clicking a field. Ignore application toolbar stops, but record unexpected stops inside the document.</li>
+    <li>Press Tab through one pass and write down each observed field label. If a stop lands in a field with no visible label, note that instead of guessing. If a field is skipped, record it in the notes; don't invent a Tab stop or insert an observed label to align the remaining rows.</li>
+    <li>Compare against the approved sequence. Record differences by PDF page and stop number, and keep a different log for each viewer. Leave the training fields empty and don't save a filled copy.</li>
+  </ol>
+  <p id="tab-order-worksheet"><a href="pdf-form-tab-order-worksheet.csv" download>Download the Tab-order worksheet (CSV)</a>. It contains the four expected stops and empty observation columns. Fill it locally. Use the note column to distinguish a skipped field, unexpected stop, or different order.</p>
+  <h2>What this exercise does not verify</h2>
+  <p>If the final export should no longer be editable, <a href="pdf-flatten-field-readback.html">check field removal and visible value retention separately</a>. A missing Tab stop in an exported copy is not proof that the filled value survived.</p>
+  <p>Keyboard focus order is distinct from text extraction, reading order, page labels, and screen-reader output. This exercise does not inspect your PDF, repair tags or fields, or certify WCAG or PDF/UA compliance. See <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3">W3C's PDF3 test procedure</a> and <a href="https://helpx.adobe.com/acrobat/using/creating-accessible-pdfs.html">Adobe's guidance for setting and testing tab order</a>. For a different task, <a href="pdf-text-extraction-proof.html">check the text extracted from a PDF</a>.</p>
+</main>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare a kg parcel quote with a lb carrier invoice | Kit</title>
+<meta name="description" content="A two-parcel worked example: compare expected billable weight in kg with final carrier billed weight in lb before deciding which invoice lines need review.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/parcel-weight-unit-preview.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+ <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/collections/commerce/split-shipment-invoice-handoff.html">Tracking and billing handoff</a> · <a href="#zh-note" lang="zh">中文摘要</a></nav>
+ <h1>Which billed weights still differ after kg/lb conversion?</h1>
+ <p>Use this preview when the quote and the final bill refer to the same parcels, but report billable weight in different units. Do not use a scale reading in place of a quoted billable weight.</p>
+ <h2>Two parcels, one review finding</h2>
+ <ul>
+  <li><strong>Row 2:</strong> expected 4.500 kg; billed 10 lb, exactly 4.53592370 kg. Difference 0.03592370 kg: inside a 0.036 kg tolerance.</li>
+  <li><strong>Row 3:</strong> expected 3.130 kg; billed 7 lb, exactly 3.17514659 kg. Difference 0.04514659 kg: outside that tolerance. Put only row 3 in the handoff.</li>
+ </ul>
+ <p><a href="/tools/parcel-billed-weight-variance-review/#worked-example">Open the two-parcel example</a>, or try opening the <a href="/tools/parcel-billed-weight-variance-review/fictional-expected-kg.tsv" download>expected rows in TSV</a> and the <a href="/tools/parcel-billed-weight-variance-review/fictional-invoice.csv" download>invoice rows in CSV</a> together. This uses a two-column worksheet, not every column of a carrier invoice.</p>
+ <h2>Prepare the evidence, not a claim</h2>
+ <ol>
+  <li>Confirm the parcel keys, service and invoice scope. Use the final corrected invoice row rather than mixing original and corrected rows.</li>
+  <li>Choose the unit explicitly for each list. Use one unit per list and the expected unit for tolerance. The tool uses the <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication811e2008.pdf#page=65">exact NIST pound-to-kilogram factor</a> and does not round before deciding whether to flag a row.</li>
+  <li>Download the CSV of row numbers and finding codes. Check the carrier’s billed-weight and pricing rules separately before raising a dispute.</li>
+ </ol>
+ <p>No carrier is contacted, nothing is uploaded, and no refund, surcharge or carrier liability is inferred. The example contains no real parcel identifiers.</p>
+ <h2 id="zh-note" lang="zh">中文摘要</h2>
+ <p lang="zh">报价以 kg 记载、承运商终版账单以 lb 记载时，先确认包裹和计费口径相同，再按两表明确的单位比较。样张用 0.036 kg 容差，只有第 3 行超差。两份两列表可以混用 CSV 和 TSV，包裹编号按文本保留前导零。导出的交接表只有行号与原因码，不上传、不自动申诉。</p>
+</main>
+</html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Add and test WebVTT captions on a Moodle 4.5 course video · Kit</title>
+  <meta name="description" content="Use Moodle 4.5's TinyMCE video dialog to attach a WebVTT track, then verify the saved activity as a learner. Includes an original test caption and a checksheet.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/moodle-video-caption-check.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/collections/media/">← Subtitle and media tools</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Moodle 4.5 · course author handoff</p>
+      <h1>Add video captions in Moodle and check the learner view</h1>
+      <p>Use this for a video inserted with Moodle 4.5’s TinyMCE editor, such as in a draft Page activity. This is not a method for adding tracks to a SCORM package, an iframe or a video whose player is managed by another platform.</p>
+    </header>
+    <section id="prepare">
+      <h2>1. Make or download a test track</h2>
+      <p>If you already have a numbered plain-text SRT, <a href="/tools/srt-webvtt-export/#example">try the local SRT-to-WebVTT example</a>, then convert your own file. Changing the extension is not enough. For a test video you control and that lasts more than three seconds, <a href="/caption-preflight/captions-example.vtt" download>download the fictional “Welcome!” track</a>. It should display from 00:01 to 00:03.</p>
+    </section>
+    <section id="attach">
+      <h2>2. Attach it with the editor, then save</h2>
+      <ol>
+        <li>In a draft Page activity, open TinyMCE’s media dialog, choose <strong>Video</strong>, and select the source you intend learners to see.</li>
+        <li>Expand <strong>Subtitles and captions</strong>. Under <strong>Captions</strong>, use the track URL or the repository picker when your site provides it. Choose the track’s language and supply a label such as <strong>English captions</strong>. A dialogue translation belongs under <strong>Subtitles</strong>; captions may also describe meaningful non-speech sounds.</li>
+        <li>Insert the media and save the activity. Reopen the saved page: the editor preview alone does not prove that a learner can open the track.</li>
+      </ol>
+      <p>These labels are from <a href="https://github.com/moodle/moodle/blob/MOODLE_405_STABLE/lib/editor/tiny/plugins/media/lang/en/tiny_media.php">Moodle 4.5’s English editor strings</a> and <a href="https://github.com/moodle/moodle/blob/MOODLE_405_STABLE/lib/editor/tiny/plugins/media/templates/embed_media_modal_video.mustache">video dialog template</a>. If the picker or caption controls are absent on your site, ask the administrator to confirm the editor, player and repository configuration. Never make confidential course files public to work around an access error.</p>
+    </section>
+    <section id="learner-view">
+      <h2>3. Verify the saved activity as a learner</h2>
+      <p>Use an authorized test learner in the draft course, or ask your administrator for an approved preview. Start playback and choose the track by its label. For production material, spot-check the beginning, middle and end against the spoken and non-spoken audio.</p>
+      <ul>
+        <li><strong>No track in the player menu:</strong> reopen the saved activity as an editor and confirm the track and label were saved. A different player or external embed can have its own caption configuration.</li>
+        <li><strong>Track listed but no cue appears:</strong> inspect the caption request, if the player makes one. Check it returns a WebVTT file rather than a login page or permission error, and replay while a cue should be visible. For a separately hosted track, see <a href="/caption-preflight/webvtt-for-html-video.html#cdn-captions">why cross-origin permission also matters</a>.</li>
+        <li><strong>Captions appear but are late:</strong> compare two well-separated cues against the exact video revision. Do not fix a changing timing error with a single global shift.</li>
+      </ul>
+      <p><a href="moodle-caption-readback.txt" download>Download a plain-text learner-view checksheet</a>. Record what you saw rather than certifying accessibility from the file extension. Keep private course URLs and learner identities out of anything you share externally.</p>
+    </section>
+    <section id="class-practice">
+      <h2>Teaching the file check before the playback check?</h2>
+      <p><a href="/caption-preflight/srt-delivery-student.html">Assign the 10-minute SRT worksheet without answers</a>. Learners check a fictional source SRT on paper; this does not attach the track or verify the saved Moodle video. The <a href="/caption-preflight/srt-delivery-classroom.html#instructor-key">instructor key</a> is separate from the student link.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

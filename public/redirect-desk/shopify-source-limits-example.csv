@@ -1,0 +1,5 @@
+Redirect from,Redirect to
+/shop,/collections/all
+/collections/all,/collections/catalog
+/old-shipping.html,/old-shipping
+/shop-all,/products/catalog

@@ -1,0 +1,11 @@
+DEMO NOTE FOR THE SELLER — Names and pixel dimensions below are fictional. This is a sample deliverable, not a listing for actual artwork. Copy from the next line only after replacing the filenames and checking the actual exports.
+
+PRINT SIZE GUIDE — choose the matching file
+
+All sizes below are width × height. These recommendations use the original pixels at 300 PPI or higher, without stretching, upscaling or cropping.
+
+• Fern.jpg — portrait, 3000 × 4500 px. For a 4 × 6 or 8 × 12 inch print.
+• Jetty.jpg — landscape, 5400 × 4050 px. For a 16 × 12 inch or 40 × 30 cm print. Use the frame horizontally.
+• Orbit.jpg — square, 3000 × 3000 px. For an 8 × 8 or 10 × 10 inch print. Do not select “fill” for an 8 × 10 frame unless you want a crop: the printer would trim 20% of the picture area. Choose “fit” with borders to keep the whole image.
+
+Measure the visible opening if your frame has a mat. These sizes refer to the print, not the outside of the frame. Pixel dimensions alone do not guarantee sharp detail, colour matching or a lab’s borderless result. Check the print preview and your lab’s bleed and paper requirements.

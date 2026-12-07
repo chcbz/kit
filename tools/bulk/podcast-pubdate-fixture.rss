@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fictional release feed</title><link>https://example.org/</link><description>Example only</description>
+    <item><title>First listed</title><pubDate>Sat, 07 Sep 2024 12:00:00 +0000</pubDate></item>
+    <item><title>Second listed</title><pubDate>Sat, 07 Sep 2024 09:00:00 -0400</pubDate></item>
+    <item><title>Third listed</title><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate></item>
+    <item><title>No date</title></item>
+    <item><title>Duplicate tags</title><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate></item>
+    <item><title>Wrong weekday</title><pubDate>Sun, 07 Sep 2024 10:00 GMT</pubDate></item>
+    <item><title>Impossible date</title><pubDate>31 Feb 2024 00:00 GMT</pubDate></item>
+  </channel>
+</rss>

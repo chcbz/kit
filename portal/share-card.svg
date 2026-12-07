@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f5f6f0"/>
+  <rect x="42" y="42" width="1116" height="546" rx="28" fill="#17372d"/>
+  <g font-family="DejaVu Sans, sans-serif">
+    <text x="96" y="140" fill="#d5ee95" font-size="35" font-weight="bold" letter-spacing="3">KIT / CHCBZ</text>
+    <text x="92" y="285" fill="#fff" font-size="91" font-weight="bold">Browser tools</text>
+    <text x="98" y="366" fill="#e2eadd" font-size="35">Commerce, print and media delivery</text>
+    <text x="98" y="502" fill="#d5ee95" font-size="29">Local processing · No sign-up</text>
+  </g>
+  <g fill="none" stroke-width="9" stroke-linejoin="round">
+    <path d="M934 233l128 58-111 72-125-59z" stroke="#91b99c"/>
+    <path d="M934 267l128 58-111 72-125-59m108-37 128 58-111 72-125-59" stroke="#629076"/>
+    <path d="m904 287 30 19 53-37" stroke="#d5ee95" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+ <title>Fictional new export</title><link>https://example.org/</link><description>Sample only</description>
+ <item><title>New row one</title><guid isPermaLink="false">demo:two</guid><pubDate>Fri, 06 Sep 2024 10:00:00 -0400</pubDate></item>
+ <item><title>New row two</title><guid isPermaLink="false">demo:one</guid><pubDate>Sat, 07 Sep 2024 08:00:00 -0400</pubDate></item>
+ <item><title>New row three</title><guid isPermaLink="false">demo:four</guid><pubDate>Sun, 08 Sep 2024 12:00:00 GMT</pubDate></item>
+</channel></rss>

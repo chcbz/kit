@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Final print PDF handoff: font embedding and spot plates | Kit</title>
+<meta name="description" content="Use two fictional cases to read back font embedding from pdffonts and exact spot plate names from the final separation view.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/print/">Print tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Read back the final PDF’s fonts and plate names</h1>
+  <h2>1. Record what the font report actually says</h2>
+  <p>Run <code>pdffonts "final.pdf"</code> locally. Check for terminal errors and paste only the table with its header. <a href="/tools/pdffonts-embedding-handoff/#example">Try the three-font example</a>: object 7 0 has a subset and is reported embedded. Object 9 0 is not. A PDF that opens on your device can still rely on a viewer’s substitute font.</p>
+  <p>If the printer agreed to specific font names as reported by Poppler, <a href="/tools/pdffonts-embedding-handoff/#compare-font-names">compare the names separately</a>. For example, a fictional report listing embedded <code>ABCDEF+DemoSans</code> with <code>sub=yes</code> can still fail to show the required <code>ApprovedSans</code>. Use the same page scope, and inspect suspect pages visually: matching names cannot prove the font program or glyphs are correct.</p>
+  <p>An empty table is not a pass. Check whether the output has any text objects, and review actual glyphs in a proof. The report does not decide if a subset meets the receiver’s terms, test font licensing, or certify PDF/X.</p>
+  <p>If the handoff also includes a companion TXT, <a href="/collections/print/pdf-text-extraction-proof.html">verify the extracted words and reading order separately</a>. Font embedding is not a text-fidelity check.</p>
+  <h3 id="variable-font-axes">Check requested coordinates against the delivered variable font</h3>
+  <p><a href="/tools/variable-font-instance-coordinate-review/#worked-example">Run the Inter case</a>: the particular file in the worked example defaults <code>opsz</code> to 14 and stops at <code>wght=900</code>. A request for 950 is outside this file’s declared range. Or open the actual delivered TTF/OTF in the checker and enter the requested coordinates in the fifth TSV column. A declared range does not verify CSS, an optical size chosen by the browser, or rendered glyphs.</p>
+  <h3 id="badge-visible-name">A name can survive text extraction and disappear in the proof</h3>
+  <p>Open the <a href="fictional-badge-name-visible.pdf" download>visible-name badge</a> and the <a href="fictional-badge-name-white.pdf" download>white-on-white badge</a>. Both are one 4 × 3 in page and contain the same fictional text. Selecting or extracting the name can return <code>Mira North</code> for both, but PDFium rendered the second name area with no dark pixels. For a real batch, check the text against the roster <em>and</em> inspect the rendered name field at actual size. Verify representative long and non-Latin names in the final PDF and follow the printer’s proofing procedure.</p>
+  <p>These two files isolate a color mistake. They do not test font embedding, missing glyphs, font fallback, rendering in other viewers, or how the badge will print. No real roster data is used.</p>
+  <h2>2. Compare exact spot plate names per side</h2>
+  <p>Use the shop’s approved names and the final PDF separation inventory or a RIP report. Do not use a color palette screenshot as proof that a plate is present. In the <a href="/tools/print-spot-plate-name-readback/#example">fictional cut-and-white job</a>, <code>Cutcontour</code> differs from the supplied <code>CutContour</code>; the back is not recorded at all. Add a back row with a truly empty spot cell only after checking that side has no spot plates.</p>
+  <p>Plate geometry, overprint, knockout, cutter behavior, and registration still need proofing. These two local checks do not upload files or modify your PDF.</p>
+  <section id="packaging-sku-plates" aria-labelledby="packaging-sku-heading">
+    <h2 id="packaging-sku-heading">Check the cut and crease names for each packaging SKU</h2>
+    <p>Capture the approved names per SKU and side. Then list the names actually seen in each final PDF's separation view or the receiving RIP's inventory. Keep exact spelling, including case. A name on one SKU never covers the same name on another.</p>
+    <p><a href="/tools/print-spot-plate-name-readback/#worked-example">Compare the fictional three-SKU release</a>. BOX-06 agrees. BOX-12 shows <code>crease</code> instead of the specified <code>Crease</code>. There is no observation for BOX-25; it remains unverified rather than being treated as plate-free.</p>
+    <p>For an internal handoff, download <strong>plate positions CSV</strong> and keep both TSVs unchanged. In the example, approved line 5 is missing, observed line 5 is unplanned, and approved line 6 is the first row of the unverified side. The export contains line numbers and issue codes, not SKUs, side labels, or spot names. A header-only report does not approve the artwork for printing.</p>
+    <p>Use this alongside the printer’s instructions on which separations must print and which must not. It does not check dimensions, fold allowances, line geometry, overprint, whether those separations are suppressed, or PDF/X compliance.</p>
+  </section>
+  <h2 id="navigation-labels">After extracting pages, check the navigation labels separately</h2>
+  <p>The printed folio, the viewer’s navigation label, and the page’s one-based position in the final PDF may differ. Record the position and displayed label from the receiving viewer. If you deliberately inspected a position and found a blank label, keep its trailing tab. An absent row means there is no observation; that alone does not prove a page was removed.</p>
+  <p><a href="/tools/pdf-export-page-label-check/#example">Compare the two fictional label lists locally</a>. Position 2 was expected to show <code>158</code> but shows <code>2</code>. Position 3 was not recorded; position 4 was inspected and left blank. The tool reads the lists, not the PDF.</p>
+  <p>For an entire document, use the page count read independently from the recipient’s final PDF viewer. In the fictional example, enter <strong>6</strong>: page 6 was omitted from both lists, so comparing only the supplied rows would not flag it. For a deliberate spot check, leave the count blank and inspect only the positions you listed.</p>
+  <p>If a bookmark opens a page with the wrong drawing number, <a href="pdf-drawing-bookmark-proof.html#worked-example">compare the bookmark destination with the title block</a>. A viewer page label and a bookmark target are separate checks.</p>
+  <h2 id="barcode-proof">Separate a near-limit barcode margin from a verification report</h2>
+  <p><a href="/tools/linear-barcode-quiet-zone-proof/#worked-example">Try the fictional margin with a ±0.02 mm bound</a>. A 3.50 mm left margin is nominally short of 3.63 mm. But uncertainty in both the margin and the narrow module can change the comparison: the left result is inconclusive, so remeasure before deciding. The right margin exceeds even the largest possible requirement in this example.</p>
+  <p>Use limits from your actual symbol specification, not this example. This tool does not test contrast, print defects, decoding, or package placement. <a href="https://www.gs1au.org/resources/how-to-guides/barcode-testing-checklist">GS1 Australia's sample checklist</a> distinguishes an interim artwork assessment from a full report on formed printed items. If the receiver asks for a verification report, follow its process; these measurements cannot replace it.</p>
+  <section id="contract-proof-report" aria-labelledby="contract-proof-heading">
+    <h2 id="contract-proof-heading">Match the measurement report to the proof you are signing off</h2>
+    <p>Font embedding, plate names and the PDF output intent describe the file. They do not measure a printed proof. If the purchase order requires a measured contract proof, use the report issued for that proof and the conditions agreed with your printer.</p>
+    <ol>
+      <li>Match the report or proof status bar to the job, PDF revision and proof page. If the connection is unclear, ask the provider to identify which proof the report covers.</li>
+      <li>Compare the proof’s declared printing condition with the order. For example, a fictional order asks for <code>FOGRA52</code> but the report says <code>FOGRA51</code>. Even if the report says “pass,” ask the supplier to resolve the condition mismatch before signing off. The <a href="https://www.color.org/registry/index.xalter">ICC registry</a> lists these as distinct conditions.</li>
+      <li>Check whether the order calls for a measurement report for each proof page or allows one for the order. A printed control strip alone is not a measurement report. <a href="https://fogra.org/en/certification/prepress-technology/contract-proof-creation">Fogra’s Contract Proof Creation page</a> explains the roles of the MediaWedge, proof status bar and technical report in certification; it does not set your shop’s filing requirements.</li>
+    </ol>
+    <p>This is a handoff checklist, not a measurement, ISO compliance assessment or replacement for the printer’s proof.</p>
+  </section>
+</main>
+</html>

@@ -1,0 +1,260 @@
+'use strict';
+
+const RedirectSignoff = (() => {
+  const sample = [
+    'Redirect from,Redirect to',
+    '/old-rug,/products/rug',
+    '/old-rug,/collections/rugs',
+  ].join('\r\n');
+  function group(findings) {
+    const sources = new Map();
+    for (const item of findings) {
+      if (item.rule !== 'Conflicting targets') continue;
+      if (!sources.has(item.from)) sources.set(item.from, { from: item.from, byTarget: new Map(), records: new Set() });
+      const row = sources.get(item.from);
+      if (!row.byTarget.has(item.to)) row.byTarget.set(item.to, new Set());
+      row.byTarget.get(item.to).add(item.record);
+      row.records.add(item.record);
+    }
+    const sorted = set => [...set].sort((a,b) => a-b);
+    return Array.from(sources.values(), ({from, byTarget, records}) => ({
+      from, targets: [...byTarget.keys()], records: sorted(records),
+      options: Array.from(byTarget, ([target, refs]) => ({target,records:sorted(refs)}))
+    }));
+  }
+  function quote(value) {
+    const text = String(value);
+    const safe = /^[\s\uFEFF]*[=+@＝＋＠−－-]|^[\t\r\n]/u.test(text) ? "'" + text : text;
+    return '"' + safe.replace(/"/g, '""') + '"';
+  }
+  function exportCsv(rows) {
+    const table = [['Old path','Candidate destinations','Source CSV records','Approved target','Merchant notes']];
+    for (const row of rows) table.push([row.from, row.targets.join('\n'), row.records.join(', '), '', '']);
+    return '\uFEFF' + table.map(row => row.map(quote).join(',')).join('\r\n') + '\r\n';
+  }
+  function exportSourceRecords(rows) {
+    const items = rows.flatMap(row => row.options.flatMap(({target,records}) =>
+      records.map(record => [record,row.from,target])));
+    items.sort((a,b) => a[0]-b[0]);
+    const table = [['Source CSV record','Old path','Proposed destination'], ...items];
+    return '\uFEFF' + table.map(row => row.map(quote).join(',')).join('\r\n') + '\r\n';
+  }
+  function otherFindings(issues) {
+    const byRule = new Map(), records = new Set();
+    let count = 0;
+    for (const {rule,record} of issues) {
+      if (rule === 'Conflicting targets') continue;
+      count++;
+      records.add(record);
+      if (!byRule.has(rule)) byRule.set(rule,new Set());
+      byRule.get(rule).add(record);
+    }
+    return {records:records.size,groups:[...byRule].map(([rule,ids])=>({rule,records:ids.size})),count};
+  }
+  function draftQuestions(rows, first = 0, example = false) {
+    // Keep each displayed field on one line, even when pasted CSV contains line breaks.
+    const oneLine = s => s.replace(/[\r\n\t\u2028\u2029]+/gu, ' ');
+    const shown = rows.slice(first,first+20).map((row,i) => {
+      const options = row.targets.map((t,j) => '   ' + (j+1) + ') ' + oneLine(t));
+      return [(first+i+1) + '. ' + oneLine(row.from) + ' (CSV records ' + row.records.join(', ') + ')', ...options].join('\n');
+    });
+    return [...(example ? ['Fictional example — not a decision request.'] : []),
+      'Please choose one final destination for each old path:',
+      ...shown, ...(rows.length > 20 ? ['More decisions are listed in the accompanying CSV.'] : [])
+    ].join('\n\n');
+  }
+  function worksheetName(sourceName, example=false) {
+    if (example) return 'fictional-redirect-merchant-signoff.csv';
+    const basename=String(sourceName??'').split(/[\\/]/).pop().replace(/\.csv$/i,'');
+    const cleaned=basename.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}._ -]/gu,'_').replace(/^[ ._-]+/,'');
+    const stem=Array.from(cleaned).slice(0,64).join('').replace(/[ ._-]+$/,'');
+    return (stem?stem+'-':'')+'redirect-merchant-signoff.csv';
+  }
+  return { group, exportCsv, exportSourceRecords, otherFindings, draftQuestions, sample, worksheetName };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = RedirectSignoff;
+if (typeof document !== 'undefined' && document.getElementById('choices')) {
+  const el = id => document.getElementById(id);
+  const setReviewCounts = window.KitReviewCounts(el('review-counts'),{openInquiry:true});
+  const pageSize = 20;
+  let rows = [], latest = 0, copyRevision = 0, fromFile = false, previewPage = 0, downloadName = '';
+  function clearCopy() {
+    copyRevision++;
+    el('copy-status').textContent = '';
+    el('manual-copy').hidden = true;
+    el('merchant-questions').value = '';
+  }
+  function clear() {
+    rows = [];
+    fromFile = false;
+    downloadName = '';
+    el('output').hidden = true;
+    el('example-next').hidden = true;
+    el('download-handoff').hidden = true;
+    el('choices').replaceChildren();
+    previewPage = 0;
+    el('preview-range').textContent = '';
+    el('preview-pages').hidden = true;
+    clearCopy();
+    el('review-offer').hidden = true;
+    setReviewCounts();
+    el('full-check-followup').hidden = true;
+    el('other-findings').textContent = '';
+    el('other-finding-types').replaceChildren();
+    el('live-check-followup').hidden = true;
+    el('delimiter-help').hidden = true;
+  }
+  function renderPreview() {
+    const first = previewPage * pageSize, end = Math.min(first + pageSize, rows.length);
+    const list = el('choices');
+    list.replaceChildren();
+    const range = first + 1 === end ? 'decision ' + end : 'decisions ' + (first + 1) + '–' + end;
+    el('preview-range').textContent = rows.length > pageSize ? 'Showing ' + range + ' of ' + rows.length + '.' : '';
+    el('copy').textContent = rows.length > pageSize ? 'Copy ' + range + ' for the merchant' : 'Copy questions for the merchant';
+    el('preview-pages').hidden = rows.length <= pageSize;
+    el('preview-prev').disabled = first === 0;
+    el('preview-next').disabled = end === rows.length;
+    for (const row of rows.slice(first,end)) {
+      const li = document.createElement('li');
+      const source = document.createElement('strong'), options = document.createElement('ul');
+      source.textContent = row.from;
+      for (const {target,records} of row.options.slice(0,20)) {
+        const option = document.createElement('li'), value = document.createElement('code');
+        value.textContent = target;
+        const refs = records.slice(0,20).join(', ');
+        option.append(value, ' · CSV '+(records.length===1?'record ':'records ')+refs+
+          (records.length>20?' (+'+(records.length-20)+' more for this target)':''));
+        options.append(option);
+      }
+      if (row.options.length>20) {
+        const more = document.createElement('li');
+        more.textContent = (row.options.length-20)+' more destinations; use the CSV for the full candidate list.';
+        options.append(more);
+      }
+      li.append(source, options);
+      list.append(li);
+    }
+  }
+  function turnPreview(step) {
+    const next = previewPage + step;
+    if (next < 0 || next * pageSize >= rows.length) return;
+    previewPage = next;
+    clearCopy();
+    renderPreview();
+    el('preview-title').focus();
+  }
+  el('preview-prev').addEventListener('click', () => turnPreview(-1));
+  el('preview-next').addEventListener('click', () => turnPreview(1));
+  function run(text, example = false, sourceName = '') {
+    clear();
+    const checked = RedirectQA.check(text);
+    rows = RedirectSignoff.group(checked.issues);
+    downloadName = RedirectSignoff.worksheetName(sourceName, example);
+    const summary = rows.length
+      ? 'Paths needing a destination decision: ' + rows.length + '.'
+      : 'No conflicting targets found in ' + checked.count + (checked.count === 1 ? ' record' : ' records') + ' by this check.';
+    el('status').textContent = (example ? 'Fictional example. ' : '') + summary;
+    const other = RedirectSignoff.otherFindings(checked.issues);
+    el('live-check-followup').hidden = example || !checked.count || checked.issues.length > 0;
+    if (!example && other.count) {
+      const count = other.count === 1 ? 'one other finding' : other.count + ' other findings';
+      el('other-findings').textContent = 'The CSV has '+count+' across '+other.records+(other.records===1?' record.':' records.');
+      for (const {rule,records} of other.groups) {
+        const item = document.createElement('li');
+        item.textContent = rule+': '+records+(records===1?' record':' records');
+        el('other-finding-types').append(item);
+      }
+      el('full-check-followup').hidden = false;
+    }
+    renderPreview();
+    el('output').hidden = rows.length === 0;
+    el('example-next').hidden = !example || rows.length === 0;
+    const {affected, pilotFits, reasons} = RedirectQA.reviewScope(checked.count, checked.issues);
+    if (!example && affected) {
+      const link = el('review-link');
+      link.href = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
+      link.textContent = pilotFits ? 'Ask about a US$19 review' : 'Ask for a custom quote';
+      el('review-limit-reason').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
+        : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
+      el('review-offer').hidden = false;
+      setReviewCounts(checked.count, affected, !pilotFits);
+    }
+  }
+  el('source').addEventListener('change', async event => {
+    const version = ++latest, file = event.target.files[0], userSelected = event.isTrusted;
+    clear();
+    el('status').textContent = file ? 'Reading CSV…' : '';
+    if (!file) return;
+    try {
+      if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
+      const data = await file.arrayBuffer();
+      if (version !== latest) return;
+      let decoded;
+      try { decoded = new TextDecoder('utf-8', {fatal:true}).decode(data); }
+      catch { throw Error('Save the CSV as UTF-8 and try again.'); }
+      const example = RedirectQA.isExample(decoded, RedirectSignoff.sample);
+      run(decoded, example, file.name);
+      fromFile = !example;
+      if(fromFile){
+        window.kitUsed?.('redirect-signoff');
+        if(userSelected)document.querySelector('main[data-kit-id="redirect-signoff"]')?.dispatchEvent(new Event('kit:real-tool-run'));
+      }
+    } catch (error) {
+      if (version === latest) {
+        el('status').textContent = error.message;
+        el('delimiter-help').hidden = !['REDIRECT_SEMICOLON_HEADER','REDIRECT_TAB_HEADER'].includes(error.code);
+      }
+    }
+  });
+  function runExample() {
+    latest++;
+    el('source').value = '';
+    run(RedirectSignoff.sample, true);
+  }
+  el('example').addEventListener('click', runExample);
+  el('example-use-own').addEventListener('click',()=>el('source').click());
+  function downloadCsv(text, filename) {
+    const url = URL.createObjectURL(new Blob([text], {type:'text/csv;charset=utf-8'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  el('download').addEventListener('click', () => {
+    if (!rows.length) return;
+    downloadCsv(RedirectSignoff.exportCsv(rows), downloadName);
+    el('download-handoff').hidden = false;
+    if(fromFile)window.kitSignoffExport?.();
+  });
+  el('download-source-records')?.addEventListener('click', () => {
+    if (!rows.length) return;
+    downloadCsv(RedirectSignoff.exportSourceRecords(rows),downloadName.replace(/-merchant-signoff\.csv$/, '-conflict-source-records.csv'));
+  });
+  el('copy').addEventListener('click', async () => {
+    if (!rows.length) return;
+    const version = ++copyRevision, draft = RedirectSignoff.draftQuestions(rows, previewPage * pageSize, !fromFile);
+    try {
+      await navigator.clipboard.writeText(draft);
+      if (version !== copyRevision) return;
+      el('manual-copy').hidden = true;
+      el('merchant-questions').value = '';
+      el('copy-status').textContent = 'Questions copied. Nothing was sent.';
+    } catch (_) {
+      if (version !== copyRevision) return;
+      el('manual-copy').hidden = false;
+      const field = el('merchant-questions');
+      field.value = draft;
+      field.focus();
+      field.select();
+      el('copy-status').textContent = 'Clipboard unavailable. Copy the selected questions manually. Nothing was sent.';
+    }
+  });
+  if (new URLSearchParams(location.search).get('example') === 'two-targets') {
+    runExample();
+    if (location.hash === '#preview-title' && !el('output').hidden) {
+      requestAnimationFrame(() => el('preview-title').scrollIntoView({block:'start'}));
+    }
+  }
+}

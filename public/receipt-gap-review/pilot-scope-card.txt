@@ -1,0 +1,24 @@
+RECEIPT GAP REVIEW — US$29 PROPOSED MANUAL PILOT
+For an independent bookkeeper reviewing a specific month-end close.
+This is an interest check, not a quote acceptance, order, or payment request.
+
+FIT: One close month, one bank account, one currency, and two independent
+exports with no more than 100 data rows each. Use a bank payment CSV and a
+separate index of receipts or invoices. A second copy of the bank file does
+not qualify. Don't trim either export to force it to fit. A bill from an
+earlier month can still support a payment in the close month.
+
+OUTPUT: A source-row exception CSV for your records, plus a separate draft
+of questions you can review and send to the client. Unclear matches stay
+unconfirmed. This is not receipt entry, an audit, or a signed reconciliation.
+
+FICTIONAL PREVIEW: A US$84.10 payment has two plausible document rows.
+The internal CSV keeps both row numbers; the client draft asks which of
+the two dated documents it settled. Neither is treated as a match.
+https://kit.chcbz.net/receipt-gap-review/#pilot-preview-example
+
+NEXT: If this describes a real close, answer the interest check. No account
+numbers, payments, customer data, or business files are requested.
+Not sure or no? Give anonymous feedback without an email address. Request
+a reply only when both exports fit and you'd buy at US$29 for that close.
+https://kit.chcbz.net/receipt-gap-review/#interest

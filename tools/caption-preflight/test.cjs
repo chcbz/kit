@@ -1,0 +1,173 @@
+const {test} = require('node:test'), a=require('node:assert/strict'),q=require('../../public/caption-preflight/checker.js');
+const blk=(id,start,end,text='A')=>[id,start+' --> '+end,text].join('\n');
+const tick=n=>'00:00:'+String(n).padStart(2,'0')+',000';
+const rules=r=>r.rows.map(i=>i.rule);
+test('nonpositive timings cite physical lines, distinguish direction, and exclude the published pair from usage',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const load=name=>fs.readFileSync(path.join(__dirname,'../../public/caption-preflight',name),'utf8');
+ const equal=load('fictional-equal-cue-times.srt'),good=load('fictional-positive-cue-times.srt');
+ a.equal(equal.replace('--> 00:00:03,000','--> 00:00:04,000'),good);
+ const finding=q.check(equal).rows[0];
+ a.deepEqual([finding.block,finding.rule],[2,'Nonpositive duration']);
+ a.match(finding.note,/Timing line 6: start and end are equal/);
+ a.deepEqual(q.check(good).rows,[]);
+ a.match(q.check('\uFEFF\r\n'+equal.replace('--> 00:00:03,000','--> 00:00:02,999').replaceAll('\n','\r\n')).rows[0].note,/Timing line 7: end is earlier than start/);
+ a.equal(q.isExample(equal),true);a.equal(q.isExample(good),true);
+ a.equal(q.isExample(good.replace('Check.','Private caption')),false);
+ a.doesNotMatch(q.report(q.check(equal)),/Start\.|Check\./);
+});
+test('local preview resolves by file block rather than repeated cue ID and does not change exports',()=>{
+ const second=blk(7,tick(4),tick(8),'<i>Second block</i>\ncontinued');
+ const raw='\ufeff'+(blk(7,tick(0),tick(2),'First block')+'\n \n\t\n'+second+'\n').replaceAll('\n','\r\n');
+ const r=q.check(raw);
+ a.deepEqual(r.rows.map(({block,id,rule})=>[block,id,rule]),[[2,'7','Repeated cue number']]);
+ a.equal(q.inspectBlock(raw,2),second);
+ a.deepEqual(q.inspectBlockSpan(raw,2),{text:second,start:6,end:9});
+ a.deepEqual(q.inspectBlockSpan('\r\n \r\n'+raw.slice(1),2),{text:second,start:8,end:11});
+ for(const invalid of [0,3,1.1,'2'])a.equal(q.inspectBlock(raw,invalid),'');
+ a.doesNotMatch(q.report(r)+q.handoff(r),/First block|Second block|continued/);
+});
+test('a missing separator reports the exact physical range and nested timing line, not caption text',()=>{
+ const raw='\ufeff\r\n'+[blk(1,tick(0),tick(2),'Private α'),blk(2,tick(4),tick(7),'Private β')].join('\r').replaceAll('\n','\r\n');
+ a.throws(()=>q.check(raw),err=>{
+   a.equal(err.code,'TIMECODE_IN_BLOCK');
+   a.match(err.message,/block 1 \(physical lines 2–7\).*timecode appears on line 6/);
+   a.doesNotMatch(err.message,/Private/);
+   return true;
+ });
+ a.throws(()=>q.check('\n\n7\nbad'),/block 1 \(physical lines 3–4\)/);
+});
+test('the published CRLF parser pair is recognized as fictional and one extra blank line is sufficient',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const read=kind=>fs.readFileSync(path.resolve(__dirname,'../../public/tools/srt-missing-cue-separator-review/fictional-french-crlf-'+kind+'.srt'),'utf8');
+ const broken=read('missing-separator'),clean=read('separated-control');
+ a.equal(broken.replace('Bonjour.\r\n2','Bonjour.\r\n\r\n2'),clean);
+ for(const text of [broken,clean])a.equal(q.isExample(text),true);
+ a.throws(()=>q.check(broken),/block 1 \(physical lines 1–6\).*timecode appears on line 5/);
+ a.equal(q.check(clean).count,2);
+});
+test('minimum on-screen duration is independent of reading speed, with exact boundary and private reports',()=>{
+ const run=n=>q.check(q.checklistSample,42,20,'',0,0,false,'',n);
+ const r=run(700);
+ a.deepEqual(r.rows,[{block:2,id:'2',at:'00:00:11,320',rule:'Cue duration too short',note:'600 ms on screen; minimum 700 ms.'}]);
+ for(const n of [0,599,600])a.deepEqual(rules(run(n)),[]);
+ a.match(q.report(r),/"min_cue_duration_ms"\r\n.*,"700"\r\n$/);
+ a.match(q.report(run(600)),/No findings.*,"600"\r\n$/);
+ a.doesNotMatch(q.report(run(0)),/min_cue_duration_ms/);
+ a.match(q.handoff(r),/Minimum cue duration: 700 ms\./);
+ a.doesNotMatch(q.handoff(r)+q.report(r),/Beacon Gate|Bay 4/);
+ a.deepEqual(rules(q.check(blk(1,tick(1),tick(1)),42,20,'',0,0,false,'',700)),['Nonpositive duration']);
+ for(const n of [-1,60001,1.1,NaN])a.throws(()=>run(n),/whole-number minimum cue duration/);
+});
+test('an optional exact media end flags only later ends, carries the entered limit through both reports, and omits text',()=>{
+ const run=end=>q.check(q.checklistRevised,30,16,'',150,0,false,end);
+ const r=run('00:00:11,900');
+ a.deepEqual(r.rows,[{block:2,id:'2',at:'00:00:11,350',rule:'Cue ends after video',note:'Cue ends at 00:00:12,100, 200 ms after the entered video end.'}]);
+ a.match(q.report(r),/"entered_video_end"\r\n/);
+ a.match(q.report(r),/"00:00:11,900"\r\n$/);
+ a.match(q.handoff(r),/Entered video end: 00:00:11,900 \(not read from media\)/);
+ a.doesNotMatch(q.report(r)+q.handoff(r),/Check Bay|Beacon Gate/);
+ a.deepEqual(rules(run('00:00:12,100')),[]);
+ a.deepEqual(rules(run('00:00:12,101')),[]);
+ a.doesNotMatch(q.report(run('')),/entered_video_end/);
+ for(const invalid of ['11.9','00:00:00,000','00:00:61,000'])a.throws(()=>run(invalid),/leave it blank/);
+});
+test('worked example flags block 2 by all three checks',()=>{const r=q.check(q.sample);a.equal(r.count,3);a.equal(r.rows.length,3);a.deepEqual([...new Set(r.rows.map(i=>i.block))],[2]);a.deepEqual(rules(r),['Long line','Fast reading','Time overlap']);});
+test('counts code points, ignores simple tags/edge spaces/BOM/CRLF',()=>{const r=q.check('\uFEFF'+blk(1,tick(0),tick(1),' <i>é😃</i>  \r\nAb'),2,4);a.equal(r.rows.length,0);});
+test('exact limit passes, above limit fails',()=>{const raw=blk(1,tick(0),tick(1),'a b');a.deepEqual(rules(q.check(raw,3,3)),[]);a.deepEqual(rules(q.check(raw,2,2)),['Long line','Fast reading']);});
+test('long-line findings contain up to five line positions and lengths, with a remainder count and no text',()=>{
+ const r=q.check(blk(1,tick(0),tick(10),'hidden\na\n<i>abcd</i>\nwxyz\nefghi\nkiwi\npears'),3,20);
+ a.deepEqual(rules(r),['Long line']);
+ a.equal(r.rows[0].note,'Line 1: 6 characters; Line 3: 4 characters; Line 4: 4 characters; Line 5: 5 characters; Line 6: 4 characters (max 3). 1 more line exceeds the limit.');
+ a.doesNotMatch(q.report(r),/hidden|abcd|wxyz|efghi|kiwi|pears/);
+});
+test('nested cue intersections are reported even with a small intervening cue',()=>{const r=q.check([[1,0,10],[2,1,2],[3,3,4],[4,10,11]].map(([n,s,e])=>blk(n,tick(s),tick(e))).join('\n\n'));a.deepEqual(r.rows.map(v=>[v.id,v.rule]),[['2','Time overlap'],['3','Time overlap']]);});
+test('unsorted cues sorted for overlap detection; end = next start is allowed',()=>{const r=q.check([[1,5,8],[2,2,5]].map(([n,s,e])=>blk(n,tick(s),tick(e))).join('\n\n'));a.deepEqual(rules(r),['Out-of-order start']);});
+test('delivery brief reproduces a 120 ms gap only below the selected minimum',()=>{
+ const fixture=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../public/caption-preflight/checklist-sample.srt'),'utf8');
+ a.equal(q.isExample(fixture),true);
+ a.equal(fixture.trim(),q.checklistSample);
+ a.deepEqual(rules(q.check(fixture,30,16,'',120)),['Long line','Fast reading']);
+ const r=q.check(fixture,30,16,'',150);
+ a.deepEqual(rules(r),['Long line','Fast reading','Short cue gap']);
+ a.deepEqual(r.rows[2],{block:2,id:'2',at:'00:00:11,320',rule:'Short cue gap',note:'120 ms after block 1 (cue 1); minimum 150 ms.'});
+ a.match(q.handoff(r),/Minimum gap: 150 ms/);
+ a.match(q.report(r),/"min_gap_ms"/);
+ a.match(q.report(r),/"150","0"\r\n/);
+});
+test('revised sample passes the same fictional brief, with exact gap and CPS boundaries',()=>{
+ const bytes=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../public/caption-preflight/checklist-revised.srt'));
+ const {text,encoding}=q.readFileBytes(bytes);
+ a.equal(encoding,'UTF-8');
+ a.equal(text.trimEnd(),q.checklistRevised);
+ a.equal(q.isExample(text),true);
+ a.deepEqual(q.check(text,30,16,encoding,150).rows,[]);
+ a.deepEqual(rules(q.check(text,30,15,encoding,151)),['Fast reading','Short cue gap']);
+ a.match(q.handoff(q.check(text,30,16,encoding,150)),/Content, video sync and platform acceptance were not checked/);
+});
+test('a touching boundary is a zero gap, but overlaps and invalid durations are not double flagged',()=>{
+ const raw=[[1,0,5],[2,1,2],[3,4,4],[4,5,6]].map(([n,s,e])=>blk(n,tick(s),tick(e))).join('\n\n');
+ const r=q.check(raw,42,20,'',1);
+ a.deepEqual(rules(r),['Time overlap','Nonpositive duration','Short cue gap']);
+ a.match(r.rows.at(-1).note,/^0 ms after block 1/);
+ a.deepEqual(rules(q.check(raw)),['Time overlap','Nonpositive duration']);
+ for(const v of [-1,0.5,10001,NaN])a.throws(()=>q.check(raw,42,20,'',v),/whole-number minimum gap/);
+});
+test('zero duration, descending time, repeated number, empty cue',()=>{const r=q.check(blk(1,tick(0),tick(0))+'\n\n'+blk(1,tick(3),tick(2),''));a.deepEqual(rules(r),['Nonpositive duration','Repeated cue number','Nonpositive duration','Empty cue']);});
+test('bad timecodes, missing blank separator or identifier fail closed',()=>{for(const v of [q.sample.replace('01,000','61,000'),q.sample.replace('\n\n2','\n2'),'WEBVTT',q.sample.replace(/^1/,'A')])a.throws(()=>q.check(v),/Cannot parse/);});
+test('oversized input and invalid spec are rejected',()=>{a.throws(()=>q.check('éc'.repeat(190000)),/512/);a.throws(()=>q.check(q.sample,0,25));a.throws(()=>q.check(q.sample,25,NaN));a.throws(()=>q.check((q.sample+"\n").repeat(1800)),/5,000/);});
+test('written lines per cue is independent of character length and speed; exact limit passes',()=>{
+ const source=q.lineCountSample;
+ a.equal(q.isExample('\uFEFF'+source.replace(/\n/g,'\r\n')),true);
+ a.deepEqual(rules(q.check(source)),[]);
+ a.deepEqual(rules(q.check(source,42,20,'',0,3)),[]);
+ const r=q.check(source,42,20,'',0,2);
+ a.deepEqual(r.rows,[{block:1,id:'1',at:'00:00:01,000',rule:'Too many lines',note:'3 written lines in this cue (max 2).'}]);
+ a.equal(q.lineCountRevised,source.replace('case to\nBay 4.','case to Bay 4.'));
+ a.equal(q.isExample(q.lineCountRevised),true);
+ a.deepEqual(rules(q.check(q.lineCountRevised,42,20,'',0,2)),[]);
+ a.match(q.report(r),/"max_lines_per_cue"\r\n/);
+ a.match(q.report(r),/"0","2"\r\n/);
+ a.match(q.handoff(r),/Maximum lines per cue: 2/);
+ a.doesNotMatch(q.report(r)+q.handoff(r),/Bring the blue|Bay 4/);
+ for(const n of [NaN,-1,1.5,21]) a.throws(()=>q.check(source,42,20,'',0,n),/lines per cue/);
+});
+test('report carries thresholds and no cue text',()=>{const s=q.report(q.check(blk(3,tick(0),tick(1),'=HYPERLINK'),4,4));a.ok(!s.includes('HYPERLINK'));a.ok(s.includes('"4","4","1"'));a.match(q.report(q.check(blk(2,tick(0),tick(5)))),/No findings/);});
+test('optional no-BOM delivery gate separates actual file bytes, paste and cue findings',()=>{
+ const text=blk(1,tick(0),tick(5),'Private caption text');
+ const read=b=>q.readFileBytes(b);
+ const utf8=read(Buffer.from(text)),marked=read(Buffer.from('\uFEFF'+text)),utf16=read(Buffer.from('\uFEFF'+text,'utf16le'));
+ for(const [source,gate] of [[utf8,/^Pass/],[marked,/^Fail.*UTF-8 \(BOM\)/],[utf16,/^Fail.*UTF-16LE/],[{text,encoding:''},/^Not checked/]]){
+   const r=q.check(source.text,42,20,source.encoding,0,0,true);
+   a.match(r.utf8Gate,gate);a.equal(r.rows.length,0);
+   a.match(q.report(r),/utf8_without_bom_gate.*\r\n.*No cue findings/);
+   a.ok(q.handoff(r).includes(r.utf8Gate));
+   a.doesNotMatch(q.report(r)+q.handoff(r),/Private caption text/);
+ }
+ a.doesNotMatch(q.report(q.check(text)),/utf8_without_bom_gate/);
+});
+test('plaintext handoff groups cues and omits content and filename',()=>{
+ const s=q.handoff(q.check(q.sample.replace('empty square','private secret')));
+ a.match(s,/3 cues checked; 3 findings in 1 block\./);
+ a.match(s,/Block 2 \(cue 2, 00:00:02,750\): Long line; Fast reading; Time overlap/);
+ a.doesNotMatch(s,/private secret|A quiet street|\.srt/);
+ const long=Array.from({length:21},(_,i)=>blk(i+1,tick(i*2),tick(i*2+1),'private phrase')).join('\n\n');
+ const t=q.handoff(q.check(long,4,4));
+ a.match(t,/Block 20/);a.doesNotMatch(t,/Block 21|private phrase/);a.match(t,/See the QA CSV/);
+});
+test('real UTF-16LE BOM fixture: two clean cues, exact Unicode, file encoding in report',()=>{
+ const f=require('node:fs').readFileSync(require('node:path').join(__dirname,'build/example-utf16le.srt'));
+ a.equal(f.readUInt16BE(0),0xfffe);
+ const {text,encoding}=q.readFileBytes(f);a.equal(text,q.encodingSample);a.equal(encoding,'UTF-16LE (BOM)');a.match(text,/Café — 東京/);
+ const r=q.check(text,42,20,encoding);a.equal(r.count,2);a.deepEqual(r.rows,[]);a.match(q.report(r),/UTF-16LE \(BOM\)/);a.ok(!q.report(r).includes('東京'));
+});
+test('UTF-8 with/without BOM and UTF-16BE yield identical cue findings',()=>{
+ const b=Buffer.from('\uFEFF'+q.encodingSample,'utf16le').swap16();a.equal(q.readFileBytes(b).encoding,'UTF-16BE (BOM)');
+ for(const [bytes,expected] of [[b,'UTF-16BE (BOM)'],[Buffer.from('\uFEFF'+q.encodingSample),'UTF-8 (BOM)'],[Buffer.from(q.encodingSample),'UTF-8']]){
+ const z=q.readFileBytes(bytes);a.equal(z.encoding,expected);a.equal(z.text,q.encodingSample);a.deepEqual(q.check(z.text).rows,[]);
+ }
+});
+test('ambiguous legacy and unmarked UTF-16, UTF-32 and corrupt inputs explicitly rejected',()=>{
+ for(const [b,re] of [[Buffer.from('Caf\xe9','latin1'),/original encoding/],[Buffer.from(q.encodingSample,'utf16le'),/UTF-8 copy/],[Uint8Array.of(0xff,0xfe,0x41),/Invalid UTF-16LE/],[Uint8Array.of(0xff,0xfe,0,0,0x41,0,0,0),/UTF-32/],[Uint8Array.of(0,0,0xfe,0xff,0,0,0,0x41),/UTF-32/],[Buffer.alloc(q.MAX_BYTES+1),/512 KiB/]])a.throws(()=>q.readFileBytes(b),re);
+ a.match(q.check(q.encodingSample).sourceEncoding,/Not inspected/);
+});

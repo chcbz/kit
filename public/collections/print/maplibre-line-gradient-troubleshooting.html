@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MapLibre line-gradient not showing? Check lineMetrics and the source · Kit</title>
+  <meta name="description" content="If a route is visible but its gradient is missing, inspect the active MapLibre style. Compare two JSON fixtures that differ only in lineMetrics, and distinguish GeoJSON from vector tiles.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/print/maplibre-line-gradient-troubleshooting.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="MapLibre line-gradient not showing? Check lineMetrics and the source">
+  <meta property="og:description" content="A short troubleshooting sequence and two downloadable style files that differ by one boolean.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/print/maplibre-line-gradient-troubleshooting.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Related pages"><a href="/collections/print/">Map and raster tools</a> · <a href="/collections/print/map-delivery-coordinate-readback.html#maplibre-line-gradient">Map delivery examples</a></nav>
+  <article>
+    <header>
+      <p class="kicker">MapLibre style handoff</p>
+      <h1>MapLibre route visible, but line-gradient not showing?</h1>
+      <p>Check the exact source the active line layer uses. For the documented GeoJSON case, set <code>lineMetrics: true</code> on that <strong>source</strong>, not on the layer or under <code>paint</code>.</p>
+    </header>
+    <section aria-labelledby="active-style">
+      <h2 id="active-style">1. Read the style the map is actually using</h2>
+      <p>Use the deployed style, not an older copy in your editor. If the app adds or replaces layers after loading, read its current style after those updates finish. In your own app, <a href="https://maplibre.org/maplibre-gl-js/docs/API/classes/Map/#getstyle"><code>map.getStyle()</code></a> returns a serializable snapshot. Keep the export private: it can contain source URLs, access tokens and coordinates.</p>
+      <ol>
+        <li>In <code>layers</code>, find the exact layer ID. Its <code>type</code> should be <code>line</code>, and the gradient should be inside <code>paint</code>.</li>
+        <li>Follow that layer’s <code>source</code> key to <code>sources</code>. For <code>type: "geojson"</code>, check that <code>lineMetrics</code> is boolean <code>true</code>, not the string <code>"true"</code>. For <code>type: "vector"</code>, do not copy this GeoJSON option into the source; check the <a href="https://maplibre.org/maplibre-style-spec/layers/#line-gradient">style spec</a> and the capabilities of your target version.</li>
+        <li>Check the same layer’s <code>paint</code> for <code>line-dasharray</code> and <code>line-pattern</code>. The spec excludes them on a gradient layer. In an isolated copy, test the gradient without those declarations. Don’t change the live route just to diagnose it.</li>
+      </ol>
+    </section>
+    <section aria-labelledby="paired-styles">
+      <h2 id="paired-styles">2. Reproduce the source declaration in two files</h2>
+      <p>Download the <a href="/tools/maplibre-line-gradient-source-check/fictional-gradient-missing-metrics.json" download>style without lineMetrics (JSON)</a> and the <a href="/tools/maplibre-line-gradient-source-check/fictional-gradient-aligned.json" download>style with lineMetrics (JSON)</a>. The inlined GeoJSON route and <code>line-gradient</code> expression are identical; the second file adds only <code>lineMetrics: true</code> to the source.</p>
+      <p><a class="cta" href="/tools/maplibre-line-gradient-source-check/?via=kit-print-guide#example">Open the local checker</a></p>
+      <p>The first file reports one finding at style layer 1. The second clears it. The checker never fetches source URLs; it reports declarations, not whether the map actually drew the gradient.</p>
+    </section>
+    <section aria-labelledby="still-missing">
+      <h2 id="still-missing">3. If declarations agree, isolate the display problem</h2>
+      <p>If the whole line is invisible, first test a plain <code>line-color</code> without the gradient in your own development map. Check whether the layer is visible at that zoom and whether its filter keeps the intended feature. If a plain line is visible but a gradient is not, compare the gradient expression with the <a href="https://maplibre.org/maplibre-gl-js/docs/examples/create-a-gradient-line-using-an-expression/">official line-progress example</a>. A clean declaration check does not rule out a later style replacement or an invalid expression.</p>
+      <p>If a vector layer name is missing in the received tileset metadata, use the <a href="/tools/map-style-vector-source-layer-check/">separate style and TileJSON name check</a>. It answers a different question.</p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

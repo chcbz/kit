@@ -1,0 +1,90 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require(process.argv[2]);
+const origin='https://kit.chcbz.net', viewport={width:360,height:780};
+async function prepare(context,blocked){
+ await context.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{get:()=>'1'}));
+ await context.route('**/*',route=>{
+  const url=new URL(route.request().url());
+  if(url.origin===origin&&!url.pathname.startsWith('/api/')&&route.request().method()==='GET')return route.continue();
+  blocked.push(url.pathname);return route.abort();
+ });
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3],timeout:10000});
+ try{
+  const blocked=[],context=await browser.newContext({viewport}),page=await context.newPage();
+  page.setDefaultTimeout(5000);
+  await prepare(context,blocked);
+  const q=page.getByRole('searchbox'),rendered=page.locator('.grid [data-tool]:visible');
+  const allCards=page.locator('.grid [data-tool]'), count=page.locator('#directory-count');
+  const more=page.locator('#directory-more'),showAll=page.locator('#directory-all'),pager=page.locator('#directory-pager');
+  let total=0;
+  for(const [path,language] of [['/','en'],['/zh/','zh'],['/collections/print/','en'],['/zh/collections/print/','zh']]){
+   await page.goto(origin+path);
+   await more.waitFor();
+   const slugs=await allCards.evaluateAll(cards=>cards.map(card=>card.dataset.tool));
+   assert.equal(await allCards.evaluateAll(cards=>cards.every(card=>{
+    const tool=card.querySelector('h3 a.go'),links=[...card.querySelectorAll('a[href]')];
+    const example=card.querySelector('a.try-example');
+    return tool?.textContent.trim()&&links.length===(example?2:1)
+     &&links[0]===tool&&(!example||(example.hash&&example.pathname===tool.pathname));
+   })),true,'each card has one named tool link and at most one separate example');
+   if(path==='/'||path==='/zh/'){
+    total=slugs.length;
+    const groups=await rendered.evaluateAll(cards=>cards.map(card=>card.dataset.category));
+    for(const group of ['route','print','caption'])assert.equal(groups.filter(item=>item===group).length,8);
+   }
+   assert.equal(await rendered.count(),24);
+   assert.equal(await count.textContent(),language==='en'?'Showing 24 of '+slugs.length+' tools':'显示 24 / '+slugs.length+' 个工具');
+   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.equal(await pager.evaluate(el=>el.nextElementSibling.id),'status');
+   await more.focus();
+   await page.keyboard.press('Enter');
+   assert.equal(await rendered.count(),48);
+   assert.deepEqual(await rendered.evaluateAll(cards=>cards.map(card=>card.dataset.tool)),slugs.slice(0,48));
+   const activeSlug=()=>page.evaluate(()=>document.activeElement.closest('[data-tool]')?.dataset.tool);
+   assert.equal(await activeSlug(),slugs[24]);
+   await showAll.click();
+   assert.equal(await rendered.count(),slugs.length);
+   assert.equal(await pager.isHidden(),true);
+   assert.equal(await activeSlug(),slugs[48]);
+   const last=allCards.last(),name=await last.locator('h3').textContent();
+   await q.fill(name);
+   assert.equal(await rendered.first().getAttribute('data-tool'),slugs.at(-1));
+   assert.equal(new URL(page.url()).search,'');
+   await q.fill('');
+   assert.equal(await rendered.count(),24);
+   assert.deepEqual(await rendered.evaluateAll(cards=>cards.map(card=>card.dataset.tool)),slugs.slice(0,24));
+  }
+  await page.goto(origin+'/#commerce-tools');
+  await q.fill('csv');
+  const original=await count.textContent();
+  const broad=page.locator('#search-everywhere');
+  await broad.click();
+  const global=await count.textContent();
+  assert.ok(Number(global.match(/of (\d+)/)[1])>Number(original.match(/of (\d+)/)[1]));
+  assert.equal(await q.inputValue(),'csv');
+  assert.equal(new URL(page.url()).hash,'#tools');
+  assert.equal(new URL(page.url()).search,'');
+  const noJS=await browser.newContext({viewport,javaScriptEnabled:false});
+  await prepare(noJS,blocked);
+  const bare=await noJS.newPage();
+  await bare.goto(origin+'/');
+  assert.equal(await bare.locator('.grid [data-tool]:visible').count(),total);
+  assert.equal(await bare.locator('#directory-pager').isHidden(),true);
+  assert.ok(await bare.locator('.grid [data-tool] h3 a').last().getAttribute('href'));
+  const firstCard=bare.locator('.grid [data-tool]').first(), primary=firstCard.locator('h3 a.go');
+  await primary.focus();
+  const expectedNext=firstCard.locator('.try-example');
+  if(await expectedNext.count()){
+   await bare.keyboard.press('Tab');
+   assert.equal(await expectedNext.evaluate(node=>node===document.activeElement),true);
+  }
+  const destination=await primary.getAttribute('href');
+  await primary.click();
+  await bare.waitForURL(origin+destination);
+  assert.deepEqual(blocked,[]);
+  console.log('360px EN/ZH browse: 24 → 48 → full '+total+' on home, focus handoff, complete local search, category reset and no-JS navigation verified.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

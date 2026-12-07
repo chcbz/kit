@@ -1,0 +1,4 @@
+bank_row,direction,amount_usd,bank_description,review_bucket,next_question
+21,outgoing,34.80,Supplier debit,Document request,Can you provide the document for this payment?
+31,outgoing,200.00,Transfer,Scope pending,Can the bookkeeper confirm whether this is an internal transfer or an external payment?
+38,incoming,34.80,Credit,Separate incoming item,Can the bookkeeper confirm whether this credit is related before anyone applies it?

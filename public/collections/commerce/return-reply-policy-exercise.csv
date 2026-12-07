@@ -1,0 +1,4 @@
+ticket_id,fictional_facts,draft_reply,review_status,policy_clause,evidence_or_next_step
+DEMO-101,"Delivered 18 days ago; unopened; not final sale.","You can request the return any time within 60 days.",,,
+DEMO-102,"Delivered 13 days ago; unopened; final-sale status unknown.","Your item qualifies for a return.",,,
+DEMO-103,"Delivered 19 days ago; unopened; not final sale.","You can request a return within 30 days of delivery. This does not approve the refund.",,,

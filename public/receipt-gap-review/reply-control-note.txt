@@ -1,0 +1,33 @@
+MONTH-END RECEIPT FOLLOW-UP — CONTROL NOTE
+Fictional example only. Never post it or treat it as ledger approval.
+
+Scope: three selected USD debits in December 2026, not a bank balance.
+Source references: bank rows 18, 21 and 27 from one frozen export.
+
+Bank row | Original debit | Evidence supports | Still unallocated
+18       | 84.10          | 84.10             | 0.00
+21       | 34.80          | 0.00              | 34.80
+27       | 148.00         | 59.00             | 89.00
+Total    | 266.90         | 143.10            | 123.80
+
+Row 18: keep the evidence reference for document 12. No conclusion about document 7.
+Row 21: request the missing receipt; a description alone did not supply it.
+Row 27: document 16 supports 59.00. Ask what the remaining 89.00 covers.
+        Document 17 is still a candidate, not a confirmed allocation.
+
+BLANK HANDOFF NOTE — use only in your approved document channel
+Account label and currency:
+Payment cutoff and frozen export revision:
+Reviewer and date:
+Bank row | Original debit | Document references + applied amounts | Still unallocated
+
+Original debits total:
+Supported allocations total:
+Unallocated total:
+Per-row tie-out checked:
+Reused evidence or allocations investigated:
+Outstanding questions and owner:
+Separate posting approval:
+
+Tie each row back before checking the grand total. Separate currencies, credits
+and reversal handling rather than netting unrelated values in this worksheet.

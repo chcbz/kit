@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRT caption delivery: a 10-minute classroom exercise</title>
+<meta name="description" content="A printable media-production exercise. Compare two fictional SRT files, calculate reading speed and cue gaps, and explain why a file check is not playback approval.">
+<link rel="canonical" href="https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:47rem;padding:clamp(1rem,4vw,2rem);font:100%/1.55 system-ui,sans-serif;color:#20372f;background:#fafaf4}h1,h2{line-height:1.15}h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:.35em 0}h2{margin-top:1.3em}a{color:#15563f}.brief{padding:.7rem 1rem;border-left:4px solid #356445;background:#f1f5ed}.code-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.8rem}.code-pair h3{margin:0 0 .3rem}pre{margin:0;padding:.65rem;font: .82rem/1.35 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:white;border:1px solid #c4d1c6}li{margin:.36rem 0}.screen-help{font-size:.9rem}.answer{border-top:1px solid #8b9e91;margin-top:1.7rem}.blank{display:block;min-height:1.5rem;border-bottom:1px solid #8b9e91}
+@page{margin:14mm}@media print{body{padding:0;max-width:none;background:white;color:black;font:10.5pt/1.35 system-ui,sans-serif}h1{font-size:22pt}h2{font-size:14pt}.screen-help{display:none}.answer{break-before:page;border:0;margin:0}.code-pair{grid-template-columns:1fr 1fr;break-inside:avoid}.brief,pre{background:white}.blank{min-height:1.3rem}}
+</style>
+</head>
+<body><main>
+<article aria-labelledby="lesson-title">
+<p>Media production · Introductory · 10 minutes</p>
+<h1 id="lesson-title">Can you sign off these captions?</h1>
+<p>Compare a draft and a revised English SRT. Use the same brief both times, then explain what you still need to check before handing off the video.</p>
+<p class="brief"><strong>Fictional brief:</strong> At most 30 characters per written line, at most 16 characters per second (CPS), and at least 150 ms between cues. Count spaces and punctuation, but not the line break itself. These are exercise limits, not a platform or accessibility standard.</p>
+<p class="screen-help"><strong>Assigning this online?</strong> Share the <a href="srt-delivery-student.html">student worksheet without answers</a>. This instructor copy includes the key below.</p>
+<p class="screen-help">Use the excerpts below or download the <a href="checklist-sample.srt" download>draft SRT</a> and <a href="checklist-revised.srt" download>revised SRT</a>. No player, account or student files are needed. Print page 1 for students and page 2 for the instructor key.</p>
+<h2>Compare the two files</h2>
+<div class="code-pair">
+<section aria-labelledby="draft-title"><h3 id="draft-title">Draft</h3><pre>1
+00:00:08,000 --&gt; 00:00:11,200
+The Beacon Gate indicator is green.
+
+2
+00:00:11,320 --&gt; 00:00:11,920
+Check Bay 4.</pre></section>
+<section aria-labelledby="revision-title"><h3 id="revision-title">Revision</h3><pre>1
+00:00:08,000 --&gt; 00:00:11,200
+The Beacon Gate indicator
+is green.
+
+2
+00:00:11,350 --&gt; 00:00:12,100
+Check Bay 4.</pre></section>
+</div>
+<h2>Student worksheet</h2>
+<ol>
+<li>Find the draft cue with a line over 30 characters. Which change fixes it?</li>
+<li>Compute cue 2’s CPS in both files: characters divided by its duration in seconds. Which result meets the brief?</li>
+<li>Find the gap in each file by subtracting cue 1’s end from cue 2’s start. Which gap meets the brief?</li>
+<li>Write a handoff with two parts: the revised file’s result, and whether to release it. No video is provided.<span class="blank" aria-hidden="true"></span><span class="blank" aria-hidden="true"></span></li>
+</ol>
+</article>
+<section class="answer" aria-labelledby="instructor-key">
+<h2 id="instructor-key">Instructor key</h2>
+<ol>
+<li>Draft cue 1 has 35 characters. The revision wraps it as 25 and 9 characters.</li>
+<li>Cue 2 has 12 characters. The draft lasts 0.600 s, so it reads at 20 CPS (fails). The revision lasts 0.750 s, so it reads at 16 CPS (passes).</li>
+<li>The draft gap is 120 ms (fails); the revised gap is 150 ms (passes).</li>
+<li><strong>Example handoff:</strong> “The revised SRT passes the three file checks. Hold release until someone plays it with the approved video and checks it against the audio and on-screen names.”</li>
+</ol>
+<p>Discuss why a caption can have valid timestamps yet be inaccurate, out of sync or missing a sound needed to understand the scene. See <a href="https://www.w3.org/WAI/media/av/captions/">W3C’s explanation of captions</a>. The exercise does not establish accessibility conformance or test upload to any platform.</p>
+</section>
+</main></body>
+</html>

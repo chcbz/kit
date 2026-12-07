@@ -1,0 +1,25 @@
+FICTIONAL SAMPLE — PRE-IMPORT REDIRECT REVIEW
+One existing map: 9 data records, 6 distinct flagged records.
+Reference the original CSV when reading record numbers (header = record 1).
+
+Decision: Hold import. Two decisions need the merchant; nothing is approved.
+
+MERCHANT — PLEASE ANSWER
+1. Records 4–5: which sale page stays live, /sale or /uk-sale?
+   The two redirects currently point at each other. Do not keep both rules.
+2. Records 6–7: does /old-rug have a direct product replacement, or
+   should it lead to /collections/rugs? Reply with the intended final page.
+An unresolved answer is fine: keep those records on hold.
+
+MIGRATION LEAD — NEXT STEPS
+3. Records 2–3: confirm /collections/lighting is the intended landing page
+   before shortening the chain. Confirm whether /lighting still needs a rule.
+4. Records 8–9: keep record 8, remove the identical record 9 in a copy.
+   This cleanup is suggested, not applied. It does not approve the map.
+
+After approval: keep the original, edit a separate copy and rerun the checker.
+Verify the destination on the live store separately. The companion reviewer
+handoff CSV has all four decisions, their owners and verification steps.
+
+No store access, live URL verification or import was performed. This summary
+and the reviewer CSV are not Shopify import files and are not a real order.

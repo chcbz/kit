@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:p="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:other="urn:fictional:other">
+  <channel>
+    <title>Fictional publisher review</title>
+    <link>https://studio.example/</link><description>Demonstration only</description>
+    <p:block>No</p:block>
+    <item><title>Hold for launch</title><p:block>Yes</p:block></item>
+    <item><title>No iTunes declaration</title><other:block>Yes</other:block></item>
+    <item><title>Conflicting export</title><p:block>Yes</p:block><p:block>No</p:block></item>
+    <item><title>Explicit No</title><p:block>No</p:block></item>
+  </channel>
+</rss>

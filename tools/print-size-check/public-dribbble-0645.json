@@ -1,0 +1,39 @@
+{
+  "actual_bjt": "2026-12-02T06:45:02.284892+08:00",
+  "channel": "Dribbble",
+  "errors": [],
+  "public_print_briefs": [
+    {
+      "title": "BMW M4",
+      "url": "https://dribbble.com/browse-project-briefs/169080",
+      "requirement_excerpt": "Create a stunning and realistic BMW M4 automotive print design. The main focus should be the BMW M4, highlighting its sporty appearance, aggressive front grille, sle",
+      "size_guide_phrase_in_visible_brief": false
+    }
+  ],
+  "job_queries": [
+    {
+      "term": "wall art",
+      "url": "https://dribbble.com/jobs?keyword=wall+art",
+      "public_roles": 0,
+      "explicit_no_matches": true,
+      "links": []
+    },
+    {
+      "term": "printable",
+      "url": "https://dribbble.com/jobs?keyword=printable",
+      "public_roles": 0,
+      "explicit_no_matches": true,
+      "links": []
+    },
+    {
+      "term": "size guide",
+      "url": "https://dribbble.com/jobs?keyword=size+guide",
+      "public_roles": 0,
+      "explicit_no_matches": true,
+      "links": []
+    }
+  ],
+  "print_index": "https://dribbble.com/browse-project-briefs?categories%5B%5D=print",
+  "filter_verified": true,
+  "listing_count_visible": 1
+}

@@ -1,0 +1,472 @@
+{
+  "sku-case-collision": {
+    "field": "csv",
+    "sample": "Handle,Variant SKU,Image Src\nmug,Mug-Blue,front.jpg\nmug,,side.jpg\nmug-blue,MUG-BLUE,\nmug-copy,Mug-Blue,",
+    "help": "For a multi-column product CSV, include exactly one SKU or Variant SKU header; use lowercase sku only for a one-column list."
+  },
+  "inventory-available-units": {
+    "field": "csv",
+    "sample": "sku,on_hand,reserved,safety\nTOTE,26,8,3\nLAMP,3,4,1",
+    "help": "Use the exact CSV header shown and enter one row per SKU for a single stock pool. Inventory quantities must be non-negative whole numbers."
+  },
+  "bundle-build-capacity": {
+    "field": "csv",
+    "sample": "component,available,per_kit\nSoap,21,2\nPouch,8,1",
+    "help": "Use the exact header shown. Enter each component only once, with its available units and the units required per kit."
+  },
+  "purchase-order-receiving": {
+    "field": "csv",
+    "sample": "line,ordered,good,damaged\nPO1-A,20,16,2\nPO1-B,8,8,0",
+    "help": "Use the exact header shown. Enter the ordered, good received, and damaged received quantities in separate columns for each line."
+  },
+  "shipping-zone-overlaps": {
+    "field": "csv",
+    "sample": "prefix,zone\n90,West\n902,Metro\n10,East",
+    "help": "Use the exact header prefix,zone and enter one rule per row. Prefixes must contain only letters and digits, without wildcards or spaces."
+  },
+  "promo-window-clashes": {
+    "field": "csv",
+    "sample": "sku,promo,start,end\nT1,Launch,2026-05-01,2026-05-08\nT1,Spring,2026-05-08,2026-05-10",
+    "help": "Use YYYY-MM-DD for start and end dates. The end date must be the same as or later than the start date."
+  },
+  "campaign-tag-coverage": {
+    "field": "links",
+    "sample": "https://shop.example/s?utm_source=letter&utm_medium=email\nhttps://shop.example/p?utm_source=x&utm_medium=social&utm_campaign=launch",
+    "help": "Paste one absolute HTTP(S) URL per line or choose CSV for a local export. Each lowercase tag must appear once in the query, not the fragment. Approved values are case-sensitive; blanks disable comparison."
+  },
+  "label-pitch-drift": {
+    "field": "labels",
+    "sample": "11",
+    "help": "Enter the total number of labels measured, counting both the first and last labels, not just the intervals between them."
+  },
+  "grain-fold-orientation": {
+    "field": "halve",
+    "sample": "width",
+    "help": "Enter width or height for the dimension being halved; the crease runs along the other dimension."
+  },
+  "duplex-card-back-map": {
+    "field": "front",
+    "sample": "A,B,C\nD,E,F",
+    "help": "Enter comma-separated card IDs, with one sheet row per line. Use the same number of non-empty IDs in every row."
+  },
+  "print-lot-defect-tally": {
+    "field": "bad",
+    "sample": "3",
+    "help": "Enter the number of defective units, counting each unit only once even if it has multiple defects."
+  },
+  "cmyk-coverage-audit": {
+    "field": "swatches",
+    "sample": "Deep black,75,65,65,100\nNavy,90,70,10,20",
+    "help": "Enter one swatch per line: name followed by C, M, Y and K percentages, separated by commas. Use numbers from 0 to 100 without percent signs."
+  },
+  "photo-gallery-upload-window": {
+    "field": "speed",
+    "sample": "24",
+    "help": "Enter your measured effective upload speed in megabits per second (Mb/s), not megabytes per second."
+  },
+  "clip-subtitle-extract": {
+    "field": "end",
+    "sample": "00:00:05,000",
+    "help": "Enter the clip's end time in hours, minutes, seconds and milliseconds; it must be later than Clip in."
+  },
+  "caption-drift-two-anchor": {
+    "field": "old",
+    "sample": "0,4000",
+    "help": "Enter two increasing source times: whole milliseconds separated by a comma, or SRT timestamps separated by a semicolon."
+  },
+  "drop-frame-slate": {
+    "field": "frame",
+    "sample": "1800",
+    "help": "Enter a whole-number actual frame index from 0 to 2,589,407, counting the first frame as 0."
+  },
+  "pcm-payload-size": {
+    "field": "dur",
+    "sample": "10",
+    "help": "Enter seconds, up to twelve decimal places. The estimate rounds to the nearest whole sample frame, with exact half frames rounded up. File headers are not counted."
+  },
+  "voiceover-read-estimate": {
+    "field": "src",
+    "sample": "Welcome to the afternoon news.",
+    "help": "Enter English narration with words separated by spaces; the estimate counts words using whitespace."
+  },
+  "delivery-hash-compare": {
+    "field": "dst",
+    "sample": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  master.mov",
+    "help": "Enter one file per line, with a 64-character hexadecimal SHA-256 hash followed by whitespace and the filename."
+  },
+  "shutter-angle-exposure": {
+    "field": "fps",
+    "sample": "24",
+    "help": "Use the camera's capture frame rate rather than the export rate. Fractional rates such as 23.976 are accepted."
+  },
+  "client-selects-reconcile": {
+    "field": "selected",
+    "sample": "F01\nF04\nF07",
+    "help": "Enter one proof ID per line. IDs are case-sensitive, and repeated IDs within this list must be removed."
+  },
+  "lyric-lrc-subtitles": {
+    "field": "end",
+    "sample": "8",
+    "help": "Enter elapsed track time in seconds or as a clock. It must follow the final lyric or equal a final blank timestamp."
+  },
+  "pdf-production-box-audit": {
+    "field": "minimum",
+    "sample": "9",
+    "help": "Enter one non-negative value in PDF points for all edges, or four values in left, bottom, right, top order."
+  },
+  "press-paper-order": {
+    "field": "yieldN",
+    "sample": "4",
+    "help": "Enter the number of good finished pieces produced from one usable sheet, not the number of sheets."
+  },
+  "subtitle-offset-copy": {
+    "field": "offset",
+    "sample": "500",
+    "help": "Enter a whole number of milliseconds: positive values move subtitles later, and negative values move them earlier."
+  },
+  "center-crop-window": {
+    "field": "source",
+    "sample": "1920x1080",
+    "help": "Enter the source image width and height in pixels, separated by x, such as 1920x1080."
+  },
+  "encode-size-budget": {
+    "field": "cap",
+    "sample": "50",
+    "help": "Enter the file size limit in decimal megabytes: 1 MB equals 1,000,000 bytes, not 1 MiB."
+  },
+  "music-bars-runtime": {
+    "field": "bpm",
+    "sample": "120",
+    "help": "Enter tempo in beats per minute using the same beat unit as Beats per bar. At 60 BPM, each beat lasts one second."
+  },
+  "shot-handle-pull": {
+    "field": "cut",
+    "sample": "1005,1050",
+    "help": "Enter the first and last cut frame numbers, separated by a comma. Both endpoints are included and must lie within the source range."
+  },
+  "slate-take-filenames": {
+    "field": "ext",
+    "sample": "mov",
+    "help": "Enter one to eight ASCII letters or digits without a leading dot; for example, use mov rather than .mov."
+  },
+  "carton-grid-pack": {
+    "field": "item",
+    "sample": "100 x 75 x 50",
+    "help": "Enter three positive whole-number dimensions separated by x, for example 100 x 75 x 50. Do not enter decimals."
+  },
+  "catalog-category-remap": {
+    "field": "csv",
+    "sample": "source_category,new_category\nOutdoor,Camping\nHome,\nKitchen,Cookware\nKitchen,Utensils",
+    "help": "Repeated rows with the same source and destination are treated as one mapping. A source with no nonblank destination is reported as unmapped."
+  },
+  "returns-disposition": {
+    "field": "csv",
+    "sample": "sku,disposition,units\nS1,restock,3\nS2,repair,1\nS1,restock,2",
+    "help": "Use restock, repair, or discard for disposition, and enter a positive whole number of units on each row."
+  },
+  "supplier-case-order": {
+    "field": "csv",
+    "sample": "sku,needed,case_pack\nMUG,25,12\nPIN,10,5",
+    "help": "Enter needed as a whole number of units and case_pack as the whole number of units per supplier case. Case pack must be at least 1."
+  },
+  "variant-option-collisions": {
+    "field": "csv",
+    "sample": "product,color,size,sku\ntee,black,M,T1\ntee,Black,m,T2\ntee,red,M,T3",
+    "help": "Use the exact lowercase header product,color,size,sku, in that order. Enter one variant per row and provide a value for each column."
+  },
+  "discount-stack-audit": {
+    "field": "csv",
+    "sample": "code,type,value\nWELCOME,percent,10\nGIFT,fixed,5",
+    "help": "For a percent coupon, enter 10 for 10%, not 0.10. For a fixed coupon, enter the discount amount in the subtotal's currency."
+  },
+  "moulding-stock-cutlist": {
+    "field": "loss",
+    "sample": "3",
+    "help": "Enter the measured mitre and end-trim waste for one rail in millimetres; the calculation applies this allowance to each of the four rails."
+  },
+  "rectangular-sheet-imposition": {
+    "field": "itemW",
+    "sample": "95",
+    "help": "Enter the width of one item in millimetres, including any bleed on both sides, rather than the trimmed width alone."
+  },
+  "saddle-stitch-page-budget": {
+    "field": "covers",
+    "sample": "4",
+    "help": "Enter 0 if the cover sides are already in the page count, or 4 if you entered only the interior sides separately."
+  },
+  "supplier-lead-time": {
+    "field": "csv",
+    "sample": "supplier,ordered,received\nMill,2026-05-01,2026-05-06\nMill,2026-05-01,2026-05-09",
+    "help": "Use YYYY-MM-DD calendar dates; received must be on or after ordered. Same-day receipts count as zero days."
+  },
+  "chapter-ffmetadata": {
+    "field": "end",
+    "sample": "1:00",
+    "help": "Enter the program end time after the last chapter start, using mm:ss or hh:mm:ss with an optional fractional second."
+  },
+  "edition-number-slips": {
+    "field": "copies",
+    "sample": "4",
+    "help": "Enter a whole number of slips; the last serial in this batch must not exceed the declared edition size."
+  },
+  "paper-gsm-sample": {
+    "field": "mass",
+    "sample": "15.5",
+    "help": "Enter the combined net mass of all equal-sized sample pieces in grams, not the mass of a single piece."
+  },
+  "proof-contact-sheet-index": {
+    "field": "names",
+    "sample": "fern.jpg\njetty.jpg\norbit.jpg\nreed.jpg\nbay.jpg",
+    "help": "Enter one unique filename per line in display order. The index preserves that order rather than sorting filenames."
+  },
+  "srt-webvtt-export": {
+    "field": "src",
+    "sample": "1\n00:00:01,000 --> 00:00:03,000\nWelcome!",
+    "help": "Separate cue blocks with blank lines. Use two-digit hours, minutes and seconds, followed by three millisecond digits after a comma or dot."
+  },
+  "adr-three-beep": {
+    "field": "start",
+    "sample": "00:01:00,000",
+    "help": "Allow at least three seconds before the line start so all three cue points fit on the timeline."
+  },
+  "anamorphic-display-ratio": {
+    "field": "sar",
+    "sample": "16:15",
+    "help": "Enter the pixel width-to-height ratio as two positive whole numbers, for example 16:15; do not use a slash."
+  },
+  "audacity-label-ranges": {
+    "field": "src",
+    "sample": "1.25\t2.5\tRoom tone\n3\t3\tPickup",
+    "help": "Use decimal seconds or mm:ss / hh:mm:ss for each time. Set start and end to the same time to create a point label."
+  },
+  "contact-sheet-layout": {
+    "field": "thumb",
+    "sample": "320x180",
+    "help": "Enter the width and height of each thumbnail in pixels, separated by x, such as 320x180."
+  },
+  "prompter-card-breaks": {
+    "field": "limit",
+    "sample": "6",
+    "help": "Enter a whole number from 1 to 1000; decimal word limits are not accepted."
+  },
+  "bin-replenishment-moves": {
+    "field": "csv",
+    "sample": "sku,pick_stock,target,reserve\nCB-42,10,14,16\nCB-43,3,12,5\nCB-44,12,12,0\nCB-45,0,4,0",
+    "help": "Enter current pick-face stock, target stock, and eligible reserve as whole units. The proposed move cannot exceed the eligible reserve."
+  },
+  "catalog-price-direction": {
+    "field": "csv",
+    "sample": "sku,price,compare_at\nBAG,18,25\nCAP,12,12\nPIN,4,",
+    "help": "Enter non-negative prices as numbers with at most two decimal places; omit currency symbols and thousands separators."
+  },
+  "stock-count-variance": {
+    "field": "csv",
+    "sample": "bin,sku,system,counted\nA1,CUP,10,8\nB1,CUP,4,4\nC1,PEN,5,6",
+    "help": "Enter one row per bin and SKU, with non-negative whole-unit system and counted quantities. Differences are counted minus system."
+  },
+  "warehouse-transfer-check": {
+    "field": "csv",
+    "sample": "transfer,sku,departed,allowed_days,sent,received\nX01,T5,2026-05-01,3,18,17\nX02,B3,2026-05-05,2,4,0",
+    "help": "Enter departure dates as YYYY-MM-DD and use whole numbers for counts and allowed days. Received cannot exceed sent."
+  },
+  "booklet-sheet-pairs": {
+    "field": "pages",
+    "sample": "16",
+    "help": "Count all page positions, including planned blanks; enter the padded total rather than the number of folded sheets."
+  },
+  "gallery-row-layout": {
+    "field": "widths",
+    "sample": "300,400,300",
+    "help": "Enter one width in millimetres for each frame, in display order. Do not leave an empty position between commas."
+  },
+  "locale-return-links": {
+    "field": "csv",
+    "sample": "page,alternate\nhttps://store.example/en/a,https://store.example/fr/a\nhttps://store.example/fr/a,https://store.example/en/a\nhttps://store.example/en/b,https://store.example/fr/b",
+    "help": "Use absolute HTTP or HTTPS URLs in both columns; relative paths and URLs containing credentials are not supported."
+  },
+  "paper-roll-length": {
+    "field": "leader",
+    "sample": "2",
+    "help": "Enter the unusable leader length in metres, not millimetres. The tool subtracts it from the estimated total roll length."
+  },
+  "wholesale-tier-order": {
+    "field": "csv",
+    "sample": "minimum,unit_price\n1,9.50\n12,8.00\n48,7.25",
+    "help": "Use a different whole-number minimum of at least 1 for each tier. Enter unit prices with no more than two decimal places."
+  },
+  "bilingual-cue-pairer": {
+    "field": "other",
+    "sample": "1\n00:00:01,000 --> 00:00:03,000\n欢迎！",
+    "help": "Enter numbered SRT with the same number of cues and the same start and end times as the first track, in the same order."
+  },
+  "delivery-serial-audit": {
+    "field": "observed",
+    "sample": "101,102,102,104,106",
+    "help": "Enter numeric serials separated by commas or spaces. Use non-negative whole numbers; retain duplicates so they can be flagged."
+  },
+  "press-colour-station-count": {
+    "field": "process",
+    "sample": "CMYK",
+    "help": "Enter only the process channel letters used, such as C,M,K; enter none if the job uses only spot inks."
+  },
+  "print-run-paper-mass": {
+    "field": "gsm",
+    "sample": "170",
+    "help": "Enter the supplier's paper basis weight in grams per square metre; for example, enter 170 for 170 g/m2."
+  },
+  "mix-minus-routing": {
+    "field": "src",
+    "sample": "Host\nRemote",
+    "help": "Use a unique label for each guest mic, distinct from the shared playback bus label; enter no more than 32 guests."
+  },
+  "music-usage-cue-sheet": {
+    "field": "src",
+    "sample": "Night Walk | Lee | 0:10 | 0:40\nNight Walk | Lee | 2:10 | 2:20",
+    "help": "Use consistent capitalization for each title and composer: differently capitalized names are grouped separately."
+  },
+  "panorama-tile-budget": {
+    "field": "overlap",
+    "sample": "25",
+    "help": "Enter the horizontal overlap between adjacent tiles as a percentage: use 25 for 25%."
+  },
+  "sample-loop-points": {
+    "field": "e",
+    "sample": "250",
+    "help": "Enter the end time in milliseconds, excluding the end boundary; use no more than nine decimal places."
+  },
+  "sequence-gap-list": {
+    "field": "src",
+    "sample": "shot.1001.exr\nshot.1003.exr",
+    "help": "Use the same filename prefix, extension, and number of frame digits on every line; place the frame digits immediately before the extension."
+  },
+  "image-alt-backlog": {
+    "field": "csv",
+    "sample": "sku,file,decorative,alt\nK1,front.jpg,no,\nK1,divider.svg,yes,\nK2,side.jpg,no,Side view",
+    "help": "Enter lowercase yes or no in the decorative column; uppercase values such as NO are rejected. Supply a SKU and filename for every row."
+  },
+  "lot-expiry-window": {
+    "field": "csv",
+    "sample": "lot,expires,units\nB12,2026-05-12,4\nB09,2026-05-09,2\nB20,2026-05-20,9",
+    "help": "Enter each expiry as a valid YYYY-MM-DD date and units as a whole number. Rows with zero units are excluded from the pull list."
+  },
+  "order-packaging-materials": {
+    "field": "csv",
+    "sample": "pack_type,orders,supply,per_order\ngift,5,tissue,2\nplain,7,tissue,1\ngift,5,ribbon,1",
+    "help": "Enter non-negative whole numbers for orders and pieces per order; fractional quantities such as 1.5 are not accepted."
+  },
+  "pick-wave-totals": {
+    "field": "csv",
+    "sample": "order,bin,sku,qty\nA10,R2,PEN,3\nA11,R2,PEN,2\nA11,R1,MUG,1",
+    "help": "Enter one order line per row for a single wave; qty must be a positive whole number of units. Rows are totaled by bin and SKU."
+  },
+  "asymmetric-bleed-artboard": {
+    "field": "left",
+    "sample": "3",
+    "help": "Enter the left-side bleed allowance in millimetres. It also sets the trim box's horizontal offset from the artboard's left edge."
+  },
+  "listing-image-slot-gaps": {
+    "field": "csv",
+    "sample": "sku,slot\nCUP,1\nCUP,3\nCUP,3",
+    "help": "Enter one SKU and image position per row. Use whole numbers for positions; decimals such as 1.5 are not accepted."
+  },
+  "perfect-bind-cover-spine": {
+    "field": "caliper",
+    "sample": "0.105",
+    "help": "Enter the measured thickness of one text-paper sheet in millimetres, not the thickness of the whole book block."
+  },
+  "poster-tube-clearance": {
+    "field": "wrap",
+    "sample": "3",
+    "help": "Enter the radial wrapping thickness in millimetres, not the total increase in diameter; the calculation adds it on both sides of the roll."
+  },
+  "product-feed-enum-audit": {
+    "field": "csv",
+    "sample": "id,condition,availability,availability_date\nP1,new,in_stock,\nP2,used,preorder,\nP3,mint,in_stock,",
+    "help": "Use lowercase values: condition accepts new, used or refurbished; availability accepts in_stock, out_of_stock, preorder or backorder."
+  },
+  "darkroom-test-strip-timer": {
+    "field": "resolution",
+    "sample": "0.1",
+    "help": "Enter 0.1 for tenths of a second or 1 for a whole-second timer; the band times are rounded to that resolution."
+  },
+  "print-quote-crossover": {
+    "field": "setupA",
+    "sample": "20",
+    "help": "Enter quote A's setup cost as a number in the same currency as quote B; it must be lower than B's setup cost."
+  },
+  "srt-paper-edit": {
+    "field": "src",
+    "sample": "1\n00:00:01,000 --> 00:00:03,000\nWelcome!",
+    "help": "For each cue, put its number, time range and caption on separate lines; separate cue blocks with a blank line."
+  },
+  "turntable-frame-plan": {
+    "field": "views",
+    "sample": "8",
+    "help": "Enter a whole number from 2 to 180 for the views in one full turn; the plan does not repeat the 360-degree position."
+  },
+  "broadcast-backtime": {
+    "field": "src",
+    "sample": "Intro | 30\nInterview | 90",
+    "help": "Enter one segment per line in broadcast order. Each duration must be a positive whole number of seconds."
+  },
+  "concat-list-builder": {
+    "field": "src",
+    "sample": "part-01.mov\npart-02.mov",
+    "help": "Use filenames in playback order without paths or spaces. Start each name with an ASCII letter, digit, or underscore; later characters may also include dots and hyphens."
+  },
+  "loudness-gain-cap": {
+    "field": "p",
+    "sample": "-3",
+    "help": "Enter your measured true peak in dBTP, including the minus sign when applicable; use up to six decimal places."
+  },
+  "raw-card-exposure-budget": {
+    "field": "jpeg",
+    "sample": "4",
+    "help": "Enter the average paired JPEG size in decimal MB per exposure; enter 0 when shooting RAW only."
+  },
+  "review-notes-by-owner": {
+    "field": "src",
+    "sample": "Audio | 0:12 | Raise dialogue\nColor | 1:03 | Match daylight\nAudio | 0:47 | Fade room tone",
+    "help": "Use the same capitalization for each owner throughout the list; differently capitalized names are grouped separately."
+  },
+  "catalog-gtin-check": {
+    "field": "csv",
+    "sample": "sku,gtin\nP1,4006381333931\nP2,4006381333932",
+    "help": "Enter GTIN digits without embedded spaces or hyphens; the tool flags formatted values as invalid instead of removing separators."
+  },
+  "mailer-flat-fit": {
+    "field": "mw",
+    "sample": "160",
+    "help": "Enter a positive width in millimeters for the usable inside of the mailer, not its outside width."
+  },
+  "order-shipment-balance": {
+    "field": "csv",
+    "sample": "order,line,ordered,shipped\nA,01,5,2\nA,02,2,3\nB,01,1,1",
+    "help": "Enter one snapshot row per order and line. Ordered and shipped are non-negative whole-unit quantities; over-shipments are reported."
+  },
+  "parcel-billable-weight": {
+    "field": "inc",
+    "sample": "0.5",
+    "help": "Enter a positive billing increment in kilograms. For example, 0.5 rounds the billing basis up to the next half kilogram."
+  },
+  "canonical-host-handoff": {
+    "field": "host",
+    "sample": "shop.example",
+    "help": "Hostname matching ignores letter case, but treats a different subdomain such as www as a different host."
+  },
+  "refund-unit-ceiling": {
+    "field": "csv",
+    "sample": "line,ordered,previously_returned,requested\nA-1,4,2,3\nA-2,2,0,1",
+    "help": "Enter non-negative whole numbers for all three quantities. Previously returned units cannot exceed ordered units."
+  },
+  "roll-fold-score-positions": {
+    "field": "tuck",
+    "sample": "3",
+    "help": "Enter how many millimetres narrower the right tuck panel should be than one main panel; use 0 for equal panels."
+  },
+  "weighted-mat-borders": {
+    "field": "extra",
+    "sample": "12",
+    "help": "Enter the desired difference between bottom and top borders in millimetres, not the full bottom border width. Enter 0 for equal top and bottom borders."
+  }
+}

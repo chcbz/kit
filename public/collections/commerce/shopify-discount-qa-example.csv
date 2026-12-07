@@ -1,0 +1,6 @@
+case,control_case,stage,changed_factor,device,buyer_class,country,currency,variant_alias,quantity,code_alias,input_state,current_applicability,response_warning,item_subtotal,expected_item_discount,observed_item_discount,reading
+CASE-01,,cart,none,desktop,eligible,US,USD,DEMO-SHIRT,1,DEMO-CODE,submitted,true,none,50.00,5.00,5.00,positive_control
+CASE-02,CASE-01,cart,buyer_class,desktop,ineligible,US,USD,DEMO-SHIRT,1,DEMO-CODE,submitted,false,DISCOUNT_CUSTOMER_NOT_ELIGIBLE,50.00,0.00,0.00,negative_control
+CASE-03,CASE-01,cart,device,mobile,eligible,US,USD,DEMO-SHIRT,1,DEMO-CODE,hidden,unknown,not_captured,50.00,,,input_not_observed
+CASE-04,CASE-01,checkout,stage,desktop,eligible,US,USD,DEMO-SHIRT,1,DEMO-CODE,submitted,unknown,not_captured,50.00,5.00,2.00,amount_mismatch
+CASE-05,CASE-01,checkout,stage,desktop,eligible,CA,CAD,DEMO-SHIRT,1,DEMO-CODE,submitted,unknown,not_captured,70.00,,6.00,context_changed_retest

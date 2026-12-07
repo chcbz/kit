@@ -1,0 +1,19 @@
+CSV IMPORT PRESET REVIEW — HANDOFF NOTE
+
+Use this after inspecting only the first logical record and the approved mapping list.
+Do not put headers, row contents, account names, file names, or credentials in this note.
+
+Structural fit: [none / one / more than one / not checked]
+Destination field list: [captured / not supplied]
+Blocked pairs (repeat as needed): preset position __, mapping position __, reason code __.
+If there is a preset-level issue with no mapped pair, leave the mapping position blank.
+
+Next action (choose one):
+- None: confirm source header and destination scope. Do not guess a replacement name.
+- One: confirm the intended destination and import settings separately.
+- More than one: have the operator confirm the intended destination before choosing.
+- Not checked: collect the existing header and saved mappings locally.
+
+Not verified by structural fit: source identity, account ownership, data conversions,
+destination permissions, whether an import ran, or whether records were accepted.
+An actual import, if authorized, still needs its own small trial and readback.

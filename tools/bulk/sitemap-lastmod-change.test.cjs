@@ -1,0 +1,28 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const tool=vm.runInNewContext(fs.readFileSync(__dirname+'/free-http-delivery.js','utf8')+'\nglobalThis.KitPack',{URL})
+  .find(t=>t.id==='sitemap-lastmod-change-review');
+const row=(url,value)=>'https://private.invalid/'+url+'\t'+value;
+const tsv=(...rows)=>['url\tlastmod',...rows].join('\n');
+const run=(before,after,unchanged='')=>tool.run({before,after,unchanged});
+test('fixture distinguishes uniform churn from unchanged-page evidence',()=>{
+ assert.equal(tool.run(Object.fromEntries(tool.fields.map(([key,,value])=>[key,value]))),tool.expected);
+ assert.doesNotMatch(run(tsv(row('a','2026-10-01')),tsv(row('a','2026-12-01'))),/Every shared URL/);
+});
+test('compares timestamp instants across offsets without truncating fractional seconds',()=>{
+ assert.match(run(tsv(row('a','2026-10-02T00:00:00.125+02:00')),tsv(row('a','2026-10-01T22:00:00.125Z'))),/changed comparable dates: 0/);
+ assert.match(run(tsv(row('a','2026-10-02T00:00:00.125000002+02:00')),tsv(row('a','2026-10-01T22:00:00.125000001Z'))),/changed comparable dates: 1[\s\S]*moved backward/);
+});
+test('does not equate a date with a timestamp, parse invalid dates, or count both-absent as churn',()=>{
+ const result=run(tsv(row('a','2026-02-28'),row('b','2026-02-29'),row('c','')),tsv(row('a','2026-02-28T00:00Z'),row('b','2026-03-02'),row('c','')));
+ assert.match(result,/changed comparable dates: 0; not comparable: 2[\s\S]*without lastmod in either snapshot: 1/);
+ assert.equal(tool.validateLastmod('2024-02-29'),true);
+ for(const invalid of ['2026-02-29','2026-01-01T12:00','2026-11-31','2026-01-01T24:01Z','2026-01-01T12:00+02:70'])
+   assert.equal(tool.validateLastmod(invalid),false,invalid);
+});
+test('does not equate added or deleted URLs; reports only positions and rejects duplicate rows',()=>{
+ const report=run(tsv(row('a','2026-10-01'),row('gone','2026-10-01')),tsv(row('a','2026-10-02'),row('added','2026-10-02')),'https://private.invalid/a');
+ assert.match(report,/changed despite unchanged evidence: 1[\s\S]*Before-only URLs: 1; after-only URLs: 1/);
+ assert.doesNotMatch(report,/private\.invalid/);
+ assert.throws(()=>run(tsv(row('a',''),row('a','')),tsv(row('a',''))),/Before line 3: repeated/);
+});

@@ -1,0 +1,9 @@
+.pilot-form{padding:1rem 1.2rem;border:1px solid #cbd7ca;border-radius:.6rem;background:#fbfcf7}
+.pilot-form fieldset{padding:0;margin:0 0 .8rem;border:0;min-width:0}
+.pilot-form legend{font-weight:650;margin-bottom:.6rem;padding:0}
+.pilot-form label:not([hidden]){display:block;margin-bottom:.9rem}
+.pilot-form select,.pilot-form input:not([type=checkbox]){display:block;margin-top:.3rem;width:100%;box-sizing:border-box;min-height:2.4rem;border:1px solid #668173;border-radius:.35rem;padding:.35rem .5rem;background:white;color:inherit;font:inherit}
+.pilot-form input:focus-visible,.pilot-form select:focus-visible,.pilot-form button:focus-visible{outline:3px solid #417451;outline-offset:3px}
+.pilot-form button{font:inherit;font-weight:700;border:0;cursor:pointer}
+.pilot-form [hidden]{display:none!important}
+.sample-list dd{margin:0 0 .75rem}

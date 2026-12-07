@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Warehouse stock handoff: count, availability, and bin transfer · Kit</title>
+  <meta name="description" content="Work through fictional CSV examples for count variances, available stock, bin moves and the component that limits bundle assembly.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/inventory-handoff.html">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/inventory-handoff.html">
+  <meta property="og:title" content="Warehouse stock handoff: count, availability, and bin transfer">
+  <meta property="og:description" content="Fictional CSV examples for stock counts, available units, bin moves and bundle assembly.">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <meta property="og:image:alt" content="Kit / CHCBZ browser tools">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Site"><a href="/collections/commerce/">← Commerce and migration tools</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Commerce operations · Worked example</p>
+      <h1>Warehouse stock handoff: count, availability, and bin transfer</h1>
+      <p>Inventory handoffs answer three different questions: what did the count find, what can we promise, and what should we move? A smaller pick-face count is not necessarily stock lost from the warehouse.</p>
+      <p>All SKUs, locations and quantities below are fictional. Each CSV can be pasted into the linked tool. The check runs in your browser; no stock or credentials are sent.</p>
+    </header>
+    <section>
+      <h2>1. Record the difference, not an automatic adjustment</h2>
+      <p>Compare the system snapshot and the physical count from the same cutoff, in the same units, at the same location. If bin names are reused, prefix them with the warehouse name. Keep an uncounted bin out of the report until it has a real count; blank does not mean zero.</p>
+      <pre id="count-input">bin,sku,system,counted
+MAIN-A3,CB-42,18,16
+MAIN-B8,CB-42,10,10</pre>
+      <p>The <a href="/tools/stock-count-variance/">count variance tool</a> returns <code>MAIN-A3 / CB-42: -2</code>. Download the review CSV to hand over the original 18 system units, 16 counted units and the signed difference in separate columns. The unchanged bin is omitted. Have the stock owner confirm the count and any stock movement between snapshots before posting an adjustment elsewhere.</p>
+    </section>
+    <aside id="zero-net" aria-labelledby="zero-net-title">
+      <h2 id="zero-net-title">When the SKU total agrees but the bins don’t</h2>
+      <p>This is a separate example, not the snapshot used below. If one bin is two short and the other two over for the same SKU, the total across the two entered bins agrees. The locations still need a recheck: the count may be wrong, a move may not have posted, or stock may be in the wrong bin.</p>
+      <p><a href="/tools/stock-count-variance/#worked-example">Try the offsetting count example and download both exceptions</a>. Use one stock pool and cutoff per run. The CSV preserves both source row numbers and marks both records <code>zero_net_recheck=yes</code>. That lets the receiving reviewer filter for rechecks even without the TXT report. Neither file proves a transfer or authorizes an adjustment.</p>
+    </aside>
+    <aside id="receiving-pack-labels" aria-labelledby="receiving-pack-labels-title">
+      <h2 id="receiving-pack-labels-title">At receiving, reconcile each physical pack before relabeling</h2>
+      <p>Use the <a href="/tools/purchase-receipt-pack-label-quantity-review/blank-pack-label-worksheet.csv" download>blank two-column sheet</a> for one receipt line. Count the contents independently of what the label says; read the label into the second column or leave it blank if unreadable. Keep a local copy in the same order as the boxes. Do not substitute the ordered quantity for what was accepted.</p>
+      <p><a href="/tools/purchase-receipt-pack-label-quantity-review/#example">Try the offsetting label example</a>: the two totals agree at 3,300 but sheet lines 3 and 4 still need a physical recheck. Hand the position-only findings CSV to the receiver together with the original sheet, not as an instruction to change stock.</p>
+    </aside>
+    <section>
+      <h2>2. Recalculate what can be promised</h2>
+      <p>Once the count is accepted, <code>CB-42</code> has 26 on hand across the two bins. For this example, 8 are reserved and 3 more are held as safety stock. Use the on-hand count, not an “available” value that already excludes reservations.</p>
+      <pre id="availability-input">sku,on_hand,reserved,safety
+CB-42,26,8,3</pre>
+      <p>The <a href="/tools/inventory-available-units/">available-to-promise tool</a> returns <code>CB-42: available 15</code>. Its review CSV keeps the original counts and signed net alongside separate available and shortage quantities. For example, 3 on hand minus 4 reserved minus 1 safety gives a net of −2, with 0 available and a shortage of 2. This is a snapshot, not a live promise that accounts for later orders.</p>
+      <p><a href="/tools/inventory-available-units/#example">Try one sellable SKU and one shortage side by side</a>. Select Run, then download the full review for both SKUs, or use <strong>Download shortages only (CSV)</strong> to hand off just the row that needs attention. Before rerunning a real snapshot, enter both its stock pool and UTC cutoff to carry them on each exported row. Use the cutoff of the source counts, not the download time. The labels do not verify freshness, and the CSV isn't a stock update or a replenishment order.</p>
+    </section>
+    <section id="pick-face-replenishment">
+      <h2>3. Propose a move without changing the total</h2>
+      <p>Use <code>MAIN-B8</code> as the pick face and <code>MAIN-A3</code> as reserve. To bring the pick face from 10 to its target of 14, check that four reserve units are eligible to move under your own reservation and bin rules. This example counts all 16 reserve units as eligible for the internal move; moving them does not release any reservations.</p>
+      <pre id="move-input">sku,pick_stock,target,reserve
+CB-42,10,14,16</pre>
+      <p>The <a href="/tools/bin-replenishment-moves/">pick-face replenishment tool</a> returns <code>CB-42: move 4; still short 0</code>. After an approved transfer, the bins would have 12 and 14; warehouse on-hand stock stays at 26. The tool does not post the transfer or check bin capacity.</p>
+      <p><a href="/tools/bin-replenishment-moves/#worked-example">Try the four-SKU example and download the replenishment review CSV</a>. The handoff also includes a partial move and a shortage with no eligible reserve. The SKU already at target stays out of the review.</p>
+      <p>If you have verified that every row goes to the same pick face, enter its bin ID once before downloading the review. If destinations differ, leave that field blank and fill in the destination for each row in the CSV. In either case, verify the source bins and add approval notes before giving anyone a move instruction.</p>
+      <p>If a spreadsheet adds a line break or spaces at either end of a SKU, the replenishment checker stops and names the data row rather than silently changing the ID. Verify the SKU in the source system before correcting and rerunning the export.</p>
+      <p>Use one whole unit of measure throughout: current pick stock, target, and eligible reserve should all count the same thing. A CSV cell containing <code>4.00</code> still counts four, but <code>3.999999999999999999</code> is not four and will stop the review. Confirm the source quantity or unit conversion before rerunning. Changing the number format in a spreadsheet does not change the actual stock.</p>
+      <p>For a separate inter-warehouse transfer already shipped, <a href="/tools/warehouse-transfer-check/#worked-example">try the overdue review</a>. It includes a partial receipt that is late, skips a transfer due today, and skips a fully received transfer. The CSV is for follow-up, not a missing-stock claim or inventory adjustment.</p>
+      <p>Preparing the packing bench? <a href="/tools/order-packaging-materials/#worked-example">Try the two-pack-type supplies plan</a>. Five gift orders and seven plain orders need 17 sheets of tissue and 5 ribbons. Download the pick list to see which source rows contributed to each total, then record what was picked. It does not reserve stock or calculate shortages.</p>
+    </section>
+    <section id="case-surplus">
+      <h2>Before ordering: review the units you would buy beyond demand</h2>
+      <p><a href="/tools/supplier-case-order/#example">Try the two-SKU case rounding example</a>. MUG needs 25 units, but three cases of 12 contain 36: 11 extra. PIN needs 10 units and has no surplus. Run the example and use <strong>Download surplus rows only (CSV)</strong> to hand the buyer just the MUG row for review.</p>
+      <p>Use the supplier’s current case size for each line. The report keeps the source row and calculates each row separately. Review repeated SKUs and check supplier minimums or carton changes separately; the CSV neither creates nor approves an order.</p>
+      <p><a href="/tools/supplier-case-order/#mixed-case-example">Try the mixed case sizes example</a>. Select Run to flag MUG on rows 1 and 3: the same SKU appears once with 12 per case and again with 6. The mixed-size CSV keeps those two rows, not the unrelated PIN on row 2. This can mean an old carton size or two valid supplier packs. Check the original supplier records before ordering; the calculator does not merge rows or choose between packs.</p>
+    </section>
+    <section id="receiving">
+      <h2>Before stock is available: separate missing from damaged</h2>
+      <p>In a separate purchase-order example, 20 were ordered. Receiving counted 16 good and 2 damaged: 18 arrived, so 2 are missing from this snapshot, not 4. The damaged units also need review but are not counted as missing.</p>
+      <p><a href="/tools/purchase-order-receiving/#worked-example">Try the four-line receiving example</a>. One line is short and damaged, one has damage but no shortage, one is over, and one matches. Download the three exception rows with the original counts, physical total and a blank notes field. Use one cumulative count per PO line; check open shipments and unit of measure before escalating. The report is not a claim or a stock import.</p>
+      <p>Enter a real zero when the receiving team confirmed nothing arrived. If a count is blank or invalid, the checker names its data row and withholds the report until corrected. A missing count should not turn into a shortage in a supplier handoff. If a purchase-order line ID has spaces at either end or a line break, verify it against the original order before correcting it; the tool does not silently trim IDs.</p>
+      <p>Use <strong>Download all reviewed lines CSV</strong> for your own reconciliation record. It keeps all four source rows, including matching line PO-17-04, with an exception or matched status and space for notes. Use the separate exceptions-only export for follow-up. A match describes this snapshot only: it does not approve a receipt or change stock.</p>
+      <p id="good-unit-shortfall">Under <strong>Good-unit shortfalls</strong>, compare the number of physically short lines with the number where enough units arrived but too few were good. PO-17-01 is four good units below the order but only two are physically missing. PO-17-02 is two good units below its order even though all ten arrived. <strong>Download good-unit shortfall CSV</strong> keeps those two rows only: extra units on another line do not fill either gap. For larger batches the page previews the first ten; the CSV includes all qualifying lines. This is a snapshot difference, not permission to reorder, close the PO, or file a claim.</p>
+      <p>To rehearse the file handoff, <a href="/tools/purchase-order-receiving/fictional-po-receiving-example.csv" download>save the fictional receiving CSV</a>, then open it under <strong>Open CSV from your device</strong> and select <strong>Run</strong>. You can do the review offline after loading the tool; it does not upload the CSV.</p>
+      <p>The supplied example downloads start with <code>fictional-</code> for CSV, even if you simply reorder the rows or change the whole-number formatting. The report columns are the same as for your own input.</p>
+      <p id="receipt-review-period">After the PO is fully received, <a href="/tools/supplier-lead-time/#worked-example">review how delivery times have varied by supplier</a>. Try January 8–11, 2026 in the worked example: the summary keeps two of four orders, including both end dates, and Oak’s median rises from 7 to 8.5 days. The CSV keeps those dates and source data rows 2 and 3. Group by <em>final receipt date</em>, not order date or each partial delivery. A historical median is not an ETA.</p>
+    </section>
+    <section id="bundle-capacity">
+      <h2>Before promising a bundle, find the part that runs out first</h2>
+      <p>Each gift kit needs two soaps and one pouch. In this snapshot, 21 soaps cover 10 complete kits, but eight pouches cover only eight. The most you can build is <strong>eight kits</strong>; even a large surplus of soap cannot replace a pouch.</p>
+      <pre id="bundle-input">component,available,per_kit
+Soap,21,2
+Pouch,8,1</pre>
+      <p><a href="/tools/bundle-build-capacity/#example">Load the gift-kit example</a>, then select <strong>Run</strong> to identify the bottleneck and download the review. Enter only stock that is eligible to assemble at one cutoff in one stock pool, after any holds or commitments. Counts like <code>0008.00</code> are whole units; fractional counts are rejected. If multiple kits share parts, check their competing allocations separately. This calculation does not reserve stock or post an assembly.</p>
+    </section>
+    <section id="lot-expiry">
+      <h2>Hand off a dated list of lots to verify</h2>
+      <p>For a separate stock snapshot dated May 10, 2026, a three-day window includes May 13. The fictional list distinguishes a past date from a date that falls today, skips a row with zero units, and excludes May 14 from the normal pull list.</p>
+      <p><a href="/tools/lot-expiry-window/#worked-example">Try the five-row example and download the expiry review CSV</a>. The three listed rows keep their original data row numbers, exact dates, units, and signed day offsets. Lot ID TODAY also has a May 14 row. A separate conflict CSV gives both source rows and flags the later one as outside the window. IDs can be reused across products, so verify the item, location and label first; the tool does not merge rows or decide which date is correct.</p>
+      <p>Fill in the verified locations and notes, and check your organisation’s rules before moving, holding, or disposing of anything. Neither export changes inventory.</p>
+    </section>
+    <section id="pick-wave">
+      <h2>Hand off the planned picks for one wave</h2>
+      <p><a href="/tools/pick-wave-totals/#worked-example">Run the fictional two-bin pick wave and download the CSV</a>. A1 needs five units of PEN across two order lines; B1 needs four units from a separate line. Keeping them separate tells the picker where to go, while the source line counts help the lead review the grouping.</p>
+      <p>If the CSV contains both <code>A1</code> and a bin ID with a trailing space such as <code>"A1 "</code>, the tool stops at the affected row instead of merging their units. Check the order, bin, or SKU against your source system before editing it.</p>
+      <p>Use one export for this wave. Enter actual picked quantities and shortages in the blank columns after the pick. The list does not assign items back to orders, reserve stock, or record a transfer.</p>
+      <p><a href="/tools/pick-wave-totals/#repeat-lines-example">Check a separate fictional export with two matching order lines</a>. Download the repeated rows for the lead to compare with the source before releasing the pick. Both rows remain in the totals unless you correct the source; identical rows alone do not prove duplicate picks.</p>
+      <p>To check whether bin A1 can cover the planned wave, open <strong>Plan replenishment for this wave</strong> in the two-bin example and export only A1. The draft copies its target of five PEN and leaves both inventory cells blank; fill pick stock with 1 and eligible reserve with 3. <a href="/tools/bin-replenishment-moves/">Open the completed CSV in the replenishment checker</a>: it proposes moving 3 and leaves 1 still short. B1’s four units do not enter A1’s target. Never share the same reserve count across independent drafts for multiple bins.</p>
+    </section>
+    <section id="handoff-template">
+      <h2>Send a review note, not an import file</h2>
+      <p><strong>Stop if an input is repeated.</strong> Two count rows for the same bin and SKU could be a recount, not two adjustments. The availability and move checks also reject repeated SKUs in a run. Compare identifiers as written: case variants are not merged. Resolve the source rows first: confirm which count is current, choose one stock pool for availability, and don’t reuse the same reserve units for multiple pick faces.</p>
+      <p><strong>Check accidentally wrapped identifiers.</strong> If the count or availability checker says an ID must be on one line, locate the indicated data record and compare it with the original warehouse export. Correct the source code before rerunning; don’t just join the fragments of an unfamiliar SKU.</p>
+      <p>Use TXT for a quick handoff, or the count, availability and replenishment review CSVs if you need sortable columns. Add your cutoff and location, the warehouse owner's approval status, and a separate transfer decision. These are not Shopify or Odoo import layouts. For real updates, use the platform's current instructions: <a href="https://help.shopify.com/en/manual/products/inventory/setup/inventory-csv">Shopify inventory CSV fields</a> and <a href="https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/inventory_management/cycle_counts.html">Odoo cycle counts</a>.</p>
+      <p><a href="warehouse-stock-handoff-blank.txt" download>Download the blank warehouse handoff note (TXT)</a> or <a href="inventory-handoff-example.txt" download>read the completed fictional note</a>. Use the blank note to assign an owner and due time, distinguish an accepted count from a confirmed promise, and record the transfer decision separately. Attach only the reports the next shift needs; leave unknown quantities blank rather than recording a zero. Do not import the note or use it to post a move.</p>
+      <p><a href="/inquire/?tool=inventory-available-units&amp;purpose=feedback">Tell us which stock review step still takes time</a>. A description of the task is enough; leave out real SKUs, counts and customer details.</p>
+    </section>
+    <section aria-labelledby="shopify-on-hand">
+      <h2 id="shopify-on-hand">Shopify: reconcile physical on-hand state before investigating import drift</h2>
+      <p><a href="/tools/shopify-on-hand-inventory-state-tieout/#example">Try the three-location Shopify response</a>. The first location balances even with incoming stock; the second reports one less than its six-state sum; the third did not return a required state, so its result is unresolved. Shopify's <a href="https://shopify.dev/docs/apps/build/orders-fulfillment/inventory-management-apps/manage-quantities-states">inventory state definition</a> excludes incoming inventory from physically stocked units.</p>
+      <p><a href="shopify-inventory-state-example.json" download>Download the fictional response</a>, or use this <a href="shopify-inventory-state-readonly.graphql" download>read-only query</a> in your existing authorized Shopify API client with an inventory item ID (not the variant ID). Save each response separately. If another page exists, use the end cursor there and review that page separately. Don't paste tokens, credentials, or production responses into a public thread. Kit never connects to Shopify or adjusts quantities.</p>
+    </section>
+    <section aria-labelledby="shopify-change-from">
+      <h2 id="shopify-change-from">Shopify: compare planned inventory old values before a write</h2>
+      <p><a href="shopify-inventory-write-review.html">Walk through an inventory old-value mismatch and plan-owner handoff</a>.</p>
+      <p><a href="/tools/shopify-inventory-change-from-quantity-review/#example">Try the fictional inventory guard review</a>. Download the <a href="shopify-change-from-variables-example.json" download>fictional variables</a> and the <a href="shopify-inventory-state-example.json" download>matching fictional readback</a>. Location 101 matches the saved old value, 102 has a stale guard, and 103 bypasses the comparison with an explicit null. An omitted guard is a different finding.</p>
+      <p>For a real review, use one page from the <a href="shopify-inventory-state-readonly.graphql" download>read-only inventory query</a> in an authorized client, from the same shop and for the same item as the plan. The check compares the selected state only and cannot establish that the saved readback is still current. The report is not a mutation or upload, and it does not verify permissions or idempotency. Never provide tokens.</p>
+    </section>
+    <section aria-labelledby="shopify-inventory-page-handoff">
+      <h2 id="shopify-inventory-page-handoff">Shopify: hand off two captured inventory pages</h2>
+      <p><a href="/tools/shopify-inventory-level-page-handoff/#example">Try the fictional cursor handoff</a>. Save the <a href="shopify-inventory-page-earlier-example.json" download>earlier response</a>, <a href="shopify-inventory-page-request-example.json" download>following request variables</a>, and <a href="shopify-inventory-page-following-example.json" download>following response</a>. The saved cursor matches, but one location occurred on both pages, and the following page reports more results.</p>
+      <p>For a real handoff, use the <a href="shopify-inventory-state-readonly.graphql" download>same read-only query</a> in an authorized client, with the same shop, item and filters. Save the variables actually sent with the following request: Shopify's <a href="https://shopify.dev/docs/api/usage/pagination-graphql">forward pagination documentation</a> uses the earlier page's <code>endCursor</code> as the next request's <code>after</code>. Even a clean result does not establish full coverage or a snapshot at one point in time. Review stock quantities separately.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-up scan PDF: check scan order by slot | Kit</title>
+<meta name="description" content="A sample handoff report comparing expected scan IDs and observed slots in an already delivered two-up PDF, including the final unpaired scan.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/two-up-scan-slot-preview.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:18px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1}section{padding:16px;margin:18px 0;border:1px solid #bacbbe;border-radius:10px;background:white}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #bacbbe}th[scope=row]{white-space:nowrap}</style>
+</head><body>
+<nav><a href="/collections/print/">← Image and print handoffs</a> · <a href="#zh">中文说明</a></nav>
+<main><h1>Five scans, three PDF pages, one swapped pair</h1>
+<p>When a two-up PDF is already assembled, checking the number of PDF pages does not tell you whether the scans are in order. Agree which slot is first (left in this example) and what should happen to an unpaired final scan before comparing.</p>
+<section aria-labelledby="demo"><h2 id="demo">Fictional comparison</h2>
+<table><caption>Slots read left to right. The final right slot is intentionally empty.</caption>
+<thead><tr><th scope="col">PDF page</th><th scope="col">Expected L / R</th><th scope="col">Observed L / R</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>S01 / S02</td><td>S01 / S02</td></tr>
+<tr><th scope="row">2</th><td>S03 / S04</td><td>S04 / S03</td></tr>
+<tr><th scope="row">3</th><td>S05 / empty</td><td>S05 / empty</td></tr>
+</tbody></table>
+<p>Flag page 2: both scan IDs are present, but the slots are swapped. Page 3 has no missing scan under the agreed layout. If a scan cannot be identified visually, report the slot as unresolved rather than using page count, file name sorting, or OCR as proof.</p>
+<p><a href="/tools/tiff-scan-page-orientation-readback/#example">Check source TIFF orientation tags separately</a>. Tags predict source display, not the final PDF's slot order or content.</p>
+</section>
+<section aria-labelledby="feedback"><h2 id="feedback">Do you buy this check separately?</h2>
+<p>This is a report preview, not a PDF converter or a paid service. If you already receive two-up scan PDFs and have another handoff coming up, tell us whether a slot exception list has a separate budget. Do not attach documents, personal information or private links.</p>
+<p><a href="mailto:cn00522321@gmail.com?subject=Two-up%20scan%20slot%20review%20feedback">Describe your scan handoff to Kit</a></p>
+</section>
+<section id="zh" lang="zh-CN"><h2>双拼扫描件交付：总页数对，也可能两格对调</h2><p>虚构样件有五张扫描和三页 PDF：第 2 页的左右扫描对调，第 3 页右格按约定留空。只标具体页和格；无法确认扫描身份时单列待核对。此页只征集交付反馈，不收文件、不提供 PDF 转换。</p></section>
+</main></body></html>

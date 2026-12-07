@@ -1,0 +1,96 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+require('./exp-commerce.js');
+const tools=new Map(globalThis.KitPack.map(t=>[t.id,t]));
+const sample=t=>Object.fromEntries(t.fields.map(([id,,value])=>[id,value]));
+const refs=tools.get('pcb-bom-placement-designator-check');
+const pos=tools.get('pcb-placement-coordinate-readback');
+
+test('BOM detects same-row duplicates and contradictory intent without double-counting a match',()=>{
+ const x=sample(refs);assert.equal(refs.run(x),refs.expected);
+ const report=refs.run({...x,bom:x.bom+'\nR1\tDNP\nC2,C2\tFIT',placement:x.placement+'\nR2\nr1'});
+ assert.match(report,/R1: repeated BOM reference on lines 2, 5/);
+ assert.match(report,/C2: repeated BOM reference on lines 6, 6/);
+ assert.match(report,/R2: repeated placement reference on lines 3, 6/);
+ assert.match(report,/r1: in placement but not in BOM/);
+ assert.match(report,/FIT references present exactly once: 0/);
+});
+test('BOM checks actual intent and accepts a correctly headed empty placement export',()=>{
+ const x=sample(refs);
+ assert.match(refs.run({...x,placement:'designator'}),/R1: marked FIT but missing/);
+ assert.throws(()=>refs.run({...x,bom:x.bom.replace('DNP','')}),/declare FIT or DNP/);
+ assert.throws(()=>refs.run({...x,placement:x.placement+'\nR*'}),/explicit references/);
+});
+test('BOM shows assembler guidance only when a DNP reference is present',()=>{
+ const x=sample(refs);
+ assert.match(refs.run(x),/may be intentional\. Confirm the export setting/);
+ const absent=x.placement.replace('\nC1','');
+ assert.doesNotMatch(refs.run({...x,placement:absent}),/may be intentional|C1:/);
+ assert.match(refs.run({...x,placement:absent}),/U1: marked FIT but missing/);
+ assert.doesNotMatch(refs.reviewCsv(x),/may be intentional/);
+});
+test('placement compares fixed-point axis changes and circular angles at inclusive boundaries',()=>{
+ const x=sample(pos);assert.equal(pos.run(x),pos.expected);
+ const within=x.plan.replace('3.00\t5.00\t359','3.050000\t4.95\t1').replace('6.00\t90','6.00\t-270');
+ assert.match(pos.run({...x,observed:within}),/Within tolerance on the same side: 3\nFindings: 0/);
+ assert.match(pos.run({...x,observed:within.replace('3.050000','3.050001').replace('4.95\t1','4.949999\t1.000001')}),/X change 0\.050001 mm; Y change -0\.050001 mm; angular distance 2\.000001°/);
+});
+test('placement cannot silently compare rows on different sides',()=>{
+ const x=sample(pos),header=x.plan.split('\n')[0];
+ assert.match(pos.run({...x,observed:header+'\nU1\tBottom\t4\t10\t90\nNEW\tTop\t1\t2\t3'}),/coordinates and rotation not compared[\s\S]*readback reference not in approval/);
+ assert.throws(()=>pos.run({...x,angle:'181'}),/0–180/);
+});
+test('BOM exports each flagged reference with a stable code and no matched rows',()=>{
+ const x=sample(refs);
+ const csv=refs.reviewCsv({...x,bom:x.bom+'\nR1\tFIT'});
+ assert.match(csv,/"R1","repeated_bom","repeated BOM reference on lines 2, 5; resolve before classifying it"/);
+ assert.match(csv,/"C1","dnp_in_placement","marked DNP but present in placement"/);
+ assert.doesNotMatch(csv,/"R2"/);
+ assert.throws(()=>refs.reviewCsv({...x,placement:'designator\n=R1'}),/explicit references/);
+});
+test('BOM native KiCad CSV matches TSV, preserves physical starts and flags duplicate references',()=>{
+ const x=sample(refs),csv=refs.kicadMembershipFixture();
+ const multiline='\uFEFF'+csv.replace('Fictional, only','Fictional, ""quoted""\r\npart name');
+ const dup=multiline+'\r\n"R1","other","demo",30,40,180,bottom';
+ refs.validateCsvFile('placement',dup);
+ assert.equal(refs.run({...x,placement:csv}),refs.expected);
+ assert.match(refs.run({...x,placement:dup}),/R1: repeated placement reference on lines 2, 7/);
+ const report=refs.detailCsv({...x,placement:dup});
+ assert.equal(report,'bom_tsv_lines,placement_csv_start_lines,issue_code\r\n3,5,dnp_in_placement\r\n4,,fit_missing\r\n2,2|7,repeated_placement\r\n,6,not_in_bom\r\n');
+ assert.doesNotMatch(report,/C1|TP1|Fictional/);
+ assert.equal(refs.isFictionalRun({bom:'',placement:multiline}),true);
+ assert.throws(()=>refs.validateCsvFile('placement',csv.replace('Ref,','Designator,')),/exact KiCad placement/);
+ assert.throws(()=>refs.validateCsvFile('placement',csv+'\n,,,,,,'),/explicit references/);
+});
+test('BOM line-only CSV keeps physical positions even with blank lines and grouped repeats',()=>{
+ const bom='designators\tintent\r\nR3,R3\tFIT\r\n\r\nU99\tDNP\r\nZ1\tFIT',placement='designator\nR3\n\nU99\nG2\nG2';
+ const header='bom_tsv_lines,placement_tsv_lines,issue_code\r\n';
+ assert.equal(refs.detailCsv({bom,placement}),header+'2|2,2,repeated_bom\r\n4,4,dnp_in_placement\r\n5,,fit_missing\r\n,5|6,not_in_bom\r\n,5|6,repeated_placement\r\n');
+ assert.equal(refs.detailCsv({bom:'designators\tintent\nPRIVATE\tFIT',placement:'designator\nPRIVATE'}),header);
+ assert.throws(()=>refs.detailCsv({bom,placement:'designator\n=R3'}),/explicit references/);
+});
+test('placement findings CSV labels board-side mismatch without inventing deltas',()=>{
+ const x=sample(pos);
+ assert.equal(pos.reviewCsv({...x,observed:x.plan}),'designator,issue,detail\r\n');
+ const lines=pos.reviewCsv(x).split('\r\n');
+ assert.equal(lines[1],'"U1","outside_tolerance","X change 0.15 mm"');
+ assert.equal(lines[3],'"R1","side_differs","side differs (Bottom → Top); coordinates and rotation not compared"');
+});
+test('KiCad native CSV and TSV compare the same positions; quoting and numeric formatting do not affect the sample',()=>{
+ const x=sample(pos),plan=pos.kicadFixture('plan'),observed=pos.kicadFixture('observed');
+ const formatted='\uFEFF'+plan.replace('Fictional, only','Fictional, ""quoted""\r\ncontinued').replace('3.00','3.000000').replace(/(?<!\r)\n/g,'\r\n')+'\r\n';
+ assert.equal(pos.run({...x,plan:formatted,observed}),pos.expected);
+ assert.equal(pos.run({...x,observed}),pos.expected);
+ assert.equal(pos.normalizeExample('plan',formatted),pos.normalizeExample('plan',x.plan));
+ assert.equal(pos.clearExamplePeersWhen('plan',formatted),false);
+ assert.equal(pos.clearExamplePeersWhen('plan',plan.replace('3.00','-3.00')),true);
+ assert.equal(pos.reviewCsv({...x,plan,observed}),pos.reviewCsv(x));
+});
+test('KiCad CSV does not silently accept vendor headers, duplicate references, or altered sides',()=>{
+ const plan=pos.kicadFixture('plan'),lines=plan.split('\n');
+ assert.throws(()=>pos.validateCsvFile('plan',plan.replace('Rot,Side','Rotation,Side')),/exact KiCad placement CSV header/);
+ assert.throws(()=>pos.validateCsvFile('plan',plan+'\n'+lines[1]),/line 5: use a unique reference/);
+ assert.throws(()=>pos.validateCsvFile('plan',plan.replace(',bottom',',rear')),/top or bottom side/);
+ assert.throws(()=>pos.validateCsvFile('plan',plan.replace('3.00','3e0')),/use decimal values/);
+});

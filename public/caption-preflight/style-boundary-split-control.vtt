@@ -1,0 +1,8 @@
+WEBVTT
+
+STYLE
+::cue { color: #ff0000; }
+::cue { background-color: #00ff00; }
+
+00:00.000 --> 00:15.000
+Hello public test

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IFC revision handoff: check unchanged elements for GlobalId drift · Kit</title>
+<meta name="description" content="Compare two fictional IFC element inventories against independently established authoring keys. Separate regenerated GlobalIds, duplicate IDs and unmatched rows.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
+<link rel="stylesheet" href="/portal-assets/pilot.css">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Did unchanged IFC elements keep their GlobalIds?">
+<meta property="og:description" content="Use two fictional inventories to distinguish regenerated IDs from duplicates and unconfirmed removals. Download the example and its position-only answer.">
+<meta property="og:url" content="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<meta property="og:image:alt" content="Kit browser checks and worked examples">
+</head><body><main>
+<nav aria-label="Site"><a href="/collections/print/">Print and drawing tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+<article>
+<header><p class="kicker">Worked example · BIM delivery</p><h1>Did unchanged IFC elements keep their GlobalIds?</h1>
+<p>When an unchanged element gets a new identifier, a receiver comparing only identifiers can report a deletion plus an addition. Use an independent key from your authoring-side revision register to check that claim. Do not use the GlobalId or a STEP line number as that independent key.</p></header>
+<section id="examples">
+<h2>Compare a pair of six-key inventories</h2>
+<p><a href="/tools/ifc-revision-globalid-inventory-review/#example">Run the inventory comparison locally</a>. It uses the same fictional rows and can download the same position-only report. For a live review, supply both inventories; do not compare a live extract against the fictional example.</p>
+<p>Download the <a href="ifc-id-before.csv" download>before inventory</a>, <a href="ifc-id-after.csv" download>after inventory</a> and <a href="ifc-id-findings.csv" download>answer with data-row positions</a>. These are fictional exports of selected elements, not IFC files or architectural designs. The independent keys A–F represent values whose uniqueness you would check in the authoring register. Row numbers start at 1 after the header.</p>
+<ol>
+<li>Check for duplicated GlobalIds within each inventory before accepting any stable pair. After rows 3 and 4 share an ID. Hold both; one of them also shares its ID with its own before row, which does not make that pair safe.</li>
+<li>Match only unique, independently established keys. A keeps its ID. B changes IDs despite being marked unchanged in the authoring register. Report B for exporter review; do not rewrite it based on this sheet.</li>
+<li>C appears only before and F only after. Check the issued change register before calling either a deletion or addition. A partial element inventory can also omit a row.</li>
+</ol>
+<p>For a live handoff, start from the <a href="ifc-id-inventory-template.csv" download>blank inventory template</a>. Import both identifier columns as text in a spreadsheet so leading zeros and letter case stay intact. Compare the same model scope and export profile. Keep relationships and property sets separate from the element scope in this exercise. With no independently verified correspondence, mark the rows unresolved; matching by similar geometry is beyond this check. No uploads, IFC parsing, geometry checks or project sign-off.</p>
+</section>
+<section id="unchanged-export-control">
+<h2>Before comparing revisions, run a no-edit control</h2>
+<p>Export a small, fixed set of elements twice from the same unedited model. Record the authoring build, export profile, selection and independent key source for both exports. If a key or GlobalId fails the control, flag that evidence before asking a receiver to review the actual revision. Do not substitute STEP line numbers or a visual resemblance for a verified key. If the control passes, repeat the check against the actual delivered revisions; passing a control does not certify the full exports.</p>
+<p><a href="/tools/ifc-revision-globalid-inventory-review/?via=kit-ifc-handoff#ifc-before-file">Open both CSV inventories locally</a>, or <a href="/tools/ifc-revision-globalid-inventory-review/#example">try the fictional case</a> without project files.</p>
+</section>
+<section id="zh-note" lang="zh-CN"><h2>中文摘要：先按原生记录配对，再核对 IFC 标识</h2>
+<p>样例中 A 保留标识，B 是未改动但换号；D、E 在后版共用一个 GlobalId，必须先排除歧义。C、F 只出现在一版，不能直接判为删除或新增。真实项目请使用经核实的原生台账键，不能用待核对的 GlobalId 本身配对。页面只提供练习和空表，不读模型。</p></section>
+<p>Further reading: <a href="https://github.com/chopinregis/CreaBIM/issues/173">a real save/export identity report</a> and <a href="https://github.com/IfcOpenShell/IfcOpenShell/issues/2563">a separate duplicate-ID report after splitting an element</a>. Neither is a validation of a particular receiver.</p>
+</article>
+<footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

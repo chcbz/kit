@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to add SRT captions to HTML video with WebVTT · Kit</title>
+  <meta name="description" content="Convert SRT to WebVTT and add an HTML video track. Troubleshoot missing captions, text/vtt responses, and cross-origin tracks served from a CDN.">
+  <link rel="canonical" href="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Add SRT captions to HTML video and troubleshoot a WebVTT track">
+  <meta property="og:description" content="A worked SRT-to-WebVTT example, a starter HTML file, and a guide to diagnosing caption files that do not load from a CDN.">
+  <meta property="og:url" content="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-guides2"></script>
+</head>
+<body><main data-kit-id="html-video-webvtt-guide">
+  <nav aria-label="Site"><a href="/collections/media/">← Subtitle and media tools</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Website captions · Worked example</p>
+      <h1>Add SRT captions to an HTML video</h1>
+      <p>For a video you embed with HTML’s own player, convert the subtitle file to WebVTT and add it as a separate track. Changing the file extension alone doesn’t convert the cue times or add the WebVTT header. If a hosted platform manages the player, check its upload requirements instead.</p>
+      <p>Using Moodle 4.5’s editor? <a href="/collections/media/moodle-video-caption-check.html">Attach the track without editing HTML and verify the learner view</a>.</p>
+    </header>
+    <section>
+      <h2>1. Make a WebVTT copy</h2>
+      <p><a class="cta" href="/tools/srt-webvtt-export/#example">Open a fictional SRT to convert</a>. Select Run and download <code>captions-example.vtt</code>. This example shows “Welcome!” from 1 to 3 seconds, with periods before the milliseconds:</p>
+      <pre><code>WEBVTT
+
+00:00:01.000 --&gt; 00:00:03.000
+Welcome!</code></pre>
+      <p>Compare against <a href="captions-example.vtt">the same sample served over HTTPS</a>. Its response uses <code>Content-Type: text/vtt</code>, so you can compare its headers with your own server in the browser’s Network panel.</p>
+      <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
+      <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
+      <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
+    </section>
+    <section id="speaker-minute-overlap">
+      <h2>Test speaker labels through a minute rollover</h2>
+      <p>Download the <a href="speaker-minute-overlap.srt" download>three-cue SRT</a> and <a href="speaker-minute-overlap.vtt" download>expected WebVTT</a>, or <a href="/tools/srt-webvtt-export/#speaker-overlap-example" target="_blank" rel="noopener noreferrer">open the SRT prefilled in the local converter</a> and verify all three cues. Speaker A spans the minute boundary, Speaker B overlaps A for 80 ms, and the third cue touches A’s end without overlapping it. The multiline cue and visible speaker prefixes should survive; the literal ampersand is written as <code>&amp;amp;</code> in WebVTT and displays as <code>&amp;</code>.</p>
+      <p>These are scripted boundary-test durations, not readable caption durations for production. The converter works on millisecond timestamps already in the SRT. In the exporter upstream, rounding <code>59.9996 s</code> to milliseconds should carry into <code>00:01:00.000</code> rather than producing a second value of 60. In the destination player, test overlapping cues and caption placement with the real video; parsing alone does not prove what will be visible.</p>
+      <p><a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline speaker check (HTML)</a>, open it in a browser, and choose <strong>Test the overlapping speakers sample</strong>. Expect three native cues and zero differing positions. To check a different export of this same exercise, open its WebVTT and paste the <a href="speaker-minute-expected.json" download>expected text and millisecond times (JSON)</a>. This compares the browser parser’s cue text and clock times; it does not play the video or check caption placement.</p>
+    </section>
+    <section>
+      <h2>2. Attach the track to the video</h2>
+      <p>In this example, the page, your own <code>lesson.mp4</code>, and the downloaded <code>captions.vtt</code> are on the same origin and in the same directory. If using the fictional download instead, change the filename in the track’s <code>src</code>.</p>
+      <pre><code>&lt;video controls src="lesson.mp4"&gt;
+  &lt;track kind="captions" src="captions.vtt"
+         srclang="en" label="English" default&gt;
+&lt;/video&gt;</code></pre>
+      <p>Set the language and label to match your track. Use <code>captions</code> for dialogue and meaningful sounds, or <code>subtitles</code> for a dialogue translation. See <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/track">MDN’s track element reference</a> and the <a href="https://www.w3.org/TR/webvtt1/">WebVTT format specification</a>.</p>
+    </section>
+    <section id="classroom-starter" aria-labelledby="classroom-starter-title">
+      <h2 id="classroom-starter-title">Reproduce it with a minimal starter page</h2>
+      <p>Download the <a href="webvtt-lesson-starter.txt" download="webvtt-lesson-starter.html">starter HTML</a> and the <a href="captions-example.vtt" download>fictional WebVTT file</a>. Put them beside your own lesson clip, save the starter as an <code>.html</code> file, and set its video filename if it is not <code>lesson.mp4</code>. Use a clip longer than three seconds. No video is bundled, and the starter loads no external scripts.</p>
+      <p>Serve all three files together on your own preview or teaching site. A browser may restrict tracks opened from <code>file://</code>, so a double-click is not a reliable deployment test. Run playback once with the supplied caption filename, then change only the track filename to a nonexistent one and check the resulting Network response. Restore the working filename afterward.</p>
+    </section>
+    <section>
+      <h2>3. Check the deployed page</h2>
+      <ol>
+        <li>Play the video and select the track in the player’s captions menu. For the fictional track, look between 1 and 3 seconds.</li>
+        <li>If nothing appears, check the <code>.vtt</code> request in the browser’s Network panel. The response should be the caption file, not a 404 page or HTML returned by a site fallback. For self-hosting, serve it as <code>text/vtt</code>. If it’s on a CDN, <a href="#cdn-captions">check both sides of the cross-origin request</a>.</li>
+        <li>Compare cues near the start, middle and end against the actual video. If the text is visible but consistently late, <a href="srt-upload-troubleshooting.html#plays-out-of-sync">diagnose timing in the SRT</a> before converting again. A playable track does not prove that the wording, sound cues or accessibility are correct.</li>
+      </ol>
+      <p><a href="/inquire/?tool=caption-preflight&amp;purpose=feedback">Tell us which handoff step took time</a>. An anonymized description is enough; do not send caption text or private video links.</p>
+    </section>
+    <section id="cdn-captions" aria-labelledby="cdn-captions-title">
+      <h2 id="cdn-captions-title">If the captions are served from a CDN</h2>
+      <p>First verify that the same WebVTT works beside your page. If it works there but fails at the CDN, a valid file and even an HTTP 200 are not enough: the browser also needs permission to use the cross-origin response.</p>
+      <p>For a public, unauthenticated track, put <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/crossorigin"><code>crossorigin="anonymous"</code></a> on the <strong>video</strong> element, not on the track. For example, on <code>https://lessons.example</code>:</p>
+      <pre><code>&lt;video controls crossorigin="anonymous" src="lesson.mp4"&gt;
+  &lt;track kind="captions" src="https://cdn.example/captions.vtt"
+         srclang="en" label="English" default&gt;
+&lt;/video&gt;</code></pre>
+      <p>Configure the CDN’s <code>.vtt</code> response to include <code>Content-Type: text/vtt</code> and <code>Access-Control-Allow-Origin: https://lessons.example</code>, using the actual page origin (scheme, host and port, no path). Reload and check that the final response has those headers and a body that starts with <code>WEBVTT</code>. A same-origin copy does not need a CORS header.</p>
+      <p>The video’s <code>crossorigin</code> setting also changes how the video itself is fetched. If the video is on a different origin, verify that origin permits the request too. This anonymous recipe is not for captions or media that require cross-origin credentials. If you cannot change the hosting configuration, keep the caption track on the page’s origin instead.</p>
+    </section>
+    <section id="cue-ids" aria-labelledby="cue-ids-title">
+      <h2 id="cue-ids-title">If captions render but a cue ID points to the wrong cue</h2>
+      <p>WebVTT identifiers are optional, but an identifier used in a track must be unique in that file. If you joined several exports that reused the same IDs, <a href="/tools/webvtt-cue-identifier-uniqueness-review/#example">try the repeated-ID example</a> or <a href="cue-ids-example.vtt" download>download the fictional two-cue file</a> to rehearse opening it locally. The report shows lines 3 and 7 without quoting the identifier or captions. Review any CSS or script that references an ID before renaming it. This check is separate from CDN delivery and does not change the track.</p>
+    </section>
+    <section id="cue-order" aria-labelledby="cue-order-title">
+      <h2 id="cue-order-title">If a merged WebVTT has cues out of order</h2>
+      <p>A preview can appear to work even if a downstream converter rejects the track. <a href="/tools/webvtt-cue-time-order-review/#example">Run the cue timing example</a> or <a href="cue-time-order-example.vtt" download>download the fictional three-cue file</a> and open it locally. The report marks the start that goes backward (line 6) and the zero-duration cue (line 10).</p>
+      <p>The <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-timings">WebVTT authoring rules</a> allow cues to overlap and to share a start time. Move entire cue blocks when correcting order, preserve any IDs and settings, and verify the result in the actual destination. The checker does not alter the file or infer new times.</p>
+      <h3 id="zero-duration">A short cue is not the same as a zero-duration cue</h3>
+      <p>Still have the original microsecond start and end offsets? <a href="/tools/subtitle-millisecond-rounding-collapse-review/#example">Preview millisecond rounding before export</a>. A positive source interval can round to one value; an already-equal source pair needs a different investigation.</p>
+      <p><a href="cue-zero-duration-example.vtt" download>Download the fictional zero-duration track</a> and open it in the timing checker above. The first cue is one millisecond long. The middle cue has equal start and end at timing line 8; only that line is flagged. The last cue shares the middle cue's start but has a later end. The check flags invalid timing, not reading speed.</p>
+      <p>Choose <strong>Download timing findings CSV</strong> to send the issue code <code>zero_duration</code> and the original line number to a colleague who already has the track. Keep the source untouched for line lookup. A rounding collision, clipped cue or simultaneous transcript lines can cause the same symptom; this check cannot infer the cause or tell you how far to extend an end time.</p>
+    </section>
+    <section id="written-line-budget" aria-labelledby="written-line-budget-title">
+      <h2 id="written-line-budget-title">Check written line limits separately from reading speed</h2>
+      <p><a href="/tools/webvtt-cue-written-line-budget/#example">Run the local WebVTT line-budget check</a> with the limits in your delivery brief. In the <a href="fictional-line-budget.vtt" download>fictional export</a>, one cue has three written lines and a different cue has a 50-code-point line. At two lines and 42 code points, expect two findings. The <a href="fictional-repaired-line-budget.vtt" download>repaired track</a> keeps cue timing and visible words but changes the written breaks; expect zero findings with the same limits.</p>
+      <p>The count ignores common formatting/voice/language tags and decodes the common WebVTT escapes. Unsupported markup (including ruby annotations) leaves cue widths unmeasured. This check does not measure pixels, verify reading speed, predict automatic wrapping, or confirm an actual player layout. For SRT, use <a href="/caption-preflight/#max-lines">Caption Preflight’s written-lines setting</a>.</p>
+    </section>
+    <section id="cue-export-preservation" aria-labelledby="cue-export-preservation-title">
+      <h2 id="cue-export-preservation-title">If an export drops cues even though the counts match</h2>
+      <p>Keep the pre-export WebVTT and compare it with the exported file before replacing the published track. <a href="/tools/webvtt-export-cue-preservation-review/#example">Try the two-track example</a>: both have two cues, but a cue with a keyword-prefixed ID is gone and a different cue was added. The local report only contains timing-line positions and issue codes.</p>
+      <p>Use the same presentation timeline in both inputs, not separate unaligned HLS segments. The check matches ID plus complete timing; anonymous cues match by time. It reports timing changes separately for IDs that occur exactly once in each track. Changed IDs, merged and split cues may appear unmatched.</p>
+      <p>For two versions of the same language, turn on <strong>Compare cue text and inline markup</strong> or <a href="/tools/webvtt-export-cue-preservation-review/#worked-example">load the example with text comparison already enabled</a>. Select Run: the retained cue also has a text edit, so you should see three findings instead of two. Line wrapping, whitespace and markup changes count as differences, not errors. Verify translation, styling, order and playback separately.</p>
+      <p>If a positioned sign moves even though the text and times match, <a href="/tools/webvtt-export-cue-preservation-review/#cue-placement-example">compare the written cue placement settings</a>. The removed example flags one cue; the retained control flags none. Then verify the receiving player: it can still drop or override the settings in an otherwise unchanged file.</p>
+      <p>If the words and times match but an exporter trims spacing, <a href="/tools/webvtt-export-cue-preservation-review/#cue-edge-whitespace-example">try the cue-edge whitespace comparison</a>. Text comparison finds one changed cue even though the inside of the two-line payload is unchanged. Decide whether to accept the change separately from the playback check.</p>
+      <p>Even two identical files can contain the same bad arrow in dialogue. If the comparison reports a separate raw-arrow warning despite zero differences, use the <a href="/tools/webvtt-cue-payload-arrow-review/">line-number check</a> on the indicated track. The warning is not part of the before/after differences CSV.</p>
+      <p>To test an editor instead of the prefilled example, download the <a href="/tools/webvtt-export-cue-preservation-review/fictional-before.vtt" download>original sample</a> and <a href="/tools/webvtt-export-cue-preservation-review/fictional-after.vtt" download>changed sample</a>. First open the two files in your editor and compare them to confirm it can see the three differences. Then open just the original and export it unchanged under a new filename. Compare the original with that fresh export to see what your editor actually preserved. The changed sample is a reference, not output from any editor.</p>
+      <p><a href="webvtt-roundtrip-signoff.txt" download>Download the blank caption handoff checklist (TXT)</a>. Use it after checking the delivered file in the actual player. Keep the checklist in your own project; it is not a certification or a request to share client data.</p>
+    </section>
+    <section id="inline-timestamp-before-remux" aria-labelledby="inline-timestamp-before-remux-title">
+      <h2 id="inline-timestamp-before-remux-title">If karaoke timing changes after remuxing</h2>
+      <p>For a delivered file, <a href="/tools/webvtt-track-inline-timestamp-review/#example">scan the full WebVTT track for inline timestamps</a>. The fictional pair shows a tag equal to cue start and a tag that goes backwards across a line break. The control changes only those two tags. The CSV gives positions, not caption text; it does not test HLS mapping or playback.</p>
+      <p>Check the source cue before changing the export. Copy both lines of this fictional cue into <a href="/tools/webvtt-inline-timestamp-window/">the single-cue timestamp checker</a>. The first tag is half a second before the cue starts and is reported at line 2, column 3; the second tag is inside the window.</p>
+      <pre id="fictional-inline-cue"><code>00:05.000 --&gt; 00:08.000
+A &lt;00:04.500&gt;B &lt;00:06.500&gt;C</code></pre>
+      <p>The check reports positions in the pasted block, not dialogue or a replacement file. Review the intended split against the media before remuxing, then verify playback in the receiving player. If two complete tracks disagree, use the export comparison above.</p>
+    </section>
+    <section id="style-block-boundary" aria-labelledby="style-block-boundary-title">
+      <h2 id="style-block-boundary-title">Captions show, but the exported STYLE rules do not</h2>
+      <p>Check whether a blank line separates <code>STYLE</code> from its CSS, or a style block appears after the first cue. <a href="/tools/webvtt-style-block-boundary-review/#example">Check STYLE boundaries by source line</a> without sending the track anywhere.</p>
+      <p>Compare the <a href="style-boundary-detached.vtt" download>detached fictional track</a> and the <a href="style-boundary-joined.vtt" download>joined control</a>. Only the blank line after <code>STYLE</code> changes; cue text and timing are identical. Do not remove the required blank line <em>after the CSS</em>. Use the <a href="https://www.w3.org/TR/webvtt1/#webvtt-style-block">WebVTT block rule</a> to inspect the file, then check the intended player and selector separately.</p>
+      <p><strong>Only one rule took effect?</strong> The <a href="style-boundary-split.vtt" download>split-rule fixture</a> keeps red text but loses its green background in Chromium. In the <a href="style-boundary-split-control.vtt" download>control</a>, removing the one blank line <em>between the rules</em> restores the background without changing the cue. The checker points to line 6 in the split fixture and reports no finding in the control. Other players still need separate verification.</p>
+    </section>
+    <section id="literal-timing-arrow" aria-labelledby="literal-timing-arrow-title">
+      <h2 id="literal-timing-arrow-title">If a literal timing arrow cuts off a line of dialogue</h2>
+      <p><a href="/tools/webvtt-cue-payload-arrow-review/#example">Find raw timing arrows by original line number</a> without uploading the file or putting dialogue in the report. The deliberately broken example flags line 4 and leaves the timing delimiter on line 3 alone.</p>
+      <p>In a timing line, keep the raw <code>--&gt;</code> delimiter. To preserve those same three characters in spoken text, write <code>--&amp;gt;</code> in the cue body. Replacing it with <code>→</code> changes the transcript. Do not globally replace delimiters in a WebVTT file.</p>
+      <p><a href="webvtt-literal-arrow-example.vtt" download>Download the fictional two-cue test file</a>. In the destination player, the first cue should read <code>a &lt; b &amp; c --&gt; d</code> and the second should read <code>Tail</code>. The escaped voice annotation is <code>R&amp;D &lt;x&gt;</code>; players need not show the voice label on screen. Verify text in the actual destination rather than relying on a count: Chromium still loaded two cues in the test with an unescaped arrow, but the first cue's text was empty. See the <a href="https://github.com/NakileSolutions/Steno/issues/214#issuecomment-7436566651">browser comparison</a>.</p>
+      <p>If the reported line looks like a full timestamp pair, check where the preceding block should end before escaping anything. In the <a href="webvtt-missing-cue-separator-example.vtt" download>missing-separator example</a>, line 5 starts a new cue; insert an empty line before it and keep the arrow. Chromium recovered three cues even without that separator in the <a href="https://github.com/dmtrKovalenko/fframes/issues/280#issuecomment-7436652497">corresponding browser test</a>; do not assume the destination uses the same recovery.</p>
+      <p><a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline browser smoke test (HTML)</a>. Save with the <code>.html</code> extension and open it in the browser you want to test. Compare the raw and escaped examples, then try the late-cue example: two cues and the same text, but cue 2 starts and ends 400 ms late.</p>
+      <p>For your own track, enter the expected cue strings to compare text only, or use objects with <code>text</code>, <code>startMs</code> and <code>endMs</code> to check times too. The report shows positions and affected fields, not values. This reads the browser’s parsed track; check actual playback, audio sync and visibility separately.</p>
+    </section>
+    <section id="region-references" aria-labelledby="region-references-title">
+      <h2 id="region-references-title">Check the REGION ID against the whole WebVTT file</h2>
+      <p>Open the <a href="/tools/webvtt-region-reference-review/#example">REGION reference checker</a> or download the <a href="fictional-region-reference.vtt" download>fictional export</a>. The timing line uses <code>region:Lower</code> while the REGION block declares <code>id:lower</code>. Expect one finding on line 6. In the <a href="fictional-region-repaired.vtt" download>repaired track</a>, only the case of that reference changes; expect zero findings.</p>
+      <p>Keep REGION blocks before the first cue and confirm each referenced ID is unique. A clean report does not prove the player supports regions or that settings such as <code>line</code> let the cue use one. <a href="#cue-layout">Check those settings and then verify playback</a>.</p>
+      <p>To see what your browser reports for a fictional REGION, <a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">download the offline REGION check (HTML)</a> and choose <strong>Test REGION settings</strong>. It compares the same declaration on one line and on separate lines, with a case-mismatch control. If the browser does not expose the property, the association is unknown even if a cue loaded.</p>
+    </section>
+    <section id="cue-layout" aria-labelledby="cue-layout-title">
+      <h2 id="cue-layout-title">If captions load but ignore a region or appear in the wrong place</h2>
+      <ol>
+        <li>Find one affected cue in the original track. Select only the settings after the end timestamp, not the identifier or subtitle text.</li>
+        <li><a href="/tools/webvtt-cue-layout-setting-review/#example">Run the four-setting example</a>. It flags an out-of-range position, a repeated line setting, and the line setting that suppresses the region. If you intended region-relative placement, confirm the region exists and review the conflicting settings rather than assuming duplicate values will be applied in your preferred order.</li>
+        <li>Keep the original file, make the intended changes in a copy, then preview the delivered video at its real player size. Check whether captions cover important text or controls. This static check cannot tell you where a particular player will actually draw a cue.</li>
+      </ol>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

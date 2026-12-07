@@ -1,0 +1,4 @@
+example_case	proposed_id	proposed_sku	supplier_global_unique_id	expected_product_type
+barcode_only			00000000001001	simple
+disagreeing_local_keys	4101	KIT-WOO-FICTION-B	00000000001002	simple
+repeated_destination_code			00000000001003	simple

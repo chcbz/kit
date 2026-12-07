@@ -1,0 +1,3 @@
+source,currency,opening,invoices_gross,credits_gross,payments_gross,other_signed,calculated_closing,reported_closing,calculated_minus_reported
+supplier_statement,USD,1000.00,120.00,30.00,90.00,0.00,970.00,1000.00,-30.00
+ap_ledger,USD,1000.00,120.00,0.00,120.00,0.00,1000.00,1000.00,0.00

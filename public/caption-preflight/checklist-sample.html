@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English SRT delivery checklist — sample handoff</title>
+<meta name="description" content="Try a fictional SRT delivery checklist. Download separate handoff notes for MP4 + SRT delivery and vertical shorts with burned-in captions.">
+<link rel="canonical" href="https://kit.chcbz.net/caption-preflight/checklist-sample.html">
+<style>*{box-sizing:border-box}body{max-width:760px;margin:auto;padding:22px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#185842}h1{font-size:clamp(2.2rem,7vw,3.5rem);line-height:1.06;margin:.3em 0}h2{line-height:1.2}li{margin:.65em 0}.box{background:white;border:1px solid #ccd6ca;padding:1rem 1.25rem;border-radius:10px}.status{color:#813c1e;font-weight:700}@media print{nav,footer{display:none}body,.box{background:white;color:black}}</style></head>
+<body><nav><a href="./">← Caption Preflight</a></nav><main>
+<p><small>FICTIONAL CLIENT BRIEF · SAMPLE DELIVERABLE</small></p>
+<h1>English SRT delivery checklist</h1>
+<p>Slate Harbor Training · Brief v0.1 · Two synthetic cues · <span class="status">Hold for corrections</span></p>
+<p>The fictional brief requires plain UTF-8 with no BOM, plain text, at most 30 characters per line and 16 characters per second, and at least 150 ms between cues. Keep equipment names intact on one line. Verify timing and names against the approved media.</p>
+<section id="classroom" class="box" aria-labelledby="classroom-title">
+<h2 id="classroom-title">Classroom exercise: does a clean report mean ready to submit?</h2>
+<p>Teaching this in class? <a href="srt-delivery-classroom.html">Print the 10-minute student worksheet and separate answer key</a> before running the checker.</p>
+<ol>
+<li><a href="./?example=delivery-gap#results">Run the original SRT exercise</a>. Write down the failed rules and cue numbers before reading the answer key below. Keep the brief’s limits; do not make the report clear by loosening them.</li>
+<li><a href="./?example=delivery-recheck#results">Check the proposed revision</a> against those same limits. Record which file findings are resolved and which checks still need the actual media.</li>
+<li>Write a one-line handoff that gives the file result and the separate release decision. No recording is provided, so do not mark speech sync or on-screen spelling as verified.</li>
+</ol>
+<details><summary>Show the expected handoff</summary><p>Original: cue 1 is too long on one line; cue 2 reads too fast and follows cue 1 too closely. Revised: zero cue findings against the same limits. Release still on hold pending media review. An encoding claim also needs the actual file, not the pasted example.</p></details>
+<h3 id="encoding-lab">Bonus: same cues, different delivery result</h3>
+<p><a href="./?example=delivery-encoding#caption-input-heading">Open the actual-file encoding exercise</a>. Choose the two downloadable revisions in turn. One begins with the UTF-8 byte order mark (BOM), the other does not. Both have zero cue findings. For the fictional brief, the BOM fails the encoding rule and the other file passes; media sign-off stays pending for both.</p>
+</section>
+<section class="box"><h2>Release gates and evidence</h2>
+<ol>
+<li><strong>File and structure — pass.</strong> Two numbered SRT cues; UTF-8 without BOM. The sample contains plain text, checked by inspection.</li>
+<li><strong>Line length — fail on cue 1.</strong> 35 characters exceeds 30. A candidate split is “The Beacon Gate indicator” / “is green.” Recheck that the full equipment name stays on one line.</li>
+<li><strong>Reading speed — fail on cue 2.</strong> 12 characters in 0.600 s is 20 CPS. The existing wording needs at least 0.750 s at the brief’s 16 CPS limit; confirm available time against the approved media.</li>
+<li><strong>Timing gap — fail on cue 2.</strong> No overlap, but cue 1 ends at 11.200 s and cue 2 starts at 11.320 s: 120 ms, 30 ms short. The checker flags it when the minimum is set to 150 ms.</li>
+<li><strong>Names and sync — pending media review.</strong> “Beacon Gate” and “Bay 4” each stay on one line. Spelling against on-screen labels and sync against speech are not verified without approved media.</li>
+</ol></section>
+<h2>Reproduce the file check</h2>
+<p><a href="./?example=delivery-gap#results">Run the fictional brief in Caption Preflight</a> with limits of 30 characters per line, 16 CPS and a 150 ms gap. Or <a href="checklist-sample.srt" download>download the fictional SRT</a> to test your own editor. Expect three file findings. Rerun after editing, and check the names and sync against the approved media separately before signing off.</p>
+<p id="selected-findings">If a timing editor only needs cue gaps, <a href="./?example=delivery-gap#results">open the fictional check</a>, select <strong>Short cue gap</strong> and use <strong>Download selected type (CSV)</strong>. It still includes the limits and source cue/block numbers, without caption text. Keep the full QA CSV for the final handoff: the line-length and reading-speed findings are still open.</p>
+<section class="box" aria-labelledby="recheck"><h2 id="recheck">Recheck a proposed edit</h2>
+<p>The revised fictional file adds a line break after “indicator” and moves cue 2 to 11.350–12.100 s. The gap is now exactly 150 ms, and 12 characters in 0.750 s meets the 16 CPS limit. These edits illustrate the file checks; apply a timing change to real captions only after checking the speech and on-screen action.</p>
+<p><a href="./?example=delivery-recheck#results">Run the revised file with the same limits</a> · <a href="checklist-revised.srt" download>Download the proposed SRT edit</a>. Expect zero file findings. <strong>Media sign-off stays pending.</strong></p></section>
+<section id="lines-per-cue" class="box" aria-labelledby="lines-per-cue-title"><h2 id="lines-per-cue-title">Short lines can still make a three-line cue</h2>
+<p>Some briefs also limit the number of lines in a cue. For example, <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements">Netflix’s general timed-text guide</a> says “2 lines maximum.” That is a separate rule from characters per line and is not an automatic certification preset.</p>
+<p><a href="./?example=line-count#results">Try a fictional three-line cue against a two-line limit</a>. It passes the character-length and speed checks but fails the line count. <a href="./?example=line-count-recheck#results">Recheck the two-line edit</a>: “case to” and “Bay 4.” now share a line; the cue timing is unchanged. The tool counts written lines, not how the player wraps text. Check playback separately.</p></section>
+<section id="minimum-duration" class="box" aria-labelledby="minimum-duration-title"><h2 id="minimum-duration-title">A cue can read fast enough and still disappear too soon</h2>
+<p><a href="./?example=short-cue#results">Try the fictional 700 ms minimum</a>. Cue 2 lasts 600 ms and its 12 characters meet the 20 CPS setting exactly, but the cue falls 100 ms short of this separate duration rule. Cue 1 passes. A duration of exactly 700 ms passes this fictional rule.</p>
+<p>Use the client’s actual millisecond threshold. For comparison, <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements">Netflix’s general timed-text guide</a> gives a different minimum, five-sixths of a second (20 frames at 24 fps). This example is not a platform preset; verify any frame-based rule on the delivery timeline before adjusting timing.</p></section>
+<section id="frame-gap" class="box" aria-labelledby="frame-gap-title"><h2 id="frame-gap-title">Does the brief say two frames instead of milliseconds?</h2>
+<p>Keep the brief’s units. The 150 ms rule above belongs to a fictional client. For comparison, the <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/360051554394-Timed-Text-Style-Guide-Subtitle-Timing-Guidelines">Netflix subtitle timing guide</a> specifies a two-frame minimum and also gives separate guidance for shot changes. This checker is not a Netflix validator.</p>
+<p>Two frames are about 83.42 ms at 23.976 fps (24,000/1,001), 83.33 ms at 24 fps, 80 ms at 25 fps, and 66.67 ms at 30 fps. In an SRT, each timestamp is stored in whole milliseconds; at 24 fps a true two-frame difference can appear as either 83 or 84 ms after rounding the two timestamps. Typing 83 or 84 in the checker is not a reliable frame-based pass/fail test.</p>
+<p><strong>Record how you verified it:</strong> use the delivery timeline at its actual frame rate, check the previous cue’s out-point and the next cue’s in-point using the client’s endpoint convention, and check shot changes separately. Keep the frame-gap check pending until that review is done. Only enter a gap in the SRT checker if you also have a rule expressed in milliseconds.</p></section>
+<section id="reuse-limits" class="box" aria-labelledby="reuse-limits-title">
+<h2 id="reuse-limits-title">Keep the same limits for the next SRT</h2>
+<ol>
+<li><a href="fictional-delivery-limits.json" download>Download the fictional brief’s six limits (.json)</a> and <a href="checklist-sample.srt" download>its original SRT</a>. Open <a href="./#reusable-limits">Save or open reusable delivery limits</a> in the checker and choose the JSON.</li>
+<li>Choose the SRT itself. Expect three cue findings and a separate UTF-8-without-BOM pass. Use the same settings on the revised file; it should have no cue findings, but playback review is still pending.</li>
+<li>For recurring work, confirm the rules against your own brief, then choose <strong>Download current limits (JSON)</strong>. Keep that file with your project. It leaves out subtitle text, client names and the final video duration; enter the duration separately for each export.</li>
+</ol>
+<p>The JSON preserves settings the checker can apply, not editorial rules or release approval. If you need a reusable checklist that also covers manual checks, <a href="#checklist-pilot">see the optional checklist pilot</a>.</p>
+</section>
+<h2 id="local-block-readback">Find the right subtitle when two cues share a number</h2>
+<p><a href="./?example=repeated-block#results">Try two fictional cues both numbered 7</a> or <a href="fictional-repeated-block.srt" download>download the sample SRT</a>. Select <strong>2 / 7</strong> in the findings: the first value is the second block’s position in the file, not the cue number. Only the second cue opens, with physical lines <strong>5–7</strong> for finding it in a text editor. The preview stays in your browser and neither the lines nor their text are added to the CSV or copied summary.</p>
+<h2>Record the handoff</h2>
+<p><a href="srt-delivery-review-example.txt" download>Download the filled-in fictional review (.txt)</a>. It records both file versions and the unchanged limits, then leaves release on hold while the media checks are pending.</p>
+<p><a href="srt-delivery-review.txt" download>Download the blank delivery review worksheet (.txt)</a> for your own brief. Enter the actual limits and record file and media checks separately. The worksheet does not inspect or upload media. If a file won’t parse, start with <a href="srt-upload-troubleshooting.html">the format and encoding checks</a>.</p>
+<p id="byte-check">To record the encoding rule from this brief, open the checker, enable <strong>Require UTF-8 without BOM</strong> and choose the downloaded SRT itself. The rule is reported separately from cue findings and included in the CSV when enabled. Pasted text or the built-in example cannot establish the encoding of a delivered file.</p>
+<section id="shorts-handoff" class="box" aria-labelledby="shorts-handoff-title">
+<h2 id="shorts-handoff-title">Hand off a short video and its separate SRT</h2>
+<ol>
+<li>Write down the exact final MP4 and SRT filenames. If the approved cut changes, mark the pair pending and reopen the SRT against the new export.</li>
+<li><a href="./">Run the file check</a> on the actual SRT using the client’s limits, if specified. Keep its findings separate from the playback result.</li>
+<li>Play the delivered pair from start to finish. After a late cut, pay particular attention to the edit and the cues after it. On bilingual clips, check both languages against the approved script and speech; a clean file report cannot verify either.</li>
+</ol>
+<p><a href="srt-short-video-handoff.txt" download>Download the blank MP4 + SRT handoff note (.txt)</a>. Keep one per video. It records which pair you tested and what is still pending; there is no need to send a video or client file to Kit.</p>
+<p><a href="./?example=delivery-shortened#results">Recheck the revised SRT against a shorter fictional cut</a>. The final export ends at 11.900 s, but cue 2 ends at 12.100 s, so the report flags a 200 ms overrun. Use the exact duration of the final export at zero, not its timeline starting timecode or the rounded time shown by some players. Check playback separately before changing the cue.</p>
+<p><a href="srt-short-video-hold-example.txt" download>Download the completed fictional HOLD note (.txt)</a>. The 200 ms overrun is a file-check failure; playback and language review are still not checked. The note keeps those states separate and gives the editor a next action before sending a revised pair.</p>
+<p>Confirm which delivery the client wants: a separate SRT, a selectable subtitle track inside the video file, or text burned into the picture. This note is for separate SRTs; it does not create or inspect embedded tracks. If you use Shotcut, its <a href="https://forum.shotcut.org/t/view-subtitles/45312">Subtitles panel guide</a> recommends finishing timeline edits first because moving or cutting clips can break sync.</p>
+</section>
+<section id="burned-in-shorts" class="box" aria-labelledby="burned-in-shorts-title">
+<h2 id="burned-in-shorts-title">Hand off vertical shorts with burned-in captions</h2>
+<p>A clean SRT does not prove the captions made it into the MP4. For a batch of shorts with text burned into the picture, keep one sign-off per final export.</p>
+<ol>
+<li><strong>Identify the delivery.</strong> Record the final filenames, the approved script revision, and the client’s dimensions, runtime and audio requirements. A brief might ask for 1080 × 1920 and strictly under 60 seconds; those are example client requirements, not universal platform limits.</li>
+<li><strong>Confirm the text is in the picture.</strong> Disable the player’s caption track and automatic captions, if present, and watch the final MP4. Check names, numbers, sync after the last edit and any watermark or end card. For Hindi, have a fluent reviewer compare signs and conjuncts with the approved script. For example, <span lang="hi">कि</span> contains a consonant followed by a vowel sign in the text even though the sign is displayed to its left. Text-code-point counts do not measure how much screen space a caption takes.</li>
+<li><strong>Check the actual destination preview.</strong> On a phone, verify that interface controls, cropping and the framing of faces do not obscure captions. Name the placement and device you checked; leave this pending if you cannot access it. Do not re-use the approval for a new export.</li>
+</ol>
+<p><a href="burned-in-shorts-handoff.txt" download>Download the blank burned-in captions handoff (.txt)</a>. It has space for three clips and does not ask for uploads. Use <a href="./">Caption Preflight</a> only for a separate SRT you also need to check.</p>
+<p>Does the file only <em>display</em> vertically? <a href="/collections/media/portrait-mp4-orientation-handoff.html">Check the stored dimensions and display rotation separately</a> before signing off a native portrait export.</p>
+</section>
+<p>Before starting another job on a shared workstation, choose “Clear local input and results.” This clears the entered video duration, but not the reusable delivery limits, clipboard or any downloaded file. Choose “Restore starting limits” separately to clear the fictional brief’s limits, then enter the next client’s requirements.</p>
+</main><footer id="checklist-pilot"><h2>Need this for one of your briefs?</h2><p>Proposed pilot: <strong>US$19</strong> for one reusable checklist based on one English-language SRT delivery spec. This is not a caption correction or a certification. Start with the format and requirements, not a client file.</p><p><a href="/inquire/?tool=caption-preflight">Ask about the US$19 checklist pilot →</a></p></footer></body></html>

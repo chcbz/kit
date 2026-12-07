@@ -1,0 +1,71 @@
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const {check,sample,report,reviewScope} = require('./public/redirect-desk/preflight.js');
+const run = s => check('Redirect from,Redirect to\n'+s);
+const flags = s => run(s).issues.map(r=>r.rule);
+test('demo: 9 records, 4 error records and 2 review records',()=>{
+  const r=check(sample); assert.equal(r.count,9);
+  assert.deepEqual(r.issues.map(i=>i.record),[4,5,6,7,2,9]);
+});
+test('clean, BOM, CRLF, reordered columns and quoted comma',()=>{
+  assert.deepEqual(check('\uFEFFRedirect to,Redirect from\r\n"/a,b",/old\r\n'),{count:1,issues:[]});
+});
+test('self link, incoming chain and three-node cycle',()=>{
+  assert.deepEqual(flags('/x,/x\n/a,/b\n/b,/c\n/c,/d\n/d,/b'),['Self redirect','Redirect loop','Redirect loop','Redirect loop','Another hop']);
+});
+test('ambiguous or missing targets do not create spurious cycles',()=>{
+  assert.deepEqual(flags('/x,/x\n/x,/other'),['Conflicting targets','Conflicting targets']);
+  assert.deepEqual(flags('/x,/x\n/x,'),['Incomplete record']);
+});
+test('pilot excludes incomplete records even within the numeric limits',()=>{
+  const checked=run('/old,\n,/replacement\n/blank,"   "\n/extra,/new,extra\n/self,/self');
+  assert.deepEqual(reviewScope(checked.count,checked.issues),{
+    affected:5,incomplete:4,pilotFits:false,
+    reasons:['4 incomplete records (both URL cells and matching column counts are required)']
+  });
+  assert.match(report(checked.issues),/Incomplete record/);
+  const complete=run('/self,/self');
+  assert.deepEqual(reviewScope(500,complete.issues),{affected:1,incomplete:0,pilotFits:true,reasons:[]});
+  assert.deepEqual(reviewScope(501,checked.issues).reasons,
+    ['501 records (limit 500)','4 incomplete records (both URL cells and matching column counts are required)']);
+});
+test('outside scope is not silently passed or resolved',()=>{
+  assert.deepEqual(flags('/x,https://example.org/x\n/x?q,/y\n/z,//external'),Array(3).fill('Destination outside scope').map((x,i)=>i===1?'Source outside scope':x));
+});
+test('dot segments, including encoded dots, require review rather than clean or invented graph results',()=>{
+  const inputs=['/archive/../rug','/archive/%2E/rug','/archive/.%2e/rug','/archive/%2e./rug','/archive/%2E%2e'];
+  for(const p of inputs) {
+    const base='https://store.invalid';
+    assert.notEqual(new URL(p,base).pathname,p);
+    assert.deepEqual(flags(p+',/end'),['Source has a dot segment']);
+    const start=new URL(p,base).pathname;
+    const {issues}=run(start+','+p);
+    assert.deepEqual(issues.map(r=>r.rule),['Destination has a dot segment']);
+    assert.equal(issues[0].to,p);
+  }
+  assert.deepEqual(flags('/file.html,/.well-known/path\n/a%2Eb,/a/..hidden\n/encoded,/some%252e'),[]);
+  const {issues}=run('/start,/middle\n/middle,/x/../end');
+  assert.match(issues.find(r=>r.rule==='Another hop').detail,/cannot be resolved/);
+});
+test('embedded newlines do not shift record numbering, blank lines still count',()=>{
+  assert.deepEqual(run('"/one\ntwo",/a\n\n/x,/x').issues.map(r=>r.record),[4,2]);
+});
+test('malformed CSV, missing or ambiguous headers, no rows, or oversized file',()=>{
+  for(const s of ['a,b\n/x,/y','Redirect from,Redirect from,Redirect to','Redirect from,Redirect to','Redirect from,Redirect to\n"/x,/y','a'.repeat(2097153)]) assert.throws(()=>check(s));
+});
+test('report quotes and neutralizes spreadsheet formulas',()=>{
+  assert.match(report(run('=1+2,"/a,""b"""').issues),/"'=1\+2","\/a,""b"""/);
+});
+test('long chain is processed without recursion',()=>{
+  const r=run(Array.from({length:10000},(_,i)=>'/'+i+',/'+(i+1)).join('\n'));
+  assert.equal(r.issues.length,9999);
+  assert.match(r.issues[0].detail,/ends at \/10000 after 10000 hops/);
+});
+test('reports the file-only chain endpoint without resolving ambiguous or unsupported targets',()=>{
+  const detail=s=>run(s).issues.find(item=>item.rule==='Another hop' && item.from==='/start').detail;
+  assert.match(detail('/start,/middle\n/middle,/end'),/ends at \/end after 2 hops.*Verify this destination/);
+  assert.match(detail('/start,/middle\n/middle,/loop\n/loop,/middle'),/enters a loop at \/middle/);
+  assert.match(detail('/start,/middle\n/middle,/end\n/middle,/other'),/stops at \/middle/);
+  assert.match(detail('/start,/middle\n/middle,https://example.org/'),/stops at \/middle/);
+  assert.match(detail('/start,/middle\n/middle,'),/stops at \/middle/);
+});

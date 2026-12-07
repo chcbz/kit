@@ -1,0 +1,21 @@
+FICTIONAL CATALOG QA HANDOFF — sample only
+
+Scope: one fictional market and capture window. Compare the supplied
+capture and reference exports. No prices, URLs or product names are
+included in this handoff. This is not a live catalog check.
+
+1. Capture line 2 / reference line 2 — displayed price differs.
+   Question: Which source snapshot was approved for this market and time?
+
+2. Capture lines 3 and 4 / reference line 3 — same URL is repeated.
+   Question: Do the rows describe different variants or captures taken
+   at different times? Confirm that before choosing or deleting a row.
+
+3. Reference line 4 — exact link is absent from the supplied capture.
+   Capture line 5 also has a relative link and a blank price.
+   Question: Does the original evidence identify the full product URL
+   and displayed price? Do not assume line 5 matches reference line 4.
+
+Keep the original files private. Hand back only the row positions and
+the questions needed to resolve the differences. The note does not
+confirm availability, source accuracy, or permission to edit a price.

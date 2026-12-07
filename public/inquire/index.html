@@ -1,0 +1,288 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask about a pilot · Kit</title>
+<style>*{box-sizing:border-box}body{max-width:650px;margin:3rem auto;padding:0 20px;background:#f5f6f0;color:#19392f;font:16px/1.5 system-ui}a{color:#195a43}input,select,textarea,button{font:inherit}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:8px;margin:4px 0 18px}button{display:block;margin:18px 0;padding:9px 16px;background:#195a43;color:#fff;border:0;border-radius:6px}.hp{display:none}</style>
+<a href="/">← Kit</a><h1 id="heading">Ask about a pilot</h1><p id="intro">Tell us the result you need. This is an inquiry, not an order or payment. We’ll agree on scope and price before any work begins.</p>
+<nav aria-label="Inquiry type" id="request-modes" hidden><a id="pilot-mode" href="/inquire/">Ask about a paid pilot</a> · <a id="feedback-mode" href="/inquire/?purpose=feedback">Send product feedback</a><p>Choose before writing your message. The links open a fresh form and do not carry your entries.</p></nav>
+<form method="post" action="/api/inquiry"><label for="inquiry-tool">Tool</label><select id="inquiry-tool" name="tool" required><option value="">Choose a tool</option><option value="redirect-desk">Redirect Desk</option><option value="print-size-check">Print Size Check</option><option value="caption-preflight">Caption Preflight</option><option value="srt-paper-edit" data-feedback-only hidden disabled>Timestamped Paper Edit</option><option value="inventory-available-units" data-feedback-only hidden disabled>Available-to-promise units</option><option value="merchant-feed-readback" data-feedback-only hidden disabled>Merchant Feed Readback</option></select>
+<noscript>
+  <fieldset style="min-width:0">
+    <legend>What are you sending?</legend>
+    <p>With JavaScript off, links can’t choose the tool or request type for you. Choose both before sending.</p>
+    <div><label><input type="radio" name="purpose" value="" required style="display:inline;width:auto;margin:0"> Ask about a paid pilot</label></div>
+    <div><label><input type="radio" name="purpose" value="feedback" required style="display:inline;width:auto;margin:0"> Send product feedback</label></div>
+  </fieldset>
+</noscript>
+<p id="offer-summary" aria-live="polite" hidden></p><p id="preview-row" hidden><a id="delivery-preview" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Preview a fictional delivery</a> (opens in a new tab; keeps this form open).</p><input id="purpose" type="hidden" name="purpose" disabled>
+<fieldset id="redirect-fit" hidden style="min-width:0">
+  <legend>Does your redirect CSV fit the US$19 pilot?</legend>
+  <p id="redirect-fit-help">Optional. Enter counts from one CSV, excluding its header. No URLs or files needed.</p>
+  <label for="redirect-count">CSV records</label>
+  <input id="redirect-count" inputmode="numeric" maxlength="5" aria-describedby="redirect-fit-help">
+  <label for="redirect-flagged">Flagged records</label>
+  <input id="redirect-flagged" inputmode="numeric" maxlength="5" aria-describedby="redirect-fit-help">
+  <button type="button" id="redirect-add-counts">Check fit and add counts to my message</button>
+  <p id="redirect-fit-status" role="status"></p>
+  <p id="redirect-free-row" hidden><a href="/redirect-desk/signoff/" target="_blank" rel="noopener noreferrer">Open the free redirect checker</a> (opens in a new tab).</p>
+</fieldset>
+<fieldset id="caption-fit" hidden style="min-width:0">
+  <legend>Does the subtitle checklist fit?</legend>
+  <label for="caption-need">What do you need?</label>
+  <select id="caption-need">
+    <option value="">Choose if helpful</option>
+    <option value="ready">I have one English-language SRT delivery spec</option>
+    <option value="draft">My delivery requirements are not settled yet</option>
+    <option value="one-file">I only need to check an existing SRT</option>
+    <option value="rendered">I need to review captions burned into the video</option>
+    <option value="other">My brief is for a different subtitle format</option>
+  </select>
+  <p id="caption-choice-hint" aria-live="polite">These choices are optional. They stay here unless you add them to your message.</p>
+  <p id="caption-free-destination" hidden><a id="caption-free-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a> (opens in a new tab).</p>
+  <div id="caption-ready-fields" hidden>
+    <label for="caption-deadline">Next delivery (optional)</label>
+    <select id="caption-deadline"><option value="">Prefer not to say</option><option value="week">Within one week</option><option value="month">In one to four weeks</option><option value="unscheduled">Not scheduled yet</option></select>
+    <label><input type="checkbox" id="caption-price"> I’d consider US$19 if my brief is in scope.</label>
+    <button type="button" id="caption-add-brief">Add these details to my message</button>
+  </div>
+  <p id="caption-brief-status" role="status"></p>
+</fieldset>
+<fieldset id="inquiry-send-fields" aria-label="Inquiry message and reply details" style="padding:0;margin:0;border:0;min-width:0">
+<label>Reply email<input required type="email" maxlength="254" name="email" autocomplete="email"></label>
+<p id="scope-hint" aria-live="polite">A short description is enough; no client files needed.</p>
+<label><span id="note-label">What would you like to tell us?</span><textarea aria-describedby="scope-hint" name="note" required minlength="3" maxlength="800" rows="4"></textarea></label>
+<p id="local-counts-note" hidden>Only two counts were carried over from your Redirect Desk tool. They are editable in the message above. Nothing has been sent.</p>
+<label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+<p>Don’t include client data, files or credentials. Our private inquiry inbox stores your email and brief for up to 30 days, solely to respond.</p>
+<label><input type="checkbox" name="consent" value="yes" required> You may email me about this request.</label><button type="submit" id="submit">Send inquiry</button><p id="send-status" role="status"></p></fieldset></form>
+<p>Looking for the bookkeeping test? <a href="/receipt-gap-review/#interest">Respond to the US$29 Receipt Gap Review proposal</a>.</p>
+<script defer src="/print-size-check/collection-brief.js"></script><script>
+const s=document.querySelector('select[name="tool"]'),params=new URLSearchParams(location.search),v=params.get('tool');
+const feedback=params.get('purpose')==='feedback';
+if(feedback) for(const option of s.querySelectorAll('[data-feedback-only]')) option.disabled=option.hidden=false;
+if(v==='receipt-gap-review') location.replace('/receipt-gap-review/#interest');
+else if(Array.from(s.options).some(o=>o.value===v&&!o.disabled))s.value=v;
+const topic=params.get('topic');
+const topicHints={
+ 'caption-drift':['caption-preflight','Was the timing problem a gradual drift, a fixed offset or a jump after an edit? Tell us which part of retiming was still manual. No subtitle content, timecode lists or client details, please.'],
+ 'clip-subtitles':['caption-preflight','What still took manual work: opening the SRT, finding the clip boundaries, or importing the result into your editor? Please do not send subtitles, file names or client details.'],
+ 'uneven-bleed':['print-size-check','Which part was unclear: the printer’s template, trim placement or PDF export? Describe where you stopped or had to redo work. No artwork, templates or client details, please.']
+};
+const customQuote=v==='redirect-desk' && params.get('purpose')==='custom-quote';
+let manualQuote=null, manualCounts='';
+const countSummary=(count,affected)=>`${count} CSV ${count===1?'record':'records'}; ${affected} flagged ${affected===1?'record':'records'}.`;
+const note=document.querySelector('textarea[name="note"]'), countsNotice=document.getElementById('local-counts-note');
+let localCounts='', requiresCustomFileReview=false;
+let printBrief='';
+try {
+ const key='kit-redirect-inquiry-counts-v1', raw=sessionStorage.getItem(key);
+ if(raw){
+   sessionStorage.removeItem(key);
+   const {count,affected,time}=JSON.parse(raw)||{};
+   if(v==='redirect-desk'&&!feedback&&Number.isSafeInteger(count)&&count<=10000&&
+      Number.isSafeInteger(affected)&&affected>0&&affected<=count&&Number.isFinite(time)&&
+      time<=Date.now()&&Date.now()-time<=120000&&(customQuote||!(count>500||affected>20))&&!note.value){
+     localCounts=countSummary(count,affected);
+     requiresCustomFileReview=customQuote&&count<=500&&affected<=20;
+     note.value=localCounts+'\n\n';countsNotice.hidden=false;
+   }
+ }
+} catch (_) { /* Normal blank form remains usable if browser storage is blocked. */ }
+document.addEventListener('DOMContentLoaded',()=>{
+ try {
+   const api=globalThis.KitPrintCollectionBrief, raw=sessionStorage.getItem(api.key);
+   if(raw){
+     sessionStorage.removeItem(api.key);
+     const {data,time}=JSON.parse(raw)||{};
+     if(v==='print-size-check'&&s.value===v&&!feedback&&!note.value&&Number.isFinite(time)&&time<=Date.now()&&Date.now()-time<=120000){
+       printBrief=api.format(data);
+       note.value=printBrief+'\n\n';
+       countsNotice.textContent='Only the artwork count, source pixel ranges and requested units were carried over. Edit the message before sending. Nothing has been sent.';
+       countsNotice.hidden=false;
+     }
+   }
+ } catch (_) { /* Storage and optional summary must not block the blank form. */ }
+});
+document.getElementById('note-label').textContent='What would you like delivered?';
+if(feedback){
+ document.title='Tell us about a recent handoff · Kit';
+ document.getElementById('heading').textContent='Tell us about a recent handoff';
+ document.getElementById('intro').textContent='What did you try, and where did you still have to stop or do manual work? Feedback is welcome even if you aren’t looking to buy.';
+ document.getElementById('note-label').textContent='What happened the last time you did this?';
+ document.getElementById('submit').textContent='Send feedback';
+}
+const pilotHints={
+ 'redirect-desk':'If you ran the checker, give the record and flagged counts. If timing matters, add your target import date. Counts are enough to start; please do not include store URLs or attach the map.',
+ 'print-size-check':'Tell us how many artworks need a guide, a typical pixel size, and which frame sizes buyers ask about. Use a range if dimensions vary. No images are needed for this inquiry.',
+ 'caption-preflight':'Briefly describe which requirements the checklist needs to cover (for example, timing or text limits). Do not send your spec, subtitle text or a video yet.'
+};
+const feedbackHints={
+ 'redirect-desk':'How did your team decide between competing redirect destinations? No real store URLs or client files, please.',
+ 'print-size-check':'Which print size or visible opening was unclear? No artwork or customer details, please.',
+ 'caption-preflight':'Which delivery requirement or format still took manual work? No subtitle content or client details, please.',
+ 'srt-paper-edit':'Did you have to reformat the quote list, check timestamps or add speaker labels by hand? Describe the step, not the quotes or client details.',
+ 'inventory-available-units':'Did you have to reshape the stock export or check a shortage by hand? Describe the step, not your actual SKUs, quantities or customer details.',
+ 'merchant-feed-readback':'Where did you still have to compare the feed with the product page by hand? Tell us the field and the step; no real SKUs, URLs, prices, feeds or customer data.'
+};
+const offers={
+ 'redirect-desk':'Proposed US$19: one CSV with up to 500 records and up to 20 flagged records. File review only, not a live storefront check.',
+ 'print-size-check':'Proposed US$15: one English listing size guide covering up to 10 artworks. Start with dimensions only.',
+ 'caption-preflight':'Proposed US$19: one reusable QA checklist based on one English-language SRT delivery spec. No caption editing or finished-video certification.'
+};
+const previews={
+ 'redirect-desk':['/redirect-desk/sample-review.html#review-scope','Preview a fictional redirect review packet'],
+ 'print-size-check':['/print-size-check/collection-guide-sample.html','Preview a buyer-ready print size guide'],
+ 'caption-preflight':['/caption-preflight/checklist-sample.html','Preview a subtitle delivery checklist']
+};
+const redirectFit=document.getElementById('redirect-fit'),redirectCount=document.getElementById('redirect-count'),
+ redirectFlagged=document.getElementById('redirect-flagged'),redirectStatus=document.getElementById('redirect-fit-status'),
+ redirectFree=document.getElementById('redirect-free-row');
+const redirectAdd=document.getElementById('redirect-add-counts');
+for(const field of [redirectCount,redirectFlagged])field.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.isComposing){event.preventDefault();redirectAdd.click();}
+});
+redirectAdd.addEventListener('click',()=>{
+ if(redirectFit.hidden)return;
+ const raw=[redirectCount.value.trim(),redirectFlagged.value.trim()];
+ const [count,affected]=raw.map(Number);
+ redirectFree.hidden=true;
+ if(!raw.every(x=>/^\d{1,5}$/.test(x))||count<1||count>10000||affected>count){
+   redirectStatus.textContent='Enter a whole number from 1 to 10,000 for CSV records and a whole number from 0 to the total for flagged records. Your message is unchanged.';
+   return;
+ }
+ if(!affected){
+   redirectStatus.textContent='No flagged records? Start with the free checker. Your message and inquiry type are unchanged.';
+   redirectFree.hidden=false;
+   return;
+ }
+ const prefix=localCounts?localCounts+'\n\n':'';
+ if((manualCounts&&!note.value.endsWith(manualCounts))||(prefix&&!note.value.startsWith(prefix))){
+   redirectStatus.textContent='The earlier counts were edited. Update them in your message or remove the old counts before switching tools and starting a fresh scope check.';
+   return;
+ }
+ const base=prefix?note.value.slice(prefix.length):manualCounts?note.value.slice(0,-manualCounts.length):note.value;
+ const addition=(base?'\n\n':'')+countSummary(count,affected);
+ if(base.length+addition.length>note.maxLength){
+   redirectStatus.textContent='Shorten your message to make room for the two counts. Your message is unchanged.';
+   return;
+ }
+ manualCounts=addition;
+ note.value=base+addition;
+ localCounts='';countsNotice.hidden=true;
+ manualQuote=requiresCustomFileReview||count>500||affected>20;
+ updateHint();
+ redirectStatus.textContent=(requiresCustomFileReview?'The checker found an incomplete map; counts alone cannot bring this file into the pilot. Fix it and rerun the free checker, or ask for a custom quote.':manualQuote?'Outside the pilot limits; ask for a custom quote.':'Within the proposed US$19 count limits, provided the CSV has both URL cells filled in every record and matches the header.')
+   +' Counts added to your editable message. Nothing has been sent.';
+});
+const captionFit=document.getElementById('caption-fit'), captionNeed=document.getElementById('caption-need'),
+ captionDeadline=document.getElementById('caption-deadline'), captionPrice=document.getElementById('caption-price'),
+ captionStatus=document.getElementById('caption-brief-status');
+const captionRoutes={
+ draft:['Start by writing down the required checks. No paid checklist is needed to try the exercise.','/caption-preflight/checklist-sample.html#classroom','Try the free SRT exercise'],
+ 'one-file':['Run a local file check instead. No inquiry or upload is needed.','/caption-preflight/','Open the free SRT checker'],
+ rendered:['The SRT pilot does not inspect pixels or playback. Start with the rendered-caption handoff.','/caption-preflight/checklist-sample.html#burned-in-shorts','Open the burned-in captions handoff'],
+ other:['The US$19 proposal covers SRT only. For WebVTT, start with the free deployment guide.','/caption-preflight/webvtt-for-html-video.html','Open the WebVTT guide']
+};
+let captionInserted='';
+function captionOutsidePilot(){
+ return !feedback && s.value==='caption-preflight' && Object.hasOwn(captionRoutes,captionNeed.value);
+}
+function showCaptionChoice(){
+ const value=captionNeed.value,route=captionRoutes[value],ready=value==='ready';
+ document.getElementById('caption-ready-fields').hidden=!ready;
+ document.getElementById('caption-choice-hint').textContent=route?route[0]:ready
+   ?'Add only a short scope summary. You can edit it before sending; no file or exact date is needed.'
+   :'These choices are optional. They stay here unless you add them to your message.';
+ const dest=document.getElementById('caption-free-destination'),link=document.getElementById('caption-free-link');
+ dest.hidden=!route;
+ if(route){link.href=route[1];link.textContent=route[2];}else{link.removeAttribute('href');link.textContent='';}
+ captionStatus.textContent=route
+   ? (captionInserted?'Your edited message is kept on this page, but cannot be sent for this choice.':'No inquiry is needed for this choice. If you have an unsent draft, it stays here.')
+   : captionInserted?'Details previously added stay editable in your message.':'';
+}
+function removeUneditedCaptionDetails(){
+ if(captionInserted && note.value.endsWith(captionInserted)){
+   note.value=note.value.slice(0,-captionInserted.length);
+   captionInserted='';
+ }
+}
+captionNeed.addEventListener('change',()=>{
+ if(captionNeed.value!=='ready')removeUneditedCaptionDetails();
+ updateHint();
+});
+note.form.addEventListener('submit',event=>{
+ if(!captionOutsidePilot())return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ captionNeed.focus();
+},true);
+document.getElementById('caption-add-brief').addEventListener('click',()=>{
+ if(feedback||s.value!=='caption-preflight'||captionNeed.value!=='ready')return;
+ if(captionInserted&&!note.value.endsWith(captionInserted)){
+   captionStatus.textContent='Your existing message was edited. Update those details directly in the message.';
+   return;
+ }
+ const base=captionInserted?note.value.slice(0,-captionInserted.length):note.value;
+ const deadlines={week:'Within one week',month:'In one to four weeks',unscheduled:'Not scheduled yet'};
+ const deadline=deadlines[captionDeadline.value];
+ const addition=(base?'\n\n':'')+'Scope: I have one English-language SRT delivery spec.'
+   +(deadline?' Next delivery: '+deadline+'.':'')
+   +(captionPrice.checked?' I would consider US$19 if my brief is in scope.':'');
+ if(base.length+addition.length>note.maxLength){
+   captionStatus.textContent='There is not enough room. Shorten your message or add the details manually.';
+   return;
+ }
+ captionInserted=addition;note.value=base+addition;
+ captionStatus.textContent='Details added to your editable message. Nothing has been sent.';
+});
+function updateHint(){
+ redirectFit.hidden=feedback||s.value!=='redirect-desk';
+ if(redirectFit.hidden){
+   if(manualCounts&&note.value.endsWith(manualCounts))note.value=note.value.slice(0,-manualCounts.length);
+   manualCounts='';manualQuote=null;
+   redirectCount.value=redirectFlagged.value=redirectStatus.textContent='';
+   redirectFree.hidden=true;
+ }
+ captionFit.hidden=feedback||s.value!=='caption-preflight';
+ if(captionFit.hidden && captionInserted){
+   removeUneditedCaptionDetails();
+   captionInserted='';
+ }
+ const freeCaption=captionOutsidePilot(),sendFields=document.getElementById('inquiry-send-fields');
+ sendFields.hidden=sendFields.disabled=freeCaption;
+ if(s.value!=='print-size-check'&&printBrief){
+   if(note.value.startsWith(printBrief+'\n\n'))note.value=note.value.slice(printBrief.length+2);
+   countsNotice.hidden=true;printBrief='';
+ }
+ if(s.value!=='redirect-desk'&&localCounts){
+   if(note.value.startsWith(localCounts+'\n\n'))note.value=note.value.slice(localCounts.length+2);
+   countsNotice.hidden=true;localCounts='';
+ }
+ const large=s.value==='redirect-desk' && (manualQuote??customQuote);
+ const routes=['pilot-mode','feedback-mode'].map(id=>document.getElementById(id));
+ const eligible=s.value&&!s.selectedOptions[0]?.hasAttribute('data-feedback-only');
+ for(const [i,link] of routes.entries()){
+   const isFeedback=i===1,query=new URLSearchParams();
+   if(s.value&&(isFeedback||eligible))query.set('tool',s.value);
+   if(isFeedback)query.set('purpose','feedback');
+   else if(large)query.set('purpose','custom-quote');
+   if(feedback===isFeedback){link.setAttribute('aria-current','page');link.removeAttribute('href');}
+   else {link.removeAttribute('aria-current');link.href='/inquire/'+(query.size?'?'+query:'');}
+ }
+ const offer=document.getElementById('offer-summary'),purpose=document.getElementById('purpose');
+ const preview=previews[s.value],previewRow=document.getElementById('preview-row'),link=document.getElementById('delivery-preview');
+ previewRow.hidden=feedback || freeCaption || !preview;
+ if(!previewRow.hidden){
+   link.href=preview[0];
+   link.textContent=large?'Preview a small example of the review format':preview[1];
+ }else{link.removeAttribute('href');}
+ const topicHint=feedback && topicHints[topic];
+ const brief=topicHint && topicHint[0]===v && topicHint[0]===s.value
+   ?topicHint[1]:(feedback?feedbackHints:pilotHints)[s.value]||'A short description is enough; no client files needed.';
+ document.getElementById('scope-hint').textContent=brief;
+ note.placeholder=!feedback && s.value==='print-size-check'
+   ?'Example: 6 artworks, mostly 3600 × 4800 px. Buyers ask about 12 × 16 in and 30 × 40 cm.' : '';
+ offer.textContent=large?'Custom quote: your file is outside the US$19 pilot limits. We’ll confirm scope and price before work.':(!feedback && !freeCaption && offers[s.value])||'';
+ offer.hidden=!offer.textContent;
+ purpose.value=feedback?'feedback':large?'custom-quote':'';
+ purpose.disabled=!purpose.value;
+ if(!captionFit.hidden)showCaptionChoice();
+}
+s.addEventListener('change',updateHint);updateHint();document.getElementById('request-modes').hidden=false;</script><script defer src="/inquire/submit.js?v=lock-inflight1"></script></html>

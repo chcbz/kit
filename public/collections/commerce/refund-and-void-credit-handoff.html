@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check refund components and follow up voided label credits | Kit</title>
+<meta name="description" content="Two examples for web stores: find refund errors hidden by a matching order total, and follow up a voided shipping label without guessing which credit belongs to it.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/refund-and-void-credit-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Separate customer refunds from carrier credits</h1>
+  <p>A customer refund reverses part of an order. A carrier credit reverses some or all of a label charge. Review them against different records so a matching total on one side does not hide an open item on the other.</p>
+  <h2>Example 1: The total matches, but the goods tax is over</h2>
+  <p>One order records 100.00 merchandise and 10.00 merchandise tax, plus 10.00 shipping and 1.00 shipping tax. Two refunds total 121.00, exactly the amount of the original order. But the refunds returned 98.00 merchandise and 12.00 merchandise tax. The missing 2.00 on one component cancels the overage on the other.</p>
+  <p><a href="/tools/order-refund-component-ceilings/#example">Check the fictional refund by component</a>. Use posted amounts from one currency with discounts already reflected and taxes separated. The checker reports overages, not what you should refund next.</p>
+  <p>In the sample, original goods tax is 10.00 and posted goods tax is 12.00. The first threshold crossing is refund TSV line 3. Swap the two refund rows and run it again: the total and overage are unchanged. Use the line to find the crossing in your supplied list, not to assign blame or decide which payment to reverse.</p>
+  <p>For your own records, open the two UTF-8 TSVs in the checker or paste their rows. For a colleague who already has the source files, download the line-only handoff CSV after running the check. In the sample, the CSV points to order line 2 and refund line 3 without sharing IDs or amounts. Keep blank lines in place when looking up the rows.</p>
+  <h2 id="shopify-allocation-readback">Shopify: read back merchandise and shipping discounts separately</h2>
+  <p>Diagnosing a code before an order exists? Use the <a href="shopify-discount-code-triage.html">cart and checkout QA worksheet</a> to separate an invisible input, a rejected code and an amount mismatch.</p>
+  <p>A discount application's rule or percentage is not the money allocated. In a saved order response, take <code>discountApplication.index</code> and <code>allocatedAmountSet</code> from each item or shipping line's actual allocation, then <a href="/tools/shopify-order-discount-allocation-tieout/#example">summarize the captured rows locally</a>. Use one order, and keep shop and presentment money in separate columns.</p>
+  <p>The fictional item amounts total USD 1.50 in shop money and KWD 0.461 in presentment. Shipping totals are USD 2.00 and KWD 0.615. Those totals do not establish checkout eligibility, discount code behavior, refunded money, or how order-level totals should be reconstructed.</p>
+  <h2>Example 2: An unlinked credit is not a confirmed settlement</h2>
+  <p>There is a 2.00 linked credit against a 5.00 expected label refund. Another credit of 3.00 has no label identifier. Even though the amount fits, keep it unlinked. At the example's seven-day cutoff, the 3.00 outstanding goes into follow-up.</p>
+  <p><a href="/tools/voided-label-credit-followup/#example">Run the fictional voided-label follow-up</a>. Enter your own follow-up threshold and use explicit carrier references. Dates and expected amounts come from your records, not from a promised carrier policy.</p>
+  <p>Download the exceptions CSV to hand off positions without sending label or transaction IDs. In the example, voids line 2 needs follow-up, voids line 3 is not yet due, and credits line 3 lacks a link. Keep the original two tables unchanged when looking up those line numbers.</p>
+  <p>Both checks run in your browser. Use <strong>Clear example</strong> to replace the entire fictional input with your own data. Nothing is approved, posted, or uploaded by these checks.</p>
+  <section id="refund-period-cutoff">
+    <h2>Month end: equal refund totals can contain different refunds</h2>
+    <p><a href="refund-period-cutoff-example.csv" download>Download a four-refund practice CSV</a>. For December 2026, grouping by order date includes DEMO-1 and DEMO-2. Grouping by refund processing date includes DEMO-1 and DEMO-3. Both add up to USD 100.00, but DEMO-2 belongs to January by processing date and DEMO-3 belongs to November by order date.</p>
+    <p>To reproduce this in the <a href="/tools/bank-csv-posted-date-cutoff-review/">two-date cutoff checker</a>, clear its example and open the practice CSV. Use <code>order_date</code> for Transaction date, <code>refund_processed_date</code> for Posted date, and <code>refund_amount</code> for Amount. Choose December 1–31, 2026 (inclusive), comma separation and dot decimals. The report identifies source lines 3 and 4 even though the period totals match.</p>
+    <p>The practice dates are already in one reporting timezone, and refunds are positive magnitudes in one currency. On real exports, use the date your report contract calls for; keep missing dates unresolved. In Shopify, <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/Refund"><code>Refund.createdAt</code></a> records when the refund object was created. Do not treat it as proof of processing or bank settlement. The checker does not infer dates, decide what should be booked or reconcile payouts.</p>
+    <p lang="zh-CN">同样是 100 美元，按下单日和退款处理日选出的退款却不同。可用虚构 CSV 复现：按两种口径分别产生第 3、4 行的跨期差异。缺失日期留待核实，不拿下单日补，也不把退款对象创建日当到账日。</p>
+  </section>
+  <section id="before-sending">
+    <h2>Before sending: check promises in a drafted return reply</h2>
+    <p>A posted refund and a draft promise are different things. A balanced refund report cannot tell you whether the reply promises a return window the policy does not allow. Use the approved policy version for the case, then separate wrong wording from missing facts and from decisions only your team can make.</p>
+    <p><strong>Fictional policy:</strong> §2: customers may request a return of an unopened item within 30 days of delivery. §4: final-sale items are excluded. §5: requesting a return does not approve the refund. These are practice rules, not a policy template for your store.</p>
+    <p><a href="return-reply-policy-exercise.csv" download>Download the three-ticket practice worksheet</a>. For each draft, enter one status (<code>mismatch</code>, <code>needs_decision</code>, or <code>no_issue_found</code>), a clause, and the evidence or next check. Work in a local copy; do not upload real tickets here.</p>
+    <details><summary>Check the fictional answers</summary>
+      <dl>
+        <dt>DEMO-101 · Mismatch · §2</dt><dd>The draft promises 60 days even though the approved window is 30. The customer may still be within the window today; that does not make the promise correct.</dd>
+        <dt>DEMO-102 · Needs a decision · §2, §4</dt><dd>Missing final-sale status is not evidence of eligibility. The agent checks that fact before making a promise.</dd>
+        <dt>DEMO-103 · No issue found · §2, §5</dt><dd>The draft describes the request window and does not approve a refund. Only the supplied fictional facts were checked; the agent still owns the sending decision.</dd>
+      </dl>
+    </details>
+    <p>Use the arithmetic check above only if a refund was actually posted. The worksheet does not connect to your inbox, send replies, approve a return, or collect contact details.</p>
+  </section>
+</main>
+</html>

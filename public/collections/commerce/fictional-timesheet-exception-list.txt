@@ -1,0 +1,10 @@
+FICTIONAL EXAMPLE — TIMESHEET EXCEPTION LIST
+Scope: Two final exports covering the same fictional period. Match by agreed entry key.
+Unit: minutes. Direction below is File B minus File A.
+File A total: 960. File B total: 960. Equal totals do not mean matching rows.
+
+Entry 01 | A page 1 line 4: 480 | B page 1 line 7: 450 | B minus A: -30
+Entry 02 | A page 1 line 5: 480 | B page 1 line 8: 510 | B minus A: +30
+
+No missing or duplicate keys in this fictional sample. Keep ambiguous keys unresolved.
+Neither source is presumed correct. Review the cited lines; no hours or pay were changed.

@@ -1,0 +1,5 @@
+nav.breadcrumbs{display:block;font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+nav.breadcrumbs ol{display:flex;flex-wrap:wrap;gap:.35rem 1.15rem;list-style:none;margin:.5rem 0;padding:0}
+nav.breadcrumbs li{margin:0;position:relative}
+nav.breadcrumbs li+li::before{content:"";position:absolute;top:.52em;left:-.73rem;width:.3em;height:.3em;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+nav.breadcrumbs li[aria-current=page]{font-weight:650}

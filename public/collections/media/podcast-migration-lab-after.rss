@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Fictional Release Lab</title>
+    <link>https://new.example/</link>
+    <description>Fictional Kit exercise. URLs are not meant to be fetched.</description>
+    <generator>Kit fictional migration lab 2026-12-05</generator>
+    <itunes:type>serial</itunes:type>
+    <itunes:new-feed-url>https://new.example/release.xml</itunes:new-feed-url>
+    <item><title>Sound Log</title><guid isPermaLink="false">lab:moved-two</guid><itunes:season>1</itunes:season><itunes:episode>2</itunes:episode><enclosure url="https://audio.example/2.mp3" length="4200000" type="audio/mpeg"/></item>
+    <item><title>Field Notes</title><guid isPermaLink="false">lab:one</guid><itunes:season>1</itunes:season><itunes:episode>1</itunes:episode></item>
+  </channel>
+</rss>

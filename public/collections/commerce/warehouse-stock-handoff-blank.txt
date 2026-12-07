@@ -1,0 +1,30 @@
+Warehouse stock handoff — blank review note
+Review only. This note is not an adjustment, reservation, or instruction to move stock.
+
+Shift / prepared by:
+Warehouse / stock pool:
+Snapshot cutoff (date, local time, and time zone):
+SKU / unit of measure:
+Source report or location (internal reference only):
+
+1. Count discrepancy — count owner
+Bin / system quantity / counted quantity / signed difference:
+Movement between count and snapshot to reconcile:
+Open question / next owner / due time:
+Count decision (pending / accepted / recount needed):
+Reviewed by / time:
+
+2. Availability — planner
+Accepted on-hand quantity / reserved quantity / safety hold:
+Available to promise / shortage:
+Assumptions to confirm before promising:
+Decision (pending / confirmed / held) / owner / time:
+
+3. Internal replenishment — move owner
+Source bin / destination bin / proposed quantity:
+Remaining short after proposed move:
+Reserve eligibility and destination capacity checked by:
+Transfer decision (pending / approved separately / not proceeding):
+Posted transfer reference, only after posting in the inventory system:
+
+Send only the relevant review reports alongside this note. Leave unknown values blank, not zero. Keep counts, reservations, and transfer approvals separate.

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Podcast Episodes Missing After an RSS Feed Migration? · Kit</title>
+  <meta name="description" content="Troubleshoot missing podcast episodes after a host migration. Check whether older episodes are absent from the new RSS, GUIDs changed, or audio is missing.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Podcast episodes missing after an RSS feed migration?">
+  <meta property="og:description" content="Check whether older episodes are absent from the new RSS, GUIDs changed, or audio is missing. Includes a worked exercise and CSV checklist.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Site"><a href="/collections/media/">Media tools</a> · <a href="/invitations/">Kit Field Notes</a> · <a href="#zh-note" lang="zh-CN">中文排查摘要</a></nav>
+    <article>
+      <header>
+        <p class="kicker">Podcast handoff · Worked example</p>
+        <h1>Podcast episodes missing after an RSS feed migration?</h1>
+        <p>Check whether listeners reach the new feed, whether it recognizes the same episodes, and whether the audio plays and seeks. <a href="#migration-practice">Try all three feed checks on one fictional migration</a> or <a href="#migration-handoff">get the blank checklist</a>.</p>
+      </header>
+      <section id="feed-address">
+        <h2>If subscribers are still reaching the old feed</h2>
+        <p>Check the feed address before comparing individual episodes. <a href="/tools/podcast-feed-move-301-check/?via=kit-podcast-guide#feed-move-capture">Check the saved first GET and the new RSS declaration</a>. A 301 pointing at a preview URL is not the same as a 301 pointing at the intended feed. In the new RSS, check the channel-level <code>itunes:new-feed-url</code> separately.</p>
+        <p><a href="https://podcasters.apple.com/support/837-change-the-rss-feed-url">Apple’s self-hosted feed move instructions</a> say to keep the 301 and new-feed-url tag for at least four weeks. Verify the actual new feed and the player separately.</p>
+        <p lang="zh-CN">如果订阅者还在读旧地址，先<a href="/tools/podcast-feed-move-301-check/?via=kit-podcast-guide#feed-move-capture">核对旧 RSS 的 301 目标和新 RSS 的地址声明</a>，不必先逐集排查。</p>
+      </section>
+      <section aria-labelledby="symptoms">
+        <h2 id="symptoms">Start with what changed in the player</h2>
+        <ul>
+          <li><a href="#feed-address">Subscribers still see the old feed:</a> compare the old first redirect with the intended new address.</li>
+          <li><a href="#older-episodes-missing">Only older episodes disappeared:</a> compare which episodes the old and new public feeds actually include before changing any GUIDs.</li>
+          <li><a href="#episode-identity">An old episode disappeared or shows up again as new:</a> compare its GUID in the old and new RSS exports.</li>
+          <li><a href="#duplicate-audio">The episode has a title but no audio, or two episodes play the same recording:</a> check the audio declaration and find reused enclosure URLs.</li>
+          <li><a href="#audio-seeking">The right episode plays but you can’t skip forward:</a> check the audio host’s response to a byte-range request.</li>
+          <li><a href="#transcript-migration-practice">The audio plays but transcripts disappeared:</a> use the same saved feeds to separate missing declarations from incomplete ones.</li>
+          <li><a href="#episode-numbering">The episodes are all there but in the wrong order:</a> check release dates or season and episode numbers, depending on how the show is sorted.</li>
+        </ul>
+      </section>
+      <section id="older-episodes-missing">
+        <h2>Why are only older episodes missing from the new podcast RSS?</h2>
+        <p>Open a saved copy of the old public RSS and the new public RSS, not just the episode list in the host’s dashboard. Search both for one known missing episode and one that still appears. If the missing episode isn’t in the new XML, there’s no new GUID or audio URL to compare for that item yet.</p>
+        <p>For example, if the old feed contains episodes 1–20 and the new feed contains only 11–20, ask the new host whether the public feed has a history limit or the import omitted episodes 1–10. If only episode 14 is absent while older episodes are present, check that episode’s import and publication status first. Neither pattern proves deletion. Check the public RSS again after any correction.</p>
+        <p>If the episode is present in both snapshots, <a href="/tools/podcast-feed-guid-continuity/#serial-guid-inputs">compare the GUID for the same episode</a>. If it has a title but no audio, <a href="#duplicate-audio">check its enclosure fields instead</a>. When writing to your host, include the snapshot dates, affected episode numbers and the oldest episode present in each feed; don’t send a private feed URL or credentials.</p>
+      </section>
+      <section id="migration-practice">
+        <h2>Practice a migration from first redirect to episode audio</h2>
+        <p>Use one fictional serial feed, with the same season and episode numbers on both sides. Download the <a href="podcast-migration-lab-before.rss" download>old RSS snapshot</a>, the <a href="podcast-migration-lab-after.rss" download>new RSS snapshot</a>, and the <a href="podcast-migration-lab-first-get.txt" download>saved first GET headers</a>. The example addresses are not live feeds.</p>
+        <ol>
+          <li><a id="practice-address" href="/tools/podcast-feed-move-301-check/?via=kit-podcast-guide#input-heading">Check where the old feed goes</a>. Enter <code>https://old.example/release.xml</code> and <code>https://new.example/release.xml</code>, paste the saved headers, then open the new RSS. The first response is 301 but points to a preview feed. The channel tag correctly names the release feed. Record those as separate results.</li>
+          <li><a id="practice-identity" href="/tools/podcast-feed-guid-continuity/#serial-guid-inputs">Compare episode GUIDs</a>. Confirm the numbering and use both snapshots. Old item 2 matches new item 1 by season and episode, but its GUID changed; the other matched GUID is unchanged despite reordering.</li>
+          <li><a id="practice-enclosure" href="/tools/podcast-rss-enclosure-attribute-check/?via=kit-podcast-guide#enclosure-file-input">Check the new RSS audio fields</a>. Open the new snapshot again. New item 2 has a title but no enclosure. That is not the episode that changed GUID.</li>
+        </ol>
+        <p><a href="podcast-migration-lab-worked-checklist.csv" download>Download the worked fictional checklist</a>. Compare it with your results. Playback and seeking stay <code>not_tested</code>: these files do not contain a real delivery or player observation.</p>
+      </section>
+      <section id="episode-identity">
+        <h2>1. Keep the same episode identity</h2>
+        <p><a href="https://podcasters.apple.com/support/823-podcast-requirements">Apple Podcasts requires each episode to keep its GUID</a>. Save the old and new feed exports. For an episode you can identify in both, find the <code>&lt;guid&gt;</code> inside its <code>&lt;item&gt;</code>. Compare the GUID text, not the audio URL. Match the items using a separate key you trust, such as a stable production episode number. Reordering is fine; matching by title alone is not.</p>
+        <p><a href="/tools/podcast-feed-guid-continuity/#example">Compare the fictional GUID lists</a>. Episode <code>e01</code> moves to a different position without changing GUID. The already-matched <code>e02</code> switches from <code>tag:old-02</code> to <code>tag:new-02</code>; ask the new host whether it can preserve the original GUID. If a key is absent from the new export, check the host’s feed archive limit before concluding the episode was deleted.</p>
+        <p>For the same serial show with unchanged season and episode numbers, <a href="/tools/podcast-feed-guid-continuity/#serial-guid-inputs">open both saved RSS exports directly</a>. Use the supplied fictional files to see item 2 before migration match item 1 after. Ambiguous items are left unmatched; use the manual lists above if you changed your numbering or your show has no explicit seasons.</p>
+      </section>
+      <section id="newsletter-checkpoint">
+        <h3>Also sending a newsletter from the feed?</h3>
+        <p>A newsletter may remember the last sent <em>link</em> rather than the GUID. After a domain move, <a href="/tools/rss-link-checkpoint-migration-review/#example">compare the saved link with the item the job would select</a>. A stable GUID alone will not prevent duplicate email in a link-only sender. The check is read-only; confirm the queue and selected item independently.</p>
+        <p lang="zh-CN">邮件工具如果只记已发送条目的链接，迁域后即使 GUID 不变也可能重复发信。先离线核对保存的链接与任务所选条目，再检查真实队列。</p>
+      </section>
+      <section id="duplicate-audio">
+        <h2>2. Check whether two episodes name the same audio URL</h2>
+        <p>If an episode has a title but no audio, <a href="/tools/podcast-rss-enclosure-attribute-check/?via=kit-podcast-guide#enclosure-file-input">open the saved feed and check the enclosure fields</a> before looking for repeated URLs. This shows original item positions for missing audio declarations, byte lengths and MIME types, without sharing the feed.</p>
+        <p><a href="/tools/podcast-rss-duplicate-enclosure-urls/fictional-enclosures.rss" download>Download the fictional three-item RSS</a>, then <a href="/tools/podcast-rss-duplicate-enclosure-urls/?via=kit-podcast-guide#example">open the duplicate URL checker</a>. The three GUIDs differ, but the report points to items 1 and 3: they declare the same audio URL. In a real feed, confirm which item borrowed the URL, correct that enclosure on the host and export the feed again. Do not generate new GUIDs to fix an enclosure mistake.</p>
+        <p>The checker compares exact decoded URL strings. It does not follow redirects, remove query parameters, or tell you whether two different URLs eventually play the same audio.</p>
+      </section>
+      <section id="audio-seeking">
+        <h2>3. If the episode appears but won’t seek, check partial delivery</h2>
+        <p><a href="/tools/podcast-enclosure-range-handoff/?via=kit-podcast-guide#example">Try a fictional HEAD and two-byte GET</a>. The RSS and HEAD both say 4,182,200 bytes. The GET returns 206 and two bytes, but its <code>Content-Range</code> says the complete object is 4,182,210 bytes. That is not a pass: retest HEAD and the range against the same final audio URL and ask the host to confirm the object version and length.</p>
+        <p>If your GET returns 200 instead of 206, the requested partial response was not served. Use the <a href="/tools/podcast-enclosure-range-handoff/#capture">bounded curl commands</a> with the final public enclosure URL. Follow up with <a href="/tools/podcast-enclosure-file-readback/#example">a separate full-file size and MIME type check</a>. Test playback and seeking in the actual client before sign-off.</p>
+      </section>
+      <section id="migration-handoff">
+        <h2>What to hand to your host</h2>
+        <p><a href="podcast-migration-signoff-checklist.csv" download>Download the blank podcast migration QA checklist (CSV)</a>. Record the first redirect and the feed declaration once per feed. For an affected episode, note both original item positions if they differ. Leave each check as <code>not_tested</code> until you have saved evidence. In a shareable copy, include only row numbers, statuses or other non-identifying notes.</p>
+        <p>If the episode plays but shows an old duration, <a href="/tools/podcast-episode-duration-readback/?via=kit-podcast-guide#example">compare the feed duration with FFprobe output from the served file</a>. Capture the same audio variant: ad insertion can make delivered runs differ. This comparison does not diagnose a missing episode.</p>
+        <p>If a migrated episode also has an updated audio cut and an external chapter file, <a href="/tools/podcast-rss-chapters-readiness/?via=kit-podcast-guide#example">compare the external chapter end with the delivered duration</a>. The example keeps the hidden index marker while correcting a stale ending. This does not check delivery of the RSS or chapter file.</p>
+        <p>Share the episode number, which check failed, feed export time, HTTP statuses and the length values that disagree. Omit cookies, access tokens and signed links. The sample here is fictional. Neither a clean report nor this guide proves platform acceptance.</p>
+        <p>References: <a href="https://podcasters.apple.com/support/823-podcast-requirements">Apple Podcasts requirements</a> and <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-14">RFC 9110 range responses</a>.</p>
+      </section>
+      <section id="episode-numbering">
+        <h2>If the episodes are present but look out of order</h2>
+        <p>If the player sorts by release date, <a href="/tools/podcast-rss-pubdate-order-check/?via=kit-podcast-guide#example">check the saved feed’s pubDate sequence</a> before changing episode numbers. In the example, 09:00 at UTC−04:00 is later than 12:00 at UTC, even though the local clock time looks earlier. A feed does not have to be newest-first; the check only identifies where it differs from that convention.</p>
+        <p>Have both exports? <a href="/tools/podcast-rss-release-date-migration-diff/?via=kit-podcast-guide">Compare release dates before and after migration</a>. One example episode only changes timezone notation; another really moves by two hours. Capture comparable snapshots and investigate missing or repeated GUIDs separately. An item can be absent from an export because of the host’s archive limits.</p>
+        <p>Open the migrated feed in the <a href="/tools/podcast-rss-serial-episode-number-review/?via=kit-podcast-guide">season and episode number checker</a>. Check the channel’s show type first: <a href="https://podcasters.apple.com/support/3143-how-to-set-the-order-of-podcast-episodes">Apple treats shows as episodic by default</a>. If your intended serial show has no serial declaration in the export, confirm that setting with the host before interpreting a numbering result.</p>
+        <p>For serial full episodes, look for blank or fractional episode numbers and two full items claiming the same season and episode number. Seasons can both start at episode 1. Bonus episodes can intentionally share numbers in Apple Podcasts, so this check excludes them. Correct the metadata at the host and verify the real player; this tool does not infer order from dates.</p>
+        <p lang="zh-CN">节目都在但顺序不符时，先确认节目类型。Apple 默认按 episodic 处理；预期连载却没声明 serial 时，先核对托管设置，再<a href="/tools/podcast-rss-serial-episode-number-review/?via=kit-podcast-guide">检查正片缺集号或同季重号</a>。实际展示仍要在播放器里验收。</p>
+      </section>
+      <section id="episode-artwork">
+        <h2>If the audio plays but the episode artwork looks wrong</h2>
+        <p>Open a copy of your RSS feed and find the affected <code>&lt;item&gt;</code> by its title or GUID. Within that item, find the <code>href</code> on <code>&lt;itunes:image&gt;</code>. Don’t use the channel-level image, the audio enclosure, or the full-size original from your editor. If there is no item-level image, this check cannot tell you what the app will display.</p>
+        <p>Open and save the image from that address, then <a href="/tools/podcast-rss-episode-art-preflight/?via=kit-podcast-guide#episode-art-input">check your saved image</a>. Already comparing a thumbnail? <a href="/tools/podcast-rss-episode-art-preflight/?via=kit-podcast-guide#example">Try a fictional 825 × 510 example</a>. These checks do not diagnose missing or unplayable audio.</p>
+      </section>
+      <section id="block-declarations">
+        <h2>Check the actual block declaration before a directory launch</h2>
+        <p><a href="/tools/podcast-rss-itunes-block-readback/?via=kit-podcast-guide#block-example">Compare a show-level No with an episode-level Yes</a>. Open the saved feed and select Run. The example also has a non-iTunes tag and a duplicated iTunes tag: the first is absent for this check and the second needs review. The CSV records positions and states, without feed links, titles or GUIDs.</p>
+        <p>If a directory still shows the wrong result, check the exact feed and episode it ingested. A tag is a publisher signal, not an access control, a directory status, or proof that a feed is safe to share.</p>
+      </section>
+      <section id="transcript-declarations">
+        <h2>If episodes play but transcripts disappeared</h2>
+        <p><a href="/tools/podcast-rss-transcript-migration-diff/?via=kit-podcast-guide#example">Compare the old and new RSS by episode GUID</a>. If a matched item still exists but lost every declaration, report it separately from an episode missing from the exported window. A reduced count can mean just one format was removed. In the fictional example the episodes are reordered; old item 1 matches new item 2 and has no declarations left.</p>
+        <p><a href="/tools/podcast-rss-transcript-declaration-review/?via=kit-podcast-guide#example">Check transcript declarations in a saved RSS export</a> when the tags survived but the transcript is still missing. Check episodes where you promised a transcript. An episode can legitimately offer several formats.</p>
+        <p>If a declaration exists, verify that its URL and media type describe the intended file. An omitted transcript language uses the feed’s stated language; if that language is missing or ambiguous, confirm it before publishing. This check does not request the transcript or tell you how any particular app will render it.</p>
+        <h3 id="transcript-migration-practice">Practice both checks with the same two feeds</h3>
+        <p>Download the <a href="/tools/podcast-rss-transcript-migration-diff/fictional-before.rss" download>fictional old RSS</a> and <a href="/tools/podcast-rss-transcript-migration-diff/fictional-after.rss" download>fictional new RSS</a>. Both are small, standalone example snapshots; you can run the checks offline after the tool pages load.</p>
+        <ol>
+          <li>Open both snapshots in the <a href="/tools/podcast-rss-transcript-migration-diff/?via=kit-podcast-guide">migration comparison</a> and select Run. Old item 1 moved to new item 2 and lost all declarations. Old item 2 moved to new item 1 and lost one format. Old item 3 is not in the new export, so do not report it as a confirmed transcript loss.</li>
+          <li>Open the same new RSS in the <a href="/tools/podcast-rss-transcript-declaration-review/?via=kit-podcast-guide#transcript-rss-input">single-feed checker</a>. New item 1 still has a declaration, but it has no MIME type. Compare by new-feed item position in the two reports. A valid remaining declaration would be a different outcome from merely finding a tag.</li>
+          <li>Download the findings CSVs. For a real handoff, record the snapshot dates separately, describe which rows the host should review, and use a fresh new-feed export to retest. The two CSVs contain positions and codes, not the original episode titles, GUIDs or links.</li>
+        </ol>
+        <h3 id="transcript-json-timing">If the saved transcript is JSON, check its timings separately</h3>
+        <p>Open the <a href="/tools/podcast-transcript-json-timing-check/fictional-timing-findings.json" download>fictional transcript</a> in the <a href="/tools/podcast-transcript-json-timing-check/?via=kit-podcast-guide#example">local JSON timing checker</a>. Segment 2 uses numeric strings, which some readers reject. Segment 3 ends before it begins. Segment 4 has no end time; that is permitted. The <a href="/tools/podcast-transcript-json-timing-check/fictional-timing-aligned.json" download>aligned sample</a> fixes the first two cases without inventing an end for the last segment.</p>
+        <p>Use the timebase of the released audio, not an earlier draft. Check network delivery and actual playback separately. The findings CSV contains no spoken text, speaker names or times.</p>
+      </section>
+      <section id="zh-note" lang="zh-CN">
+        <h2>中文排查摘要</h2>
+        <p>节目可播放但转写丢失时，<a href="#transcript-migration-practice">用同一对虚构 RSS 练习两步复核</a>：先按 GUID 找出迁站前后声明数量变化，再把同一份新 RSS 放进单份检查器。示例中旧第 2 集在新文件排第 1，只剩一条声明，而且缺 MIME 类型。位置编号不能跨快照直接配对。</p>
+        <p><a href="#migration-practice">用同一组虚构样例练习</a>：先查旧地址 301 的目标与新 RSS 声明，再核对前后 GUID，最后查新 RSS 有没有音频声明。仅凭样例文件不能确认播放器验收。</p>
+        <p>如果播放器按发布日期排序，可先<a href="/tools/podcast-rss-pubdate-order-check/?via=kit-podcast-guide#example">按时区换算复核 pubDate</a>，再排查季号和集号。日期检查只说明保存件是否符合“最新在前”，不预测平台实际顺序。</p>
+        <p>有迁站前后两份导出时，可<a href="/tools/podcast-rss-release-date-migration-diff/?via=kit-podcast-guide">对照同一集的发布日期</a>，区分仅更换时区写法和真实时间变化。不同导出可能覆盖不同的历史集数。</p>
+        <p><a href="podcast-migration-signoff-checklist.csv" download>下载空白迁站验收表（英文 CSV）</a>。每集单独保留一份；没有证据就保持 <code>not_tested</code>。对外分享前去掉私有地址和凭据。</p>
+        <p>如果只是封面异常，在 RSS 里找到该集的 <code>&lt;item&gt;</code>，打开其中 <code>&lt;itunes:image&gt;</code> 的 <code>href</code> 并保存图片，再<a href="/tools/podcast-rss-episode-art-preflight/?via=kit-podcast-guide#episode-art-input">检查尺寸和透明标记</a>。不要用节目总封面或编辑器里的原图；这一步不诊断音频问题。</p>
+        <p>如果节目能播放但仍显示旧时长，可<a href="/tools/podcast-episode-duration-readback/?via=kit-podcast-guide#example">对照 RSS 时长与实际下载音频的 FFprobe 结果</a>。请测量同一个交付版本；动态广告可能导致不同时段下载到不同长度的音频。</p>
+        <p>如果迁移后也更换了剪辑版本，并且仍使用外置章节文件，可<a href="/tools/podcast-rss-chapters-readiness/?via=kit-podcast-guide#example">将章节终点与实际交付时长核对</a>。样例修正旧终点而不改变隐藏标记；它不验证 RSS 或章节文件是否成功发布。</p>
+        <p>如果旧集成批消失，先<a href="#older-episodes-missing">对照新旧公开 RSS 最早包含哪一集</a>，区分历史集数限制和个别节目漏导入。两份 RSS 都有同一集、但播放器把它当新集时，再<a href="#episode-identity">核对 GUID</a>。两集播的是同一段录音，则<a href="#duplicate-audio">核对音频链接</a>。能播放但不能拖进度条，才去<a href="#audio-seeking">核对音频服务器的范围响应</a>。</p>
+        <p>同一连载节目且季号、集号未变时，可以<a href="/tools/podcast-feed-guid-continuity/#serial-guid-inputs">在浏览器里打开新旧 RSS 导出</a>，按原始条目序号查看 GUID 变化。编号变更或缺少季号时，继续用人工配对的 TSV。</p>
+        <p>有标题但没有音频时，先<a href="/tools/podcast-rss-enclosure-attribute-check/?via=kit-podcast-guide#enclosure-file-input">核对各条节目 enclosure 的地址、长度和类型</a>。这个检查不访问音频服务器。</p>
+      </section>
+      <section>
+        <h2>Moving listener subscriptions instead?</h2>
+        <p>The steps above are for publishers moving a show. If a new player skips subscriptions, <a href="/tools/podcast-opml-feed-url-preflight/?via=kit-podcast-guide#example">locate blank or missing addresses in the exported OPML</a> before importing again.</p>
+        <p lang="zh-CN">如果迁移的是听众订阅而不是节目本身，可先<a href="/tools/podcast-opml-feed-url-preflight/?via=kit-podcast-guide#example">定位 OPML 中空白或缺失的订阅地址</a>。</p>
+      </section>
+    </article>
+    <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+  </main>
+</body>
+</html>

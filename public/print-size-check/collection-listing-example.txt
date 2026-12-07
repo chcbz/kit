@@ -1,0 +1,19 @@
+BUYER GUIDE — FICTIONAL LISTING EXAMPLE
+
+Sizes are width × height. Print at 300 PPI or higher from the original
+download. The listed fits do not require stretching, cropping or upscaling.
+
+Fern.jpg — portrait, 3,000 × 4,500 px.
+Use for 4 × 6 in or 8 × 12 in prints.
+
+Jetty.jpg — landscape, 5,400 × 4,050 px.
+Use for 16 × 12 in or 40 × 30 cm prints. Turn the frame horizontally.
+
+Orbit.jpg — square, 3,000 × 3,000 px.
+Use for 8 × 8 in or 10 × 10 in prints. Filling an 8 × 10 in opening
+edge-to-edge would trim 20% of the image area. To keep the whole square,
+center an 8 × 8 in print area with 1 in above and 1 in below.
+
+Measure the mat's visible opening, not the outside of the frame. Check the
+lab's preview before ordering. These dimensions do not assess sharpness,
+colour, bleed or paper. Replace the fictional files and dimensions before use.

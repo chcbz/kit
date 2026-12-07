@@ -1,0 +1,5 @@
+[
+  {"text":"Speaker A: Check A & B.\nKeep the second line.","startMs":59999,"endMs":60120},
+  {"text":"Speaker B: Right.","startMs":60000,"endMs":60080},
+  {"text":"Speaker A: Next item.","startMs":60120,"endMs":61100}
+]

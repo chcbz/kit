@@ -1,0 +1,16 @@
+WEBVTT EXPORT HANDOFF — PRIVATE CHECKLIST
+
+Approved original / export revision:
+Delivery language / playback target:
+Same presentation timeline confirmed: [ ]
+Original and export compared for unmatched cues: [ ]
+Intentional splits, merges or retiming reviewed: [ ]
+Same-language text and markup compared if required: [ ] / not applicable
+Exact parsed text checked in the target browser if applicable: [ ] / not applicable
+Final file played near start, middle and end in its delivery player: [ ]
+Names, accents and script-specific characters checked: [ ]
+Pending questions and owner:
+Decision: [ ] ready for review  [ ] hold
+
+Do not attach subtitle contents to a shared report unless authorized.
+A matching cue count or empty findings report does not approve playback.

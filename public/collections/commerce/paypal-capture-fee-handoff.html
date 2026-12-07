@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PayPal fee missing from a paid order? Check the capture first · Kit</title>
+  <meta name="description" content="Find the fee in a saved PayPal capture. Compare missing fees, zero fees, and net versus receivable amounts with offline examples and a redacted CSV.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="PayPal fee missing from a paid order? Check the capture first">
+  <meta property="og:description" content="A three-step capture handoff: locate the fee, check the net, and share exceptions without transaction data.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header><p class="kicker">Payment handoff · Worked example</p>
+      <h1>PayPal fee missing from a paid order? Check the capture first</h1>
+      <p>A paid order can be missing a fee in your store even when the saved PayPal capture includes one. Start by separating what the capture actually says from what the store recorded. If your account was credited in another currency, <a href="#net-vs-receivable">compare net amount and receivable amount separately</a>.</p>
+    </header>
+    <section>
+      <h2>1. Compare the capture, not the order or payout</h2>
+      <p>Use a saved response from <a href="https://developer.paypal.com/docs/api/payments/v2/#captures_get">PayPal Payments v2 Get captured payment details</a>, not a whole order, a webhook envelope or a bank statement. A capture in <code>PENDING</code> may not carry a seller breakdown yet. On a completed capture, absent or null <code>paypal_fee</code> is not a documented zero. Check the original capture, the integration and the selected export before adjusting bookkeeping.</p>
+    </section>
+    <section>
+      <h2>2. Match the three reported values before resolving differences</h2>
+      <p><a href="/tools/paypal-capture-net-fee-readback/?via=kit-paypal-guide#example">Run the four fictional captures</a> or <a href="/tools/paypal-capture-net-fee-readback/fictional-captures.json" download>download their JSON</a>. For the first capture, 25.00 − 1.29 − 0.50 matches 23.21. The second has an explicit zero fee but the reported net is a cent low. The third lacks a fee, and the fourth is pending. The check skips currency conversions and does not diagnose why a mismatch occurred.</p>
+    </section>
+    <section>
+      <h2>3. Send record positions and issue codes, not the capture file</h2>
+      <p>The <a href="/tools/paypal-capture-net-fee-readback/fictional-capture-exceptions.csv" download>example exceptions CSV</a> contains only <code>record_index</code>, <code>status</code> and <code>issue_code</code>. Record 1 is the first object in the array, not the first line of JSON. A single captured payment is record 1. Keep the source order unchanged and give the CSV only to someone authorized to look up those positions. The on-screen report can show a difference and currency; the CSV deliberately omits both.</p>
+      <p>Even a clean capture check does not prove a bank deposit, a completed payout, or complete accounting data. When you have one identified payout and normalized rows, <a href="/tools/payout-itemized-net-tieout/#payout-inputs">open a local TSV in the separate payout tie-out</a> or <a href="/tools/payout-itemized-net-tieout/#example">try the fictional two-error example</a>.</p>
+      <p id="bank-not-yet-available">If the bank amount has not arrived, leave it blank. The tool can still flag the offsetting fee-row errors and generate a positions-only CSV. It explicitly marks the bank comparison as not run. Later enter the bank amount independently; a blank field is not a zero deposit.</p>
+    </section>
+    <section id="net-vs-receivable">
+      <h2>PayPal net amount vs. receivable amount: check the currencies first</h2>
+      <p>In <a href="https://github.com/paypal/paypal-rest-api-specifications/blob/main/openapi/payments_payment_v2.json">PayPal’s Payments v2 schema</a>, <code>paypal_fee</code> is in the transaction currency. A fee in the receivable currency can be reported separately as <code>paypal_fee_in_receivable_currency</code>. When the account is credited in a different currency, <code>receivable_amount</code> describes that credit and <code>exchange_rate</code> describes the conversion. The converted amount is not a second fee or evidence of a bank deposit.</p>
+      <p>In the <a href="/tools/paypal-capture-net-fee-readback/fictional-fx-capture.json" download>fictional FX capture JSON</a>, USD 25.00 gross minus USD 1.29 fee gives USD 23.71 net; the recorded credit is EUR 21.34. Don’t subtract EUR 21.34 from USD 25.00 to calculate a fee. <a href="/tools/paypal-capture-net-fee-readback/?via=kit-paypal-guide">Open the saved sample in the local checker</a>: it flags the record for separate FX review rather than estimating a cross-currency difference. The review CSV keeps only the record position, status and issue code.</p>
+    </section>
+    <section id="partial-refund">
+      <h2>PayPal refunded the money but the order still says “partially refunded”</h2>
+      <p>With multiple captures, <code>seller_payable_breakdown.total_refunded_amount</code> is cumulative for the original capture, not an order total. If a 100 order has captures of 60 and 40, a completed refund against the second capture can correctly report 40. Comparing that value to 100 does not tell you whether the first capture was also refunded.</p>
+      <p><a href="/tools/paypal-refund-capture-total-check/">Open saved capture and refund files locally</a>, or <a href="/tools/paypal-refund-capture-total-check/#example">try the 60 + 40 sample</a>. Match the refund’s <code>up</code> link to the original capture; successive cumulative values for one capture must not be added together. A missing or unlinked snapshot is not a zero refund.</p>
+    </section>
+    <section id="zh-note" lang="zh-CN">
+      <h2>中文摘要</h2>
+      <p>如果多笔捕获的订单在退款后仍显示「部分退款」，先<a href="/tools/paypal-refund-capture-total-check/">逐笔核对退款累计额与原捕获金额</a>。不要把某笔捕获的累计额当订单总额，也不要相加同一捕获的新旧累计值。</p>
+      <p>用 PayPal Payments v2 的已保存收款捕获记录核对，不用整张订单或打款单。明确为零、字段缺失和捕获待处理是不同情况。异常 CSV 只含数组中从 1 起算的记录位置、状态和问题代码；保留源文件顺序，授权同事才能定位。不要拿核对结果当作到账凭证。</p>
+      <p>如果 PayPal 用另一种币种入账，先<a href="#net-vs-receivable">区分原交易净额和换汇后入账金额</a>。不要跨币种相减来倒算手续费。</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Kit Field Notes (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "input": {
+    "name": "available",
+    "quantities": [
+      {"inventoryItemId":"gid://shopify/InventoryItem/501","locationId":"gid://shopify/Location/101","quantity":9,"changeFromQuantity":7},
+      {"inventoryItemId":"gid://shopify/InventoryItem/501","locationId":"gid://shopify/Location/102","quantity":9,"changeFromQuantity":6},
+      {"inventoryItemId":"gid://shopify/InventoryItem/501","locationId":"gid://shopify/Location/103","quantity":9,"changeFromQuantity":null}
+    ]
+  }
+}

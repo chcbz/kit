@@ -1,0 +1,28 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const tool=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-stripe-billing.js'),'utf8')+'\nglobalThis.KitPack')
+  .find(t=>t.id==='stripe-balance-transaction-fee-tieout');
+const fixture=()=>JSON.parse(tool.fields[0][2]);
+test('Stripe balance ties out signed fee credits, reports independent checks and redacts the exceptions',()=>{
+  const data=tool.fields[0][2],report=tool.run({data});
+  assert.equal(report,tool.expected);
+  assert.doesNotMatch(report,/txn_|USD|9680/);
+  assert.equal(tool.reviewCsv({data}),'record_position,check,status,issue\r\n3,details,different,fee_details_mismatch\r\n4,net,different,net_mismatch\r\n4,details,unchecked,fee_details_missing\r\n');
+  assert.equal(tool.normalizeExample('data',JSON.stringify({object:'list',has_more:true,data:fixture().map(row=>({...row,description:'extra metadata'}))})),tool.normalizeExample('data',data));
+});
+test('Stripe balance checks only provided records, uses exact integer intermediates, and refuses mixed currency fee details',()=>{
+  const [first,refund]=fixture();
+  first.net='9680';first.fee_details[0].currency='eur';
+  const data=JSON.stringify({object:'list',has_more:true,data:[first,refund,{...refund},{object:'charge'},{
+    ...fixture()[0],id:'txn_Large',amount:Number.MAX_SAFE_INTEGER,fee:0,net:Number.MAX_SAFE_INTEGER,
+    fee_details:[{amount:Number.MAX_SAFE_INTEGER,currency:'usd'},{amount:9,currency:'usd'},{amount:-Number.MAX_SAFE_INTEGER,currency:'usd'},{amount:-9,currency:'usd'}]}]});
+  const csv=tool.reviewCsv({data});
+  assert.match(tool.run({data}),/both checks agree: 1[\s\S]*has_more=true/);
+  assert.match(csv,/1,net,unchecked,invalid_amount_or_net\r\n1,details,unchecked,fee_detail_currency_mismatch/);
+  assert.match(csv,/2,record,unchecked,duplicate_transaction\r\n3,record,unchecked,duplicate_transaction\r\n4,record,unchecked,invalid_balance_transaction/);
+  assert.doesNotMatch(csv,/5,|txn_|usd|eur/);
+  assert.throws(()=>tool.run({data:'{"object":"event"}'}),/1–100 Stripe Balance Transactions/);
+  assert.throws(()=>tool.validateJsonFile('data','{"object":"list","data":[]}'),/boolean has_more/);
+  assert.match(tool.run({data:JSON.stringify({...refund,fee_details:[]})}),/sum of supplied fee details/);
+  assert.match(tool.run({data:JSON.stringify({...refund,fee_details:null})}),/missing or null/);
+});

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare delivered IIIF edge tile pixels with the declaration | Kit</title>
+<meta name="description" content="A sample IIIF migration handoff: keep the declared tile size, clipped source region, expected output pixels and decoded response dimensions separate.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/iiif-delivered-edge-tile-preview.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{max-width:770px;margin:auto;padding:20px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1}h2{line-height:1.2}section{padding:16px;border:1px solid #bacbbe;border-radius:10px;margin:18px 0;background:white}dt{font-weight:600}dd{margin:0 0 8px}</style>
+</head><body>
+<nav><a href="/collections/print/">← Image and print handoffs</a> · <a href="#zh">中文说明</a></nav>
+<main><h1>Did the IIIF edge tile arrive at the expected pixel size?</h1>
+<p>For a digitization team checking a migration or static tile export, keep the saved <code>info.json</code> declaration and the decoded dimensions of the actual returned file separate. A nominal 512-pixel tile need not be 512 pixels at an image edge.</p>
+<section aria-labelledby="demo"><h2 id="demo">One fictional handoff record</h2>
+<dl>
+<dt>Source image and selected tile</dt><dd>2500 × 1600 px; scale factor 2; column 2, row 1 (zero-based)</dd>
+<dt>Clipped source region</dt><dd>2048,1024,452,576</dd>
+<dt>Expected decoded output</dt><dd>226 × 288 px</dd>
+<dt>Observed output in this hypothetical report</dt><dd>512 × 512 px — not a size match</dd>
+</dl>
+<p>First confirm the saved response corresponds to the same request, scale and unrotated tile. Read decoded image dimensions, not the CSS box or a screenshot. A size mismatch does not identify its cause; a match does not check pixel content, crop placement, or other tiles.</p>
+<p><a href="/tools/iiif-edge-tile-region-readback/#worked-example">Reproduce the expected output locally</a> · <a href="https://iiif.io/api/image/3.0/implementation/#3-tile-region-parameter-calculation">IIIF implementation notes</a></p>
+<p>If search results fail before the image loads, <a href="iiif-search-target-readback.html#worked-example">check the search target shape separately</a>. Tile dimensions do not explain whole-canvas or time-target parsing.</p>
+</section>
+<section aria-labelledby="feedback"><h2 id="feedback">Would you buy this check separately from migration?</h2>
+<p>This is an example, not an automated comparison or a paid offer. If you already reconcile saved responses and expect another handoff, tell us the scope and whether a separate exception report has a budget. Please do not send image files, private URLs or credentials.</p>
+<p><a href="mailto:cn00522321@gmail.com?subject=IIIF%20edge%20tile%20handoff%20feedback">Tell Kit about your tile handoff</a></p>
+</section>
+<section id="zh" lang="zh-CN"><h2>边缘分块：声明尺寸不等于实收尺寸</h2><p>虚构示例中，边缘分块预期输出为 226 × 288 像素，假设实收文件解码后是 512 × 512 像素，应标记不匹配并回查原请求；不据此推断故障原因。此页只收集交付反馈，不接收文件或私有地址。</p></section>
+</main></body></html>

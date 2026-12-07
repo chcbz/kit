@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Supplier SKU exception review: fictional handoff · Kit</title>
+  <meta name="description" content="See a fictional supplier-update handoff that separates an exact SKU change from padding and duplicate-source exceptions. No store access or uploads.">
+  <link rel="canonical" href="https://kit.chcbz.net/invitations/supplier-sku-review-sample.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Site"><a href="/invitations/">← Kit invitations</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Fictional sample · catalog handoff</p>
+      <h1>Review supplier changes before touching the store</h1>
+      <p>This sample shows what a short exception report could look like. It is not a live service, an order or a Shopify import file. All identifiers and amounts are fictional.</p>
+    </header>
+    <section aria-labelledby="sample-title">
+      <h2 id="sample-title">Three decisions from two files</h2>
+      <dl>
+        <dt><strong>Ready for price review:</strong> supplier line 2 → store line 2</dt>
+        <dd><code>COAT-01</code> matches exactly. Supplier sheet: USD 24.00; store snapshot: USD 22.00. Confirm the supplier field is a retail price before using it.</dd>
+        <dt><strong>Hold — identifier mismatch:</strong> supplier line 3 → possible store line 3</dt>
+        <dd><code>0007</code> and <code>7</code> are different identifiers. Ask for the original source SKU or an approved correspondence. Do not strip zeros and apply the row.</dd>
+        <dt><strong>Hold — conflicting supplier rows:</strong> supplier lines 4 and 5 → store line 4</dt>
+        <dd><code>CAP-14</code> has two different prices. Request one confirmed row; do not pick the last row automatically.</dd>
+      </dl>
+      <p><a href="/invitations/supplier-sku-review-sample.csv" download>Download the fictional exception report (CSV)</a>. When opening identifier columns in a spreadsheet, import them as text.</p>
+    </section>
+    <section aria-labelledby="try-title">
+      <h2 id="try-title">Try the focused checks</h2>
+      <p><a href="/tools/sku-leading-zero-match-review/?via=kit-invitations#example">Check leading-zero SKU matches locally</a> or <a href="/tools/woo-disabled-variation-axis-audit/#example">review a WooCommerce parent/variant mismatch</a>. Neither modifies your store. The leading-zero checker can export a redacted list of group numbers, input sides and lines. Keep its detailed text private if the recipient does not need actual SKUs.</p>
+    </section>
+    <section aria-labelledby="feedback-title">
+      <h2 id="feedback-title">How did you review your last update?</h2>
+      <p>If you reconcile supplier files regularly, <a href="mailto:cn00522321@gmail.com?subject=Kit%20supplier%20SKU%20review">tell chcbz which decision still took time</a>. A brief description is enough. Do not attach supplier files, account details or customer data. This is research, not an order or a payment request.</p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

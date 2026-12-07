@@ -1,0 +1,7 @@
+state	label	device	planned_basename	capture_status
+001	Welcome	desktop	desktop-001.png	not checked
+001	Welcome	mobile	mobile-001.png	not checked
+002	Questions	desktop	desktop-002.png	not checked
+002	Questions	mobile	mobile-002.png	not checked
+003	Confirmation	desktop	desktop-003.png	not checked
+003	Confirmation	mobile	mobile-003.png	not checked

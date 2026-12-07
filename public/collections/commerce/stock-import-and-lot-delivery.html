@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check posted stock movements and lot shelf life at delivery | Kit</title>
+<meta name="description" content="Two warehouse handoff examples: audit one stock import by source row, then check lot expiry against the receiving date and buyer’s minimum days.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/stock-import-and-lot-delivery.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>A stock balance does not prove the import posted as planned</h1>
+  <h2 id="import-readback">Read back the import by batch and source row</h2>
+  <p>Export the intended signed inventory changes and the posted ledger. Keep the import batch and source-row references as text. This comparison requires both keys; if your export hides those keys, ask for the detailed reference export rather than assuming an adjustment with the same quantity is yours.</p>
+  <p><a href="/tools/stock-import-movement-readback/#example">Try the synthetic stock ledger</a>. The row for B2 has the expected decrease but is posted to WEST instead of EAST. C3 has two posted rows with the same source reference; review the source system to distinguish a valid split, a repeated export row, and a double posting. An untagged movement is excluded, not attributed. The report is not an adjustment file.</p>
+  <p><a href="/tools/stock-import-movement-readback/#worked-example">Open the two-row InvenTree discussion example</a> and download the stock movement exceptions CSV. Plan and ledger line 3 indicate the warehouse mismatch, and ledger line 4 has no proven batch. Share those positions and issue codes rather than stock identifiers or quantities. Keep the exact input revisions so the positions remain useful.</p>
+  <h2 id="lot-receipt">Compare the allocated lot with the expected receipt date</h2>
+  <p>Use the customer’s agreed minimum days, not the internal warning horizon. <a href="/tools/lot-receipt-shelf-days-review/#example">Try the three fictional allocations</a>: a lot expiring January 9 meets a 30-day minimum for December 10 receipt; January 8 is one day short. A lot without a reported expiry remains unverified. Recheck after a receipt date moves.</p>
+  <p>Download the receipt exceptions CSV to hand back lines 3 and 4. One row is short by a day; the other has no expiry date to verify. The CSV omits lot IDs, allocation IDs and calendar dates. Keep the source TSV with the same line numbers; the first line is the header.</p>
+  <p>Neither spreadsheet is uploaded. These are read-only controls, not release approval or proof of physical condition. For an internal near-expiry pull list instead, <a href="/tools/lot-expiry-window/#example">check your own expiry horizon</a>.</p>
+</main>
+</html>

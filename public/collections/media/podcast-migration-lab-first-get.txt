@@ -1,0 +1,2 @@
+HTTP/2 301
+Location: https://new.example/preview.xml

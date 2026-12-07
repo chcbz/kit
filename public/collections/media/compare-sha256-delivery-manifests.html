@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compare two SHA-256 delivery manifests and review the differences · Kit</title>
+  <meta name="description" content="Compare sender and receiver SHA-256 manifests by exact path, or verify a received file against one expected hash. Try a downloadable exercise with two visually identical files.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/compare-sha256-delivery-manifests.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-landings1"></script>
+</head>
+<body>
+  <main data-kit-id="sha256-delivery-guide">
+    <nav aria-label="Site"><a href="/collections/media/">← Media delivery tools</a></nav>
+    <article>
+      <header>
+        <p class="kicker">Media delivery · Worked example</p>
+        <h1>Compare the sender’s and receiver’s SHA-256 manifests</h1>
+        <p>Use this when each side already has a checksum list and you need to know which paths to review. If you have just one list and the delivered files, <a href="#verify-one-file">hash a received file locally and compare it with the expected value</a>.</p>
+        <p><a href="/tools/delivery-hash-compare/#worked-example">Open the fictional delivery and select Run</a>. Kit compares the text in your browser; it does not upload either list.</p>
+      </header>
+      <section id="verify-one-file" aria-labelledby="verify-one-file-title">
+        <h2 id="verify-one-file-title">One expected hash? Verify the received file</h2>
+        <p>Download the fictional <a href="fixity-example/expected.sha256" download>expected SHA-256 manifest</a>, <a href="fixity-example/original/receipt.txt" download>original receipt</a> and <a href="fixity-example/changed/receipt.txt" download>changed receipt</a>. Save each receipt as <code>receipt.txt</code> in a different folder. Don't open and resave them before testing: some editors change line endings.</p>
+        <p>In a terminal, run the command for your system separately from each receipt's folder and compare the full 64-character result to the value in the expected manifest. Do not run either command on the manifest itself.</p>
+        <ul>
+          <li><a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash">Windows PowerShell</a>: <code>Get-FileHash -LiteralPath .\receipt.txt -Algorithm SHA256</code></li>
+          <li><a href="https://www.gnu.org/software/coreutils/manual/html_node/sha2-utilities.html">Linux with GNU coreutils</a>: <code>sha256sum -- receipt.txt</code></li>
+          <li><a href="https://perldoc.perl.org/shasum">macOS</a>: <code>shasum -a 256 -- receipt.txt</code></li>
+        </ul>
+        <p>The original matches. The changed file uses CRLF instead of LF, so it looks the same in many editors but its bytes differ. A mismatch means the received bytes don't match that expected hash; it doesn't say who changed them or whether the file is safe. For real deliveries, confirm the expected hash with the sender through a trusted channel.</p>
+        <p>The browser checker below compares two already-generated lists. It doesn't calculate the hash of the delivered file, and matching lists alone don't prove the delivered bytes match.</p>
+      </section>
+      <section>
+        <h2>Use the same starting folder and path spelling</h2>
+        <p>Pair lists taken from corresponding folder roots. For example, <code>./exports/picture.mov</code> and <code>exports/picture.mov</code> are different paths to this tool, even if the operating system resolves them to the same file. An unexpected pair of missing and extra entries can be a root, spelling, case or rename issue.</p>
+        <p>Each UTF-8 line needs a full 64-digit hexadecimal SHA-256 hash, then two spaces (text mode) or a space and <code>*</code> (binary mode), then the path. Blank lines are ignored but still count toward row numbers. BSD tagged output, GNU escaped filename lines and duplicate paths are not accepted. If an export uses those formats, regenerate compatible lists for ordinary paths rather than stripping characters or changing names in a spreadsheet.</p>
+        <p>Compare only the currently loaded lists. If a replacement file fails to open, its side is cleared; reopen a valid UTF-8 manifest or paste the correct text before running again. The other side is kept.</p>
+      </section>
+      <section>
+        <h2>Read the three exceptions before assigning follow-up</h2>
+        <dl>
+          <dt><strong>Changed:</strong> <code>picture-version.txt</code> (sender row 2, receiver row 2)</dt>
+          <dd>Same path, different listed hashes. Confirm which version was expected and have each side re-hash its actual file if needed.</dd>
+          <dt><strong>Missing:</strong> <code>mix-checklist.txt</code> (sender row 3)</dt>
+          <dd>The path is not listed by the receiver. Confirm the receiver’s export covered the intended folder before asking for a resend.</dd>
+          <dt><strong>Extra:</strong> <code>review-marker.txt</code> (receiver row 3)</dt>
+          <dd>The path is not listed by the sender. Check whether it was expected; a manifest difference is not a reason to delete an actual file.</dd>
+        </dl>
+        <p>The matching <code>delivery-notes.txt</code> stays in the full result but not the exceptions CSV. Keep the original manifests so recipients can find each physical row; add decisions in <strong>review_notes</strong>. An empty row cell means that side has no entry. A header-only CSV means no differences were found between the lists. Paths may contain client or project names; review the sheet before sharing.</p>
+      </section>
+      <section id="path-review" aria-labelledby="path-review-title">
+        <h2 id="path-review-title">Check the paths before asking for a resend</h2>
+        <p>In the fictional exercise, copy the sender list into the receiver field and add <code>./</code> before <code>mix-checklist.txt</code> on that side alone. The summary still shows one missing path and one extra path. The review note links the two physical rows because they share a listed checksum that appears only once in each manifest.</p>
+        <p>Check the folder roots or ask whether the path was renamed. The note does not establish that a file moved, that the exported lists are complete, or that the bytes on disk match. Shared checksums with multiple possible files do not produce a one-to-one hint.</p>
+      </section>
+      <section id="checksum-copy-counts" aria-labelledby="checksum-copy-counts-title">
+        <h2 id="checksum-copy-counts-title">Equal file counts can hide a missing copy</h2>
+        <p>Download the fictional <a href="/tools/delivery-hash-compare/sender-copy-example.sha256" download>sender copy-count manifest</a> and <a href="/tools/delivery-hash-compare/receiver-copy-example.sha256" download>receiver copy-count manifest</a>. <a href="/tools/delivery-hash-compare/">Open the two manifests locally</a> and run the check. Each list has three paths and the same two distinct checksums. But the sender listed two copies of the master and one cue list; the receiver lists one master and two cue lists.</p>
+        <p>Look at the exact path findings and the copy-count result separately. The copy-count findings CSV shows one fewer and one more listed copy, by checksum group. It gives the physical rows in both lists, not a claimed file-to-file mapping or the paths or digest values. A rename alone can preserve all copy counts while producing missing and extra paths. Verify the actual files and expected folder structure before choosing what to resend.</p>
+      </section>
+      <section id="design-package" aria-labelledby="design-package-title">
+        <h2 id="design-package-title">A matching design package can still be incomplete</h2>
+        <p>If the recipient needs editable artwork, first agree which source files and linked assets belong in the handoff. Adobe's <a href="https://helpx.adobe.com/illustrator/desktop/save-and-export/export-files-to-different-formats/package-files-with-fonts-and-linked-images.html">Illustrator packaging instructions</a> explain <strong>Copy Links</strong>, relinking to packaged files and <strong>Create Report</strong>. Check the list of expected items separately from the generated package report; a selected option or report is not proof that everything was included. Follow font licensing rather than copying every font.</p>
+        <p><a href="/tools/delivery-hash-compare/#worked-example">Open the fictional delivery</a>. In the sender field, remove the whole line ending in <code>mix-checklist.txt</code>. Copy that shortened list into the receiver field and select Run. The two lists match, but both omit an item from the original handoff. Keep an independent expected-items list, and have the recipient check the packaged source and its links before sign-off.</p>
+      </section>
+      <section id="tag-coverage" aria-labelledby="tag-coverage-title">
+        <h2 id="tag-coverage-title">Check whether required BagIt tag files were listed</h2>
+        <p>Use the <a href="/tools/bagit-custom-tag-coverage/#worked-example">fictional SHA-256 tag manifest</a> if you have one manifest and a separate, agreed list of tag files. The path <code>notes/100%25 reviewed.txt</code> matches <code>notes/100% reviewed.txt</code>, but <code>metadata/source.xml</code> is not listed. The <a href="/tools/bagit-custom-tag-coverage/fictional-tagmanifest-sha256.txt" download>fictional text download</a> uses placeholder digests; it is not from a real bag.</p>
+        <p>Use the tag manifest, not the payload manifest under the same root. The <a href="https://www.rfc-editor.org/rfc/rfc8493.html#section-2.2.1">BagIt specification</a> distinguishes the two. A path appearing in a list is not evidence that the file exists or that its checksum is correct. Run the receiver's actual bag validation separately.</p>
+        <p>Run the fictional example and choose <strong>Download unlisted tag rows CSV</strong>. It identifies inventory line 2 without copying the filename or checksum. Keep your inventory unchanged for line lookup. If a generation or transfer job stopped, even a header-only CSV does not tell you whether the bag is safe to resume or whether the payload is intact.</p>
+        <p><strong>Confirm which files belong outside the bag first.</strong> For example, the German Federal Archives' <a href="https://www.bundesarchiv.de/assets/bundesarchiv/de/Downloads/Unterlagen_abgeben/Film/begleitformular-digitale-neuproduktion.pdf#page=3">digital new-production form (page 3)</a> asks for a successful validation report as text or PDF outside the BagIt structure when a DCP is supplied as an optional extra. The <a href="https://www.bundesarchiv.de/unterlagen-abgeben/film-uebernahme-filmfoerderung-filmregister/abgabe-von-archivischen-sicherungskopien-gefoerderter-filme/">archive's update log</a> separately says it removed the DCP report requirement for the analogue-film digitisation workflow in June 2025. Use the current form for your submission type; don't add a required external report to the tag manifest just to make every delivery item appear there.</p>
+      </section>
+      <section id="payload-coverage" aria-labelledby="payload-coverage-title">
+        <h2 id="payload-coverage-title">Check for missing paths inside the BagIt payload</h2>
+        <p><a href="/tools/bagit-payload-manifest-inventory-review/#local-inputs">Open your manifest and data folder locally</a>. Pick the <code>data</code> folder itself, not its parent. Check the number of files the browser listed; if the browser cannot enumerate the full payload, paste an independently gathered JSON inventory with paths relative to the bag root. Don’t copy the inventory from the manifest, and don’t include directories.</p>
+        <p><a href="/tools/bagit-payload-manifest-inventory-review/#example">Run the fictional payload example</a> or download the <a href="/tools/bagit-payload-manifest-inventory-review/fictional-manifest-sha256.txt" download>sample manifest with placeholder digests</a> and <a href="/tools/bagit-payload-manifest-inventory-review/fictional-payload-inventory.json" download>independent sample inventory JSON</a>. Manifest line 1 matches after decoding the percent sign, including the trailing space. Lines 2–3 repeat a path not in the inventory; inventory item 2 has no manifest row.</p>
+        <p>Keep both lists unchanged when sharing the position-only report. Diagnose missing names first, then verify the real package and every digest with the receiver’s BagIt validator.</p>
+      </section>
+      <section id="flac-stored-signature" aria-labelledby="flac-stored-signature-title">
+        <h2 id="flac-stored-signature-title">After tagging a FLAC, an all-zero stored MD5 means unknown</h2>
+        <p><a href="/tools/flac-streaminfo-md5-handoff-review/#flac-retag-pair">Compare a real synthetic audio pair before and after adding a title</a>. This pair has unequal whole-file SHA-256 digests, equal nonzero stored audio signatures, and equal samples on independent decode.</p>
+        <p><a href="/tools/flac-streaminfo-md5-handoff-review/#example">Compare the stored signatures</a> with these two 42-byte teaching files: <a href="/tools/flac-streaminfo-md5-handoff-review/fictional-recorded-signature.flac" download>nonzero header</a> and <a href="/tools/flac-streaminfo-md5-handoff-review/fictional-unknown-signature.flac" download>zero header</a>. They have no audio frames and are not playable. Choose both files locally and run: the result is <strong>not comparable</strong>, not a confirmed mismatch or proof of damage.</p>
+        <p><a href="https://www.rfc-editor.org/rfc/rfc9639.html#section-8.2">RFC 9639</a> defines this field as the stored MD5 of unencoded audio data, or all zeros when unknown. Comparing declarations does not recompute that MD5. To verify the audio, decode and check the samples independently. To confirm exact file delivery, compare whole-file SHA-256 instead; editing tags can change the file digest even when the audio has not changed.</p>
+      </section>
+      <section id="flac-comment-blocks" aria-labelledby="flac-comment-blocks-title">
+        <h2 id="flac-comment-blocks-title">When two FLAC readers show different tags, count the comment blocks</h2>
+        <p><a href="/tools/flac-vorbis-comment-block-review/#flac-comment-examples">Check FLAC comment block positions locally</a> with two built-in examples, or <a href="/tools/flac-vorbis-comment-block-review/#flac-comment-file">open your own FLAC without uploading it</a>. To test file import, download the <a href="/tools/flac-vorbis-comment-block-review/fictional-two-comment-blocks.flac" download>two-block header</a> and the <a href="/tools/flac-vorbis-comment-block-review/fictional-one-comment-block.flac" download>one-block control</a>. Neither is playable. The first declares comments at block positions 2 and 4; the control declares one at position 3.</p>
+        <p><a href="https://www.rfc-editor.org/rfc/rfc9639.html#section-8.6">RFC 9639</a> allows at most one VORBIS_COMMENT block. This is not a count of tag values inside that block, a stored-MD5 comparison, or a check of the decoded audio. Keep the original and test the intended receiver; the check does not say which tags to keep.</p>
+      </section>
+      <section id="mp4-sync-samples" aria-labelledby="mp4-sync-samples-title">
+        <h2 id="mp4-sync-samples-title">MP4 seek previews: an empty sync list is not a missing box</h2>
+        <p><a href="/tools/mp4-sync-sample-table-readback/">Read one non-fragmented MP4&rsquo;s sync table locally</a>. Each of the three fictional files declares 12 video samples: no <code>stss</code>, a present <code>stss</code> with zero entries, or a list of three sample numbers. None of the samples is a playable movie. A missing box has an all-sync container convention; the empty explicit list is a different report.</p>
+        <p>Compare the <a href="/tools/mp4-sync-sample-table-readback/fictional-listed-sync.mp4" download>12/12 control</a> with the <a href="/tools/mp4-sync-sample-table-readback/fictional-timing-mismatch-sync.mp4" download>12/8 timing mismatch</a>. Both list sample numbers 1, 5 and 9, all within the 12 samples in the size table. The second file&rsquo;s <code>stts</code> timing counts sum to only 8. Clean sync rows do not resolve that disagreement: ask the exporter to inspect both declarations before testing playback. This checks sample counts, not timing deltas or frame contents.</p>
+        <p><a href="https://github.com/Silo-Server/silo-server/issues/5489">Silo #5489</a> documents an empty table in deliveries that repeatedly timed out during preview generation. <a href="https://github.com/electather/nama-rust/issues/1128">Nama #1128</a> separately describes using MP4 sample tables to avoid a whole-file read. This exercise does not measure seek performance or confirm that a declared sync sample is a keyframe.</p>
+      </section>
+      <section id="flac-seek-table" aria-labelledby="flac-seek-table-title">
+        <h2 id="flac-seek-table-title">A missing FLAC seek table is different from a bad one</h2>
+        <p><a href="/tools/flac-seektable-metadata-readback/">Check the table in a local FLAC</a>. Compare a <a href="/tools/flac-seektable-metadata-readback/fictional-duplicate-seektable.flac" download>duplicate point</a> and an <a href="/tools/flac-seektable-metadata-readback/fictional-ordered-seektable.flac" download>ordered control</a>: the third row changes from 4,096 to 8,192. These teaching headers have no playable audio. If there is no table, do not call the file corrupt on that basis.</p>
+        <p><a href="https://github.com/yuroyami/KiteAudio/issues/114">KiteAudio #114</a> describes a reader rejecting repeated or decreasing entries, while <a href="https://github.com/xiph/flac/issues/935">libFLAC #935</a> reports slow near-end seeking on a file without a table. This browser check measures neither decoder tolerance nor seeking performance; test the receiving player separately.</p>
+      </section>
+      <section id="webp-padding" aria-labelledby="webp-padding-title">
+        <h2 id="webp-padding-title">Distinguish a WebP boundary fault from a metadata reader fault</h2>
+        <p>Two parties can have the same checksum and still disagree about the metadata they can read. <a href="/tools/webp-riff-padding-readback/#example">Try the WebP padding check</a>: the fictional record has a nonzero pad at byte 21. Take a real export through the local file picker to check its top-level bounds, not its EXIF content.</p>
+        <p><a href="https://github.com/Comfy-Org/ComfyUI_frontend/pull/8527">A ComfyUI frontend fix</a> documents valid images whose EXIF was missed because the reader skipped the payload but not its padding. If the Kit report has no top-level findings, confirm the target reader’s version and test the exact file there. A clean report does not establish that EXIF is present or readable.</p>
+      </section>
+      <section id="object-and-archive-readback" aria-labelledby="object-and-archive-title">
+        <h2 id="object-and-archive-title">Check the transport and archive fields separately from the digest</h2>
+        <p>A 70,000,000,000-byte object would need more than 10,000 parts at 5 MiB each. <a href="/tools/s3-multipart-uniform-part-plan/#example">Try the size plan</a> and, if completing with additional checksums, <a href="/tools/s3-checksummed-part-number-review/#example">compare part numbers in their proposed completion order</a>. Neither check sends a request to storage.</p>
+        <p>A single gzip member whose payload expands to 4 GiB plus eight bytes legitimately stores <code>08 00 00 00</code> in its ISIZE field. <a href="/tools/gzip-member-isize-readback/#example">Try the size wrap example</a>; compare CRC and actual decompression separately. If the problem is a path or timestamp instead, <a href="/tools/ustar-path-field-split-review/#example">check the ustar field split</a> or <a href="/tools/zip-dos-modified-time-readback/#example">decode the ZIP legacy time words</a> without inventing a timezone.</p>
+      </section>
+    </article>
+    <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+  </main>
+</body>
+</html>

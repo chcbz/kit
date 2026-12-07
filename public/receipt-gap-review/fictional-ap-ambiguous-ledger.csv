@@ -1,0 +1,7 @@
+source_id,kind,reference,change_to_payable_usd,balance_usd
+A11,opening,,0.00,1000.00
+A12,invoice,R-007,120.00,1120.00
+A13,credit_note,R-007,-30.00,1090.00
+A14,credit_note,R-007,-10.00,1080.00
+A15,payment,PAY-003,-80.00,1000.00
+A16,closing,,0.00,1000.00

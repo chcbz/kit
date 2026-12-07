@@ -1,0 +1,46 @@
+'use strict';
+const A=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm');
+const [t]=vm.runInNewContext(fs.readFileSync(require.resolve('./free-billing-rounding-scope.js'),'utf8')+';KitPack');
+const demo=Object.fromEntries(t.fields.map(([k,,v])=>[k,v]));
+const data=(rows,extra)=>({...demo,entries:'billing_group\tduration_seconds\n'+rows.join('\n'),...extra});
+test('sample contrasts group totals and keeps exact-boundary control',()=>{
+ A.equal(t.run(demo),t.expected);
+ A.match(t.run(demo),/Group starting on line 2: 3 entries; raw 30m 00s; each entry 90m 00s; after grouping 30m 00s/);
+ A.match(t.reviewCsv(demo),/2,3,1800,5400,1800,3600\r\n5,1,1800,1800,1800,0/);
+});
+test('nearest ties round up with integer seconds; down can give a negative delta',()=>{
+ const tie=data(['g\t30','g\t30','g\t0'],{minutes:'1',direction:'nearest'});
+ A.match(t.reviewCsv(tie),/2,3,60,120,60,60/);
+ A.match(t.reviewCsv({...tie,direction:'down'}),/2,3,60,0,60,-60/);
+});
+test('case-separated groups, repeated group, and zero do not vanish',()=>{
+ const x=data(['Private\t0','private\t120','Private\t10'],{minutes:'1'});
+ A.match(t.reviewCsv(x),/2,2,10,60,60,0\r\n3,1,120,120,120,0/);
+ A.doesNotMatch(t.run(x)+t.reviewCsv(x),/private/i);
+});
+test('exclude exact sample copies even if rounding switches; reject malformed rows',()=>{
+ A.ok(t.isFictionalRun({entries:'\uFEFF'+demo.entries.replaceAll('\n','\r\n')+'\r\n'}));
+ A.equal(t.isFictionalRun(data(['g\t0'])),false);
+ for(const row of ['g\t','g\t1.5','g\t-1','g\t5\tx'])A.throws(()=>t.run(data([row])),/Line 2/);
+ A.throws(()=>t.run({...demo,minutes:'0'}),/120/);
+ A.throws(()=>t.run({...demo,direction:'other'}),/nearest/);
+});
+test('native CSV uses physical source positions, ignores breaks and non-billable records, and keeps report days separate',()=>{
+ const sample={...demo,entries:'\uFEFF'+t.csvDemo.replaceAll('\n','\r\n')+'\r\n'};
+ A.ok(t.isFictionalRun(sample));
+ A.match(t.run(sample),/Excluded 1 non-billable and 1 break/);
+ A.match(t.reviewCsv(sample),/^first_csv_line[^\r]+\r\n2,3,1800,5400,1800,3600\r\n6,1,1800,1800,1800,0/);
+ A.doesNotMatch(t.reviewCsv(sample)+t.run(sample),/Demo client|Example user|Example A|Design|2026-01/);
+});
+test('native CSV rejects partial completed records and bad quoting instead of silently dropping hours',()=>{
+ const x=entries=>({...demo,entries});
+ A.throws(()=>t.run(x(t.csvDemo.replace('0:10:00','0.16'))),/CSV line 2/);
+ A.throws(()=>t.run(x(t.csvDemo.replace('2026-01-05 09:00:00','2026-02-31 09:00:00'))),/CSV line 2/);
+ A.throws(()=>t.run(x(t.csvDemo.replace('"Design, draft"','"Design, draft"x'))),/record starting on line 2/);
+ A.throws(()=>t.run(x(t.csvDemo.replaceAll(',Yes,No,',',No,No,'))),/No billable/);
+});
+test('independent invoice-line example rounds 70 to 75 rather than 90 at a 15-minute step',()=>{
+ const input={...demo,entries:t.taskDemo,minutes:'15'};
+ A.match(t.run(input),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);
+ A.ok(t.isFictionalRun(input));
+});

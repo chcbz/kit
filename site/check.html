@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light"><title>Redirect Desk · Shopify migration CSV check</title>
+<meta name="description" content="Check a Shopify redirect CSV for loops, conflicting targets and extra hops before importing it. Download a row-numbered findings list; the CSV stays in your browser.">
+<link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#192d28;font:16px/1.55 system-ui,sans-serif}main{max-width:990px;margin:auto;padding:0 24px 36px}header{padding:18px 0;border-bottom:1px solid #c9cec4;display:flex;justify-content:space-between;align-items:center}header b{font-size:18px}.eyebrow,small{font:600 .76rem/1.4 ui-monospace,monospace;letter-spacing:.05em}.eyebrow{color:#426258;margin:32px 0 8px}h1{font-size:clamp(2.1rem,5vw,3.5rem);letter-spacing:-.052em;line-height:1.07;margin:0 0 12px;max-width:740px}p{max-width:76ch}.intro{color:#44584e;margin:0 0 24px}section{padding:22px;background:white;border:1px solid #c9cec4;border-radius:12px;margin:14px 0}h2{font-size:1.25rem;line-height:1.25;margin:0}button,.file-label{font:inherit;font-weight:650;cursor:pointer;display:inline-block;padding:9px 17px;background:white;color:inherit;border:1px solid #82938a;border-radius:7px}button:hover,.file-label:hover{border-color:#123f32;background:#eef2ec}.file-label{background:#185842;color:white;border-color:#185842}.file-label:hover{background:#134b39}button:focus-visible, input:focus-visible+.file-label,summary:focus-visible{outline:3px solid #b65e20;outline-offset:3px}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:15px 0 10px}.fine{color:#4c6156;font-size:.87rem;margin:0}.hidden-input{position:absolute;width:1px;height:1px;opacity:0}#notice{color:#84321a;margin:8px 0 0}#notice:empty{display:none}.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.head button{font-size:.87rem}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid #e1e6dd}th{background:#f4f6f1}td{overflow-wrap:anywhere}td:nth-child(2){min-width:150px}td:nth-child(3){min-width:180px}td:last-child{min-width:190px}.tag{display:inline-block;font:650 .73rem ui-monospace,monospace;padding:2px 5px;border-radius:4px}.error{background:#fae5dc;color:#7a2915}.review{background:#fff0c4;color:#65440a}code{font-size:.91em}.path{display:block}details{padding:12px 0;color:#44584e;font-size:.9rem}summary{cursor:pointer;font-weight:600}[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<header><b>↱ Redirect Desk</b><small>LOCAL EDITION / 01</small></header>
+<p class="eyebrow">MIGRATION QA &nbsp;/&nbsp; SHOPIFY CSV</p>
+<h1>Spot redirect mistakes before import.</h1>
+<p class="intro">For freelancers moving a store to Shopify. Check the redirect map for loops, conflicting targets and extra hops. Get a row-by-row fix list without connecting the store.</p>
+<section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
+<div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,text/csv"><label for="file" class="file-label">Choose CSV</label><button id="demo">Try example</button></div>
+<p class="fine">UTF-8 CSV · “Redirect from” and “Redirect to” · Up to 2 MiB / 10,000 records. Files stay in this browser. After a successful file check, we send a usage signal without filenames, URLs or CSV data.</p>
+<p role="alert" id="notice"></p></section>
+<section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title">Findings</h2><button id="download">Download findings CSV</button></div>
+<p id="summary" role="status"></p>
+<div class="scroll" id="list"><table><thead><tr><th>Record</th><th>Finding</th><th>From → To</th><th>Next step</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="fine" id="cap"></p><p><a href="sample-review.html">See how to turn findings into a client handoff</a><span id="offer" hidden> · <a id="offerLink" href="/inquire/?tool=redirect-desk"></a>. Please do not send client files.</span></p>
+<p id="signoff-next" hidden><a href="https://kit.chcbz.net/redirect-desk/signoff/?example=two-targets">See a merchant sign-off example</a>, or <a href="https://kit.chcbz.net/redirect-desk/signoff/">open the sign-off tool</a> and choose the same CSV again. The file is not carried over.</p></section>
+<details><summary>Moving from SEOPress? Prepare a Shopify map</summary>
+<p>Shopify’s CSV uses <code>Redirect from,Redirect to</code>. The <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify example CSV</a> shows a relative source and destination. Check a copy of your final map here; do not overwrite the source rules.</p>
+<p>The <a href="https://www.seopress.org/support/guides/import-redirects-from-a-csv-file/">SEOPress WordPress rules format</a> has nine fields, including status, enablement, query handling, regex and audience. It is not an equivalent two-column list. Keep inactive, temporary (302/307), gone/legal (410/451), regex, login-specific and query-sensitive rules separate for the migration owner to decide. Even a 301 rule is not automatically safe to move.</p>
+<p>For each reviewed, approved permanent path pair only, enter the old store-relative path (beginning with <code>/</code>) and the confirmed destination in the Shopify template. Do not convert absolute destinations to local paths by stripping the hostname. This checker does not convert plugin files or verify live URLs.</p></details>
+<details><summary>What this check can and cannot tell you</summary>
+<p>Local paths match exactly, including case, trailing slashes and percent encoding. Absolute destinations, queries and fragments need manual review. Duplicate pairs are checked separately from conflicting destinations. Record 1 is the header.</p>
+<p>This checks the file, not the storefront. It cannot confirm a 404, whether Shopify accepts a reserved path, or whether a destination exists. A clean report is not a launch sign-off. The findings CSV is for review, not re-import.</p></details>
+</main>
+<script src="/kit-events.js"></script><script src="./preflight.js"></script><script>
+'use strict';
+const el = id => document.getElementById(id);
+let current = [], turn = 0;
+function reset() {
+  turn++; current = []; el('result').hidden = true;
+  el('notice').textContent = ''; el('rows').replaceChildren(); return turn;
+}
+function node(tag, value, cls) {
+  const n = document.createElement(tag); n.textContent = value;
+  if (cls) n.className = cls; return n;
+}
+function show(input, name) {
+  const {count, issues} = RedirectQA.check(input);
+  current = issues;
+  const errors = issues.filter(r => r.level === 'Error').length;
+  const affected = new Set(issues.map(r => r.record)).size;
+  el('offer').hidden = affected === 0;
+  el('signoff-next').hidden = !issues.some(r => r.rule === 'Conflicting targets');
+  el('offerLink').textContent = count <= 500 && affected <= 20 ? 'Ask about a $19 review of the flagged records' : 'Ask for a custom quote: this map exceeds the $19 pilot limits';
+  el('summary').textContent = name + ' · ' + count + ' records · ' + affected + ' flagged · ' + errors + ' error findings · ' + (issues.length - errors) + ' review findings.';
+  for (const r of issues.slice(0,100)) {
+    const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
+    finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
+    paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
+    row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
+  }
+  el('list').hidden = el('download').hidden = !issues.length;
+  el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : issues.length > 100 ? 'Showing the first 100 findings. Download the CSV for all findings.' : '';
+  el('result').hidden = false;
+}
+el('demo').onclick = () => { reset(); el('file').value = ''; show(RedirectQA.sample, 'Example map'); };
+el('file').onchange = async event => {
+  const file = event.target.files[0]; if (!file) return;
+  const id = reset(); el('file').value = '';
+  try {
+    if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
+    let input;
+    const bytes = await file.arrayBuffer();
+    try { input = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
+    catch { throw Error('Save the CSV using UTF-8 encoding and try again.'); }
+    if (id === turn) { show(input, file.name); window.kitUsed?.('redirect-desk'); }
+  } catch (e) { if (id === turn) el('notice').textContent = e.message; }
+};
+el('download').onclick = () => {
+  const url = URL.createObjectURL(new Blob([RedirectQA.report(current)],{type:'text/csv;charset=utf-8'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'redirect-findings.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+};
+</script></body></html>

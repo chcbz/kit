@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bank CSV import reconciliation checklist · Kit</title>
+  <meta name="description" content="Find why a bank CSV import has the wrong dates, missing payments or unexpected duplicates. Use local checks and a fictional before-and-after export without uploading bank records.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html">
+  <meta property="og:title" content="Bank CSV imports: how to isolate a problem row · Kit"><meta property="og:description" content="Review date, sign, duplicate and balance checks before handoff. Use fictional CSVs to separate format problems from actual transaction differences.">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-guides2"></script>
+</head>
+<body>
+<main data-kit-id="bank-import-guide">
+  <nav aria-label="Site"><a href="/collections/commerce/">Commerce and migration tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <header>
+    <p class="kicker">Bank import · Local workflow</p>
+    <h1>Bank CSV import reconciliation checklist</h1>
+    <p>Keep the original CSV, confirm which account, currency and period it represents, and save a separate export of the same scope after import. A matching total or row count is a useful control, but neither establishes which payments made it through.</p>
+    <p>Comparing a supplier statement to your accounts-payable ledger rather than checking an imported bank file? Use the <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html">separate AP exception worksheet</a>.</p>
+  </header>
+  <section aria-labelledby="before-import">
+    <h2 id="before-import">Before import: choose the check that matches the symptom</h2>
+    <ul>
+      <li><strong>Dates switch months or look valid both ways:</strong> <a href="/tools/csv-bank-date-order-preflight/#example">Check the original slash dates</a> against the source's convention. If both interpretations are still plausible, <a href="/tools/bank-csv-monthly-date-shift-review/#example">compare monthly counts and totals</a> before choosing. Do not guess from the spreadsheet locale.</li>
+      <li><strong>The statement month differs from the transaction month:</strong> <a href="/tools/bank-csv-posted-date-cutoff-review/?via=kit-bank-guide#example">Check the same period using the transaction and posted date columns</a>. Confirm which date the report uses and make sure the export includes rows near both boundaries.</li>
+      <li><strong>Amounts look wrong or a row has both debit and credit:</strong> <a href="/tools/csv-signed-amount-format-preflight/#example">Check a signed amount column</a> or <a href="/tools/csv-debit-credit-column-preflight/#example">check separate debit and credit columns</a>. Do not use the bank's decimal mark as the field separator by default. If a database cast succeeds but the total changes, <a href="#duckdb-decimal-preflight">try the DuckDB decimal exercise</a>.</li>
+      <li><strong>Everything imports as money in:</strong> if there is one amount column and a separate label such as Debit or Credit, <a href="/tools/bank-csv-amount-direction-preflight/#example">compare the direction-aware and raw totals</a>. Check the labels against the source account; don't apply the sign twice.</li>
+      <li><strong>The full export does not tie to the statement:</strong> <a href="/tools/bank-statement-export-balance-tieout/#example">Compare opening and closing balances</a> with all posted credits and debits. If balances are included per row, also check the running steps in source order.</li>
+    </ul>
+  </section>
+  <section aria-labelledby="amount-direction-fixture">
+    <h2 id="amount-direction-fixture">Worked example: an outflow imports as money in</h2>
+    <p>Download the <a href="/tools/bank-csv-amount-direction-preflight/fictional-direction.csv" download>fictional two-row CSV</a> and the <a href="/tools/bank-csv-amount-direction-preflight/fictional-direction-expected.json" download>expected results (JSON)</a>. The file uses semicolons, decimal commas and a quoted line break. In the <a href="/tools/bank-csv-amount-direction-preflight/#example">local checker</a>, keep the default settings: unlabelled addition gives +1,242.33; applying the Debit label gives +1,157.67. The raw total is 84.66 higher because a debit of 42.33 is added instead of subtracted.</p>
+    <p>The only sign application is logical record 2 (physical lines 2–3), counting the header as record 1. It is not an error in the source CSV. No totals are shown if the file has an unknown direction, a conflicting sign or another invalid row. The fictional excerpt has no dates or account IDs, so it tests amount parsing and row positions, not a full bank import.</p>
+  </section>
+  <section aria-labelledby="duckdb-decimal-preflight">
+    <h2 id="duckdb-decimal-preflight">Worked example: DuckDB accepts an amount but rounds it</h2>
+    <p><a href="/collections/commerce/bank-csv-duckdb-decimal-preflight.sql" download>Download the read-only SQL exercise</a> and run it in DuckDB. It uses five fictional inline values and does not read a CSV or write to a database. The exercise assumes point decimals and allows at most two fractional digits.</p>
+    <p>In DuckDB 2.0.1, <code>TRY_CAST</code> to <code>DECIMAL(12,2)</code> rounds <code>-1.234</code> to <code>-1.23</code> and returns NULL for three rows. The raw sum is 11.27 because <code>SUM</code> skips those NULLs. The strict check also rejects the extra fractional digit: four rows are excluded and the sum of accepted rows is 12.50. Neither is a reconciled five-row total.</p>
+    <p>Review rejected rows before trusting a total. For a browser-only check of the corresponding CSV sample, use the <a href="/tools/csv-signed-amount-format-preflight/#example">signed amount checker</a>. If the bank uses decimal commas, confirm that source format before choosing a rule.</p>
+    <p>A value can also have the right decimal places and be too large for the destination. <a href="/tools/csv-signed-amount-format-preflight/fictional-decimal-range.csv" download>Download five fictional range rows</a> and open them in that checker. To match the size of a <code>DECIMAL(12,2)</code> destination, select Point, heading <code>amount</code>, two fractional digits and ten whole digits. Lines 4 and 5 exceed the range; the leading zeros on line 6 do not. This flags values before conversion; it does not round or certify an import.</p>
+  </section>
+  <section aria-labelledby="camt053-statement-coverage">
+    <h2 id="camt053-statement-coverage">Before trusting a balanced import, count each camt.053 statement</h2>
+    <p>In the <a href="/tools/camt053-statement-entry-coverage/#example">local statement entry checker</a>, try the <a href="/tools/camt053-statement-entry-coverage/fictional-two-statements.xml" download>fictional two-statement XML</a>. The source has two entries in its first statement and one in its second. The first statement alone reconciles: 200.00 − 40.00 − 6.00 = 154.00, but that says nothing about the separate 19.50 entry in the next statement.</p>
+    <p>A preview that reports only the first statement's count of <code>2</code> leaves one unmatched position. With independent preview counts <code>2</code> and <code>1</code> on separate lines, that missing-count finding clears. Each count refers to a bank entry (<code>Ntry</code>), even when it includes multiple payment details. If the importer combines statements or splits details, use the inventory without a positional comparison and verify within your accounting system.</p>
+  </section>
+  <section aria-labelledby="camt053-pagination">
+    <h2 id="camt053-pagination">Check the declared pages before reconciling a camt.053 statement</h2>
+    <p>A delivery lists pages 1, 3 (final), and 01. The last-page flag does not prove all earlier pages arrived: page 2 is absent and 01 repeats page 1. <a href="/tools/camt053-pagination-sequence-review/#example">Try this fictional page list</a>. The tool page also includes three fictional XML pages you can open together; the reader only copies the selected layer’s page number and last-page flag.</p>
+    <p>Use one confirmed sequence and only one level: message pagination under <code>GrpHdr/MsgPgntn</code>, or statement pagination under <code>Stmt/StmtPgntn</code>. The checker cannot confirm that files belong together or that every transaction is present. Once the page set is confirmed, <a href="/tools/camt053-statement-entry-coverage/#example">check the imported statement blocks</a> before comparing totals.</p>
+  </section>
+  <section aria-labelledby="camt053-batch-details">
+    <h2 id="camt053-batch-details">When one camt.053 bank entry represents a batch, count its details separately</h2>
+    <p>The <a href="/tools/camt053-batch-detail-count-check/fictional-batch-summary.xml" download>fictional short-detail file</a> declares two transactions in one batch but includes only one transaction-detail element in that group. The <a href="/tools/camt053-batch-detail-count-check/#example">batch detail checker</a> points to statement 1, entry 1, detail group 1. The <a href="/tools/camt053-batch-detail-count-check/fictional-batch-detailed.xml" download>detailed version</a> has a second detail element and clears that finding. The booked-entry counts and amounts are identical in both examples.</p>
+    <p>An intentional summary export can omit details. Ask which export mode was used before blaming the importer. Matching counts do not verify the amounts, references, or entries actually imported. Use fictional files only as test input, not as postings.</p>
+  </section>
+  <section aria-labelledby="ofx-fitid-account-scope">
+    <h2 id="ofx-fitid-account-scope">Check account scope before using OFX transaction IDs to deduplicate</h2>
+    <p>Open the <a href="/tools/ofx-fitid-account-scope-check/fictional-two-accounts.ofx" download>fictional two-account XML export</a> in the <a href="/tools/ofx-fitid-account-scope-check/#example">OFX FITID checker</a>. It has one repeat in the first account, one ID reused in the second account, and one transaction with no ID. It is a test for those cases, not a file to post to a ledger.</p>
+    <p>In the <a href="/tools/ofx-fitid-account-scope-check/fictional-two-accounts-repaired.ofx" download>corrected fictional export</a>, the in-account repeat and missing ID are gone. The cross-account hint stays: a matching ID alone does not justify dropping a transaction in a different account. Review your importer's account selection separately. For an old SGML export, use the bank's XML option if available; this check does not guess the missing structure.</p>
+  </section>
+  <section aria-labelledby="mt940-page-handoff">
+    <h2 id="mt940-page-handoff">Check an MT940 intermediate balance before converting to CSV</h2>
+    <p>In the <a href="/tools/mt940-intermediate-balance-handoff/#example">MT940 page handoff checker</a>, open the <a href="/tools/mt940-intermediate-balance-handoff/fictional-mt940-gap.sta" download>two-page fictional export</a>. Page 1 closes at 80,00 EUR; page 2 opens at 81,00 EUR. Each page's illustrative entry balances on its own, but that does not make their handoff agree. The <a href="/tools/mt940-intermediate-balance-handoff/fictional-mt940-aligned.sta" download>aligned fictional export</a> opens page 2 at 80,00 EUR and the finding clears.</p>
+    <p>Sequence checks use the page part of <code>:28C:</code> only after both pages identify the same account and statement. Independently verify balances and missing entries against the source; this check does not reconcile <code>:61:</code> lines or compare completed statements.</p>
+  </section>
+  <section aria-labelledby="camt-side-summaries">
+    <h2 id="camt-side-summaries">An unchanged net can hide two missing entries</h2>
+    <p>In this fictional camt.053 batch, a debit of 6 and credit of 6 are absent. The signed net is still −40 but the two declared side counts and gross amounts no longer match the direct entries. Open the <a href="/tools/camt053-debit-credit-summary-tieout/fictional-gross-mismatch.xml" download>omission example</a> and the <a href="/tools/camt053-debit-credit-summary-tieout/fictional-gross-aligned.xml" download>aligned example</a> in the <a href="/tools/camt053-debit-credit-summary-tieout/?via=kit-bank-guide#example">side summary checker</a>. Four differences clear; the second statement has no side summaries and is not compared.</p>
+  </section>
+  <section aria-labelledby="statement-period-bridge">
+    <h2 id="statement-period-bridge">Check date coverage and balance handoffs across complete statements</h2>
+    <p>Use <a href="/tools/bank-statement-period-bridge-check/?via=kit-bank-guide#example">the statement period checker</a> with the bank’s printed inclusive periods, not the first and last transaction dates. The <a href="/tools/bank-statement-period-bridge-check/fictional-mismatch.tsv" download>three-period inventory</a> skips March 1 and has February open at 101.00 after January closes at 100.00. Compare it with the <a href="/tools/bank-statement-period-bridge-check/fictional-aligned.tsv" download>aligned inventory</a>; both findings clear. Balances are not compared over gaps.</p>
+    <p>Use one account and currency, with independently stated balances. Missing figures are not matching bridges. The findings download keeps line references and fixed issue codes only; run the transaction-level check separately.</p>
+  </section>
+  <section aria-labelledby="after-import">
+    <h2 id="after-import">After import: read the result back from the destination</h2>
+    <ol>
+      <li><strong>If both exports retain documented stable IDs:</strong> <a href="/tools/bank-csv-transaction-id-overlap-check/#example">find shared and repeated IDs</a>; optionally compare one field for an ID that is unique on both sides. Confirm the account and namespace first.</li>
+      <li><strong>If stable IDs are absent:</strong> <a href="/tools/bank-csv-payment-multiplicity-review/#example">compare how many times the same posting date, signed amount and memo occur</a>. A change is a review cue, not a transaction match. A memo rewrite can produce an apparent removal and addition. If one batch worked but a split import did not, <a href="#split-batch-readback">compare the destination snapshots before retrying</a>.</li>
+      <li><strong>If the importer names a row you can't find:</strong> <a href="/tools/csv-record-physical-line-locator/#example">translate its record or physical line number</a>. Check whether the preview excludes the header or physically blank records, and keep quoted line breaks intact.</li>
+    </ol>
+  </section>
+  <section aria-labelledby="split-batch-readback">
+    <h2 id="split-batch-readback">Worked example: a split bank CSV import loses one identical-looking payment</h2>
+    <p>In a fictional account, two independently confirmed debits each show the same date, memo and −12.50. The source supplies no transaction IDs. One destination snapshot keeps both; a snapshot from a split import keeps just one. A split import can also contain an intentional replay, so two identical rows alone do not prove that two payments occurred.</p>
+    <ol>
+      <li>Download the <a href="bank-batch-combined-readback.csv" download>combined-import snapshot</a> and the <a href="bank-batch-split-readback.csv" download>split-import snapshot</a>. These are fictional snapshots of imported rows, not files to upload to your ledger.</li>
+      <li>Open them in the <a href="/tools/bank-csv-payment-multiplicity-review/">payment count review</a>, combined first. Set each side to comma-separated signed amounts with point decimals and the exact headings <code>Date</code>, <code>Amount</code> and <code>Description</code>. Run the review: one group has fewer occurrences, from two to one.</li>
+      <li>Compare the group with an independent statement for the same account, currency, period and posting status. If the bank provides stable IDs, check them <a href="/tools/bank-csv-transaction-id-overlap-check/#example">within the same documented namespace</a>. If not, retain the finding for review: do not replay or delete rows from the count alone.</li>
+    </ol>
+    <p>The comparison does not identify a missing transaction, verify a bank balance or show why a particular importer behaved this way.</p>
+  </section>
+  <section aria-labelledby="non-ascii-payee-readback">
+    <h2 id="non-ascii-payee-readback">Worked example: a memo that uses only non-ASCII letters</h2>
+    <p><a href="/tools/bank-csv-payment-multiplicity-review/?via=kit-bank-guide#non-ascii-payee-demo">Try the one-click local example</a> without downloading the two files first.</p>
+    <p>Two fictional debits share an amount and date, but name different merchants. If an importer reduces both memos to ASCII letters and digits only, it can turn both into the same empty comparison value. No transaction ID is implied by that normalized value.</p>
+    <p>Download the <a href="bank-non-ascii-payee-source.csv" download>two-merchant source</a> and the <a href="bank-non-ascii-payee-readback.csv" download>one-row destination snapshot</a>. In the <a href="/tools/bank-csv-payment-multiplicity-review/">local payment count review</a>, use comma-separated signed amounts with point decimals and headings <code>Date</code>, <code>Amount</code> and <code>Description</code>. Expect one exact-memo group to drop from one occurrence to zero. The report keeps the source position, not the merchant text.</p>
+    <p>For a no-loss control, keep the same source and switch the destination to the <a href="/tools/bank-csv-payment-multiplicity-review/fictional-reordered-payees.csv" download>two-row snapshot in reverse order</a>, or select <strong>Run the reordered control</strong> on the tool page. Expect no occurrence changes: a row moving is not a row vanishing.</p>
+    <p>This comparison cannot prove that a memo was the cause or that either payment is a duplicate. Check the original statement and stable transaction IDs before retrying. It does not normalize non-ASCII characters or rewrite memos.</p>
+  </section>
+  <section aria-labelledby="cent-collision-readback">
+    <h2 id="cent-collision-readback">Worked example: number conversion hides a one-cent difference</h2>
+    <p><a href="bank-csv-cent-collision.csv" download>Download the four-row source CSV</a> and the <a href="bank-csv-cent-collision-readback.csv" download>simulated floating-point readback CSV</a>. Two deliberately large debits share a date and description, but differ by one cent. Parsing with binary64, multiplying by 100 and rounding makes those two amounts identical. Both ordinary-value control rows survive unchanged. No actual banking records or importer are involved.</p>
+    <p>Open both files in the <a href="/tools/bank-csv-payment-multiplicity-review/">payment count review</a>. Use <code>Date</code>, <code>Amount</code> and <code>Description</code> for the three exact headings; both files have comma-separated fields and point decimals. Expect four records on either side, one group with fewer occurrences and another with more. The comparison does not identify the cause of an unknown change or establish that a row should be deleted.</p>
+    <p>To reproduce the conversion itself, <a href="bank-csv-cent-collision.mjs" download>download the read-only Node exercise</a>, put all three files in one folder, and run <code>node bank-csv-cent-collision.mjs</code> there. Direct decimal text-to-integer-cents conversion keeps four distinct groups; the floating-point route produces only three, even though the resulting integers are in JavaScript’s safe-integer range.</p>
+  </section>
+  <section aria-labelledby="three-rows">
+    <h2 id="three-rows">Worked example: three rows in, three rows out, still different</h2>
+    <p>In the fictional source, a stationery payment of 25.10 appears twice and a taxi payment of 10.00 once. The destination also has three rows, but now has one stationery payment and two taxi payments. Counting rows alone misses both differences.</p>
+    <p>Open the <a href="/tools/bank-csv-payment-multiplicity-review/fictional-before.csv" download>fictional source</a> and the <a href="/tools/bank-csv-payment-multiplicity-review/fictional-after-mapped.csv" download>fictional destination</a> in the <a href="/tools/bank-csv-payment-multiplicity-review/#example">count review</a>. The destination uses different headers, a semicolon separator and a decimal comma. <a href="/collections/commerce/spreadsheet-export-readback.html#bank-identical-counts-mapping">Use these exact settings</a>. Expect one group with fewer occurrences and one group with more. The download gives both sets of original line positions without the input date, amount or memo.</p>
+    <p>Does one export use two amount columns? <a href="/collections/commerce/spreadsheet-export-readback.html#bank-identical-counts-split">Try the split debit/credit fixture</a> without rewriting it into a signed amount CSV. Before retrying the import, compare each flagged group against the statement and destination. If the destination rewrites a field, confirm the mapping or use a trusted stable ID. A grouping result cannot tell which of two identical-looking payments is missing.</p>
+  </section>
+  <section aria-labelledby="close-next">
+    <h2 id="close-next">Make the next handoff about the right exception</h2>
+    <p><a href="/receipt-gap-review/workflow-invite.html#close-exception-route">Separate an export error, a ledger discrepancy and a missing receipt</a>. Resolve export and ledger issues before asking a client for documents. The tools run locally and do not post entries or decide what to delete.</p>
+  </section>
+</main>
+</body>
+</html>

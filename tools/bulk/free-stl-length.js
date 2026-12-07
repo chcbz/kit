@@ -1,0 +1,54 @@
+(() => {
+'use strict';
+const id='stl-binary-facet-length-review',header='Kit fictional STL length sample';
+const caveat='File-length evidence only. Not a check of triangle coordinates, mesh closure, units or printability.';
+const demo={bytes:134,count:2,solid:false,fictional:true};
+function inspect({capture}){
+  let r;try{r=JSON.parse(capture);}catch{throw Error('Open a local binary STL before running.');}
+  if(!r||!Number.isSafeInteger(r.bytes)||r.bytes<84||!Number.isInteger(r.count)||r.count<0||r.count>0xffffffff||typeof r.solid!=='boolean')
+    throw Error('No supported STL header capture is available.');
+  const needed=84+50*r.count,delta=r.bytes-needed;
+  return {...r,needed,delta,complete:Math.floor((r.bytes-84)/50),remainder:(r.bytes-84)%50,
+    finding:delta<0?'shorter_than_declaration':delta>0?'longer_than_declaration':'exact_length'};
+}
+function show(input){
+  const r=inspect(input);
+  return ['Declared triangles: '+r.count+'. Expected file length: '+r.needed+' bytes.',
+    'Observed file length: '+r.bytes+' bytes ('+r.complete+' full record slot'+(r.complete===1?'':'s')+'; '+r.remainder+' remainder bytes).',
+    r.delta<0?'Result: '+(-r.delta)+' bytes shorter than the header declares.':r.delta>0?
+      'Result: '+r.delta+' bytes beyond the declared end. Their meaning is not inferred.':
+      'Result: file length matches the binary declaration.',
+    ...(r.solid?['Header begins with “solid”; some readers may mistake it for text.']:[]),
+    ...(r.count===0?['The header declares no triangles.']:[]),caveat].join('\n');
+}
+globalThis.KitPack=[{
+ id,title:'Binary STL declared facet length check',zh:'二进制 STL 三角面记录长度核对',
+ desc:'Read a local binary STL header and compare its triangle count with the file length. Separate a short file, extra tail bytes and a solid-prefix compatibility warning.',
+ zhDesc:'只读本地二进制 STL 开头 84 字节，核对三角面声明与文件长度，区分记录不足、额外尾部数据和 solid 开头兼容提示。',
+ evidence:['https://www.loc.gov/preservation/digital/formats/fdd/fdd000505.shtml','https://github.com/gbionics/idyntree/issues/1308','https://github.com/owenpkent/markcopy/issues/323'],
+ fields:[['capture','Local binary STL header',JSON.stringify(demo),'area']],
+ fixture:{header},
+ isFictionalRun({capture}){try{return JSON.parse(capture)?.fictional===true;}catch{return false;}},
+ async readLocal(file,canceled){
+   if(file.size<84)throw Error('This file has fewer than the 84 bytes needed for a binary STL header and count.');
+   const data=new Uint8Array(await file.slice(0,84).arrayBuffer());
+   if(canceled())throw Error('Reading superseded by a different file.');
+   const prefix=String.fromCharCode(...data.subarray(0,5)).toLowerCase();
+   const solid=prefix==='solid';
+   if(solid&&data.every(n=>n===9||n===10||n===13||(n>=32&&n<=126)))
+     throw Error('The first 84 bytes look like text beginning with “solid”. Confirm the export was binary; ASCII STL is outside this check.');
+   const count=new DataView(data.buffer).getUint32(80,true);
+   const signature=String.fromCharCode(...data.subarray(0,80)).replace(/\u0000+$/,'');
+   const fictional=(signature===header&&count===2&&[134,184,187].includes(file.size))||
+     (signature==='solid '+header&&count===2&&file.size===184);
+   return JSON.stringify({bytes:file.size,count,solid,fictional});
+ },
+ run:show,
+ reviewCsv(input){
+   const r=inspect(input);
+   return 'check,result\r\nlength,'+r.finding+'\r\nheader,'+(r.solid?'solid_prefix':'other_prefix')+
+     '\r\ndeclaration,'+(r.count===0?'zero_triangles':'nonzero_triangles')+'\r\n';
+ },
+ expected:'Declared triangles: 2. Expected file length: 184 bytes.\nObserved file length: 134 bytes (1 full record slot; 0 remainder bytes).\nResult: 50 bytes shorter than the header declares.\n'+caveat
+}];
+})();

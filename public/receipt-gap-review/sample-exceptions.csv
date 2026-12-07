@@ -1,0 +1,4 @@
+bank_row,amount_usd,possible_receipt_rows,status,client_question,payment_date,bank_description
+18,84.10,7 and 12,Needs confirmation,Which document did this payment settle?,2026-12-04,Harbor Office payment
+21,34.80,,Missing evidence,Can you provide the receipt for this payment?,2026-12-09,Pier Transit fare
+27,148.00,16 and 17,Possible combined payment,Did this payment cover both documents?,2026-12-14,Seabrook Parts payment

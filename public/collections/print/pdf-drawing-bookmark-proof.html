@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PDF drawing bookmarks: check the target sheet, not just the page · Kit</title>
+  <meta name="description" content="Download two fictional PDF drawing sets. Both have valid bookmark destinations, but one opens the wrong sheet. Compare the bookmarks with an independent title-block readback.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-drawing-bookmark-proof.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Can a valid PDF bookmark still open the wrong drawing?">
+  <meta property="og:description" content="Two downloadable practice PDFs have three valid page destinations each. One sends the electrical bookmark to the mechanical sheet.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/print/pdf-drawing-bookmark-proof.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <meta property="og:image:alt" content="Kit browser checks and worked examples">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/collections/print/">← Print and PDF tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Worked example · Drawing set handoff</p>
+      <h1>A valid PDF bookmark can still open the wrong drawing</h1>
+      <p>After combining or reordering an issued set, check whether each bookmark claiming to identify a sheet opens the page whose title block actually shows that ID. The page existing is only the first check.</p>
+    </header>
+    <section aria-labelledby="worked-example">
+      <h2 id="worked-example">Click the same bookmark in two PDFs</h2>
+      <ol>
+        <li>Download the <a href="drawing-bookmark-proof/fictional-shifted.pdf" download>wrong-target PDF</a>, open the Bookmarks or Outline panel, and select <strong>E-201</strong>. It jumps to physical page 3, where the title block says <strong>M-301</strong>.</li>
+        <li>Open the <a href="drawing-bookmark-proof/fictional-control.pdf" download>corrected PDF</a> and select <strong>E-201</strong> again. This time it jumps to physical page 2, whose title block says <strong>E-201</strong>.</li>
+        <li>In both files the M-301 bookmark opens page 3 correctly. Two bookmarks can land on the same page without both being wrong. Each PDF has three valid page destinations; only the first has a sheet mismatch.</li>
+      </ol>
+      <p>The pages are fictional and not for construction. If your mobile viewer hides the outline panel, use the CSV readbacks below or open the files in a desktop viewer. Physical page means its one-based position in the PDF, not a viewer label or a sheet number.</p>
+    </section>
+    <section aria-labelledby="handoff">
+      <h2 id="handoff">Compare two independent readbacks</h2>
+      <ol>
+        <li>Open the <a href="drawing-bookmark-proof/shifted-bookmarks.csv" download>wrong-target bookmark list</a> or the <a href="drawing-bookmark-proof/control-bookmarks.csv" download>corrected bookmark list</a>. Use the bookmark ordinal to find the entry under review.</li>
+        <li>Open the <a href="drawing-bookmark-proof/title-block-readback.csv" download>title-block readback</a>. This list uses the IDs physically visible on each page and is the same for both sample PDFs. For your own work, read this list independently from the same issued revision; never copy it from the bookmarks under test.</li>
+        <li>Compare the intended ID and the visible ID at the target page. The <a href="drawing-bookmark-proof/shifted-exceptions.csv" download>wrong-target report</a> contains one exception (bookmark 2, physical page 3); the <a href="drawing-bookmark-proof/control-exceptions.csv" download>corrected report</a> contains just a header. These reports contain positions and an issue code, not sheet IDs.</li>
+      </ol>
+      <p>If you haven’t read the destination title block, mark it <strong>unverified</strong>, not matched. Keep cover, section and intentionally shared bookmarks separate from bookmarks that claim to identify individual sheets. This exercise does not read your files, run OCR, edit bookmarks, certify the drawings or check that the set is complete.</p>
+      <p>For a different problem, <a href="font-and-spot-plate-handoff.html#navigation-labels">compare viewer page labels after extraction</a>. Correct page labels do not prove correct bookmark targets.</p>
+    </section>
+    <section id="zh-note" lang="zh-CN">
+      <h2>中文摘要：书签跳到存在的页面，也可能跳错图</h2>
+      <p>打开<a href="drawing-bookmark-proof/fictional-shifted.pdf" download>错版 PDF</a>的书签面板，点击 E-201：它会打开第 3 页，但图签写的是 M-301。<a href="drawing-bookmark-proof/fictional-control.pdf" download>修正版</a>会跳到 E-201 所在的第 2 页。两版三个跳转页都存在，只有错版有图号不符。核对实件时，从同一版本的成品独立读图签，不要从书签名单抄过去。未看过目标页就标未核验。本站不读你的文件。</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

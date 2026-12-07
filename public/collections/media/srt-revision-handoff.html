@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two SRT exports without cue renumbering noise | Kit</title>
+<meta name="description" content="Review timing, wording and plain-text line break changes in two same-order UTF-8 SRT exports. Download a findings CSV without dialogue.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/media/srt-revision-handoff.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/media/srt-revision-handoff.html">
+<meta property="og:title" content="Compare two SRT revisions without cue-number noise · Kit"><meta property="og:description" content="Compare two UTF-8 SRT exports with the same cue order. Find text or timing changes and export a position-only report without subtitle dialogue.">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-guides2"></script>
+<main data-kit-id="srt-revision-guide">
+  <nav aria-label="Related pages"><a href="/collections/media/">Media tools</a> · <a href="/caption-preflight/">SRT file preflight</a></nav>
+  <h1>What changed between two SRT exports?</h1>
+  <p>Try this after a text or timing pass on the same picture cut. The tool compares cue positions, so use only two versions with the same sequence of cues. It stops when the counts differ and does not detect a reorder that leaves both counts unchanged.</p>
+  <ol>
+    <li><a href="/tools/srt-revision-ignore-numbers/#example">Open the two-cue example</a> and select Run. Both cue numbers changed, but only the second cue's text changed. The first cue is counted as renumbering only.</li>
+    <li>Download the findings CSV. It has one data row for position 2, identifies both cue numbers, and records the old and new times in elapsed milliseconds. It contains no dialogue. Import cue-number columns as text if their leading zeros matter.</li>
+    <li>Open or paste your own two UTF-8 files locally. If the revision inserted, removed or reordered cues, realign the files in your subtitle editor instead of treating positions as matching identities. The CSV is a review sheet, not an SRT.</li>
+  </ol>
+  <p><strong>After a rewrap pass:</strong> The on-screen report labels a plain-text rewrap <strong>text layout (line breaks only)</strong> if the payloads match exactly after replacing each line break with one space. The cue is still a finding, and the CSV still says <code>text_changed=true</code>. Timing changes remain separate. Review the new breaks in playback: speaker separation and readable phrasing can change even when wording does not. If the rewrap splits a cue into two, align the exports before comparing.</p>
+  <section id="translated-track" aria-labelledby="translated-track-heading">
+    <h2 id="translated-track-heading">Spot a moved cue in a translated SRT</h2>
+    <p>Use this handoff when the translator was asked to keep the cue order and timing. Translated lines are expected to show <code>text_changed=true</code>; review <code>timing_changed=true</code> separately.</p>
+    <ol>
+      <li>Download the fictional <a href="srt-translation-baseline.en.srt" download>English baseline</a> and <a href="srt-translation-review.fr.srt" download>French return</a>.</li>
+      <li><a href="/tools/srt-revision-ignore-numbers/">Open the comparison tool</a>, load the files into Baseline and Revised respectively, then select Run. Both positions have text edits; only position 2 moved.</li>
+      <li>Download the findings CSV and filter <code>timing_changed</code> to <code>true</code>. The remaining row shows that the second cue still starts at 4,000 ms but now ends at 5,350 ms instead of 5,100 ms. Ask whether the extra 250 ms was approved for this cut.</li>
+    </ol>
+    <p>If cues were split, merged, or reordered, ask for an aligned export or use your subtitle editor. A same-count reorder can still produce misleading comparisons. This check does not judge translation quality or replace playback review.</p>
+  </section>
+  <section id="overlap-shortened" aria-labelledby="overlap-shortened-heading">
+    <h2 id="overlap-shortened-heading">Find a shortened cue when two speakers overlap</h2>
+    <p>When two microphones are heard at once, a transcript export may end the first cue as soon as the second one begins. The cue count and dialogue can stay the same. Compare the two versions before assuming the lost overlap was intentional.</p>
+    <p><a href="/tools/srt-revision-ignore-numbers/?via=kit-srt-revision-guide#worked-example">Open the comparison with both example files already filled in</a>, then select Run.</p>
+    <p>Download the fictional <a href="srt-overlap-baseline.srt" download>overlapping baseline</a> and <a href="srt-overlap-shortened.srt" download>shortened export</a>. Open the files in the <a href="/tools/srt-revision-ignore-numbers/">SRT revision tool</a> and select Run. Position 1 ends at 200 ms rather than 1,500 ms; its start is unchanged, so the duration is 1,300 ms shorter. Position 2 changed number only and does not appear in the findings CSV.</p>
+    <p>Playback devices and clients handle simultaneous captions differently. Check the agreed delivery rules and player. A detected timing change does not decide whether a cue should overlap or be split.</p>
+  </section>
+  <p>If the two files are consecutive API export pages rather than revisions of the same file, <a href="/tools/srt-paginated-export-boundary-review/?via=kit-srt-revision-guide#example">check their shared timeline at the page boundary</a>. Try the overlap-only example: the last cue has ended and numbering continues, but an earlier cue still crosses the boundary. If the API intentionally exports standalone clips with local zeroes, do not apply this shared-timeline check.</p>
+  <p>After reviewing the changes, <a href="/caption-preflight/">check the final SRT on its own</a> for structure and reading-rate flags. Watch it against the exported video to verify sync. None of these checks upload or edit your original subtitles.</p>
+</main>
+</html>

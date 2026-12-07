@@ -1,0 +1,7 @@
+﻿"level","rule","record","from","to","detail"
+"Error","Redirect loop","4","/uk-sale","/sale","This path leads back to itself. Point it at the intended final page."
+"Error","Redirect loop","5","/sale","/uk-sale","This path leads back to itself. Point it at the intended final page."
+"Error","Conflicting targets","6","/old-rug","/products/rug","Choose one destination for this source."
+"Error","Conflicting targets","7","/old-rug","/collections/rugs","Choose one destination for this source."
+"Review","Another hop","2","/old-lamp","/lighting","CSV chain ends at /collections/lighting after 2 hops. Verify this destination on the store before shortening it."
+"Review","Duplicate pair","9","/old-mug","/products/mug","Same pair as record 8; keep only one."

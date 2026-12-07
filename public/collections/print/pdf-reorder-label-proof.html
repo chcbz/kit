@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF page labels after reordering: keep them with the sheet or the position? | Kit</title>
+<meta name="description" content="Open three synthetic PDFs and verify the navigation labels after a page move. Compare against approved final positions, not against the original order.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-reorder-label-proof.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+</head>
+<body><main>
+<nav aria-label="Related pages"><a href="/collections/print/">Print and publishing tools</a> · <a href="#zh-note" lang="zh-CN">中文说明</a></nav>
+<h1 id="worked-example">After moving pages, did the PDF labels move with them?</h1>
+<p>Both exports below show the same sheets in the same new order, C → A → B. Both still declare navigation labels. The difference is whether labels stayed with those sheets or stayed attached to the old positions.</p>
+<ol>
+  <li>Download the <a href="pdf-reorder-label-source.pdf" download>three-page source</a>. Its sheets A, B and C have the labels <code>i</code>, <code>A-40</code> and <code>B-7</code>.</li>
+  <li>Download the <a href="pdf-reorder-label-position.pdf" download>labels fixed to physical positions</a> and <a href="pdf-reorder-label-sheet.pdf" download>labels carried with the sheets</a>. If labels should follow the sheets, the approved labels at final positions 1–3 are <code>B-7</code>, <code>i</code>, <code>A-40</code>.</li>
+  <li>Open the two exports in the <a href="/tools/pdf-page-label-catalog-readback/#example">local PDF label reader</a> and download each TSV. If you want to start with TSVs, use the <a href="pdf-reorder-label-approved.tsv" download>approved final-position list</a> and the <a href="pdf-reorder-label-position.tsv" download>position-fixed readback</a>.</li>
+  <li>In the <a href="/tools/pdf-export-page-label-check/#worked-example">label comparison</a>, replace both sample inputs and enter the final PDF page count, <strong>3</strong>. Expect three differences for the position-fixed export and none for the sheet-following export.</li>
+</ol>
+<p>First agree on what the label means. A label used in a citation normally identifies a sheet or section, whereas a packet index may intentionally follow final positions. Take expected positions from the approved new order, not from the PDF being checked. Visible sheet lettering, PDF navigation labels and bookmarks are separate checks.</p>
+<p>This reproduces the policy choice raised in <a href="https://github.com/mdouglass95/openrevu/issues/87">OpenRevu #87</a>. That report describes labels disappearing; the fixtures here isolate a separate case where both copies still have labels. These are synthetic samples, not OpenRevu output or a test of any particular viewer.</p>
+<section lang="zh-CN" id="zh-note" aria-labelledby="zh-title">
+<h2 id="zh-title">PDF 重排后，标签应该随图纸移动，还是留在原页位？</h2>
+<p>两份成品都是 C → A → B，都有导航标签。若标签应跟着图纸，最终 1–3 页应为 B-7、i、A-40。用批准的新页序生成期望表，再和 PDF 回读结果比对；停在旧页位的版本三处不符，随图纸移动的版本零处。先确认交付约定，不拿印在版面上的页码代替 PDF 导航标签。</p>
+</section>
+</main></body>
+</html>

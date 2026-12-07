@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GIF keeps looping? Check the file before blaming the viewer | Kit</title>
+<meta name="description" content="Compare three identical GIF animations with no loop extension, unlimited looping or a finite repeat count. Isolate a GIF export problem from a viewer override.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/media/gif-loop-playback-troubleshooting.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/media/">Media tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Why does this GIF keep looping?</h1>
+  <p>Check the exact file the receiving app actually played. A GIF with no loop extension and a GIF with a stored loop count of zero are different files: no extension leaves no explicit repeat count, while zero in the common loop extension means repeat indefinitely. An app may still override either.</p>
+  <h2 id="same-pictures">Compare the same animation three ways</h2>
+  <p>These tiny black/white examples have the same two image blocks. The only difference is whether the loop extension is absent or what value it stores.</p>
+  <ul>
+    <li><a href="/tools/gif-loop-extension-readback/fictional-no-loop.gif" download>No loop declaration</a>: no recognized repeat count in the file.</li>
+    <li><a href="/tools/gif-loop-extension-readback/fictional-unlimited-loop.gif" download>Stored zero</a>: unlimited repeats declared.</li>
+    <li><a href="/tools/gif-loop-extension-readback/fictional-finite-loop.gif" download>Stored count of two</a>: a finite raw repeat count, not a promise of two total plays.</li>
+  </ul>
+  <p><a href="/tools/gif-loop-extension-readback/#example">Inspect the samples or your own file locally</a>. The checker reads the GIF structure without decoding pixels or sending the file. If you already use Gifsicle, <code>gifsicle --info ./delivered.gif</code> is a read-only cross-check. The <a href="https://www.lcdf.org/gifsicle/man.html">Gifsicle manual</a> describes a finite value as repeats after the first run, and explicitly distinguishes <code>--no-loopcount</code> from <code>--loopcount=0</code>.</p>
+  <h2 id="isolate-the-change">Find where the behavior changes</h2>
+  <ol>
+    <li>Open the exported file locally. If a site converts it, also obtain the actual served GIF through the normal download interface, when available. Do not assume those two files are the same.</li>
+    <li>If the declaration differs between the exported and served versions, check the export or transformation step first. If it is the same, try the same file in the intended viewer and in one other viewer. Record versions and any explicit repeat setting.</li>
+    <li>If a declaration is conflicting or malformed, ask for a clean re-export before inferring a player defect. If the served file is not GIF, use the appropriate check for the served format.</li>
+  </ol>
+  <p><a href="gif-loop-playback-report-template.txt" download>Download the short playback report template</a>. Add the tool’s text result and use an approved sample for sharing. The checker does not test an app, fix pixel data or verify total playback.</p>
+  <p>If the served asset is animated PNG rather than GIF, <a href="/tools/apng-animation-control-frame-count-review/#example">check whether its default image belongs to the animation</a>. Some APNGs provide a static fallback that is not the first animation frame.</p>
+  <section id="apng-webp-loop-handoff">
+    <h2>Did converting APNG to animated WebP change the loop count?</h2>
+    <p>Keep both files. First read <a href="/tools/apng-animation-control-frame-count-review/#example">the APNG source’s acTL num_plays</a>, then <a href="/tools/webp-animation-loop-count-readback/#example">the delivered WebP’s ANIM count</a>. The fictional source declares three plays; the paired WebPs declare three or zero (unlimited). Only the latter shows a changed file declaration. If both say three and the target keeps looping, check the viewer or a later transformation separately.</p>
+    <p>Enter the source’s <code>num_plays</code> in the WebP checker to show both values and the direction of the change in one result. Do not enter a raw GIF repeat count. This checks the file declarations, not whether a receiver follows them.</p>
+  </section>
+  <section id="gif-restore-previous">
+    <h2>GIF: a temporary patch leaves a trail</h2>
+    <p>Use the <a href="/tools/gif-frame-disposal-readback/">GIF frame disposal checker</a> to distinguish keeping a patch, restoring the background and restoring the pixels that were underneath the patch. In the two fictional GIFs the second patch covers one white pixel in black. When the third patch is drawn on the right, look at whether the left pixel stays black or returns to white. Check what the file declares before comparing playback in the destination.</p>
+  </section>
+  <section id="webp-rectangle-disposal">
+    <h2>WebP: a patch disappears or leaves a trail</h2>
+    <p>Use the <a href="/tools/webp-animation-frame-disposal-review/">WebP frame disposal checker</a> to find the rectangle and its blend and disposal flags. A frame that disposes to the background clears its own rectangle before the next frame, not the whole canvas. In the two downloadable controls only the left tile's disposal bit changes; compare the left side on frame 2 while the green right tile is drawn. Check visible rendering separately in the receiving viewer.</p>
+  </section>
+  <section id="webp-short-frame-handoff">
+    <h2>Did a short final WebP frame lengthen one cycle?</h2>
+    <p>Check the delivered file in the <a href="/tools/webp-animation-frame-duration-review/">WebP frame duration checker</a>. Two fictional exports have the same four frames but different last holds: 10 ms versus 11 ms. Their stored totals are 110 ms and 111 ms. Under a viewer timing rule that replaces holds of 10 ms or less with 100 ms, the first totals 200 ms and the second still totals 111 ms.</p>
+    <p>Check the stored duration first. The timing model is not a playback measurement; test the actual delivery viewer separately. The loop count determines how many cycles are declared, not the duration of a cycle.</p>
+  </section>
+</main>
+</html>

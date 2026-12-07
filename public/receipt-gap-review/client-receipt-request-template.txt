@@ -1,0 +1,28 @@
+BLANK CLIENT MESSAGE — replace brackets and use your usual secure channel.
+Keep one item per payment. Include only enough detail to identify the debit.
+
+Subject: A few payments to confirm for [month]
+
+Hi [client name],
+
+Could you help me confirm the payments below? There’s no need to send a full
+statement. Please share any supporting documents through [our secure channel].
+
+Payment: [date] — [currency and outgoing amount] — [short description]
+Question: [one specific request from the options below]
+
+If you can confirm only part of a payment, please tell me which document and
+amount your reply covers. We’ll leave the rest open until we can verify it.
+
+Thanks,
+[your name]
+
+QUESTION OPTIONS — use one per payment; remove this section before sending:
+- Missing receipt: Could you send just the receipt for this payment?
+- Multiple possible receipts: Which document did it settle: [reference A] or
+  [reference B]? If neither, what did the payment cover?
+- Possible combined payment: Did this one payment cover [reference A and
+  amount] and [reference B and amount], or something else?
+
+Keep the bank export, account numbers and internal review notes out of the
+message. Do not treat a reply as approval to post or close unmatched amounts.

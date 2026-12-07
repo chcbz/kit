@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two final timesheet exports line by line | Kit</title>
+<meta name="description" content="See why two timesheets can total the same hours but disagree at the row level. A sample exception report for comparing existing exports.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:20px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.1}h2{line-height:1.2}section{padding:16px;border:1px solid #bacbbe;border-radius:10px;margin:18px 0;background:white}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf2ed;padding:10px}</style>
+</head><body>
+<nav><a href="/collections/commerce/">← Commerce and data handoffs</a> · <a href="#zh">中文说明</a></nav>
+<main><h1>Same total hours, different timesheet lines</h1>
+<p>For administrators comparing two final timesheet exports for one agreed period, this sample shows the output of a proposed comparison: a short exception list with the original page and line on both sides.</p>
+<section aria-labelledby="demo"><h2 id="demo">One fictional check: both files total 960 minutes</h2>
+<pre>File A (page 1)           File B (page 1)
+Line 4 · Entry 01 · 480   Line 7 · Entry 01 · 450
+Line 5 · Entry 02 · 480   Line 8 · Entry 02 · 510
+Total               960   Total               960</pre>
+<p>Entry 01 differs by 30 minutes (A page 1 line 4; B page 1 line 7). Entry 02 differs by 30 minutes in the opposite direction (A page 1 line 5; B page 1 line 8). The totals do not cancel these two findings. Neither file is presumed correct.</p>
+<p><a href="fictional-timesheet-exception-list.txt" download>Download the fictional exception list (.txt)</a>. This is the report someone could hand to an approver, not either source export.</p>
+<p>Match on the agreed entry key, not on row order or hours alone. Keep repeated keys unresolved and distinguish a missing entry from a recorded zero. A partial pay period, unclear page extraction, or incompatible units is a reason to stop and check the inputs, not to guess.</p>
+<p>Comparing unrounded work logs against a billable-time report instead? <a href="/tools/billing-time-entry-rounding-scope/#rounding-example">Check whether entries were rounded separately or after grouping</a>, or <a href="/tools/billing-time-entry-rounding-scope/#solidtime-csv-example">open a fictional Solidtime Detailed Report CSV</a> unmodified. These compare two rounding calculations on the same entries, rather than matching records across two exports.</p>
+</section>
+<section aria-labelledby="scope"><h2 id="scope">Is a separate exception report useful on your next handoff?</h2>
+<p>This is a preview, not an automated file check or a paid offer. It does not calculate pay, decide which hours are owed, correct time records or access payroll systems. If you already compare two exports and have a real upcoming handoff, tell us what report you need and whether that check has a budget. Do not attach timesheets, employee details or payroll records.</p>
+<p>If you have an upcoming comparison, say whether you already have both exports, whether the output needs the original page and line numbers, and whether this report has its own budget or comes bundled with payroll work. Approximate scope is enough. No names, values, attachments, or other employee information.</p>
+<p><a href="mailto:cn00522321@gmail.com?subject=Timesheet%20export%20comparison%20feedback&amp;body=Both%20exports%20already%20available%3A%20%0D%0AOriginal%20page%20and%20line%20references%20needed%3A%20%0D%0ASeparate%20budget%20or%20part%20of%20payroll%20work%3A%20%0D%0A%0D%0APlease%20do%20not%20include%20employee%20details%20or%20attachments.">Tell Kit about your timesheet handoff</a></p>
+</section>
+<section id="zh" lang="zh-CN"><h2>总工时相同，也可能有逐行差异</h2><p>上面是同一期间的虚构对照：两项各差 30 分钟，方向相反，总数仍相同。逐项保留两份来源的页码和行号，重复键不猜配，缺失记录不当作零。当前只收集交付反馈，不提供工资核算或自动文件处理；请勿发送真实工时表或个人资料。</p></section>
+</main></body></html>

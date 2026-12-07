@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Supplier statement reconciliation: AP exception list and CSV example · Kit</title>
+  <meta name="description" content="Compare a supplier statement with your AP ledger. Download a balance roll-forward worksheet and a worked exception list for missing credits and payment differences.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Supplier statement reconciliation: AP exception list and CSV example">
+  <meta property="og:description" content="Two exports close at the same balance but still disagree. Trace a missing credit and a different payment amount using both source row IDs.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce and data tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Accounts payable · Free offline worksheet</p>
+      <h1>Compare a supplier statement with your AP ledger</h1>
+      <p>Does the closing balance agree? Keep checking the transactions. A missing credit note and a different payment amount can offset each other, leaving the same closing balance in both exports.</p>
+      <p><a class="cta" href="/receipt-gap-review/supplier-ap-exception-template.csv" download>Download the blank AP exception template (CSV)</a></p>
+      <p><a href="#balance-bridge">Check opening-to-closing balances first</a></p>
+      <p><a href="#ambiguous-credit-reference">Try the repeated-credit-reference acceptance case</a></p>
+    </header>
+    <section aria-labelledby="worked-case">
+      <h2 id="worked-case">Worked example: two exports close at US$1,000</h2>
+      <p>Download the fictional <a href="/receipt-gap-review/fictional-supplier-statement.csv" download>supplier statement CSV</a>, <a href="/receipt-gap-review/fictional-supplier-ap-ledger.csv" download>accounts-payable ledger CSV</a> and <a href="/receipt-gap-review/fictional-supplier-ap-handoff.csv" download>two-row exception handoff CSV</a>.</p>
+      <ul>
+        <li><strong>Opening balance and invoice agree.</strong> Both open at US$1,000 and add invoice <code>INV-19</code> for US$120.</li>
+        <li><strong>Credit <code>CR-08</code> has no AP counterpart.</strong> Statement row <code>S03</code> reduces what is owed by US$30. Leave the AP source ID blank until you locate a counterpart. Check for another export or status before concluding that the credit was never posted.</li>
+        <li><strong>Payment <code>PAY-12</code> has different amounts.</strong> Statement row <code>S04</code> reduces what is owed by US$90; AP row <code>A03</code> shows US$120. Check the actual amount and whether either source netted it against the credit. Keep this separate from the missing-credit question, but don’t count the two findings as two losses.</li>
+      </ul>
+    </section>
+    <section aria-labelledby="balance-bridge">
+      <h2 id="balance-bridge">Check opening-to-closing balances separately</h2>
+      <p>Download the <a href="/receipt-gap-review/supplier-ap-balance-bridge-template.csv" download>blank balance bridge</a> or the <a href="/receipt-gap-review/fictional-supplier-ap-balance-bridge.csv" download>filled fictional balance bridge</a>. Work on private copies. Use one currency and the same account, cutoff and sign convention for both sources.</p>
+      <ol>
+        <li>On each side, record the opening and closing balances from the source, not from your calculation. Enter positive magnitudes for invoices, credits and payments; use a signed cell only for other changes that increase or decrease the payable.</li>
+        <li>Calculate <strong>opening + invoices − credits − payments + other changes</strong>. Subtract the reported close from that calculated close. A nonzero difference is a within-source exception; check extraction scope, signs and omitted entries before matching references.</li>
+        <li>Compare the reported openings across the two sources as a separate check. Equal reported closes do not clear a difference in openings. If both sources balance internally, still compare document counts, gross activity and references.</li>
+      </ol>
+      <p>For the supplied files: statement <code>1,000 + 120 − 30 − 90 = 1,000</code>; AP <code>1,000 + 120 − 0 − 120 = 1,000</code>. Both bridge differences are zero. The credit and payment exceptions remain open.</p>
+      <p><a href="/tools/supplier-ap-balance-bridge-review/?via=kit-supplier-guide#example">Run this two-row CSV locally</a>. It recalculates the roll-forwards from the supplied numbers rather than trusting the calculation columns, and shows which gross fields disagree.</p>
+      <p><a href="/receipt-gap-review/fictional-supplier-ap-stale-calculations.csv" download>Download the stale-calculation version</a>. Only two exported calculation cells have changed. Open it in the same checker: both roll-forwards still match the reported closes, but data row 1’s stored calculated close and stored residual disagree with the recalculation. Compare against a fresh export before asking someone to correct source transactions. Leave unused calculation cells blank.</p>
+      <p>The CSVs do not contain formulas. In the supplied column order, once columns B–G and I are reviewed and every unused amount is explicitly 0, enter <code>=ROUND(C2+D2-E2-F2+G2,2)</code> in H2 and <code>=ROUND(H2-I2,2)</code> in J2, then fill down one row. These examples assume a two-decimal currency. A zero bridge does not verify the cutoff, prove specific transactions matched, or certify the account.</p>
+    </section>
+    <section aria-labelledby="summary-first">
+      <h2 id="summary-first">Check the summary before matching documents</h2>
+      <p>Open <a href="/tools/supplier-ap-activity-summary-tieout/?via=kit-supplier-guide#example">the local activity summary check</a> with the prepared figures above. Both summaries have zero net movement. The credit count and amount differ, and the payment amount differs, for three findings across two activity types. This does not identify the underlying transactions: use the separate manual exception worksheet to retain those references.</p>
+    </section>
+    <section aria-labelledby="ambiguous-credit-reference">
+      <h2 id="ambiguous-credit-reference">Acceptance case: two AP credits share the same reference</h2>
+      <p>Both fictional exports open and close at US$1,000. The same reference <code>R-007</code> appears on the invoice and the credit; these are different document types. Within the credit type, the AP ledger lists two candidates, <code>A13</code> and <code>A14</code>. One matches the statement credit’s amount exactly. That alone does not prove it is the right credit.</p>
+      <p>Download the <a href="/receipt-gap-review/fictional-ap-ambiguous-statement.csv" download>statement snapshot</a>, <a href="/receipt-gap-review/fictional-ap-ambiguous-ledger.csv" download>AP snapshot</a> and <a href="/receipt-gap-review/fictional-ap-ambiguous-expected.csv" download>expected exception list</a>. Use one supplier, USD and the same cutoff. The source IDs are local to their files.</p>
+      <ol>
+        <li>Compare reference and document type together. The invoice pairs normally. For the credit, hold both AP candidates in one <code>ambiguous_reference</code> group. Do not mark either candidate matched or AP-only until you check a separate identifier on the source credit notes.</li>
+        <li>Review <code>PAY-003</code> separately: <code>S14</code> is −90.00 and <code>A15</code> is −80.00. Keep an <code>amount_differs</code> finding even though closing balances match.</li>
+        <li>A review passes this case if it retains both candidate row IDs, separates the payment finding and proposes no automatic postings. Two findings are not two confirmed losses.</li>
+      </ol>
+      <p>This is a free synthetic acceptance fixture, not a statement of how any particular ERP behaves. The download contains no customer data or spreadsheet formulas.</p>
+    </section>
+    <section aria-labelledby="compare-rows">
+      <h2 id="compare-rows">What to keep in the exception list</h2>
+      <ol>
+        <li>Before comparing, confirm the supplier account, currency, date cutoff and sign convention independently for both files. Keep source identifiers as text so leading zeros survive.</li>
+        <li>Compare references within that scope, including document type. Check one-to-one pairs for amount differences. If a reference repeats or could cover several transactions, list the candidate source IDs and mark it ambiguous; do not force a join or pair by amount alone.</li>
+        <li>Retain the original row IDs, signed values, status and next question. Use <code>statement_only</code>, <code>ap_only</code>, <code>amount_differs</code> or <code>ambiguous_reference</code> to distinguish what happened. Leave an unavailable source ID or amount blank, not zero.</li>
+      </ol>
+      <p>The template is a manual worksheet. It does not read either file, certify that the account is reconciled, post changes, or request your data. Keep filled copies private.</p>
+      <p>Working from a bank export instead? <a href="/collections/commerce/bank-csv-import-checklist.html">Check the bank import first</a>. If the payment is confirmed and you only need the supporting document, use the separate <a href="/receipt-gap-review/workflow-invite.html#close-exception-route">missing-receipt workflow</a>.</p>
+    </section>
+  </article>
+</main>
+</body>
+</html>

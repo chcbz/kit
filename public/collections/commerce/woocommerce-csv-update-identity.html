@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WooCommerce CSV update by ID, SKU or GTIN: preflight worksheet | Kit</title>
+<meta name="description" content="Review WooCommerce product CSV identity before a supplier update. Check version support, conflicting ID and SKU, and duplicate GTIN evidence using a fictional worksheet.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/#woo-update-identity">Worked examples</a></nav>
+  <h1>Check which product a WooCommerce CSV update is meant to touch</h1>
+  <p>A supplier may know the barcode but not your local product ID or SKU. Before batching a stock or price update, export the <strong>destination</strong> catalog and capture the shop's WooCommerce version, import mode and column mapping. An export from another shop is not proof of the destination's numeric IDs.</p>
+  <h2>When the importer only says “ID or SKU”</h2>
+  <p>The <a href="https://github.com/woocommerce/woocommerce/pull/67940">core Global Unique ID matching change</a> is present in the <a href="https://github.com/woocommerce/woocommerce/blob/11.2.0/plugins/woocommerce/includes/import/class-wc-product-csv-importer.php">WooCommerce 11.2.0 importer</a>: in update mode it considers the mapped Global Unique ID fallback when the row has no effective numeric ID or SKU. An unmatched populated ID or SKU can prevent that fallback; do not assume the importer automatically tries all three identifiers in order. A later <a href="https://github.com/woocommerce/woocommerce/pull/70674">copy change</a> clarified the label separately. Check your installed release and mappings, particularly if a plugin changes the import flow.</p>
+  <h2 id="worksheet">Work three fictional rows before opening the importer</h2>
+  <p>Download the <a href="woo-csv-identity-destination.tsv" download>destination identity snapshot</a>, the <a href="woo-csv-identity-supplier.tsv" download>supplier decisions exercise</a>, and the <a href="woo-csv-identity-notes.txt" download>answer key</a>. These files are for review, not for import. Keep identifier cells as text so a spreadsheet doesn't strip leading zeroes.</p>
+  <ol>
+    <li><strong>Only one destination candidate.</strong> The first supplier row has no ID or SKU, and one catalog row has its Global Unique ID and type. It is a candidate for a one-row staging test, not an assurance that the import works.</li>
+    <li><strong>The local identifiers disagree.</strong> The second row's ID points to one record while its SKU points to another. Stop. Ask which record is intended and correct the mapping before trying a batch. Do not rely on the barcode to settle a disagreement.</li>
+    <li><strong>A barcode appears twice.</strong> The third row points to a repeated identifier in the destination export. Keep both positions and resolve the ambiguity instead of treating one as the intended product. This is a handoff rule, not a claim that every importer rejects duplicates.</li>
+  </ol>
+  <h2>Read back a staging import, not just the file</h2>
+  <p>With store-owner approval and a safe staging copy, try a single row with a known intended target. Export after the run and confirm the target, type, intended change and product or variation counts. Changes in the source file do not prove what was stored, and some core releases can create new variations of an existing parent in update mode. Read <a href="https://github.com/woocommerce/woocommerce/pull/66903">the variation change</a> separately.</p>
+  <p>For a possible zero-padding problem, open the <a href="/tools/sku-leading-zero-match-review/?via=kit-csv-guide#qsv-example">local exact-key and leading-zero example</a> and select Run. It does not emulate WooCommerce or assign a replacement ID.</p>
+  <p id="variation-parent-preflight">Working with variation rows? <a href="/tools/woo-csv-variation-parent-preflight/#example">Check the CSV’s Parent references separately</a>. The exercise distinguishes a blank reference, a parent appearing later in the CSV, a non-variable row, and a reference not found in the file. A reference not found in the CSV can still point to an existing store product; verify it separately in the target store.</p>
+  <p id="media-attachment-readback">Migrating pre-registered images? <a href="/tools/woo-media-attachment-reregistration-review/#example">Compare attachments before and after the staging import</a>. Use two snapshots from the same site and upload root. A new ID with a familiar filename is a review candidate, not evidence that two files are identical or safe to delete.</p>
+  <h2 lang="zh-CN">中文速查</h2>
+  <p lang="zh-CN">先从目标店铺导出 ID、SKU、商品类型及全球唯一编号，保留前导零。WooCommerce 11.2.0 核心更新模式只有在该行没有有效 ID 或 SKU 时才尝试按全球唯一编号匹配。ID 与 SKU 指向不同记录、或目标表编号重复时先暂停，不要猜。样表只用于核对，不可直接导入；先在测试环境单行验证，再导出确认。</p>
+</main>
+</html>

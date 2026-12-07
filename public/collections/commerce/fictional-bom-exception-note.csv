@@ -1,0 +1,7 @@
+approved_line,observed_line,issue
+2,3,revision_not_recorded
+3,4,revision_changed
+4,,missing_from_observed
+5,5,units_differ_not_compared
+,6,only_in_observed
+7,7,quantity_changed

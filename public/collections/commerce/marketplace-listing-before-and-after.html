@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketplace listing handoff: eBay draft fields and Amazon feed issues | Kit</title>
+<meta name="description" content="Two read-only listing checks: find missing values in an eBay draft against a taxonomy response, and map Amazon processing issues to the original message IDs.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/marketplace-listing-before-and-after.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Before uploading a draft and after receiving a feed report are different checks</h1>
+  <h2 id="csv-staging">Start with the source spreadsheet before building a platform feed</h2>
+  <p>Keep the original value as text in each working export. Run the checks in this order; each link opens its own example and expects its own CSV header.</p>
+  <ol>
+    <li><a href="/tools/catalog-gtin-check/#worked-example">Check GTIN strings and check digits</a>. A missing leading zero is different from a wrong check digit. A passing checksum does not confirm the number was assigned to this item.</li>
+    <li><a href="/tools/catalog-price-direction/#example">Check regular and compare-at price direction</a>. Keep the two fields in the same currency. A direction check does not confirm which price the storefront will display.</li>
+    <li><a href="/tools/product-feed-enum-audit/#worked-example">Check condition, availability, and dates</a>. Separate missing preorder dates, impossible dates and date-only values that need time-zone confirmation. Share a findings CSV without product IDs or date values; it is not an import file.</li>
+  </ol>
+  <p>If a row fails, keep its source identifier and resolve the value upstream. Re-export before making the platform draft. Even when all three checks pass, the marketplace can reject a draft for a missing category attribute or an account-specific reason.</p>
+  <h2>eBay: check explicitly mandatory item specifics against a current response</h2>
+  <p>Use your own <code>getItemAspectsForCategory</code> JSON for the exact leaf category, marketplace and language. Copy item-level names and values to the TSV without translating the field names. <a href="/tools/ebay-required-aspects-presence-check/#example">Try the two fictional drafts</a>: the first is missing Type, not Colour. Set membership does not validate the chosen value, conditional rules, or variations.</p>
+  <h2>Amazon: link feed issues, not acceptance assumptions</h2>
+  <p>Keep the original feed JSON and the submission receipt’s feed ID next to the downloaded processing report. <a href="/tools/amazon-listings-feed-issue-readback/#example">Try the fictional batch</a>: the reported error matches message 2, while the warning has no message ID and stays at feed level. Message 1 has no linked issue, but this is not a claim that it is live.</p>
+  <p>Use only the top-level processing issues in this check. Confirm listing-level issues and storefront state separately. Files and TXT reports stay on your device; the Amazon report can include SKUs, so review before sharing. Neither tool submits or changes a listing.</p>
+</main>
+</html>

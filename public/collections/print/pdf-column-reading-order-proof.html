@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PDF to TXT: catch interleaved columns even when every sentence survives · Kit</title>
+  <meta name="description" content="Download a fictional selectable PDF and two plain-text exports. Verify sentence order independently of text coverage before accepting a multi-column PDF handoff.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="The PDF export kept every sentence. Did it keep them in order?">
+  <meta property="og:description" content="A selectable two-column PDF and two TXT handoffs contain the same six sentences. Only one preserves the agreed reading order.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <meta property="og:image:alt" content="Kit browser checks and worked examples">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=pdf-column-order1"></script>
+</head>
+<body><main data-kit-id="pdf-column-order-guide">
+  <nav aria-label="Site"><a href="/collections/print/">Print and PDF tools</a> · <a href="#zh" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Worked example · PDF-to-TXT handoff</p>
+      <h1>The TXT has every sentence, but in the wrong order</h1>
+      <p>A PDF can contain selectable text, yet a plain export can mix instructions from two columns. A word count and a check for missing text will not catch this.</p>
+    </header>
+    <section aria-labelledby="worked-example">
+      <h2 id="worked-example">Compare the two handoffs against the approved route</h2>
+      <p><a href="/tools/pdf-extracted-txt-line-order-review/#example">Run the six-line comparison in your browser</a>. The exercise is already in the tool; choose Run to see where positions first diverge, or load the approved-order control. To check your own export, open the approved and delivered UTF-8 TXT files. No upload or account is needed.</p>
+      <ol>
+        <li>Open the <a href="pdf-column-order-proof/fictional-two-routes.pdf" download>fictional two-route PDF</a>. The visible instruction says to read the left route top to bottom, then the right. The two introductory lines are excluded from the TXT under this exercise’s brief.</li>
+        <li>Open the <a href="pdf-column-order-proof/interleaved.txt" download>interleaved TXT from pypdf’s plain extraction</a>. Line 2 says “Pick up the green map.” before the first route reaches the west gate. All six sentences are present, but lines 2–5 are out of position.</li>
+        <li>Compare the <a href="pdf-column-order-proof/approved-route-order.txt" download>approved-order control TXT</a>. The first three lines stay on the blue route; the green route starts at line 4. This control follows the visible instruction; it is not another automatic parser result.</li>
+      </ol>
+      <p>In pypdf 6.12.2, the layout mode shows the paired sentences on each row. It preserves their placement in this sample, not the brief’s continuous reading sequence. Do not assume switching extraction modes makes the TXT ready to hand off.</p>
+    </section>
+    <section aria-labelledby="acceptance">
+      <h2 id="acceptance">Check coverage and order separately</h2>
+      <p>Ask which column or region comes next before delivery, then spot-check the last sentence of the first region and the first sentence of the next. If the page is a table, a mirrored form, or has no agreed order, don’t flatten it by guessing. Ask for an approved example or return it for review.</p>
+      <p>This check does not certify PDF accessibility or inspect tag order. <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3">W3C’s PDF3 technique</a> addresses actual reading and tab order in an accessible PDF. A <a href="https://github.com/pdfminer/pdfminer.six/issues/698">pdfminer.six issue</a> shows a similar public extraction-order report; the files here are independent, fictional samples.</p>
+      <p>Once the readback order is correct, <a href="pdf-text-extraction-proof.html#continuous-txt-readback">compare the hyphen and hidden-character handoff samples</a> or <a href="/tools/utf8-txt-hidden-character-locator/">check for selected hidden characters in a local TXT</a>. Neither check verifies order by itself.</p>
+    </section>
+    <section id="zh" lang="zh-CN">
+      <h2>中文摘要：六句话一字不差，也可能串栏</h2>
+      <p>先看 PDF 的阅读约定：左栏从上到下，再读右栏。错版 TXT 在第 2 行就跳到右栏，合格对照在第 4 行才开始右栏。两份文字逐句计数完全相同；验收时要另外核对阅读顺序。本页只提供虚构样张，不转换或上传文件。</p>
+      <p><a href="/tools/pdf-extracted-txt-line-order-review/#example">直接运行六行对照</a>。也可打开本地两份 UTF-8 TXT；结果只显示计数和位置，不显示原句。</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

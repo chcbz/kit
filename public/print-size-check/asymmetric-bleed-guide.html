@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Calculate an artboard with uneven print bleed · Kit</title>
+  <meta name="description" content="Calculate an artboard and locate the trim when a print template asks for different bleed on each edge. Worked example in millimeters.">
+  <link rel="canonical" href="https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=browser-print-promoted-guide1"></script>
+</head>
+<body>
+<main data-kit-id="browser-print-box-guide">
+  <nav aria-label="Site"><a href="/invitations/">← Kit Field Notes</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Print production · Worked example</p>
+      <h1>Uneven bleed: find the artboard size and the trim position</h1>
+      <p>Bleed extends artwork outside the finished cut. When a printer gives you different allowances on opposite edges, increasing the canvas and centering the finished size can put the trim in the wrong place.</p>
+    </header>
+    <section>
+      <h2>Worked example: a 100 × 150 mm card</h2>
+      <p>Assume the printer’s fictional template asks for 2 mm left, 5 mm right, 4 mm top and 3 mm bottom. Use your printer’s own numbers on a real job.</p>
+      <ol>
+        <li>Width: 100 + 2 + 5 = <strong>107 mm</strong>.</li>
+        <li>Height: 150 + 4 + 3 = <strong>157 mm</strong>.</li>
+        <li>From the upper left of the enlarged canvas, start trim 2 mm right and 4 mm down. The opposite trim corner is 102 mm right and 154 mm down.</li>
+      </ol>
+      <p><a class="cta" href="/tools/asymmetric-bleed-artboard/#worked-example">Open the calculator with this example filled in</a> or <a href="/tools/asymmetric-bleed-artboard/">start with a blank form</a>.</p>
+      <p>Centering the 100 mm width in 107 mm would leave 3.5 mm on each side—not the requested 2 mm and 5 mm.</p>
+    </section>
+    <section>
+      <h2>Set up the file the way the printer asked</h2>
+      <p>Use the enlarged canvas when your workflow calls for flat artwork sized to the bleed boundary. If your layout app supports separate bleed settings, keep the document page at trim size and enter the four bleed allowances there instead. Don’t enlarge the page and then apply the same bleed again.</p>
+      <p>Bleed is not a safe area for text. It also isn’t a request for crop marks. Confirm the printer’s PDF export preset and check the PDF as delivered. <a href="https://helpx.adobe.com/indesign/using/printers-marks-bleeds.html">Adobe’s InDesign guide to marks and bleeds</a> explains the difference.</p>
+      <p>Already have the PDF box coordinates? <a href="/tools/pdf-production-box-audit/">Compare the reported trim and bleed boxes</a>. Use PDF points, with left, bottom, right and top in that order. For facing pages, translate “inside” and “outside” to the physical page edges first; they swap sides across a spread. The calculator does not open or certify a PDF, and top-down canvas coordinates are not PDF box coordinates.</p>
+      <p><a href="/inquire/?tool=print-size-check&amp;purpose=feedback&amp;topic=uneven-bleed">Which print handoff step still takes time?</a> Describe the task without sending customer files.</p>
+    </section>
+    <section id="bound-page">
+      <h2>After export: find the one edge short on a bound page</h2>
+      <p>Reviewing a whole book interior with different inside and outside limits? <a href="/collections/print/book-interior-binding-bleed.html">Follow the alternating-edge proof across four example pages</a>. Confirm which edge is inside on the first physical page, and use the printer’s limits. Keep blank pages in sequence; exclude covers, spreads and imposed sheets.</p>
+      <p>No Poppler installed? <a href="/tools/pdf-production-box-audit/#local-audit-pdf">Read the three boxes from one local PDF page</a>. The reader requires declared trim and bleed boxes and keeps the physical page number in the four-row CSV. Your PDF stays in your browser.</p>
+      <p>Checking your own PDF with Poppler? <a href="/tools/pdf-production-box-audit/#pdfinfo-one-page">Build a one-page pdfinfo command</a>. Use the PDF viewer’s physical page position, not the page number printed in the artwork. Run the command locally and paste the three box lines, plus the page’s <code>rot</code> line if present. A rotation such as 90° is flagged: the numbers and edge names still refer to PDF coordinates, not the edges you see after the viewer rotates the page. Leave title and author metadata out. If the boxes say <code>Page 7</code>, the edge review includes page 7 in its filename and CSV. Editing the coordinates removes that source-page label.</p>
+      <p>If the printer gives millimetres, open <strong>My printer gave the minimum in millimetres</strong> below the point minimum. Try <code>0,3,3,3</code> for this example: the inside edge needs no bleed and the other three edges need 3 mm. The tool writes the point minimum locally without converting the box coordinates. Using this new minimum, the top is still the only short edge: 7 pt versus just over 8.503937 pt required.</p>
+      <p>In this fictional 6 × 9 in left-bound right-hand page, the inside edge on the left needs no bleed. The bottom, outside (right) and top each need 9 pt. Enter minimums in left, bottom, right, top order: <code>0,9,9,9</code>. For the opposite page, the binding edge is on the right, so the example minimums would be <code>9,9,0,9</code>.</p>
+      <p><a class="cta" href="/tools/pdf-production-box-audit/#worked-example">Open the short-top PDF-box example</a>. Select Run: the entered boxes nest correctly, but the clearance is <strong>0 / 9 / 9 / 7 pt</strong>. Only the top is 2 pt short. A correct trim size does not guarantee sufficient bleed.</p>
+      <p>Read the four edge rows directly on the page or download the CSV for handoff. In this example only <strong>Top</strong> is marked for review. If MediaBox ends at 440 pt on the right while BleedBox ends at 441 pt, the right edge is also marked: it still has 9 pt of bleed, but BleedBox extends 1 pt beyond the page. This sheet is not a print approval.</p>
+      <p>To check the intended geometry, replace the BleedBox top coordinate <code>664</code> with <code>666</code> and rerun. For a real delivery, extend the actual artwork and re-export with the printer’s settings; moving a box boundary alone does not add artwork. This tool checks entered coordinates, not the contents of a PDF.</p>
+      <p>For fractional points, enter up to six decimal places. An edge exactly at the specified minimum passes that comparison; an edge below it is not rounded up to pass.</p>
+    </section>
+    <section id="proof-final-pdf">
+      <h2>Compare the approved PDF proof with the final print PDF</h2>
+      <p>Use the same full-size page in both exports. In the <a class="cta" href="/tools/pdf-proof-final-trim-bleed-review/#example">fictional proof comparison</a>, the page origin moved, but the trim size stayed the same. The only finding is the top bleed shrinking from 9 pt to 7 pt. If the proof is a JPEG or was scaled to a different size, this comparison is not applicable.</p>
+      <p><a href="/tools/pdf-proof-final-trim-bleed-review/#pdfcpu-bleed-example">Start with a fictional 9 pt minimum already entered</a>. The final top edge is 2 pt short. Confirm the actual minimum with your printer.</p>
+      <p>In the checker, open <strong>Read two local PDFs</strong>, enable the reader, and select a physical page from each file. Try the blank <a href="/collections/print/pdf-trim-bleed-proof-example.pdf" download>fictional proof PDF</a> and <a href="/collections/print/pdf-trim-bleed-final-example.pdf" download>fictional final PDF</a>. The reader works offline after it loads and does not render or upload the PDF. Use files up to 12 MiB with explicit TrimBox and BleedBox and a standard point scale.</p>
+      <p>For a uniform 9 pt requirement, enter <strong>9</strong> as the optional final bleed minimum in the comparison. The final top edge is 2 pt short. The minimum check is on screen; the CSV still reports geometry changes and invalid containment only. For different minimums by edge, millimetre conversion or CropBox/MediaBox clipping, use the <a href="/tools/pdf-production-box-audit/#pdfinfo-one-page">final-only audit</a>.</p>
+      <p>After changing a selected PDF or its page number, read that page again before comparing. If a read fails, the old box text is kept but will not be used unless you explicitly switch back to it. For the text route, run <code>pdfinfo -f 1 -l 1 -box proof.pdf</code> and <code>pdfinfo -f 1 -l 1 -box final.pdf</code>, replacing the physical page numbers. Paste just <code>Page rot</code>, <code>TrimBox</code> and <code>BleedBox</code> lines. Reported rotations must match.</p>
+      <p>For a vendor handoff, keep the signed-off proof and its revision, note any differences in the exported geometry, then <a href="/tools/pdf-production-box-audit/#pdfinfo-one-page">check the final PDF against the printer's minimum</a>. A matching report does not show that artwork reaches the bleed, that crop marks are absent, or that the PDF meets colour or resolution requirements. Inspect those separately.</p>
+    </section>
+    <section id="same-size-trim-origin">
+      <h2>Same trim size, different trim origin inside the page</h2>
+      <p>In the <a class="cta" href="/tools/pdf-page-trim-origin-outliers/#example">three-page local inventory example</a>, each TrimBox measures 594 × 774 pt. Page 2 shifts MediaBox and TrimBox together, so its trim origin is still (18, 18) relative to MediaBox, just like page 1. Page 3 reaches (20, 18), so it alone needs a −2 pt shift on x when aligning the raw trim origins with MediaBox origins coincident.</p>
+      <p><a href="/collections/print/fictional-trim-origin-three-pages.pdf" download>Download the blank three-page PDF</a> and open it in the <a href="/tools/pdf-page-trim-origin-outliers/#local-trim-origin-pdf">local PDF reader</a>, or <a href="/tools/pdf-page-trim-origin-outliers/fictional-three-page-boxes.tsv" download>use the same readings as TSV</a>. Keep page 1 as the reference. Try the <a href="/tools/pdf-page-trim-origin-outliers/fictional-aligned-page-boxes.tsv" download>aligned inventory</a>: page 3 now matches and the report is empty. Missing declarations, different rotation and different trim size are not suggested shifts. The shift is a review aid, not a change to the PDF. <a href="/tools/pdf-trim-overlay-origin-review/#example">Check two isolated pages instead</a>.</p>
+    </section>
+    <section id="explicit-trim-not-fallback">
+      <h2>The effective trim rectangle is not always an explicit TrimBox</h2>
+      <p>Seeing crop marks in a preview does not settle the PDF box question. <a href="#browser-print-crop-marks">Compare the reproduced Paged.js export with a separate declared-box control</a>.</p>
+      <p>In the <a href="https://github.com/Hopding/pdf-lib/discussions/1804">pdf-lib 1.17.1 reproduction</a>, two blank 630 × 810 pt pages both give (18, 18, 594, 774) from <code>getTrimBox()</code> in x, y, width, height order. On page 1 that rectangle comes from an explicit TrimBox. Page 2 declares only CropBox, which the accessor uses as a fallback. An effective rectangle is useful for display, but is not evidence of a declaration by the author.</p>
+      <p><a href="/collections/print/fictional-explicit-trim-vs-crop-fallback.pdf" download>Download the blank two-page PDF</a> and use the <a href="/tools/pdf-page-trim-origin-outliers/#local-trim-origin-pdf">local PDF reader</a>, or <a href="/tools/pdf-page-trim-origin-outliers/#worked-example">load its raw page-box readings</a>. With page 1 as reference, page 2 reports an unavailable box, with no proposed shift. This check reads the effective MediaBox through the page tree, but requires TrimBox directly on the page. Ask the printer whether an explicit declaration is required before re-exporting; this example does not judge content or press readiness.</p>
+    </section>
+    <section aria-labelledby="browser-print-crop-marks">
+      <h2 id="browser-print-crop-marks">Browser printing: crop marks are not PDF box declarations</h2>
+      <p>The one-page <a href="https://github.com/pagedjs/pagedjs/discussions/371">Paged.js example</a> requests <code>size: 100mm 150mm</code>, <code>bleed: 3mm</code> and <code>marks: crop</code>. A Paged.js 0.4.3 render gave one preview page with eight crop-mark elements. The PDF saved by Chromium declared <code>MediaBox</code>, but not <code>TrimBox</code> or <code>BleedBox</code>. This is a result for that browser pipeline, not a statement about Paged.js CLI or all PDF exporters.</p>
+      <ol>
+        <li>Download the <a href="/tools/pdf-production-box-audit/fictional-pagedjs-crop-marks.pdf" download>reproduced browser PDF</a> and the <a href="/collections/print/pdf-trim-bleed-final-example.pdf" download>separate declared-box control</a>. The control did not come from Paged.js and is not a repaired version of the first file.</li>
+        <li>Open the <a href="/tools/pdf-production-box-audit/#local-audit-pdf">local PDF box reader</a> and select <strong>Compare both sample PDFs</strong>. It reads the two samples without changing your current inputs. For your own file, enable the reader and select the physical page separately.</li>
+        <li>Treat “both declarations found” as a geometry starting point. The control has only 7 pt of top bleed and would miss a 9 pt requirement. Neither case proves where the artwork ends, whether crop marks are visible in the exported PDF, or whether a printer will accept it.</li>
+      </ol>
+    </section>
+    <section id="all-page-review">
+      <h2>Scan every page before handing off a print PDF</h2>
+      <p><a class="cta" href="/tools/pdf-all-page-bleed-minimum-review/#example">Try the four-page bleed scan</a> using a uniform fictional 3 mm minimum. The first page has no geometric finding, the second is short on the top, and the third has no explicit production boxes. Page 4 nominally has 9 pt on the right, but only 4 pt remain inside the reported CropBox, below the example minimum. Its TrimBox itself still fits. Change the minimum to 1 mm and the overhang remains, but the remaining bleed no longer fails the minimum. If both the nominal and remaining bleed fall short, the report lists both values so the nominal clearance is not mistaken for the space left inside the boxes.</p>
+      <p><a href="/collections/print/pdf-all-page-bleed-example.pdf" download>Download the blank four-page PDF</a> to try file mode. Enable the reader, select the file, read its page boxes, then Run. The file stays on the device, and the findings CSV shows physical page numbers and PDF-coordinate edges, not the filename.</p>
+      <p>Use a uniform minimum only when the printer specified one. For different binding-edge requirements, use the <a href="/tools/pdf-bound-interior-bleed-preflight/#example">mirrored interior check</a>. A finding that a boundary crosses the TrimBox is a different issue from too little remaining bleed. Inspect actual artwork and printer export settings separately. Boxes can reach the right dimensions without containing any ink, and the CropBox alone does not determine what a press will image.</p>
+    </section>
+    <section id="ink">
+      <h2>Another handoff check: separate swatches over the ink limit</h2>
+      <p><a href="/tools/cmyk-coverage-audit/#worked-example">Try three fictional CMYK swatches</a>. At the example limit of 300%, the backdrop adds up to 305% (5 percentage points over), the second swatch is exactly at the limit, and text black is under it. Download only the over-limit swatch, including its four channels and the limit used.</p>
+      <p>For a rounding check, replace the swatches with <code>Fine excess,100,100,100,0.001</code> and keep the 300% limit. Both the result and CSV show 300.001%, or 0.001 percentage points over. That precision describes the entered numbers, not measurement accuracy or the printer’s acceptance tolerance.</p>
+      <p>Get the actual limit from your printer for the specified press, stock and workflow. This compares the percentages entered. It does not read a PDF, recommend CMYK recipes, apply an ICC profile, or check overprinting.</p>
+      <p>Station count is a separate check from ink coverage. <a href="/tools/press-colour-station-count/#worked-example">Try two spot names that differ only in case</a>. Ask the printer whether both names refer to one intended separation before normalizing the ticket.</p>
+    </section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

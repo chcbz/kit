@@ -1,0 +1,3 @@
+﻿Worksheet ID,Source CSV records,Question for the merchant,Options in the sample,Confirmed destination or instruction,Decision status,Verification remaining
+D01,4 and 5,Which sale URL should remain as the landing page?,/sale or /uk-sale (or specify a different final page),,Unanswered,After approval: verify the intended landing page is live and the retiring path redirects correctly.
+D02,6 and 7,What should shoppers see instead of the retired rug?,Replacement product /products/rug or collection /collections/rugs (or specify another target),,Unanswered,After approval: verify the chosen destination is appropriate and live.

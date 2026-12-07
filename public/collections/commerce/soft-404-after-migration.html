@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soft 404 after a site migration: what to check when the URL returns 200 · Kit</title>
+<meta name="description" content="Troubleshoot a moved URL that returns HTTP 200 but displays Page not found. Compare three local HTML captures, then check the redirect, canonical and sitemap.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+<link rel="stylesheet" href="/portal-assets/pilot.css">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Soft 404 after migration: the URL returns 200, but the page is missing">
+<meta property="og:description" content="Use three fictional captures to distinguish a routing fallback from a valid destination.">
+<meta property="og:url" content="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<meta name="twitter:card" content="summary_large_image">
+</head><body><main>
+<nav aria-label="Site"><a href="/collections/commerce/">Commerce tools</a> · <a href="/redirect-desk/">Redirect Desk</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+<article>
+<header>
+<p class="kicker">Migration QA · Worked example</p>
+<h1>Soft 404 after migration: the URL returns 200, but the page is missing</h1>
+<p>A migration report can say <strong>301 → 200</strong> even though the destination shows “Page not found.” Before signing off, check the content the visitor sees, not just the final status in your spreadsheet.</p>
+<p><a class="cta" href="/tools/soft-404-evidence-check/#soft-404-inputs">Compare your own captures</a> · <a href="/tools/soft-404-evidence-check/#example">Try the fictional example</a></p>
+</header>
+<section id="capture">
+<h2>1. Record the first response and the final document</h2>
+<p>On a site you are authorized to test, open the Network panel, enable Preserve log and load the old path. Record the first status, the last document’s URL and its GET status. Inspect the final document and not a script, an image, or the HEAD response. If Google reported the issue, use the same URL in <a href="https://support.google.com/webmasters/answer/9012289">Search Console URL Inspection</a> and distinguish the live test from Google's earlier crawl.</p>
+<p>Capture the final suspect page, a known nonexistent path under the same route family, and a known working page. Keep the locale, login state and capture method the same. If a JavaScript app renders content after load, compare the rendered main text from all three instead of comparing one rendered page with two raw app shells.</p>
+<p>If your saved page yields more than 10,000 characters of extracted text, the checker keeps the existing field and does not silently shorten the new capture. Paste comparable sections that include the specific error or expected content. Avoid comparing only a shared introduction or app shell.</p>
+</section>
+<section id="fictional">
+<h2>2. Try the three files without crawling a real store</h2>
+<p>Assume an old shipping help URL redirects to a new address, which responds with HTTP 200. Download these synthetic HTML files. In the checker, enter <strong>200</strong> as the suspect response status and open each file in its matching field:</p>
+<ol>
+<li><a href="soft-404-suspect-example.html" download>Suspect page</a> — the new route's final HTML.</li>
+<li><a href="soft-404-missing-example.html" download>Known missing page</a> — a path that was never assigned a page.</li>
+<li><a href="soft-404-working-example.html" download>Known working page</a> — the help page the old route should reach.</li>
+</ol>
+<p>The suspect and missing files use different titles but share the same error body. The working file has different content. If you load the missing file into the working slot as well, the result changes to <em>inconclusive</em>: all three captures now show the same text. An exact excerpt match is local evidence, not a Google classification.</p>
+</section>
+<section id="repair">
+<h2>3. Fix the route before changing sitemap metadata</h2>
+<ul>
+<li><strong>The content moved:</strong> make the old route redirect to the relevant replacement. Recheck the exact final URL and confirm it shows the intended content.</li>
+<li><strong>The content is gone with no equivalent:</strong> return 404 or 410 for the missing route and remove it from the sitemap. A blanket redirect to the home page is not a replacement for the original content.</li>
+<li><strong>The content is present:</strong> if only Google's inspection still shows an error, compare its rendered page with yours; check access errors or empty rendered content before editing <code>lastmod</code>.</li>
+</ul>
+<p>Reference: <a href="https://developers.google.com/search/docs/crawling-indexing/http-network-errors#2xx-success">Google’s successful status and soft 404 guidance</a>.</p>
+</section>
+<section id="next-checks">
+<h2>Next checks once the correct page loads</h2>
+<ul>
+<li>If Search Console says the URL is blocked by robots.txt, <a href="/tools/googlebot-robots-path-match/#robots-path-inputs">compare the saved robots.txt with the exact URL or its sitemap</a>. The result identifies the rule line, not Google’s last crawl outcome.</li>
+<li>Before signing off a release, <a href="/tools/googlebot-robots-path-match/#robots-release-check">compare the old and new robots.txt against the same URLs</a>. Review newly blocked pages first; a new line number alone is not a change in crawl access.</li>
+<li>The right content loads but the campaign tags disappear? <a href="/tools/redirect-utm-hop-check/?via=kit-redirect-guide#utm-hop-inputs">Open a single-navigation Chromium HAR or compare UTM tags in a manual TSV</a>. Check intent before restoring stripped parameters.</li>
+<li><a href="/tools/sitemap-redirect-canonical-capture-check/#sitemap-audit-inputs">Compare the sitemap with observed URLs</a>. Catch legacy entries that still redirect; use the <a href="/tools/sitemap-index-child-placement-check/#sitemap-index-inputs">sitemap index check</a> if you have an index file instead of a URL list.</li>
+<li>The intended content loads, but the new page still points back to the old URL? <a href="/tools/sitemap-redirect-canonical-capture-check/#migration-canonical-example">Try the 301 and stale canonical comparison</a>. Capture the new URL independently and hand off only row numbers when the crawl URLs are private.</li>
+<li><a href="/tools/canonical-header-html-conflict-check/#canonical-inputs">Compare HTTP and HTML canonicals</a>. A correct redirect does not resolve competing canonicals. The position CSV shows which declarations agree without sharing the URLs; its line numbers refer to the inputs shown in the tool.</li>
+<li><a href="/tools/google-noindex-header-meta-check/#noindex-inputs">Compare the final response’s noindex directives</a>. If you suspect a crawl block, first <a href="/tools/google-robots-txt-fetch-status-check/#example">check retrieval of robots.txt</a>, then <a href="/tools/robots-txt-user-agent-group-check/#example">check which user-agent rules apply</a>.</li>
+<li>On multilingual sites, <a href="/tools/sitemap-hreflang-return-link-check/#hreflang-inputs">check reciprocal hreflang entries</a>. If every date changed after a build, <a href="/tools/sitemap-lastmod-change-review/#lastmod-inputs">compare saved lastmod values</a> against confirmed content changes.</li>
+</ul>
+<p>Reviewing a Shopify redirect CSV before import? <a href="/redirect-desk/check.html">Check the map locally for loops and conflicts</a>. This is separate from verification of live destinations.</p>
+</section>
+<section id="zh-note" lang="zh-CN">
+<h2>迁站后返回 200 却显示「找不到页面」</h2>
+<p>对照同站同语言的可疑页、已知缺页与正常页。先在浏览器网络面板确认最终文档 GET 的状态，再<a href="/tools/soft-404-evidence-check/#soft-404-inputs">本地打开三份 HTML</a>。如果网页靠 JavaScript 生成正文，从同一种渲染视图复制三份正文。若三份都只有同一个壳，结论是证据不足。</p>
+<p>能找到等价页面时，修正跳转并验证目标内容；内容已下架且无合适替代时，让缺页返回 404 或 410 并从站点地图移除。检测结果不代替 Search Console 中的实际收录判定。</p>
+</section>
+</article>
+<footer><a href="/invitations/field-notes.rss">Kit Field Notes (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

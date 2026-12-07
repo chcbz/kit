@@ -1,0 +1,18 @@
+Short video + separate SRT — fictional HOLD example
+
+Clip: Lab walkthrough / one short excerpt
+Final cut revision: r03 (fictional)
+Final MP4 filename: lab-walkthrough-r03.mp4
+Matching SRT filename: lab-walkthrough-r03.srt
+Exact final video duration entered for the exercise: 00:00:11,900
+Reviewer: example only; no media was played
+
+File check against the example brief: FAIL — cue 2 ends at
+00:00:12,100, 200 ms after the entered end of the final cut.
+Playback of final MP4 + SRT: NOT CHECKED
+Cues around the last edit: NOT CHECKED
+Speech, names and language review: NOT CHECKED
+
+Decision: HOLD. Editor: compare cue 2 with speech and the final cut.
+Do not shorten the cue blindly; revise or re-export the matching SRT,
+rerun file checks and play the new pair before client handoff.

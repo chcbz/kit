@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF to plain text: three checks before you deliver the TXT | Kit</title>
+<meta name="description" content="Try downloadable PDF and TXT examples to catch lost hyphens and hidden characters. Compare two pinned public PDFs and check text locally.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Check hidden characters and lost hyphens after PDF to TXT">
+<meta property="og:description" content="Compare three fictional text handoffs or reproduce zero-width spaces and soft hyphens with two pinned public PDFs. Check text locally before delivery.">
+<meta property="og:url" content="https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<script defer src="/portal-assets/tool-analytics-v1.js?v=pdf-text-proof7"></script>
+<main data-kit-id="pdf-text-proof-guide">
+  <nav aria-label="Related pages"><a href="/collections/print/">Print tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>PDF to plain text: check the output before you deliver it</h1>
+  <p>Selectable text is a good starting point, not proof that the TXT has the right words or reading order. Try these three fictional PDFs locally. This page does not convert, upload or read a file you choose.</p>
+  <ol>
+    <li>
+      <strong>Control: two complete sentences.</strong> <a href="text-proof-clean.pdf" download>Download the clean PDF</a>. Your TXT should contain “The box is sealed.” followed by “The label is ready.” If either is missing, stop before applying cleanup.
+    </li>
+    <li>
+      <strong>Editorial review: two kinds of hyphen.</strong> <a href="text-proof-wrapped.pdf" download>Download the wrapped PDF</a>. The intended words are <code>agreement</code> and <code>low-power</code>. Treat <code>agree-</code> / <code>ment</code> differently from <code>low-</code> / <code>power</code>. If this delivery requests body text only, remove the repeated page header and folios after checking both pages. Keep the second-page sentence “Record the approved setting.”
+    </li>
+    <li>
+      <strong>Stop: the meaning is in the cells.</strong> <a href="text-proof-table.pdf" download>Download the table PDF</a>. Batch A1 has 12 planned and 10 shipped; B2 has 07 planned and 07 shipped. A plain extractor can place each cell on a new line. Do not flatten it to prose: ask for the original table or approve a separate column-preserving output. For editable Word delivery, <a href="#editable-table-readback">try the three DOCX readback cases</a>.
+    </li>
+  </ol>
+  <section id="continuous-txt-readback">
+    <h2>One continuous TXT for one two-page PDF</h2>
+    <p>Use the <a href="text-proof-wrapped.pdf" download>two-page wrapped PDF</a> above. For this fictional brief, the heading and page footers are not part of the deliverable. Join <code>agree-</code> / <code>ment</code> to make <code>agreement</code>; keep the real hyphen in <code>low-power</code>. After the page turn, keep <code>Record the approved setting.</code> in the same TXT.</p>
+    <ol>
+      <li><a href="text-proof-continuous-expected.txt" download>Download the reviewed output</a>. Expect three sentences in order, one per line, with no headings, page breaks or hidden characters.</li>
+      <li><a href="text-proof-continuous-lost-hyphen.txt" download>Download the lost-hyphen output</a>. A blanket wrap cleanup incorrectly changes <code>low-power</code> to <code>lowpower</code>.</li>
+      <li><a href="text-proof-continuous-hidden-character.txt" download>Download the invisible-character output</a>. It looks like the reviewed copy in many editors, but there is a zero-width space (U+200B) between <code>approv</code> and <code>ed</code> on line 3. It no longer contains the exact word <code>approved</code>.</li>
+    </ol>
+    <p>Open the files in the <a href="/tools/utf8-txt-hidden-character-locator/?via=kit-print-guide">local UTF-8 TXT hidden character locator</a>. The invisible-character sample reports U+200B at line 3, column 18; the reviewed and lost-hyphen samples both report zero. Reopen the final TXT and check required terms and the first and last sentence separately. If a split could be a real hyphen, confirm it with the source or client. Don’t strip every invisible Unicode character from unrelated documents; some scripts use them intentionally.</p>
+    <p lang="zh-CN">这份虚构验收只比对一份双页原生 PDF 和对应的单个 TXT。去掉排版断词中的连字符，保留词义所需的连字符；不可见字符以实际字节核验，不能仅看起来相同。</p>
+    <p>In the locator, choose a reported position or enter a line and code-point column from its CSV, for example <code>3:18</code>. This also works for findings beyond the first 40. Keyboard focus goes back to the TXT field with just that character selected; nothing is removed or copied. For the fictional U+200B example, check that it sits between <code>approv</code> and <code>ed</code>. Use the CSV from this exact TXT version, not after editing it.</p>
+  </section>
+  <section id="public-pdf-control-readback">
+    <h2>Reproduce hidden characters in two public PDF fixtures</h2>
+    <p>Unlike the fictional handoff above, these are existing PDF.js test files listed in a <a href="https://github.com/laudebugs/laminapdf/issues/107">LaminaPDF extractor comparison</a>. The links pin the source revision; Kit does not rehost the PDFs. The checks below are for pypdf 6.12.2, not a verdict about what other renderers ought to copy.</p>
+    <ul>
+      <li><a href="https://raw.githubusercontent.com/mozilla/pdf.js/ea88574477e5de8e5150930f61637b05e64f575f/test/pdfs/bug1392647.pdf">bug1392647.pdf</a>: page 1, plain and layout modes both produced three U+200B at line 1, columns 1, 3 and 4.</li>
+      <li><a href="https://raw.githubusercontent.com/mozilla/pdf.js/ea88574477e5de8e5150930f61637b05e64f575f/test/pdfs/bug1997343.pdf">bug1997343.pdf</a>: page 1 produced six U+00AD in both modes. The first is at line 6, column 52 in plain mode and line 10, column 52 in layout mode. Page 2 produced no U+00AD or U+200B in either mode.</li>
+    </ul>
+    <p>Save either file, install <code>pypdf==6.12.2</code> in a local Python environment, and run this from its folder. Change the filenames to try the second PDF. Write to a new TXT so an existing handoff is never overwritten.</p>
+    <pre style="white-space: pre-wrap; overflow-wrap: anywhere;"><code>from pypdf import PdfReader
+
+page = PdfReader("bug1392647.pdf").pages[0]
+with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as out:
+    out.write(page.extract_text(extraction_mode="plain"))</code></pre>
+    <p>Open the TXT in the <a href="/tools/utf8-txt-hidden-character-locator/?via=kit-print-guide">hidden character locator</a>. To compare layout, set <code>extraction_mode="layout"</code> and use a different output name. A position belongs to that particular export, not a coordinate in the PDF. The same count does not imply identical text, and neither result tells you which controls to remove from a production document.</p>
+  </section>
+  <section id="adjacent-word-lists">
+    <h2>Adjacent numbered lists can have a boundary without a blank line</h2>
+    <p><a href="/tools/docx-adjacent-numbering-instance-review/#example">Check the source list-instance boundary</a> in a local DOCX or its main XML. Open the <a href="/tools/docx-adjacent-numbering-instance-review/fictional-two-instances.docx" download>two-instance DOCX</a> and compare it with the <a href="/tools/docx-adjacent-numbering-instance-review/fictional-one-instance.docx" download>one-instance control</a>. The first changes its explicit <code>w:numId</code> between body blocks 2 and 3; the second does not. Both carry the same explicit level throughout. Keep the boundary as a location for review when comparing the HTML export.</p>
+    <p><a href="https://github.com/storytold/wordcraft/issues/7133">WordCraft #7133</a> reported two adjacent DOCX list instances exported as one HTML list; a <a href="https://github.com/storytold/wordcraft/issues/7133#issuecomment-7069497232">later update says this was fixed upstream</a>. <a href="https://github.com/dolanmiu/docx/pull/3780">docx #3780</a> describes the separate case where paragraphs share a reference and continue their count. A different instance alone does not establish the intended first label or prove that an exporter is wrong; verify the approved numbering and receiving app separately.</p>
+    <details open>
+      <summary>HTML acceptance exercise: the same four texts, different list structure</summary>
+      <p>For this example, the approved delivery is two lists, each starting at 1. Both examples below are hand-authored controls, not output captured from WordCraft or another converter.</p>
+      <div id="word-list-html-expected">
+        <h3>Expected: two lists with two items each</h3>
+        <ol><li>Open the source</li><li>Check the outline</li></ol>
+        <ol><li>Open the export</li><li>Check the boundary</li></ol>
+      </div>
+      <div id="word-list-html-merged">
+        <h3>Mismatch: one list with four items</h3>
+        <ol><li>Open the source</li><li>Check the outline</li><li>Open the export</li><li>Check the boundary</li></ol>
+      </div>
+      <p>Review the delivered HTML for two <code>ol</code> elements with two direct <code>li</code> children each. Confirm that the second list starts at the approved value. Four matching item texts, or a forced visual reset inside one <code>ol</code>, do not satisfy a requirement for two semantic lists. If the brief expects one continuing list, the one-list result may be correct.</p>
+    </details>
+  </section>
+  <section id="editable-table-readback">
+    <h2>Editable Word handoff: check the grid, then the cell text</h2>
+    <p>Start from the third fictional PDF above. The brief for this exercise is one editable table with three columns (<code>Batch</code>, <code>Planned</code>, <code>Shipped</code>) and two data rows. Both <code>07</code> cells in the B2 row must remain as written. Open these three independently authored DOCX files in your word processor; none is a claimed output from a specific converter.</p>
+    <ol>
+      <li><a href="docx-table-readback-intact.docx" download>Download the intact table</a>: one table, all nine cells in the right positions, and two literal <code>07</code> values.</li>
+      <li><a href="docx-table-readback-flattened.docx" download>Download the flattened text</a>: the same nine strings in the same order, but in paragraphs. Search can find everything; there is no editable table.</li>
+      <li><a href="docx-table-readback-unpadded.docx" download>Download the table with changed cell text</a>: the three columns survive, but both B2 cells read <code>7</code>. A row and column count alone misses the change.</li>
+    </ol>
+    <p>Reopen the delivered file rather than checking only the converter preview. Verify that the table can be edited as cells, then compare each value with the approved source. Do not infer missing zeros in a real handoff; confirm whether the source treats a value as a number or exact text.</p>
+  </section>
+  <section id="excel-table-readback">
+    <h2>Excel handoff: the values must look right and still add up</h2>
+    <p>Use the same <a href="text-proof-table.pdf" download>fictional source PDF</a>. The brief for Excel is one sheet named <code>text-proof-table</code>, with three columns and two data rows. Batch labels are text. Planned and Shipped are numeric quantities, but the two quantities in the B2 batch must display as <code>07</code>. These are independently authored samples, not results from a particular converter.</p>
+    <ol>
+      <li><a href="xlsx-table-readback-numeric-padded.xlsx" download>Download the numeric, padded control</a>. Cells B3 and C3 store the number <code>7</code> and display <code>07</code> using the number format <code>00</code>.</li>
+      <li><a href="xlsx-table-readback-text-padded.xlsx" download>Download the text-only lookalike</a>. You still see <code>07</code> in both cells, but each is stored as text.</li>
+      <li><a href="xlsx-table-readback-numeric-unpadded.xlsx" download>Download the numeric, unpadded lookalike</a>. It calculates correctly, but B3 and C3 display <code>7</code> instead of <code>07</code>.</li>
+    </ol>
+    <p>All three have nine cells and no merges. Reopen the actual XLSX, compare the headers and display to the PDF, then enter <code>=COUNT(B2:C3)</code> into a spare cell. The two numeric cases return <code>4</code>; the text lookalike returns <code>2</code>. The numeric control should display <code>07</code> in both cells and give Planned <code>19</code>, Shipped <code>17</code> when summed down each column. <a href="/tools/xlsx-worksheet-literal-cell-storage-review/#xlsx-quantity-storage">Check the text batch label and the quantities in one pass</a>, then download a CSV of exceptions without any cell values. An identifier may need to be stored as exact text, not a number with padding.</p>
+  </section>
+  <section id="unreadable-form-values">
+    <h2>Form transcription: a blank value is not an explanation</h2>
+    <p>If the client asks you to leave unreadable values blank and document them, record the reason in a Comments column instead of guessing. Include a source page or field reference in the private worksheet so the reviewer can return to the original. Before handing over the workbook, export the relevant sheet as UTF-8 CSV and <a href="/tools/pdf-form-handoff-missing-comment-review/#form-comment-example">find blank values with no accompanying note</a>. Select one required field and its corresponding Comments column.</p>
+    <p>The fictional five-record example has three blank values but only one is missing a note. The missing note is on data record 4 but starts on physical line 6 of the CSV, because an earlier note spans two lines. Filling in the note produces zero findings. Use the record position in the exported data or the physical line in a text editor; neither is guaranteed to be a worksheet row number. The check cannot establish whether a note is correct or whether the entered data matches the PDF. Export a fresh copy after corrections and keep the workbook as the deliverable.</p>
+  </section>
+  <section id="section-key-table-diff">
+    <h2>Recurring tables: keep the section with the local code</h2>
+    <p>Compare <a href="pdf-section-key-before.pdf" download>fictional edition A (PDF)</a> and <a href="pdf-section-key-after.pdf" download>fictional edition B (PDF)</a>. Both have four data rows and the displayed rates sum to USD 42 in each edition. But North’s <code>001</code> rose from 10.00 to 12.00, while South’s <code>001</code> fell from 20.00 to 18.00. Both the sections and the rows change order; order alone is not a key.</p>
+    <p>Download the <a href="pdf-section-key-before.csv" download>expected A rows</a> and <a href="pdf-section-key-after.csv" download>expected B rows</a>, or open <a href="/tools/csvw-composite-primary-key-duplicates/#depot-key-edition-a" target="_blank" rel="noopener noreferrer">Edition A prefilled</a> or <a href="/tools/csvw-composite-primary-key-duplicates/#depot-key-edition-b" target="_blank" rel="noopener noreferrer">Edition B prefilled</a> in the local checker. Run first with <code>local_code</code> treated as text (2 duplicate groups per edition), then add <code>section</code> on its own line (0 duplicate groups). Check values separately: two rate changes, no added or removed keys. These are synthetic expected outputs, not results from a conversion service.</p>
+  </section>
+  <h2>Try a local baseline first</h2>
+  <p>With Poppler installed, run <code>pdftotext -enc UTF-8 -nopgbrk "input.pdf" "input.txt"</code>. Use a fresh output name. The <a href="https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html">Poppler manual</a> describes the default reading-order mode and the alternative <code>-layout</code> mode. <code>-nopgbrk</code> removes form-feed separators; it does not remove all visible page headers or guarantee sentence-level reflow. Compare the TXT to the PDF before handing it off.</p>
+  <p>In our separate test with pypdf 6.12.2, plain extraction kept the two clean sentences, kept both line-end hyphens and repeated headers in the wrapped sample, and returned the table as one cell per line. Layout mode showed table columns in this fixture, but that is not a guarantee on other PDFs.</p>
+  <section id="snippet-spacing-proof">
+    <h2>When copy and search work, but the extracted TXT splits a word</h2>
+    <p>Use <a href="/tools/pdf-extracted-snippet-spacing-review/?via=kit-print-guide#example">the extracted text spacing proof</a> on small, already paired snippets. Record the 1-based physical PDF page, the approved spelling, and what the extraction produces. In the fictional sample, <code>Ma ra Linden</code> differs only in spacing; replacing the hyphen in <code>low-power</code> with a space changes non-whitespace characters. Neither is accepted automatically.</p>
+    <p>Choose an approved source rather than assuming a viewer or extractor is authoritative. A viewer can find the whole phrase even when another extractor inserts a space; if the deliverable is TXT, test that particular TXT. Treat both invented rows and missing extraction as review items. The tool compares only submitted pairs, does not align a whole document, and does not approve OCR or reading order.</p>
+  </section>
+  <section id="screenshot-pdf-text-layer">
+    <h2>A screenshot saved as a PDF is not necessarily searchable</h2>
+    <p>Both fictional PDFs show the same 480 × 192 pixel screenshot at the same page size. The <a href="screenshot-proof-image-only.pdf" download>image-only PDF</a> contains no text layer. The <a href="screenshot-proof-with-text-layer.pdf" download>matching PDF with a text layer</a> adds the exact words <code>Dispatch sample 47</code> as invisible text. Neither file was generated by an OCR engine or a screenshot application.</p>
+    <p>Try local text extraction before handing off a PDF meant for search or copy. With <code>pdftotext</code> or pypdf, the first sample has no extracted words and the second returns the phrase. Some viewers run their own OCR and may let you select text even in the first sample; that does not prove the delivered PDF carries those words. If you need a searchable handoff, verify the saved file and compare the extracted words with the source. A text layer alone does not establish accessibility or reading order.</p>
+  </section>
+  <h2>Accept, revise, or return to source</h2>
+  <p><a href="pdf-column-reading-order-proof.html#worked-example">Compare two TXT handoffs with all the same sentences</a>. Only one follows the agreed column reading order; this test is separate from punctuation and text coverage.</p>
+  <p>Accept when the required text, order, and punctuation match. Revise only confirmed wraps and repeated furniture; record unclear joins instead of guessing. Return scans, columns, or uncertain table and footnote order for a separately agreed workflow. For print delivery, <a href="/tools/pdffonts-embedding-handoff/#example">read back font embedding</a> separately; the font report cannot certify the TXT.</p>
+  <p>If Tab jumps to the wrong field in a fillable form, <a href="pdf-form-tab-order-check.html#viewer-observation">compare the observed keyboard focus in two practice PDFs</a>. Extracted text order does not show which form field receives focus next.</p>
+  <section id="print-tail-page">
+    <h2>Print proof: is the extra final page intentional?</h2>
+    <p>All three fictional A4 café menus have the same two pages of listings. Imagine the order is for a two-page sign, with a third page only if the customer asks for the illustrated panel.</p>
+    <ol>
+      <li><a href="pdf-menu-tail-control.pdf" download>Download the two-page control</a>. There are two pages and both contain listings.</li>
+      <li><a href="pdf-menu-tail-background.pdf" download>Download the background-only tail example</a>. Page 3 has a beige background but no listings or artwork. For the two-page order, flag the extra page and regenerate the export.</li>
+      <li><a href="pdf-menu-tail-art.pdf" download>Download the illustrated tail example</a>. Page 3 contains a cup illustration and no text. Keep it when the order includes the illustrated panel.</li>
+    </ol>
+    <p>Open each PDF in a viewer, count the physical pages, then look at the last page at full size. In pypdf 6.12.2 both third pages extract no text, and both have nonempty drawing streams. Neither check distinguishes an unwanted tail from meaningful artwork. Confirm the approved page count and role before changing the PDF; do not auto-delete textless pages. These samples illustrate the output difference, not a specific browser or printer bug.</p>
+  </section>
+  <section id="scan-orientation">
+    <h2>Check the scan before converting or running OCR</h2>
+    <p>A converter can keep the stored raster dimensions while ignoring a TIFF page’s Orientation. <a href="/tools/tiff-scan-page-orientation-readback/?via=kit-print-guide#local-scan">Open your TIFF locally</a> or <a href="/tools/tiff-scan-page-orientation-readback/?via=kit-print-guide#example">try the three-page orientation check</a>: page 2 predicts a clockwise turn; page 3 predicts a reflection with swapped dimensions.</p>
+    <p>Download the orientation CSV and filter by <code>expected_transform</code> to identify pages for visual review. Check the exported PDF in page order; a dimension match cannot catch a reflection that leaves width and height unchanged.</p>
+    <p>If the PDF already contains two scans per page, <a href="/collections/print/two-up-scan-slot-preview.html">compare which scan appears in each slot</a>. Checking only page count can miss a swapped pair.</p>
+    <p>For a searchable PDF delivered with a text sidecar, <a href="/tools/ocr-sidecar-page-coverage/#ocr-merged-sidecar-range">compare coverage by physical page</a>. One sidecar skip marker can account for multiple pages; check the PDF text layer independently.</p>
+  </section>
+  <footer><a href="/invitations/field-notes.rss">Subscribe to worked examples (RSS)</a> · <a href="/privacy.html#portal-analytics">Privacy and analytics</a></footer>
+</main>
+</html>

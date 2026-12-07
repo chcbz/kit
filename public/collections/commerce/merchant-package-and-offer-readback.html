@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Merchant Center feed: check shipping and pack fields before re-uploading · Kit</title>
+  <meta name="description" content="Work through Merchant Center feed errors: shipping and pack fields, offer dates and identifiers, or a supplemental update with the wrong product ID, feed label or language.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/merchant-package-and-offer-readback.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+<main>
+  <nav aria-label="Site"><a href="/collections/commerce/">← Commerce tool directory</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Field notes · Merchant Center feed preflight</p>
+      <h1>Read one product’s shipping and offer fields before re-uploading</h1>
+      <p>Start with one affected row from the export, not the catalog editor. Use its destination shipping row and the dimensions and weight of the packed order. The values below are fictional; no account access or upload required.</p>
+      <p>Working on a supplemental feed instead? <a href="#prepare-supplemental-csv">Prepare the columns</a>, <a href="#supplemental-feed-scope">check the feed label and language</a>, or <a href="#supplemental-variant-coverage">compare variant coverage</a>.</p>
+    </header>
+    <section aria-labelledby="availability-day">
+      <h2 id="availability-day">Preorder or backorder: verify the day customers actually see</h2>
+      <p>A date-only export of <code>2026-12-15</code> is interpreted as midnight UTC, which is still December 14 in an offset of <code>-05:00</code>. <a href="/tools/merchant-availability-ship-day-readback/#example">Run the one-day mismatch</a> against a product page that shows December 15, then check the confirmed shipping date before choosing an explicit time and offset. Use the same variant and market in both places and the offset on the shipping date.</p>
+      <p>Both <code>preorder</code> and <code>backorder</code> require an availability date, but a not-yet-released product and an existing product awaiting stock are not the same. <a href="/tools/product-feed-enum-audit/#example">Find missing dates in a batch first</a>. An absent date is not permission to invent one; use an estimate the merchant can actually stand behind. See <a href="https://support.google.com/merchants/answer/6324470?hl=en">Google’s availability-date guidance</a>.</p>
+    </section>
+    <section aria-labelledby="identifier-conflict">
+      <h2 id="identifier-conflict">Identifier exists: check the exported flag against the actual item</h2>
+      <p>One export says <code>identifier_exists=FALSE</code>, but its <code>gtin</code> is populated. <a href="/tools/merchant-identifier-exists-readback/#example">Run the conflicting example</a>, then compare the barcode or manufacturer record for that exact item before changing the feed. A valid checksum alone does not establish who assigned the GTIN or which product it identifies.</p>
+      <p>If the GTIN disappears between export and spreadsheet import, <a href="/tools/catalog-gtin-check/#example">check the digits separately</a>. Scientific notation or deleted leading zeros require a text re-export from the original data, not guessing the digits. If all exported cells are empty, their absence does not prove that no identifiers exist.</p>
+    </section>
+    <section aria-labelledby="rate-fields">
+      <h2 id="rate-fields">Carrier rate fields: fix mixed units before checking weight</h2>
+      <p><code>64 cm</code>, <code>12 in</code>, and <code>0.5 cm</code> are not a usable dimension triplet: the units differ and the height is below the documented minimum. <a href="/tools/merchant-shipping-dimension-triplet/#example">Run the three-field example</a>. Take the actual outer dimensions rather than padding the measured values to pass the check.</p>
+      <p>For weight, a feed value of <code>16 oz</code> is one pound, lighter than a <code>1.1 lb</code> scale readback. <a href="/tools/merchant-shipping-weight-readback/#example">Compare the exported and measured weight separately</a>. Passing both checks does not qualify the package for a particular carrier.</p>
+    </section>
+    <section aria-labelledby="destination-fields">
+      <h2 id="destination-fields">Handling: read the destination row, not just the top-level pair</h2>
+      <p>If the export contains <code>1,2</code> at the top level and <code>0,3</code> in the destination’s shipping subattributes, the complete destination pair takes precedence. <a href="/tools/merchant-handling-time-override-review/#example">Reproduce the override</a>. This is handling time, not transit time or a delivery date.</p>
+    </section>
+    <section aria-labelledby="offer-fields">
+      <h2 id="offer-fields">Offer fields: count retail groups, then check expiry and currency</h2>
+      <p>Three identical packs of five items contain fifteen individual items, but the retailer-grouped <code>multipack</code> field is <strong>3</strong>. <a href="/tools/merchant-multipack-group-count-readback/#example">Try the 15-versus-3 example</a>. A manufacturer’s package sold unchanged doesn’t use that field.</p>
+      <p>For feed-supplied products, <a href="/tools/merchant-feed-expiry-refresh-readback/#example">compare the explicit expiration with the last refresh plus 30 days</a>. If reporting an estimated gross profit, <a href="/tools/merchant-cogs-currency-tieout/#example">make sure the COGS and conversion price currencies match</a> before reading a difference.</p>
+    </section>
+    <section aria-labelledby="sale-window">
+      <h2 id="sale-window">Sale timing: distinguish a scheduling error from a price error</h2>
+      <p>A promotion set for 8 PM at UTC−05:00 does not begin until 01:00 UTC the next day. <a href="/tools/merchant-sale-price-window-readback/#example">Run a fictional 00:30 UTC observation</a> before adjusting the price. Copy a timestamp from the time you actually checked the same product and market. Compare the actual displayed price separately.</p>
+      <p>If the schedule is correct but prices still differ, <a href="merchant-price-handoff.html">compare the same variant at feed, landing page and checkout</a>.</p>
+      <p>If a field or handoff still needs manual review, <a href="/inquire/?tool=merchant-feed-readback&amp;purpose=feedback">tell us where you got stuck</a>. Describe the step, not your actual feed, product identifiers or customer data.</p>
+    </section>
+    <section aria-labelledby="wrong-variant-family">
+      <h2 id="wrong-variant-family">All seven IDs are present, but is a variant in the wrong product family?</h2>
+      <p><a href="/tools/merchant-item-group-family-tieout/#woo-parent-mapping">Run the WooCommerce sample against two simulated feeds</a>. The source parent mapping has three V-neck variants and four hoodie variants. A draft moves just the red V-neck to <code>WOO-HOODIE</code>. All IDs still match, but the V-neck family is split and the hoodie group now joins two families. The matching control has neither problem.</p>
+      <p>Use the approved parent mapping and an independent feed capture for the same market. Include only the items meant to be listed; if your feed does not use SKU as its ID, map to its actual IDs first. This is a file comparison, not Merchant Center approval or a storefront test. <a href="/inquire/?tool=merchant-feed-readback&amp;purpose=feedback">Tell us where your variant handoff still takes manual work</a> without sending any real identifiers or files.</p>
+    </section>
+    <section aria-labelledby="supplemental-ids">
+      <h2 id="supplemental-ids">Before applying a supplemental feed, check the linked primary IDs</h2>
+      <h3 id="prepare-supplemental-csv">Prepare two exports without opening a spreadsheet</h3>
+      <p>Download the <a href="merchant-supplemental-export-example.csv" download>fictional store export</a> and <a href="merchant-supplemental-update-example.csv" download>fictional update export</a>. In the <a href="/tools/merchant-supplemental-csv-column-mapper/#example">column mapper</a>, prepare the primary group file with <code>Product code</code>, <code>Product Group</code>, and output type <code>item_group_id</code>. Then prepare the update separately with <code>Seller SKU</code> and output type <code>id</code>. Use the pair in the group coverage check below: only one of the jacket's two variants is present in the update. No file is uploaded or carried between pages.</p>
+      <p>Take the ID column from the intended primary and supplemental sources for the same market, language, and feed scope. <a href="/tools/merchant-supplemental-id-match-review/#example">Run the two-list check</a> by opening both UTF-8 CSVs or pasting their ID columns. The example finds one exact match; a different letter case and a lost leading zero are reported as hints, not accepted as matches.</p>
+      <p>Do not copy a similarly spelled ID or remove leading zeros to force a match. Confirm it against the linked primary source first. The report contains only record positions and issue codes. It does not connect to Merchant Center, verify account linkage, or apply updates.</p>
+      <h3 id="supplemental-feed-scope">The IDs match, but do the feed label and language match?</h3>
+      <p><a href="/tools/merchant-supplemental-feed-scope-review/#example">Try the same ID in two feed and language scopes</a>. The fictional primary export contains <code>001</code> in <code>US,en</code> and <code>CA,fr</code>. An update to <code>CA,fr</code> matches; <code>CA,en</code> does not, even though the ID and label both occur in the primary data. Use the actual configured label and content language; don't infer them from shipping countries. An exact local match does not prove Merchant Center source linkage.</p>
+      <h3 id="supplemental-values">After IDs match, review what the update actually contains</h3>
+      <p>Copy the same attribute into the <code>value</code> column in both exports, then <a href="/tools/merchant-supplemental-value-change-review/#example">run the fictional value comparison</a>. One proposed value changes, one stays the same, one is blank, and one has no exact primary ID. The downloadable handoff lists record positions and statuses, not IDs or values.</p>
+      <p>A blank update does not tell you whether an attribute will be cleared, inherited, or left alone. Confirm the intended sources and conditions, then use <a href="https://support.google.com/merchants/answer/14994083?hl=en">Test rules in Merchant Center</a> before applying the draft. This check compares the two files; it does not preview account rule output.</p>
+      <h3 id="supplemental-variant-coverage">Planning to update every variant? Check the rest of each group</h3>
+      <p><a href="/tools/merchant-supplemental-variant-coverage/#example">Try the fictional variant coverage check</a>. Both sizes in one group appear in the update, but only one size in another does. Compare <code>id,item_group_id</code> from your primary snapshot with the supplemental <code>id</code> list before reviewing values. Confirm that the primary snapshot includes the whole intended scope. Partial coverage can be deliberate when modifying just one size or color.</p>
+    </section>
+    <p>These are preflight checks using published Merchant Center attribute rules, not a statement about your account settings, feed acceptance, or offer performance. See Google’s <a href="https://support.google.com/merchants/answer/7052112?hl=en">product data specification</a>.</p>
+  </article>
+</main>
+</body>
+</html>

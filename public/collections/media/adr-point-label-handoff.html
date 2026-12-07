@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hand off three ADR cue points to Audacity · Kit</title>
+  <meta name="description" content="Use project-relative time to export three ADR cue points and a line-in marker. Verify the point labels in Audacity before recording dialogue replacement.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/media/adr-point-label-handoff.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Site"><a href="/invitations/">← Kit Field Notes</a></nav>
+    <article>
+      <header>
+        <p class="kicker">Sound editorial · Worked example</p>
+        <h1>Put the cue marks and the line entry on the same timeline</h1>
+        <p>For a dialogue replacement take, hand the recording editor three cue points and one separate line-entry marker. They are visual labels, not an audible cue track.</p>
+      </header>
+      <section>
+        <h2>Try one fictional take</h2>
+        <ol>
+          <li><a href="/tools/adr-three-beep/#worked-example">Open the fictional line at 1:00.250</a>, then select Run.</li>
+          <li>Download the Audacity point labels. Beeps 1–3 are at 57.250, 58.250 and 59.250 seconds. Line in is at 60.250 seconds.</li>
+          <li>In Audacity choose File → Import → Labels. Confirm there are four points and the last one lines up with the intended first syllable. Compare against the same picture cut you plan to record to.</li>
+        </ol>
+        <p>The <a href="https://manual.audacityteam.org/man/importing_and_exporting_labels.html">Audacity label format</a> uses the same start and end value for a point. There is no audio to play or transcode.</p>
+      </section>
+      <section>
+        <h2>Before you send the file</h2>
+        <p>Agree where elapsed time zero is in both projects. For example, if the picture starts at an exact timecode hour and the line is 60.250 elapsed seconds from that start, enter <code>00:01:00,250</code>, not the picture’s timecode. If your reference is in frames, use the editor to read elapsed time; this tool does not convert frame or drop-frame timecodes.</p>
+        <p>Leave at least three seconds of available preroll. At exactly three seconds, the first cue lands at zero; an earlier line is rejected rather than silently losing a cue. Send the label file with the picture version and agreed origin. If the session requires audible cues, create and review those separately.</p>
+        <p><a href="/tools/audacity-label-ranges/#worked-example">Need to hand off regions as well as cue points?</a> Use the separate label-range tool.</p>
+      </section>
+    </article>
+    <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+  </main>
+</body>
+</html>

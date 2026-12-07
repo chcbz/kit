@@ -1,0 +1,94 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+require('./exp-print.js');
+const tools=new Map(globalThis.KitPack.map(t=>[t.id,t]));
+const demo=t=>Object.fromEntries(t.fields.map(([key,,value])=>[key,value]));
+test('pdffonts reads the right-side flags, long font name and CID OpenType data',()=>{
+ const t=tools.get('pdffonts-embedding-handoff'),{src}=demo(t);
+ assert.equal(t.run({src}),t.expected);
+ assert.equal(t.run({src:'\uFEFF'+src.replaceAll('\n','\r\n')}),t.expected);
+ const head=src.split('\n').slice(0,2).join('\n');
+ const name='A_very_long_font_name_exceeding_36_columns_in_Poppler_output';
+ const report=t.run({src:head+'\n'+name+' CID Type 0C (OT) Identity-H no no yes      11  1\n[none] Type 3 Custom no no no [none]'});
+ assert.match(report,/object 11 1, "A_very_long_font_name_exceeding_36_columns_in_Poppler_output"/);
+ assert.match(report,/object unavailable, "\[none\]"/);
+ assert.match(report,/Not reported as embedded: 2[\s\S]+No explicit ToUnicode map reported: 1/);
+ assert.match(t.run({src:src.replaceAll(/(yes|no)(\s{2,}\d+\s+\d+)/g,'yes$2')}),/No explicit ToUnicode map reported: 0/);
+ assert.match(t.run({src:head}),/No font objects were listed/);
+});
+test('pdffonts rejects truncated, mismatched or repeated objects instead of declaring a pass',()=>{
+ const t=tools.get('pdffonts-embedding-handoff'),{src}=demo(t);
+ assert.throws(()=>t.run({src:src.replace('DemoDisplay','\u001bDemoDisplay')}),/control characters/);
+ assert.throws(()=>t.run({src:src+'\nbroken data'}),/not a supported/);
+ assert.throws(()=>t.run({src:src.replace('10  0','9  0')}),/repeated font object/);
+ assert.throws(()=>t.run({src:src.replace('encoding','substitute font')}),/standard pdffonts/);
+});
+test('pdffonts compares expected PostScript names independently of embedding',()=>{
+ const t=tools.get('pdffonts-embedding-handoff'),{src}=demo(t);
+ const matched=t.run({src,names:'\uFEFFDemoSans\r\nDemoDisplay\r\nDemoMark\r\n'});
+ assert.match(matched,/Expected names present: 3 \/ 3/);
+ assert.match(matched,/Expected names with a nonembedded object: 1 — "DemoDisplay"/);
+ const allEmbedded=src.replace('no  no  no       9','yes no  no       9');
+ const wrong=t.run({src:allEmbedded,names:'ApprovedSans\nDemoDisplay\nDemoMark'});
+ assert.match(wrong,/Not reported as embedded: 0/);
+ assert.match(wrong,/Expected names not reported: 1 — "ApprovedSans"/);
+ assert.match(wrong,/Reported names not on the list: 1 — "DemoSans"/);
+ assert.match(t.run({src,names:'demosans'}),/Expected names present: 0 \/ 1/);
+});
+test('pdffonts ignores only a supported subset prefix and never matches [none]',()=>{
+ const t=tools.get('pdffonts-embedding-handoff'),{src}=demo(t);
+ const head=src.split('\n').slice(0,2).join('\n');
+ const input=head+'\nABCDEF+DemoSans TrueType WinAnsi yes no yes 1 0\nabcDEF+DemoSans TrueType WinAnsi yes yes yes 2 0\n[none] Type 3 Custom yes no no [none]';
+ const report=t.run({src:input,names:'DemoSans'});
+ assert.match(report,/Expected names not reported: 1 — "DemoSans"/);
+ assert.match(report,/Reported names not on the list: 2 — "ABCDEF\+DemoSans", "abcDEF\+DemoSans"/);
+ assert.match(report,/Unnamed objects: 1/);
+ assert.match(t.run({src:head,names:'DemoSans'}),/Font rows: 0[\s\S]+Expected names not reported: 1/);
+ assert.throws(()=>t.run({src,names:'DemoSans\nDemoSans'}),/repeated name/);
+ assert.throws(()=>t.run({src,names:'[none]'}),/one literal font name/);
+ assert.throws(()=>t.run({src,names:'Helvetica\tDejaVu Sans Book'}),/tab-separated row/);
+});
+test('pdffonts compares literal spaces in real subset font names',()=>{
+ const t=tools.get('pdffonts-embedding-handoff'),{src}=demo(t);
+ const head=src.split('\n').slice(0,2).join('\n');
+ const report=face=>head+'\nHelvetica Type 1 WinAnsi no no no 5 0\n'+face+' CID TrueType Identity-H yes yes yes 7 0';
+ const names='Helvetica\nDejaVu Sans Book';
+ assert.match(t.run({src:report('AUEFUJ+DejaVu Sans Book'),names}),/Expected names present: 2 \/ 2/);
+ const wrong=t.run({src:report('YKUAAT+DejaVu Sans Bold'),names});
+ assert.match(wrong,/Expected names not reported: 1 — "DejaVu Sans Book"/);
+ assert.match(wrong,/Reported names not on the list: 1 — "DejaVu Sans Bold"/);
+});
+test('spot plates are exact names by side; a checked blank is not a missing side',()=>{
+ const t=tools.get('print-spot-plate-name-readback'),x=demo(t);
+ assert.equal(t.run(x),t.expected);
+ assert.match(t.run({...x,observed:x.plan}),/Unverified approved sides: 0\nFindings: 0/);
+ const report=t.run({...x,observed:x.observed+'\nback\tOpaque White\nleaf\tCutContour'});
+ assert.match(report,/"back": unplanned observed plate: "Opaque White"/);
+ assert.match(report,/"leaf": observed side not in approved plan/);
+ assert.throws(()=>t.run({...x,observed:x.observed+'\nfront\t'}),/mixed blank/);
+ assert.throws(()=>t.run({...x,observed:x.observed+'\nfront\tOpaque White'}),/duplicate/);
+});
+test('packaging spot plate list scopes identical side names to the exact SKU',()=>{
+ const t=tools.get('print-spot-plate-name-readback'),x=t.packagePlates;
+ assert.match(t.run(x),/Approved sides with observations: 2\nUnverified approved sides: 1\nFindings: 3/);
+ assert.match(t.run(x),/"BOX-12" \/ "outside": approved plate missing: "Crease".*\n.*unplanned observed plate: "crease".*\n"BOX-25" \/ "outside": no observations/);
+ assert.doesNotMatch(t.run(x),/"BOX-06"/);
+ const prefix='sku\tside\tspot\n';
+ const plan=prefix+'001\tface\tCut\n1\tface\t';
+ assert.match(t.run({plan,observed:prefix+'001\tface\tCut\n1\tface\t'}),/Findings: 0/);
+ assert.match(t.run({plan,observed:prefix+'1\tface\tCut'}),/"001".*no observations supplied/);
+ assert.throws(()=>t.run({...x,observed:'side\tspot\noutside\tCutContour'}),/same TSV header/);
+ assert.throws(()=>t.validateTsvFile('observed',prefix+'001\tface\t\n001\tface\tCut'),/mixed blank/);
+ assert.ok(t.isFictionalRun({plan:x.plan.replace(/\n/g,'\r\n')+'\r\n',observed:x.observed}));
+ assert.ok(t.clearExamplePeersWhen('plan',plan));
+});
+test('spot plate handoff gives only physical TSV positions and fixed codes',()=>{
+ const t=tools.get('print-spot-plate-name-readback'),head='approved_line,observed_line,issue\r\n';
+ assert.equal(t.reviewCsv(t.packagePlates),head+'5,,plate_missing\r\n,5,plate_unplanned\r\n6,,side_unobserved\r\n');
+ const plan='sku\tside\tspot\r\nPRIVATE-1\tFront\t\r\n\r\nPRIVATE-2\tBack\t=DoNotExport';
+ const observed='sku\tside\tspot\nPRIVATE-1\tFront\t\nPRIVATE-2\tBack\t\n\nPRIVATE-3\tOther\t\nPRIVATE-4\tOther\tCut';
+ assert.equal(t.reviewCsv({plan,observed}),head+'4,,plate_missing\r\n,5,side_unplanned\r\n,6,side_unplanned\r\n');
+ assert.equal(t.reviewCsv({plan,observed:plan}),head);
+ assert.throws(()=>t.reviewCsv({plan,observed:'side\tspot\nFront\t'}),/same TSV header/);
+});

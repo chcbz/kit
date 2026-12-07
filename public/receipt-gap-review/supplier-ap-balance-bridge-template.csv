@@ -1,0 +1,3 @@
+source,currency,opening,invoices_gross,credits_gross,payments_gross,other_signed,calculated_closing,reported_closing,calculated_minus_reported
+supplier_statement,,,,,,,,,
+ap_ledger,,,,,,,,,

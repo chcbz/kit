@@ -1,0 +1,4 @@
+{"data":{"inventoryItem":{"id":"gid://shopify/InventoryItem/501","inventoryLevels":{
+ "pageInfo":{"endCursor":"fictional-end-page-one","hasNextPage":true},
+ "nodes":[{"location":{"id":"gid://shopify/Location/101"}},{"location":{"id":"gid://shopify/Location/102"}}]
+}}}}

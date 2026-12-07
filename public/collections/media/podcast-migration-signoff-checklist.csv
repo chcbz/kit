@@ -1,0 +1,11 @@
+check,status,what_to_verify,evidence_note
+old_feed_redirect,not_tested,Check the first old-feed GET for 301 and the intended new Location.,
+new_feed_declaration,not_tested,Check the channel new-feed-url in the saved replacement RSS.,
+identity,not_tested,Match the same episode across saved exports and compare its GUID.,
+enclosure_fields,not_tested,Record the migrated item positions missing audio enclosure fields.,
+audio_reference,not_tested,Confirm whether another RSS item declares the exact same audio URL.,
+partial_delivery,not_tested,Compare the RSS length with final HEAD and a bounded two-byte GET.,
+show_type,not_tested,Check the intended episodic or serial configuration against the migrated feed.,
+numbering,not_tested,Verify full episode numbers and look for repeats within the same season.,
+release_dates,not_tested,Compare before and after pubDate by unique GUID and verify any actual time shift against intended releases.,
+player_readback,not_tested,Play and seek in the target player and confirm the episode appears where intended.,

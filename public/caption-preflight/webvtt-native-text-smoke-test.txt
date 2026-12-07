@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>WebVTT native cue text smoke test</title>
+<style>
+body{max-width:42rem;margin:1.25rem auto;padding:0 1rem;font:1rem/1.55 system-ui,sans-serif}
+textarea{box-sizing:border-box;width:100%;min-height:7rem;font:inherit}button,input{font:inherit;max-width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<main>
+  <h1>WebVTT native cue text smoke test</h1>
+  <p>Compare exact text and, optionally, start and end times exposed by this browser’s native caption parser. No video, account, uploads or network requests. Check whether cues are visible and in sync with the actual audio separately in the destination player.</p>
+  <h2>Fictional control</h2>
+  <p>Both examples have the same two timestamps and expect the same text: <code>Gate A --&gt; Gate B</code> and <code>Follow the signs.</code> Only how the arrow is written in the first cue differs.</p>
+  <button type="button" id="raw" disabled>Test raw example</button>
+  <button type="button" id="escaped" disabled>Test escaped example</button>
+  <button type="button" id="shifted" disabled>Test a late cue with identical text</button>
+  <button type="button" id="speakers" disabled>Test the overlapping speakers sample</button>
+  <h2>Fictional REGION readback</h2>
+  <p>Compare the same region settings on one line and on separate lines, then try a deliberately mismatched ID. This reports only what the browser exposes, not where a caption appears.</p>
+  <button type="button" id="regions" disabled>Test REGION settings</button>
+  <h2>Your track</h2>
+  <p>Open a UTF-8 WebVTT file and enter the expected plain text as a JSON array of strings in the order the browser exposes them. Use <code>\n</code> for a line break. To check exact times too, use an array of objects instead, such as <code>[{"text":"First caption","startMs":0,"endMs":1000}]</code>. Use whole milliseconds from 0 to seven days. Do not mix strings and objects. The report shows cue positions and which field differs, not the words or timestamps.</p>
+  <p><label for="file">Local WebVTT file</label><br><input type="file" id="file" accept=".vtt,text/vtt" disabled></p>
+  <p><label for="expected">Expected text or timed cues (JSON)</label><br><textarea id="expected" placeholder='["First caption","Second caption"]' spellcheck="false" autocomplete="off" disabled></textarea></p>
+  <button type="button" id="compare" disabled>Compare my file</button>
+  <h2>Result</h2>
+  <pre id="result" role="status" aria-live="polite">Choose an example or supply your own file.</pre>
+  <noscript>Enable JavaScript to run this local test.</noscript>
+</main>
+<script>
+'use strict';
+const node=id=>document.getElementById(id);
+const controls=['raw','escaped','shifted','speakers','regions','file','expected','compare'].map(node);
+const result=node('result');
+const disable=flag=>controls.forEach(control=>{control.disabled=flag;});
+const demo=['Gate A --> Gate B','Follow the signs.'], max=1024*1024;
+const maxMs=7*24*60*60*1000;
+class InputError extends Error {}
+async function nativeCues(source,readCue){
+  const src=URL.createObjectURL(new Blob([source],{type:'text/vtt;charset=utf-8'}));
+  const video=document.createElement('video'), track=document.createElement('track');
+  video.hidden=true;
+  track.kind='captions';
+  let timer;
+  try{
+    const loaded=new Promise((resolve,reject)=>{
+      track.onload=resolve;
+      const failed=()=>reject(new InputError('This browser did not finish loading the native track.'));
+      track.onerror=failed;
+      timer=setTimeout(failed,5000);
+    });
+    track.src=src;
+    video.append(track);
+    document.body.append(video);
+    track.track.mode='hidden';
+    await loaded;
+    return Array.from(track.track.cues||[],readCue);
+  }finally{
+    clearTimeout(timer);
+    video.remove();
+    URL.revokeObjectURL(src);
+  }
+}
+function summarize(actual,expected){
+  let count=0;
+  const positions=[];
+  for(let i=0;i<Math.max(actual.length,expected.length);i++){
+    const found=actual[i],wanted=expected[i];
+    const findings=[];
+    if(!found)findings.push('missing cue');
+    else if(wanted===undefined)findings.push('extra cue');
+    else if(typeof wanted==='string'){
+      if(found.text!==wanted)findings.push('text differs');
+    }else{
+      if(found.text!==wanted.text)findings.push('text differs');
+      if(found.startMs!==wanted.startMs)findings.push('start time differs');
+      if(found.endMs!==wanted.endMs)findings.push('end time differs');
+    }
+    if(findings.length&&++count<=50)positions.push('Cue position '+(i+1)+': '+findings.join('; ')+'.');
+  }
+  return [count?'Mismatch':'Match for this browser and this input',
+    'Native cues: '+actual.length+'; expected: '+expected.length+'; differing positions: '+count+'.',
+    ...positions,...(count>50?['Showing the first 50 differing positions.']:[])].join('\n');
+}
+async function check(makeReport){
+  disable(true);
+  result.textContent='Checking this browser’s parser…';
+  try{
+    result.textContent=await makeReport();
+  }catch(error){
+    result.textContent='Not checked: '+(error instanceof InputError?error.message:'The browser could not run the native check.');
+  }finally{disable(false);}
+}
+const run=input=>check(async()=>{
+  const [source,expected]=await input();
+  const cues=await nativeCues(source,cue=>({text:cue.getCueAsHTML().textContent,
+    startMs:Math.round(cue.startTime*1000),endMs:Math.round(cue.endTime*1000)}));
+  return summarize(cues,expected);
+});
+function readRegion(cue){
+  if(!('region' in cue))return 'region property not exposed; association not checked';
+  try{
+    const region=cue.region;
+    if(region===null)return 'region is null; no association exposed';
+    const {id,width,lines}=region??{};
+    if(typeof id!=='string'||!Number.isFinite(width)||width<0||width>100||!Number.isSafeInteger(lines)||lines<0)
+      return 'region property exposed; readable settings not available';
+    return 'id='+JSON.stringify(id)+', width='+width+'%, lines='+lines;
+  }catch{return 'region property exposed; readable settings not available';}
+}
+node('regions').onclick=()=>check(async()=>{
+  const same='id:nav width:32% lines:5', split='id:nav\nwidth:32%\nlines:5';
+  const reports=[];
+  for(const [label,settings,ref] of [
+    ['Same line',same,'nav'],['Separate lines',split,'nav'],['Mismatched ID',same,'Nav']
+  ]){
+    const source='WEBVTT\n\nREGION\n'+settings+'\n\n00:00:01.000 --> 00:00:02.000 region:'+ref+'\nFictional cue\n';
+    try{
+      const cues=await nativeCues(source,readRegion);
+      reports.push(label+': native cues: '+cues.length+'; '+(cues.length===1?cues[0]:'expected one cue; association not checked')+'.');
+    }catch{reports.push(label+': native track could not be read; association not checked.');}
+  }
+  return ['Expected declaration: id="nav", width=32%, lines=5.','Expected references: nav, nav, Nav (case mismatch).','',
+    ...reports,'','This is not a visual placement test.'].join('\n');
+});
+for(const mode of ['raw','escaped'])node(mode).onclick=()=>run(()=>[
+  'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n<v Mira>Gate A '+(mode==='raw'?'-->':'--&gt;')+' Gate B</v>\n\n00:00:01.000 --> 00:00:02.000\nFollow the signs.\n',demo]);
+node('shifted').onclick=()=>run(()=>[
+  'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n<v Mira>Gate A --&gt; Gate B</v>\n\n00:00:01.400 --> 00:00:02.400\nFollow the signs.\n',
+  demo.map((text,i)=>({text,startMs:1000*i,endMs:1000*(i+1)}))]);
+node('speakers').onclick=()=>run(()=>[
+  'WEBVTT\n\n00:00:59.999 --> 00:01:00.120\nSpeaker A: Check A &amp; B.\nKeep the second line.\n\n00:01:00.000 --> 00:01:00.080\nSpeaker B: Right.\n\n00:01:00.120 --> 00:01:01.100\nSpeaker A: Next item.\n',
+  [{text:'Speaker A: Check A & B.\nKeep the second line.',startMs:59999,endMs:60120},
+    {text:'Speaker B: Right.',startMs:60000,endMs:60080},
+    {text:'Speaker A: Next item.',startMs:60120,endMs:61100}]
+]);
+node('compare').onclick=()=>run(async()=>{
+  const file=node('file').files[0], assertion=node('expected').value;
+  if(!file||!file.size||file.size>max)throw new InputError('Choose a nonempty UTF-8 WebVTT file up to 1 MiB.');
+  if(!assertion||assertion.length>max)throw new InputError('Supply a JSON array of expected cue strings, up to 1 MiB of characters.');
+  let expected,source;
+  try{expected=JSON.parse(assertion);}catch{throw new InputError('Expected text is not valid JSON.');}
+  const time=x=>Number.isSafeInteger(x)&&x>=0&&x<=maxMs;
+  const cue=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===3&&
+    typeof x.text==='string'&&time(x.startMs)&&time(x.endMs)&&x.endMs>x.startMs;
+  if(!Array.isArray(expected)||!expected.length||!(expected.every(x=>typeof x==='string')||expected.every(cue)))
+    throw new InputError('Use a nonempty JSON array of strings, or objects with text, startMs and endMs. Times must be whole milliseconds and the end must be after the start.');
+  try{source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+  catch{throw new InputError('The file could not be read as UTF-8.');}
+  if(!/^WEBVTT(?:[ \t][^\r\n]*)?(?:\r\n|\r|\n|$)/.test(source))throw new InputError('The file does not start with a WebVTT header.');
+  return [source,expected];
+});
+disable(false);
+</script>
+</html>

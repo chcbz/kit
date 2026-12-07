@@ -1,0 +1,28 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const tool=vm.runInNewContext(fs.readFileSync(__dirname+'/free-csv-delivery-handoff.js','utf8')+'\nglobalThis.KitPack')
+  .find(tool=>tool.id==='crm-contact-import-email-overlap-check');
+const header='source,csv_line,finding,comparison_first_line,comparison_group_size';
+const rows=input=>tool.reviewCsv(input).trimEnd().split('\r\n');
+test('CRM contact examples keep existing matches, batch repeats and case-only matches separate',()=>{
+  const input=Object.fromEntries(tool.fields.map(([key,,value])=>[key,value]));
+  assert.equal(tool.run(input),tool.expected);
+  assert.deepEqual(rows(input),[header,'incoming,5,missing_email,,','incoming,2,present_in_existing,2,1',
+    'incoming,3,repeated_in_batch,2,2','incoming,3,present_in_existing,2,1','incoming,4,case_only_existing,3,1']);
+});
+test('CRM checker preserves physical positions and exports no uploaded values',()=>{
+  const input={
+    existing:'Email,Notes\r\nA+b@EXAMPLE.test,"PRIVATE,\r\nextra"\r\nA+b@example.test,Second',
+    incoming:'\ufeffNotes,Email Address\r\n"one\r\nnote", A+b@example.test \r\nx,Ab@example.test\r\nx,A.b@example.test\r\nx,a+b@example.test\r\nx,display name'
+  };
+  assert.deepEqual(rows(input),[header,'incoming,7,address_outside_check,,','incoming,2,multiple_existing_matches,2,2',
+    'incoming,6,case_only_in_batch,2,2','incoming,6,case_only_existing,2,2']);
+  assert.doesNotMatch(tool.run(input)+'\n'+tool.reviewCsv(input),/@|PRIVATE|display name/);
+});
+test('CRM checker accepts a header-only baseline and refuses ambiguous or malformed layouts',()=>{
+  assert.deepEqual(rows({existing:'email\n',incoming:'Email\nx@y.test\nx@Y.test'}),[header,'incoming,3,repeated_in_batch,2,2']);
+  assert.throws(()=>tool.run({existing:'email',incoming:'email\n'}),/at least one data record/);
+  assert.throws(()=>tool.validateCsvFile('existing','email,email address\n'),/exactly one Email/);
+  assert.throws(()=>tool.validateCsvFile('incoming','email,note\nx@y.test,"never closed'),/Physical line 2: Quoted field is not closed/);
+  assert.throws(()=>tool.validateCsvFile('incoming','email,note\nx@y.test'),/Incoming CSV line 2: record width differs/);
+});

@@ -1,0 +1,17 @@
+Warehouse stock handoff — fictional review note
+SKU: CB-42. Warehouse: MAIN. Example cutoff: 2026-11-30 17:00 UTC.
+All quantities are units. Not an inventory import or a transfer instruction.
+
+1. Count discrepancy, for count owner review
+MAIN-A3: system 18, counted 16, discrepancy -2.
+MAIN-B8: system 10, counted 10, no discrepancy.
+Status: pending. Confirm the cutoff and any movement since the snapshot.
+
+2. Availability, conditional on count approval
+Counted on hand 26 - reserved 8 - safety stock 3 = 15 available.
+Status: illustrative calculation only. Recheck open reservations before promising.
+
+3. Internal replenishment, separately pending
+Proposed: move 4 eligible units from MAIN-A3 to MAIN-B8, after approval.
+Expected: MAIN-A3 12 + MAIN-B8 14 = 26 on hand. No reservations are released.
+Status: pending. Confirm bin capacity and reserve eligibility before moving.

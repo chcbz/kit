@@ -1,0 +1,5 @@
+authoring_key,ifc_entity,global_id,expected_revision_state
+A,IfcWall,0000000000000000000001,unchanged
+B,IfcSlab,0000000000000000000002,unchanged
+C,IfcWall,0000000000000000000003,unconfirmed
+D,IfcDoor,0000000000000000000004,unchanged

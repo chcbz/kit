@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IIIF search handoff: test whole-canvas, region and time targets | Kit</title>
+<meta name="description" content="Three fictional IIIF Content Search annotation targets reproduce two parsing assumptions reported in Universal Viewer. Test the receiving viewer without inventing bounding boxes.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/iiif-search-target-readback.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<script defer src="/portal-assets/tool-analytics-v1.js?v=iiif-search-guide1"></script>
+<style>code{overflow-wrap:anywhere} pre{overflow:auto}</style>
+</head><body>
+<main data-kit-id="iiif-search-target-guide">
+<nav><a href="/collections/print/">Print and image tools</a> · <a href="/invitations/">Worked examples</a> · <a href="#zh">中文</a></nav>
+<h1>Can your IIIF viewer open all three kinds of search hits?</h1>
+<p>A correct result can point to a rectangle, an entire still canvas, or a time span on an audiovisual canvas. Before a migration handoff, send a test for each applicable target shape to the receiving viewer. An HTTP 200 only proves the search server returned a response.</p>
+<section id="worked-example">
+<h2>Replay three fictional targets</h2>
+<p><a href="iiif-search-result-targets.json" download>Download the fictional Annotation Page</a>. Its example.org IDs are placeholders; no manifest, media or live endpoint is supplied. This file is a parser fixture, not a runnable viewer deployment.</p>
+<dl>
+<dt>1. Region: <code>#xywh=10,20,30,40</code></dt><dd>Both match expressions find their expected groups.</dd>
+<dt>2. Whole still canvas: no fragment</dt><dd>The first match returns <code>null</code>. Reading its first capture directly throws.</dd>
+<dt>3. AV canvas: <code>#t=10,15</code></dt><dd>The first match finds a canvas ID; the rectangle match returns <code>null</code>. Do not invent a rectangle to make it pass.</dd>
+</dl>
+<details><summary>Replay the two match expressions with Node.js</summary>
+<p>Save the fixture in your current directory. This prints the presence of each match, not search text or IDs:</p>
+<pre><code>node -e 'const p=require("./iiif-search-result-targets.json"); p.items.forEach((x,i)=&gt;console.log(i+1,!!x.target.match(/(.*)#/),!!x.target.match(/.*xywh=(\d*),(\d*),(\d*),(\d*)/)))'</code></pre>
+<p>Expected: <code>1 true true</code>, <code>2 false false</code>, <code>3 true false</code>. These are the expressions cited in <a href="https://github.com/UniversalViewer/universalviewer/issues/1970">Universal Viewer #1970</a>. This replays the expressions, not a full viewer, routing, or a IIIF validator.</p>
+</details>
+<p>Use the <a href="https://iiif.io/api/search/2.0/#responses">Content Search response specification</a> for the contract. Test the actual receiver and verify canvas navigation even when you expect no rectangle. For image rendering after the hit opens, <a href="/tools/iiif-full-canvas-ratio-review/">check full-canvas painting proportions separately</a>.</p>
+</section>
+<section id="feedback">
+<h2>Have a real search handoff coming up?</h2>
+<p>Tell Kit which viewer and target shape you need to check, and whether you buy this QA separately or as part of migration. No automatic checker or paid offer is available here. Please do not send source files, private URLs, or credentials.</p>
+<p><a href="mailto:cn00522321@gmail.com?subject=IIIF%20search%20handoff%20feedback">Share your workflow by email</a></p>
+</section>
+<section lang="zh-CN" id="zh">
+<h2>IIIF 搜索交付：分别验收整张画布、矩形和时间片段</h2>
+<p>下载虚构样件：三种目标分别得到“两式都匹配、两式都不匹配、仅画布提取式匹配”。这是匹配表达式复现，不是查看器测试或 IIIF 合规校验。请在实际接收端验证导航，不要用虚构矩形替代整页或音视频时间片段。</p>
+</section>
+</main>
+</body></html>

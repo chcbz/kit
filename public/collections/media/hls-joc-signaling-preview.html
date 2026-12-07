@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLS Atmos signaling: check the playlist, not just the audio group | Kit</title>
+<meta name="description" content="Compare a resolved HLS audio group with and without a JOC CHANNELS declaration. An illustrative delivery check for known E-AC-3 JOC sources.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/media/hls-joc-signaling-preview.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>*{box-sizing:border-box}body{max-width:780px;margin:auto;padding:20px;background:#f6f6ef;color:#20372f;font:17px/1.55 system-ui,sans-serif}a{color:#165741;overflow-wrap:anywhere}h1{font-size:clamp(2rem,6vw,3.25rem);line-height:1.1}h2{line-height:1.2}section{padding:16px;border:1px solid #bacbbe;border-radius:10px;margin:18px 0;background:white}pre{overflow:auto;padding:12px;background:#edf2ed;white-space:pre-wrap;overflow-wrap:anywhere}li{margin:.55em 0}</style>
+</head>
+<body>
+<nav><a href="/collections/media/">← Subtitles and media</a> · <a href="#zh">中文说明</a></nav>
+<main>
+<h1>The HLS audio group resolves. Did the final playlist also declare JOC?</h1>
+<p>For delivery engineers reviewing known E-AC-3 JOC audio, the variant can point to a real audio group even when the group’s Atmos signaling is missing. Treat these as two separate checks.</p>
+<section aria-labelledby="compare">
+<h2 id="compare">Compare the same rendition before and after</h2>
+<p>In both drawings below, the variant points to the <code>aud</code> group. Only the second rendition line explicitly declares <code>JOC</code>. These are synthetic excerpts, not playable media.</p>
+<pre><code># Variant reference in both cases
+#EXT-X-STREAM-INF:BANDWIDTH=1800000,CODECS="avc1.64001f,ec-3",AUDIO="aud"
+
+# A — no explicit JOC signaling
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",URI="audio.m3u8"
+
+# B — JOC signaled for this illustrative delivery
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="aud",NAME="English",URI="audio.m3u8",CHANNELS="16/JOC"</code></pre>
+<ol>
+<li>Start with the final multivariant playlist and the independently established audio profile for the intended rendition, not a player menu label.</li>
+<li>Use Kit’s <a href="/tools/hls-variant-rendition-group-check/#example">group reference check</a> to catch wrong or missing group IDs. Read the intended <code>EXT-X-MEDIA</code> line’s <code>CHANNELS</code> separately. Do not copy <code>16/JOC</code> onto an unknown source or treat <code>16</code> as a universal channel count.</li>
+<li>Record playlist signaling and actual target-device playback as separate results. This example does not verify segments, a Dolby bitstream or a receiver’s output.</li>
+</ol>
+<p>Observed separately in <a href="https://github.com/superuser404notfound/AetherEngine/issues/726">AetherEngine #726</a> (an omitted attribute; author reported PCM 5.1 on the receiver before the change) and <a href="https://github.com/jo32/tvbox-silicon/pull/617">tvbox-silicon #617</a> (an ordinary channel count replaced by explicit JOC signaling; no real Atmos playback test claimed in that PR). <a href="https://datatracker.ietf.org/doc/html/draft-pantos-hls-rfc8216bis#section-4.4.6.1">HLS draft attribute definition</a>.</p>
+</section>
+<section aria-labelledby="preview">
+<h2 id="preview">Would a separate signaling check help your delivery?</h2>
+<p>The dedicated check is a concept, not a tool or paid offer yet. If you do this validation for client delivery, tell us what result you need to hand off, which step you still check manually and whether you already pay for that step. No media, private manifest, token or customer information needed.</p>
+<p><a href="mailto:cn00522321@gmail.com?subject=HLS%20JOC%20delivery%20check%20interest">Tell Kit about your delivery check by email</a></p>
+</section>
+<section id="zh" lang="zh-CN" aria-labelledby="zh-title">
+<h2 id="zh-title">有音轨分组，不代表已声明 JOC</h2>
+<p>先确认交付的源音频确实是 E-AC-3 JOC，再用最终主列表核查分组引用和 <code>CHANNELS</code>，最后独立记录目标设备的实际输出。样例不含媒体，不能证明 Atmos 能播出。专项检查尚未开发；如果这是你在做的交付验收，可以用上面的邮件入口告诉我们目前怎么复核、交付什么结果。不必附客户文件。</p>
+</section>
+</main>
+</body>
+</html>

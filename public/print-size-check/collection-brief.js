@@ -1,0 +1,63 @@
+'use strict';
+(() => {
+ const header=['Artwork label','Pixel width','Pixel height','Requested print width','Requested print height','Print unit (in or cm)'];
+ const key='kit-print-collection-brief-v1';
+ const exampleLabels=new Set(['Fern (example)','Jetty (example)','Orbit (example)']);
+ const validPixel=n=>Number.isInteger(n)&&n>=1&&n<=1000000;
+ function summarize(raw) {
+  const text=String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  if(!text||text.length>16000||text.includes('\0'))throw Error('Use a UTF-8 worksheet no larger than 16,000 characters.');
+  const rows=[];let row=[],cell='',state=0,start=1,line=1;
+  const field=()=>{row.push(cell);cell='';state=0;};
+  const record=()=>{field();if(row.some(s=>s.trim()))rows.push({row,line:start});row=[];};
+  for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(state===2){
+    if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else state=3;}else{cell+=c;if(c==='\n')line++;}
+   }else if(c===',')field();
+   else if(c==='\n'){record();start=++line;}
+   else if(c==='"'&&state===0)state=2;
+   else if(state===3||c==='"')throw Error('Malformed CSV quoting near line '+line+'.');
+   else{cell+=c;state=1;}
+  }
+  if(state===2)throw Error('An artwork row contains an unclosed quote.');
+  record();
+  if(rows[0]?.row.length!==header.length||header.some((x,i)=>rows[0].row[i]!==x))throw Error('Use the headers from the dimensions worksheet.');
+  const body=rows.slice(1);
+  if(!body.length)throw Error('Add at least one artwork row.');
+  if(body.length>10)throw Error('More than 10 artworks: outside the US$15 pilot scope. Use the blank inquiry to ask about this collection.');
+  const w=[],h=[],seen=new Set(),units=new Set(),preview=[];
+  const printSize=s=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(s)&&Number(s)>0;
+  const thousandths=s=>{const [whole,fraction='']=s.split('.');return Number(whole)*1000+Number(fraction.padEnd(3,'0'));};
+  for(const {row:r,line:n} of body){
+    const [label,px,py,x,y,unit]=r.map(s=>s.trim());
+    if(r.length!==6||!label||seen.has(label)||!/^\d{1,7}$/.test(px)||!/^\d{1,7}$/.test(py)||![+px,+py].every(validPixel))
+     throw Error('Line '+n+': use one unique artwork label and two whole pixel dimensions.');
+    if(x||y||unit){
+     if(!printSize(x)||!printSize(y)||!['in','cm'].includes(unit))throw Error('Line '+n+': enter both requested print sizes and in or cm, or leave all three blank.');
+     units.add(unit);
+     const width=thousandths(x),height=thousandths(y),inch=unit==='cm'?2540:1000;
+     // Both dimensions must reach the image PPI target when filling the rectangle.
+     // Integer comparisons also avoid treating a nearly matching aspect ratio as exact.
+     preview.push({line:n,sameShape:+px*height===+py*width,
+      fillAt300:+px*inch>=width*300&&+py*inch>=height*300});
+    }
+    seen.add(label);w.push(+px);h.push(+py);
+  }
+  return {data:{count:body.length,minW:Math.min(...w),maxW:Math.max(...w),minH:Math.min(...h),maxH:Math.max(...h),
+   in:units.has('in'),cm:units.has('cm')},exampleRows:[...seen].filter(label=>exampleLabels.has(label)).length,preview};
+ }
+ function format(d){
+  if(!d||!Number.isInteger(d.count)||d.count<1||d.count>10||![d.minW,d.maxW,d.minH,d.maxH].every(validPixel)||
+     d.minW>d.maxW||d.minH>d.maxH||typeof d.in!=='boolean'||typeof d.cm!=='boolean'||
+     d.count===1&&(d.minW!==d.maxW||d.minH!==d.maxH))throw Error('Invalid collection summary.');
+  const range=(a,b)=>a===b?String(a):a+'–'+b;
+  const units=[d.in?'inches':'',d.cm?'centimetres':''].filter(Boolean);
+  return d.count+(d.count===1?' artwork. ':' artworks. ')+
+   'Source width: '+range(d.minW,d.maxW)+' px; source height: '+range(d.minH,d.maxH)+' px. '+
+   (units.length?'Requested print units: '+units.join(' and ')+'.':'Requested print units not yet specified.');
+ }
+ const api={key,summarize,format};
+ if(typeof module!=='undefined'&&module.exports)module.exports=api;
+ else globalThis.KitPrintCollectionBrief=api;
+})();

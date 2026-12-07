@@ -1,0 +1,47 @@
+'use strict';
+(() => {
+ const api=globalThis.KitPrintCollectionBrief,file=document.getElementById('collection-worksheet');
+ const status=document.getElementById('collection-brief-status'),button=document.getElementById('collection-brief-continue');
+ const preview=document.getElementById('collection-fit-preview'),rows=document.getElementById('collection-fit-rows');
+ const review=document.getElementById('collection-brief-review'),textBox=document.getElementById('collection-brief-text');
+ const fallback=document.getElementById('collection-brief-fallback');
+ if(!api||!file||!status||!button||!preview||!rows||!review||!textBox||!fallback)return;
+ let current=0,data=null;
+ file.disabled=false;
+ file.addEventListener('change',async()=>{
+  const now=++current,pick=file.files?.[0];data=null;button.disabled=true;
+  preview.hidden=true;rows.replaceChildren();
+  textBox.value='';review.hidden=true;fallback.hidden=true;
+  if(!pick){status.textContent='No worksheet selected.';return;}
+  status.textContent='Reading the worksheet locally…';
+  try{
+   if(pick.size>64003)throw Error('Use a small UTF-8 dimensions worksheet.');
+   const bytes=await pick.arrayBuffer();
+   if(now!==current)return;
+   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   const {data:brief,exampleRows,preview:findings}=api.summarize(text);
+   const summary=api.format(brief);
+   status.textContent=summary+(exampleRows?' Remove the fictional example rows before continuing.':'');
+   for(const {line,sameShape,fillAt300} of findings){
+    const row=document.createElement('li');
+    row.textContent='CSV line '+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
+      '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
+    rows.append(row);
+   }
+   preview.hidden=findings.length===0;
+   if(!exampleRows){
+    data=brief;textBox.value=summary;review.hidden=false;button.disabled=false;
+   }
+  }catch(e){if(now===current)status.textContent=e.message;}
+ });
+ button.addEventListener('click',()=>{
+  if(!data)return;
+  try{
+   sessionStorage.setItem(api.key,JSON.stringify({data,time:Date.now()}));
+   location.assign('/inquire/?tool=print-size-check');
+  }catch{
+   status.textContent='This browser cannot carry the brief automatically. You can copy the summary or use the blank inquiry.';
+   fallback.hidden=false;
+  }
+ });
+})();

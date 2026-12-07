@@ -1,0 +1,36 @@
+PRODUCT CAPTURE ACCEPTANCE CHECKLIST
+Copy this checklist for one delivery. Keep the original files unchanged.
+
+Before comparing
+[ ] The capture and independently collected reference cover the same market,
+    currency, capture window and intended assortment. Note any differences.
+    Capture source and collection time (local note): __
+    Reference source and collection time (local note): __
+    If the compared rows are identical, verify that the reference was
+    collected separately, not copied or reformatted from the capture.
+[ ] Each export includes product name, displayed price text and a full
+    product URL as cell text, not just a clickable label hiding the target.
+[ ] Retain query values when they distinguish variants. Do not quietly
+    normalize displayed prices, remove variant links or collapse repeated URLs.
+[ ] Save both input versions locally. Record which is capture and which is
+    reference. Report line numbers belong to these exact exports, not to the
+    original workbook rows; quoted cells can span several physical lines.
+
+Review a finding
+Run: __  File side: __  Cited start line: __  Issue code: __
+Decision: [ ] check source evidence  [ ] accept documented difference
+          [ ] ask capture owner      [ ] correct in a separate revision
+Question or next action: __
+
+Before forwarding
+[ ] Record the result scope: [ ] capture only  [ ] two saved snapshots.
+    Complete one-to-one name-and-price pairs reviewed: __
+    A capture-only result or no complete pair does not establish agreement,
+    even if some finding counts are zero.
+[ ] Check price differences against the original evidence and capture scope.
+[ ] Resolve repeated links without assuming they refer to the same variant.
+[ ] Describe unpaired rows as missing from a supplied file, not as delisted.
+[ ] If using only a redacted report, share positions and issue codes, not
+    actual values, source filenames or credential-bearing URLs.
+[ ] Note any checks not done: live link health, source truth and complete
+    catalog coverage are outside the local file comparison.

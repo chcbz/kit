@@ -1,0 +1,45 @@
+%PDF-1.7
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [6 0 R] /DA (/F0 14 Tf 0 g) /DR << /Font << /F0 4 0 R >> >> >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [3 0 R] >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 252 144] /Resources << /Font << /F0 4 0 R >> >> /Contents 5 0 R /Annots [6 0 R] >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 144  >>
+stream
+0 g BT /F0 15 Tf 22 113 Td (Training form - no personal data) Tj ET
+0 g BT /F0 11 Tf 22 82 Td (Sample reference) Tj ET
+0 G 1 w 22 45 208 26 re S
+endstream
+endobj
+6 0 obj
+<< /Type /Annot /Subtype /Widget /FT /Tx /T (sample_reference) /V (KIT QA SAMPLE) /DA (/F0 14 Tf 0 g) /Rect [22 45 230 71] /P 3 0 R /F 4 /AP << /N 7 0 R >> >>
+endobj
+7 0 obj
+<< /Length 45 /Type /XObject /Subtype /Form /BBox [0 0 208 26] /Resources << /Font << /F0 4 0 R >> >> >>
+stream
+0 g BT /F0 14 Tf 7 8 Td (KIT QA SAMPLE) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000142 00000 n 
+0000000199 00000 n 
+0000000341 00000 n 
+0000000411 00000 n 
+0000000607 00000 n 
+0000000781 00000 n 
+trailer
+<< /Root 1 0 R /Size 8 >>
+startxref
+964
+%%EOF

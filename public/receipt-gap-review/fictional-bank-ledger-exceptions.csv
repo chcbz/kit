@@ -1,0 +1,4 @@
+bank_csv_line,ledger_csv_line,review_bucket,next_question
+24,,unpaired_bank_export_row,Can you find the posted entry using the bank reference or the settlement record?
+,41,unpaired_ledger_export_row,Did this post to a different bank account or clear in another period?
+29,47,possible_pair_unconfirmed,Can you verify the shared reference and explain the posting date difference?

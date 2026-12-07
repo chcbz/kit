@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compare dispatch and accepted receipt by the promised date · Kit</title>
+  <meta name="description" content="Download a fictional order CSV and two receipt exports. See why shipped-in-full, late completion, a recorded shortfall, and no receipt evidence are different.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/dispatch-receipt-cutoff-proof.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="All units shipped. Which lines were received on time?">
+  <meta property="og:description" content="A four-line warehouse handoff exercise with separate late, short and missing receipt evidence.">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/dispatch-receipt-cutoff-proof.html">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=dispatch-receipt-cutoff1"></script>
+</head>
+<body><main data-kit-id="dispatch-receipt-cutoff-guide">
+  <nav aria-label="Site"><a href="/collections/commerce/">Commerce tools</a> · <a href="#zh" lang="zh-CN">中文摘要</a></nav>
+  <article>
+    <header>
+      <p class="kicker">Worked example · Warehouse handoff</p>
+      <h1>All units shipped. Which lines were received on time?</h1>
+      <p>Keep dispatch and accepted receipt as separate facts. In this fictional order, all four lines shipped in full, but only one has evidence of full acceptance by the promised date.</p>
+    </header>
+    <section aria-labelledby="worked-example">
+      <h2 id="worked-example">One dispatch snapshot, two receipt exports</h2>
+      <ol>
+        <li>Download the <a href="/tools/order-receipt-evidence-due-date-review/fictional-orders.csv" download>four-line order CSV</a> and the <a href="/tools/order-receipt-evidence-due-date-review/fictional-receipts.csv" download>mixed receipt CSV</a>. All dates use one local calendar; the promise is January 8 in both cases.</li>
+        <li>Read the order CSV’s first data row (physical line 2). It calls for 12 units. Receipt CSV line 2 records six units on January 8; line 3 records the other six on January 10. This is full receipt after the promise, not an on-time arrival.</li>
+        <li>Order CSV line 3 has a recorded shortfall (8 of 10 accepted); line 4 has no matching receipt event. Keep that missing evidence separate from a confirmed shortfall. Line 5 has all 20 units accepted on January 8.</li>
+        <li>Replace only the receipt file with the <a href="/tools/order-receipt-evidence-due-date-review/fictional-all-received.csv" download>all-received control CSV</a>. The same four dispatch lines now have four accepted-in-full-by-date matches and no findings in the supplied records.</li>
+      </ol>
+      <p><a href="/tools/order-receipt-evidence-due-date-review/#example">Run the local receipt evidence checker</a>. Its exception report points to physical receipt rows by and after the promised date. The findings CSV carries positions and fixed codes, not order IDs, dates, or quantities.</p>
+    </section>
+    <section aria-labelledby="handoff">
+      <h2 id="handoff">Before handing off a real discrepancy</h2>
+      <p>Use the same site, order-line scope, and reporting cutoff in both exports. Supply one accepted quantity per distinct receipt event, not a repeated cumulative balance. Confirm that the export includes the events you expect before treating an absent row as anything more than missing evidence.</p>
+      <p>This checks supplied line data, not proof-of-delivery documents or supplier OTIF. It does not handle returns, reversals, or inferred receipt dates. To answer only what was dispatched, <a href="/tools/order-shipment-balance/#loqmetra-dispatch-example">check dispatch quantities separately</a>.</p>
+    </section>
+    <section id="billing-units"><h2>For the bill handoff, normalize boxes and pieces first</h2><p>When the bill is for one ten-piece box and a quantity debit note credits five individual pieces, the net billed quantity is five pieces—not negative four boxes. An absent receipt export is different from a confirmed zero accepted. <a href="/tools/purchase-uom-net-receipt-review/#purchase-uom-exercise">Try the open-quantity and accepted-receipt samples</a>. The checker accepts prepared comma CSV or TSV without another save step. Keep physical returns separate from billing adjustments, and carry the original document conversion factors, not today's pack sizes. The result checks quantity only.</p></section>
+    <section id="zh" lang="zh-CN"><h2>发齐不等于按期签收</h2><p>四条订单行都已发齐。混合签收表中，一行晚到才收齐、一行只记录到部分数量、一行没有证据，只有一行按期收齐。把同一订单表与对照签收表比对，四行才都有按期收齐的记录。未找到记录不是未送达，也不是供应商 OTIF 结论。</p></section>
+  </article>
+  <footer><a href="/invitations/field-notes.rss">Worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body>
+</html>

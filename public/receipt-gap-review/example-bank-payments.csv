@@ -1,0 +1,4 @@
+bank_source_row,payment_date,description,outgoing_amount,currency
+18,2026-12-04,Harbor Office payment,84.10,USD
+21,2026-12-09,Pier Transit fare,34.80,USD
+27,2026-12-14,Seabrook Parts payment,148.00,USD

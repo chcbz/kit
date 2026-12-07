@@ -1,0 +1,26 @@
+BURNED-IN CAPTIONS — VERTICAL SHORTS HANDOFF
+Use locally. Copy these rows for more clips. This record does not certify a video.
+
+Batch / date:
+Approved script revision / caption language:
+Client brief (dimensions, runtime and whether the upper bound is strict):
+Opening hook, framing, audio, branding and end-card requirements:
+Target app / placement / device:
+
+Clip | Final MP4 and revision | Measured dimensions and runtime | Script and playback | Destination preview | Release
+01   |                        |                                 | Pending             | Pending             | HOLD
+02   |                        |                                 | Pending             | Pending             | HOLD
+03   |                        |                                 | Pending             | Pending             | HOLD
+
+Evidence for each clip, including the person who checked:
+- With playback captions off, the intended text is visibly burned into the picture.
+- Approved spelling, names and numbers match; fluent review completed where needed.
+- Captions match speech and the final cut, including after any late edit.
+- Requested opening hook, face framing, audio, watermark and end card are present.
+- Caption position and line breaks were checked with the destination app controls visible.
+
+Unresolved item | Clip / time | Next action | Reviewer and recheck date:
+
+If any required check is pending or fails, leave that clip on HOLD.
+A revised export needs a new review. Checking an SRT does not check the rendered text;
+write any separate MP4 + SRT delivery review as a separate record.

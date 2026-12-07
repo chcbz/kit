@@ -1,0 +1,33 @@
+'use strict';
+const {test}=require('node:test'),a=require('node:assert/strict');
+require('./free-web-manifest-handoff.js');
+const tool=globalThis.KitPack.find(x=>x.id==='web-manifest-share-target-file-field-check');
+const sample=JSON.parse(tool.fields[0][2]);
+const run=(manifest,expectedField)=>tool.run({data:JSON.stringify(manifest),expectedField});
+test('file field matching is exact and separate from declaration checks',()=>{
+ a.equal(run(sample,'file'),tool.expected);
+ a.match(run(sample,'records'),/matches file entries at positions 1/);
+ a.match(run(sample,'Records'),/does not exactly match/);
+ a.match(run(sample,''),/No receiver field supplied/);
+ const altered=structuredClone(sample);
+ altered.share_target.method='GET';
+ delete altered.share_target.enctype;
+ const result=run(altered,'records');
+ a.match(result,/matches file entries at positions 1/);
+ a.match(result,/requires method POST.*\nFile sharing requires explicit multipart\/form-data/);
+});
+test('reports repeats and unusable shapes without echoing source fields or action URLs',()=>{
+ const altered=structuredClone(sample);
+ altered.share_target.action='https://private.example/receive';
+ const valid={name:'private-data',accept:'.csv'};
+ altered.share_target.params.files=[valid,{...valid,accept:[]},{accept:'.txt'}];
+ const result=run(altered,'private-data');
+ a.match(result,/positions 1, 2/);
+ a.match(result,/File entry 2: provide an accept/);
+ a.match(result,/File entry 3: missing/);
+ a.match(result,/Repeated file field name at positions 1, 2/);
+ a.doesNotMatch(result,/private-data|private\.example/);
+ altered.share_target.params.files=valid;
+ a.match(run(altered,'private-data'),/positions 1/);
+ a.match(run({},'file'),/No share_target declared/);
+});

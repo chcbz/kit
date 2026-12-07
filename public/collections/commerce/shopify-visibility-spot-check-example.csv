@@ -1,0 +1,5 @@
+sample_key,expected_discovery,export_flags_check,market,observed_at_utc,direct_product_page,collection_or_search,disposition
+sample-01,listed,match,US,2026-01-15T16:00:00Z,visible,absent,hold_for_collection_or_search_review
+sample-02,direct_only,match,US,2026-01-15T16:03:00Z,visible,absent,matches_approved_discovery
+sample-03,listed,mismatch,CA,2026-01-15T16:05:00Z,not_checked,not_checked,resolve_export_flags_then_retest
+sample-04,listed,match,CA,2026-01-15T16:08:00Z,unavailable,absent,hold_for_store_owner

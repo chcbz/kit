@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Missing Receipt Request Template for Month-End Close · Kit</title>
+  <meta name="description" content="Copy or download a free missing-receipt email template for month-end close. Includes sample wording for one payment, ambiguous receipts and partial replies.">
+  <link rel="canonical" href="https://kit.chcbz.net/receipt-gap-review/workflow-invite.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kit / CHCBZ">
+  <meta property="og:url" content="https://kit.chcbz.net/receipt-gap-review/workflow-invite.html">
+  <meta property="og:title" content="Missing Receipt Request Template for Month-End Close · Kit">
+  <meta property="og:description" content="Copy or download a free missing-receipt email template for month-end close. Includes sample wording for one payment, ambiguous receipts and partial replies.">
+  <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kit / CHCBZ browser tools and worked examples">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=receipt-scope1"></script>
+</head>
+<body>
+<main data-kit-id="receipt-gap-workflow">
+  <nav aria-label="Site"><a href="/invitations/">← Kit invitations</a></nav>
+  <article>
+    <header>
+      <p class="kicker">For bookkeepers · Open invitation</p>
+      <h1>Missing Receipt Request Template for Month-End Close</h1>
+      <p>Ask for the missing receipt, not the whole ledger. Use this message once you have a bank export and a separate receipt index. Ask one specific question per payment so the client knows what to send.</p>
+      <p id="blank-client-request"><a class="cta" href="client-receipt-request-template.txt" download>Download the blank client message (TXT)</a></p>
+      <h2>What to write when a client receipt is missing</h2>
+      <p><strong>Subject:</strong> Receipt for [date] payment — [month] close</p>
+      <blockquote>
+        <p>Hi [client name], could you send the receipt for the [currency and amount] payment to [merchant] on [date] through [our secure channel]? There’s no need to send a full bank statement. If the receipt covers only part of the payment, please tell me which amount it covers. Thanks, [your name].</p>
+      </blockquote>
+      <p>If two receipts could match, ask which document the payment settled instead of asking for a fresh receipt. For a partial reply, record the amount the document supports and leave the remainder open. <a href="#worked-questions">See three worked examples</a>.</p>
+      <p>Teaching this workflow? Use the <a href="month-end-receipt-exercise.html">printable practice exercise and separate answer key</a>.</p>
+    </header>
+    <section id="worked-questions" aria-labelledby="worked-questions-title">
+      <h2 id="worked-questions-title">Three rows to keep open</h2>
+      <ol>
+        <li><strong>Same amount, two receipts:</strong> “Which document did this payment settle?” Keep both candidate row numbers. A matching total alone does not prove the link.</li>
+        <li><strong>No document found:</strong> “Can you provide the receipt for this date and amount?” Give the specific payment rather than asking for all missing paperwork.</li>
+        <li><strong>Possible combined payment:</strong> “Did this one payment cover both documents?” Keep the individual amounts visible until confirmed.</li>
+      </ol>
+      <p><a href="sample-exceptions.csv" download>Download the fictional example</a> or <a href="receipt-review-worksheet.csv" download>try the blank worksheet</a>. Neither requires a login or an upload.</p>
+      <p>To trace the example yourself, download its <a href="example-bank-payments.csv" download>three bank payments</a> and <a href="example-receipt-index.csv" download>four receipt entries</a>. The first columns refer to row numbers from larger fictional exports. Notice that receipt row 7 predates December and that rows 16 and 17 add to US$148.00. Neither a plausible date nor an exact sum proves what the payment covered.</p>
+      <p><a href="fictional-client-follow-up.txt" download>Download the editable client follow-up (plain text)</a>. Both files use the same date, description and amount. Keep the source row numbers in your internal CSV, not in the message. Replace the fictional details and use your usual secure channel for any documents.</p>
+      <p>Already have both exports for a real close? <a href="./?via=kit-receipt-guide#interest">See the US$29 scope and answer without uploading your files</a>.</p>
+    </section>
+    <section id="close-exception-route" aria-labelledby="close-exception-route-title">
+      <h2 id="close-exception-route-title">Which exception are you trying to resolve?</h2>
+      <p>The same payment can appear in three reviews. Start with the first unresolved question; a matching amount or grand total does not clear an earlier step.</p>
+      <ol>
+        <li><strong>“The bank export or date window is wrong.”</strong> Confirm the original account, posting date convention and cutoff. Compare the full posted export, with credits as well as debits, to the statement and <a href="#bank-export-check">check any balance gap</a>. If two date interpretations move rows between months, <a href="/tools/bank-csv-monthly-date-shift-review/#example">compare the impact locally</a>. If exports overlap, <a href="/tools/bank-csv-transaction-id-overlap-check/#example">check stable bank IDs</a> before calling anything missing.</li>
+        <li><strong>“The bank and posted ledger don’t agree.”</strong> <a href="#bank-versus-ledger">Separate bank-only, ledger-only and unconfirmed pairs</a>. A bank line absent from the supplied ledger does not establish that a receipt is missing.</li>
+        <li><strong>“We have a confirmed outgoing payment but still need its document.”</strong> Use the <a href="#blank-client-request">free request template</a>. If you have the bank CSV and a separate receipt or invoice index and need an exceptions list plus client-ready questions, <a href="./?via=kit-receipt-guide#interest">check the optional US$29 manual handoff scope</a>. It covers one account, one month, one currency and up to 100 rows per export; no upload or payment is requested.</li>
+      </ol>
+      <p id="supplier-statement-boundary"><strong>Supplier statement versus accounts-payable ledger?</strong> That is a separate review, not part of the receipt worksheet or pilot below. Confirm the supplier account, currency, cutoff and sign convention first. Equal closing balances may still hide a missing credit note and a payment recorded at a different amount. Keep the statement and ledger row references separate; do not send a bank receipt request or net the differences away until the source entries are explained.</p>
+      <p>See the <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html#worked-case">supplier statement and AP ledger worked example</a> for the two input files, expected exceptions and a blank worksheet. The free example is not part of the receipt review pilot.</p>
+      <p><a href="month-end-exception-routing.txt" download>Download a blank internal handoff note (TXT)</a>. Keep it private; do not send it to Kit or attach source files to a receipt request.</p>
+    </section>
+    <section id="before-chasing" aria-labelledby="before-chasing-title">
+      <h2 id="before-chasing-title">Separate a missing receipt from an item that needs classification</h2>
+      <p>A bank export can mix supplier debits, transfers, bank fees and credits. The pilot is scoped to outgoing business payments that need document review. A label such as “Transfer” is not evidence on its own. If you cannot tell whether a row belongs in scope, mark it for your bookkeeper to classify before asking the client for a receipt.</p>
+      <p>In a separate fictional example, an outgoing US$34.80 supplier debit without a document stays on the receipt request. A US$200 debit described only as “Transfer” stays on a scope question. An incoming US$34.80 credit should not be netted against the debit just because the amounts match. Keep its original row and ask the bookkeeper whether it is related.</p>
+      <p><a href="fictional-receipt-scope-triage.csv" download>Download the three-row scope example (CSV)</a> or <a href="receipt-scope-triage-worksheet.csv" download>start with a blank scope worksheet (CSV)</a>. The worksheet is free and works in your spreadsheet without an account.</p>
+      <p>Keep one row per original bank row. In <strong>review_bucket</strong>, note <em>Document request</em>, <em>Scope pending</em>, or <em>Separate incoming item</em>. Only turn a document request into a client question. Keep scope and credit questions for the bookkeeper until they are resolved. Use your own payment date and currency, and share only the questions needed. This is a review worksheet, not a ledger correction or a set of accounting classifications.</p>
+      <h3 id="receipt-index-template">Have receipts but no receipt index?</h3>
+      <p><a href="receipt-index-template.csv" download>Download the blank receipt index template (CSV)</a> or compare the <a href="example-receipt-index.csv" download>filled fictional receipt index</a>. In your own spreadsheet, use one row per actual receipt or invoice with its date, vendor, document total and currency. Use a stable row identifier and an optional document reference. Include an earlier-dated bill if it supports a payment in the month you are reviewing.</p>
+      <p>Transcribe from the documents, not the bank feed. Don’t invent an index row for a receipt you haven’t seen: put that payment on the exception worksheet instead. Keep the index and document files private. The template does not scan PDFs or attach documents, and you don’t need to buy anything to use it.</p>
+      <h4 id="trace-two-exports">Trace one row before using both exports</h4>
+      <p>Pick a paid bill you already know. In the bank CSV, trace it to one posted payment. In the second export, trace its row to the original bill or receipt, not to a copy of that payment. Both exports may come from the same bookkeeping app; they must represent different source records. One trace is a quick fit check, not proof that either export is complete.</p>
+      <ul>
+        <li><strong>Second row traces to the bill or receipt:</strong> carry the document reference, vendor and total into the private index.</li>
+        <li><strong>Second row traces only to the bank feed or a posted ledger entry:</strong> use the <a href="#bank-versus-ledger">free bank-versus-ledger worksheet</a> instead. <a href="https://www.xero.com/us/guides/how-to-do-bookkeeping/bank-reconciliation/">Xero’s bank reconciliation guide</a> describes that separate comparison.</li>
+        <li><strong>The document is only in a folder, or you cannot trace the row:</strong> start the blank index above. Leave that payment’s evidence open rather than copying the transaction into the index.</li>
+      </ul>
+      <h4 id="zoho-bills-period">Zoho Books: keep prior-month bills paid this month</h4>
+      <ol>
+        <li>On the bank side, set the close month using <strong>payment dates</strong>. Keep this to one account and currency.</li>
+        <li>On the document side, follow <a href="https://www.zoho.com/us/books/help/bills/other-actions.html#export">Zoho’s Export Bills instructions</a> under Purchases → Bills. Export CSV and use a period wide enough to include older bills paid in the close month, or choose All Bills if you cannot identify the oldest one before export. Work on a private copy; keep the bill date, vendor, total, currency and a reference if available. Leave sensitive PII out unless your own process requires it.</li>
+        <li>Trace a known earlier bill through both lists before narrowing the document copy. In the <a href="example-bank-payments.csv" download>fictional December bank file</a>, row 18 is a December 4 payment for US$84.10. In the <a href="example-receipt-index.csv" download>fictional bill index</a>, the same amount appears on November 28 and December 3. A December-only bill list hides the November candidate; neither amount proves which bill was paid.</li>
+      </ol>
+      <p class="muted">These are fictional inputs, not a Zoho export or a description of every Zoho configuration. A broader date range makes a better starting point, not a reason to drop unresolved rows to fit a limit.</p>
+      <p>Have a bank CSV and a separate receipt index, but still need a list of what to chase? <a href="./?via=kit-receipt-guide#interest">Check whether the US$29 manual review fits your close</a>. No files are requested and no payment is taken.</p>
+      <h3 id="bank-export-check">When a bank CSV does not reach the statement’s closing balance</h3>
+      <p>The fictional December statement opens at US$500.00. Its supplied December rows show US$20.00 deposited and US$118.90 withdrawn, so the CSV implies US$401.10 at month end. That is US$18.90 below the statement’s US$420.00. Including the US$20.00 deposit posted in January would shrink the apparent difference to US$1.10 but mix two periods.</p>
+      <p><a href="/tools/bank-statement-export-balance-tieout/#example">Run the fictional balance comparison</a> with signed amounts, or <a href="/tools/bank-statement-export-balance-tieout/fictional-split-amounts.csv" download>download the same example with separate deposit and withdrawal columns</a>. Check a complete posted export before filtering to outgoing payments. Even a zero difference can hide offsetting missing transactions.</p>
+      <h3 id="bank-export-repeated-id">Check repeated transaction IDs before chasing duplicate receipts</h3>
+      <p>Two purchases can have the same date and amount. If your bank export includes a stable ID for each posted transaction, <a href="/tools/bank-statement-export-balance-tieout/#statement-transaction-id">check repeated transaction IDs by original CSV line</a>. In the fictional file, the same ID appears on two December rows with different dates and amounts. The tool flags both, counts both in the balance, and exports neither ID. Use your source to decide what happened before asking for a receipt or changing an entry.</p>
+      <h3 id="bank-running-balance">Find a break that a matching closing balance can hide</h3>
+      <p>When the bank includes a balance after each posted transaction, <a href="/tools/bank-statement-export-balance-tieout/#statement-running-balance">check the running balance in source order</a>. In this second fictional file, the closing balance still agrees, but lines 3 and 4 disagree with their previous balance plus movement. Review those source lines before asking for a missing receipt. If the bank leaves balances blank, the next discrepancy may span more than one row.</p>
+      <h3 id="bank-versus-ledger">Bank versus ledger is not bank versus receipts</h3>
+      <p>If the second export comes from posted bookkeeping entries, first ask whether you are checking the ledger or chasing documents. A ledger line can exist without a receipt, and a bank line missing from the supplied ledger is not proof a receipt is missing. Separate items found only in the bank export, items found only in the ledger export, and possible pairs that still need confirmation.</p>
+      <p>In this fictional December example, bank row 24 and ledger row 41 are both US$22.40 debits. Their equal amounts contribute equally to period totals, but they have no shared reference or independently verified link. Mark them as unpaired on their respective sides, not as a match, and ask the bookkeeper to look for source evidence.</p>
+      <p><a href="fictional-bank-ledger-exceptions.csv" download>Download the fictional bank-versus-ledger exceptions</a> or <a href="bank-ledger-exceptions-template.csv" download>start with the blank handoff CSV</a>. Use row numbers and a next question; keep the original files private. Record an export-side exception rather than deciding that an entry never existed. This worksheet does not compare files automatically, correct formulas, or post entries.</p>
+      <h4 id="confirmed-ledger-split">Check the sums after the links have been confirmed</h4>
+      <p>In a separate fictional batch, one US$84.10 bank payment covers two confirmed ledger rows of US$40.00 and US$44.10. Two other bank payments are off by a dime in opposite directions, so the combined totals still agree. <a href="/tools/bank-confirmed-ledger-split-check/?via=kit-receipt-guide#example">Run the fictional per-payment check</a> to find the two exceptions. If a ledger row is assigned twice, resolve the conflict before comparing the affected payments.</p>
+      <p>This free local check is for bank versus posted ledger rows, not part of the US$29 bank-versus-receipt-index pilot. It does not establish missing receipts, the correctness of the assigned links, or approval to post.</p>
+    </section>
+    <section id="payment-shapes" aria-labelledby="payment-shapes-title">
+      <h2 id="payment-shapes-title">One transfer covering two bills is not an installment</h2>
+      <dl class="sample-list">
+        <dt><strong>One debit, two documents · the downloadable example</strong></dt>
+        <dd>Bank row 27 is US$148.00. Document rows 16 and 17 are US$59.00 and US$89.00. Keep one exception for bank row 27; ask which documents that single debit covered.</dd>
+        <dt><strong>Two debits, one document · a separate illustration</strong></dt>
+        <dd>If a US$148.00 bill was paid in two installments of US$59.00 and US$89.00, preserve both bank rows. Ask which part of the bill each payment covers. Do not assign the full bill total to both rows.</dd>
+      </dl>
+      <p>If the amounts merely add up, keep the relationship open. Look for a remittance reference or an explicit allocation from the client before treating any amount as supported. <a href="#after-reply">See what happens when only US$59.00 is supported</a>.</p>
+      <p>After the client confirms the allocations, <a href="/tools/receipt-installment-allocation-cap/#example">check how much was applied to each receipt across all payments</a>. The fictional US$59 and US$89 installments stay within the US$148 bill; a different US$84.10 document is flagged only after the full amount is applied twice. A finding is a question to investigate, not a posting instruction.</p>
+    </section>
+    <section id="after-reply" aria-labelledby="after-reply-title">
+      <h2 id="after-reply-title">A reply does not close every exception</h2>
+      <p>Suppose the client sends a payment reference naming receipt row 12 for bank row 18. Record that evidence for row 12; it does not tell you what happened to receipt row 7. Saying “that was a transit fare” for bank row 21 still leaves the document missing.</p>
+      <p>For bank row 27, suppose the client supplies evidence for US$59.00 (receipt row 16) but says nothing about the other document. Keep the remaining <strong>US$89.00</strong> unallocated. The fact that receipt row 17 also says US$89.00 is not confirmation.</p>
+      <p><a href="fictional-reply-review.csv" download>Download the fictional reply review (CSV)</a>. It keeps the original candidate rows, supported amounts and open questions together. This is a free workflow example, not a ledger update or a second review included in the US$29 proposal.</p>
+      <p><a href="reply-review-worksheet.csv" download>Download the blank reply worksheet (CSV)</a> for your own close. On each bank row, keep potential and supported receipt references in separate columns. Record only the evidenced amount as supported; if there is no evidence yet, use zero supported and keep the entire debit open. Keep the worksheet with your private records; do not send it to Kit.</p>
+      <h3 id="partial-reply-message">Send a second request for only what is still open</h3>
+      <p>Keep the worksheet private. Use the original payment date, payee and amount so the client can recognize the payment, then state exactly what is missing. For the US$148.00 payment, acknowledge the US$59.00 document and ask only what the remaining US$89.00 covers. Leave the fully supported US$84.10 payment out of the request. If a row still needs classification, ask the bookkeeper first.</p>
+      <p><a href="fictional-second-receipt-request.txt" download>Download the two-question fictional message (TXT)</a> or <a href="second-receipt-request-template.txt" download>start with the blank message (TXT)</a>. Review and send it through your usual secure channel. No worksheet or bank statement needs to be attached.</p>
+    </section>
+    <section id="reply-control" aria-labelledby="reply-control-title">
+      <h2 id="reply-control-title">Check that the follow-up still accounts for every debit</h2>
+      <p>For these three fictional debits only, the original bank-side total was <strong>US$266.90</strong>. The reply supports US$143.10, leaving <strong>US$123.80 still unallocated</strong>: US$34.80 without a document, plus US$89.00 on the partially supported payment. The subtotal checks this handoff, not the bank account or the ledger.</p>
+      <ol>
+        <li>Keep one row per original bank payment. If several documents support part of a payment, record their references and the amount applied to each payment. Do not apply the same amount twice across rows.</li>
+        <li>Verify that each row’s supported and unallocated amounts add back to its original outgoing amount. Check the numbers by row before relying on the total; errors on different rows can cancel.</li>
+        <li>Send only the unresolved questions back through your usual secure channel. A balanced control total is not proof that the matches are correct or approved for posting.</li>
+      </ol>
+      <p><a href="reply-control-note.txt" download>Download the worked control and blank handoff note (TXT)</a>. Keep separate totals per currency and cutoff; this example excludes credits and reversals.</p>
+      <p><a href="/tools/month-end-receipt-reply-control/">Check your completed reply worksheet locally</a>. Start with the completed fictional reply CSV above, or run the tool’s separate example with two US$0.10 errors that cancel in the total. Add the <a href="example-bank-payments.csv" download>fictional bank reference</a> to compare which bank rows made it into the worksheet. The exported findings omit amounts and notes. The tool does not confirm receipt matches or verify that the bank reference covers the whole account. If one document supports several payments, <a href="/tools/receipt-installment-allocation-cap/">check the applied amounts against the document total separately</a>.</p>
+    </section>
+    <section>
+      <h2>Would you buy this handoff for your next close?</h2>
+      <p>We’re testing a manual review for <strong>US$29</strong>: one month, one account, one currency and up to 100 rows per export, with both exports ready. No ledger access or posting.</p>
+      <p><a href="./#inputs">See what counts as the bank export and the receipt index.</a> Two reports copied from the same bank feed don’t count as two independent inputs. The local scope check can flag the same exact table with reordered rows or uniquely named columns, but different cells do not prove that two exports came from independent records.</p>
+      <p><a href="./#export-coverage">Check for filters or limits before chasing a receipt.</a> A paid bill may be absent from an “Unpaid only” export even though the document exists.</p>
+      <p><a href="/tools/receipt-close-export-scope-check/#example">Find out-of-month payments and currency differences locally</a> before matching. Do not drop older documents just because their issue date predates the bank period.</p>
+      <p>Before answering, <a href="./#one-item-check">try one unresolved item in your current workflow</a>. If the client can identify the payment, tell what to send or confirm, and see what’s still open after a partial reply, skip the pilot.</p>
+      <p><a href="export-readiness-checklist.txt" download>Download the private export-readiness checklist (TXT)</a>. It helps you decide whether the scope fits before you answer. No client information is needed.</p>
+      <p><a href="/tools/receipt-pilot-csv-capacity-check/?via=kit-receipt-guide#receipt-capacity-inputs">Count the data records in both CSVs locally</a>. A quoted description wrapped across lines still counts as one record. You’ll still need to confirm that both exports cover the same close and come from different sources.</p>
+      <p><a class="cta" href="./?via=kit-receipt-guide#interest">Tell us whether you’d buy it for a real close</a></p>
+      <p>This is an interest check, not checkout. No files, bank details or credentials are needed. Leave a reply email only if you would buy for a specific close and both exports are ready.</p>
+    </section>
+  </article>
+  <footer><a href="/privacy.html">Privacy</a></footer>
+</main>
+</body>
+</html>

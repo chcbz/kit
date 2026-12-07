@@ -1,0 +1,11 @@
+check,status,what_to_verify,evidence_note
+old_feed_redirect,fail,Check the first old-feed GET for 301 and the intended new Location.,Fictional first GET returned 301 to the preview rather than the intended release feed.
+new_feed_declaration,pass,Check the channel new-feed-url in the saved replacement RSS.,Fictional new-feed-url agrees with the intended release feed.
+identity,fail,Match the same episode across saved exports and compare its GUID.,Fictional old item 2 and new item 1 are the same numbered episode but the GUID changed.
+enclosure_fields,fail,Record the migrated item positions missing audio enclosure fields.,Fictional new item 2 is missing its RSS enclosure.
+audio_reference,not_tested,Confirm whether another RSS item declares the exact same audio URL.,
+partial_delivery,not_tested,Compare the RSS length with final HEAD and a bounded two-byte GET.,
+show_type,not_tested,Check the intended episodic or serial configuration against the migrated feed.,
+numbering,not_tested,Verify full episode numbers and look for repeats within the same season.,
+release_dates,not_tested,Compare before and after pubDate by unique GUID and verify any actual time shift against intended releases.,
+player_readback,not_tested,Play and seek in the target player and confirm the episode appears where intended.,

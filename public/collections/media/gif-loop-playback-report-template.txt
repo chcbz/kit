@@ -1,0 +1,16 @@
+GIF playback comparison — fill in only what you observed
+
+Intended behavior (play once / repeat indefinitely / finite, clarify total plays):
+File checked (original export / served copy; share an approved sample, not a private path):
+GIF declaration readback:
+  Recognized loop extension (absent / zero / finite raw value / inconclusive):
+  Number of image blocks:
+Player A, version and repeat setting:
+What happened in player A:
+Player B, version and repeat setting:
+What happened in player B:
+Same file tested in both? If unknown, say unknown:
+
+Missing extension and a stored zero are distinct. A finite stored value is
+not a count observed during playback. Don't attach private animation bytes
+or draw a conclusion about the player from file metadata alone.

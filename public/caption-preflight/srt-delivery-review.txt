@@ -1,0 +1,29 @@
+SRT delivery review — blank working copy
+This is a worksheet, not a standard or certification.
+
+Delivery brief and revision:
+Subtitle version:
+Approved media version:
+Reviewer and date:
+
+Client limits: characters per line ___ | characters per second ___
+Maximum written lines per cue (if specified): ___
+Cue gap: ___ ms, or state the frame-based rule and frame rate: ___
+Required encoding and BOM policy:
+
+File checks (pass / fail / not checked; attach a local QA report if useful):
+- Numbered SubRip blocks and valid times:
+- Line length and reading speed:
+- Written lines per cue, if specified:
+- Overlaps and minimum gap, if specified:
+- Encoding and BOM match the brief:
+
+Media and editorial checks (pass / fail / not checked):
+- Approved video and subtitle versions match:
+- Synchronization and shot changes checked against approved video:
+- Names, labels, and editorial rules verified:
+
+Unresolved issues (cue block, evidence, owner, next action):
+
+Final decision: HOLD / READY FOR CLIENT REVIEW
+Do not mark checks as passed just because no automated findings appeared.

@@ -1,0 +1,28 @@
+{
+  "@context": "http://iiif.io/api/search/2/context.json",
+  "id": "https://example.org/search?q=ship",
+  "type": "AnnotationPage",
+  "items": [
+    {
+      "id": "https://example.org/annotations/region",
+      "type": "Annotation",
+      "motivation": "painting",
+      "body": {"type": "TextualBody", "value": "ship"},
+      "target": "https://example.org/canvas/still#xywh=10,20,30,40"
+    },
+    {
+      "id": "https://example.org/annotations/whole",
+      "type": "Annotation",
+      "motivation": "painting",
+      "body": {"type": "TextualBody", "value": "ship"},
+      "target": "https://example.org/canvas/still"
+    },
+    {
+      "id": "https://example.org/annotations/time",
+      "type": "Annotation",
+      "motivation": "painting",
+      "body": {"type": "TextualBody", "value": "ship"},
+      "target": "https://example.org/canvas/av#t=10,15"
+    }
+  ]
+}

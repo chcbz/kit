@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare two Shopify redirect CSVs · Redirect Desk</title>
+<meta name="description" content="Find dropped redirects, changed targets and newly introduced conflicts between Shopify redirect map revisions. Export the selected review queue without uploading either file.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://kit.chcbz.net/redirect-desk/compare.html"><link rel="stylesheet" href="/portal-assets/pilot.css">
+<link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce and migration","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Redirect Desk","item":"https://kit.chcbz.net/redirect-desk/"},{"@type":"ListItem","position":4,"name":"Redirect Map Comparison","item":"https://kit.chcbz.net/redirect-desk/compare.html"}]}</script>
+<style>label{display:block;margin:.8rem 0}input,button{font:inherit;max-width:100%}input{display:block;margin:.3rem 0 .7rem}button{margin:.3rem .5rem .3rem 0;padding:.4rem .7rem;cursor:pointer}li{overflow-wrap:anywhere}.err{color:#842a22}</style>
+<style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}</style>
+<script defer src="preflight.js?v=pilot-completeness1"></script><script defer src="review-scope.js?v=3"></script><script defer src="compare.js?v=pilot-completeness1"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=revision-preflight-entry1"></script></head><body><main id="redirect-compare-page" data-kit-id="redirect-compare">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/commerce/">Commerce and migration</a></li><li><a href="/redirect-desk/">Redirect Desk</a></li><li aria-current="page">Redirect Map Comparison</li></ol></nav>
+<header><p class="kicker">Shopify migration · Before sign-off</p><h1>What changed in the redirect map?</h1><p>Compare the approved or original CSV with a revised export. Catch old paths that disappeared, new paths that appeared, changed destinations, and old paths that still point to more than one place.</p><div><button id="demo" type="button">Try the fictional before and after</button><button id="demo-conflicts" type="button">Try fictional new conflicts</button></div></header>
+<section aria-labelledby="input-title"><h2 id="input-title">Compare two exports</h2>
+<p class="muted">Comma-delimited UTF-8 with “Redirect from” and “Redirect to” headers. Up to 2 MiB and 10,000 records in each file. Both files stay in this browser and nothing is uploaded.</p>
+<form id="compare"><label>Baseline redirect CSV<input id="baseline" type="file" accept=".csv,text/csv" required></label>
+<label>Revised redirect CSV<input id="revision" type="file" accept=".csv,text/csv" required></label>
+<label>Independently approved URL inventory (optional)<input id="approved-inventory" type="file" accept=".csv,text/csv" aria-describedby="approved-inventory-help"></label>
+<p id="approved-inventory-help" class="muted">Use the same two headings and one approved destination per old path. Choose an independent list, not a duplicate of either map. <a href="sample-review.html#independent-coverage">See the three-file example</a>.</p>
+<button type="submit">Compare files</button></form>
+<p id="status" role="status"></p><p id="error" role="alert" class="err"></p><noscript><p>Enable JavaScript to compare files locally.</p></noscript></section>
+<section id="results" hidden aria-labelledby="result-title"><h2 id="result-title" tabindex="-1">Differences to review</h2><p id="summary"></p><p id="revision-preflight-jump" hidden><a href="#revision-preflight">Check the revised CSV for import problems without reopening it</a></p><p id="retained-files" class="muted" hidden>Your selected files were kept. Return to “Compare files” to review them.</p><p class="muted">Paths are matched exactly: letter case, percent encoding (such as %2F), and trailing slashes are not normalized.</p><p id="narrowed" hidden></p><p id="introduced" hidden></p><label for="review-filter">Filter review rows</label>
+<select id="review-filter" aria-controls="rows"><option value="all">All differences</option><option value="removed">Removed paths</option><option value="changed">Target changed (one revised destination)</option><option value="new-conflicts">New conflicts only</option><option value="multiple">Multiple revised targets (new or existing)</option><option value="narrowed">Multiple targets reduced to one</option></select>
+<p id="filter-status" role="status"></p><ol id="rows"></ol>
+<section id="approved-coverage" hidden aria-labelledby="approved-coverage-title">
+<h3 id="approved-coverage-title">Coverage against the independently approved list</h3>
+<p id="approved-coverage-counts" role="status"></p>
+<p class="muted">Only listed required paths are checked. Records are numbered separately in each CSV, with the first header as record 1. The CSV contains finding codes and record numbers only; it is not an import file or a live-site sign-off.</p>
+<button id="approved-coverage-save" type="button" hidden>Download coverage findings (record numbers only)</button>
+</section>
+<button type="button" id="reverse-comparison">Reverse comparison direction</button><p id="comparison-direction" class="muted" role="status"></p>
+<nav id="review-pages" hidden aria-label="Review list pages"><button type="button" id="prev-page">Previous 80</button> <button type="button" id="next-page">Next 80</button></nav>
+<button id="save" type="button">Download full comparison CSV</button><button id="save-filtered" type="button" hidden>Download all matching paths (CSV)</button><button id="save-source-records" type="button" hidden>Download source records for this filter (CSV)</button><p class="muted">The source-record export lists each matching baseline or revised record, including identical repeats. The header counts as record 1; blank records count, but line breaks within quoted cells do not. This is for review.</p><p class="muted">The filtered CSV includes matches across all pages. Reversed downloads end in <code>-reversed.csv</code>. None of these downloads is a Shopify import or proof of merchant approval. Confirm changes with the merchant before importing the final CSV. The <a href="check.html">standalone checker</a> is also available if your final CSV is a different file.</p></section>
+<section id="revision-preflight" hidden aria-labelledby="revision-preflight-heading">
+<h2 id="revision-preflight-heading">Check the revised CSV as a standalone import file</h2>
+<p>Differences between versions are not the same as problems within the final file. Check the revised CSV you already opened for conflicts, loops and extra hops. There’s no need to choose it again.</p>
+<button id="revision-preflight-run" type="button" aria-controls="revision-preflight-status">Check this revised CSV</button>
+<p id="revision-preflight-status" role="status"></p>
+<button id="revision-preflight-save" type="button" hidden>Download revised-file findings (CSV)</button>
+<div id="revision-review-offer" hidden>
+<p id="revision-review-scope"></p>
+<p><a id="revision-review-link" href="/inquire/?tool=redirect-desk" aria-describedby="revision-review-privacy">Ask about a review</a> · <a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet</a> (opens in a new tab).</p>
+<p id="revision-review-privacy" class="muted">Opening the inquiry carries over only two editable counts, not the CSV, site URLs or the comparison. Nothing is sent. The US$19 pilot covers one revised file only, not the differences across both files or the live store.</p>
+<details><summary>Copy the two counts instead</summary><div id="revision-review-counts" hidden></div></details>
+</div></section>
+<section><h2>What counts as a difference?</h2><p>The comparison matches literal old paths. Case, percent encoding, trailing slashes and destination text are not normalized. Row order and repeated identical pairs do not count as changes. A revised map with only a header is treated as removing all old paths. This does not check status codes, live URLs, or Shopify import eligibility.</p><p><a href="sample-review.html#new-conflicts">See the worked example and download the two fictional maps</a>. Have a completed merchant worksheet? <a href="verify-signoff.html">Check whether the revised map matches those decisions</a>. After importing, <a href="signoff-invite.html#live-check">use the separate live launch checklist</a>.</p></section>
+<section id="source-inventory" aria-labelledby="source-inventory-title">
+<h2 id="source-inventory-title">Keep a source inventory separate from the map</h2>
+<p>Before switching off the old site, preserve an inventory of important URLs independently of the redirect file. A path absent from both maps will never appear in this comparison. For a help center, keep the old article URL and intended new article URL together, and review attachment or language variants separately. Compare your inventory against the import map, then test the intended pages after launch; a successful redirect alone cannot verify the destination still has its attachments.</p>
+<p>If a Shopify market has an approved destination of its own, <a href="/tools/shopify-market-redirect-override-review/#example">compare the explicit subfolder rows against that list</a>. A shared root rule is not proof of the approved market-specific destination.</p>
+</section>
+<footer><a href="/privacy.html">Privacy</a></footer></main></body></html>

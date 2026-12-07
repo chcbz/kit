@@ -1,0 +1,19 @@
+Subject: Open receipt questions — [month] close
+
+Hi [client name],
+
+Thanks for what you sent. Could you help with these remaining items?
+
+[Payment date] — [currency and original amount], [payee]:
+[No document: ask for the receipt for this payment.]
+[Partly supported: say what you received, state the amount still open, and
+ask for the receipt or payment reference for that part only.]
+
+Please reply through [our usual secure channel]. No full bank statement needed.
+Thanks,
+[your name]
+
+Before sending (remove this note): Keep one question per open payment.
+Omit fully supported payments and internal row numbers. Keep unresolved
+classification questions with the bookkeeper. Review the message and do not
+attach the worksheet or ask for a document the client already sent.

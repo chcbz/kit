@@ -1,0 +1,4 @@
+"sample_type","bank_row","payment_usd","candidate_receipt_rows_before_reply","fictional_reply_or_evidence","document_amount_supported_usd","amount_still_unallocated_usd","review_status","next_action"
+"Fictional only","18","84.10","7 and 12","Client supplied a payment reference naming DEMO-US-012 (receipt row 12).","84.10","0.00","Row 12 supported for this review","Record the evidence reference. Do not infer that receipt row 7 is paid."
+"Fictional only","21","34.80","","Client says it was a transit fare; no document supplied.","0.00","34.80","Evidence still missing","Ask for the receipt in the usual secure channel; keep the row open."
+"Fictional only","27","148.00","16 and 17","Client supplied evidence for DEMO-US-016 (receipt row 16) only and did not confirm row 17.","59.00","89.00","Partially supported; unresolved balance","Ask what the remaining US$89.00 covers; do not link row 17 just because the amount matches."

@@ -1,0 +1,4 @@
+scenario	environment	step	expectation	observation	verdict	evidence
+QA-01	Synthetic staging; Chromium desktop 1280x800	Open Welcome in a fresh test session	Welcome page displays Start	Start visible	pass_observed	none in this exercise
+QA-02	Synthetic staging; Chromium desktop 1280x800	Open a fresh draft at step 2; select Continue; wait 15 seconds	Review opens and Saving clears	Step 2 still shows Saving after 15 seconds; reproduced twice	fail_observed	onboarding-observation-after.svg
+QA-03	Synthetic staging; Chromium desktop 1280x800	Submit final review	Approved staging confirmation would appear	Not attempted: confirmation is outside the authorized scope	not_run	none

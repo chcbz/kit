@@ -1,0 +1,64 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict');
+require('./free-zip-handoff.js');
+const {zipMembers}=require('../../ops/epub-opf-fixture.cjs');
+const tool=globalThis.KitPack.find(t=>t.id==='scorm-zip-root-manifest-check');
+const file=(...names)=>new Blob([zipMembers(names.map(name=>[name,'fictional',8]))]);
+
+test('root, wrong case, nested and duplicate names are not conflated',async()=>{
+ const entries=await tool.readZip(file('imsmanifest.xml','IMSMANIFEST.XML','course/imsmanifest.xml','imsmanifest.xml','start.html'));
+ assert.match(tool.run({entries,launch:'start.html'}),/Exact root manifest entries: 2[\s\S]*Root case variants: 1; manifest names inside folders: 1[\s\S]*Duplicate exact root manifests[\s\S]*Exact launch path entries: 1/);
+ assert.match(tool.run({entries:'imsmanifest.xml\nlaunch/index.html',launch:'launch/index.html'}),/One exact root manifest name was found[\s\S]*Exact launch path entries: 1/);
+ assert.match(tool.run({entries:'IMSMANIFEST.XML\nimsmanifest.xml/',launch:''}),/Exact root manifest entries: 0[\s\S]*Root case variants: 1/);
+ assert.throws(()=>tool.run({entries,launch:'../start.html'}),/literal relative ZIP filename/);
+});
+test('truncated central metadata and canceled file reads fail without returning partial names',async()=>{
+ const original=file('imsmanifest.xml');
+ await assert.rejects(tool.readZip(original.slice(0,original.size-1)),/No ordinary ZIP end record/);
+ await assert.rejects(tool.readZip(original,()=>true),/canceled/);
+ const empty=await tool.readZip(file());
+ assert.equal(empty,'');
+});
+test('launch lookup preserves whitespace and does not promote case, suffix or duplicate hints to exact matches',()=>{
+ const entries='imsmanifest.xml\nLaunch/Index.html\nwrapped/launch/index.html\nstart.html \notherstart.html';
+ const run=launch=>tool.run({entries,launch});
+ assert.match(run('launch/index.html'),/Exact launch path entries: 0[\s\S]*Case-only launch candidates: 1[\s\S]*Launch suffix under an extra folder: 1/);
+ assert.match(run('launch/index.html'),/Case-only — input line 2: "Launch\/Index\.html"[\s\S]*Extra folder — input line 3: "wrapped\/launch\/index\.html"[\s\S]*not confirmed launch targets/);
+ assert.match(run('start.html'),/Exact launch path entries: 0/);
+ assert.doesNotMatch(run('start.html'),/Case-only launch candidates|Launch suffix/);
+ assert.match(run('start.html '),/Exact launch path entries: 1/);
+ assert.match(tool.run({entries:'imsmanifest.xml\nstart.html\nstart.html',launch:'start.html'}),/Exact launch path entries: 2[\s\S]*Duplicate exact launch/);
+});
+test('candidate previews count duplicate rows, cap display and quote unusual names',()=>{
+ const run=entries=>tool.run({entries,launch:'start.html'});
+ const nested=['dir/start.html','dir/start.html','\u202edir/<tag>/start.html',...Array.from({length:4},(_,i)=>'f'+i+'/start.html')];
+ const result=run(['imsmanifest.xml','',...nested].join('\r\n'));
+ assert.match(result,/extra folder: 7/);
+ assert.match(result,/input line 3: "dir\/start\.html"[\s\S]*input line 4: "dir\/start\.html"/);
+ assert.ok(result.includes('"\\u202edir/<tag>/start.html"'));
+ assert.match(result,/Showing the first 5 extra folder entries/);
+ assert.doesNotMatch(result,/f2\/start\.html/);
+ assert.match(run('a'.repeat(200)+'/start.html'),/truncated; see input line/);
+ const duplicate=run('start.html\nstart.html\nSTART.HTML\ndir/start.html');
+ assert.match(duplicate,/Exact launch path entries: 2[\s\S]*Case sibling — input line 3: "START.HTML"/);
+ assert.doesNotMatch(duplicate,/Case-only —|Extra folder —/);
+});
+test('next action is ordered by root, provided path, exact count and case siblings',()=>{
+ const run=(entries,launch='start.html')=>tool.run({entries,launch});
+ assert.match(run('wrapped/imsmanifest.xml\nstart.html'),/Next: restore one exact imsmanifest.xml at the ZIP root/);
+ assert.match(run('imsmanifest.xml\nIMSMANIFEST.XML\nstart.html'),/Other case spellings of the root manifest coexist[\s\S]+Exact launch path entries: 1[\s\S]+Next: resolve the differently cased root manifest names/);
+ assert.match(run('imsmanifest.xml',''),/Next: if launch is failing, read the intended filename/);
+ assert.match(run('imsmanifest.xml\nSTART.HTML'),/Next: reconcile the intended launch name/);
+ assert.match(run('imsmanifest.xml\nstart.html\nSTART.HTML'),/Exact launch path entries: 1[\s\S]*Case variants alongside the exact launch path: 1[\s\S]*Next: verify which spelling/);
+ assert.match(run('imsmanifest.xml\nstart.html'),/Next: read the manifest references and reproduce the launch as a learner/);
+});
+test('both published archive fixtures are excluded from real-use metrics',async()=>{
+ const wrapped=tool.fields[0][2],root=tool.pairedFixtureEntries;
+ assert.equal(root,wrapped.replace(/^course\//gm,''));
+ for(const names of [wrapped,root]){
+  const entries=await tool.readZip(file(...names.split('\n').reverse()));
+  assert.equal(tool.isFictionalRun({entries:entries.replace(/\n/g,'\r\n')+'\r\n',launch:'different.html'}),true);
+  assert.equal(tool.isFictionalRun({entries:entries+'\ncourse.js'}),false);
+ }
+ assert.match(tool.run({entries:root,launch:'launch/index.html'}),/Exact root manifest entries: 1\.[\s\S]*Exact launch path entries: 1\./);
+});

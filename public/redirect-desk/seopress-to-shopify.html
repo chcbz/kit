@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Move SEOPress Redirects to Shopify: What to Keep Out of the CSV · Kit</title>
+  <meta name="description" content="Moving from WordPress with SEOPress to Shopify? See which redirect rules need manual review, then open a worked two-column Shopify CSV example.">
+  <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/seopress-to-shopify.html">
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <style>pre{padding:1rem;background:#fff;overflow-x:auto;font-size:.85rem}</style>
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="./">← Redirect Desk</a></nav>
+  <article>
+    <header>
+      <p class="kicker">WooCommerce → Shopify · Redirect handoff</p>
+      <h1>Can you import an SEOPress redirect CSV into Shopify?</h1>
+      <p><strong>Don’t import it as-is.</strong> SEOPress rows can specify whether a rule is active, which query strings it matches and who it applies to. Shopify’s sample CSV shows two columns: <code>Redirect from</code> and <code>Redirect to</code>. Renaming headers does not preserve those rules. If the hostname changes, <a href="#source-host">decide which system receives the old URL</a> first.</p>
+    </header>
+    <section>
+      <h2>1. Review rules before mapping paths</h2>
+      <p><a class="cta" href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Check your nine-column SEOPress file locally</a>. Get source record numbers and reasons to keep rules separate, then use your approved pairs to make the Shopify worksheet. This is not a conversion.</p>
+      <ul>
+        <li><strong>Candidate for review:</strong> An active, literal, permanent redirect for all visitors. Confirm which old URL is being retired and which destination will be live in the new store.</li>
+        <li><strong>Keep in a separate decision list:</strong> Inactive rules, temporary redirects, 410/451 responses, regex rules, rules restricted to logged-in or logged-out visitors, and rules whose query handling matters. Do not silently flatten them into path pairs.</li>
+        <li><strong>Confirm the destination host:</strong> Do not strip a hostname to make a URL look local. Confirm whether the destination belongs on the new store or intentionally points elsewhere.</li>
+      </ul>
+      <p>Use the <a href="https://www.seopress.org/support/guides/import-redirects-from-a-csv-file/">SEOPress field definitions</a> and <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">Shopify’s official CSV example</a> side by side. Keep an untouched copy of the SEOPress export.</p>
+    </section>
+    <section id="source-host" aria-labelledby="source-host-title">
+      <h2 id="source-host-title">Changing domains? Put the rule where the old request arrives</h2>
+      <p>These examples use fictional domains. Both have the same old path, but they are different deployment jobs:</p>
+      <dl>
+        <dt><strong>Same hostname, new path</strong></dt>
+        <dd><code>https://shop.example/old-rug</code> → <code>https://shop.example/products/rug</code>. If Shopify will serve the original hostname and the old path is eligible for a redirect, review the relative pair <code>/old-rug</code> → <code>/products/rug</code> as a candidate for Shopify import.</dd>
+        <dt><strong>Old hostname still served elsewhere</strong></dt>
+        <dd><code>https://old-store.example/old-rug</code> → <code>https://new-store.example/products/rug</code>. Give the full pair to the team that controls requests for <code>old-store.example</code>. A relative rule imported on the new store cannot redirect a request that never reaches Shopify. The old host or the service receiving its traffic must send visitors to the approved destination.</dd>
+      </dl>
+      <p>Before removing the old service, check who owns that redirect and keep full URLs in a verification worksheet. After the change, test the original address as a signed-out visitor. <a href="signoff-invite.html#live-check">See the live verification steps and worksheet</a> · <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google’s site-move guidance</a>.</p>
+    </section>
+    <section>
+      <h2>2. Build the final map from confirmed pairs</h2>
+      <p>Fictional example: the merchant confirms that the old wool rug page has a direct replacement, and that the old lighting category should lead to the current collection. A members-only discount redirect stays out of the file.</p>
+      <p><a href="seopress-conversion-review-sample.csv" download>Download the decision worksheet (three source rules)</a>. Keep this working file separate: it records why a rule was included or excluded and is <strong>not</strong> a Shopify import file.</p>
+      <pre>Redirect from,Redirect to
+/old-wool-rug,/products/wool-rug
+/old-lighting,/collections/lighting</pre>
+      <p><a class="cta" href="check.html?example=seopress-reviewed#result">Open these two example rows in the checker</a> · <a href="seopress-approved-pairs-sample.csv" download>Download the two approved example pairs</a></p>
+      <p>Both files are examples. For your store, record each decision before writing out the approved pairs, and replace the example paths instead of importing them.</p>
+      <p>If the spreadsheet turns the two columns into a <a href="check.html?example=semicolon-header#notice">semicolon-delimited export</a> or a <a href="check.html?example=tab-header#notice">tab-separated file</a>, see how to re-export. Changing the extension or replacing separators throughout the file can leave you with wrong values.</p>
+      <p>If a mapped path contains <code>.</code> or <code>..</code> as its own segment, <a href="check.html?example=dot-segments#result">check it before import</a>. Browsers can remove those segments, so a destination that looks different in the CSV can take visitors right back to the old path.</p>
+    </section>
+    <section>
+      <h2>3. Check the mapped file, then verify the store</h2>
+      <p><a href="check.html">Check your own final Shopify CSV</a> for conflicting destinations, loops and extra hops. If two destinations compete, <a href="signoff/?example=two-targets">ask the merchant to choose one</a>. A clean file check does not verify live URLs or import eligibility. Follow <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect">Shopify’s current redirect instructions</a>, then verify the original and destination URLs on the live store.</p>
+      <p>The checker reads the new two-column file in your browser. It does not convert SEOPress files, change the store or replace migration sign-off.</p>
+    </section>
+  </article>
+  <footer><a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

@@ -1,0 +1,22 @@
+Short video + separate SRT — blank handoff note
+
+Clip / agreed delivery deadline (include timezone):
+Approved cut revision / date:
+Final MP4 filename:
+Matching SRT filename:
+Exact final video duration, if known (not a rounded player time):
+Approved script / language(s), if applicable:
+Reviewer / date:
+
+Use PASS / FAIL / NOT CHECKED for each applicable item.
+File check against the actual brief:
+Cue ends compared against exact final video duration (if available):
+Playback: final MP4 and SRT opened as a pair from start to finish:
+After the last edit: cue before and after the cut checked for drift:
+Speech, names and each language checked against the approved material:
+
+Open item (timecode / language / owner / next action):
+Decision: HOLD / READY FOR CLIENT REVIEW
+
+If the cut changes, mark the pair pending and review the new export.
+A clean file check does not confirm sync, spelling or translation.

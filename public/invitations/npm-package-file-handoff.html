@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>npm tarball handoff: check the files you actually shipped · Kit</title>
+<meta name="description" content="Compare pinned npm tarballs without installing them. Download exact-path review examples for missing TypeScript declarations and generated data files.">
+<link rel="canonical" href="https://kit.chcbz.net/invitations/npm-package-file-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/invitations/#software-release-handoff">Release handoff examples</a></nav>
+  <h1>Check that required files made it into the npm tarball</h1>
+  <p>A version can be published and still be missing a file your consumers need. Compare the exact paths in the shipped artifact against your release checklist, including data files that aren’t named in <code>package.json</code>.</p>
+  <section id="worksheet">
+    <h2>Try the handoff worksheet</h2>
+    <ol>
+      <li>Write down the package version and exact case-sensitive paths. Include promised assets such as a CLI’s data file, not just its entry points.</li>
+      <li>Compare against the final <code>.tgz</code> member list, not your working tree or a CI log from an earlier build.</li>
+      <li>Separate missing paths from runtime failures. A present file does not prove it can be imported or used.</li>
+    </ol>
+    <p><a href="npm-file-handoff-worksheet.csv" download>Download the worksheet with three fictional rows</a>. Copy the header to start your own review. After listing the exact artifact, mark each path present or missing. If the download, integrity check or listing fails, leave it unverified rather than marking it missing. No sign-in or upload.</p>
+    <p><a href="#generated-data-contrast">See a generated file present in one release and absent in another</a>, or <a href="npm-file-handoff-published-contrast.csv" download>download the two-version evidence CSV</a>.</p>
+  </section>
+  <section id="published-example">
+    <h2>Published example: two declared paths are absent</h2>
+    <p>The pinned <a href="https://registry.npmjs.org/@alma/widgets/-/widgets-4.4.0.tgz">@alma/widgets 4.4.0 tarball</a> has <code>dist/widgets.js</code> and <code>dist/types/src/index.d.ts</code>. Its manifest instead names <code>dist/widgets.m.js</code> in <code>module</code> and <code>dist/types/index.d.ts</code> in <code>typings</code>. Neither exact declared path appears in that tarball. We checked that artifact, not the current release or a runtime.</p>
+    <p>In Bash, list the archive without installing the package or extracting members to disk. Treat a nonzero exit as a failed inspection, not an empty list:</p>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>(set -o pipefail; curl -fLsS https://registry.npmjs.org/@alma/widgets/-/widgets-4.4.0.tgz | tar -tz)</code></pre>
+    <p>The <a href="https://github.com/alma/widgets/issues/257">original report</a> explains the consumer impact. A separate <a href="https://github.com/SAP/fundamental-ngx/issues/14727">missing generated data-file report</a> shows why the checklist shouldn’t end at manifest entry points. Keep normal packaging lint and an install/import smoke test for the remaining checks.</p>
+  </section>
+  <section id="generated-data-contrast">
+    <h2>Generated data: present in one npm tarball, missing in another</h2>
+    <p>For <code>@fundamental-ngx/mcp</code>, the <a href="https://github.com/SAP/fundamental-ngx/issues/14727">release report</a> identifies <code>src/data/components.json</code> as required application data. We checked the following two published archives against their registry SHA-512 integrity values and listed their contents without running the package.</p>
+    <ul>
+      <li><a href="https://registry.npmjs.org/@fundamental-ngx/mcp/-/mcp-0.63.0-rc.0.tgz">0.63.0-rc.0 tarball</a> (<a href="https://registry.npmjs.org/@fundamental-ngx%2fmcp/0.63.0-rc.0">registry metadata</a>): <strong>present</strong> as a regular file at <code style="overflow-wrap:anywhere">package/src/data/components.json</code>.</li>
+      <li><a href="https://registry.npmjs.org/@fundamental-ngx/mcp/-/mcp-0.66.0.tgz">0.66.0 tarball</a> (<a href="https://registry.npmjs.org/@fundamental-ngx%2fmcp/0.66.0">registry metadata</a>): <strong>missing</strong> at that exact path; no file named <code>components.json</code> was listed elsewhere in this archive.</li>
+    </ul>
+    <p><a href="npm-file-handoff-published-contrast.csv" download>Download the two-version evidence CSV</a> to see what a release handoff can record. These observations apply to the pinned artifacts only. They do not test runtime behavior or the current release.</p>
+    <p lang="zh-CN">发布验收示例：同一个生成数据文件在 0.63.0-rc.0 的最终包中存在，在 0.66.0 的最终包中缺失。下载或完整性核对失败时应标记为「未核验」，而不是「缺失」。样例没有安装或运行该包。</p>
+  </section>
+  <section id="feedback">
+    <h2>Do you already do this before a release?</h2>
+    <p><a href="mailto:cn00522321@gmail.com?subject=npm%20tarball%20file%20handoff">Tell the Kit maintainer what you check</a>. If you’d pay for an independent review of a specific upcoming package, say what result you need and when. This is a research invitation, not an order. Please don’t send private artifacts, tokens or registry credentials.</p>
+  </section>
+</main>
+</html>

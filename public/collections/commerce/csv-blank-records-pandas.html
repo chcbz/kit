@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why blank-looking CSV lines change a pandas row count | Kit</title>
+<meta name="description" content="Reproduce a pandas CSV row-count difference on nine fictional lines. Distinguish physical blank lines, delimiter-only rows, quoted empties and space-only fields before changing an import.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="#zh-note" lang="zh-CN">中文速查</a></nav>
+  <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
+  <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
+  <h2>Reproduce it in pandas 2.3.3</h2>
+  <p>This nine-line fixture has a real header on line 1. The blank-looking line 3 is inside a quoted field, while line 5 is an empty record. Line 6 is a comma, line 7 is two explicitly quoted empty strings, and line 8 contains spaces on both sides of a comma. The final newline terminates line 9; it is not an extra record.</p>
+  <p>Run this in a Python environment with <code>pandas==2.3.3</code>. The code needs no input files or network access after pandas is installed.</p>
+  <pre style="max-width:100%;overflow:auto"><code>from io import StringIO
+import pandas as pd
+
+sample = 'id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done\n'
+for skip in (False, True):
+    for default_na in (False, True):
+        frame = pd.read_csv(
+            StringIO(sample), engine="c", dtype=str,
+            skip_blank_lines=skip, keep_default_na=default_na,
+        )
+        print(skip, default_na, len(frame), frame.isna().sum().sum())</code></pre>
+  <p>Columns are <code>skip_blank_lines</code>, <code>keep_default_na</code>, surviving rows and missing cells:</p>
+  <pre><code>False False 6 0
+False True  6 6
+True  False 5 0
+True  True  5 4</code></pre>
+  <p>Here, <code>skip_blank_lines=True</code> drops line 5, but not the empty-field records on lines 6–7, the space-containing record on line 8, or the multiline record on lines 2–4. <code>keep_default_na</code> changes how empty strings are represented, not the number of rows in this fixture. To test a different import, rerun with its real engine, version, delimiter and options; these results are not a cross-parser rule.</p>
+  <h2>Reconcile the source before retrying</h2>
+  <p><a href="/tools/csv-blank-record-count-review/#example">Compare explicit counting policies in the local checker</a> or <a href="/tools/csv-blank-record-count-review/fictional-blank-records.csv" download>download the exact fixture</a>. The checker reports 6 records if none are dropped, 5 if only literal blank lines are dropped, 3 if all-empty field records are also dropped, and 2 if space-or-tab-only records are also dropped. The last two are hypothetical count rules, not implicit recommendations.</p>
+  <p><a href="https://www.papaparse.com/docs#config">Papa Parse documents both <code>skipEmptyLines: true</code> and <code>'greedy'</code></a>; the latter can also skip empty-looking parsed content. Do not assume a pandas option with a similar name makes the same choice. Refer to the <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">pandas read_csv documentation</a> and reproduce your actual import. For review, share positions and issue codes, not the source values. Use the <a href="/tools/csv-record-physical-line-locator/#example">line locator</a> if an import log cites a physical line inside a quoted record.</p>
+  <h2 id="na-markers">What if the row survives but a code disappears?</h2>
+  <p>On the <a href="/tools/pandas-csv-na-marker-review/fictional-na-markers.csv" download>fictional market-code CSV</a>, pandas 2.3.3's C engine counts four missing cells in <code>market</code> with default markers, even with <code>dtype=str</code>. Quoting <code>NA</code> doesn't preserve it. With <code>keep_default_na=False, na_values={"market": ["", "missing"]}</code>, only the empty value and <code>missing</code> count there. Check the desired behavior for any other columns separately before changing a real import.</p>
+  <p><a href="/tools/pandas-csv-na-marker-review/?via=kit-csv-guide#example">Compare the two missing-marker lists on one column</a>. This is a local review of exact text matches, not a pandas runtime; case and spaces stay significant, and the handoff contains positions and match codes only.</p>
+  <h2 id="merge-null-keys">Why do the missing keys multiply after a merge?</h2>
+  <p><a href="https://pandas.pydata.org/docs/reference/api/pandas.merge.html">pandas documents that null keys match null keys</a>, unlike usual SQL behavior. With two on each side, these rows form four pairs. With an explicit empty-string-only missing rule here, each side has one null key and there is just one null-key pair. Other matches are outside this count.</p>
+  <pre style="max-width:100%;overflow:auto"><code>from io import StringIO
+import pandas as pd
+
+left = 'key,order\n,101\nNA,102\n001,103\n'
+right = 'key,label\nNULL,north\n,west\n002,east\n'
+for options in ({}, {"keep_default_na": False, "na_values": {"key": [""]}}):
+    a, b = (pd.read_csv(StringIO(text), dtype=str, engine="c", **options)
+            for text in (left, right))
+    print([int(a.merge(b, on="key", how=how)["key"].isna().sum())
+           for how in ("inner", "left", "right", "outer")])</code></pre>
+  <p>In pandas 2.3.3, the output is <code>[4, 4, 4, 4]</code> and <code>[1, 1, 1, 1]</code>. <a href="/tools/pandas-merge-null-key-preview/?via=kit-csv-guide#example">Try these two files locally</a> and download the original missing-key positions. If SQL-style behavior is required, merge the non-null keys separately and retain missing-key rows as unmatched only where the intended join calls for it. Do not drop records just to make the result smaller.</p>
+  <h3 id="merge-different-headings">Same join, different headings or missing markers</h3>
+  <p><a href="/tools/pandas-merge-null-key-preview/?via=kit-csv-guide#different-keys-example">Open the exact two-pair example</a> and select Run. Both fictional tables and the right-side overrides are already filled in.</p>
+  <p>Keep the left fixture, open the <a href="/tools/pandas-merge-null-key-preview/fictional-right-alt-heading.csv" download>alternate right CSV</a>, and set the right key to <code>lookup_code</code> and its markers to <code>[""]</code>. Keep the left rule at <code>default</code>. The left two missing keys match the right one, producing two pairs; the right text <code>NULL</code> is not missing under that right-side rule. This mirrors <code>left_on="key", right_on="lookup_code"</code> with separate <code>read_csv</code> options.</p>
+  <h2 id="zh-note" lang="zh-CN">中文速查</h2>
+  <p lang="zh-CN">同一份样例用 pandas 2.3.3 的 C 引擎读取：不跳空行有 6 条数据，跳空行后有 5 条。纯空字段与纯空格字段仍保留；NA 设置影响单元格，不改变这个样例的行数。浏览器检查器的 3 条和 2 条是另设规则下的假设结果，并非 pandas 或其他导入器的预测。</p>
+  <p lang="zh-CN">如果行还在而 <code>NA</code> 代码变成缺失值，用<a href="/tools/pandas-csv-na-marker-review/#example">指定列缺失值标记核对</a>先对比默认表与自定表；不要用改全表设置来盲修一列。</p>
+  <p lang="zh-CN">合并两份表前先<a href="#merge-null-keys">估算缺失键会带来多少行</a>。两边各有两个缺失键时会配成四对，这与普通 SQL 联接不同。</p>
+</main>

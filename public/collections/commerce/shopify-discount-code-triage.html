@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify discount code not applying: a cart and checkout QA worksheet | Kit</title>
+<meta name="description" content="Run an eligible control and change one condition at a time. Separate a missing discount input from a rejected code or wrong amount. Includes a blank and a fictional CSV.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/shopify-discount-code-triage.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>When a Shopify discount code is not applying</h1>
+  <p>Start with an eligible control. “I cannot enter the code,” “the code does not apply,” and “the discount amount is wrong” need different evidence.</p>
+  <p><a href="shopify-discount-qa-blank.csv" download>Download the blank QA worksheet</a> or <a href="shopify-discount-qa-example.csv" download>open the completed fictional example</a>. Keep the worksheet local. Record the session timestamp separately and use test aliases. Omit checkout URLs, cart IDs, credentials and customer information.</p>
+  <section id="one-change">
+    <h2>Change one condition at a time</h2>
+    <ol>
+      <li>Start with a fresh test cart, one known-eligible code, and an expected discount from the store's rule. Record the market, currency, test buyer class, variant, quantity and surface. Compare the discount component, not a total that can also change with shipping and taxes.</li>
+      <li>Repeat with one deliberate change at a time: for example buyer class, device, or cart versus checkout. If the input is hidden, do not classify the code as rejected. Capture warnings and eligibility from the current result; do not reuse an earlier response.</li>
+      <li>For a Storefront API capture, <a href="https://shopify.dev/docs/api/storefront/latest/objects/CartDiscountCode"><code>applicable</code></a> describes the current cart. If your integration calls <a href="https://shopify.dev/docs/api/storefront/latest/mutations/cartDiscountCodesUpdate"><code>cartDiscountCodesUpdate</code></a>, the supplied list replaces previous codes, rather than appending to them. Do not assume an unrelated warning identifies the failing condition.</li>
+      <li>If a different market, currency, cart or buyer context appears unexpectedly, restore matching conditions and retest. Stop before payment. The worksheet does not connect to Shopify or modify a store.</li>
+    </ol>
+  </section>
+  <section id="fictional-controls">
+    <h2>Read the fictional evidence</h2>
+    <ul>
+      <li><strong>CASE-01:</strong> the positive control applies USD 5.00. <strong>CASE-02:</strong> changing only the buyer class produces the expected zero discount. That negative control is not a failure.</li>
+      <li><strong>CASE-03:</strong> the field is hidden on mobile. No code was submitted; eligibility and amount are unknown.</li>
+      <li><strong>CASE-04:</strong> for the same USD 50.00 item subtotal and matching cart context, checkout shows USD 2.00 rather than USD 5.00. Record USD 3.00 less than expected without assigning a cause.</li>
+      <li><strong>CASE-05:</strong> checkout unexpectedly switches to CAD. Its amount cannot be compared to the USD control.</li>
+    </ul>
+    <p>If an order already exists, <a href="/tools/shopify-order-discount-allocation-tieout/#example">check its saved item and shipping allocations</a> separately. That tool checks captured allocation amounts, not whether a code should apply at checkout.</p>
+    <p lang="zh-CN">先跑一个已知符合条件的对照，再只改一个条件。输入框没显示就记为未提交；市场、币种或购买条件不一致先复测，不拿不同口径算差。</p>
+  </section>
+</main>
+</html>

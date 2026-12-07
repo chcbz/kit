@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:p="https://podcastindex.org/namespace/1.0"><channel>
+  <title>Fictional show before handoff</title>
+  <item><title>A</title><guid>demo:A</guid><p:transcript url="https://example.org/a.vtt" type="text/vtt"/></item>
+  <item><title>B</title><guid>demo:B</guid><p:transcript url="https://example.org/b.vtt" type="text/vtt"/><p:transcript url="https://example.org/b.txt" type="text/plain"/></item>
+  <item><title>C</title><guid>demo:C</guid><p:transcript url="https://example.org/c.vtt" type="text/vtt"/></item>
+  <item><title>D</title><guid>demo:D</guid></item>
+</channel></rss>

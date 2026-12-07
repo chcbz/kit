@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magento product website assignment: sample exception report | Kit</title>
+<meta name="description" content="Compare approved Magento website codes with an independent destination export. See how a sample report separates extra assignments, missing assignments and missing SKU rows.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/magento-website-assignment-preview.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a> · <a href="#zh" lang="zh-CN">中文说明</a></nav>
+  <h1>Did the catalog land on the right Magento websites?</h1>
+  <p>A product can still be assigned to a website it was meant to leave. After a migration, compare the approved list with a fresh destination export. This is a worked example, not a live checker or a store connection.</p>
+  <h2 id="example">Read a four-SKU handoff</h2>
+  <p>The business approved assignments by exact SKU and website code. The destination export uses the same scope. The audit is limited to the four approved SKUs; an unrelated extra product is not part of this check.</p>
+  <p><a href="magento-sites-approved-sample.csv" download>Approved fixture CSV</a> · <a href="magento-sites-observed-sample.csv" download>Observed fixture CSV</a> · <a href="magento-sites-report-sample.csv" download>Sample findings CSV</a>. These fictional files are for review, not import.</p>
+  <details open>
+    <summary>PLAN-001: still on an unapproved website</summary>
+    <p>Approved on <code>b2b</code> only; observed on <code>base,b2b</code>. Verify <code>base</code> in the observed row. Do not infer that the product can be purchased there.</p>
+  </details>
+  <details>
+    <summary>PLAN-002: one approved assignment is missing</summary>
+    <p>Approved on <code>base,b2c</code>; observed on <code>base</code> with its full site set captured. Verify <code>b2c</code> before making a store change.</p>
+  </details>
+  <details>
+    <summary>PLAN-003: not found in the export</summary>
+    <p>Approved on <code>b2b</code>, but no observed SKU row. Mark unverified until you can confirm the export scope and exact SKU. A missing row or a blank field is not evidence of zero assignments.</p>
+  </details>
+  <details>
+    <summary>PLAN-004: same assignments in a different order</summary>
+    <p>Approved on <code>base,b2b</code>; observed as <code>b2b,base</code>. The two sets agree. No exception row.</p>
+  </details>
+  <h2>Use an independent destination readback</h2>
+  <p>Record the export time, SKU scope and what a blank website field means. Confirm that the destination field includes all assignments for each reported SKU. Adobe documents <a href="https://experienceleague.adobe.com/en/docs/commerce-admin/systems/data-transfer/data-attributes-product">the <code>product_websites</code> export field</a>. Re-reading the submitted import file will not verify what the destination saved.</p>
+  <p>The <a href="https://github.com/magento/magento2/issues/22427">historical Magento issue</a> described an assignment left behind after an import. It was fixed in the 2.4 line. The example here demonstrates a verification step, not a finding about current Magento. After checking assignments, verify storefront visibility and checkout separately.</p>
+  <p>Before pairing files, use the <a href="/tools/sku-case-collision/#sku-case-handoff">SKU case check</a> to find identifiers a receiving system might treat as duplicates.</p>
+  <p>For configurable products, use the store owner’s approved child assignments; do not assume every child must share every parent website. The <a href="https://github.com/OpenMage/magento-lts/discussions/5943">OpenMage worked example</a> assumes both children are explicitly approved for both websites. <a href="/tools/csvw-composite-foreign-key-coverage/#openmage-website-example">Run its missing-assignment example and control</a> to spot a pair a SKU-only comparison misses.</p>
+  <h2>Are you checking a migration this week?</h2>
+  <p><a href="mailto:cn00522321@gmail.com?subject=Kit%20Magento%20website%20assignment%20feedback">Tell us which destination export you can get</a> and whether a report like this would be enough for sign-off. Please do not send an export, real SKUs, or credentials. There is nothing to buy or pre-order on this page.</p>
+  <section id="zh" lang="zh-CN">
+    <h2>中文：核对商品实际分配到了哪些站点</h2>
+    <p>按准确 SKU 对照批准清单和独立导出的目标站点集合：多分配的站点、少分配的站点、目标缺整行分别记录。导出缺行或字段为空不等于未分配；同一组站点仅顺序变化不算差异。这是虚构样例，不连接店铺、不接受上传，也不验证顾客能否购买。</p>
+  </section>
+</main>
+</html>

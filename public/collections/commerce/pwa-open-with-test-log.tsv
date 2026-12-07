@@ -1,0 +1,3 @@
+scenario	extension	build	os_and_browser	picker_import	explicit_manifest_extension	open_with_offered	permission_prompt	app_opened	launch_file_handle	launched_import
+fictional_control	.csv	demo-1	fictional desktop test environment	pass	yes	yes	allowed	yes	received	pass
+fictional_target	.html	demo-1	fictional desktop test environment	pass	no	no	not tested	not tested	not tested	not tested

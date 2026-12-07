@@ -1,0 +1,3 @@
+source_url,approved_destination_url,observed_first_status_or_behavior,observed_final_url,result,checked_at_utc,next_action
+https://old-store.invalid/old-rug,https://new-store.invalid/products/rug,,,,,
+https://old-store.invalid/old-lighting?ref=postcard,https://new-store.invalid/collections/lighting,,,,,

@@ -1,0 +1,3 @@
+statement_source_id,ap_source_id,reference,status,statement_change_usd,ap_change_usd,next_question
+S03,,CR-08,statement_only,-30,,Is the supplier credit in another export or still awaiting review?
+S04,A03,PAY-12,amount_differs,-90,-120,What amount was actually paid and is either figure net of the credit?

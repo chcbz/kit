@@ -1,0 +1,14 @@
+query InventoryStateReview($inventoryItemId: ID!, $after: String) {
+  inventoryItem(id: $inventoryItemId) {
+    inventoryLevels(first: 50, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        location { id }
+        quantities(names: ["on_hand", "available", "committed", "reserved", "damaged", "safety_stock", "quality_control"]) {
+          name
+          quantity
+        }
+      }
+    }
+  }
+}

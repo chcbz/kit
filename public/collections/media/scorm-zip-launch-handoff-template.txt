@@ -1,0 +1,33 @@
+SCORM package launch handoff — blank, local worksheet
+
+Package revision:
+Target LMS and test environment:
+Intended activity or item:
+Checked on:
+
+For each line record one status: NOT CHECKED / CONFIRMED / EXCEPTION.
+Record the evidence separately. Leave an untested check as NOT CHECKED.
+
+1. Archive layout
+   Status: NOT CHECKED
+   Is there one exact imsmanifest.xml at the ZIP root?
+   Evidence or next action:
+
+2. Item, resource and launch entry
+   Status: NOT CHECKED
+   For the intended item, does its resource resolve to the exact saved
+   launch entry, with case checked? Record duplicates or unresolved paths.
+   Evidence or next action:
+
+3. Authorized LMS test as a learner
+   Launch document status: NOT CHECKED
+   Script, stylesheet or other dependency status: NOT CHECKED
+   Record whether the launch document failed or loaded before a request
+   failed. Record a request category or status only when actually observed.
+   Evidence or next action:
+
+Open issue owner / retest date:
+
+An archive-only confirmation does not establish LMS playback, completion
+tracking, or SCORM conformance. Keep learner data, signed URLs, access
+tokens and confidential course names out of any shared copy.

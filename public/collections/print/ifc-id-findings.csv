@@ -1,0 +1,6 @@
+before_data_row,after_data_row,issue
+2,2,changed_id_for_unchanged_key
+3,,before_only_unconfirmed
+4,3,ambiguous_duplicate_after
+,4,ambiguous_duplicate_after
+,5,after_only_unconfirmed

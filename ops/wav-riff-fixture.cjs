@@ -1,0 +1,31 @@
+'use strict';
+function chunk(id,body,n=body.length,{pad=true}={}){
+ const header=Buffer.alloc(8);header.write(id,0,'ascii');header.writeUInt32LE(n,4);
+ return Buffer.concat([header,body,Buffer.alloc(pad?body.length%2:0)]);
+}
+function wave(chunks,riffSize){
+ const body=Buffer.concat(chunks),header=Buffer.alloc(12);
+ header.write('RIFF',0,'ascii');header.writeUInt32LE(riffSize??(body.length+4),4);header.write('WAVE',8,'ascii');
+ return Buffer.concat([header,body]);
+}
+function pcm({tag=1,align=6,sampleRate=48000,rate=sampleRate*6}={}){
+ const b=Buffer.alloc(16);b.writeUInt16LE(tag,0);b.writeUInt16LE(2,2);b.writeUInt32LE(sampleRate,4);b.writeUInt32LE(rate,8);b.writeUInt16LE(align,12);b.writeUInt16LE(24,14);
+ return chunk('fmt ',b);
+}
+function sample(){return wave([chunk('JUNK',Buffer.from('abc')),pcm(),chunk('data',Buffer.alloc(6))]);}
+function speakerSample(mask,{guid=1,extension=22}={}){
+ const format=Buffer.alloc(40),bits=guid===3?32:16,align=6*bits/8;
+ format.writeUInt16LE(0xfffe,0);format.writeUInt16LE(6,2);format.writeUInt32LE(48000,4);
+ format.writeUInt32LE(48000*align,8);format.writeUInt16LE(align,12);format.writeUInt16LE(bits,14);
+ format.writeUInt16LE(extension,16);format.writeUInt16LE(bits,18);format.writeUInt32LE(mask,20);
+ format.writeUInt32LE(guid,24);format.writeUInt32LE(0x00100000,28);format.writeUInt32LE(0xaa000080,32);format.writeUInt32LE(0x719b3800,36);
+ return wave([chunk('JUNK',Buffer.from('abc')),chunk('fmt ',format),chunk('data',Buffer.alloc(align*12))]);
+}
+function bwfSample({sampleRate=48000,time=172800000n,tail=false,length=602,version=1,duplicate=false}={}){
+ const body=Buffer.alloc(length);
+ if(length>=348){body.writeBigUInt64LE(time??0n,338);body.writeUInt16LE(version,346);}
+ const meta=time===null?[]:Array.from({length:duplicate?2:1},()=>chunk('bext',body));
+ const data=chunk('data',Buffer.alloc(6));
+ return wave([pcm({sampleRate}),...(tail?[data,...meta]:[...meta,data])]);
+}
+module.exports={wave,chunk,pcm,sample,speakerSample,bwfSample};

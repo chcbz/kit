@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:pc="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <title>Fictional migration excerpt</title>
+    <language>en-US</language>
+    <item><title>One</title>
+      <pc:transcript url="https://example.org/ep1.vtt" type="text/vtt" rel="captions"/>
+      <pc:transcript url="https://example.org/ep1.txt" type="text/plain" language="es"/>
+    </item>
+    <item><title>Two</title></item>
+    <item><title>Three</title>
+      <pc:transcript url="https://example.org/ep3.json" language="en"/>
+    </item>
+  </channel>
+</rss>

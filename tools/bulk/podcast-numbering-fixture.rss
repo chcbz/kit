@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Fictional numbering excerpt</title>
+    <itunes:type>serial</itunes:type>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>01</itunes:episode></item>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season></item>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:season>2</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><itunes:episodeType>trailer</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:episode>1</itunes:episode></item>
+    <item><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>2.5</itunes:episode></item>
+  </channel>
+</rss>

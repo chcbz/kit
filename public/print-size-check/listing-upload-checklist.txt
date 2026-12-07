@@ -1,0 +1,25 @@
+Printable art: digital listing upload checklist
+For the seller, not the buyer. No files are sent to Kit.
+
+Fictional three-download example: this is a file map, not measured sizes.
+Fern.jpg  -> 4 x 6 in, 8 x 12 in
+Jetty.jpg -> 16 x 12 in, 40 x 30 cm
+Orbit.jpg -> 8 x 8 in, 10 x 10 in
+Do not put 8 x 10 in beside Orbit.jpg without explaining crop or borders.
+
+[ ] For each advertised size, name exactly one delivered file or member of a ZIP.
+[ ] Open a fresh copy of the final package. Inspect each delivered image
+    and use its actual pixels and orientation, not the source project's.
+[ ] Check each promised print size against those pixels with its stated
+    crop or border policy and PPI. Do not substitute a close metric size.
+    Example: at 8 x 12 in, misplaced Orbit (3000 x 3000 px) fills at
+    250 PPI and loses one third. Fern (3000 x 4500 px) fills at 375 PPI
+    without crop. Matching dimensions alone do not identify an artwork.
+[ ] Count attached files and measure each final file, including any ZIP.
+    Etsy instant downloads: up to five attachments, no more than 20 MB each.
+[ ] Open any ZIP and verify the member names match what you tell the buyer.
+[ ] Name the attached files before uploading; buyers see those names on Etsy.
+[ ] Check the buyer guide against the final attached files before publishing.
+
+Etsy source:
+https://help.etsy.com/hc/en-us/articles/115015628347-How-to-Manage-Your-Digital-Listings

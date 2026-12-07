@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify catalog handoff: variant images and market fixed prices | Kit</title>
+<meta name="description" content="Compare Shopify Product CSVs after an import to find missing variant images even when gallery photos are present. Check explicit catalog fixed prices separately.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>After a catalog import, check what each variant actually got</h1>
+  <p id="json-upsert-preview">Still preparing a JSON feed for an incremental import? <a href="/tools/catalog-json-sku-price-upsert-preview/#example">Preview SKU and price decisions before the import</a>. In the example A changes price, C is added, and omitted B should stay under upsert rules. Verify that rule in the real importer; a replace-all feed or JSON Merge Patch may behave differently.</p>
+  <h2>1. Compare variant image assignments, not product gallery slots</h2>
+  <p>If both files use the same handles and SKUs, <a href="/tools/shopify-variant-image-readback/">open both Shopify Product CSVs locally</a>. Use the variant image URL column, not the product gallery URL. If the keys changed or there are duplicates, make two TSVs with independently verified stable keys instead. <a href="/tools/shopify-variant-image-readback/#example">Try the blue/green shirt example</a>: the blue variant points to the wrong URL and the green variant has no assigned image. It might still show a gallery fallback.</p>
+  <p lang="zh-CN">变体图片错配时，可打开导入前后两份商品 CSV，按相同的商品 handle 和唯一 SKU 对照。图库图片不代表变体已分配图片。报告仅含行号和问题码。</p>
+  <p>Compare expected final CDN addresses. Changing a query string or rehosting the same image can make the literal URL differ. The checker never requests the images or repeats their URLs in the report. Check storefront display separately.</p>
+  <p id="product-gallery-readback">For the whole product, <a href="/tools/catalog-product-gallery-readback/#gallery-replacement-example">compare its approved featured image and gallery membership with a fresh readback</a>. A correct featured image does not rule out an old gallery item. Use the same exact reference scheme in both snapshots, and only encode an empty gallery when you verified it is empty. This check does not verify variant image assignments, display order, or image bytes.</p>
+  <p><a href="/tools/catalog-product-gallery-readback/#gallery-worksheet">Paste a three-column worksheet with explicit image roles</a> if you do not have JSON. For WooCommerce, check the featured image and gallery separately in the product editor: <a href="https://github.com/woocommerce/woocommerce/blob/trunk/plugins/woocommerce/includes/export/class-wc-product-csv-exporter.php#L452-L465">the exporter skips unresolved attachments</a>, so a first exported URL is not sufficient evidence that a featured image exists. Record a product as <code>none</code> only if both roles are confirmed empty.</p>
+  <p>For a worksheet mismatch, follow the named approved or observed TSV line in the on-screen result to the specific image row, even when rows for that SKU are separated. The findings CSV keeps its original first-row and gallery-position columns for handoff.</p>
+  <p>Cloning a product rather than importing a batch? <a href="/tools/catalog-product-gallery-readback/#maho-clone-example">Compare the missing and restored gallery in the Maho example</a>. Use the new SKU and approved destination references. An empty gallery is only an exception if the approved handoff requires those images.</p>
+  <p id="variant-link-id">If a link opened the wrong option or a saved price response points to a different variant, <a href="/tools/shopify-variant-link-id-readback/?via=kit-shopify-guide#example">check the approved variant ID, the URL selector and the observed ID first</a>. An exact ID match does not verify the price.</p>
+  <h2 id="fixed-price-handoff">2. Compare the same variant in the same price catalog</h2>
+  <p id="product-csv-overwrite">If you are using a Product CSV to update an existing product, <a href="/tools/shopify-product-csv-blank-overwrite-review/?via=kit-shopify-guide#example">check whether the draft could clear Vendor, Tags or SEO fields</a>. A Product CSV overwrite is separate from a Markets price catalog upload.</p>
+  <p id="product-csv-handoff">For a variant update, also <a href="/tools/shopify-product-csv-variant-target-review/?via=kit-shopify-guide#example">check each draft option combination against the original export</a>. Download the two line-number lists and return only the relevant exceptions to the CSV preparer. Share whether each listed change is intended before uploading anything. <a href="/tools/shopify-product-csv-blank-overwrite-review/fictional-handoff.csv" download>See the fictional blank-field handoff</a> or <a href="/tools/shopify-product-csv-variant-target-review/fictional-handoff.csv" download>the fictional variant handoff</a>.</p>
+  <p>Use the catalog identifier and its currency. <a href="/tools/shopify-catalog-fixed-price-readback/#example">Try the three-catalog example</a>: Canada has the same fixed price after decimal normalization, but its compare-at value is missing. The US fixed price differs. The EU readback is in a different currency, so the amounts are not compared.</p>
+  <p>Prepare the approved list and the final readback as separate UTF-8 TSVs. <a href="/tools/shopify-catalog-csv-to-fixed-price-tsv/">Convert one native Shopify Markets catalog CSV locally</a>, or map it yourself. From the <a href="https://help.shopify.com/en/manual/markets/pricing/price-adjustments">Shopify catalog CSV</a>, map <code>Catalog Title</code> to <code>catalog</code>, <code>Handle</code> to <code>product_key</code>, the unique <code>SKU</code> under that handle to <code>variant_key</code>, <code>Fixed Price</code> to <code>fixed_price</code> and <code>Compare At</code> to <code>compare_at</code>. The CSV does not carry a currency column: record the currency from the catalog settings separately for each source. Do not infer missing SKUs, fill down values or use <code>Published</code> to infer a price. If keys changed, use independently verified stable keys.</p>
+  <p><a href="/tools/shopify-catalog-fixed-price-readback/">Open the blank TSV templates and compare the two files locally</a>. Keep the detailed TXT private; send the fixed-price findings CSV if a reviewer only needs the issue type and physical line numbers in the prepared TSVs. Count the header as line 1 and keep blank lines when locating a finding. A missing row may reflect a percentage-only adjustment, not proof that a buyer has no price. Check storefront or checkout display, taxes and promotions separately.</p>
+  <p lang="zh-CN">将原生目录 CSV 映射至两份 TSV，分别从各自的目录设置确认币种。交接 CSV 仅含 TSV 物理行号和问题码；含金额的 TXT 请留在本地。核对结果不代表实际结账价。</p>
+  <h3 id="country-price">Check an effective country price, not just a catalog row</h3>
+  <p>When a feed might be using the shop base price, capture one variant’s <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant#field-ProductVariant.fields.contextualPricing">Admin contextualPricing</a> for the intended country. In your authorized API client, keep the country alias and the literal country consistent. For Canada:</p>
+  <pre style="max-width:100%;overflow:auto"><code>query CountryPriceReadback($id: ID!) {
+  productVariant(id: $id) {
+    id
+    country_CA: contextualPricing(context: {country: CA}) {
+      price { amount currencyCode }
+      compareAtPrice { amount currencyCode }
+    }
+  }
+}</code></pre>
+  <p><a href="/tools/shopify-contextual-price-readback/?via=kit-shopify-guide#example">Try the fictional Canada response</a>: the selling price matches, but an approved compare-at amount is absent. For your own check, provide the independently approved variant, country, currency and both price decisions. Use <code>none</code> only when absence is approved. Save the response without credentials or request metadata. The response alias is an operator label, not independent proof of the query country; verify that from the query. A currency difference stops amount comparison. Shopper, checkout, discounts and taxes must be checked separately.</p>
+  <p lang="zh-CN">市场最终定价与目录固定价不是一回事。按批准值核对单个变体的国家售价和划线价；划线价缺失不等于零，币种不同不换算。用原查询确认国家，不能用回执别名证明实际结账价。</p>
+  <h3 id="campaign-preview-parity">Compare a frozen campaign preview with the saved market prices</h3>
+  <p>Keep the approved preview and the result capture for the same shop, campaign and intended countries. Read the country from the query or capture notes, not from the currency. <a href="/tools/shopify-market-price-preview-parity-review/#example">Try the two-table campaign check</a>: the rows are reordered, one compare-at price disappears, and a DE row comes back in USD. The currency mismatch blocks both amount checks even when the numbers look identical. An expected but missing key is separate from an extra key. Use the row numbers to reopen the originals; the report omits variant IDs and prices.</p>
+  <p lang="zh-CN">多变体活动交付时，单变体回执核对后，可用这张双表按国家与变体批量检查。相同数值但币种不同不能通过；报告不代替市场状态或结账验证。</p>
+  <h3 id="gtin-sharing">Check whether distinct SKUs share a valid barcode key</h3>
+  <p><a href="/tools/catalog-gtin-normalized-sharing-review/#example">Run the two-row UPC-A and EAN-13 case and its same-SKU control</a>. Keep both literal barcode strings in your CSV; only the internal comparison key is padded. A flagged group is a catalog review, not proof of incorrect assignment.</p>
+  <p>Keep the original barcode text, then <a href="/tools/catalog-gtin-normalized-sharing-review/#example">review shared keys in a two-column catalog CSV</a>. In the fictional sample, a 12-digit UPC-A and its leading-zero 14-digit representation share a key; a different valid GTIN with a nonzero packaging indicator does not. If the catalog intentionally carries the same trade item under two SKUs, document that rather than merging the rows. Use the <a href="/tools/catalog-gtin-export-preservation-review/#example">source-to-export check</a> if the question is whether the original characters were preserved.</p>
+  <h2 id="shipping-flag">3. When a digital item still asks for shipping</h2>
+  <p><a href="/tools/shopify-requires-shipping-readback/?via=kit-shopify-guide">Compare the exported shipping flag with your approved SKU list</a>. Keep the store and variant scope identical. A match requires one approved row and one exported row with the same exact SKU; a blank flag is not a match.</p>
+  <p>If how you sell an item does not tell you whether the variant should be marked as requiring shipping, use a plan headed <code>sku,requires_shipping</code>, with explicit <code>true</code> or <code>false</code> from the store owner’s approved setup. The checker compares the flag only; it does not decide which value is correct for local pickup or prove pickup is configured.</p>
+  <ul>
+    <li><strong>No usable SKU:</strong> a file can have shipping flags but no variant keys. Check one variant against the source in Shopify admin; do not copy a SKU from a neighboring row or match on product title. If the approved identifiers cannot be recovered, use manual variant-by-variant review.</li>
+    <li><strong>Confirmed mismatch:</strong> check the item’s physical product setting in Shopify admin. After an authorized correction, export again; a change in the import file alone does not prove what was saved.</li>
+    <li><strong>Flags match:</strong> check a digital-only cart first. Then test a physical-only cart and a mixed cart to separate physical shipping from digital fulfillment. Follow <a href="https://help.shopify.com/en/manual/checkout-settings/test-orders.md">Shopify’s test-order instructions</a> in a suitable test environment. Do not put a live storefront into payment test mode as part of this CSV check.</li>
+  </ul>
+  <p lang="zh-CN">导出有运送标记但全表无可用 SKU 时，不能判定商品运送设置。先在后台逐变体核对，不按标题、行序或上一行 SKU 猜测；标记通过后，分别检查数字、实物和混合购物车。</p>
+  <h3 id="inventory-policy">When a sold-out variant can still be ordered</h3>
+  <p>Check the exact variant. <code>DENY</code> means Shopify's inventory policy stops purchases when out of stock, not that the variant is disabled at every quantity. <code>CONTINUE</code> can allow backorders. An ERP block or a zero quantity alone does not tell you what Shopify saved.</p>
+  <p>From the same authorized store, save one read-only Admin GraphQL response with the fields below. Keep credentials and request headers out of the file. Keep a separate plan with the owner-approved variant IDs and policies.</p>
+  <pre style="max-width:100%;overflow:auto"><code>query VariantInventoryPolicies($after: String) {
+  productVariants(first: 100, after: $after) {
+    nodes {
+      id
+      inventoryPolicy
+      inventoryQuantity
+      inventoryItem { tracked }
+    }
+    pageInfo { hasNextPage endCursor }
+  }
+}</code></pre>
+  <p><a href="/tools/shopify-variant-inventory-policy-readback/?via=kit-shopify-guide#example">Compare approved and captured inventory policies</a>. The fictional response contains a tracked, zero-quantity variant set to CONTINUE instead of the approved DENY, plus a variant missing from the supplied page. Read another page if necessary; do not substitute DENY for a missing result. Verify the intended market and variant separately after any authorized change; this does not test cart or checkout.</p>
+  <p lang="zh-CN">ERP 禁售或库存为零，都不能证明 Shopify 已停止接单。拿批准的变体 ID 和缺货规则逐条核对；缺页或重号保持未核实，店面和结账需另外验证。</p>
+  <h2 id="product-visibility">4. When an active product is still missing from the storefront</h2>
+  <p>Do not use <code>Status=active</code> as a proxy for publication. In Shopify's Product CSV, <code>Published on online store</code> is separate. <a href="/tools/shopify-product-visibility-readback/#example">Compare both columns against a small approved plan</a>. Match the exact handle and retain its titled product row; a sparse variant or image row cannot fill a missing product flag.</p>
+  <p>If the approved list has not been built yet, start by downloading a handle-only plan draft from the export. It leaves both decision columns blank and reports how many ambiguous handles were omitted. Add missing in-scope handles and ask the store owner to fill the intended values; do not copy the observed flags into the plan. Keep the handle column as text if you open it in a spreadsheet.</p>
+  <p>If both flags match but the item is missing, open its known customer-facing URL while signed out and in the intended market. Compare that result with the expected collection or search page. If only the direct URL works, check for an intentionally <a href="https://help.shopify.com/en/manual/products/product-status.md#unlisted-products">unlisted product</a> or a collection or search setting before retrying an import. The CSV checker does not coerce an Unlisted value to Active. If both views fail, record the URL, market and observation time for the store owner before changing anything. Use a fresh export after any authorized correction. The checker does not publish, import or test a live storefront.</p>
+  <h3 id="visibility-spot-check">Record a signed-out storefront spot check</h3>
+  <p><a href="shopify-visibility-spot-check.csv" download>Download the blank spot-check worksheet (CSV)</a> or <a href="shopify-visibility-spot-check-example.csv" download>download the four-row fictional example</a>. This is a manual handoff worksheet, not a Shopify import file or an input for the checker.</p>
+  <ol>
+    <li>Assign a local sample key. Record the owner's expected discovery path: listed in a specific collection or search, or direct link only. Use a new row for each market and check time.</li>
+    <li>Record whether the independent export check matched. Then separately record the signed-out product page and the agreed collection or search result. Use <code>not_checked</code> when a test was skipped.</li>
+    <li>Send the store owner the unresolved rows and the agreed retest scope. Keep customer-facing URLs and collection or search details in your internal evidence, not in a worksheet you share publicly.</li>
+  </ol>
+  <p>In the example, both first rows have matching export flags and working direct links. The listed product is missing from discovery and needs review; the approved direct-only product behaves as expected in that spot check.</p>
+  <p lang="zh-CN">工作表只记录抽样：在指定市场未登录时，分别核对直达页和约定的集合或搜索结果。直达可见但集合找不到，只有此前已批准仅直链可见时，才与预期一致。此表不是 Shopify 导入文件。</p>
+  <h3 id="market-publication">Is the product published or staged in the intended Market catalog?</h3>
+  <p>Product status, Online Store publication and Market catalog publication are separate. Shopify’s <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ResourcePublication">older publication object</a> can return true for a scheduled resource. The <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ResourcePublicationV2">V2 flag</a> distinguishes published from staged; a date alone does not promote a staged record.</p>
+  <p>In the authorized shop, first resolve the intended catalog’s publication independently in your existing Admin API client: <code>query PublicationForCatalog($catalog: ID!) { node(id: $catalog) { ... on MarketCatalog { id publication { id } } } }</code>. Supply the already verified MarketCatalog GID as <code>catalog</code>; use the returned <code>publication.id</code>, not the catalog ID or a title. If the catalog is not returned or you cannot confirm its publication, stop and check the shop and permissions rather than guessing from the product’s rows.</p>
+  <p>Then run this read-only product query. Save its response JSON only, without headers, tokens or request metadata. Use the exact Product GID from the request and the independently resolved Publication GID in the checker.</p>
+  <pre style="max-width:100%;overflow:auto"><code>query MarketPublicationReadback($id: ID!, $after: String) {
+  product(id: $id) {
+    id
+    status
+    resourcePublicationsV2(first: 100, after: $after,
+      catalogType: MARKET, onlyPublished: false) {
+      nodes {
+        publication { id catalog { __typename } }
+        isPublished
+        publishDate
+      }
+      pageInfo { hasNextPage hasPreviousPage endCursor }
+    }
+  }
+}</code></pre>
+  <p><a href="/tools/shopify-market-publication-capture-review/?via=kit-shopify-guide#example">Try a staged Market publication in the offline checker</a>. A missing row is unverified even on a page with neither adjacent page reported. Check pagination, the saved query’s scope, and whether the catalog has a publication at all. A <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/MarketCatalog">Market catalog without a publication</a> follows the sales channel for product availability. Verify the signed-out storefront separately.</p>
+  <p>After running the checker, download the publication handoff CSV if another operator needs the outcome but not the raw GraphQL response. Keep the internal product and publication references separate. The CSV marks the storefront as not checked; use the <a href="#visibility-spot-check">signed-out spot-check worksheet</a> for that step.</p>
+  <p lang="zh-CN">商品状态 Active 不表示指定 Markets 目录已发布。核对后可下载不含 ID、时间戳或原始 JSON 的结果 CSV 供交接；未观察到目标仍是未核实。顾客视角另用上面的未登录抽查表核对。</p>
+  <p>Still compiling a product list from source pages, rather than reading back a Shopify export? <a href="/tools/catalog-capture-product-link-review/">Review the three-column capture before handing over the sheet</a>. The <a href="/collections/commerce/catalog-capture-product-link.html">two-file handoff guide</a> shows how to handle a displayed price mismatch, repeated links and a missing row without assuming anything about the live shop.</p>
+</main>
+</html>

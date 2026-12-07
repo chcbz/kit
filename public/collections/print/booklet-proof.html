@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proof a 16-page saddle-stitched booklet before printing · Kit</title>
+<meta name="description" content="Download a numbered 16-page saddle-stitch test PDF in A4 or US Letter. Check duplex orientation, fold order and the centre spread before a print run.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/booklet-proof.html"><link rel="stylesheet" href="/portal-assets/pilot.css">
+<style>
+table{border-collapse:collapse;width:100%;font-size:.95rem}td,th{padding:.45em;text-align:left;border-bottom:1px solid #bdcbbb}th{vertical-align:bottom}code{overflow-wrap:anywhere}
+.proof-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 1rem}.proof-fields label{display:block;font-weight:600}.proof-fields input,.proof-fields select{display:block;box-sizing:border-box;width:100%;font:inherit;padding:.35em .45em;color:inherit;background:white;border:1px solid #697e70;border-radius:.25rem}
+.proof-checks{margin:1rem 0;border:1px solid #697e70}.proof-checks label{display:block}.proof-checks input{margin-right:.35em}
+@media(max-width:460px){.proof-fields{grid-template-columns:minmax(0,1fr)}}
+@media print{main{max-width:none;padding:0;color:#111}main>nav,main>footer,article>header,article>section:not(#proof-record),.screen-only{display:none}#proof-record{margin:0;padding:0;border:0}.proof-fields{grid-template-columns:minmax(0,1fr);gap:.25rem}.proof-fields input,.proof-fields select{font-size:11pt;border:0;border-bottom:1px solid #555;border-radius:0}.proof-checks{break-inside:avoid}}
+</style>
+</head><body><main><nav aria-label="Site"><a href="/collections/print/">← Print tools</a></nav>
+<article><header><p class="kicker">Print production · Numbered proof</p>
+<h1>Proof the booklet before committing the print run</h1>
+<p>Start with one double-sided proof for a left-bound, single-signature booklet whose sheets nest inside one another. Match the page positions, then fold the proof to spot upside-down backs or a misplaced sheet.</p></header>
+<p>Making a glued paperback instead? <a href="/tools/perfect-bind-cover-spine/#binder-width-example">Compare its spine estimate with a binder-specified width</a>. The nested sheet order below does not apply to a perfect-bound cover.</p>
+<section id="page-count"><h2>1. Start with the padded page count</h2>
+<p>Count page positions in reading order, including unnumbered cover pages and any planned blanks. A single folded sheet contributes four positions. This example uses 16 positions, so it has four nested sheets. If you need to add blanks, agree where they belong before comparing numbers; the tool does not choose their positions for you.</p>
+<p><a href="/tools/saddle-stitch-page-budget/#worked-example">Try ten interior sides plus four cover sides</a> to see why this booklet uses 16 positions. The same count applies if your reading-order file already contains all 14 sides and you enter zero additional cover sides. Mark where the two new blanks belong before checking the pairs below.</p></section>
+<section id="worked-example"><h2>2. Compare each face, from outside to center</h2>
+<p>Read left and right as you face that side of the sheet. Sheet 1 is the outermost nested sheet, not necessarily the first sheet the printer feeds.</p>
+<table><thead><tr><th scope="col">Nested sheet</th><th scope="col">Outside<br>left | right</th><th scope="col">Inside<br>left | right</th></tr></thead>
+<tbody><tr><th scope="row">1 · outermost</th><td>16 | 1</td><td>2 | 15</td></tr><tr><th scope="row">2</th><td>14 | 3</td><td>4 | 13</td></tr><tr><th scope="row">3</th><td>12 | 5</td><td>6 | 11</td></tr><tr><th scope="row">4 · center</th><td>10 | 7</td><td>8 | 9</td></tr></tbody></table>
+<p><a class="cta" href="/tools/booklet-sheet-pairs/#worked-example">Open the 16-page full-proof example</a> and select Run. Sheet number <code>0</code> gives the full list; a positive number checks one sheet. Download the full-proof CSV to add your own notes in the blank column. The CSV is for a reviewer, not a rip or printer import.</p></section>
+<section id="compare-sheet-sides"><h2>Before folding: compare the actual two-up side labels</h2>
+<p>An exported file can still have four sides even if one intended back is missing. In the separate eight-page example, the readback has a new side instead, and two labels are swapped on another side. <a href="/tools/booklet-imposed-side-slot-readback/#example">Run the sheet-side check</a>, or open the <a href="/tools/booklet-imposed-side-slot-readback/fictional-expected.tsv" download>approved plan</a> and <a href="/tools/booklet-imposed-side-slot-readback/fictional-observed.tsv" download>independently transcribed labels</a>. Expect one matching side and four findings: exchanged left/right, unreadable right label, missing back, and unexpected front.</p>
+<p>Write down the explicit sheet number and front/back identity from the proof or its ticket. Read left and right while facing each side, using the same viewing convention as the plan. Use <code>blank</code> for a verified empty slot and <code>?</code> for an unreadable observed label. If the side identity itself is unknown, resolve that before comparing. This does not open PDFs, infer a back from geometry, decide the flip edge or approve registration. Fold and inspect an actual proof separately.</p></section>
+<section id="fold"><h2>3. Fold the numbered proof</h2>
+<h3>First: print one double-sided sheet</h3>
+<p><a href="booklet-duplex-sheet-1-a4.pdf" download>Download A4 single-sheet PDF</a> · <a href="booklet-duplex-sheet-1-letter.pdf" download>Download US Letter single-sheet PDF</a>. These files contain just the two faces of sheet 1, so no page range is needed. Print both PDF pages on opposite sides of one sheet, one page per side, with booklet mode off.</p>
+<p>Open the sheet and turn it left to right, like turning a page. Both sides’ TOP arrows should point up. If the back is upside down, change the duplex setting and print that sheet again. Don’t infer a flip edge from page numbers alone.</p>
+<h3>Then: print and fold the complete proof</h3>
+<p><a href="booklet-proof-16-a4.pdf" download>Download A4 full-proof PDF</a> · <a href="booklet-proof-16-letter.pdf" download>Download US Letter full-proof PDF</a>. Each PDF contains eight landscape sides for four double-sided sheets. Use the same duplex setting and leave booklet mode off.</p>
+<p>Fold along the dashed centre line and nest sheet 1 outside sheets 2, 3 and 4. Check that 1 is the front, 16 the back, all page positions read in order and the centre spread is 8 | 9. This checks numbering and orientation, not colour, bleed, creep or production stock.</p>
+<p>When proofing a different file, confirm with your printer whether that file already contains printer spreads. Imposing it a second time can scramble the order. For software setup, see <a href="https://helpx.adobe.com/indesign/using/printing-booklets.html">Adobe’s Print Booklet and printer spreads documentation</a>. For thick stock, separate cover stock, multiple signatures or right binding, confirm the actual imposition with your printer instead of using this example.</p></section>
+<section id="stock-handoff"><h2>Before ordering: count physical sheets and check the grain</h2>
+<p>For 100 copies of this 16-page self-cover example at one booklet sheet per press sheet, budget <strong>400 good sheets</strong>: four double-sided sheets per copy, not eight. Setup, spoilage and proof stock are extra. If the press sheet carries multiple booklet sheets or uses separate cover stock, get the actual yield and count each stock separately.</p>
+<p><a href="/tools/grain-fold-orientation/#example">Check the fold against the stock grain</a> using the identified grain axis, not the long edge by assumption. The centre fold on the landscape A4 proof halves the 297 mm dimension, so the crease runs along the 210 mm axis. Confirm the grain on the delivered stock and fold a physical proof.</p>
+<p><a href="/tools/print-run-paper-mass/#booklet-stock-example">Estimate net paper weight with these values already filled in</a>: 297 × 210 mm, 120 g/m² and 400 sheets give about 2.99 kg. This excludes setup stock, ink and packing. For a purchase order, <a href="/tools/press-paper-order/#worked-example">allow for setup, waste and whole packs separately</a>.</p>
+<p>Buying finished booklets rather than paper? Compare suppliers at the same planned number of booklets, not the number of nested sheets. <a href="/tools/print-quote-crossover/#minimum-copies-example">Try five booklets against an eight-copy minimum</a>. A lower rate does not make the quote available at five.</p></section>
+<section id="proof-record"><h2>4. Record the 16-page physical proof</h2>
+<p class="screen-only">Fill this in after folding, or print it blank. Use your browser’s <strong>Print</strong> command to print just this record or save it as PDF. Entries are not uploaded or saved by Kit.</p>
+<p>Keep the record with the exact file revision and printer setup you tested. A numbering and orientation check does not approve colour, bleed, creep or production stock. If the bindery has supplied total spread creep, <a href="/collections/print/booklet-creep-proof.html">check the per-sheet shifts separately</a>.</p>
+<div class="proof-fields">
+<label>Job or file revision<input type="text" maxlength="48" autocomplete="off"></label>
+<label>Reviewer and date<input type="text" maxlength="48" autocomplete="off"></label>
+<label>Printer or queue<input type="text" maxlength="48" autocomplete="off"></label>
+<div><label for="proof-paper">Proof PDF paper size</label><select id="proof-paper"><option value="">Not recorded</option><option>A4</option><option>US Letter</option></select></div>
+<label>Duplex setting as shown by printer<input type="text" maxlength="48" autocomplete="off"></label>
+<div><label for="proof-status">Proof status</label><select id="proof-status"><option>Not yet checked</option><option>Reprint needed</option><option>Numbering and orientation checked</option></select></div>
+</div>
+<fieldset class="proof-checks"><legend>Mark only what you actually verified</legend>
+<label><input type="checkbox"> One PDF page per side, booklet mode off</label>
+<label><input type="checkbox"> TOP arrows upright on both faces of the single sheet</label>
+<label><input type="checkbox"> Front 1, back 16, and all pages in order after nesting</label>
+<label><input type="checkbox"> Folded centre spread reads 8 | 9</label>
+</fieldset>
+<div class="proof-fields"><label>Issue or reason to reprint<input type="text" maxlength="48" autocomplete="off"></label></div>
+</section>
+</article><footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

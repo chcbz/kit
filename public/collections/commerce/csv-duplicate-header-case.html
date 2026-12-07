@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When CSV row counts match but a column disappears · Kit</title>
+<meta name="description" content="Reproduce silent CSV column loss with Python's standard library and add an ordinal header check before constructing records keyed by name.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
+<script defer src="/portal-assets/tool-analytics-v1.js"></script>
+<main data-kit-id="csv-duplicate-header-guide" data-ga4>
+  <nav aria-label="Related pages"><a href="/collections/commerce/spreadsheet-export-readback.html">Spreadsheet export readback</a></nav>
+  <article>
+    <h1>When CSV row counts match but a column disappears</h1>
+    <p>Counting rows won't catch a collision in the header. A positional CSV reader can preserve two cells with the same heading, while a dictionary or object keyed by that heading can only hold one value for it. Keep the ordinal information until the mapping has been checked.</p>
+    <h2 id="reproduce">Reproduce it with two rows</h2>
+    <p>This uses only Python's standard library. The data is fictional; the two <code>price</code> columns stand for different values that were exported under the same label.</p>
+    <pre tabindex="0" aria-label="Reproduction code"><code>import csv
+from io import StringIO
+
+source = "sku,price,price\nMUG-A,12.50,10.00\nMUG-B,20.00,18.00\n"
+header, *positional = csv.reader(StringIO(source))
+named = list(csv.DictReader(StringIO(source)))
+
+assert len(positional) == len(named) == 2
+assert positional[0] == ["MUG-A", "12.50", "10.00"]
+assert named[0] == {"sku": "MUG-A", "price": "10.00"}
+assert named[1]["price"] == "18.00"</code></pre>
+    <p>Every physical data record has three cells and both readers return two data rows. The named result still lost the first <code>price</code> cell from each row. Another importer may reject, rename, or retain a different occurrence: the output above is specific to this Python example.</p>
+    <h2 id="pandas-readback">A different outcome: same values, renamed columns</h2>
+    <p>In the <a href="https://github.com/unionai-oss/pandera/discussions/2730">pandas 2.3.3 and Pandera 0.36.0 worked example</a>, pandas parses all five fields but emits <code>price.1</code> and <code>Unnamed: 4</code> at positions 4 and 5. A uniqueness check after parsing passes. This example does not lose either price cell, unlike the dictionary example above.</p>
+    <p><a href="/tools/csv-import-header-collision-review/?via=kit-csv-guide#importer-readback">Compare both headers in the local checker</a>. Select “Load the fictional Pandera example” and run. The original duplicate and blank remain visible, alongside the two differing positions. With your own data, reproduce the import with a disposable file or export its observed header; do not assume matching width proves preservation of labels or values.</p>
+    <p>Use <strong>Columns cited in the findings</strong> in the checker to select the original field on either side. In the five-column example, compare source column 4 with importer column 4; source column 5 is empty, so selecting it places the caret at the missing name. The download still contains only column positions and issue codes.</p>
+    <h3 id="mixed-export-formats">The source is CSV, but the readback is TSV</h3>
+    <p>Some tools expose both output formats. For example, <a href="https://sqlite-utils.datasette.io/en/stable/cli.html#returning-csv-or-tsv">sqlite-utils lets you request tab-separated query results instead of CSV</a>. Compare the <a href="/tools/csv-import-header-collision-review/fictional-header-collision.csv" download>fictional source CSV</a> with the <a href="/tools/csv-import-header-collision-review/fictional-importer-header.tsv" download>fictional readback TSV</a>, a tab-delimited version of the pandas header above, not a SQLite export.</p>
+    <p>In <a href="/tools/csv-import-header-collision-review/#importer-readback">the local checker</a>, leave the source on <strong>Comma</strong> and choose <strong>Tab</strong> for the importer before opening its file. The comma in “Product, title” is part of column 2, not a separator. Expect five columns on each side, with only positions 4 and 5 changed. If your readback uses the same format as your source, leave the importer on its default. The check does not inspect row values.</p>
+    <h2 id="guard">Put the check before name-based mapping</h2>
+    <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream):
+    reader = csv.reader(stream, strict=True)
+    header = next(reader, None)
+    if not header:
+        raise ValueError("Missing header")
+    first, defects = {}, []
+    for position, name in enumerate(header, 1):
+        if not name.strip():
+            defects.append((position, None, "blank"))
+        elif name in first:
+            defects.append((position, first[name], "repeated"))
+        else:
+            first[name] = position
+    if defects:
+        raise ValueError(f"Header position issues: {defects}")
+    return header, reader
+
+# Raises: Header position issues: [(3, 2, 'repeated')]
+checked_header(StringIO(source))</code></pre>
+    <p>For a real file, open the source with <code>encoding="utf-8-sig", newline=""</code> if it is known to be UTF-8 with an optional BOM. Configure the actual CSV separator; do not split the first physical line manually because a quoted name can contain a comma or a newline. This guard compares exact nonblank names. If the destination folds case or trims nonblank names, separately check collisions under those documented mapping rules.</p>
+    <h2 id="readback">Read back values, not just totals</h2>
+    <ol>
+      <li>Keep the source untouched. Confirm with the data owner what the two columns mean before giving them distinct names in a new export or mapping them by position.</li>
+      <li>Load a small controlled sample into a disposable destination with distinct values in both columns. Read back both destination values for the same key, with their original positions noted.</li>
+      <li>Compare row counts as well as field counts and values. For a positional loader, explicitly compare the input order with the resolved destination column list; distinct names alone are not sufficient.</li>
+    </ol>
+    <p>Two public reports show how this appears in practice: <a href="https://github.com/simonw/sqlite-utils/issues/986">sqlite-utils issue #986</a> and <a href="https://github.com/datazip-inc/olake-go/issues/1537">OLake issue #1537</a>. Both describe a loss on a repeated name; neither implies that every CSV importer behaves the same way.</p>
+    <p><strong>Before a replace import:</strong> Check the header before running a command that truncates or replaces an existing table. In a <a href="https://github.com/simonw/sqlite-utils/issues/986#issuecomment-7435801395">test against a disposable database</a>, sqlite-utils 4.2.2 reported success for <code>name,name</code> under <code>--csv --truncate</code> and replaced the old row with the last value. The proposed fix tested at <code>7e34d89</code> rejected the duplicate and kept the old row. Verify both the exit status and the existing row on a disposable copy with your installed version; don't test this on a live table.</p>
+    <p>Optional browser exercise: <a href="/tools/csv-import-header-collision-review/fictional-header-collision.csv" download>download a fictional CSV</a>, or <a href="/tools/csv-import-header-collision-review/?via=kit-csv-guide#example">inspect header positions locally</a>. The code above is self-contained.</p>
+    <p>For an Excel <strong>Unicode Text</strong> export with a UTF-16 byte-order mark, choose <strong>Tab</strong> before opening the file. <a href="/tools/csv-import-header-collision-review/fictional-unicode-header.txt" download>Try the fictional UTF-16 tab-separated file</a>. The browser checks only the first logical record, including a quoted line break if present, and does not guess a legacy encoding. To check the widths of the data rows as well, use the <a href="/tools/excel-unicode-text-tsv-preflight/">separate Unicode Text import check</a>.</p>
+    <h3 id="normalized-header">What if source headings differ only in case or spaces?</h3>
+    <p><a href="/tools/csv-import-header-collision-review/?via=kit-csv-guide#worked-example">Try the case-and-space exercise</a>. The fictional header starts <code>SKU," sku ",sku</code>. Exact matching finds no collision. Under edge space/tab trimming plus ASCII case folding, columns 2 and 3 both collide with column 1. Only choose rules documented by your importer; this isn't a prediction for unknown or Unicode-normalizing tools. The report does not expose any original names.</p>
+    <h3 id="generated-heading">Check for collisions with names the importer generates</h3>
+    <p>Checking the raw heading row for duplicates isn't enough if the importer fills blanks. In the <a href="csv-generated-heading-collision.csv" download>fictional collision CSV</a>, the headings are <code>Id,,Column 2</code>. At the <a href="https://github.com/open-mercato/open-mercato/blob/c152ec209a41f863f152d1136923a057916a0c20/packages/core/src/modules/sync_excel/lib/parser.ts#L144">tested Open Mercato parser revision</a>, the blank second heading becomes <code>Column 2</code>. The preview and streamed parser both then return only the third cell’s value, <code>second</code>, for that name. Both inputs still have one data row and three cells.</p>
+    <p>In the <a href="csv-generated-heading-control.csv" download>control CSV</a>, the only change is the literal heading <code>Column 3</code>. The generated <code>Column 2</code> and the literal <code>Column 3</code> are now distinct, and both values survive in both parser paths. In the <a href="/tools/csv-import-header-collision-review/#example">local header checker</a>, select <strong>Trim and fill blanks as Column N</strong> and open each sample. The collision CSV shows a blank and a collision between columns 2 and 3; the control shows only the blank. For an import handoff, compare the preview with streamed output in a disposable fixture. The checker does not run an import or exercise resume.</p>
+    <h2 id="punctuation-headings">Check names before inferring CSV columns from them</h2>
+    <p>Some exporters build headings from labels, rather than writing the labels as-is. If the documented rule replaces groups of punctuation or spaces with underscores, fictional labels <code>Channel 1</code> and <code>Channel_1</code> can produce the same key. A rule that also strips edge underscores can turn <code>Aux+</code> and <code>Aux</code> into the same key. <code>Channel-1</code> stays separate under this rule.</p>
+    <p><a href="/tools/csv-import-header-collision-review/?via=kit-csv-guide#word-run-headings">Compare the fictional original headers locally</a>. Exact finds no collisions; the opt-in underscore rule finds columns 2 and 5 colliding with columns 1 and 4. Use the original names as input, not an export in which the columns may already have been collapsed. The check does not predict how an application handles collisions or read data rows.</p>
+    <h2 id="sqlite-destination">Compare CSV names with an existing SQLite destination</h2>
+    <p>For a name-based loader, record the writable names it can target as a JSON array, or paste the table metadata below. <a href="/tools/sqlite-csv-destination-column-review/?via=kit-csv-guide#example">Try the SQLite destination check</a>: <code>Name</code> and <code>name</code> both point to the same destination, while <code>Étage</code> and <code>étage</code> can remain different identifiers. Spaces are not trimmed. This does not prove writability or check defaults. SQLite's shell <code>.import</code> into an existing table is positional, so use its own column-order and header-skip rules instead.</p>
+    <h3 id="sqlite-metadata">Copy destination column metadata without retyping names</h3>
+    <p>In a local SQLite session with JSON functions, replace <code>your_table</code> and <code>main</code> with the table and schema you intend to use. Run the SELECT and paste the resulting JSON array, without output headers or quote wrappers. This reads schema metadata only; don't provide the database or row data.</p>
+    <pre><code>SELECT json_group_array(json_object('cid', cid, 'name', name, 'hidden', hidden))
+FROM (SELECT cid, name, hidden
+      FROM pragma_table_xinfo('your_table', 'main') ORDER BY cid);</code></pre>
+    <p>All nonzero <code>hidden</code> values are excluded by this ordinary-column workflow. A CSV heading that points to one of those names is reported as excluded, not missing. For a virtual table with special write rules, use an explicit list of the names your loader will actually target.</p>
+    <p><a href="/tools/sqlite-csv-destination-column-review/#worked-example">Try the Datasette metadata sample</a> or open your own saved JSON query response. The fictional header points <code>PK</code> and <code>pk</code> at the same column and includes one name absent from the public demonstration table. A truncated response cannot establish that a name is absent, so the tool rejects it instead of guessing.</p>
+    <h2 id="saved-mapping">Recheck saved mappings against this export</h2>
+    <p><a href="/tools/csv-saved-mapping-header-review/?via=kit-csv-guide#bagisto-example">Reproduce the Bagisto renamed-heading example</a>: three mappings cover two headings until the source again supplies <code>attribute_family_code</code>. Download the matching and nonmatching headers and the saved mapping JSON from the checker. This does not import products.</p>
+    <p>Remembered mappings can point at a header no longer in the new CSV, as in <a href="https://github.com/tainacan/tainacan/issues/1398">Tainacan issue #1398</a>. Compare saved source names to the current header before deciding a required destination is covered. If two columns have the same source name, make the intended source explicit before retrying.</p>
+    <p><a href="/tools/csv-saved-mapping-header-review/?via=kit-csv-guide#example">Run the fictional old-mapping preflight</a>. The remembered title points to <code>old_title</code>, but the current file has <code>display_title</code>. The tool flags that mapping rather than guessing they are equivalent. It also detects the repeated <code>legacy_ref</code> heading. Confirm any replacement with the source owner and run a small import into a disposable destination.</p>
+    <p>Even a matching header can map to a removed field. Expand the destination check and enter <code>["Title","Ref"]</code> to see the previously matching <code>subject</code> column flagged because its target <code>Topic</code> is no longer listed. Compare stable keys if the importer stores keys instead of labels; a label change alone need not invalidate those keys. A supplied list reflects only the destination you captured, not permissions or a live schema check.</p>
+    <p>More than one preset can match exactly the same header. <a href="/tools/csv-mapping-preset-fit-review/?via=kit-csv-guide#example">Try the multi-preset collision</a>: two candidates match <code>item,price</code>, and one expects a missing <code>old_price</code> heading. If more than one candidate fits, confirm the intended account or target type before selecting it. A header does not prove the file's origin or date and amount formats.</p>
+    <p>To repair a blocked preset, start with the mapping positions shown next to it; preset 3 in the fixture is blocked at mapping 2. The separate blocker download includes every blocked mapping without exposing the actual field names. An unmet required target with no matching pair is a preset-level finding, so its mapping position is blank.</p>
+    <p>For repeated checks, <a href="/tools/csv-mapping-preset-fit-review/fictional-presets.json" download>download the example preset JSON</a> and use it as a local template. You can open a compatible JSON file directly in the checker without uploading it or pasting the contents.</p>
+    <h3 id="preset-review-handoff">Hand the result to the import owner without sharing data</h3>
+    <p><a href="csv-preset-review-handoff.txt" download>Download a plain-text handoff note</a> alongside the checker’s blocker CSV. Record only the fit count category, whether a destination field list was supplied, and the blocker positions and codes. If two presets fit, tell the operator to confirm the intended destination; if one fits, still confirm import settings. A structural fit does not verify source identity, permissions, conversions, or an actual import.</p>
+    <h2 id="excel-separator-line">Excel-style <code>sep=;</code> is not the header</h2>
+    <p><a href="/tools/csv-import-header-collision-review/fictional-excel-directive.csv" download>Download the three-line fictional export</a>, then <a href="/tools/csv-import-header-collision-review/">open the local header checker</a> and choose <strong>Semicolon, allow sep= line</strong> before opening the file. Line 1 is the separator declaration; the real heading on line 2 contains the same name twice. The report should show column 2 duplicating column 1, not a blank column on line 1. The tool neither rewrites the file nor tests whether your importer honors the directive.</p>
+    <p><a href="https://github.com/honua-io/honua-server/issues/10166">Honua issue #10166</a> documents the opposite behavior: treating the declaration as the heading and pushing the real heading into the data. <a href="https://github.com/storytold/gridcraft/issues/1446">Gridcraft issue #1446</a> separately documents the expectation that the import should honor that line.</p>
+    <h2 id="postgres-copy-order">PostgreSQL COPY: check order after checking names</h2>
+    <p>For PostgreSQL 15 or newer, <a href="https://www.postgresql.org/docs/15/sql-copy.html">COPY with HEADER MATCH</a> compares each header name to the corresponding destination column. If the actual list is <code>(sku, retail_price, sale_price)</code>, a semicolon export beginning <code>sku;sale_price;retail_price</code> has three distinct names but still fails the order check. Set <code>FORMAT csv</code> and the actual delimiter; a tab-separated CSV uses CSV quoting, not the default text-mode escaping.</p>
+    <p><a href="/tools/postgres-copy-csv-header-match-review/?via=kit-csv-guide#worked-example">Open the semicolon example in the offline header checker</a>. It loads the example above with <code>["sku","retail_price","sale_price"]</code> as the destination order. Select Run to see columns 2 and 3 flagged, without exposing the names in the downloadable findings. Verify rows and values separately.</p>
+    <p>When the headers match but loading stops before the end, check the input route too. A <a href="/tools/postgres-copy-csv-end-marker-review/?via=kit-csv-guide#example">standalone backslash-period line</a> can end inline <code>psql</code> input, even at a physical line break inside a quoted CSV value. PostgreSQL 18 does not treat it as a marker when its server reads a separate CSV file.</p>
+    <p>For <code>unexpected default marker in COPY data</code>, match the field position to the actual COPY target list. With <code>DEFAULT '__DEFAULT__'</code>, an unquoted marker requests the destination default, while the same quoted characters remain an input value. <a href="/tools/postgres-copy-csv-default-marker-review/#example">Try the local DEFAULT marker preflight</a> to distinguish those from an empty, unquoted NULL field. It neither evaluates default expressions nor tests a database import.</p>
+    <p id="postgres-copy-default-fixture"><a href="postgres-copy-default-fixture.sql" download>Download the fictional PostgreSQL reproduction (SQL)</a>. In a disposable <code>psql</code> session it creates a temporary table, shows the three different outcomes, and rolls back. Then try the one-field change described in the file to reproduce the missing-default error. Do not use a production connection.</p>
+    <p id="postgres-copy-writer-order">An omitted destination column is a separate case. Suppose the writer emits a note and then an ID, but the explicit destination list is <code>(id, "Line Note")</code>. The same number of fields arrive, but two text columns can be swapped without an error. <a href="/tools/postgres-copy-writer-column-order-review/#example">Compare the writer’s intended order with the actual COPY list</a>, then check the stored values in a disposable table, not only the row count.</p>
+    <p id="postgres-copy-force-null">If quoted and unquoted NULL markers give unexpected values, check both FORCE options in the actual COPY list. <a href="/tools/postgres-copy-csv-null-review/#example">Open the local checker</a> and enter <code>NA,"NA",ordinary</code> with marker <code>NA</code>, <code>FORCE_NULL</code> set to <code>*</code>, and <code>FORCE_NOT_NULL</code> set to <code>1,2</code>. Unquoted <code>NA</code> stays text; quoted <code>"NA"</code> becomes SQL NULL. <a href="postgres-copy-force-null-fixture.sql" download>Download the fictional SQL fixture</a> for a disposable PostgreSQL 18 session. The preview does not check target types or evaluate defaults.</p>
+  </article>
+</main>
+</html>

@@ -1,0 +1,50 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const ctx={TextDecoder};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-epub-package.js'),'utf8'),ctx);
+const tool=ctx.KitPack.find(t=>t.id==='epub-smil-audio-clip-continuity-review');
+const defaultCapture=tool.fields[0][2],control=tool.quickDemos.smilContinuousControl.capture;
+const capture=rows=>JSON.stringify(tool.smilProjection(rows));
+
+test('provides a gapped/overlapped fixture and a contiguous control without leaking timing into CSV',()=>{
+  assert.equal(tool.run({capture:defaultCapture}),tool.expected);
+  assert.match(tool.expected,/Par 1 → 2: 0\.2 s gap/);
+  assert.match(tool.expected,/Par 2 → 3: 0\.25 s overlap/);
+  assert.match(tool.run({capture:control}),/findings: 0\./);
+  assert.equal(tool.reviewCsv({capture:defaultCapture}),'prior_par,current_par,issue\r\n1,2,gap\r\n2,3,overlap\r\n');
+  assert.equal(tool.isFictionalRun({capture:defaultCapture}),true);
+  assert.equal(tool.isFictionalRun({capture:control}),true);
+});
+test('uses integer arithmetic for decimal seconds, all four time units and both supported clock forms',()=>{
+  for(const value of ['76.2s','01:16.2','0:01:16.200','76200ms','76.2','1.27min'])assert.equal(tool.smilNanos(value),76200000000n,value);
+  assert.equal(tool.smilNanos('7.75h'),27900000000000n);
+  assert.equal(tool.smilNanos('0.000001ms'),1n);
+  for(const value of [null,'','-1s','1:16.2','01:60','55:70:00','1.1234567s','indefinite',' 0.5s','1e3s','00:04.'])assert.equal(tool.smilNanos(value),null,value);
+});
+test('does not infer across missing bounds, invalid intervals, different sequences, different file names or silent pars',()=>{
+  const summary=capture([['there.mp3','0s','1s',false],['THERE.mp3','3s','4s',true],
+    ['there.mp3','0s','5s',true],['there.mp3','5.5s','6s',false],null,['there.mp3','1s','5s',true],
+    ['there.mp3',null,'5s',true],['there.mp3','5s','5s',true],['there.mp3','5s','6s',true],['there.mp3','6s','7s',true]]);
+  const json=JSON.parse(summary);
+  assert.equal(json.checked,1);
+  assert.equal(json.unresolved,3);
+  assert.deepEqual(json.findings,[[0,8,'nonpositive_interval','0']]);
+  assert.equal(tool.isFictionalRun({capture:summary}),false);
+  assert.doesNotMatch(summary,/there\.mp3|THERE\.mp3/);
+  assert.match(tool.reviewCsv({capture:summary}),/\r\n,8,nonpositive_interval\r\n/);
+});
+test('range-checks internal captures and includes all candidate positions beyond preview',()=>{
+  const s=capture(Array.from({length:64},(_,i)=>['sample.mp3',(i*3)+'s',(i*3+2)+'s',i>0]));
+  assert.match(tool.run({capture:s}),/63\.[\s\S]*Preview shows 60 findings/);
+  assert.equal(tool.reviewCsv({capture:s}).trimEnd().split('\r\n').length,64);
+  for(const bad of ['{}',s.replace('"gap","1000000000"','"gap","0"'),s.replace('"positions":64','"positions":1601')])
+    assert.throws(()=>tool.run({capture:bad}),/Open a local/);
+});
+test('file entry enforces bounds and rejects external XML declarations before invoking DOMParser',async()=>{
+  await assert.rejects(tool.readLocal(new Blob()),/128 KiB/);
+  await assert.rejects(tool.readLocal(new Blob(['a'.repeat(131073)])),/128 KiB/);
+  await assert.rejects(tool.readLocal(new Blob(['<!DOCTYPE smil SYSTEM "https://example.invalid/remote"><smil/>'])),/DOCTYPE/);
+  await assert.rejects(tool.readLocal(new Blob([Buffer.from([0xc0,0xaf])])),/UTF-8/);
+});

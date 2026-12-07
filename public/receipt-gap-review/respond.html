@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Respond to the Receipt Gap Review proposal · Kit</title>
+  <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="stylesheet" href="pilot-form.css?v=exports-first1">
+</head>
+<body><main>
+  <nav aria-label="Site"><a href="/receipt-gap-review/#interest">← Return to the US$29 proposal</a></nav>
+  <h1>Respond without JavaScript</h1>
+  <p>This is an interest check, not an order. No payment or files are requested.</p>
+  <p>Check what the price covers before replying: <a href="sample-exceptions.csv" download>sample internal exceptions CSV</a> · <a href="fictional-client-follow-up.txt" download>sample client draft</a>. The review does not create a receipt index from scans or change your ledger.</p>
+  <section aria-labelledby="pilot-contact-heading">
+    <h2 id="pilot-contact-heading">Request a reply about the US$29 pilot</h2>
+    <p>For one close month, one bank account and one currency, with up to 100 data rows in each of two independent exports. If you have only one export or are unsure, <a href="export-readiness-checklist.txt" download>check privately</a> or use the separate anonymous form below.</p>
+    <form method="post" action="/api/inquiry" class="pilot-form" aria-labelledby="pilot-contact-heading">
+      <input type="hidden" name="tool" value="receipt-gap-review">
+      <input type="hidden" name="form" value="receipt-pilot-v1">
+      <fieldset>
+        <legend>Confirm that the scope fits</legend>
+        <label><input type="checkbox" name="price_intent" value="yes" required> I would buy this review for US$29 for the close below.</label>
+        <label><input type="checkbox" name="exports" value="both" required> I have both independent exports ready and within these limits: a bank payment export and a receipt or invoice index.</label>
+      </fieldset>
+      <label>Your role
+        <select name="work_scope" required>
+          <option value="">Choose one…</option>
+          <option value="client">I close books for clients</option>
+          <option value="own">I close my own business books</option>
+          <option value="other">Other</option>
+        </select>
+      </label>
+      <label>Month you would close (YYYY-MM)
+        <input type="month" name="close_month" min="2000-01" max="2099-12" pattern="20[0-9]{2}-(0[1-9]|1[0-2])" placeholder="2026-12" required>
+      </label>
+      <label>Reply email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <p class="muted">We keep only these answers and your reply email for up to 30 days. Please don’t send statements, account numbers or client details.</p>
+      <label><input type="checkbox" name="consent" value="yes" required> You may email me about this request.</label>
+      <label hidden>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="cta" type="submit">Request a reply</button>
+    </form>
+  </section>
+  <section aria-labelledby="pilot-feedback-heading">
+    <h2 id="pilot-feedback-heading">Give anonymous price feedback</h2>
+    <p>We keep only an anonymous count. There is no email, month or close information in this form.</p>
+    <form method="post" action="/api/inquiry" class="pilot-form" aria-labelledby="pilot-feedback-heading">
+      <input type="hidden" name="tool" value="receipt-gap-review">
+      <input type="hidden" name="form" value="receipt-price-feedback-v1">
+      <label>Would you buy this review for US$29?
+        <select name="price_intent" required>
+          <option value="">Choose one…</option>
+          <option value="unsure">Not sure</option>
+          <option value="no">No, not at this price</option>
+        </select>
+      </label>
+      <label hidden>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <button class="cta" type="submit">Send anonymous feedback</button>
+    </form>
+  </section>
+  <footer><a href="/receipt-gap-review/#interest">Review the offer again</a> · <a href="/privacy.html">Privacy</a></footer>
+</main></body></html>

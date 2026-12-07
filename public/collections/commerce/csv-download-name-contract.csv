@@ -1,0 +1,7 @@
+case_id,configuration,report_kind,report_period,requested_basename,exact_legacy_watcher,scope
+L1,unset,orders,2025,amazon_order_history.csv,accept,legacy_default
+L2,unset,transactions,2025,amazon_order_history.csv,accept,legacy_default
+L3,legacy,transactions,2025,amazon_order_history.csv,accept,explicit_legacy
+N1,descriptive,orders,2025,amazon_orders_history_2025.csv,ignore,distinct_report_kind
+N2,descriptive,transactions,2025,amazon_transactions_history_2025.csv,ignore,same_target_batch
+N3,descriptive,transactions,2025,amazon_transactions_history_2025.csv,ignore,same_target_batch

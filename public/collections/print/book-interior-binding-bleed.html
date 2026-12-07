@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why is the outside bleed missing only on even pages? · Kit</title>
+<meta name="description" content="Check export dimensions and alternating outside bleed on a book interior PDF. Use a four-page proof and a blank CSV handoff sheet before exporting again.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Book interior PDF: find missing outside bleed on even pages">
+<meta property="og:description" content="Use a four-page proof to check export dimensions, the first binding edge and a mirrored bleed failure. Download the blank handoff sheet.">
+<meta property="og:url" content="https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html">
+<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/portal-assets/pilot.css"></head>
+<body><main><nav aria-label="Site"><a href="/collections/print/">← Print tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
+<article><header><p class="kicker">Print production · Bound interiors</p>
+<h1>Why is the outside bleed missing only on even pages?</h1>
+<p>If page 1 checks out and page 2 falls short on the outside, the export may have copied page 1’s bleed geometry without mirroring its inside edge. Check the delivered PDF, not only the layout document’s bleed settings.</p></header>
+<section><h2>Start with physical page 1, not the printed page number</h2>
+<p>Use a PDF of single interior pages in reading order. Exclude separate covers, facing spreads and imposed sheets. Keep intentional blank pages in the sequence. In a facing-page preview, identify the side of physical page 1 closest to the binding; choose that edge in the checker. If your print PDF starts with the opposite page, change this choice rather than adding a blank to make the report pass.</p>
+<p>Use the printer’s required values. The worked settings below are fictional, not a platform policy or instructions for art that crosses the spine.</p></section>
+<p>Was the cover rejected, not the interior? <a href="cover-barcode-reserve-proof.html#pdf-exercise">Use the separate cover PDF exercise and blank barcode-reserve handoff</a> when the printer supplies the barcode.</p>
+<section id="fixture"><h2>Reproduce the mismatch</h2>
+<ol>
+<li><a href="/collections/print/pdf-bound-interior-bleed-example.pdf" download>Download the four-page fictional interior PDF</a>. It has no artwork.</li>
+<li><a href="/tools/pdf-bound-interior-bleed-preflight/?via=kit-print-guide#example">Open the prefilled book interior checker</a>, or enable its local reader and select the downloaded file. Leave first inside edge at <strong>Left</strong>; minimums <code>0,3,3,3</code> mean inside, outside, top and bottom in mm. Set the inside maximum to <code>0</code> for this sample only.</li>
+<li>Select Run. Page 2 should report that the viewing left edge is <em>outside</em> and has 0 pt of bleed; the right edge is <em>inside</em> and has 9 pt. The rotated third page has the expected bleed geometry. Page 4 has no declared TrimBox and BleedBox, so it remains unchecked.</li>
+</ol>
+<p>For a countercheck, choose <strong>Right</strong> as the first inside edge and run again: page 1 now fails. This proves that changing the first-edge choice changes the interpretation, not the PDF. Restore Left before comparing the example with your own report.</p></section>
+<section id="export-size-before-bleed"><h2>Before adjusting a bleed edge, check the exported page size</h2>
+<p>For a KDP paperback interior with bleed, the <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6">published page-size formula</a> adds 0.125 in to trim width and 0.25 in to trim height. A 6 × 9 in trim therefore calls for a 6.125 × 9.25 in exported page (441 × 666 pt). A 432 × 648 pt page is still 6 × 9 in; report the page-size difference before diagnosing the mirror direction. Use your printer’s own formula for other jobs.</p>
+<p><a href="/tools/pdf-production-box-audit/#local-audit-pdf">Inspect the local PDF boxes</a> and record the exported page and any declared trim/bleed boxes separately. A 441 × 666 pt page only matches the example dimensions. It does not show which edge got the bleed or that artwork extends into it. Only use the alternating-edge report where the required boxes are explicitly declared; otherwise report that check as unavailable and inspect the file in your target proofing tool.</p>
+<p><a href="book-interior-export-handoff.csv" download>Download the blank export handoff sheet (CSV)</a>. Keep the source settings unchanged until you have written down what the final PDF actually contains. The sheet has no account, upload or customer data.</p></section>
+<section><h2>What to send back to the layout operator</h2>
+<p>Send the physical page number, inside or outside role, measured clearance and printer threshold. For a rotated PDF, provide both the viewing edge and the PDF-coordinate edge from the CSV. Ask the operator to re-export the affected pages with mirrored bleed, then repeat the check on the final file. Inspect artwork in a viewing or prepress tool separately; correct page boxes do not prove artwork reaches the bleed.</p>
+<p>For only one page, <a href="/tools/pdf-production-box-audit/#local-audit-pdf">inspect its three boxes and edge limits</a>. If a proof and a final PDF should agree, <a href="/tools/pdf-proof-final-trim-bleed-review/#example">compare their box geometry before and after export</a>. A separate wraparound cover is not an interior page: <a href="/tools/perfect-bind-cover-spine/#export-width-check">compare the cover’s full exported width against the binder spine and outer bleed</a>.</p>
+<p>Correct bleed does not imply the right print condition. If the job ticket specifies one, <a href="/tools/pdf-output-intent-condition-review/">compare your PDF’s output intent with the printer’s job ticket</a> or <a href="/tools/pdf-output-intent-condition-review/#example">check the exported PDF/X output intent separately with a fictional example</a>.</p>
+<p>Reference: <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6">KDP’s description of paperback trim, bleed and margins</a>; verify your own printer’s instructions before production.</p></section>
+<section id="zh-note" lang="zh-CN"><h2>中文摘要：偶数页外侧出血不足</h2>
+<p>把封面和跨页排除在外，只核对按阅读顺序排列的单页内文 PDF；有意保留的空白页仍占一个位置。先确认物理第 1 页靠装订的是哪一边，不能按纸面印出的页码判断。</p>
+<p><a href="/tools/pdf-bound-interior-bleed-preflight/?via=kit-print-guide#example">试跑四页虚构示例</a>：第 2 页未镜像，外侧出血为 0 pt，内侧为 9 pt；第 4 页未明确声明页面框，不能当作通过。页面旋转时，报告区分显示方向与 PDF 坐标方向；页面框通过不代表画面已铺满出血区。</p>
+<p><a href="book-interior-export-handoff.csv" download>下载导出交接空表</a>，分别记录目标成品尺寸、实际导出尺寸、页面框与画面检查。以 KDP 的带出血内页为例，6 × 9 英寸成品的导出页为 6.125 × 9.25 英寸；其他印厂用其实际要求，尺寸一致也不代表画面有出血。</p></section>
+</article><footer><a href="/privacy.html">Privacy</a> · <a href="/invitations/">Kit Field Notes</a></footer></main></body></html>

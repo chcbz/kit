@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check default and forced subtitle flags after a Matroska export | Kit</title>
+<meta name="description" content="Review the final MKV subtitle dispositions against a delivery brief. Try locally with an FFprobe JSON readback and a fictional two-track example.">
+<link rel="canonical" href="https://kit.chcbz.net/collections/media/mkv-subtitle-flags-handoff.html">
+<link rel="stylesheet" href="/portal-assets/main.css">
+<main>
+  <nav aria-label="Related pages"><a href="/collections/media/">Media delivery tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <h1>Check subtitle flags after a Matroska export</h1>
+  <p>A remux can preserve both subtitle tracks while changing which one is marked default or forced. Check the flags in the actual file you are delivering, then test playback separately.</p>
+  <h2>Read back the final file</h2>
+  <p>Run FFprobe locally, with your final file name in place of <code>export.mkv</code>. The command writes its JSON report to the terminal. Copy the report or save it as UTF-8 JSON for the tool's local picker.</p>
+  <p><code>ffprobe -v error -select_streams s -show_entries stream=index:<wbr>stream_disposition=<wbr>default,forced -of json "export.mkv"</code></p>
+  <p>Match the checked subtitle tracks to the final file's absolute stream indices. For example, the second subtitle may be stream index 3, not 2. If streams were reordered, first confirm which content is on each stream. Record the expected default and forced bits from the delivery brief, not from the readback itself.</p>
+  <h2 id="two-readbacks">Compare the two fictional readbacks</h2>
+  <p>Stream 2 matches. Stream 3 should be <code>default=0, forced=1</code>, but the exported flags are <code>default=1, forced=0</code>. <a href="/tools/mkv-subtitle-disposition-review/#example">Open the prefilled check</a> and select Run to see the stream that needs review.</p>
+  <p>Using the same prefilled plan, open the <a href="/tools/mkv-subtitle-disposition-review/fictional-dual-default.ffprobe.json" download>dual-default JSON</a> with the tool's file picker and run the check. Download the stream findings CSV: it shows stream 3 and <code>flag_mismatch</code>. Then open the <a href="/tools/mkv-subtitle-disposition-review/fictional-default-and-forced.ffprobe.json" download>corrected readback JSON</a> and run again: expect zero differences and a CSV with just the header. The downloads are stream excerpts reproduced from fictional muxes, not media files.</p>
+  <p>Flags alone cannot tell whether the track contains only forced dialogue, whether wording is correct, or what a viewer with specific language settings will see. See the <a href="https://www.matroska.org/technical/notes.html">Matroska track flag notes</a>. This check never modifies the media or uploads its report.</p>
+  <h2 id="embedded-selection">Use two different cues to test track switching</h2>
+  <p>The <a href="https://github.com/NucleusFramework/Nucleus/issues/998#issuecomment-7455900005">Nucleus fixture recipe</a> puts two different cues in the same 0.500–2.500 second window. First <a href="/tools/mkv-subtitle-disposition-review/#embedded-mkv-fixture">compare the fixture’s flags locally</a>. Separately, explicitly select each track in the player at 1 second and verify the expected cue is visible and the other is not. At 3 seconds neither cue should be visible. Use the player’s reported track ID for selection, not FFprobe’s absolute index. The fixture’s metadata was verified; playback on the Android and Linux backends was not.</p>
+</main>
+</html>
