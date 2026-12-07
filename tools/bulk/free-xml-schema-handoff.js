@@ -52,6 +52,8 @@ function expand(raw,kind,b){
   return {uri:p.length===2?b.get(p[0]):kind==='element'?b.get('')||'':'',local:p.at(-1)};
 }
 const show=({uri,local})=>uri?'{'+uri+'}'+local:'{}'+local;
+const supplierBindings=JSON.stringify({'':'urn:inventory',m:'urn:supplier-meta'});
+const supplierQName=(name,kind)=>({name,kind,bind:supplierBindings});
 globalThis.KitPack=[
   {id:'xml-encoding-prefix-declaration-review',title:'XML encoding prefix and declaration review',zh:'XML 编码首字节与声明核对',
    desc:'Read a copied four-byte-or-longer XML prefix and compare recognizable signatures with an optional encoding declaration. Does not decode the full document, follow an HTTP header, or infer an encoding from all ASCII-compatible prefixes.',
@@ -109,12 +111,19 @@ globalThis.KitPack=[
    evidence:[ns+'#defaulting',ns+'#ns-decl'],
    fields:[f('name','Element or attribute QName','sku'),f('kind','Use element or attribute','attribute'),f('bind','JSON bindings, with empty key for the default','{"":"urn:inventory","a":"urn:attributes"}')],
    qnameScopeSample:{name:'p:id',kind:'attribute',bind:JSON.stringify([{'':'urn:demo',p:'urn:metrics'},{'':'',p:'urn:child'}],null,2)},
+   supplierQNameFixture:'<supplier xmlns="urn:inventory" xmlns:m="urn:supplier-meta"\n          sku="A-7" m:sku="B-2"><sku>A-7</sku></supplier>\n',
+   quickDemos:{supplierPlain:supplierQName('sku','attribute'),supplierMeta:supplierQName('m:sku','attribute'),supplierElement:supplierQName('sku','element')},
    acceptsJsonArray:true,
    validateJsonFile(_key,value){bindings(value,true);},
    normalizeExample(key,value){if(key!=='bind')return value;try{return JSON.stringify(JSON.parse(value));}catch{return value;}},
-   isFictionalRun({name,bind}){
-     if(!['p:id','id','catalog'].includes(trim(name)))return false;
-     try{return JSON.stringify(JSON.parse(bind))===JSON.stringify(JSON.parse(this.qnameScopeSample.bind));}catch{return false;}
+   isFictionalRun({name,kind,bind}){
+     try{
+       const data=JSON.parse(bind);
+       if(['p:id','id','catalog'].includes(trim(name))&&JSON.stringify(data)===JSON.stringify(JSON.parse(this.qnameScopeSample.bind)))return true;
+       const reference=JSON.parse(supplierBindings);
+       return data&&Object.keys(data).length===2&&data['']===reference['']&&data.m===reference.m&&
+         Object.values(this.quickDemos).some(d=>trim(name)===d.name&&trim(kind)===d.kind);
+     }catch{return false;}
    },
    run({name,kind,bind}){
      const k=trim(kind);

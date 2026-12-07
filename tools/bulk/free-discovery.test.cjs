@@ -1143,6 +1143,16 @@ test('XML QName resolves nearest declarations and an explicit default reset from
  assert.equal(t.isFictionalRun({name:'catalog',bind:JSON.stringify(JSON.parse(x.bind))}),true);
  assert.equal(t.isFictionalRun({name:'p:id',bind:'[{"p":"urn:other"}]'}),false);
 });
+test('supplier QName comparison distinguishes all three kinds and excludes exact fictional replays',()=>{
+ const t=tools.get('xml-namespace-expanded-name-readback'),d=t.quickDemos;
+ const expected={supplierPlain:'{}sku',supplierMeta:'{urn:supplier-meta}sku',supplierElement:'{urn:inventory}sku'};
+ for(const [key,value] of Object.entries(expected)){
+   assert.ok(t.run(d[key]).includes(value));
+   assert.equal(t.isFictionalRun({...d[key],bind:'\n{ "m": "urn:supplier-meta", "": "urn:inventory" }\n'}),true);
+ }
+ assert.equal(t.isFictionalRun({...d.supplierMeta,bind:'{"":"urn:inventory","m":"urn:real"}'}),false);
+ assert.equal(t.isFictionalRun({...d.supplierMeta,kind:'element'}),false);
+});
 test('XSD whiteSpace replace is character-wise; collapse preserves NBSP',()=>{
   const id='xsd-whitespace-facet-preview',data=JSON.stringify(' \u00a0\t\r\nA ');
   assert.ok(run(id,{data,mode:'collapse'}).includes(JSON.stringify('\u00a0 A')));

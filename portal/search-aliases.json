@@ -371,7 +371,7 @@
   "tools/xml-encoding-prefix-declaration-review": "XML BOM UTF8 UTF16 UTF32 encoding signature declaration mismatch XML编码首字节",
   "tools/xml10-character-codepoint-review": "XML 1.0 Char illegal Unicode codepoint controls FFFE XML字符码位",
   "tools/xml10-external-line-ending-preview": "XML 1.0 end of line normalization CRLF external entity XML外部文本换行",
-  "tools/xml-namespace-expanded-name-readback": "XML xmlns QName expanded name default namespace unprefixed attribute 命名空间展开名称",
+  "tools/xml-namespace-expanded-name-readback": "XML xmlns QName expanded name default namespace unprefixed attribute supplier XML SKU mapping 命名空间展开名称 供应商商品编码 同名属性",
   "tools/xml-duplicate-expanded-attribute-review": "XML namespace duplicate expanded attribute same local name URI 等价属性名重复",
   "tools/xsd-whitespace-facet-preview": "XSD whiteSpace collapse replace preserve XML whitespace facet 空白规范化",
   "tools/xsd-decimal-digit-facet-review": "XSD xs:decimal totalDigits fractionDigits facet leading fractional zero 小数位数核对",
