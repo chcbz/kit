@@ -83,6 +83,13 @@
         <li>Trace a known earlier bill through both lists before narrowing the document copy. In the <a href="example-bank-payments.csv" download>fictional December bank file</a>, row 18 is a December 4 payment for US$84.10. In the <a href="example-receipt-index.csv" download>fictional bill index</a>, the same amount appears on November 28 and December 3. A December-only bill list hides the November candidate; neither amount proves which bill was paid.</li>
       </ol>
       <p class="muted">These are fictional inputs, not a Zoho export or a description of every Zoho configuration. A broader date range makes a better starting point, not a reason to drop unresolved rows to fit a limit.</p>
+      <h4 id="paid-bill-filter">An unpaid-only export can hide a receipt you already have</h4>
+      <p>Work through bank row 18 in the <a href="example-bank-payments.csv" download>fictional bank CSV</a>. The <a href="fictional-unpaid-bill-index.csv" download>simulated unpaid-only index</a> has no US$84.10 row. The <a href="example-receipt-index.csv" download>broader document index</a> restores two US$84.10 rows. The broader export does not tell you which document the payment settled.</p>
+      <ol>
+        <li>Mark the first result <strong>not in this export</strong>, not missing. Check the document status filter and whether the report used payment dates or bill dates.</li>
+        <li>Compare the broader list and trace a source reference. If both candidates remain, record <strong>needs confirmation</strong>. Ask which existing document the payment settled instead of asking the client to resend a receipt.</li>
+      </ol>
+      <p class="muted">The short file intentionally omits both same-amount rows. It demonstrates the effect of a filter, not the bill status of any real transaction.</p>
       <p>Have a bank CSV and a separate receipt index, but still need a list of what to chase? <a href="./?via=kit-receipt-guide#interest">Check whether the US$29 manual review fits your close</a>. No files are requested and no payment is taken.</p>
       <h3 id="bank-export-check">When a bank CSV does not reach the statement’s closing balance</h3>
       <p>The fictional December statement opens at US$500.00. Its supplied December rows show US$20.00 deposited and US$118.90 withdrawn, so the CSV implies US$401.10 at month end. That is US$18.90 below the statement’s US$420.00. Including the US$20.00 deposit posted in January would shrink the apparent difference to US$1.10 but mix two periods.</p>
