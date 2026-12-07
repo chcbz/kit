@@ -47,11 +47,7 @@
     catch{throw Error(label+': save the original file as UTF-8 CSV and try again.');}
   }
   const normalize=text=>text.replace(/\r\n?/g,'\n').trim();
-  // Keep these fixtures aligned with the independently downloadable examples.
-  const conflictSamples=[
-    "Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-rug,/products/rug\n/old-rug,/collections/rugs\n/old-cup,/products/cup\n/old-cup,/collections/cups\n",
-    "Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-lamp,/collections/lighting\n/old-rug,/products/rug\n/old-rug,/collections/rugs\n/old-cup,/collections/cups\n/old-desk,/products/desk\n/old-desk,/collections/desks\n",
-  ];
+  const {conflictSamples}=RedirectQA;
   const examples=[[RedirectQA.sample,RedirectQA.reviewedSample],conflictSamples].map(pair=>pair.map(normalize));
   function isExamplePair(before,after){
     const a=normalize(before), b=normalize(after);

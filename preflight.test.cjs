@@ -1,8 +1,19 @@
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {check,sample,report,reviewScope} = require('./public/redirect-desk/preflight.js');
+const {readFileSync}=require('node:fs');
+const {resolve}=require('node:path');
+const {check,sample,report,reviewScope,conflictSamples,isExample} = require('./public/redirect-desk/preflight.js');
 const run = s => check('Redirect from,Redirect to\n'+s);
 const flags = s => run(s).issues.map(r=>r.rule);
+test('downloadable conflict maps remain examples even outside the comparison page',()=>{
+  for(const [i,side] of ['baseline','revision'].entries()){
+    const csv=readFileSync(resolve(__dirname,'public/redirect-desk/example-conflict-'+side+'.csv'),'utf8');
+    assert.equal(csv,conflictSamples[i]);
+    assert.equal(isExample('\uFEFF'+csv.replace(/\n/g,'\r\n')),true);
+    assert.equal(isExample(csv.replace('/old-rug','/another-rug')),false);
+    assert.equal(check(csv).issues.length,i===0?4:6);
+  }
+});
 test('demo: 9 records, 4 error records and 2 review records',()=>{
   const r=check(sample); assert.equal(r.count,9);
   assert.deepEqual(r.issues.map(i=>i.record),[4,5,6,7,2,9]);

@@ -34,8 +34,13 @@ const RedirectQA = (() => {
     '/old-shipping.html,/old-shipping',
     '/shop-all,/products/catalog'
   ].join('\r\n');
+  // The same two public fixtures can be opened in Compare or in the standalone checker.
+  const conflictSamples = Object.freeze([
+    'Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-rug,/products/rug\n/old-rug,/collections/rugs\n/old-cup,/products/cup\n/old-cup,/collections/cups\n',
+    'Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-lamp,/collections/lighting\n/old-rug,/products/rug\n/old-rug,/collections/rugs\n/old-cup,/collections/cups\n/old-desk,/products/desk\n/old-desk,/collections/desks\n',
+  ]);
   const sampleText = input => input.replace(/^\uFEFF/u,'').replace(/\r\n/gu,'\n').replace(/\n+$/u,'');
-  const publicExamples = [sample, reviewedSample, seopressSample, shopifyLimitsSample].map(sampleText);
+  const publicExamples = [sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
   function isExample(input, extra) {
     if(input.length > 2048)return false;
     const text=sampleText(input);
@@ -345,7 +350,7 @@ const RedirectQA = (() => {
     if(incomplete) reasons.push(incomplete+' incomplete '+(incomplete===1?'record':'records')+' (both URL cells and matching column counts are required)');
     return {affected, incomplete, pilotFits: reasons.length===0, reasons};
   }
-  return { check, sample, reviewedSample, seopressSample, shopifyLimitsSample, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
+  return { check, sample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
     records, collectTargets, asCsv, comparableSource: source=>local(source)&&!dotSegment(source) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectQA;
