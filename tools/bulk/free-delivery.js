@@ -297,6 +297,24 @@ function observedDuration(value){
   need(duration>0n,'FFprobe duration must be positive.');
   return duration;
 }
+const opmlAddressLabels={ready:'',blank:'xmlUrl is blank.',missing:'xmlUrl is missing.',invalid:'xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.'};
+const opmlSample='1.1\tready\n1.2\tblank\n1.3\tmissing\n2\tinvalid';
+const opmlCorrected='1.1\tready\n1.2\tready\n1.3\tready\n2\tready';
+function opmlAddressFindings(rows){
+  const raw=String(rows??'').trim();
+  need(raw&&raw.length<=160000,'Open an OPML file or load the example.');
+  const lines=raw==='-'?[]:raw.split(/\r?\n/);
+  need(lines.length<=5000,'Check at most 5,000 feed outlines.');
+  const seen=new Set(),findings=[];
+  for(const line of lines){
+    const [path,state,extra]=line.split('\t');
+    need(extra===undefined&&/^[1-9]\d{0,4}(?:\.[1-9]\d{0,4}){0,31}$/.test(path)&&Object.hasOwn(opmlAddressLabels,state)&&!seen.has(path),
+      'Open an OPML file or enter unique position and status rows separated by a tab.');
+    seen.add(path);
+    if(state!=='ready')findings.push([path,state]);
+  }
+  return {count:lines.length,findings};
+}
 globalThis.KitPack=[
   {id:'podcast-rss-episode-art-preflight',title:'Apple Podcasts RSS episode artwork preflight',zh:'Apple Podcasts RSS 单集封面预检',
     desc:'Open the PNG or JPEG actually served as episode artwork. Check square dimensions, the 1400–3000 pixel Apple Podcasts RSS range and declared PNG transparency. No RSS fetching, upload or pixel decode.',
@@ -309,24 +327,20 @@ globalThis.KitPack=[
     desc:'Open an OPML export locally and locate feed outlines with missing, blank or unusable xmlUrl values by nested outline position. Folders are not feeds. No feed is contacted.',
     zhDesc:'本地打开 OPML，按嵌套大纲位置标出订阅 URL 缺失、空白或不可用的条目。普通目录不算订阅；不会访问任何订阅源。',
     evidence:['https://opml.org/spec2.opml','https://github.com/AntennaPod/AntennaPod/issues/6896','https://github.com/jubishop/podhaven/pull/835'],
-    fields:[field('rows','Extracted outline positions and URL status (no feed addresses)','1.1\tready\n1.2\tblank\n1.3\tmissing\n2\tinvalid','area')],
+    fields:[field('rows','Extracted outline positions and URL status (no feed addresses)',opmlSample,'area')],
+    quickDemos:{opmlBroken:{rows:opmlSample},opmlCorrected:{rows:opmlCorrected}},
+    isFictionalRun({rows}){return [opmlSample,opmlCorrected].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
     run({rows}){
-      const raw=String(rows??'').trim();
-      need(raw&&raw.length<=160000,'Open an OPML file or load the example.');
-      const lines=raw==='-'?[]:raw.split(/\r?\n/);
-      need(lines.length<=5000,'Check at most 5,000 feed outlines.');
-      const labels={ready:'',blank:'xmlUrl is blank.',missing:'xmlUrl is missing.',invalid:'xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.'};
-      const seen=new Set(), findings=[];
-      for(const line of lines){
-        const [path,state,extra]=line.split('\t');
-        need(extra===undefined&&/^[1-9]\d{0,4}(?:\.[1-9]\d{0,4}){0,31}$/.test(path)&&Object.hasOwn(labels,state)&&!seen.has(path),
-          'Open an OPML file or enter unique position and status rows separated by a tab.');
-        seen.add(path);
-        if(labels[state])findings.push('Outline '+path+': '+labels[state]);
-      }
-      return ['Feed outlines checked: '+lines.length+'. Address findings: '+findings.length+'.',
-        ...findings.slice(0,100),...(findings.length>100?['Showing the first 100 findings.']:[]),
+      const {count,findings}=opmlAddressFindings(rows);
+      return ['Feed outlines checked: '+count+'. Address findings: '+findings.length+'.',
+        ...findings.slice(0,100).map(([path,state])=>'Outline '+path+': '+opmlAddressLabels[state]),
+        ...(findings.length>100?['Showing the first 100 findings. Download the CSV for all positions.']:[]),
         'Positions count outline siblings from 1, including folders. No URLs were fetched.'].join('\n');
+    },
+    reviewCsv({rows}){
+      const {findings}=opmlAddressFindings(rows);
+      // A text prefix keeps the spreadsheet from collapsing outline 1.10 into 1.1.
+      return 'outline_position,issue\r\n'+findings.map(([path,state])=>'outline '+path+','+state+'\r\n').join('');
     },
     expected:'Feed outlines checked: 4. Address findings: 3.\nOutline 1.2: xmlUrl is blank.\nOutline 1.3: xmlUrl is missing.\nOutline 2: xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.\nPositions count outline siblings from 1, including folders. No URLs were fetched.'},
   {id:'podcast-episode-duration-readback',title:'Podcast episode duration readback',zh:'播客节目 RSS 与音频时长核对',

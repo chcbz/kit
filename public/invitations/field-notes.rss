@@ -1981,7 +1981,7 @@
       <title>Find subscriptions your new podcast app might skip</title>
       <link>https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/?via=kit-field-notes#example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#example</guid>
-      <description>Open a fictional OPML export locally and see which nested outline positions have blank, missing or non-absolute feed addresses. No feeds are contacted.</description>
+      <description>Compare two fictional OPML exports with the same four feeds. Three address findings become zero. Export an outline-position CSV without sharing subscription names or addresses. No feeds are contacted.</description>
     </item>
     <item>
       <title>Podcast RSS can still describe an older audio edit</title>

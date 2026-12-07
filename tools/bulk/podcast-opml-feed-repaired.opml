@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head><title>Fictional subscriptions</title></head>
+  <body>
+    <outline text="Shows">
+      <outline type="rss" text="Fictional ready feed" xmlUrl="https://feeds.example/show.rss"/>
+      <outline type="rss" text="Blank feed address" xmlUrl="https://feeds.example/second.rss"/>
+      <outline type="rss" text="Missing feed address" xmlUrl="https://feeds.example/third.rss"/>
+    </outline>
+    <outline type="rss" text="Relative address" xmlUrl="https://feeds.example/fourth.rss"/>
+  </body>
+</opml>
