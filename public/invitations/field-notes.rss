@@ -1728,9 +1728,9 @@
     </item>
     <item>
       <title>Distinguish a WMTS matrix edge from a layer limit</title>
-      <link>https://kit.chcbz.net/tools/wmts-tile-matrix-limits-readback/#example</link>
+      <link>https://kit.chcbz.net/tools/wmts-tile-matrix-limits-readback/#openlayers-layer-edge</link>
       <guid>https://kit.chcbz.net/tools/wmts-tile-matrix-limits-readback/</guid>
-      <description>Try a fictional tile request inside an 8 by 4 matrix but beyond the layer’s maximum advertised row. Then replace the maximum row with the matrix height to see the zero-based off-by-one error.</description>
+      <description>Run three fictional requests against the same 8 by 8 WMTS matrix: on the inclusive layer edge, inside the matrix but outside the layer, and outside the matrix entirely. The exercise explains how to enter OpenLayers x and y as WMTS column and row.</description>
     </item>
     <item>
       <title>Share UTM redirect findings without forwarding a HAR</title>

@@ -140,6 +140,15 @@ globalThis.KitPack=[
    zhDesc:'核对一条从零编号的瓦片请求是否落在完整矩阵及图层的闭区间内。从 WMTS Capabilities 抄取同一矩阵标识的字段。不请求能力文档或瓦片、不翻转行、不处理可变列宽网格。',
    evidence:['https://docs.ogc.org/is/17-083r4/17-083r4.html#toc20','https://github.com/3liz/lizmap-web-client/issues/2166'],
    fields:[f('matrix','MatrixWidth,MatrixHeight','8,4'),f('limits','MinTileRow,MaxTileRow,MinTileCol,MaxTileCol','1,2,2,6'),f('request','TileRow,TileCol','3,6')],
+   quickDemos:{
+     layerEdge:{matrix:'8,8',limits:'2,4,1,5',request:'4,5'},
+     outsideLayer:{matrix:'8,8',limits:'2,4,1,5',request:'5,5'},
+     outsideMatrix:{matrix:'8,8',limits:'2,4,1,5',request:'8,5'}
+   },
+   isFictionalRun(input){
+     return Object.values(this.quickDemos).some(demo=>Object.entries(demo).every(([key,value])=>
+       String(input[key]??'').split(',').map(part=>part.trim()).join(',')===value));
+   },
    run({matrix,limits,request}){
      const parse=(raw,count,label,min)=>{
        const values=String(raw??'').split(',');

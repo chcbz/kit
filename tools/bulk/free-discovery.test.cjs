@@ -2228,6 +2228,17 @@ test('WMTS limits distinguish matrix extent, layer extent and inclusive edges',(
   assert.throws(()=>run(id,{limits:'2,1,0,0'}),/minimum/);
   assert.throws(()=>run(id,{request:'0.5,1'}),/needs an integer/);
 });
+test('WMTS OpenLayers walkthrough preserves row/column order and identifies only the fictional inputs',()=>{
+  const id='wmts-tile-matrix-limits-readback',tool=tools.get(id);
+  const {layerEdge,outsideLayer,outsideMatrix}=tool.quickDemos;
+  assert.match(run(id,layerEdge),/inside the advertised layer limits/);
+  assert.match(run(id,outsideLayer),/inside the full matrix but outside the layer limits/);
+  assert.match(run(id,outsideMatrix),/outside the full matrix/);
+  for(const demo of Object.values(tool.quickDemos))assert.equal(tool.isFictionalRun(demo),true);
+  assert.equal(tool.isFictionalRun({...layerEdge,request:'4, 5'}),true);
+  assert.equal(tool.isFictionalRun({...layerEdge,request:'5,4'}),false);
+  assert.match(run(id,{...layerEdge,request:'5,4'}),/outside the layer limits/);
+});
 test('GeoTIFF tag values compare equivalent decimal spellings exactly',()=>{
   const id='geotiff-single-nodata-tag-fit';
   assert.match(run(id,{bands:'-9999\n-9.999e3\n-09999.0'}),/Distinct set values: 1.*\nAll supplied/);
