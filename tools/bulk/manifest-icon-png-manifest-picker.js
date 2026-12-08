@@ -54,5 +54,14 @@
     resetChoices();
     status.textContent='';
   });
+  const panel=el('manifest-sizes-local');
+  function revealManifest(){
+    if(panel&&['#manifest-sizes-local','#manifest-sizes-file'].includes(location.hash))panel.open=true;
+  }
+  el('manifest-sizes-start')?.addEventListener('click',()=>{
+    if(panel)panel.open=true;
+  });
+  window.addEventListener('hashchange',revealManifest);
   file.disabled=false;
+  revealManifest();
 })();

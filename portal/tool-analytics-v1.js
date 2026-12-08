@@ -348,6 +348,7 @@
       (id === 'epub-spine-manifest-reference-review' && location.hash === '#opf-spine-input') ||
       (id === 'receipt-close-export-scope-check' && location.hash === '#regional-date-example') ||
       (id === 'stripe-balance-transaction-fee-tieout' && location.hash === '#dispute-balance-example') ||
+      (id === 'web-manifest-icon-png-sizes-check' && ['#manifest-sizes-local','#manifest-sizes-file','#manifest-icon-png-file'].includes(location.hash)) ||
       (id === 'docx-template-variable-run-split-review' && location.hash === '#variable-run-example') ||
       (id === 'pptx-slide-emu-size-readback' && ['#local-pptx','#pptx-canvas-comparison'].includes(location.hash)) ||
       (id === 'xlsx-worksheet-literal-cell-storage-review' && ['#xlsx-display-storage','#xlsx-quantity-storage','#xlsx-literal-file'].includes(location.hash)) ||
@@ -447,7 +448,7 @@
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = ['csv-record-physical-line-locator','csv-import-header-collision-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
-    'bank-statement-period-bridge-check',
+    'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
     'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight',
     'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review'];
