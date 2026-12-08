@@ -4,6 +4,14 @@
 <nav aria-label="Inquiry type" id="request-modes" hidden><a id="pilot-mode" href="/inquire/">Ask about a paid pilot</a> · <a id="feedback-mode" href="/inquire/?purpose=feedback">Send product feedback</a><p>Choose before writing your message. The links open a fresh form and do not carry your entries.</p></nav>
 <form method="post" action="/api/inquiry"><label for="inquiry-tool">Tool</label><select id="inquiry-tool" name="tool" required><option value="">Choose a tool</option><option value="redirect-desk">Redirect Desk</option><option value="print-size-check">Print Size Check</option><option value="caption-preflight">Caption Preflight</option><option value="srt-paper-edit" data-feedback-only hidden disabled>Timestamped Paper Edit</option><option value="inventory-available-units" data-feedback-only hidden disabled>Available-to-promise units</option><option value="merchant-feed-readback" data-feedback-only hidden disabled>Merchant Feed Readback</option></select>
 <noscript>
+  <details open>
+    <summary>Proposed pilots and free alternatives</summary>
+    <ul>
+      <li><strong>Redirect Desk, US$19:</strong> review one existing CSV, up to 500 records and 20 flagged records. <a href="/redirect-desk/sample-review.html#review-scope">See the fictional deliverables and limits</a>.</li>
+      <li><strong>Print Size Check, US$15:</strong> one English buyer-facing guide for up to 10 artworks. <a href="/print-size-check/collection-guide-sample.html#scope">See what the proposed guide covers</a>.</li>
+      <li><strong>Caption Preflight, US$19:</strong> one reusable checklist from one English-language SRT brief. It does not check rendered video. For a finished video with an editable SRT, <a href="/caption-preflight/checklist-sample.html#shorts-portrait-sidecar">use the free two-file handoff</a>.</li>
+    </ul>
+  </details>
   <fieldset style="min-width:0">
     <legend>What are you sending?</legend>
     <p>With JavaScript off, links can’t choose the tool or request type for you. Choose both before sending.</p>
@@ -31,6 +39,7 @@
     <option value="ready">I have one English-language SRT delivery spec</option>
     <option value="draft">My delivery requirements are not settled yet</option>
     <option value="one-file">I only need to check an existing SRT</option>
+    <option value="video-and-srt">I need to check a finished MP4 and its separate SRT</option>
     <option value="rendered">I need to review captions burned into the video</option>
     <option value="other">My brief is for a different subtitle format</option>
   </select>
@@ -189,6 +198,7 @@ const captionFit=document.getElementById('caption-fit'), captionNeed=document.ge
 const captionRoutes={
  draft:['Start by writing down the required checks. No paid checklist is needed to try the exercise.','/caption-preflight/checklist-sample.html#classroom','Try the free SRT exercise'],
  'one-file':['Run a local file check instead. No inquiry or upload is needed.','/caption-preflight/','Open the free SRT checker'],
+ 'video-and-srt':['The US$19 checklist does not inspect a rendered video or confirm sync. Use the free handoff note to test the final MP4 and its editable SRT separately.','/caption-preflight/checklist-sample.html#shorts-portrait-sidecar','Open the free MP4 + SRT handoff'],
  rendered:['The SRT pilot does not inspect pixels or playback. Start with the rendered-caption handoff.','/caption-preflight/checklist-sample.html#burned-in-shorts','Open the burned-in captions handoff'],
  other:['The US$19 proposal covers SRT only. For WebVTT, start with the free deployment guide.','/caption-preflight/webvtt-for-html-video.html','Open the WebVTT guide']
 };
