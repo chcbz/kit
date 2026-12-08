@@ -1,0 +1,21 @@
+BUYER SIZE NOTE — TEMPLATE
+
+Artwork: [artwork title]
+Print dimensions below are width × height, not the frame's outside size.
+
+Size: [one exact size and unit]
+Choose this download: [exact attachment filename]
+If supplied in a ZIP: [archive name / exact member name]
+Orientation: [portrait, landscape or square]
+Fit: [no crop / crop with affected edges / borders with affected edges]
+Use the lab's preview to confirm the framing before you order.
+
+Repeat the size block only for sizes you verified on the delivered file.
+If a second unit describes a different physical size, give it a separate
+block. Do not call two sizes equivalent only because their shapes match.
+
+SELLER ONLY — REMOVE BEFORE PUBLISHING
+Open the actual exported file or ZIP member. Confirm its identity and
+oriented pixel dimensions; check the requested fit and both axes at the
+lab's minimum image PPI. This note does not certify sharpness, colour,
+bleed, or print readiness. Remove every placeholder and unverified size.
