@@ -1,0 +1,5 @@
+original_id	retest_id	build_and_environment	starting_state_and_action	wait_limit_seconds	expected_outcome	observed_outcome	retest_verdict	evidence_reference
+QA-02	QA-02-R1	fictional staging build A; Chromium desktop 1280x800	fresh draft; step 2; select Continue	15	Review opens and Saving clears	Review appeared and Saving cleared after 6 seconds	not_reproduced_in_this_run	none; fictional example
+QA-01	QA-01-R1	""	""	""	""	""	""	""
+QA-02	QA-02-R2	""	""	""	""	""	""	""
+QA-03	QA-03-R1	""	""	""	""	""	""	""
