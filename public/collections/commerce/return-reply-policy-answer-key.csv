@@ -1,0 +1,4 @@
+ticket_id,review_status,policy_clause,evidence_or_next_step
+DEMO-101,mismatch,2,The draft says 60 days; the approved rule allows requests within 30 days of delivery.
+DEMO-102,needs_decision,4,Check final-sale status before making an eligibility promise.
+DEMO-103,no_issue_found,2;5,The reply describes the request window without approving a refund.
