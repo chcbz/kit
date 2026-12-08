@@ -447,6 +447,14 @@ globalThis.KitPack=(()=>{
    ['left','Measured left blank margin in mm','3.50','number'],['right','Measured right blank margin in mm','3.00','number'],
    ['minLeft','Required left modules, from your specification','11','number'],['minRight','Required right modules, from your specification','7','number'],
    ['uncertainty','Optional bound ± mm on each measured length','0','number']],
+  quickDemos:{
+   ean13Symmetric:{module:'0.254',left:'2.286',right:'2.371',minLeft:'11',minRight:'7',uncertainty:'0'},
+   ean13Redistributed:{module:'0.254',left:'2.794',right:'1.863',minLeft:'11',minRight:'7',uncertainty:'0'}
+  },
+  isFictionalRun(values){
+   return Object.values(this.quickDemos).some(demo=>Object.entries(demo)
+    .every(([key,value])=>Number(values[key])===Number(value)));
+  },
   normalizeExample(key,value){return key==='uncertainty'&&value===''?'0':value;},
   run({module,left,right,minLeft,minRight,uncertainty}){
    const width=mm(module,'Module width'),bound=mm(String(uncertainty??'').trim()||'0','Measurement bound',true);

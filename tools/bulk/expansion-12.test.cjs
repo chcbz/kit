@@ -13,6 +13,16 @@ test('barcode quiet zones preserve side-specific limits and exact millimetres',(
  assert.throws(()=>t.run({...x,minLeft:'0.5'}),/whole number/);
 });
 
+test('same-width bwip-js EAN-13 samples differ at the exact left minimum',()=>{
+ const t=tools.get('linear-barcode-quiet-zone-proof');
+ assert.equal(t.run(t.quickDemos.ean13Symmetric),
+  'Left: 2.286 mm measured; 2.794 mm required; 0.508 mm short\nRight: 2.371 mm measured; 1.778 mm required; meets supplied minimum');
+ assert.equal(t.run(t.quickDemos.ean13Redistributed),
+  'Left: 2.794 mm measured; 2.794 mm required; meets supplied minimum\nRight: 1.863 mm measured; 1.778 mm required; meets supplied minimum');
+ assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'2.7940',uncertainty:''}),true);
+ assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'2.700'}),false);
+});
+
 test('creep respects both anchors and uses half the spread creep for each page',()=>{
  const t=tools.get('saddle-stitch-creep-shift-table'),x=fields(t);
  assert.equal(t.run(x),t.expected);
