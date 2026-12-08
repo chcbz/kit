@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A matching InDesign page size is not an EPUB sign-off</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</guid>
+      <pubDate>Tue, 08 Dec 2026 13:49:00 +0000</pubDate>
+      <description>Use a fictional mixed-size IDML and a blank handoff worksheet. Identify the mismatched source page, then explicitly record whether the final EPUB reading order and target reader were checked.</description>
+      <category>Print and EPUB handoff</category>
+    </item>
+    <item>
       <title>A completed Wix import is not a verified catalog</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#wix-import-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#wix-import-readback</guid>
