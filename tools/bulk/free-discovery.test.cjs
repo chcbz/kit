@@ -1440,7 +1440,9 @@ test('CSV line locator keeps original physical spans when an Excel separator dec
     assert.doesNotMatch(result.text,/PRIVATE|continuation/);
     assert.equal(tool.reviewCsv(input),
       'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status\r\nrecord,1,1,2,2,2,matched\r\ndata,1,2,3,4,2,matched\r\nline,4,2,3,4,2,matched\r\nline,1,,1,1,,excel_separator_directive\r\nnonblank-data,2,3,5,5,2,matched\r\n');
-    assert.match(tool.run({...input,delimiter:'semicolon'}),/line=1 → Source record 1: physical line 1/);
+    assert.match(tool.run({...input,where:'line=1,record=2',delimiter:'semicolon'}),/line=1 → Source record 1: physical line 1/);
+    assert.throws(()=>tool.run({...input,delimiter:'semicolon'}),/header-relative lookups.*Allow leading Excel sep=/i);
+    assert.throws(()=>tool.reviewCsv({...input,where:'nonblank-data=1',delimiter:'semicolon'}),/header-relative lookups/i);
     assert.throws(()=>tool.run({...input,delimiter:'excel-comma'}),/disagrees/);
   }
   for(const [character,mode] of [[',','excel-comma'],['\t','excel-tab']]){
@@ -1449,6 +1451,7 @@ test('CSV line locator keeps original physical spans when an Excel separator dec
   }
   assert.match(tool.run({data:'id;note\n1;test',where:'data=1',delimiter:'excel-semicolon'}),/physical line 2/);
   assert.match(tool.run({data:'"sep=";\nid;note',where:'record=1',delimiter:'excel-semicolon'}),/physical line 1/);
+  assert.match(tool.run({data:'"sep=";\nid;note',where:'data=1',delimiter:'semicolon'}),/physical line 2/);
   assert.throws(()=>tool.run({data:'sep=;\n',where,delimiter:'excel-semicolon'}),/not followed by a header/);
   assert.throws(()=>tool.run({data:'sep=|\nfixture',where,delimiter:'excel-semicolon'}),/declares a pipe/);
   assert.throws(()=>tool.run({data:'sep=;\nid;memo\n'+ 'X'.repeat(1000000),where,delimiter:'excel-semicolon'}),/at most 1,000,000 characters/);

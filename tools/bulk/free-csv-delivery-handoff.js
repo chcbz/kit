@@ -138,6 +138,9 @@ function locateRecords({data,where,delimiter='comma'}){
     return [m[1],uint(m[2],'Lookup position')];
   });
   const headerExcluded=positions.some(([kind])=>kind==='data'||kind==='nonblank-data');
+  if(headerExcluded&&!mode.startsWith('excel-')&&leadingExcelCsvDirective.test(raw)){
+    throw Error('The first line looks like an Excel sep= directive. For header-relative lookups, choose the matching “Allow leading Excel sep=” mode. If it is a literal header, quote the sep= field.');
+  }
   const layout=mode.startsWith('excel-')?csvHeaderLayout(raw,mode):{data:raw,sep:dialect(mode),lineOffset:0};
   const a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
     {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
@@ -1522,10 +1525,11 @@ function pgCopyHeader({data,expected,delimiter='comma'}){
   return {count:row.fields,wanted:names.length,findings};
 }
 const excelCsvDirective=/^sep=([,;\t|])$/i;
+const leadingExcelCsvDirective=/^\ufeff?(sep=[,;\t|])(?:\r\n|\n|\r|$)/i;
 function csvHeaderLayout(data,delimiter){
   const raw=String(data??''),mode=String(delimiter??''),extended=mode.startsWith('excel-');
   const sep=dialect(extended?mode.slice(6):mode);
-  const first=/^\ufeff?(sep=[,;\t|])(?:\r\n|\n|\r|$)/i.exec(raw);
+  const first=leadingExcelCsvDirective.exec(raw);
   if(!first)return {data:raw,sep,lineOffset:0};
   const declared=excelCsvDirective.exec(first[1])[1];
   if(declared==='|')throw Error('The leading sep= line declares a pipe. Only comma, semicolon, and tab are supported.');
