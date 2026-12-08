@@ -94,6 +94,17 @@ test('rejects non-web schemes, credentials, padding, backslashes and malformed e
  assert.throws(()=>t.validateCsvFile('src','a,b,c\nx,y,z'),/use three columns/i);
  assert.throws(()=>t.validateCsvFile('src','product_name,price,product_url\nItem,10'),/line 2/);
 });
+test('follow-up lists every physical start line in each shared URL group without inventing pairs',()=>{
+ const h='product_name,price,product_url';
+ const src=[h,'"PRIVATE\nblue",,https://example.test/shared','Other,4,https://example.test/other','PRIVATE red,9,https://example.test/shared'].join('\r\n');
+ const reference=[h,'Other,4,https://example.test/other','PRIVATE green,8,https://example.test/shared'].join('\n');
+ const draft=t.findingPositionLists({src,reference}).followup;
+ assert.match(draft,/\[reference_pair_ambiguous\][^\n]*\n- Capture lines 2, 5; reference line 3 \(not paired\)/);
+ assert.doesNotMatch(draft,/PRIVATE|example\.test|Capture line 2 \/ Reference line 3/);
+ assert.match(t.reviewCsv({src,reference}),/^2,3,,,reference_pair_ambiguous\r?$/m);
+ const second=t.findingPositionLists({src:reference,reference:src}).followup;
+ assert.match(second,/- Capture line 3; reference lines 2, 5 \(not paired\)/);
+});
 test('optional supplied reference compares unique literal links, with stable positions and no source values',()=>{
  const hdr='product_name,price,product_url';
  const src=[hdr,'PrivateX,USD 1.00,https://capture.test/a?var=1','B,EUR 5,https://capture.test/b',

@@ -1013,7 +1013,7 @@ globalThis.KitPack=(()=>{
   return {rows:rows.length,pages:pages.size,distinct:seen.size,max,expected,findings};
  }
  function compareCapture(capture,reference){
-  const a=capture.groups,b=reference.groups,findings=[];
+  const a=capture.groups,b=reference.groups,findings=[],ambiguousGroups=new Map();
   let equal=0,checked=0,ambiguous=0,incomplete=0,captureOnly=0,referenceOnly=0;
   for(const key of new Set([...a.keys(),...b.keys()])){
    const x=a.get(key)||[],y=b.get(key)||[], lines=[x[0]?.line||'',y[0]?.line||''];
@@ -1022,7 +1022,9 @@ globalThis.KitPack=(()=>{
     findings.push([...lines,x.length?'not_in_reference':'not_in_capture']);continue;
    }
    if(x.length>1||y.length>1){
-    ambiguous++;findings.push([...lines,'reference_pair_ambiguous']);continue;
+    ambiguous++;
+    ambiguousGroups.set(lines[0],{capture:x.map(row=>row.line),reference:y.map(row=>row.line)});
+    findings.push([...lines,'reference_pair_ambiguous']);continue;
    }
    let changed=false,missing=false;
    for(const field of ['name','price']){
@@ -1033,7 +1035,7 @@ globalThis.KitPack=(()=>{
    if(missing)incomplete++;
    else {checked++;if(!changed)equal++;}
   }
-  return {equal,checked,ambiguous,incomplete,captureOnly,referenceOnly,findings};
+  return {equal,checked,ambiguous,incomplete,captureOnly,referenceOnly,findings,ambiguousGroups};
  }
  function captureReport({src,reference}){
   const capture=catalogCapture(src);
@@ -1057,16 +1059,20 @@ globalThis.KitPack=(()=>{
   name_differs:'Which name text was captured under the agreed scope?',
   price_differs:'Were the market, capture time and displayed price conditions the same?'
  };
- function captureFollowup(rows,hasReference,fictional){
+ function captureFollowup(rows,comparison,fictional){
   if(!rows.length)return '';
   const groups=new Map();
+  const setPosition=(side,lines)=>side+' '+(lines.length===1?'line ':'lines ')+lines.join(', ');
   for(const [left,right,leftFirst,rightFirst,issue] of rows){
    const position=(side,line,first)=>line?side+' line '+line+(first?' (group starts at line '+first+')':''):'';
    if(!groups.has(issue))groups.set(issue,[]);
-   groups.get(issue).push([position('Capture',left,leftFirst),position('Reference',right,rightFirst)].filter(Boolean).join(' / '));
+   const ambiguous=issue==='reference_pair_ambiguous'?comparison.ambiguousGroups.get(left):null;
+   groups.get(issue).push(ambiguous
+    ?setPosition('Capture',ambiguous.capture)+'; '+setPosition('reference',ambiguous.reference)+' (not paired)'
+    :[position('Capture',left,leftFirst),position('Reference',right,rightFirst)].filter(Boolean).join(' / '));
   }
   return [fictional?'FICTIONAL EXAMPLE — Catalog follow-up':'Catalog follow-up — automated draft',
-   hasReference?'Scope: capture and supplied reference. Confirm they were collected independently for the same market and time window.':'Scope: capture only. No reference comparison was run.',
+   comparison?'Scope: capture and supplied reference. Confirm they were collected independently for the same market and time window.':'Scope: capture only. No reference comparison was run.',
    'Use physical start lines in the unchanged files. Review before forwarding. This draft does not verify the live shop or approve the delivery.',
    ...[...groups].flatMap(([issue,positions])=>['','['+issue+'] '+captureQuestions[issue],...positions.map(line=>'- '+line)])].join('\n');
  }
@@ -1778,7 +1784,7 @@ globalThis.KitPack=(()=>{
     return ['capture_line,reference_line,capture_group_first_line,reference_group_first_line,issue',...rows.map(x=>x.join(','))].join('\r\n')+'\r\n';
    },
    findingPositionLists(input){
-    const {capture,ref,rows}=captureReport(input),positions=new Map();
+    const {capture,ref,cmp,rows}=captureReport(input),positions=new Map();
     let preview;
     for(const [index,[left,right]] of rows.entries()){
      if(index===80)preview=[...positions.values()];
@@ -1792,7 +1798,7 @@ globalThis.KitPack=(()=>{
      ['coverage',['not_in_reference','not_in_capture','blank_url','invalid_url']]
     ].filter(([,codes])=>codes.some(code=>issues.has(code))).map(([name])=>name);
     return {preview:preview||[...positions.values()],all:positions,hasOverflow:preview!==undefined,actions,
-     followup:captureFollowup(rows,Boolean(ref),this.isFictionalRun(input))};
+     followup:captureFollowup(rows,cmp,this.isFictionalRun(input))};
    },
    findingPositions(input){
     return this.findingPositionLists(input).preview;

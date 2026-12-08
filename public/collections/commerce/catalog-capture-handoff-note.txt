@@ -7,7 +7,7 @@ included in this handoff. This is not a live catalog check.
 1. Capture line 2 / reference line 2 — displayed price differs.
    Question: Which source snapshot was approved for this market and time?
 
-2. Capture lines 3 and 4 / reference line 3 — same URL is repeated.
+2. Capture lines 3 and 4; reference line 3 — same URL, not paired.
    Question: Do the rows describe different variants or captures taken
    at different times? Confirm that before choosing or deleting a row.
 
