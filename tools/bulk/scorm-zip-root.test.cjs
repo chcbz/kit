@@ -1,5 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs'),{runInNewContext}=require('node:vm');
 require('./free-zip-handoff.js');
 const {zipMembers}=require('../../ops/epub-opf-fixture.cjs');
 const tool=globalThis.KitPack.find(t=>t.id==='scorm-zip-root-manifest-check');
@@ -61,4 +62,32 @@ test('both published archive fixtures are excluded from real-use metrics',async(
   assert.equal(tool.isFictionalRun({entries:entries+'\ncourse.js'}),false);
  }
  assert.match(tool.run({entries:root,launch:'launch/index.html'}),/Exact root manifest entries: 1\.[\s\S]*Exact launch path entries: 1\./);
+});
+
+test('a rejected replacement ZIP holds previous names until an explicit recovery',async()=>{
+ const element=(state={})=>({listeners:{},...state,
+  addEventListener(name,fn){this.listeners[name]=fn;},
+  dispatchEvent(event){return this.listeners[event.type]?.(event);}});
+ const main=element(),pick=element({dataset:{},closest:()=>main}),run=element({focus(){}});
+ const entries=element({value:'imsmanifest.xml\nfirst.html'}),reuse=element({hidden:true}),status=element();
+ const nodes={'scorm-zip-file':pick,'f-entries':entries,'scorm-zip-status':status,'tool-run':run,
+  'scorm-zip-reuse':reuse,'f-launch':element({value:'first.html'})};
+ runInNewContext(readFileSync(require.resolve('./scorm-zip-entry-import.js'),'utf8'),{KitPack:[tool],Event,
+  document:{getElementById:id=>nodes[id],querySelectorAll:()=>[]}});
+ const open=blob=>{pick.files=[blob];return pick.dispatchEvent(new Event('change'));};
+ const failed=new Blob(['not a ZIP']);
+ await open(failed);
+ assert.equal(entries.value,'imsmanifest.xml\nfirst.html');
+ assert.equal(run.disabled,true);
+ assert.equal(reuse.hidden,false);
+ nodes['f-launch'].dispatchEvent(new Event('input'));
+ assert.equal(run.disabled,true);
+ reuse.dispatchEvent(new Event('click'));
+ assert.equal(run.disabled,false);
+ assert.match(status.textContent,/previous entry names, not the failed ZIP/);
+ await open(failed);
+ await open(file('imsmanifest.xml','new.html'));
+ assert.equal(entries.value,'imsmanifest.xml\nnew.html');
+ assert.equal(run.disabled,false);
+ assert.equal(reuse.hidden,true);
 });

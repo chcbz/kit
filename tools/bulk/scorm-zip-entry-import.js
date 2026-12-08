@@ -5,12 +5,22 @@
  const tool=globalThis.KitPack?.find(t=>t.id===(pick?.dataset.tool||'scorm-zip-root-manifest-check'));
  if(!pick||!entries||!status||!run||!tool)return;
  const launch=tool.id==='scorm-zip-root-manifest-check'?el('f-launch'):null;
+ const reuse=el('scorm-zip-reuse');
  let launchIsExample=Boolean(launch?.value);
  launch?.addEventListener('input',()=>{launchIsExample=false;});
- if(launch)pick.closest('main')?.addEventListener('kit:example-loaded',()=>{launchIsExample=true;});
- let revision=0,reading=false, pausedDemos=[];
- const finish=()=>{if(reading){reading=false;run.disabled=false;for(const button of pausedDemos)button.disabled=false;pausedDemos=[];}};
- const invalidate=()=>{revision++;finish();status.textContent='';};
+ let revision=0,reading=false,held=false,pausedDemos=[];
+ const finish=()=>{if(reading){reading=false;run.disabled=held;for(const button of pausedDemos)button.disabled=false;pausedDemos=[];}};
+ const invalidate=()=>{
+  revision++;
+  if(held){held=false;reuse.hidden=true;run.disabled=false;}
+  finish();status.textContent='';
+ };
+ if(launch)pick.closest('main')?.addEventListener('kit:example-loaded',()=>{launchIsExample=true;invalidate();});
+ reuse?.addEventListener('click',()=>{
+  if(!held)return;
+  invalidate();status.textContent='Using the previous entry names, not the failed ZIP. Select Run to review them.';
+  run.focus();
+ });
  entries.addEventListener('input',invalidate);
  for(const id of ['tool-example','tool-clear-example'])el(id)?.addEventListener('click',invalidate);
  pick.addEventListener('change',async()=>{
@@ -39,7 +49,11 @@
     clearLaunch?'Example launch path cleared. Select Run for a root-only check, or enter the actual launch path.':
     launch?.value&&!launchIsExample?'Your entered launch path was kept. Confirm it applies to this ZIP, then select Run.':
     'Review the optional launch path, then select Run.');
-  }catch(error){if(current===revision)status.textContent=error.message+' Existing entry names were kept.';}
+  }catch(error){if(current===revision){
+   held=Boolean(reuse);
+   if(held)reuse.hidden=!entries.value.trim();
+   status.textContent=error.message+' Existing entry names were kept.'+(held?' Open another ZIP, or edit the entry names to continue.':'');
+  }}
   finally{if(current===revision)finish();}
  });
  pick.disabled=false;
