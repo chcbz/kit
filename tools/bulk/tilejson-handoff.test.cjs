@@ -80,10 +80,14 @@ test('tile zoom CSV returns every layer position in input order and explicit who
   assert.equal(csv,h+'6,1,below_layer_min\r\n6,2,above_layer_max\r\n6,3,within_declared_limits\r\n6,4,layer_limit_omitted\r\n6,5,invalid_layer_metadata\r\n');
   assert.doesNotMatch(csv,/private_layer|private\.example/);
   assert.equal(layerTool.detailCsv({capture}),h+',,zoom_not_supplied\r\n');
+  assert.equal(layerTool.detailCsv({capture,checkZoom:'0'}),h+'0,,outside_tileset_range\r\n');
   assert.equal(layerTool.detailCsv({capture,checkZoom:'13'}),h+'13,,outside_tileset_range\r\n');
   const bad=JSON.stringify(await layers({minzoom:12,maxzoom:5,vector_layers:[{}]}));
   assert.equal(layerTool.detailCsv({capture:bad,checkZoom:'6'}),h+'6,,invalid_tileset_range\r\n');
-  assert.throws(()=>layerTool.detailCsv({capture,checkZoom:'6.5'}),/whole tile zoom/);
+  for(const checkZoom of ['1e','6.5','31','-1','zoom 6']){
+    assert.throws(()=>layerTool.run({capture,checkZoom}),/whole tile zoom/);
+    assert.throws(()=>layerTool.detailCsv({capture,checkZoom}),/whole tile zoom/);
+  }
 });
 test('fixture isolates first vector layer; exports only position and fixed code',async()=>{
   const capture=await layerFile(layerTool.fixture);
