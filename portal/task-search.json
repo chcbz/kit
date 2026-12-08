@@ -1,4 +1,5 @@
 {
+  "tools/bigquery-ndjson-physical-record-review": ["OpenChronology chronstream event spans two lines", "NDJSON second header valid object wrong stream position", "JSON Lines BigQuery first invalid physical line", "OpenChronology chronstream 事件跨两行", "NDJSON 第二个头部对象合法但流位置错误", "BigQuery JSONL 定位源文件报错行"],
   "tools/woo-csv-variation-parent-preflight": ["WooCommerce CSV parent blank orphan variation product import", "WooCommerce variations imported but not linked to parent SKU", "WooCommerce CSV 变体 Parent 空白 导入失去父商品", "WooCommerce 商品导入 变体 找不到父 SKU CSV"],
   "tools/refund-unit-ceiling": ["Spree pending return requests exceed original units same order line", "combine pending returns before refund quantity check", "同一订单行 两笔待退 退货超量 Spree", "合并多笔退货申请 核对剩余可退数量"],
   "tools/gettext-po-source-duplicate-key-review": ["msgfmt duplicate message definition original PO line", "find duplicate msgctxt msgid directly in UTF-8 PO file", "PO 文件重复 msgctxt msgid 源行", "gettext 编译前定位重复消息所在行"],

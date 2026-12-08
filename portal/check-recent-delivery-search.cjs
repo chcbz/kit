@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',baseline=process.argv.includes('--baseline');
 const cases=[
+ ['bigquery-ndjson-physical-record-review','commerce','OpenChronology chronstream event spans two lines','OpenChronology chronstream 事件跨两行'],
+ ['bigquery-ndjson-physical-record-review','commerce','NDJSON second header valid object wrong stream position','NDJSON 第二个头部对象合法但流位置错误'],
  ['podcast-opml-feed-url-preflight','media','FreshRSS OPML subscription address missing after import','FreshRSS 导入 OPML 后订阅地址丢失'],
  ['ofx-fitid-account-scope-check','commerce','OFX same FITID different bank accounts duplicate only within account','OFX 不同银行账户相同 FITID 仅检查账户内重复'],
  ['csv-import-header-collision-review','commerce','compare CSV source with TSV importer header','CSV 源文件和 TSV 回读表头核对'],
@@ -25,7 +27,7 @@ const cases=[
   });
   const search=p.getByRole('searchbox'),first=p.locator('.grid [data-tool]:visible h3 a').first();
   for(const [i,prefix] of ['', '/zh'].entries()){
-   for(const [tool,category,...terms] of cases){
+   for(const [tool,category,...terms] of cases.filter(([id])=>!process.env.KIT_SEARCH_TOOL||id===process.env.KIT_SEARCH_TOOL)){
     const query=terms[i];
     for(const location of [prefix+'/',prefix+'/collections/'+category+'/']){
      assert.equal((await p.goto(site+location)).status(),200);
