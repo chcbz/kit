@@ -1,0 +1,6 @@
+sample_key,field_type,source_row,import_review,saved_record,price_currency,description,image,follow_up
+sample-a,Product,2,no_error_shown,present,match,match,match,none_for_sample
+sample-b,Variant,3,error_shown,not_checked,not_checked,not_checked,not_checked,resolve_import_error_before_retry
+sample-c,Product,4,no_error_shown,present,match,match,pending,recheck_image_after_processing
+sample-d,Product,5,no_error_shown,present,mismatch,match,match,confirm_destination_currency_and_price
+sample-e,Product,6,no_error_shown,not_checked,not_checked,not_checked,not_checked,capture_destination_record

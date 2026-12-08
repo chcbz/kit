@@ -20,6 +20,17 @@
   <h1>Read the export back before sending the same file to another team</h1>
   <p>Working with bank data? Start with the <a href="/collections/commerce/bank-csv-import-checklist.html">bank CSV import reconciliation checklist</a> to pick the relevant check before or after import.</p>
   <p>Did the import report success but some records seem missing? <a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Compare submitted keys, per-row receipts and an independent saved export</a>. Download a handoff with only source lines and issue codes.</p>
+  <section aria-labelledby="wix-import-readback">
+    <h2 id="wix-import-readback">Wix store to store: an import without errors is not a verified catalog</h2>
+    <p>Start with a small batch of physical products and a known variant. Save the source export, the destination’s <a href="https://support.wix.com/en/article/wix-stores-importing-products-to-wix-stores">blank Wix import template for another store</a>, and the exact file submitted. Wix documents a limit of 5,000 <em>rows</em> per CSV, not 5,000 products; product and variant rows take space in the same file. The product <code>handleId</code> is shared with its variants, so it is not by itself a unique variant key.</p>
+    <p><a href="wix-catalog-import-readback.csv" download>Download the blank readback worksheet (CSV)</a> or <a href="wix-catalog-import-readback-example.csv" download>open the five-row fictional example</a>. These are manually completed worksheets, not Wix import files. Assign local sample keys and keep evidence with the operator; don’t paste store credentials or private URLs into a shared worksheet.</p>
+    <ol>
+      <li><strong>Preserve the import review.</strong> If Wix shows an error, retain the product or variant it names. Wix says you can proceed without correcting errors, in which case it imports only products without errors. A row without a reported error is not proof the record was saved.</li>
+      <li><strong>Read the destination back.</strong> Check the sampled record and then the fields separately against the approved migration: price and destination currency together, description, and the intended images. If you did not open the saved record, mark it <code>not_checked</code>; do not infer field matches from a successful import review.</li>
+      <li><strong>Recheck pending images.</strong> Wix says image uploads can take up to an hour for large imports. Record the observation time privately, use <code>pending</code> while processing, and recheck rather than reimporting the entire batch just because the images are not yet visible.</li>
+    </ol>
+    <p>In the example, one sample matches the checked fields, one variant has an explicit review error, one image is pending, one price/currency check differs, and one destination record was never checked. This is a fictional acceptance exercise, not a Wix test result or a guarantee about the rest of a catalog.</p>
+  </section>
   <section aria-labelledby="csv-inferred-type-order">
     <h2 id="csv-inferred-type-order">An inferred type can land on the wrong field</h2>
     <p>In <a href="https://github.com/apache/iotdb/issues/19576">Apache IoTDB issue #19576</a>, a new boolean CSV field placed early in the header was appended to the tablet’s list of names, but its type was inserted earlier in the type list. The two lists had the same length. The issue reports a failed import in the early-column case and a successful control with the new column last.</p>

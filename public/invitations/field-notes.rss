@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A completed Wix import is not a verified catalog</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#wix-import-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#wix-import-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 13:20:00 +0000</pubDate>
+      <description>Use a blank worksheet and a five-row exercise to separate review errors, unverified saved records, price or currency differences, and images still processing.</description>
+      <category>Store migration acceptance</category>
+    </item>
+    <item>
       <title>A workbook refresh can keep the wrong rows at the right count</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#spreadsheet-refresh-stale-rows</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#spreadsheet-refresh-stale-rows</guid>
