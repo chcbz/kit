@@ -1,0 +1,3 @@
+case,fixture,upstream_revision,expected_framing_lines,expected_receiver_lines,expected_rule,upstream_stage_hint,receiver_version,observed_framing_lines,observed_receiver_lines,observed_receiver_rule,observed_receiver_stage
+split_event,framing-split-event.chronstream,92c3533d446b501c4d18d4728e6739824e3030f8,2;3,2;3,line-not-complete-json,framing,,,,,
+second_header,second-header.chronstream,92c3533d446b501c4d18d4728e6739824e3030f8,none,2,header-after-line-1,stream (provisional),,,,,
