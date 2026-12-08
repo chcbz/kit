@@ -296,6 +296,22 @@
   const print = id === 'print-size-check';
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
+  const ownedBareBookmarks = {
+    'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example'],
+    'epub-rootfile-path-readback':['#rootfile-case-example'],
+    'sku-case-collision':['#sku-case-handoff'],
+    'jpeg-icc-app2-segment-coverage':['#local-jpeg-header'],
+    'json-pointer-exact-value-readback':['#form-null-readback'],
+    'wcag-focus-indicator-area-budget':['#screenshot-scale'],
+    'gerber-job-zip-layer-readback':['#one-zip'],
+    'music-bars-runtime':['#music-tempo-lesson'],
+    'encode-size-budget':['#check-export-size'],
+    'chapter-ffmetadata':['#avi-chapters','#chapter-readback','#podcast-rss-chapters'],
+    'bwf-bext-time-reference-handoff':['#bwf-clock-example'],
+    'label-pitch-drift':['#verify-label-pitch'],
+    'shapefile-dbf-cpg-encoding-readback':['#cpg-sidecar-example'],
+    'panorama-tile-budget':['#capture-check'],
+  };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
   const validLocation = redirectReview
     ? (!location.search || entry !== null) && ['', '#review-scope','#new-conflicts'].includes(location.hash)
@@ -332,6 +348,7 @@
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
       location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide')
     : (!location.search || entry !== null) && (!location.hash || ['#example','#worked-example'].includes(location.hash) ||
+      (!location.search && Object.hasOwn(ownedBareBookmarks,id) && ownedBareBookmarks[id].includes(location.hash)) ||
       (id === 'campaign-tag-coverage' && ['#campaign-csv-input','#umami-campaign-example'].includes(location.hash)) ||
       (id === 'epub-nav-page-list-declaration-review' && location.hash === '#readest-page-list-example') ||
       (id === 'wmts-tile-matrix-limits-readback' && location.hash === '#openlayers-layer-edge') ||

@@ -4353,7 +4353,18 @@ if(!redirectDeskCsp||redirectDeskScripts.length!==1||!redirectDeskScripts.every(
 const [ownedEntryIds]=JSON.parse(entryRegistrations[0]);
 const ownedAnalytics=new vm.Script(fs.readFileSync(path.join(ROOT,'portal/tool-analytics-v1.js'),'utf8'));
 const checkedOwnedLocations=new Set();
-let ownedTaggedLinks=0;
+function ownedLandingMessage(href,id){
+  const load=[],messages=[];
+  const frame={setAttribute(){},addEventListener(kind,fn){if(kind==='load')load.push(fn);},
+    contentWindow:{postMessage(message){messages.push(message);}}};
+  const page={dataset:{kitId:id},append(element){if(element===frame)for(const fn of load)fn();},
+    addEventListener(){},querySelectorAll(){return [];}};
+  ownedAnalytics.runInNewContext({location:new URL(href,'https://kit.chcbz.net'),URLSearchParams,
+    navigator:{},localStorage:{getItem(){return null;}},document:{querySelector(){return page;},
+      createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
+  return JSON.stringify(messages);
+}
+let ownedTaggedLinks=0,ownedBareLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
   const source=fs.readFileSync(path.join(ROOT,'public',file),'utf8');
   const pattern=new RegExp('/tools/([a-z0-9-]+)/\\?via='+tag+'(?=[#"&<\\s])[^"<\\s]*','g');
@@ -4362,16 +4373,16 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
     if(checkedOwnedLocations.has(href))continue;
     checkedOwnedLocations.add(href);
     if(!ownedEntryIds.includes(id))fail(file,'tagged '+tag+' link lacks page and relay registration for '+id);
-    const load=[],messages=[];
-    const frame={setAttribute(){},addEventListener(kind,fn){if(kind==='load')load.push(fn);},
-      contentWindow:{postMessage(message){messages.push(message);}}};
-    const page={dataset:{kitId:id},append(element){if(element===frame)for(const fn of load)fn();},
-      addEventListener(){},querySelectorAll(){return [];}};
-    ownedAnalytics.runInNewContext({location:new URL(href,'https://kit.chcbz.net'),URLSearchParams,
-      navigator:{},localStorage:{getItem(){return null;}},
-      document:{querySelector(){return page;},createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
-    if(JSON.stringify(messages)!==JSON.stringify([['kit-ga-v1',id,'page_view',label]]))
+    if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view',label]]))
       fail(file,'analytics does not admit the exact tagged URL: '+href);
+  }
+  for(const [,href,id] of source.matchAll(/(?:href="|<link>)(?:https:\/\/kit\.chcbz\.net)?(\/tools\/([a-z0-9-]+)\/#[a-z0-9-]+)(?=["<])/g)){
+    if(!measured.has(id))continue;
+    ownedBareLinks++;
+    if(checkedOwnedLocations.has(href))continue;
+    checkedOwnedLocations.add(href);
+    if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']]))
+      fail(file,'analytics does not admit the exact public bookmark: '+href);
   }
 }
 const csvGuidePaths=['collections/commerce/csv-duplicate-header-case.html','collections/commerce/csv-blank-records-pandas.html','collections/commerce/spreadsheet-export-readback.html','collections/commerce/woocommerce-csv-update-identity.html'];
@@ -4416,7 +4427,7 @@ const registrations=analyticsFiles.map(asset=>{
   return [...ids].sort().join('\n');
 });
 if(registrations[0]!==registrations[1])fail('tool analytics','page and relay allowlists must agree');
-if(checkOnly){console.log('Validated '+report.length+' unique tool definitions, exact sample outputs and '+ownedTaggedLinks+' tagged invitation/RSS links.');process.exit(0);}
+if(checkOnly){console.log('Validated '+report.length+' unique tool definitions, exact sample outputs and '+ownedTaggedLinks+' tagged / '+ownedBareLinks+' untagged measured invitation/RSS bookmarks.');process.exit(0);}
 if(workflowStage){
   const pages=workflowStage.map(id=>{
     const rel='tools/'+id+'/index.html',html=artifacts.get(rel);
