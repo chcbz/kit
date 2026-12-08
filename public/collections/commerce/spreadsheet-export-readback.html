@@ -20,6 +20,17 @@
   <h1>Read the export back before sending the same file to another team</h1>
   <p>Working with bank data? Start with the <a href="/collections/commerce/bank-csv-import-checklist.html">bank CSV import reconciliation checklist</a> to pick the relevant check before or after import.</p>
   <p>Did the import report success but some records seem missing? <a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Compare submitted keys, per-row receipts and an independent saved export</a>. Download a handoff with only source lines and issue codes.</p>
+  <section aria-labelledby="csv-inferred-type-order">
+    <h2 id="csv-inferred-type-order">An inferred type can land on the wrong field</h2>
+    <p>In <a href="https://github.com/apache/iotdb/issues/19576">Apache IoTDB issue #19576</a>, a new boolean CSV field placed early in the header was appended to the tablet’s list of names, but its type was inserted earlier in the type list. The two lists had the same length. The issue reports a failed import in the early-column case and a successful control with the new column last.</p>
+    <p>To see what a positional check can catch, use this fictional receiving row in the order <code>station, reading, needs_service</code>. Open <a href="/tools/json-schema-prefixitem-type-review/#input-heading">the local prefix-type checker</a> and paste these inputs:</p>
+    <ul>
+      <li><strong>Instance array JSON:</strong> <code>["station-a",42,true]</code></li>
+      <li><strong>Prefix type names:</strong> <code>["string","boolean","integer"]</code>. Enter <code>forbid</code> for tail items and run. The number and boolean positions should both be flagged.</li>
+      <li><strong>Control:</strong> Leave the row unchanged, switch the type list to <code>["string","integer","boolean"]</code>, and run again. Both findings should disappear.</li>
+    </ul>
+    <p>This checks an already typed row against an observed type order; it does not import CSV, infer types, or validate an IoTDB table. For a real handoff, capture the receiver’s emitted name, type and category together and check a known row. Two swapped fields of the same type need a separate name or value check. Verify the accepted rows in the target before running the full batch.</p>
+  </section>
   <h2 id="date-and-id">Check dates and identifiers before trusting visible values</h2>
   <p id="xlsx-date-settings">Before blaming the importer, <a href="/tools/xlsx-workbook-date-system-readback/">open the XLSX and read the actual date system</a>. The file may declare 1904, explicitly declare 1900, or default to 1900 because its metadata is missing. A correct declaration still does not prove the receiving importer honored it. Check a known, unambiguous business date before using the whole export.</p>
   <p>Comparing two writer versions? <a href="/tools/xlsx-workbook-date-system-readback/#written-date-declarations">Compare the four written states</a>. An explicit false flag, a properties element with no flag, and no properties element all resolve to 1900. If the epoch is the same, check the actual imported cell before attributing the difference to a date-system change.</p>

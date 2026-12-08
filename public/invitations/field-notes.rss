@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>An inferred CSV type can land on the wrong field</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-inferred-type-order</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-inferred-type-order</guid>
+      <pubDate>Tue, 08 Dec 2026 12:31:11 +0000</pubDate>
+      <description>Compare a fictional typed row with two type orders. Both orders have three entries, but one assigns the boolean and integer to the wrong positions. Check names and categories separately.</description>
+      <category>CSV delivery acceptance</category>
+    </item>
+    <item>
       <title>PrettyTable can mistake a skipped CSV preamble for the header</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</guid>
