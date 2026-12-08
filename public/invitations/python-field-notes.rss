@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>Kit Field Notes: Python</title>
+    <link>https://kit.chcbz.net/invitations/#python-field-notes</link>
+    <description>Short, reproducible Python examples about reading data back and checking what an importer actually preserved.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>PrettyTable can mistake a skipped CSV preamble for the header</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 12:24:14 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>PrettyTable</category>
+      <description><![CDATA[
+        <p>PrettyTable 3.17.0 can read metadata as the header even after the caller has consumed that line. Automatic dialect detection samples from the current position, then rewinds to the beginning.</p>
+        <pre><code>from io import StringIO
+from prettytable import from_csv
+
+def at_header():
+    stream = StringIO("Report;Daily\nItem;Count\nMug;3\n", newline="")
+    stream.readline()
+    return stream
+
+print(from_csv(at_header()).field_names)
+print(from_csv(at_header(), delimiter=";").field_names)</code></pre>
+        <p>On Python 3.11 the first result is <code>['Report', 'Daily']</code>, and the explicit delimiter returns <code>['Item', 'Count']</code>. Check the exact header and the first intended record instead of just counting columns.</p>
+      ]]></description>
+    </item>
+    <item>
+      <title>Python DictReader can lose a repeated heading's first value</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#reproduce</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#reproduce</guid>
+      <pubDate>Mon, 07 Dec 2026 07:23:14 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python standard library</category>
+      <description><![CDATA[
+        <p>The same CSV record can contain three cells in a positional read but only two keys in a named read. No record disappears.</p>
+        <pre><code>import csv
+from io import StringIO
+
+data = "sku,price,price\nMUG-A,12.50,10.00\n"
+print(list(csv.reader(StringIO(data)))[1])
+print(next(csv.DictReader(StringIO(data))))</code></pre>
+        <p>The positional result keeps both prices. The dictionary has one <code>price</code> key with <code>10.00</code>. Check for duplicate names before mapping by name, and compare both intended values in the destination.</p>
+      ]]></description>
+    </item>
+    <item>
+      <title>pandas read_csv does not treat every empty-looking record as a blank line</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html</guid>
+      <pubDate>Mon, 07 Dec 2026 07:23:14 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>pandas</category>
+      <description><![CDATA[
+        <p>A physical blank line, two empty fields, and a blank line inside a quoted note are different things. Run this with pandas 2.3.3:</p>
+        <pre><code>from io import StringIO
+import pandas as pd
+
+text = 'id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done\n'
+for skip in (False, True):
+    frame = pd.read_csv(StringIO(text), engine="c", dtype=str,
+                        skip_blank_lines=skip, keep_default_na=False)
+    print(skip, len(frame))</code></pre>
+        <p>The result is <code>False 6</code> and <code>True 5</code>. The C engine in this version skips the literal blank record but retains the empty-field records and the quoted multiline note. Verify the engine and options used by the receiving workflow.</p>
+      ]]></description>
+    </item>
+  </channel>
+</rss>
