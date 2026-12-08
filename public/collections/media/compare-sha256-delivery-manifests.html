@@ -35,6 +35,7 @@
       <section>
         <h2>Use the same starting folder and path spelling</h2>
         <p>Pair lists taken from corresponding folder roots. For example, <code>./exports/picture.mov</code> and <code>exports/picture.mov</code> are different paths to this tool, even if the operating system resolves them to the same file. An unexpected pair of missing and extra entries can be a root, spelling, case or rename issue.</p>
+        <p>Still have the original ZIP? <a href="/tools/zip-delivery-case-collision-review/#report-archive-case">Check its stored filenames for case collisions before extracting it</a>. An extractor on a case-insensitive destination may not preserve both <code>Report.csv</code> and <code>report.csv</code> as separate files. The ZIP check reads entry names locally; it does not extract, hash or verify the bytes inside.</p>
         <p>Each UTF-8 line needs a full 64-digit hexadecimal SHA-256 hash, then two spaces (text mode) or a space and <code>*</code> (binary mode), then the path. Blank lines are ignored but still count toward row numbers. BSD tagged output, GNU escaped filename lines and duplicate paths are not accepted. If an export uses those formats, regenerate compatible lists for ordinary paths rather than stripping characters or changing names in a spreadsheet.</p>
         <p>Compare only the currently loaded lists. If a replacement file fails to open, its side is cleared; reopen a valid UTF-8 manifest or paste the correct text before running again. The other side is kept.</p>
       </section>
