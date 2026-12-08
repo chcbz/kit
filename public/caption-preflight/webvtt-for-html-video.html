@@ -78,6 +78,7 @@ Welcome!</code></pre>
 &lt;/video&gt;</code></pre>
       <p>Configure the CDN’s <code>.vtt</code> response to include <code>Content-Type: text/vtt</code> and <code>Access-Control-Allow-Origin: https://lessons.example</code>, using the actual page origin (scheme, host and port, no path). Reload and check that the final response has those headers and a body that starts with <code>WEBVTT</code>. A same-origin copy does not need a CORS header.</p>
       <p>The video’s <code>crossorigin</code> setting also changes how the video itself is fetched. If the video is on a different origin, verify that origin permits the request too. This anonymous recipe is not for captions or media that require cross-origin credentials. If you cannot change the hosting configuration, keep the caption track on the page’s origin instead.</p>
+      <p><a href="webvtt-cdn-readback.cjs" download>Download the local three-request test</a>. Run <code>node webvtt-cdn-readback.cjs</code> with Node.js 18 or later, then open the printed address. It serves the same fictional cue on two loopback ports: the same-origin and CORS-allowed requests should each load one cue; the cross-origin response without the permission header should report a track load error even though it returns HTTP 200. Press Ctrl+C when finished. It does not use your files, contact your CDN, play a video, or check timing.</p>
     </section>
     <section id="cue-ids" aria-labelledby="cue-ids-title">
       <h2 id="cue-ids-title">If captions render but a cue ID points to the wrong cue</h2>
