@@ -1,0 +1,4 @@
+3. Print the shipping label.
+1. Seal the carton.
+4. Attach the label to the carton.
+2. Weigh the sealed carton.

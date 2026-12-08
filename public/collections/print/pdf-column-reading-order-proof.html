@@ -23,7 +23,7 @@
       <p class="kicker">Worked example · PDF-to-TXT handoff</p>
       <h1>The TXT has every sentence, but in the wrong order</h1>
       <p>A PDF can contain selectable text, yet a plain export can mix instructions from two columns. A word count and a check for missing text will not catch this.</p>
-      <p><a href="#table-continuation">Checking a PDF table exported to CSV instead?</a></p>
+      <p><a href="#single-column-stream-order">Try a one-column PDF whose text is written out of order</a> · <a href="#table-continuation">Checking a PDF table exported to CSV instead?</a></p>
     </header>
     <section aria-labelledby="worked-example">
       <h2 id="worked-example">Compare the two handoffs against the approved route</h2>
@@ -34,6 +34,16 @@
         <li>Compare the <a href="pdf-column-order-proof/approved-route-order.txt" download>approved-order control TXT</a>. The first three lines stay on the blue route; the green route starts at line 4. This control follows the visible instruction; it is not another automatic parser result.</li>
       </ol>
       <p>In pypdf 6.12.2, the layout mode shows the paired sentences on each row. It preserves their placement in this sample, not the brief’s continuous reading sequence. Do not assume switching extraction modes makes the TXT ready to hand off.</p>
+    </section>
+    <section aria-labelledby="single-column-stream-order">
+      <h2 id="single-column-stream-order">Even a single column can come out in the wrong order</h2>
+      <p>The <a href="pdf-column-order-proof/fictional-single-column-shuffled.pdf" download>single-column warehouse PDF</a> visibly shows four numbered steps in order. The PDF writes their text at fixed positions in the order 3, 1, 4, 2. With pypdf 6.12.2, plain extraction returns that order. Layout extraction puts the nonblank lines back in visual order for this particular file.</p>
+      <ol>
+        <li>Read the PDF from top to bottom. The carton must be sealed before it is weighed, and the label must be printed before it is attached.</li>
+        <li>Compare the <a href="pdf-column-order-proof/single-column-plain.txt" download>plain extraction from the single-column PDF</a> with the <a href="pdf-column-order-proof/single-column-approved.txt" download>approved single-column TXT</a>. Both omit the title under this exercise’s brief. All four instructions survive unchanged; all four positions differ.</li>
+        <li>To verify an existing handoff, <a href="/tools/pdf-extracted-txt-line-order-review/">open the local TXT comparator</a>. Load the independently approved order first and the delivered TXT second. Same text is not the same as a passing sequence. If you switch extractor modes, repeat the comparison on the new export.</li>
+      </ol>
+      <p><a href="https://github.com/bzsanti/oxidizePdf/issues/899">An oxidize-pdf issue</a> describes the same distinction between visual order and emission order with a different fixture. This exercise uses pypdf; it is not a test of oxidize-pdf, PDF tag order or assistive-technology output.</p>
     </section>
     <section aria-labelledby="acceptance">
       <h2 id="acceptance">Check coverage and order separately</h2>
@@ -78,6 +88,7 @@
       <h2>中文摘要：六句话一字不差，也可能串栏</h2>
       <p>先看 PDF 的阅读约定：左栏从上到下，再读右栏。错版 TXT 在第 2 行就跳到右栏，合格对照在第 4 行才开始右栏。两份文字逐句计数完全相同；验收时要另外核对阅读顺序。本页只提供虚构样张，不转换或上传文件。</p>
       <p><a href="/tools/pdf-extracted-txt-line-order-review/#example">直接运行六行对照</a>。也可打开本地两份 UTF-8 TXT；结果只显示计数和位置，不显示原句。</p>
+      <p><a href="#single-column-stream-order">单栏也可能乱序</a>：页面清楚显示 1、2、3、4，普通抽取却得到 3、1、4、2；四句话都在，仅凭数量验收会漏掉。</p>
       <p><a href="#table-continuation">如果只有 PDF 首页印了表头</a>，先确认续页仍属同一张表，再用首页核准的列名复核。既要看续页首行有没有丢，也要按列名查字段值有没有串列。英文部分有三份虚构 CSV 对照。</p>
       <p><a href="#pdf-table-header-tags">外观相同的 PDF 表头标签对照</a>：第一页的首行分别是数据单元格 TD 和列标题 TH；两份 PDF 的渲染与抽取文字都相同。请查结构树，不用截图判断标签，也不把标签检查当作无障碍合规验收。</p>
     </section>
