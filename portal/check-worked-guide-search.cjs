@@ -5,6 +5,7 @@ const fixtures=[
  ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
  ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
  ['media','portrait MP4 plus editable SRT for client delivery','竖屏 MP4 和独立 SRT 怎么交付','/caption-preflight/checklist-sample.html#shorts-portrait-sidecar'],
+ ['commerce','why Windows CSV extra blank rows appear','Windows 导出 CSV 多出空行怎么查','/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output'],
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
@@ -39,6 +40,6 @@ const fixtures=[
     assert.equal(await page.locator(new URL(origin+target).hash).count(),1);
    }
   }
-  console.log('Three worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
+  console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

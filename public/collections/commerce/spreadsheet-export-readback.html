@@ -56,6 +56,17 @@
   <h4 id="csv-exact-line-endings">Check whether a quoted field changed from LF to CRLF</h4>
   <p><a href="/tools/csv-multiline-field-roundtrip-review/?via=kit-csv-guide#worked-example">Run both fictional comparisons in your browser</a>. Use the downloads below to compare the exact same files with another CSV reader.</p>
   <p>Download the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-before.csv" download>original</a>, <a href="/tools/csv-multiline-field-roundtrip-review/fictional-crlf-after.csv" download>changed export</a>, and <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-after.csv" download>preserving export</a>. In the <a href="/tools/csv-multiline-field-roundtrip-review/#example">multiline checker</a>, open the original and changed export rather than pasting them. Select <strong>Check exact CRLF, LF and CR inside fields</strong>. The quoted note keeps its Arabic text, comma and literal quotes, but its embedded LF becomes CRLF. Expect one finding. With the preserving export, expect zero even though the record separators and column order differ. The report does not include any note text.</p>
+  <section id="csv-redirected-output" aria-labelledby="csv-redirected-output-title">
+    <h3 id="csv-redirected-output-title">Extra empty rows and a decode failure are separate checks</h3>
+    <p>In <a href="https://github.com/simonw/sqlite-utils/issues/981">sqlite-utils issue #981</a> a Windows redirected export was reported to produce doubled carriage returns and, in another configuration, locale-encoded output. <a href="https://github.com/browser-use/browser-use/issues/6280">A separate Windows file writer report</a> also describes <code>CR CR LF</code> and extra empty rows.</p>
+    <p><a href="csv-redirected-output-readback.py" download>Download the small Python 3 readback script</a> and run <code>python csv-redirected-output-readback.py</code>. It only uses synthetic bytes in memory, and needs no Windows host or package install.</p>
+    <ul>
+      <li><strong>UTF-8, CRLF:</strong> 3 rows including the header, none empty.</li>
+      <li><strong>UTF-8, CR CR LF:</strong> Python reads 6 rows, 3 empty. The bytes decode successfully; the record boundaries changed.</li>
+      <li><strong>CP1252, CRLF:</strong> strict UTF-8 decoding fails even though reading as CP1252 gives 3 rows, none empty. Changing only the separators cannot fix a decode failure.</li>
+    </ul>
+    <p>The exercise explicitly sets Python’s text-stream newline translation to model the write behavior; it does not run sqlite-utils or test a Windows shell. On a real UTF-8 delivery, <a href="/tools/csv-record-terminator-review/#example">inspect the original bytes with the line-ending checker</a> before opening or resaving the export. If decoding fails, confirm the agreed encoding separately. Do not remove every carriage return or drop blank rows as a blanket fix: quoted text and intentionally empty records can be meaningful.</p>
+  </section>
   <details id="csv-python-line-ending-control">
     <summary>Verify the three downloads independently with Python</summary>
     <p>Save the files above in the same folder, without opening and resaving them in a spreadsheet. Python’s <a href="https://docs.python.org/3/library/csv.html#csv.reader">CSV reader</a> needs <code>newline=""</code> to retain embedded line endings. This fixture check compares the sequence of line endings inside the decoded <code>notes</code> field, not the separators between CSV records. It prints counts only.</p>

@@ -49,6 +49,9 @@
   ['/caption-preflight/checklist-sample.html#shorts-portrait-sidecar',
    'Hand off a portrait MP4 with a separate SRT','交付竖屏 MP4 和单独的 SRT 字幕（英文）',
    ['portrait mp4 plus editable srt','portrait mp4 and separate srt','native 1080 x 1920 mp4 plus srt','竖屏 mp4 和独立 srt','竖屏 mp4 加外挂 srt']],
+  ['/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output',
+   'Separate extra CSV rows from a UTF-8 decoding failure','区分 CSV 多出空行和 UTF-8 解码失败（英文）',
+   ['csv crcrlf','csv cr cr lf','windows csv extra blank rows','sqlite utils redirected output','windows 导出 csv 多出空行','csv 双回车','csv 重定向多出空行']],
  ].map(([url,en,zh,phrases])=>({url,label:isEnglish?en:zh,tasks:prepareTasks(phrases)}));
  const related=document.createElement('section'),relatedTitle=document.createElement('h3'),relatedList=document.createElement('ul');
  related.id='related-worked-guides';
