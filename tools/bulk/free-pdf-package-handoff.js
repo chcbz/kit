@@ -262,6 +262,13 @@ function proofMinimum(raw){
   throw Error('Final bleed minimum: enter a nonnegative value in PDF points, with up to six decimal places.');
  return printedPoint(text);
 }
+function proofMinimumRows(finalBleed,min){
+ return finalBleed.map((value,i)=>[proofMeasures[i+2].slice(6),value,value<min?min-value:0n]);
+}
+function proofSignature(text,key){
+ const item=proofBoxes(text,key);
+ return [item.rotation,...item.measures].join(',');
+}
 const scanSample={pages:[
  {trim:['9','9','441','657'],bleed:['0','0','450','666'],media:['0','0','450','666'],crop:['0','0','450','666']},
  {trim:['9','9','441','657'],bleed:['0','0','450','664'],media:['0','0','450','666'],crop:['0','0','450','666']},
@@ -646,10 +653,13 @@ globalThis.KitPack=[
    offlineInvalid:{key:'proof',value:'TrimBox only'},
    exampleIgnoreFields:['minimum'],
    normalizeExample(key,text){
+    try{return proofSignature(text,key);}catch{return text;}
+   },
+   isFictionalRun({proof,press}){
     try{
-      const item=proofBoxes(text,key);
-      return [item.rotation,...item.measures].join(',');
-    }catch{return text;}
+      const finalSample=proofSignature(pressSample,'Final');
+      return proofSignature(proof,'Proof')===finalSample&&proofSignature(press,'Final')===finalSample;
+    }catch{return false;}
    },
    run(input){
     const min=proofMinimum(input.minimum);
@@ -658,9 +668,9 @@ globalThis.KitPack=[
     if(rotation)return 'Reported rotations differ: proof '+rotation[0]+'°, final '+rotation[1]+'°. Edge comparison withheld.\n'+limit;
     const threshold=[];
     if(min!==null){
-      const misses=finalBleed.flatMap((value,i)=>value<min?[[proofMeasures[i+2].slice(6),value]]:[]);
+      const misses=proofMinimumRows(finalBleed,min).filter(([, ,shortfall])=>shortfall>0n);
       threshold.push('Final box minimum: '+pointString(min)+' pt; '+misses.length+' of 4 edges below it.');
-      for(const [edge,value] of misses)threshold.push('Final '+edge+': '+pointString(value)+' pt; '+pointString(min-value)+' pt short.');
+      for(const [edge,value,shortfall] of misses)threshold.push('Final '+edge+': '+pointString(value)+' pt; '+pointString(shortfall)+' pt short.');
     }
     return ['Box findings: '+rows.length+'. This compares trim size and bleed relative to trim, not page origins.',
       ...rows.map(([name,a,b,delta,issue])=>name.replaceAll('_',' ')+': '+a+' → '+b+' pt (final minus proof: '+delta+' pt)'+(issue==='trim_not_inside_bleed'?'; trim extends outside bleed.':'.')),
@@ -668,6 +678,17 @@ globalThis.KitPack=[
       limit].join('\n');
    },
    reviewCsv(input){return ['measurement,proof_pt,final_pt,delta_pt,issue',...proofDifference(input).rows.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+   detailExportSuffix:'summary',
+   detailCsv(input){
+    const header='edge,final_pt,minimum_pt,shortfall_pt,status\r\n';
+    const min=proofMinimum(input.minimum);
+    const {rotation,finalBleed}=proofDifference(input);
+    if(rotation)return header+',,,,withheld_rotation_mismatch\r\n';
+    if(min===null)return header+',,,,minimum_not_supplied\r\n';
+    return header+proofMinimumRows(finalBleed,min).map(([edge,value,shortfall])=>
+      [edge,pointString(value),pointString(min),pointString(shortfall),shortfall>0n?'below_minimum':'meets_minimum'].join(',')
+    ).join('\r\n')+'\r\n';
+   },
    expected:'Box findings: 1. This compares trim size and bleed relative to trim, not page origins.\nbleed top: 9 → 7 pt (final minus proof: -2 pt).\nBox readback only. This does not check artwork, press suitability or crop marks.'},
   {id:'pdf-bound-interior-bleed-preflight',title:'PDF bound interior bleed preflight',zh:'书籍 PDF 内页交替装订边出血预检',
    desc:'Review a single-page-per-leaf interior PDF locally. Set the first inside edge, separate bleed minimums and optional inside maximum. Finds mirrored and rotated edge problems by physical page.',

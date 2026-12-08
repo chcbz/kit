@@ -38,3 +38,15 @@ test('optional final minimum flags even unchanged edges, passes equality and lea
  for(const minimum of ['3 mm','-1','1e1','0.0000001'])assert.throws(()=>tool.run({...x,minimum}),/Final bleed minimum/);
  assert.doesNotMatch(tool.run({...x,minimum:'9',press:x.press.replace('      0','      90')}),/Final box minimum/);
 });
+test('separate minimum CSV does not treat unchanged or withheld geometry as a pass',()=>{
+ const x=example(),head='edge,final_pt,minimum_pt,shortfall_pt,status\r\n';
+ const same={...x,proof:x.press,minimum:'9'};
+ assert.equal(tool.reviewCsv(same),h);
+ assert.ok(tool.isFictionalRun(same));
+ assert.ok(!tool.isFictionalRun({...same,press:x.press.replace('704.00','705.00')}));
+ assert.equal(tool.detailCsv(same),head+'left,9,9,0,meets_minimum\r\n'+
+   'bottom,9,9,0,meets_minimum\r\nright,9,9,0,meets_minimum\r\ntop,7,9,2,below_minimum\r\n');
+ assert.match(tool.detailCsv({...x,minimum:'7.000001'}),/top,7,7.000001,0.000001,below_minimum\r\n$/);
+ assert.equal(tool.detailCsv(x),head+',,,,minimum_not_supplied\r\n');
+ assert.equal(tool.detailCsv({...x,minimum:'9',press:x.press.replace('      0','      90')}),head+',,,,withheld_rotation_mismatch\r\n');
+});

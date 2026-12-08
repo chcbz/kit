@@ -646,7 +646,7 @@ function page(t,theme,category,bundle,runner){
    :t.id==='pdf-bound-interior-bleed-preflight'?'<button id="tool-review-csv" type="button">Download bound edge findings CSV</button><p class="muted">Physical pages, viewing and PDF edges, issue codes and thresholds; no filename.</p>'
    :t.id==='pdf-all-page-bleed-minimum-review'?'<button id="tool-review-csv" type="button">Download page and edge findings CSV</button><p class="muted">Physical page numbers, PDF-coordinate edges and issue codes only, with signed clearances where available. No filenames or artwork. An empty report does not approve the file for print.</p>'
    :t.id==='pdf-page-trim-origin-outliers'?'<button id="tool-review-csv" type="button">Download trim origin findings CSV</button><p class="muted">Physical page numbers, issue codes and relative shifts only; no absolute coordinates, filenames or artwork.</p>'
-   :t.id==='pdf-proof-final-trim-bleed-review'?'<button id="tool-review-csv" type="button">Download proof comparison CSV</button><p class="muted">Changed measurements or invalid containment only; the optional final minimum check is shown above, not in this CSV. A rotation mismatch has blank measurement cells. Filenames and artwork are not included. A header-only report does not validate the print job.</p>'
+   :t.id==='pdf-proof-final-trim-bleed-review'?'<button id="tool-review-csv" type="button">Download proof comparison CSV</button> <button id="tool-detail-csv" type="button">Download final bleed minimum CSV</button><p class="muted">The comparison lists changes and invalid containment. The separate minimum CSV shows the supplied threshold and all four final bleed margins, or explicitly records why the check did not run. Neither CSV includes filenames or checks artwork.</p>'
    :t.id==='shopify-inventory-level-page-handoff'?'<button id="tool-review-csv" type="button">Download page findings CSV</button><p class="muted">Original positions in the two response pages and issue codes only. Blank position columns mean a page-level finding or no corresponding row. No IDs, cursor values or quantities.</p>'
    :t.id==='shopify-inventory-change-from-quantity-review'?'<button id="tool-review-csv" type="button">Download guard findings CSV</button><p class="muted">Plan row positions and issue codes only, without IDs or quantities. Not an adjustment upload.</p>'
    :t.id==='shopify-on-hand-inventory-state-tieout'?'<button id="tool-review-csv" type="button">Download state findings CSV</button><p class="muted">Position in the supplied response page and issue code only. No Shopify IDs, counts or values. Not an adjustment upload.</p>'
@@ -3870,6 +3870,8 @@ for(const [file,count,theme,category,zhCategory] of configs){
     }
     if(t.id==='pdf-proof-final-trim-bleed-review'){
       const prefix='tools/'+t.id+'/',vendor=path.join(ROOT,'tools/vendor/pdf-lib-1.17.1');
+      const proofExample=Object.fromEntries(t.fields.map(([key,,value])=>[key,value]));
+      artifacts.set(prefix+'fictional-unchanged-below-minimum.csv',t.detailCsv({...proofExample,proof:proofExample.press,minimum:'9'}));
       const core=fs.readFileSync(path.join(vendor,'pdf-lib.min.js'));
       if(crypto.createHash('sha256').update(core).digest('hex')!=='0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f')throw Error('Unexpected PDF worker dependency. Regenerate the pinned vendor assets.');
       const worker=core.toString('utf8').replace(/^\/\/# sourceMappingURL=.*$/m,'')+'\n'+fs.readFileSync(path.join(ROOT,'tools/bulk/pdf-proof-box-worker.js'),'utf8');
