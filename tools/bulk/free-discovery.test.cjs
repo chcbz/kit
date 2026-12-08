@@ -1354,6 +1354,15 @@ test('VisiData handoff control removes only standalone repeated headers',()=>{
   assert.equal(tool.isFictionalRun({...demo,data:demo.data.replace('T-11','T-01')}),false);
  }
 });
+test('shared product URL review exports only original positions and fixed codes',()=>{
+  const t=tools.get('catalog-shared-product-url-variant-review');
+  const source='product_url\tvariant_key\nhttps://example.invalid/catalog?ref=PRIVATE\t=PRIVATE\n'+
+    'https://example.invalid/other\t001\nhttps://example.invalid/catalog?ref=PRIVATE\t\n'+
+    'https://example.invalid/catalog?ref=PRIVATE\t=PRIVATE';
+  assert.equal(t.reviewCsv({source}),'url_group_start_line,source_line,finding_code\r\n'+
+    '2,2,REPEATED_VARIANT_KEY\r\n2,4,NO_VARIANT_KEY\r\n2,5,REPEATED_VARIANT_KEY\r\n');
+  assert.equal(t.reviewCsv({source:source.split('\n').slice(0,3).join('\n')}),'url_group_start_line,source_line,finding_code\r\n');
+});
 test('CSV exact round-trip reports an LF-to-bare-CR change without splitting the record',()=>{
   const t=tools.get('csv-multiline-field-roundtrip-review');
   const {before,after,lineEndings}=t.quickDemos.exactBareCR;

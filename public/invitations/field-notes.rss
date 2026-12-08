@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Send back the rows that share a product link, not the links themselves</title>
+      <link>https://kit.chcbz.net/tools/catalog-shared-product-url-variant-review/#example</link>
+      <guid>https://kit.chcbz.net/tools/catalog-shared-product-url-variant-review/#example</guid>
+      <pubDate>Tue, 08 Dec 2026 10:16:00 +0000</pubDate>
+      <description>Run a fictional capture through the local check and export physical line positions only. It distinguishes distinct supplied variant keys, missing keys and repeated keys without choosing which rows to merge.</description>
+      <category>Catalog handoff</category>
+    </item>
+    <item>
       <title>Hand off a return-reply review without copying the draft</title>
       <link>https://kit.chcbz.net/collections/commerce/refund-and-void-credit-handoff.html#before-sending</link>
       <guid>https://kit.chcbz.net/collections/commerce/refund-and-void-credit-handoff.html#before-sending</guid>

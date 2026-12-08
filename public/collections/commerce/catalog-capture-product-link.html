@@ -57,6 +57,7 @@
   <h2 id="zh-note" lang="zh-CN">中文速查</h2>
   <p lang="zh-CN">用同一地区、同一采集时段的独立快照复核商品表。两份表都只需约定的三列，列顺序可以不同。变体查询参数不同的链接不合并；同一链接有多个价格时不自动选一行。保留显示价格原文，逗号与点号不视为一致。报告只有物理行号与问题码，带引号的跨行字段会让物理行号不同于 Excel 行号。缺少配对不等于商品下架。</p>
   <p id="same-url-variant-evidence">If two rows share the exact same product URL, extract an independently supplied SKU or variant ID from the capture and <a href="/tools/catalog-shared-product-url-variant-review/#example">check for distinct, repeated and missing variant keys</a>. Do not merge on URL alone. Distinct keys help route the review, but this does not establish which row or price is correct.</p>
+  <p><a href="/tools/catalog-shared-product-url-variant-review/fictional-variant-key-review.csv" download>Download the sample positions-only variant-key review</a>. It cites distinct keys at lines 2 and 3, a repeated key at lines 4 and 5, and a missing key at line 6. Give the report to someone who already has the same original TSV: the numbers refer to physical lines, not to rows after sorting. Keep distinct, unknown and repeated evidence separate; none of these codes recommends a merge or a correction.</p>
   <p>These saved-file checks do not open the storefront. If you need to verify which variant a link opens, <a href="merchant-price-handoff.html#variant-before-price">check the final URL and the initial variant selection before comparing prices</a>.</p>
   <p lang="zh-CN">名称、价格与链接完全相同（重复次数也一致）时，工具提醒确认两份表的采集来源；排序或另存格式不会让同一份表变成独立参考。提醒不算数据异常。</p>
   <p lang="zh-CN">只检查一份表时，零发现不代表与参考表一致。可以从结果跳到参考文件选择器；两份表没有可完整比较的一对一记录时，也不应确认名称和价格一致。</p>

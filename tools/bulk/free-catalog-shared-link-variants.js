@@ -21,7 +21,7 @@ function parse(raw){
  }
  return urls;
 }
-function run({source}){
+function audit({source}){
  const groups=parse(source),findings=[];
  let repeated=0,complete=0,ambiguous=0,repeatedKey=0;
  for(const entries of groups.values()){
@@ -35,12 +35,17 @@ function run({source}){
   }
   const start=entries[0].row;
   const conflicts=[...keys.values()].filter(group=>group.length>1);
-  if(!positions.length&&!conflicts.length){complete++;findings.push('URL group starting on line '+start+': DISTINCT_SUPPLIED_KEYS at lines '+entries.map(r=>r.row).join(', ')+'.');}
-  if(positions.length){ambiguous++;findings.push('URL group starting on line '+start+': NO_VARIANT_KEY at lines '+positions.join(', ')+'.');}
-  for(const rows of conflicts){repeatedKey++;findings.push('URL group starting on line '+start+': REPEATED_VARIANT_KEY at lines '+rows.join(', ')+'.');}
+  if(!positions.length&&!conflicts.length){complete++;findings.push([start,'DISTINCT_SUPPLIED_KEYS',entries.map(r=>r.row)]);}
+  if(positions.length){ambiguous++;findings.push([start,'NO_VARIANT_KEY',positions]);}
+  for(const rows of conflicts){repeatedKey++;findings.push([start,'REPEATED_VARIANT_KEY',rows]);}
  }
- return [`Exact URLs: ${groups.size}; repeated URL groups: ${repeated}; groups with all keys distinct: ${complete}; groups with keys missing: ${ambiguous}; repeated key groups: ${repeatedKey}.`,
-  ...findings,'A shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.'].join('\n');
+ return {size:groups.size,repeated,complete,ambiguous,repeatedKey,findings};
+}
+function run(input){
+ const {size,repeated,complete,ambiguous,repeatedKey,findings}=audit(input);
+ return [`Exact URLs: ${size}; repeated URL groups: ${repeated}; groups with all keys distinct: ${complete}; groups with keys missing: ${ambiguous}; repeated key groups: ${repeatedKey}.`,
+  ...findings.map(([start,code,rows])=>'URL group starting on line '+start+': '+code+' at lines '+rows.join(', ')+'.'),
+  'A shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.'].join('\n');
 }
 globalThis.KitPack=[{
  id,title:'Product capture: shared URLs and variant keys',zh:'商品采集：同链接变体键核对',
@@ -49,8 +54,14 @@ globalThis.KitPack=[{
  evidence:['https://github.com/Mr04Nazmul/Halal-japan/issues/66','https://shopify.dev/docs/storefronts/themes/product-merchandising/variants'],
  fields:[['source','Captured product URLs and independent variant keys',demo,'area']],
  validateTsvFile(_key,raw){parse(raw);},
+ holdFailedFileInputs:true,failedFileLabels:{source:'product URL worksheet'},
  isFictionalRun:({source})=>normalize(source)===demo,
  run,
+ reviewCsv(input){
+  const rows=audit(input).findings.flatMap(([start,code,lines])=>lines.map(line=>[start,line,code]));
+  rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  return ['url_group_start_line,source_line,finding_code',...rows.map(row=>row.join(','))].join('\r\n')+'\r\n';
+ },
  expected:'Exact URLs: 4; repeated URL groups: 2; groups with all keys distinct: 1; groups with keys missing: 1; repeated key groups: 1.\nURL group starting on line 2: DISTINCT_SUPPLIED_KEYS at lines 2, 3.\nURL group starting on line 4: NO_VARIANT_KEY at lines 6.\nURL group starting on line 4: REPEATED_VARIANT_KEY at lines 4, 5.\nA shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.',
 }];
 })();
