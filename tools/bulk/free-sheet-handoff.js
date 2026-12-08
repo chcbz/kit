@@ -62,6 +62,15 @@ function letters(v){
 }
 const billingControl='{"usage_units":100,"batch":"sample"}\n{"usage_units":100,"batch":"sample"}\n{"usage_units":275,"batch":"sample"}';
 const billingFixtures={cut:billingControl.slice(0,-1),control:billingControl};
+// OpenChronology v0.4 public fixtures (CC BY 4.0), with final newlines omitted.
+// https://github.com/knoj/openchronology/tree/92c3533d446b501c4d18d4728e6739824e3030f8/spec/tests/v0.4/chronstream
+const chronHeader='{"record_type":"header","schema_version":"0.4","title":"Stream validation fixture","default_universe":"real","default_calendar":"gregorian"}';
+const chronFixtures={
+ splitEvent:[chronHeader,
+  '{"record_type":"event","id":"3f6d2a9e-8b41-4c7a-9e2f-5d1b7c0a4e63","type":"event",',
+  '"content":{"title":"Split event"},"temporal":{"start_value":"2026-12-05","precision":"day"}}'].join('\n'),
+ secondHeader:chronHeader+'\n{"record_type":"header","schema_version":"0.4","title":"Second header (invalid position)","default_universe":"real","default_calendar":"gregorian"}'
+};
 function ndjsonFramingAudit({json,expectedCount}){
   const raw=String(json??'');
   if(raw.startsWith('\uFEFF'))throw Error('Remove the byte-order mark before checking the first line.');
@@ -366,12 +375,13 @@ globalThis.KitPack=[
    evidence:['https://cloud.google.com/bigquery/docs/loading-data-cloud-storage-json#limitations'],
    fields:[f('json','One exported record per line','{"order":"X01","count":2}\n[{"order":"X02"}]\n{"order":\n"X03"}','area'),f('expectedCount','Optional count from an independent export manifest','')],
    billingFixtures,
-   quickDemos:{cut:{json:billingFixtures.cut,expectedCount:'3'},control:{json:billingFixtures.control,expectedCount:'3'}},
+   quickDemos:{cut:{json:billingFixtures.cut,expectedCount:'3'},control:{json:billingFixtures.control,expectedCount:'3'},
+    splitEvent:{json:chronFixtures.splitEvent,expectedCount:''},secondHeader:{json:chronFixtures.secondHeader,expectedCount:''}},
    demoReplacePrompt:'Replace your current NDJSON and expected count with a fictional sample?',
    holdFailedFileInputs:true,
    resetDependentFields:{json:['expectedCount']},
    resetDependentMessage:'The previous expected count was cleared. Enter a count from the manifest for this file.',
-   isFictionalRun:({json})=>[billingFixtures.cut,billingFixtures.control].some(s=>s.replace(/\r\n/g,'\n').trimEnd()===String(json??'').replace(/\r\n/g,'\n').trimEnd()),
+   isFictionalRun:({json})=>[...Object.values(billingFixtures),...Object.values(chronFixtures)].some(s=>s.trimEnd()===String(json??'').replace(/\r\n/g,'\n').trimEnd()),
    run(input){
      const {objects,issues,expected,tail}=ndjsonFramingAudit(input);
      return ['Complete object lines: '+objects+'.',
