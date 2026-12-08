@@ -1589,7 +1589,14 @@ function importHeaderReadback(input,source){
       source.cells[i]===header.cells[i]?'':'observed_label_changed';
     if(issue)findings.push([i+1,'',issue]);
   }
-  return {width:header.fields,findings,lineOffset};
+  const sourcePositions=new Map(source.cells.map((name,i)=>[name,i+1]));
+  const sameUniqueNames=findings.length>0&&source.fields===header.fields&&sourcePositions.size===source.fields&&
+    source.cells.every(name=>name.trim())&&new Set(header.cells).size===header.fields&&header.cells.every(name=>sourcePositions.has(name));
+  const moved=sameUniqueNames?header.cells.flatMap((name,i)=>{
+    const p=sourcePositions.get(name);
+    return p===i+1?[]:[[p,i+1]];
+  }):[];
+  return {width:header.fields,findings,lineOffset,moved};
 }
 function headerFindingPositions(input,source,issues,readback){
   const marked={data:new Set(),observed:new Set()};
@@ -2245,6 +2252,7 @@ globalThis.KitPack=[
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
    isFictionalRun:({data,delimiter})=>(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
+     (delimiter==='comma'&&csvSampleMatch(data,'demo_id,demo_title,demo_quantity'))||
      (delimiter==='tab'&&csvSampleMatch(data,reportTsvHeader,reportTsvExample))||
      (delimiter==='comma'&&csvSampleMatch(data,wordRunHeader))||
      (delimiter==='comma'&&csvSampleMatch(data,'Id,,Column 2','Id,,Column 3','Id,,Column 2\n1,first,second','Id,,Column 3\n1,first,second')),
@@ -2281,6 +2289,8 @@ globalThis.KitPack=[
         ...(compared.lineOffset?['Importer: skipped the leading Excel separator directive; header starts on physical line 2.']:[]),
         ...(compared.width===header.fields?[]:['Widths differ. Positions are not a field mapping; one insertion or removal can shift the rest.']),
         'Compared positionally: '+compared.findings.length+' changed or unmatched positions.',
+        ...(compared.moved.length?['Same unique literal labels in a different order. Header positions only (source → importer): '+
+          compared.moved.slice(0,12).map(([a,b])=>a+' → '+b).join(', ')+(compared.moved.length>12?' (first 12)':'')+'.']:[]),
         ...compared.findings.slice(0,80).map(([position,,issue])=>'Column '+position+': '+({
          observed_label_changed:'label differs from source',
          observed_position_missing:'no observed column at this source position',

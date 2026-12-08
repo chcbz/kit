@@ -81,6 +81,18 @@ test('header readback keeps its literal comparison and does not infer shifted ma
  assert.match(tool.run({...args,observed:'id;PRIVATE;déjà\n1;must;not leak'}),/0 changed or unmatched positions/);
  assert.doesNotMatch(tool.run(args)+tool.reviewCsv(args),/PRIVATE|private|déjà/);
 });
+test('reports a reordered header only when the entire exact label set is unique and unchanged',()=>{
+ const data='id,"Private, α",quantity',opts={data,delimiter:'comma'},observed='id\tquantity\tPrivate, α';
+ const args={...opts,observed,observedDelimiter:'tab'};
+ assert.match(tool.run(args),/Same unique literal labels in a different order\. Header positions only \(source → importer\): 3 → 2, 2 → 3\./);
+ assert.doesNotMatch(tool.run(args),/Private|quantity/);
+ assert.equal(tool.reviewCsv(args),'column,first_column,issue\r\n2,,observed_label_changed\r\n3,,observed_label_changed\r\n');
+ for(const [data,observed] of [['id,old,value','id,value,new'],['id,item,item','item,id,item'],
+   ['id,,item','id,item,'],['id,item,name','id,item,name,extra'],['id,Item,name','id,name,item']]){
+   assert.doesNotMatch(tool.run({data,observed,delimiter:'comma',matching:'ascii'}),/Same unique literal labels/);
+ }
+ assert.doesNotMatch(tool.run({...opts,observed:data}),/Same unique literal labels/);
+});
 test('generated labels detect a collision in either direction without exposing text',async()=>{
  const opts={delimiter:'comma',matching:'trim-generated-column'};
  const base='column,first_column,issue\r\n';
