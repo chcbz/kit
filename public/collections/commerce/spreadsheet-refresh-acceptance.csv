@@ -1,0 +1,5 @@
+scenario,expected_source_rows,expected_source_keys,observed_destination_rows,observed_destination_keys,missing_keys,stale_or_unexpected_keys,header_matches,refresh_completed,result,evidence_reference
+wide_scope_control,,,,,,,,,,
+narrow_scope_same_destination,,,,,,,,,,
+confirmed_zero_same_destination,,,,,,,,,,
+failed_refresh_negative_control,,,,,,,,,,

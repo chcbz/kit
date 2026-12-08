@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>[data-kit-id="spreadsheet-export-guide"] pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=spreadsheet-refresh1"></script>
 <main data-kit-id="spreadsheet-export-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce and data tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Read the export back before sending the same file to another team</h1>
@@ -30,6 +30,16 @@
       <li><strong>Control:</strong> Leave the row unchanged, switch the type list to <code>["string","integer","boolean"]</code>, and run again. Both findings should disappear.</li>
     </ul>
     <p>This checks an already typed row against an observed type order; it does not import CSV, infer types, or validate an IoTDB table. For a real handoff, capture the receiver’s emitted name, type and category together and check a known row. Two swapped fields of the same type need a separate name or value check. Verify the accepted rows in the target before running the full batch.</p>
+  </section>
+  <section id="spreadsheet-refresh-stale-rows">
+    <h2>Check what a smaller refresh leaves behind</h2>
+    <p>When a workbook tab should replace its data on every refresh, start with a wide result, then narrow the filter and refresh the <strong>same</strong> tab. A clean test on a fresh sheet cannot show whether an old value survives. <a href="spreadsheet-refresh-acceptance.csv" download>Download the blank refresh acceptance worksheet (CSV)</a> and record expected keys from the source independently of the workbook. Compare only the agreed output region, not the entire sheet or adjacent formulas.</p>
+    <ol>
+      <li><strong>Wide control:</strong> Source keys <code>A17</code>, <code>A20</code>, <code>B11</code>. Confirm the original headers and all three keys.</li>
+      <li><strong>Narrow the existing tab:</strong> Source keys now <code>A17</code>, <code>C02</code>. An observed <code>A17</code>, <code>B11</code> has the right count but misses <code>C02</code> and carries over <code>B11</code>. Check missing and unexpected keys separately.</li>
+      <li><strong>Confirmed empty result:</strong> Use a working filter with independently verified zero matches. Under a replace-on-refresh contract, the header stays and no prior data keys remain. A timeout or failed refresh is a separate outcome, not proof that the source returned zero.</li>
+    </ol>
+    <p>Microsoft documents <a href="https://learn.microsoft.com/en-us/office/vba/api/excel.querytable.refreshstyle">row insertion and deletion modes for Excel QueryTables</a>. Confirm your connector and workbook's intended replace, append or preserve behavior before applying this exercise. These are fictional expected and observed keys, not a test of Spreadsheet Server, Vista or your connector. Keep sensitive keys in your own working copy; share only the result and counts when possible.</p>
   </section>
   <h2 id="date-and-id">Check dates and identifiers before trusting visible values</h2>
   <p id="xlsx-date-settings">Before blaming the importer, <a href="/tools/xlsx-workbook-date-system-readback/">open the XLSX and read the actual date system</a>. The file may declare 1904, explicitly declare 1900, or default to 1900 because its metadata is missing. A correct declaration still does not prove the receiving importer honored it. Check a known, unambiguous business date before using the whole export.</p>

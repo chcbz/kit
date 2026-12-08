@@ -24,6 +24,7 @@
       <p>Three short exercises for the person receiving the file or retesting the result. Each includes a downloadable sample and an expected outcome.</p>
       <ul>
         <li><strong>HTTP 200, but no captions.</strong> <a href="/caption-preflight/webvtt-for-html-video.html#cdn-captions">Run the three-request WebVTT comparison</a>. With identical caption bytes, Chromium read one cue from the same origin and from an allowed origin. The other cross-origin request returned 200 but failed to load the track.</li>
+        <li><strong>Right row count, wrong refresh.</strong> <a href="/collections/commerce/spreadsheet-export-readback.html#spreadsheet-refresh-stale-rows">Check which old rows survive a narrower filter</a> with a downloadable acceptance worksheet.</li>
         <li><strong>Valid JSON, but an invalid stream.</strong> <a href="/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance">Download the OpenChronology acceptance worksheet</a>. A split event should flag physical lines 2 and 3; a second complete header passes framing but should still be rejected by the receiver on line 2.</li>
         <li><strong>No repro, but no proof of a fix.</strong> <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card">Try the independent QA retest worksheet</a>. Keep the original failure and the later observation separate, especially when you cannot confirm they used the same build.</li>
       </ul>

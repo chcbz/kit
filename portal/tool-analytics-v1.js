@@ -205,7 +205,7 @@
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
-    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row'],
+    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback'],
