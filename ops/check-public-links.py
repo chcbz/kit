@@ -99,8 +99,9 @@ def main(root):
             failures.add((rel, 0, '', 'expected a non-search utility page with meta noindex'))
     graph = {page: set() for page in pages}
     sources = [(rel, page.links) for rel, page in pages.items()]
-    feed_name = 'invitations/field-notes.rss'
-    if (root / feed_name).is_file():
+    feeds = sorted((root / 'invitations').glob('*.rss'))
+    for path in feeds:
+        feed_name = path.relative_to(root).as_posix()
         try:
             feed = ElementTree.parse(root / feed_name)
             channel = feed.getroot().find('channel')
@@ -122,7 +123,7 @@ def main(root):
                     else:
                         item_links.append((number, href))
                 sources.append((feed_name, item_links))
-                print(f'Field Notes RSS: {len(seen)} distinct GUIDs, {len(item_links)} same-origin item links')
+                print(f'{feed_name}: {len(seen)} distinct GUIDs, {len(item_links)} same-origin item links')
         except ElementTree.ParseError as error:
             failures.add((feed_name, error.position[0], str(error), 'invalid RSS XML'))
     for rel, links in sources:

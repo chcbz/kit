@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kit Field Notes: Bookkeeping</title>
+    <link>https://kit.chcbz.net/invitations/</link>
+    <description>Selected bank export, receipt follow-up and accounts payable exercises for independent bookkeepers. All examples use fictional records.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>The first tab can show balances but no bank transactions</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</guid>
+      <pubDate>Tue, 08 Dec 2026 13:57:00 +0000</pubDate>
+      <description>Open a public fictional workbook with a summary on the first tab and eight transactions on the second. Confirm the selected tab and header before exporting to CSV, then check the rows your receiver actually accepted.</description>
+      <category>Bank import acceptance</category>
+    </item>
+    <item>
+      <title>Check whether two bank statements cover the same cutover day</title>
+      <link>https://kit.chcbz.net/tools/bank-statement-period-bridge-check/?via=kit-field-notes#example</link>
+      <guid>https://kit.chcbz.net/tools/bank-statement-period-bridge-check/#example</guid>
+      <pubDate>Tue, 08 Dec 2026 09:25:00 +0000</pubDate>
+      <description>Run three fictional statement inventories: missing day plus balance mismatch, consecutive periods, and matching balances with overlapping March 1 coverage. The local result names the shared dates and skips balance comparisons. A separate handoff CSV lists source lines and finding codes without dates or balances. This does not check account mappings or reconcile transactions.</description>
+      <category>Bank statement handoff</category>
+    </item>
+    <item>
+      <title>Check the unpaid-bill filter before asking for a missing receipt</title>
+      <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html?via=kit-field-notes#paid-bill-filter</link>
+      <guid isPermaLink="false">kit:receipt-gap:paid-bill-filter</guid>
+      <pubDate>Mon, 07 Dec 2026 07:54:51 +0000</pubDate>
+      <description>Start with one fictional US$84.10 payment. The simulated unpaid list has zero candidates; the broader index has two. The open question changes from export coverage to which bill was settled.</description>
+      <category>Bookkeeping handoff</category>
+    </item>
+    <item>
+      <title>Why a supplier statement and the AP ledger can tie but still disagree</title>
+      <link>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html</link>
+      <guid>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#supplier-statement-boundary</guid>
+      <description>Download a fictional supplier statement and AP ledger. Both finish at US$1,000, but a missing credit and a different payment amount still require separate questions.</description>
+      <category>Accounts payable handoff</category>
+      <pubDate>Sat, 05 Dec 2026 18:22:28 GMT</pubDate>
+    </item>
+    <item>
+      <title>Find two wrong bank-to-ledger groups even when the batch balances</title>
+      <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#confirmed-ledger-split</link>
+      <guid isPermaLink="false">kit:bookkeeping:confirmed-ledger-split</guid>
+      <description>Check supplied bank payments against confirmed posted ledger rows. In the fictional example one group ties while two others are off by a dime in opposite directions.</description>
+      <category>Bookkeeping</category>
+    </item>
+    <item>
+      <title>When a split bank CSV import keeps one payment instead of two</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#split-batch-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#split-batch-readback</guid>
+      <description>Compare two fictional destination snapshots to distinguish an occurrence-count discrepancy from a confirmed missing transaction. Verify against the bank statement before replaying a batch.</description>
+      <category>Bank import handoff</category>
+    </item>
+  </channel>
+</rss>
