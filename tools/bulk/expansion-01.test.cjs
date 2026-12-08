@@ -120,6 +120,9 @@ test('SKU review compares numeric text beyond machine integer precision without 
  assert.equal(t.run({supplier:'008\nABC',store:'008\nABC'}),'Cross-file padded SKU groups to review: 0');
  assert.match(t.run({supplier:'09007199254740993\n000',store:'9007199254740993\n0'}),/groups to review: 2/);
  assert.match(t.run({supplier:'008\n\n008',store:'8'}),/lines 1, 3/);
+ assert.match(t.run({supplier:'0007',store:'7'}),/One row per side; different spelling/);
+ assert.match(t.run({supplier:'0007\n7',store:'7\n007'}),/Ambiguous after padding removal \(2 supplier, 2 store rows\)/);
+ assert.match(t.run({supplier:'008\n\n008',store:'8'}),/Ambiguous after padding removal \(2 supplier, 1 store rows\)/);
  assert.throws(()=>t.run({supplier:' 08',store:'8'}),/surrounding whitespace/);
 });
 

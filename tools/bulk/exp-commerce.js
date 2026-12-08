@@ -1196,7 +1196,7 @@ globalThis.KitPack=(()=>{
   {id:'sku-leading-zero-match-review',title:'Leading-zero SKU matches across two exports',zh:'两份导出表的 SKU 前导零匹配复核',
    desc:'Find numeric SKUs that an import could mistakenly join after removing leading zeros. Review both source line numbers without changing any identifiers.',
    zhDesc:'找出删除前导零后可能被误配的跨表数字 SKU，保留双方原始行号，不改编码。',
-   evidence:['https://github.com/storytold/gridcraft/issues/1808','https://support.microsoft.com/en-us/office/keeping-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7'],
+   evidence:['https://github.com/storytold/gridcraft/issues/1808','https://github.com/kohii/smoothcsv3/issues/311','https://support.microsoft.com/en-us/office/keeping-leading-zeros-and-large-numbers-1bf7b935-36e1-4985-842f-5dfa51f85fe7'],
    fields:[['supplier','Supplier SKU column, no header, one per line',skuDemo.supplier,'area'],['store','Store SKU column, no header, one per line',skuDemo.store,'area']],
    qsvSampleFiles:skuQsvDemo,
    qsvSampleColumns:Object.fromEntries(Object.entries(skuQsvDemo).map(([side,csv])=>[side,skuColumn(csv)])),
@@ -1235,7 +1235,12 @@ globalThis.KitPack=(()=>{
    },
    run(input){
     const describe=forms=>[...forms].map(([sku,lines])=>sku+' (line'+(lines.length===1?' ':'s ')+lines.join(', ')+')').join('; ');
-    const notes=this.paddedGroups(input).map(([left,right])=>'Supplier '+describe(left)+' | Store '+describe(right));
+    const count=forms=>[...forms.values()].reduce((n,lines)=>n+lines.length,0);
+    const notes=this.paddedGroups(input).map(([left,right])=>{
+     const a=count(left),b=count(right);
+     const label=a===1&&b===1?'One row per side; different spelling':'Ambiguous after padding removal ('+a+' supplier, '+b+' store rows)';
+     return label+': Supplier '+describe(left)+' | Store '+describe(right);
+    });
     return ['Cross-file padded SKU groups to review: '+notes.length,...notes].join('\n');
    },
    reviewCsv(input){
@@ -1247,7 +1252,7 @@ globalThis.KitPack=(()=>{
      }
     }
     return rows.join('\r\n')+'\r\n';
-   },expected:'Cross-file padded SKU groups to review: 3\nSupplier 0007 (line 1) | Store 7 (line 1)\nSupplier 008 (line 2); 8 (line 3) | Store 008 (line 2)\nSupplier 010 (line 5) | Store 10 (line 4)'},
+   },expected:'Cross-file padded SKU groups to review: 3\nOne row per side; different spelling: Supplier 0007 (line 1) | Store 7 (line 1)\nAmbiguous after padding removal (2 supplier, 1 store rows): Supplier 008 (line 2); 8 (line 3) | Store 008 (line 2)\nOne row per side; different spelling: Supplier 010 (line 5) | Store 10 (line 4)'},
   {id:'woo-media-attachment-reregistration-review',title:'WooCommerce Media Library re-registration readback',zh:'WooCommerce 媒体迁移重复登记回读',
    desc:'After a WooCommerce product import, compare saved WordPress attachment snapshots from the same store. Flag new attachment IDs that share an exact path or a filename with a pre-registered file. No live store or file comparison.',
    zhDesc:'WooCommerce 商品导入后，离线比对同一站点的两份 WordPress 附件快照，标出与预登记文件路径相同或同名的新附件 ID。不访问店铺，也不比对文件内容。',

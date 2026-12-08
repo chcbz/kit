@@ -2597,7 +2597,7 @@
       <title>Review SKU matches that would drop leading zeros</title>
       <link>https://kit.chcbz.net/tools/sku-leading-zero-match-review/?via=kit-field-notes#qsv-example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/sku-leading-zero-match-review/</guid>
-      <description>Open the fictional qsv SKU columns and select Run, or download both CSVs for the command line. One exact match does not rule out a second padded form. The redacted findings contain positions without SKU values.</description>
+      <description>Open the fictional qsv SKU columns and select Run, or download both CSVs for the command line. A one-row-per-side spelling difference is not the same as an ambiguous group with multiple rows. Neither is permission to merge. The redacted findings contain positions without SKU values.</description>
       <category>Catalog handoff</category>
     </item>
     <item>
