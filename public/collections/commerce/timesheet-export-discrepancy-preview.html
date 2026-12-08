@@ -20,6 +20,16 @@ Total               960   Total               960</pre>
 <p>Match on the agreed entry key, not on row order or hours alone. Keep repeated keys unresolved and distinguish a missing entry from a recorded zero. A partial pay period, unclear page extraction, or incompatible units is a reason to stop and check the inputs, not to guess.</p>
 <p>Comparing unrounded work logs against a billable-time report instead? <a href="/tools/billing-time-entry-rounding-scope/#rounding-example">Check whether entries were rounded separately or after grouping</a>, or <a href="/tools/billing-time-entry-rounding-scope/#solidtime-csv-example">open a fictional Solidtime Detailed Report CSV</a> unmodified. These compare two rounding calculations on the same entries, rather than matching records across two exports.</p>
 </section>
+<section aria-labelledby="rounding-boundary">
+<h2 id="rounding-boundary">An exact 90 minutes should not become 105</h2>
+<p>Check the rounding rule before comparing grouping. One <a href="https://github.com/solidtime-io/solidtime/issues/994">historical Solidtime report</a> showed an exact 90-minute entry growing by another 15 minutes. The project <a href="https://github.com/solidtime-io/solidtime/pull/998">merged a fix</a>. The fictional control below illustrates the arithmetic; it does not test a Solidtime release or tell you which policy to bill.</p>
+<p><a href="fictional-billing-rounding-boundary.tsv" download>Download the three-row TSV</a>. Open it in the <a href="/tools/billing-time-entry-rounding-scope/">time rounding checker</a>, set <strong>15 minutes</strong>, and choose <strong>Up</strong>. Each row is its own group so that grouping cannot explain a mismatch:</p>
+<pre>Source line   Unrounded   Expected
+2               89m 59s    90m 00s
+3               90m 00s    90m 00s
+4               90m 01s   105m 00s</pre>
+<p>The per-entry and per-group results should agree on all three lines. If your separate billing export shifts the exact boundary, first verify the unrounded durations, the units, the configured increment, and whether the report already applied another rule. Do not add a second rounding pass to an already rounded export.</p>
+</section>
 <section aria-labelledby="scope"><h2 id="scope">Is a separate exception report useful on your next handoff?</h2>
 <p>This is a preview, not an automated file check or a paid offer. It does not calculate pay, decide which hours are owed, correct time records or access payroll systems. If you already compare two exports and have a real upcoming handoff, tell us what report you need and whether that check has a budget. Do not attach timesheets, employee details or payroll records.</p>
 <p>If you have an upcoming comparison, say whether you already have both exports, whether the output needs the original page and line numbers, and whether this report has its own budget or comes bundled with payroll work. Approximate scope is enough. No names, values, attachments, or other employee information.</p>

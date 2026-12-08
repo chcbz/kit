@@ -1,0 +1,4 @@
+billing_group	duration_seconds
+below	5399
+exact	5400
+above	5401

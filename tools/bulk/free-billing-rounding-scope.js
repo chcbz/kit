@@ -2,6 +2,7 @@
 (()=>{
  const demo='billing_group\tduration_seconds\nA\t600\nA\t600\nA\t600\nB\t1800';
  const taskDemo='billing_group\tduration_seconds\nA\t420\nA\t1320\nA\t2460';
+ const boundaryDemo='billing_group\tduration_seconds\nbelow\t5399\nexact\t5400\nabove\t5401';
  const header='Description,Task,Project,Client,User,Start,End,Duration,Duration (decimal),Billable,Break,Tags';
  const csvDemo=[
   header,
@@ -119,7 +120,7 @@
   maxInputChars:100000,
   discardPriorOnFile:true,
   validateTsvFile(_key,entries){inspect({entries,minutes:30,direction:'up'});},
-  isFictionalRun({entries}){return [demo,csvDemo,taskDemo].includes(norm(entries));},
+  isFictionalRun({entries}){return [demo,csvDemo,taskDemo,boundaryDemo].includes(norm(entries));},
   run,
   reviewCsv(input){
    const {rows,source}=inspect(input);

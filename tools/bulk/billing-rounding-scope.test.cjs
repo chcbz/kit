@@ -50,3 +50,12 @@ test('quick demos bring their own rounding settings and remain fictional',()=>{
  A.match(t.run(t.quickDemos.solidtimeReport),/Excluded 1 non-billable and 1 break/);
  for(const example of Object.values(t.quickDemos))A.ok(t.isFictionalRun(example));
 });
+test('downloadable boundary control keeps an exact multiple and excludes fixture usage',()=>{
+ const entries=fs.readFileSync(require('node:path').join(__dirname,
+  '../../public/collections/commerce/fictional-billing-rounding-boundary.tsv'),'utf8');
+ const input={entries,minutes:'15',direction:'up'};
+ A.equal(t.reviewCsv(input).split('\r\n').slice(1,4).join('\n'),
+  '2,1,5399,5400,5400,0\n3,1,5400,5400,5400,0\n4,1,5401,6300,6300,0');
+ A.ok(t.isFictionalRun(input));
+ A.equal(t.isFictionalRun({...input,entries:entries.replace('5401','5402')}),false);
+});
