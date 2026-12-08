@@ -4386,6 +4386,26 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
       fail(file,'analytics does not admit the exact public bookmark: '+href);
   }
 }
+const readme=fs.readFileSync(path.join(ROOT,'README.md'),'utf8');
+const readmeLinks=[...readme.matchAll(/\]\(https:\/\/kit\.chcbz\.net(\/tools\/([a-z0-9-]+)\/\?via=kit-readme[^)\s]*)\)/g)];
+const readmeIds=new Set(readmeLinks.map(([, ,id])=>id));
+if(readmeIds.size!==3||readmeLinks.length!==3)fail('README.md','expected three distinct tagged tool examples');
+const readmeRelay=new vm.Script(fs.readFileSync(path.join(ROOT,'portal/tool-analytics-frame-v1.js'),'utf8'));
+function acceptsReadmeEvent(id){
+  let listen;
+  const window={parent:{},addEventListener(type,fn){if(type==='message')listen=fn;}};
+  readmeRelay.runInNewContext({window,document:{createElement(){return {};},head:{append(){}}}},{timeout:1000});
+  listen({origin:'https://kit.chcbz.net',source:window.parent,data:['kit-ga-v1',id,'page_view','kit_readme']});
+  return window.dataLayer?.some(([type,name,params])=>type==='event'&&name==='page_view'&&
+    params.kit_entry==='kit_readme'&&params.page_location==='https://kit.chcbz.net/tools/'+id+'/'&&params.page_referrer==='');
+}
+for(const [,href,id] of readmeLinks){
+  if(!measured.has(id)||ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view','kit_readme']])||!acceptsReadmeEvent(id))
+    fail('README.md','analytics does not admit the exact example URL: '+href);
+  for(const rejected of [href.replace(/#.*$/,'#not-a-readme-example'),href.replace('#','&case=private#')])
+    if(ownedLandingMessage(rejected,id)!=='[]')fail('README.md','nonpublic README URL admitted: '+rejected);
+}
+if(acceptsReadmeEvent('scorm-item-resource-reference-check'))fail('README.md','relay admitted an unrelated tool for kit_readme');
 const csvGuidePaths=['collections/commerce/csv-duplicate-header-case.html','collections/commerce/csv-blank-records-pandas.html','collections/commerce/spreadsheet-export-readback.html','collections/commerce/woocommerce-csv-update-identity.html'];
 const podcastGuidePath='collections/media/podcast-migration-missing-episode.html';
 const podcastGuide=fs.readFileSync(path.join(ROOT,'public',podcastGuidePath),'utf8');

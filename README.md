@@ -2,6 +2,14 @@
 
 [Kit](https://kit.chcbz.net/) is a directory of small tools for ecommerce, print production, and media delivery. The directory helps you find the right check; each tool runs on its own shareable page. When a tool accepts files, it processes them locally in your browser. English is the primary language; a [Chinese directory](https://kit.chcbz.net/zh/) is also available.
 
+## Try a worked example
+
+- [Find the extra folder in a SCORM ZIP](https://kit.chcbz.net/tools/scorm-zip-root-manifest-check/?via=kit-readme#example). Compare the wrapped and root-level layouts. This checks entry names, not LMS playback.
+- [See why the same text colors can pass at one size but fail at another](https://kit.chcbz.net/tools/wcag-text-contrast-size-threshold/?via=kit-readme#worked-example). The color ratio stays the same; the WCAG AA threshold can change.
+- [Find out whether an APNG's default image is part of the animation](https://kit.chcbz.net/tools/apng-animation-control-frame-count-review/?via=kit-readme#maintenance-workflow). The two files put `fcTL` on different sides of the first `IDAT`; the example does not test player behavior.
+
+The examples use fictional data and require no account. [Subscribe to Field Notes](https://kit.chcbz.net/invitations/field-notes.rss) for more checks and downloadable examples.
+
 ## Build and preview locally
 
 Requires Node.js 22 and Python 3.11. These commands rebuild the static site from your checkout without a server account or API keys. Run them in a development checkout, not in the production web root.
