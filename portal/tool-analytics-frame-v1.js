@@ -216,6 +216,7 @@
     const pdfTextGuide=id==='pdf-text-proof-guide';
     const catalogGuide=id==='catalog-capture-guide';
     const promotedGuideRoutes={
+      'kit-invitations-page':'/invitations/',
       'pwa-open-with-guide':'/collections/commerce/pwa-open-with-handoff.html',
       'spreadsheet-export-guide':'/collections/commerce/spreadsheet-export-readback.html',
       'csv-duplicate-header-guide':'/collections/commerce/csv-duplicate-header-case.html',

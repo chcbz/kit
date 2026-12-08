@@ -204,6 +204,11 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
+    'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
+      '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
+      '#manifest-install-screenshots','#maskable-png-foreground','#music-phrase-two-tempos',
+      '#png-background-palette-exercise','#rounding-plug','#python-field-notes','#catalog-capture-handoff',
+      '#locale-handoff','#software-release-handoff','#web-manifest','#woo-update-identity'],
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
     'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe'],
