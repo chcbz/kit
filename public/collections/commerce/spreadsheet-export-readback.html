@@ -152,6 +152,25 @@ SELECT count(*) AS rows, count(*) FILTER (WHERE strpos(note, chr(10)) &gt; 0)
   </section>
   <p>If an import log cites physical lines rather than spreadsheet row numbers, <a href="/tools/csv-record-physical-line-locator/#example">map several lines to their source records</a> in the unchanged file. Confirm the importer’s convention first; a quoted newline can put two physical lines in one record.</p>
   <p id="csv-excel-separator-line">If the actual first line is an Excel <code>sep=;</code> declaration, open the unchanged file in the <a href="/tools/csv-record-physical-line-locator/#excel-separator-example">line locator</a> and choose <strong>Semicolon — allow leading Excel sep=</strong>. In the <a href="/tools/csv-record-physical-line-locator/fictional-excel-separator.csv" download>fictional example</a>, <code>record=1</code> finds the header on line 2, <code>data=1</code> finds lines 3–4, and <code>line=1</code> identifies the declaration rather than a CSV record. The ordinary separator options continue treating it as literal CSV text.</p>
+  <section aria-labelledby="prettytable-preamble-readback">
+    <h3 id="prettytable-preamble-readback">PrettyTable: a skipped report header comes back as data</h3>
+    <p>With a caller-consumed preamble and automatic dialect detection, PrettyTable 3.17.0 can return the metadata as column names, even when every line has the same number of fields. Reproduce it with a fresh text stream for each variant:</p>
+    <pre><code>from io import StringIO
+from prettytable import from_csv
+
+sample = "Report;Daily\nItem;Count\nMug;3\n"
+
+def at_header():
+    stream = StringIO(sample, newline="")
+    stream.readline()  # Skip the one known metadata line.
+    return stream
+
+auto = from_csv(at_header())
+explicit = from_csv(at_header(), delimiter=";")
+print(auto.field_names, auto.rows)
+print(explicit.field_names, explicit.rows)</code></pre>
+    <p>Observed on Python 3.11 with PrettyTable 3.17.0: automatic detection returns <code>['Report', 'Daily']</code> and two rows; the explicit separator returns <code>['Item', 'Count']</code> and only <code>[['Mug', '3']]</code>. In the <a href="https://github.com/prettytable/prettytable/issues/561">upstream report</a>, autodetection samples from the current offset and then rewinds to the beginning. If the separator is known, pass it explicitly. If detection is needed for a small input, give the parser a new stream containing only the remaining CSV text. Validate the exact header and first intended record instead of checking the column count alone. Do not strip the first line indiscriminately: this example has a known metadata preamble, not an extra record to drop from every CSV.</p>
+  </section>
   <section aria-labelledby="csv-near-line-diagnostic">
     <h3 id="csv-near-line-diagnostic">An error “near line 9” could concern a record starting on line 8</h3>
     <p>Download the <a href="/tools/csv-field-source-span-locator/fictional-overwide.csv" download>extra-field fixture</a> or the <a href="/tools/csv-field-source-span-locator/fictional-valid.csv" download>valid fixture</a>. Both use semicolons, CRLF and quoted newlines. In the <a href="/tools/csv-record-physical-line-locator/?via=kit-csv-guide#example">record locator</a>, open the extra-field file, choose Semicolon and set <code>line=9</code>. Record 6 spans lines 8–9 and has five fields.</p>

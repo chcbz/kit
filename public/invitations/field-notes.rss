@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PrettyTable can mistake a skipped CSV preamble for the header</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 12:24:14 +0000</pubDate>
+      <description>A three-line example shows how a skipped metadata line becomes the table header when PrettyTable 3.17.0 autodetects the delimiter. Compare the actual header and rows with the known-delimiter control.</description>
+      <category>CSV delivery acceptance</category>
+    </item>
+    <item>
       <title>CSV writer acceptance: one note must not become two rows</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr</guid>
