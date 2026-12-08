@@ -111,6 +111,11 @@
   evidence:['https://github.com/solidtime-io/solidtime/discussions/1354','https://github.com/solidtime-io/solidtime/issues/861','https://github.com/kimai/kimai/discussions/6351','https://clockify.me/help/track-time-and-expenses/time-rounding'],
   fields:[['entries','Unrounded entries: Solidtime CSV or two-column TSV',demo,'area'],['minutes','Rounding step (whole minutes)','30','text'],['direction','Direction: up, down, or nearest','up','text']],
   csvDemo,taskDemo,
+  quickDemos:{
+   threeEntries:{entries:demo,minutes:'30',direction:'up'},
+   oneInvoiceLine:{entries:taskDemo,minutes:'15',direction:'up'},
+   solidtimeReport:{entries:csvDemo,minutes:'30',direction:'up'}
+  },
   maxInputChars:100000,
   discardPriorOnFile:true,
   validateTsvFile(_key,entries){inspect({entries,minutes:30,direction:'up'});},

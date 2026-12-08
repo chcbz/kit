@@ -44,3 +44,9 @@ test('independent invoice-line example rounds 70 to 75 rather than 90 at a 15-mi
  A.match(t.run(input),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);
  A.ok(t.isFictionalRun(input));
 });
+test('quick demos bring their own rounding settings and remain fictional',()=>{
+ A.equal(t.run(t.quickDemos.threeEntries),t.expected);
+ A.match(t.run(t.quickDemos.oneInvoiceLine),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);
+ A.match(t.run(t.quickDemos.solidtimeReport),/Excluded 1 non-billable and 1 break/);
+ for(const example of Object.values(t.quickDemos))A.ok(t.isFictionalRun(example));
+});
