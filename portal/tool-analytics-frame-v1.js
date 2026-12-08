@@ -203,7 +203,7 @@
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
     'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight',
-    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review'];
+    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review','html-video-webvtt-guide'];
   const push = function () { window.dataLayer.push(arguments); };
   window.addEventListener('message', ({ origin, source, data }) => {
     if (window.parent === window || origin !== site || source !== window.parent ||
@@ -250,13 +250,14 @@
     const txtLocatorEntry=id==='utf8-txt-hidden-character-locator'&&['kit_print_guide','kit_invitations'].includes(entry);
     const scormDirectoryEntry=id==='scorm-zip-root-manifest-check'&&entry==='scorm_tools_directory';
     const kitReadmeEntry=entry==='kit_readme'&&['scorm-zip-root-manifest-check','wcag-text-contrast-size-threshold','apng-animation-control-frame-count-review'].includes(id);
+    const webvttGuideEntry=id==='srt-webvtt-export'&&entry==='kit_webvtt_guide';
     const srtAlignmentGuideEntry=id==='srt-ass-alignment-marker-review'&&entry==='kit_srt_upload_guide';
     const tilejsonZoomEntry=id==='tilejson-scheme-request-row-readback'&&entry==='kit_tilejson_zoom_check';
     if(data.length===4&&id==='utf8-txt-hidden-character-locator'&&!txtLocatorEntry)return;
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&

@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-guides2"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-directory1"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Site"><a href="/collections/media/">← Subtitle and media tools</a></nav>
@@ -23,17 +23,19 @@
       <p class="kicker">Website captions · Worked example</p>
       <h1>Add SRT captions to an HTML video</h1>
       <p>For a video you embed with HTML’s own player, convert the subtitle file to WebVTT and add it as a separate track. Changing the file extension alone doesn’t convert the cue times or add the WebVTT header. If a hosted platform manages the player, check its upload requirements instead.</p>
+      <p><a class="cta" href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">Convert my SRT locally</a> · <a href="#served-vtt-check">Compare a working WebVTT response</a></p>
+      <p>This checks delivery, not caption accuracy: review the words, meaningful sounds, and timing against your video.</p>
       <p>Using Moodle 4.5’s editor? <a href="/collections/media/moodle-video-caption-check.html">Attach the track without editing HTML and verify the learner view</a>.</p>
     </header>
     <section>
       <h2>1. Make a WebVTT copy</h2>
-      <p><a class="cta" href="/tools/srt-webvtt-export/#example">Open a fictional SRT to convert</a>. Select Run and download <code>captions-example.vtt</code>. This example shows “Welcome!” from 1 to 3 seconds, with periods before the milliseconds:</p>
+      <p><a class="cta" href="/tools/srt-webvtt-export/?via=kit-webvtt-guide#example">Open a fictional SRT to convert</a>. Select Run and download <code>captions-example.vtt</code>. This example shows “Welcome!” from 1 to 3 seconds, with periods before the milliseconds:</p>
       <pre><code>WEBVTT
 
 00:00:01.000 --&gt; 00:00:03.000
 Welcome!</code></pre>
-      <p>Compare against <a href="captions-example.vtt">the same sample served over HTTPS</a>. Its response uses <code>Content-Type: text/vtt</code>, so you can compare its headers with your own server in the browser’s Network panel.</p>
-      <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
+      <p id="served-vtt-check">Compare against <a href="captions-example.vtt">the same sample served over HTTPS</a>. In your browser’s Network panel, verify the final response is <code>200</code> with <code>Content-Type: text/vtt</code> and a body starting with <code>WEBVTT</code>. A <code>200</code> response containing your site’s HTML error or fallback page is not a caption track.</p>
+      <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
       <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
       <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
     </section>

@@ -210,7 +210,7 @@
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback'],
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum'],
-    'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap'],
+    'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check'],
     'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt'],
     'media-collection':['/collections/media/','#tools'],
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#verify-one-file'],
@@ -259,6 +259,7 @@
     : receiptFilterExample && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : id === 'maplibre-line-gradient-source-check' && location.search === '?via=kit-print-guide' && location.hash === '#example' ? 'kit_print_guide'
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
+    : id === 'srt-webvtt-export' && location.search === '?via=kit-webvtt-guide' && ['', '#example'].includes(location.hash) ? 'kit_webvtt_guide'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
     : id === 'srt-ass-alignment-marker-review' && location.search === '?via=kit-srt-upload-guide' && !location.hash ? 'kit_srt_upload_guide'
     : id === 'tilejson-scheme-request-row-readback' && location.search === '?via=kit-tilejson-zoom-check' && !location.hash ? 'kit_tilejson_zoom_check'
@@ -480,7 +481,7 @@
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
     'ffprobe-chapter-boundary-audit','ofx-fitid-account-scope-check','podcast-opml-feed-url-preflight',
-    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review'];
+    'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review','html-video-webvtt-guide'];
   let observedEntry = entry;
   if (!observedEntry && !location.search && githubLandings.includes(id)) {
     try {
