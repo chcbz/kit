@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>CSV writer acceptance: one note must not become two rows</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr</guid>
+      <pubDate>Tue, 08 Dec 2026 12:16:32 +0000</pubDate>
+      <description>A bare carriage return in an unquoted note can turn two intended CSV rows into three without a parse error. Run a quoted control and an unquoted counterexample, then check row count and exact field content in the receiver.</description>
+      <category>CSV delivery acceptance</category>
+    </item>
+    <item>
       <title>Three receiver-side checks after the first result looks good</title>
       <link>https://kit.chcbz.net/invitations/#receiver-readbacks</link>
       <guid>https://kit.chcbz.net/invitations/#receiver-readbacks</guid>
