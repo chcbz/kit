@@ -223,7 +223,7 @@
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#verify-one-file','#mp4-sync-samples','#flac-stored-signature','#flac-comment-blocks','#flac-seek-table','#object-and-archive-readback','#checksum-copy-counts','#design-package','#tag-coverage','#payload-coverage'],
     'redirect-desk-landing':['/redirect-desk/','#manual-review'],
     'redirect-signoff-verifier':['/redirect-desk/verify-signoff.html','#sheet'],
-    'pdf-column-order-guide':['/collections/print/pdf-column-reading-order-proof.html','#worked-example','#table-continuation','#pdf-table-header-tags','#zh'],
+    'pdf-column-order-guide':['/collections/print/pdf-column-reading-order-proof.html','#worked-example','#single-column-stream-order','#table-continuation','#pdf-table-header-tags','#zh'],
     'browser-print-box-guide':['/print-size-check/asymmetric-bleed-guide.html','#browser-print-crop-marks','#unchanged-below-minimum','#bound-page','#proof-final-pdf','#all-page-review','#explicit-trim-not-fallback','#ink','#same-size-trim-origin'],
     'dispatch-receipt-cutoff-guide':['/collections/commerce/dispatch-receipt-cutoff-proof.html','#worked-example','#handoff','#billing-units','#zh'],
   };
