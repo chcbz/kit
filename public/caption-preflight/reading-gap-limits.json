@@ -1,0 +1,9 @@
+{
+  "format": "kit-caption-preflight-limits-v1",
+  "chars": 30,
+  "speed": 20,
+  "minGap": 100,
+  "maxLines": 2,
+  "minDuration": 700,
+  "requirePlainUtf8": false
+}

@@ -29,10 +29,12 @@ const CaptionPreflight = (() => {
   const japaneseWrapped = japaneseLine.replace('交換し、来場者','交換し、\n来場者');
   const collapsedDurationSample = '1\n00:00:01,000 --> 00:00:02,000\nStart.\n\n2\n00:00:03,000 --> 00:00:03,000\nCheck.';
   const positiveDurationSample = collapsedDurationSample.replace('--> 00:00:03,000','--> 00:00:04,000');
+  const readingGapSample = '1\n00:00:00,000 --> 00:00:00,250\nYes.\n\n2\n00:00:01,250 --> 00:00:01,800\nThe Beacon Gate indicator is green.\n\n3\n00:00:01,900 --> 00:00:03,000\nStand by.';
+  const readingGapRevised = readingGapSample.replace('00:00:00,250','00:00:00,700').replace('indicator is green.','indicator\nis green.');
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
   const knownSamples = new Set([
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
-    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,
+    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
     '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
   ].map(sampleText));
