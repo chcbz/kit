@@ -2315,8 +2315,8 @@
     "field": "data",
     "sample": "{\n  \"numFrames\": 3,\n  \"frameControlCount\": 2\n}",
     "steps": [
-      "Read the declared animation frame count and count the frame control chunks in the same inspected file, then replace both example values.",
-      "If the counts differ, stop and reconcile the source chunk list before delivery; a match alone does not validate the animation."
+      "Run both fictional files below. They have the same red static image and the same frame count, but the default image counts as frame 1 in only one file.",
+      "For your own file, select an APNG locally. Check its default-image role separately from the frame count; neither result proves how a particular player renders it."
     ]
   },
   "python-wheel-install-scheme-readback": {

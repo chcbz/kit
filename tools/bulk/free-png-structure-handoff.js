@@ -181,6 +181,8 @@ add('apng-animation-control-frame-count-review','APNG frame count and default im
 Object.assign(pack.at(-1),{
  evidence:[png+'#acTL-chunk',png+'#fcTL-chunk','https://github.com/google/wuffs/issues/300'],
  apngFixtures,
+ quickDemos:Object.fromEntries(['defaultInAnimation','defaultAsFallback'].map((key,i)=>
+   [key,{data:JSON.stringify(apngReadback(Uint8Array.from(apngFixtures[i])),null,2)}])),
  async readLocal(file){
    if(!file.size||file.size>8*1024*1024)throw Error('Choose one nonempty PNG up to 8 MiB.');
    return JSON.stringify(apngReadback(new Uint8Array(await file.arrayBuffer())),null,2);

@@ -28,6 +28,17 @@ test('corrupt metadata, truncated files, and ordinary PNG are not reported as su
  const still=Buffer.concat([included.subarray(0,8),...chunks(included).filter(c=>['IHDR','IDAT','IEND'].includes(c.type)).map(c=>included.subarray(c.p,c.end))]);
  await assert.rejects(importFile(still),/no acTL/);
 });
+test('quick demos are exact local readbacks of the downloadable fictional pair',async()=>{
+ for(const [key,fixture,role] of [
+  ['defaultInAnimation',included,/counts as animation frame 1/],
+  ['defaultAsFallback',fallback,/fallback only/]
+ ]){
+  const demo=tool.quickDemos[key];
+  assert.equal(demo.data,await importFile(fixture));
+  assert.ok(tool.isFictionalRun(demo));
+  assert.match(tool.run(demo),role);
+ }
+});
 test('manual JSON comparison retains the previous result format',()=>{
  const data=JSON.stringify({numFrames:3,frameControlCount:2});
  assert.equal(tool.run({data}),tool.expected);
