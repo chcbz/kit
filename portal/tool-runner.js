@@ -865,8 +865,8 @@
       const url=URL.createObjectURL(new Blob([data],{type:(tsv?'text/tab-separated-values':'text/csv')+';charset=utf-8'}));
       const link=document.createElement('a');
       link.href=url;
-      const detailSuffix=tool.detailExportSuffix==='positions'?'positions':tool.detailExportSuffix==='summary'?'summary':'blockers';
-      const detailLabel=detailSuffix==='positions'?'Positions':detailSuffix==='summary'?'Summary':'Blocker';
+      const detailSuffix=['positions','summary','tile-zoom'].includes(tool.detailExportSuffix)?tool.detailExportSuffix:'blockers';
+      const detailLabel=detailSuffix==='positions'?'Positions':detailSuffix==='summary'?'Summary':detailSuffix==='tile-zoom'?'Tile zoom results':'Blocker';
       link.download=tool.id+(details?((isExample(entries)?'-example-':'-')+detailSuffix+'.csv'):
         prepared?(tsv?'-prepared.tsv':'-prepared.csv'):isExample(entries)?'-example-findings.csv':'-findings.csv');
       document.body.append(link);link.click();link.remove();

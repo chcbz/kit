@@ -157,25 +157,33 @@ function layerCapture(capture){
     throw Error('The local layer zoom summary is invalid. Reopen the file.');
   return d;
 }
-function zoomProbe(raw,d){
+const zoomStatuses=['below_layer_min','above_layer_max','within_declared_limits','layer_limit_omitted','invalid_layer_metadata'];
+function zoomClassification(raw,d){
   const value=String(raw??'');
-  if(value==='')return [];
+  if(value==='')return {z:'',status:'zoom_not_supplied'};
   if(!/^(?:[0-9]|[12][0-9]|30)$/.test(value))throw Error('Enter a whole tile zoom from 0 to 30, or leave it blank.');
   const z=Number(value);
-  if(!d.comparable)return ['Tile zoom '+z+': not checked because the tileset range is invalid.'];
+  if(!d.comparable)return {z,status:'invalid_tileset_range'};
   const validPair=(p,allowMissing)=>Array.isArray(p)&&p.length===2&&
     p.every(n=>zoom(n)||(allowMissing&&n===null))&&(p.includes(null)||p[0]<=p[1]);
   if(!validPair(d.tileset,false)||!Array.isArray(d.ranges)||d.ranges.length!==d.layers||
       !d.ranges.every(x=>x===null||validPair(x,true)))throw Error('Reopen the TileJSON file or reload the example for this zoom check.');
   if(z<d.tileset[0]||z>d.tileset[1])
-    return ['Tile zoom '+z+': outside the tileset range. Layer declarations do not override that range.'];
-  const buckets=[[],[],[],[],[]];
-  for(const [i,pair] of d.ranges.entries()){
-    if(!pair){buckets[4].push(i+1);continue;}
+    return {z,status:'outside_tileset_range'};
+  const positions=d.ranges.map(pair=>{
+    if(!pair)return 4;
     const [lo,hi]=pair;
-    const bucket=lo!==null&&z<lo?0:hi!==null&&z>hi?1:pair.includes(null)?3:2;
-    buckets[bucket].push(i+1);
-  }
+    return lo!==null&&z<lo?0:hi!==null&&z>hi?1:pair.includes(null)?3:2;
+  });
+  return {z,positions};
+}
+function zoomProbe(raw,d){
+  const {z,status,positions}=zoomClassification(raw,d);
+  if(status==='zoom_not_supplied')return [];
+  if(status==='invalid_tileset_range')return ['Tile zoom '+z+': not checked because the tileset range is invalid.'];
+  if(status==='outside_tileset_range')return ['Tile zoom '+z+': outside the tileset range. Layer declarations do not override that range.'];
+  const buckets=[[],[],[],[],[]];
+  for(const [i,bucket] of positions.entries())buckets[bucket].push(i+1);
   const labels=['Below declared layer minzoom','Above declared layer maxzoom','Within two declared layer limits','Not ruled out; at least one layer limit omitted','Not checked; invalid layer metadata'];
   return ['Tile zoom '+z+' is within the tileset range. Layer positions:',
     ...buckets.map((p,i)=>labels[i]+': '+p.length+(p.length?' ('+p.slice(0,30).join(', ')+(p.length>30?', …':'')+')':'')+'.')];
@@ -188,6 +196,7 @@ globalThis.KitPack.push({
  fields:[['capture','Local vector layer zoom summary',JSON.stringify(layerScan(layerFixture)),'area'],
    ['checkZoom','Tile zoom to investigate (optional, 0–30)','','number']],
  exampleIgnoreFields:['checkZoom'],
+ detailExportSuffix:'tile-zoom',
  fixture:layerFixture,repairedFixture:layerRepaired,probeFixture:JSON.stringify(probeDemo,null,2),offlineInvalidFile:'tilejson-layer-file',
  async readLocal(file){return JSON.stringify(layerScan(await readTilejson(file)));},
  isFictionalRun({capture}){try{return layerCapture(capture).fictional===true;}catch{return false;}},
@@ -202,6 +211,11 @@ globalThis.KitPack.push({
     'No layer ranges are invented where omitted. The checker does not inspect tiles or verify layer visibility in a map style.'].join('\n');
  },
  reviewCsv({capture}){return 'layer_position,issue\r\n'+layerCapture(capture).issues.map(x=>x.join(',')+'\r\n').join('');},
+ detailCsv({capture,checkZoom}){
+  const {z,status,positions}=zoomClassification(checkZoom,layerCapture(capture));
+  return 'tile_zoom,layer_position,status\r\n'+(status?z+',,'+status+'\r\n':
+    positions.map((bucket,i)=>z+','+(i+1)+','+zoomStatuses[bucket]+'\r\n').join(''));
+ },
  expected:'Vector layers: 3. No explicit layer zoom limits: 1. Findings: 1.\nCompared declared layer limits with the tileset range (omitted tileset limits use 0 or 30).\nLayer position 1: Layer maxzoom is above the tileset maxzoom.\nNo layer ranges are invented where omitted. The checker does not inspect tiles or verify layer visibility in a map style.'
 });
 })();
