@@ -174,6 +174,7 @@ const categoryLinks={route:['commerce','Commerce and migration','更多电商与
   caption:['media','Subtitles and media','更多字幕与媒体工具']};
 // These publicly recommended landings hid their sample controls below 360 × 780.
 const referralQuickExamples=new Set([
+  'scorm-zip-root-manifest-check','billing-time-entry-rounding-scope',
   'ical-nominal-duration-dst-readback',
   'zip-filename-utf8-flag-review',
   'ical-recurrence-override-key-review',

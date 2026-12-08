@@ -172,6 +172,16 @@ const origin='https://kit.chcbz.net';
       ['/','SCORM launch file matches but uppercase variant also exists','scorm-zip-root-manifest-check'],
       ['/zh/','SCORM启动文件大小写冲突','scorm-zip-root-manifest-check'],
       ['/collections/commerce/','check SCORM launch filename case mismatch before LMS import','scorm-zip-root-manifest-check'],
+      ['/','EPUB page-list has ol wrapped in a div','epub-nav-page-list-declaration-review'],
+      ['/zh/','EPUB 页码表的有序列表套在 div 里','epub-nav-page-list-declaration-review'],
+      ['/','same text color different font size passes WCAG AA','wcag-text-contrast-size-threshold'],
+      ['/zh/','颜色一样但字号不同 WCAG AA 对比度','wcag-text-contrast-size-threshold'],
+      ['/','manifest says 192x192 but PNG is 32x16','web-manifest-icon-png-sizes-check'],
+      ['/zh/','清单声明192x192但图标实际32x16','web-manifest-icon-png-sizes-check'],
+      ['/','SCORM ZIP has an extra folder around the manifest','scorm-zip-root-manifest-check'],
+      ['/zh/','课程压缩包根目录没有 imsmanifest.xml 多套了一层文件夹','scorm-zip-root-manifest-check'],
+      ['/','invoice differs when rounding each time entry before adding','billing-time-entry-rounding-scope'],
+      ['/zh/','账单逐条工时取整和汇总后取整金额不同','billing-time-entry-rounding-scope'],
       ['/','srt2vtt','srt-webvtt-export'],
       ['/','CSV imports all withdrawals as deposits','bank-csv-amount-direction-preflight'],
       ['/collections/commerce/','CSV separates Debit Credit Type','bank-csv-amount-direction-preflight'],
@@ -455,6 +465,20 @@ const origin='https://kit.chcbz.net';
     await remoteScorm.waitFor();
     assert.equal(await remoteScorm.getAttribute('href'),'/tools/scorm-zip-root-manifest-check/');
     assert.equal(new URL(page.url()).search,'');
+    await input.fill('SCORM ZIP has an extra folder around the manifest');
+    assert.equal(await alternatives.locator('a').first().getAttribute('href'),'/tools/scorm-zip-root-manifest-check/');
+    await page.goto(origin+'/zh/collections/commerce/');
+    await input.fill('EPUB 页码表的有序列表套在 div 里');
+    await alternatives.locator('a').first().waitFor();
+    assert.equal(await alternatives.locator('a').first().getAttribute('href'),'/tools/epub-nav-page-list-declaration-review/');
+    await page.goto(origin+'/');
+    await input.fill('SCORM ZIP has an extra folder around the manifest');
+    await page.locator('[data-tool="tools/scorm-zip-root-manifest-check"] .try-example').click();
+    await page.waitForURL(origin+'/tools/scorm-zip-root-manifest-check/#example');
+    assert.ok(await page.locator('#tool-result').isHidden(),'opening an example loads the draft without running it');
+    await page.locator('#tool-quick-example').click();
+    await page.locator('#tool-output').waitFor();
+    assert.match(await page.locator('#tool-output').inputValue(),/a surrounding folder may have been zipped/i);
     assert.deepEqual(outbound,[]);
     console.log('Live 360px EN/ZH cross-category search and fixed-index fallback pass; no off-site or API requests.');
   } finally {await browser.close()}
