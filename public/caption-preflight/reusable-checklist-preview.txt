@@ -1,0 +1,31 @@
+REUSABLE SRT DELIVERY CHECKLIST — FICTIONAL PREVIEW
+Example brief: Slate Harbor Training, v0.1
+Prepared by Hugh Chen · Kit
+
+This is a preview of what a brief-specific checklist can look like.
+The rules below come from a fictional brief. They are not platform defaults.
+
+BEFORE EVERY EXPORT
+[ ] Record the brief revision, approved script revision, final MP4 and SRT.
+[ ] If the brief, export or media changes, rerun the affected checks.
+
+FILE CHECKS — REPEAT WITH THE SAME AGREED SETTINGS
+Rule in this brief             Where to check           Evidence to retain
+30 characters per line         Local SRT checker        Cue/block + result
+16 characters per second       Local SRT checker        Cue/block + result
+At least 150 ms between cues   Local SRT checker        Cue/block + result
+UTF-8 without BOM               Select the original SRT File encoding result
+
+MANUAL CHECKS — DO NOT MARK PASS FROM A CLEAN FILE REPORT
+[ ] Compare equipment names and numbers against the approved labels/script.
+[ ] Check start/end sync against the matching final video.
+[ ] Watch the actual delivery preview for wrapping or obstructions.
+
+HANDOFF RECORD — ONE PER DELIVERY
+File checks: Pass / Fail / Not checked
+Manual checks: Pass / Fail / Not checked
+Open items, owner and next action:
+Review date and brief revision:
+
+No video inspection, caption editing or certification is included in
+the proposed checklist service. Do not use this preview as a sign-off.
