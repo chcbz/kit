@@ -1,0 +1,5 @@
+page,row_id,zone,status
+1,D-100,West,Open
+1,D-101,East,Closed
+2,D-102,Open,North
+2,D-103,South,Closed

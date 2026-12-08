@@ -40,10 +40,22 @@
       <p>This check does not certify PDF accessibility or inspect tag order. <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3">W3C’s PDF3 technique</a> addresses actual reading and tab order in an accessible PDF. A <a href="https://github.com/pdfminer/pdfminer.six/issues/698">pdfminer.six issue</a> shows a similar public extraction-order report; the files here are independent, fictional samples.</p>
       <p>Once the readback order is correct, <a href="pdf-text-extraction-proof.html#continuous-txt-readback">compare the hyphen and hidden-character handoff samples</a> or <a href="/tools/utf8-txt-hidden-character-locator/">check for selected hidden characters in a local TXT</a>. Neither check verifies order by itself.</p>
     </section>
+    <section aria-labelledby="table-continuation">
+      <h2 id="table-continuation">When a PDF table prints its column names on page 1 only</h2>
+      <p>Do not ask the extractor to infer a new header on every page. If page 2 starts with a data row, visually confirm it is a continuation of the same table, then use the approved column labels from page 1. If a new heading appears or the table changes shape, stop and check the boundary rather than reusing the labels automatically.</p>
+      <p>Run two checks on that first continuation row: is its ID present on the right physical page, and is a value you can verify on the PDF still under the right named column? The checks catch different failures.</p>
+      <ol>
+        <li><a href="pdf-column-order-proof/table-approved.csv" download>Approved fictional readback</a>: on page 2, <code>D-102</code> has zone <code>North</code> and status <code>Open</code>. Page 2 begins with that row, not with a printed header.</li>
+        <li><a href="pdf-column-order-proof/table-first-row-missing.csv" download>Missing-row control</a>: page 2 still has <code>D-103</code>, but loses <code>D-102</code>. Comparing row-ID counts per page catches this.</li>
+        <li><a href="pdf-column-order-proof/table-values-swapped.csv" download>Wrong-column control</a>: every row ID is still on the correct page, but the values under <code>zone</code> and <code>status</code> for <code>D-102</code> are swapped. Find the row by ID and check the <em>named fields</em>; counting rows cannot catch it.</li>
+      </ol>
+      <p>This fictional CSV exercise starts after extraction. It does not detect the PDF’s table boundaries or certify every cell. The <a href="https://github.com/dolanmiu/docx/discussions/3960#discussioncomment-20227258">public example that prompted it</a> describes a PDF whose headers were printed only on its first page, not a DOCX rendering failure.</p>
+    </section>
     <section id="zh" lang="zh-CN">
       <h2>中文摘要：六句话一字不差，也可能串栏</h2>
       <p>先看 PDF 的阅读约定：左栏从上到下，再读右栏。错版 TXT 在第 2 行就跳到右栏，合格对照在第 4 行才开始右栏。两份文字逐句计数完全相同；验收时要另外核对阅读顺序。本页只提供虚构样张，不转换或上传文件。</p>
       <p><a href="/tools/pdf-extracted-txt-line-order-review/#example">直接运行六行对照</a>。也可打开本地两份 UTF-8 TXT；结果只显示计数和位置，不显示原句。</p>
+      <p><a href="#table-continuation">如果只有 PDF 首页印了表头</a>，先确认续页仍属同一张表，再用首页核准的列名复核。既要看续页首行有没有丢，也要按列名查字段值有没有串列。英文部分有三份虚构 CSV 对照。</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
