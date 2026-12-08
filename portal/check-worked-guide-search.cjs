@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
+const origin='https://kit.chcbz.net';
+const fixtures=[
+ ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
+ ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
+ ['media','portrait MP4 plus editable SRT for client delivery','竖屏 MP4 和独立 SRT 怎么交付','/caption-preflight/checklist-sample.html#shorts-portrait-sidecar'],
+];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const context=await browser.newContext({viewport:{width:360,height:640}});
+  const page=await context.newPage(), requests=[];
+  await page.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
+  await page.route('**/*',r=>{
+   const req=r.request(), url=new URL(req.url()); requests.push(url.href);
+   return req.method()==='GET'&&url.origin===origin&&!url.pathname.startsWith('/api/')?r.continue():r.abort();
+  });
+  for(const [category,en,zh,target] of fixtures)for(const [prefix,query] of [['',en],['/zh',zh]]) {
+   for(const path of [prefix+'/',prefix+'/collections/'+category+'/']){
+    await context.setOffline(false);
+    assert.equal((await page.goto(origin+path)).status(),200);
+    const search=page.getByRole('searchbox'), results=page.locator('#related-worked-guides');
+    assert.equal(await results.isHidden(),true);
+    const before=requests.length;
+    await context.setOffline(true);
+    await search.fill(query);
+    const link=results.getByRole('link');
+    assert.equal(await link.isVisible(),true);
+    assert.equal(await link.getAttribute('href'),target);
+    assert.equal(page.url(),origin+path);
+    assert.ok(requests.slice(before).every(url=>!decodeURIComponent(url).includes(query)));
+    await search.fill('https://example.invalid/' + encodeURIComponent(query));
+    assert.equal(await results.isHidden(),true);
+    await search.fill(query);
+    await context.setOffline(false);
+    await link.click();
+    await page.waitForURL(origin+target);
+    assert.equal(await page.locator(new URL(origin+target).hash).count(),1);
+   }
+  }
+  console.log('Three worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

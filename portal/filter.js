@@ -38,6 +38,39 @@
    if(han?query.includes(phrase):wordQuery.includes(' '+phrase+' '))score=Math.max(score,10+phrase.length);
   return score;
  }
+ // Some delivery symptoms call for a worked guide, not a tool run.
+ const guideMatches=[
+  ['/caption-preflight/webvtt-for-html-video.html#cdn-captions',
+   'Diagnose a WebVTT track that returns 200 but will not load','排查 WebVTT 返回 200 但字幕不显示（英文）',
+   ['webvtt returns 200','cdn subtitles not loading','vtt cors','跨域 vtt 字幕不显示','webvtt 返回 200 但字幕不显示','cdn 字幕加载失败']],
+  ['/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance',
+   'Run the two OpenChronology stream acceptance cases','复跑 OpenChronology 的两个流验收用例（英文）',
+   ['chronstream acceptance','chronstream second header','openchronology test fixtures','chronstream 重复头部','openchronology 验收样例']],
+  ['/caption-preflight/checklist-sample.html#shorts-portrait-sidecar',
+   'Hand off a portrait MP4 with a separate SRT','交付竖屏 MP4 和单独的 SRT 字幕（英文）',
+   ['portrait mp4 plus editable srt','portrait mp4 and separate srt','native 1080 x 1920 mp4 plus srt','竖屏 mp4 和独立 srt','竖屏 mp4 加外挂 srt']],
+ ].map(([url,en,zh,phrases])=>({url,label:isEnglish?en:zh,tasks:prepareTasks(phrases)}));
+ const related=document.createElement('section'),relatedTitle=document.createElement('h3'),relatedList=document.createElement('ul');
+ related.id='related-worked-guides';
+ relatedTitle.id='related-worked-guides-title';
+ relatedTitle.textContent=isEnglish?'Matching worked guides':'匹配的使用示例';
+ related.setAttribute('aria-labelledby',relatedTitle.id);
+ related.append(relatedTitle,relatedList);
+ related.hidden=true;
+ grid.before(related);
+ let lastGuideQuery=null,guideCount=0;
+ function showRelatedGuides(query){
+  if(query===lastGuideQuery)return guideCount;
+  lastGuideQuery=query;
+  const matched=query&&!query.startsWith('/')?guideMatches.filter(({tasks})=>taskScore(tasks,query,' '+query+' ')):[];
+  const links=matched.map(({url,label})=>{
+   const li=document.createElement('li'),a=document.createElement('a');
+   a.href=url;a.textContent=label;li.append(a);return li;
+  });
+  relatedList.replaceChildren(...links);
+  related.hidden=!links.length;
+  return guideCount=links.length;
+ }
  const other=document.querySelector('#other-directory-results'),otherList=other?.querySelector('ul');
  const remoteState=document.querySelector('#other-directory-state'), retry=document.querySelector('#retry-directory-index');
  const checkOther=document.querySelector('#check-other-categories');
@@ -156,6 +189,7 @@
   searchOrder=Boolean(query);
   const n=currentCards.length,total=localMatches.length;
   const crossCategory=otherResults(query,terms,total);
+  const guidesFound=showRelatedGuides(query);
   const count=isEnglish?'Showing '+n+' of '+total+' tools':'显示 '+n+' / '+total+' 个工具';
   if(paged){
    counter.hidden=total===0;
@@ -176,7 +210,8 @@
   if(fileType.textContent!==extensionLabel)fileType.textContent=extensionLabel;
   outside.hidden=!buttons.length||!query||!otherMatches;
   outside.textContent=outside.hidden?'':isEnglish?'Search all categories ('+otherMatches+(otherMatches===1?' match)':' matches)'):'搜索全部分类（'+otherMatches+' 项匹配）';
-  const announcement=count+(crossCategory||!outside.hidden?(isEnglish?'; '+(crossCategory||otherMatches)+' found in other categories':'；其他分类有 '+(crossCategory||otherMatches)+' 项匹配'):'');
+  const announcement=count+(crossCategory||!outside.hidden?(isEnglish?'; '+(crossCategory||otherMatches)+' found in other categories':'；其他分类有 '+(crossCategory||otherMatches)+' 项匹配'):'')+
+   (guidesFound?(isEnglish?'; '+guidesFound+' matching worked guide'+(guidesFound===1?'':'s'):'；'+guidesFound+' 项使用示例匹配'):'');
   if(status.textContent!==announcement)status.textContent=announcement;
  }
  function reveal(all){
