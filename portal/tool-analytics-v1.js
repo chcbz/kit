@@ -337,6 +337,7 @@
       (id === 'wmts-tile-matrix-limits-readback' && location.hash === '#openlayers-layer-edge') ||
       (id === 'protobuf-field-mask-json-path-preview' && location.hash === '#buf-fieldmask-roundtrip') ||
       (id === 'csv-repeated-header-row-review' && location.hash === '#visidata-stock-example') ||
+      (id === 'csv-multiline-field-roundtrip-review' && location.hash === '#quoted-bare-cr') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
@@ -403,6 +404,7 @@
       (id === 'podcast-feed-move-301-check' && ['#feed-move-capture','#input-heading'].includes(location.hash)) ||
       (id === 'podcast-feed-guid-continuity' && location.hash === '#serial-guid-inputs') ||
       (id === 'podcast-rss-enclosure-attribute-check' && location.hash === '#enclosure-file-input') ||
+      (id === 'podcast-rss-itunes-block-readback' && location.hash === '#block-example') ||
       (id === 'podcast-rss-transcript-declaration-review' && location.hash === '#transcript-rss-input') ||
       (id === 'stripe-charge-refund-cumulative-readback' && location.hash === '#refund-local-inputs') ||
       (crmImport && location.hash === '#crm-email-existing') ||
@@ -417,6 +419,7 @@
       (id === 'epub-opf-navigation-declaration-review' && ['#opf-nav-input','#navigation-zip-example'].includes(location.hash)) ||
       (id === 'epub-chapter-local-fragment-review' && location.hash === '#mdzip-html-exercise') ||
       (id === 'epub-toc-fragment-target-review' && location.hash === '#stale-fragment-example') ||
+      (id === 'epub-toc-spine-coverage-review' && location.hash === '#expected-toc-destinations') ||
       (id === 'toml-inline-table-version-layout-review' && ['#formatter-layout-example','#parser-readback'].includes(location.hash)) ||
       (id === 'pdf-form-handoff-missing-comment-review' && location.hash === '#form-comment-example') ||
       (id === 'bug-report-evidence-handoff-review' && ['#bug-evidence-example','#screenshot-only-example'].includes(location.hash)) ||

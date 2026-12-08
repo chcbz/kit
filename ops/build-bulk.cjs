@@ -4341,13 +4341,27 @@ if(!redirectDeskCsp||redirectDeskScripts.length!==1||!redirectDeskScripts.every(
   fail('redirect-desk/check.html','inline script does not match the CSP hash');
 // A tagged owned link would otherwise render normally while recording no events.
 const [ownedEntryIds]=JSON.parse(entryRegistrations[0]);
+const ownedAnalytics=new vm.Script(fs.readFileSync(path.join(ROOT,'portal/tool-analytics-v1.js'),'utf8'));
+const checkedOwnedLocations=new Set();
 let ownedTaggedLinks=0;
-for(const [file,tag] of [['invitations/index.html','kit-invitations'],['invitations/field-notes.rss','kit-field-notes']]){
+for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
   const source=fs.readFileSync(path.join(ROOT,'public',file),'utf8');
-  const pattern=new RegExp('/tools/([a-z0-9-]+)/\\?via='+tag+'(?=[#"<\\s])','g');
-  for(const [,id] of source.matchAll(pattern)){
-    if(!ownedEntryIds.includes(id))fail(file,'tagged '+tag+' link lacks page and relay registration for '+id);
+  const pattern=new RegExp('/tools/([a-z0-9-]+)/\\?via='+tag+'(?=[#"&<\\s])[^"<\\s]*','g');
+  for(const [href,id] of source.matchAll(pattern)){
     ownedTaggedLinks++;
+    if(checkedOwnedLocations.has(href))continue;
+    checkedOwnedLocations.add(href);
+    if(!ownedEntryIds.includes(id))fail(file,'tagged '+tag+' link lacks page and relay registration for '+id);
+    const load=[],messages=[];
+    const frame={setAttribute(){},addEventListener(kind,fn){if(kind==='load')load.push(fn);},
+      contentWindow:{postMessage(message){messages.push(message);}}};
+    const page={dataset:{kitId:id},append(element){if(element===frame)for(const fn of load)fn();},
+      addEventListener(){},querySelectorAll(){return [];}};
+    ownedAnalytics.runInNewContext({location:new URL(href,'https://kit.chcbz.net'),URLSearchParams,
+      navigator:{},localStorage:{getItem(){return null;}},
+      document:{querySelector(){return page;},createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
+    if(JSON.stringify(messages)!==JSON.stringify([['kit-ga-v1',id,'page_view',label]]))
+      fail(file,'analytics does not admit the exact tagged URL: '+href);
   }
 }
 const csvGuidePaths=['collections/commerce/csv-duplicate-header-case.html','collections/commerce/csv-blank-records-pandas.html','collections/commerce/spreadsheet-export-readback.html','collections/commerce/woocommerce-csv-update-identity.html'];
