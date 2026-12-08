@@ -15,6 +15,10 @@ ALTERNATE = {
     'booklet-stock-example': 'print-run-paper-mass',
     'akeneo-resolved-example': 'catalog-category-remap',
 }
+NON_SEARCH_PAGE = (
+    'inquire/index.html', 'inquire/thanks.html',
+    'portal-assets/tool-analytics-frame-v1.html', 'receipt-gap-review/respond.html',
+)
 
 
 class Page(HTMLParser):
@@ -90,6 +94,9 @@ def main(root):
              for path in sorted(root.rglob('*.html'))}
     checked = 0
     failures = set()
+    for rel in NON_SEARCH_PAGE:
+        if rel not in pages or not pages[rel].noindex:
+            failures.add((rel, 0, '', 'expected a non-search utility page with meta noindex'))
     graph = {page: set() for page in pages}
     sources = [(rel, page.links) for rel, page in pages.items()]
     feed_name = 'invitations/field-notes.rss'
