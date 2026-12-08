@@ -4,6 +4,16 @@ const {readFileSync}=require('node:fs'),{runInNewContext}=require('node:vm');
 require('./free-zip-handoff.js');
 const {zipMembers}=require('../../ops/epub-opf-fixture.cjs');
 const tool=globalThis.KitPack.find(t=>t.id==='scorm-zip-root-manifest-check');
+test('downloadable case siblings preserve both exact counts and do not count as real input',()=>{
+ const control=tool.quickDemos.rootZip, mixed=tool.quickDemos.caseSiblingsZip;
+ assert.equal(mixed.launch,control.launch);
+ assert.equal(mixed.entries,control.entries+'\nIMSMANIFEST.XML\nlaunch/Index.html');
+ assert.equal(tool.isFictionalRun(mixed),true);
+ const report=tool.run(mixed);
+ assert.match(report,/Exact root manifest entries: 1\.[\s\S]*Root manifest case variant — input line 4: "IMSMANIFEST\.XML"/);
+ assert.match(report,/Exact launch path entries: 1\.[\s\S]*Case sibling — input line 5: "launch\/Index\.html"/);
+ assert.match(report,/Next: resolve the differently cased root manifest names/);
+});
 const file=(...names)=>new Blob([zipMembers(names.map(name=>[name,'fictional',8]))]);
 
 test('root, wrong case, nested and duplicate names are not conflated',async()=>{

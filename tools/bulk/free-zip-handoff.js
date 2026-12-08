@@ -33,8 +33,9 @@ function crc32(b){
 }
 const courseEntries='course/imsmanifest.xml\ncourse/launch/index.html\ncourse/content.css';
 const rootCourseEntries=courseEntries.split('\n').map(name=>name.slice('course/'.length)).join('\n');
+const scormCaseSiblingEntries=rootCourseEntries+'\nIMSMANIFEST.XML\nlaunch/Index.html';
 const scormExampleKey=value=>String(value??'').split(/\r\n?|\n/).filter(x=>x.length).sort().join('\n');
-const scormExamples=new Set([scormExampleKey(courseEntries),scormExampleKey(rootCourseEntries)]);
+const scormExamples=new Set([scormExampleKey(courseEntries),scormExampleKey(rootCourseEntries),scormExampleKey(scormCaseSiblingEntries)]);
 function launchCandidateLines(candidates,label){
   // Quote filename previews; the input line preserves the complete name, even if truncated here.
   return [...candidates.slice(0,5).map(({name,line})=>{
@@ -403,7 +404,7 @@ globalThis.KitPack=[
    readZip:scormArchiveNames,
    exampleIgnoreFields:['launch'],offlineInvalid:{key:'launch',value:'https://example.test/launch.html'},
    pairedFixtureEntries:rootCourseEntries,
-   quickDemos:{wrappedZip:{entries:courseEntries,launch:'launch/index.html'},rootZip:{entries:rootCourseEntries,launch:'launch/index.html'},caseZip:{entries:rootCourseEntries,launch:'Launch/Index.html'}},
+   quickDemos:{wrappedZip:{entries:courseEntries,launch:'launch/index.html'},rootZip:{entries:rootCourseEntries,launch:'launch/index.html'},caseZip:{entries:rootCourseEntries,launch:'Launch/Index.html'},caseSiblingsZip:{entries:scormCaseSiblingEntries,launch:'launch/index.html'}},
    isFictionalRun:({entries})=>scormExamples.has(scormExampleKey(entries)),
    normalizeExample(key,value){return String(value??'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');},
    run({entries,launch}){

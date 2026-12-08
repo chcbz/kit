@@ -1788,7 +1788,7 @@
       <title>Find an extra folder around a SCORM manifest before upload</title>
       <link>https://kit.chcbz.net/collections/media/scorm-zip-launch-triage.html</link>
       <guid>https://kit.chcbz.net/tools/scorm-zip-root-manifest-check/</guid>
-      <description>Run two sets of fictional ZIP entry names or a case mismatch in one click. Then use the blank TXT worksheet to distinguish archive evidence, launch-document behavior, and dependency requests checked in an authorized learner session.</description>
+      <description>Compare a wrapped ZIP with the root-layout control, then try the case siblings ZIP. Both exact names still match in the last sample, but entry-list lines 4 and 5 identify the extra spellings. These practice ZIPs are not runnable courses. Use the blank TXT worksheet to keep archive evidence separate from authorized learner playback and dependency checks.</description>
     </item>
     <item>
       <title>Distinguish date-only and timed calendar exclusions before import</title>
