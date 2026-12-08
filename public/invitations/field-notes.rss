@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Check whether two bank statements cover the same cutover day</title>
+      <link>https://kit.chcbz.net/tools/bank-statement-period-bridge-check/?via=kit-field-notes#example</link>
+      <guid>https://kit.chcbz.net/tools/bank-statement-period-bridge-check/#example</guid>
+      <pubDate>Tue, 08 Dec 2026 09:25:00 +0000</pubDate>
+      <description>Run three fictional statement inventories: missing day plus balance mismatch, consecutive periods, and matching balances with overlapping March 1 coverage. The third flags the overlap and skips balance comparisons. Start with the bank’s printed period dates; this does not check account mappings, transactions, or opening ledger balances.</description>
+      <category>Bank statement handoff</category>
+    </item>
+    <item>
       <title>Tell a split NDJSON event from an out-of-order header</title>
       <link>https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/?via=kit-field-notes#chronstream-framing</link>
       <guid>https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/#chronstream-framing</guid>

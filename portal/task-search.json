@@ -77,7 +77,7 @@
   "tools/csv-field-source-span-locator": ["CSV parser near line extra field source span physical line column multiline semicolon", "CSV 报错 单字段 多列 源文件 行列 范围 行号 跨行 分号 定位"],
   "tools/training-routine-csv-set-rep-preflight": ["Workout routine CSV sets reps import validation multiline notes", "训练计划 CSV 导入 组数 次数 跨行备注 检查"],
   "tools/camt053-debit-credit-summary-tieout": ["camt.053 bank statement gross debit credit summary totals TtlDbtNtries TtlCdtNtries", "camt.053 银行 对账单 借贷 汇总 总额 笔数 核对"],
-  "tools/bank-statement-period-bridge-check": ["bank statement period missing days overlapping months opening closing balance bridge", "银行 对账单 跨月 覆盖 缺天 重叠 期初 期末 余额 衔接 核对"],
+  "tools/bank-statement-period-bridge-check": ["bank statement period missing days overlapping months opening closing balance bridge", "银行 对账单 跨月 覆盖 缺天 重叠 期初 期末 余额 衔接 核对", "bank statements overlap one day but balances match", "bank statement cutover missing one calendar day", "银行对账单余额相同但日期重叠一天", "迁账时银行对账单少一天"],
   "tools/web-manifest-install-screenshot-dimensions": ["PWA Chrome manifest install screenshot size aspect ratio wide narrow 320 3840", "PWA Chrome 清单 安装 弹窗 截图 尺寸 宽高比 核对"],
   "tools/web-manifest-icon-png-sizes-check": ["PWA web manifest icon sizes mismatch actual PNG dimensions IHDR", "PWA 清单 图标 PNG 声明 实际 像素 尺寸 不一致 核对"],
   "tools/web-manifest-open-with-extension-drift": ["PWA Open with missing file extension picker accepts desktop", "file_handlers accept HTML import extensions mismatch", "PWA 系统打开方式 缺少扩展名 应用内能导入", "Web Manifest 文件关联 导入 扩展名差异"],

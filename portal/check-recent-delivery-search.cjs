@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',baseline=process.argv.includes('--baseline');
 const cases=[
+ ['bank-statement-period-bridge-check','commerce','bank statements overlap one day but balances match','银行对账单余额相同但日期重叠一天'],
+ ['bank-statement-period-bridge-check','commerce','bank statement cutover missing one calendar day','迁账时银行对账单少一天'],
  ['bigquery-ndjson-physical-record-review','commerce','OpenChronology chronstream event spans two lines','OpenChronology chronstream 事件跨两行'],
  ['bigquery-ndjson-physical-record-review','commerce','NDJSON second header valid object wrong stream position','NDJSON 第二个头部对象合法但流位置错误'],
  ['podcast-opml-feed-url-preflight','media','FreshRSS OPML subscription address missing after import','FreshRSS 导入 OPML 后订阅地址丢失'],
