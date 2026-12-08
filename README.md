@@ -4,6 +4,7 @@
 
 ## Try a worked example
 
+- [Check an SRT revision against the same delivery brief](https://kit.chcbz.net/caption-preflight/checklist-sample.html#classroom). Reproduce three findings, then rerun the revised file without changing the limits. A clean file report still does not verify speech sync.
 - [Find the extra folder in a SCORM ZIP](https://kit.chcbz.net/tools/scorm-zip-root-manifest-check/?via=kit-readme#example). Compare the wrapped and root-level layouts. This checks entry names, not LMS playback.
 - [See why the same text colors can pass at one size but fail at another](https://kit.chcbz.net/tools/wcag-text-contrast-size-threshold/?via=kit-readme#worked-example). The color ratio stays the same; the WCAG AA threshold can change.
 - [Find out whether an APNG's default image is part of the animation](https://kit.chcbz.net/tools/apng-animation-control-frame-count-review/?via=kit-readme#maintenance-workflow). The two files put `fcTL` on different sides of the first `IDAT`; the example does not test player behavior.
