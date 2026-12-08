@@ -27,6 +27,14 @@ test('leap-day date continuity, missing balance and exact decimal precision',()=
   assert.throws(()=>run(tool.repairedFixture,{start:'2026-01-02'}),/outside the expected dates/);
 });
 test('reordered equivalent examples stay excluded from real-use events',()=>{
-  const [header,...periods]=tool.fixture.split('\n');
-  assert.ok(tool.isFictionalRun({rows:'\uFEFF'+[header,...periods.reverse()].join('\r\n')+'\r\n'}));
+  for(const {rows} of Object.values(tool.quickDemos)){
+    const [header,...periods]=rows.split('\n');
+    assert.ok(tool.isFictionalRun({rows:'\uFEFF'+[header,...periods.reverse()].join('\r\n')+'\r\n'}));
+  }
+});
+test('cutover overlap is reported even when stated balances agree',()=>{
+  const input=tool.quickDemos.cutoverOverlap;
+  assert.match(tool.run(input),/Findings: 1\.\nBalance comparison skipped/);
+  assert.equal(tool.reviewCsv(input),'from_line,to_line,issue\r\n2,4,overlapping_periods\r\n');
+  assert.ok(!tool.isFictionalRun({rows:input.rows.replace('115.00','116.00')}));
 });

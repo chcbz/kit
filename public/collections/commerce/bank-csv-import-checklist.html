@@ -77,7 +77,8 @@
   <section aria-labelledby="statement-period-bridge">
     <h2 id="statement-period-bridge">Check date coverage and balance handoffs across complete statements</h2>
     <p>Use <a href="/tools/bank-statement-period-bridge-check/?via=kit-bank-guide#example">the statement period checker</a> with the bank’s printed inclusive periods, not the first and last transaction dates. The <a href="/tools/bank-statement-period-bridge-check/fictional-mismatch.tsv" download>three-period inventory</a> skips March 1 and has February open at 101.00 after January closes at 100.00. Compare it with the <a href="/tools/bank-statement-period-bridge-check/fictional-aligned.tsv" download>aligned inventory</a>; both findings clear. Balances are not compared over gaps.</p>
-    <p>Use one account and currency, with independently stated balances. Missing figures are not matching bridges. The findings download keeps line references and fixed issue codes only; run the transaction-level check separately.</p>
+    <p>Before a ledger cutover, also run the one-day overlap on the checker or download its <a href="/tools/bank-statement-period-bridge-check/fictional-cutover-overlap.tsv" download>overlapping inventory</a>. Both periods include March 1, despite the stated balances agreeing. Do not trim printed dates to make the inventory fit. This step checks statement evidence for one account and currency, not the opening trial balance or account mapping in the new ledger.</p>
+    <p>Use independently stated balances. Missing figures are not matching bridges. The findings download keeps line references and fixed issue codes only; run the transaction-level check separately.</p>
   </section>
   <section aria-labelledby="after-import">
     <h2 id="after-import">After import: read the result back from the destination</h2>

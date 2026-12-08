@@ -3,6 +3,9 @@
 const header='start_date\tend_date\topening_balance\tclosing_balance';
 const fixture=header+'\n2026-02-01\t2026-02-28\t101.00\t105.00\n2026-01-01\t2026-01-31\t95.00\t100.00\n2026-03-02\t2026-03-31\t105.00\t115.00';
 const repairedFixture=fixture.replace('101.00','100.00').replace('2026-03-02','2026-03-01');
+const overlapFixture=repairedFixture.replace('2026-02-28','2026-03-01');
+const demo=(rows)=>({start:'2026-01-01',finish:'2026-03-31',rows});
+const quickDemos={gapAndMismatch:demo(fixture),alignedPeriods:demo(repairedFixture),cutoverOverlap:demo(overlapFixture)};
 const end='Use printed periods and independently stated balances for one account and currency. This does not verify transactions or repair a ledger.';
 const day=86400000;
 function date(value,label){
@@ -36,7 +39,7 @@ function inventory(text){
   return rows;
 }
 const signature=rows=>inventory(rows).map(r=>[r.start,r.finish,r.open,r.close].join(':')).sort().join('|');
-const demos=new Set([signature(fixture),signature(repairedFixture)]);
+const demos=new Set(Object.values(quickDemos).map(({rows})=>signature(rows)));
 function review({start,finish,rows}){
   const first=date(start.trim(),'Expected start'),last=date(finish.trim(),'Expected end');
   if(first>last)throw Error('Expected start must not follow expected end.');
@@ -74,7 +77,7 @@ globalThis.KitPack=[{
   zhDesc:'用完整对账单的起止日期找漏天与重叠，仅对连续且无重叠的统计期核对上期末余额和下期初余额。',
   evidence:['https://github.com/bigcapitalhq/bigcapital/issues/1606','https://github.com/Ralphovi/autobook/issues/109','https://www.freelancer.com/api/projects/0.1/projects/40851677/?full_description=true'],
   fields:[['start','Expected first covered day','2026-01-01','text'],['finish','Expected last covered day','2026-03-31','text'],['rows','Printed periods and balances TSV',fixture,'area']],
-  fixture,repairedFixture,discardPriorOnFile:true,
+  fixture,repairedFixture,quickDemos,discardPriorOnFile:true,
   validateTsvFile(key,text){if(key==='rows')inventory(text);},
   isFictionalRun({rows}){try{return demos.has(signature(rows));}catch{return false;}},
   run(input){
