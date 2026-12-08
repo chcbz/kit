@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two 256-byte paths, only one fits plain ustar</title>
+      <link>https://kit.chcbz.net/tools/ustar-path-field-split-review/?via=kit-field-notes#equal-byte-paths</link>
+      <guid>https://kit.chcbz.net/tools/ustar-path-field-split-review/#equal-byte-paths</guid>
+      <pubDate>Tue, 08 Dec 2026 10:02:00 +0000</pubDate>
+      <description>Run two fictional UTF-8 paths. GNU tar 1.30 in ustar mode wrote the 155/100 split and rejected the 154/101 split, even though both pathnames were 256 bytes. This checks field widths, not archive contents.</description>
+      <category>File delivery</category>
+    </item>
+    <item>
       <title>A Stripe dispute principal reversal is not necessarily a fee refund</title>
       <link>https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/?via=kit-field-notes#dispute-balance-example</link>
       <guid>https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/#dispute-balance-example</guid>

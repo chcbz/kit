@@ -13,6 +13,7 @@ function bytes(s){
   for(const c of s){const x=c.codePointAt(0);n+=x<=127?1:x<=2047?2:x<=65535?3:4;}
   return n;
 }
+const ustarBoundary={fits:{path:'p'.repeat(155)+'/'+'é'.repeat(50)},misses:{path:'p'.repeat(154)+'/'+'é'.repeat(50)+'x'}};
 globalThis.KitPack=[
   {id:'s3-multipart-uniform-part-plan',title:'S3 multipart uniform part plan',zh:'S3 分段大小与余段规划',
    desc:'Preview a uniform S3 multipart size choice against the 10,000-part ceiling, 5 MiB nonfinal minimum and 5 GiB maximum. Uses whole bytes. Does not upload or check client or account limits.',
@@ -72,6 +73,8 @@ globalThis.KitPack=[
    zhDesc:'用 UTF-8 字节数检查相对成员路径能否直接存入 ustar name，或按斜杠切成 155 字节 prefix 与 100 字节 name。不打解包或规范化路径。',
    evidence:['https://pubs.opengroup.org/onlinepubs/9799919799/utilities/pax.html#tagtcjh_21'],
    fields:[f('path','Relative file member path','edition-2026/'+ 'a'.repeat(90)+'.png')],
+   quickDemos:ustarBoundary,
+   isFictionalRun({path}){return path===ustarBoundary.fits.path||path===ustarBoundary.misses.path;},
    run({path}){
      const s=String(path??'');
      if(!s||s.length>500||s.startsWith('/')||s.endsWith('/')||/[\x00-\x1f\\]/.test(s)||
@@ -83,7 +86,9 @@ globalThis.KitPack=[
        const a=bytes(s.slice(0,i)),b=bytes(s.slice(i+1));
        if(a<=155&&b<=100)return 'UTF-8 bytes in the pathname: '+total+'.\nRepresentable as prefix '+a+' bytes and name '+b+' bytes at a slash.';
      }
-     return 'UTF-8 bytes in the pathname: '+total+'.\nNo valid 155-byte prefix / 100-byte name split. Consider pax or a shorter archive path.';
+     const tail=bytes(s.slice(s.lastIndexOf('/')+1));
+     return 'UTF-8 bytes in the pathname: '+total+'.\nNo valid 155-byte prefix / 100-byte name split. Consider pax or a shorter archive path.'+
+       (tail>100?'\nFinal component: '+tail+' bytes; a split cannot make it fit within 100 bytes.':'');
    },
    expected:'UTF-8 bytes in the pathname: 107.\nRepresentable as prefix 12 bytes and name 94 bytes at a slash.'},
   {id:'zip-dos-modified-time-readback',title:'ZIP DOS modification fields readback',zh:'ZIP DOS 修改日期与时间核对',
