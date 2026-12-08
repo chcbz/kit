@@ -14,13 +14,14 @@
     // Capture eligible fields before locking the choices being sent.
     const data = new URLSearchParams(new FormData(form));
     const anonymousPilot = !!pilotMessage && data.get('form') === 'receipt-price-feedback-v1';
+    const contactPilot = !!pilotMessage && data.get('form') === 'receipt-pilot-v1';
     const controls = [...form.querySelectorAll('input:enabled,select:enabled,textarea:enabled,button:enabled')];
     const focused = controls.includes(document.activeElement) ? document.activeElement : null;
     for (const control of controls) control.disabled = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     status.textContent = 'Sending…';
-    let received = false;
+    let received = false, correctionField = null;
     try {
       const response = await fetch('/api/inquiry', {method:'POST', body:data, credentials:'omit', signal:controller.signal});
       const receipt = location.origin + '/inquire/thanks.html';
@@ -50,6 +51,17 @@
         429:'The service is limiting requests. Your entries are still here; please wait before trying again.',
         503:'The service could not save the request. Your entries are still here; please try again later.'
       };
+      // Recognize only known intake responses. Never display a raw proxy or server body.
+      if ((response.status === 429 || (response.status === 400 && contactPilot)) &&
+          /^text\/plain(?:;|$)/i.test(response.headers.get('content-type') || '')) {
+        const reason = (await response.text().catch(() => '')).trim();
+        if (response.status === 400 && reason === 'Please choose an actual close month in YYYY-MM format, such as 2026-12.') {
+          messages[400] = 'Choose the close month in YYYY-MM format.';
+          correctionField = form.elements.namedItem('close_month');
+        } else if (response.status === 429 && reason === 'Daily capacity reached. Please try tomorrow.') {
+          messages[429] = 'Kit has reached its daily request limit. Try again on the next UTC day. Your entries are still here on this page.';
+        }
+      }
       status.textContent = messages[response.status] || 'We could not confirm receipt. Your entries are still here. Avoid sending it again right away.';
     } catch (_) {
       status.textContent = 'The connection was interrupted and receipt could not be confirmed. Your entries are still here. Avoid sending it again right away.';
@@ -57,7 +69,8 @@
       clearTimeout(timeout);
       if (!received) {
         for (const control of controls) control.disabled = false;
-        if (focused && document.activeElement === document.body) focused.focus({preventScroll:true});
+        if (correctionField) correctionField.focus();
+        else if (focused && document.activeElement === document.body) focused.focus({preventScroll:true});
         sending = false;
       }
     }
