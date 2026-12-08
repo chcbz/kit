@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A Stripe dispute principal reversal is not necessarily a fee refund</title>
+      <link>https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/?via=kit-field-notes#dispute-balance-example</link>
+      <guid>https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/#dispute-balance-example</guid>
+      <pubDate>Tue, 08 Dec 2026 09:54:00 +0000</pubDate>
+      <description>Run two fictional Stripe balance rows and an altered copy. The consistent copy is not zero-sum; the altered zero-sum copy has a wrong net on row 2. This checks row arithmetic, not fee policy, vendor billing, or the bank deposit.</description>
+      <category>Payment handoff</category>
+    </item>
+    <item>
       <title>Check a 25-hour all-day event at the DST fallback</title>
       <link>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/?via=kit-field-notes#calendar-days-not-hours</link>
       <guid>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/#calendar-days-not-hours</guid>

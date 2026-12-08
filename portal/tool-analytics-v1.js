@@ -347,6 +347,7 @@
       (id === 'ifc-revision-globalid-inventory-review' && location.hash === '#ifc-before-file') ||
       (id === 'epub-spine-manifest-reference-review' && location.hash === '#opf-spine-input') ||
       (id === 'receipt-close-export-scope-check' && location.hash === '#regional-date-example') ||
+      (id === 'stripe-balance-transaction-fee-tieout' && location.hash === '#dispute-balance-example') ||
       (id === 'docx-template-variable-run-split-review' && location.hash === '#variable-run-example') ||
       (id === 'pptx-slide-emu-size-readback' && ['#local-pptx','#pptx-canvas-comparison'].includes(location.hash)) ||
       (id === 'xlsx-worksheet-literal-cell-storage-review' && ['#xlsx-display-storage','#xlsx-quantity-storage','#xlsx-literal-file'].includes(location.hash)) ||

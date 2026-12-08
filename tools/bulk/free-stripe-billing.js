@@ -8,6 +8,12 @@ const demoBalance=(id,amount,fee,net,fees)=>({id:'txn_KitDemo'+id,object:'balanc
   ...(fees===undefined?{}:{fee_details:fees.map(amount=>({amount,currency:'usd'}))})});
 const balanceExample=JSON.stringify([demoBalance('A',10000,320,9680,[290,30]),demoBalance('B',-10000,-290,-9710,[-290]),
   demoBalance('C',10000,320,9680,[290]),demoBalance('D',10000,320,9700)],null,2);
+const disputeBalanceRows=[
+  {...demoBalance('DisputeDebit',-6500,1500,-8000,[1500]),reporting_category:'dispute'},
+  {...demoBalance('DisputeReversal',6500,0,6500,[]),reporting_category:'dispute_reversal'}
+];
+const disputeBalanceControl=JSON.stringify(disputeBalanceRows,null,2);
+const disputeBalanceMismatch=JSON.stringify([disputeBalanceRows[0],{...disputeBalanceRows[1],net:8000}],null,2);
 const balanceObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function balanceBatch(raw){
   const text=String(raw??'').replace(/^\uFEFF/,'');
@@ -324,10 +330,16 @@ globalThis.KitPack=[
   {id:balanceTool,title:'Stripe balance transaction fee and net tie-out',zh:'Stripe 余额交易手续费与净额核对',
    desc:'Open saved Stripe Balance Transaction JSON. Check amount minus fee against net, and compare signed fee details with the total fee. No Stripe requests, credentials or bank reconciliation.',
    zhDesc:'打开已保存的 Stripe Balance Transaction JSON，核对金额减手续费是否等于净额，以及带符号的手续费明细合计。不会请求 Stripe、使用密钥或核验银行到账。',
-   evidence:[balanceSpec,'https://github.com/stripe-ruby-mock/stripe-ruby-mock/issues/611'],
+   evidence:[balanceSpec,'https://github.com/stripe-ruby-mock/stripe-ruby-mock/issues/611',docs+'api/disputes/object',docs+'reports/reporting-categories'],
    fields:[field('data','Saved balance transaction object, array or list response JSON',balanceExample,'area')],
    acceptsJsonArray:true,validateJsonFile:(_key,value)=>{balanceBatch(value);},
-   normalizeExample:balanceExampleSignature,run:balanceSummary,
+   normalizeExample:balanceExampleSignature,
+   quickDemos:{disputeBalanceControl:{data:disputeBalanceControl},disputeBalanceMismatch:{data:disputeBalanceMismatch}},
+   isFictionalRun({data}){
+     const signature=balanceExampleSignature('data',data);
+     return [disputeBalanceControl,disputeBalanceMismatch].some(sample=>signature===balanceExampleSignature('data',sample));
+   },
+   run:balanceSummary,
    reviewCsv:({data})=>['record_position,check,status,issue',...balanceReview(data).issues.map(r=>[r.pos,r.side,r.state,r.code].join(','))].join('\r\n')+'\r\n',
    expected:'Records: 4; both checks agree: 2; findings: 3.\nRecord 3 (details): sum of supplied fee details does not equal the reported fee.\nRecord 4 (net): amount minus fee does not equal reported net.\nRecord 4 (details): fee detail is missing or null; do not infer zero.\nArithmetic only. Not a fee-policy, payout completeness or bank deposit check.'},
   {id:'stripe-invoice-subscription-field-readback',title:'Stripe invoice subscription field check',zh:'Stripe 发票订阅字段迁移核对',

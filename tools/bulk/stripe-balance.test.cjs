@@ -3,6 +3,19 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const tool=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-stripe-billing.js'),'utf8')+'\nglobalThis.KitPack')
   .find(t=>t.id==='stripe-balance-transaction-fee-tieout');
 const fixture=()=>JSON.parse(tool.fields[0][2]);
+test('a returned dispute principal does not indicate a fee refund and the altered net is flagged by position',()=>{
+  const control=tool.quickDemos.disputeBalanceControl,altered=tool.quickDemos.disputeBalanceMismatch;
+  assert.match(tool.run(control),/Records: 2; both checks agree: 2; findings: 0/);
+  assert.match(tool.run(altered),/Records: 2; both checks agree: 1; findings: 1/);
+  assert.equal(tool.reviewCsv(altered),'record_position,check,status,issue\r\n2,net,different,net_mismatch\r\n');
+  const rows=JSON.parse(control.data);
+  assert.equal(rows[0].net+rows[1].net,-1500);
+  const same=JSON.stringify({object:'list',has_more:true,data:rows});
+  assert.equal(tool.isFictionalRun({data:same}),true);
+  assert.equal(tool.isFictionalRun(altered),true);
+  rows[0].id='txn_Private';
+  assert.equal(tool.isFictionalRun({data:JSON.stringify(rows)}),false);
+});
 test('Stripe balance ties out signed fee credits, reports independent checks and redacts the exceptions',()=>{
   const data=tool.fields[0][2],report=tool.run({data});
   assert.equal(report,tool.expected);
