@@ -15,6 +15,7 @@ test('nested overlaps neither manufacture a gap nor permit bridge checks',()=>{
   const rows=tsv(['2026-01-03','2026-03-29','0','1'],['2026-02-01','2026-02-02','-','-'],['2026-03-30','2026-03-30','1','-']);
   assert.match(run(rows),/Findings: 3\./);
   assert.match(run(rows),/Balance comparison skipped/);
+  assert.match(run(rows),/lines 2 and 3: 2026-02-01 to 2026-02-02 \(2 shared days\)/);
   assert.match(run(rows),/2026-01-01 to 2026-01-02/);
   assert.match(run(rows),/2026-03-31 to 2026-03-31/);
 });
@@ -35,6 +36,14 @@ test('reordered equivalent examples stay excluded from real-use events',()=>{
 test('cutover overlap is reported even when stated balances agree',()=>{
   const input=tool.quickDemos.cutoverOverlap;
   assert.match(tool.run(input),/Findings: 1\.\nBalance comparison skipped/);
+  assert.match(tool.run(input),/lines 2 and 4: 2026-03-01 \(1 shared day\)/);
   assert.equal(tool.reviewCsv(input),'from_line,to_line,issue\r\n2,4,overlapping_periods\r\n');
   assert.ok(!tool.isFictionalRun({rows:input.rows.replace('115.00','116.00')}));
+});
+test('coverage without consecutive statements never implies a balance check',()=>{
+  const one=tsv(['2026-01-01','2026-03-31','40','60']);
+  assert.match(run(one),/Findings: 0\.\nBalance comparison not checked: no consecutive statement periods\./);
+  const gap=tsv(['2026-01-01','2026-02-27','20','45'],['2026-03-01','2026-03-31','45','75']);
+  assert.match(run(gap),/Findings: 1\.\nBalance comparison not checked:[^\n]+\nUncovered dates: 2026-02-28/);
+  assert.equal(tool.reviewCsv({...input,rows:gap}),'from_line,to_line,issue\r\n2,3,uncovered_dates\r\n');
 });

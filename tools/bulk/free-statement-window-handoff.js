@@ -52,7 +52,11 @@ function review({start,finish,rows}){
     if(!edge){
       if(p.start>first)missing(null,p,first,p.start-1);
     }else if(p.start<=edge.finish){
-      overlap=true;add(edge,p,'overlapping_periods','Periods overlap on lines '+edge.pos+' and '+p.pos+'.');
+      overlap=true;
+      const lastShared=Math.min(edge.finish,p.finish);
+      const dates=iso(p.start)+(lastShared===p.start?'':' to '+iso(lastShared));
+      const days=lastShared-p.start+1;
+      add(edge,p,'overlapping_periods','Periods overlap on lines '+edge.pos+' and '+p.pos+': '+dates+' ('+days+' shared '+(days===1?'day':'days')+').');
     }else if(p.start>edge.finish+1)missing(edge,p,edge.finish+1,p.start-1);
     if(!edge||p.finish>edge.finish)edge=p;
   }
@@ -84,6 +88,7 @@ globalThis.KitPack=[{
     const r=review(input);
     return ['Statement periods: '+r.count+'. Findings: '+r.issues.length+'.',
       r.overlap?'Balance comparison skipped: at least two supplied periods overlap.':
+        !r.adjacent?'Balance comparison not checked: no consecutive statement periods.':
         'Balance bridges compared: '+r.compared+' of '+r.adjacent+' consecutive borders.',
       ...r.issues.slice(0,80).map(x=>x[3]),
       ...(r.issues.length>80?['Showing 80 findings. Download all line references and issue codes.']:[]),end].join('\n');
