@@ -375,7 +375,7 @@
       (id === 'catalog-product-gallery-readback' && ['#gallery-replacement-example','#gallery-worksheet','#maho-clone-example'].includes(location.hash)) ||
       (id === 'ass-style-font-family-handoff' && location.hash === '#font-family-example') ||
       (id === 'mkv-font-attachment-media-type-review' && location.hash === '#attachment-type-example') ||
-      (id === 'xliff20-segment-inline-code-review' && ['#segment-code-example','#deletion-hint-example'].includes(location.hash)) ||
+      (id === 'xliff20-segment-inline-code-review' && ['#segment-code-example','#deletion-hint-example','#native-data-reference-example'].includes(location.hash)) ||
       (id === 'xliff12-review-state-roundtrip' && location.hash === '#approval-roundtrip-example') ||
       (id === 'h5p-library-version-presence-review' && location.hash === '#version-presence-example') ||
       (id === 'threemf-single-mesh-unit-envelope' && location.hash === '#unit-size-example') ||

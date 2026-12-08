@@ -23,6 +23,17 @@ const deletionHints=[
   '  </unit></file>',
   '</xliff>'
 ].join('\n');
+const nativeRefs=[
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<xliff xmlns="'+ns+'" version="2.0" srcLang="en" trgLang="fr">',
+  '  <file id="f1"><unit id="u1">',
+  '    <originalData><data id="a">{subtotal}</data><data id="b">{tax}</data><data id="c">{subtotal}</data></originalData>',
+  '    <segment id="s1"><source>Subtotal <ph id="1" dataRef="a"/>.</source><target>Sous-total <ph id="1" dataRef="b"/>.</target></segment>',
+  '    <segment id="s2"><source>Subtotal <ph id="2" dataRef="a"/>.</source><target>Sous-total <ph id="2" dataRef="c"/>.</target></segment>',
+  '  </unit></file>',
+  '</xliff>'
+].join('\n');
+const nativeControl=nativeRefs.replace('id="1" dataRef="b"','id="1" dataRef="a"');
 const labels={
   missing_target:'target element absent; codes not compared',
   missing_target_code:'source code ID missing from the target segment',
@@ -31,11 +42,26 @@ const labels={
   code_kind_changed:'same ID switches between ph and pc',
   missing_code_id:'inline ph or pc has no usable ID',
   duplicate_code_id:'same inline ID occurs more than once; correspondence ambiguous',
+  native_data_changed:'matching ph ID refers to different original data in the target',
+  native_start_data_changed:'matching pc ID refers to different original start data in the target',
+  native_end_data_changed:'matching pc ID refers to different original end data in the target',
+  native_data_not_compared:'one or both explicit data references did not resolve to unique plain-text data in this unit',
   manual_copy_reference:'copyOf reference present; copy semantics are not resolved',
   split_code_not_compared:'sc or ec present; pairing is outside this check'
 };
 const normalize=text=>String(text??'').replace(/^\uFEFF/,'').trim();
 const child=(el,local)=>Array.from(el.children).filter(n=>n.namespaceURI===ns&&n.localName===local);
+function originalData(unit){
+  const values=new Map(),containers=child(unit,'originalData');
+  if(containers.length!==1)return values;
+  for(const node of child(containers[0],'data')){
+    const id=node.getAttributeNS(null,'id');
+    if(!id||!id.trim())continue;
+    values.set(id,values.has(id)||node.children.length?null:node.textContent);
+  }
+  return values;
+}
+const slots={ph:[['dataRef','native_data_changed']],pc:[['dataRefStart','native_start_data_changed'],['dataRefEnd','native_end_data_changed']]};
 function inspect(raw){
   const xml=normalize(raw);
   if(!xml||xml.length>240000||/<!DOCTYPE|<!ENTITY|\u0000/i.test(xml))
@@ -58,6 +84,7 @@ function inspect(raw){
       }
     }
     for(const [ui,unit] of units.entries()){
+      const values=originalData(unit);
       for(const [si,segment] of child(unit,'segment').entries()){
         segments++;
         if(segments>2500)throw Error('Use at most 2,500 segments; split the capture by file first.');
@@ -77,11 +104,12 @@ function inspect(raw){
             const kind=node.localName;
             if(kind==='sc'||kind==='ec'){split=true;continue;}
             if(kind==='pc'||kind==='ph'){
-              if(node.hasAttribute('copyOf'))add(side,'manual_copy_reference');
+              const isCopy=node.hasAttributeNS(null,'copyOf');
+              if(isCopy)add(side,'manual_copy_reference');
               const key=node.getAttribute('id');
               if(key===null||!key.trim())add(side,'missing_code_id');
               else if(map.has(key)){duplicate.add(key);add(side,'duplicate_code_id');}
-              else map.set(key,{kind,nondeletable:node.getAttributeNS(null,'canDelete')==='no'});
+              else map.set(key,{kind,isCopy,node,nondeletable:node.getAttributeNS(null,'canDelete')==='no'});
             }
             for(let i=node.children.length-1;i>=0;i--)walk.push(node.children[i]);
           }
@@ -90,10 +118,22 @@ function inspect(raw){
         }
         const a=inventory(sources[0],'source'),b=inventory(targets[0],'target');
         compared++;
-        for(const [key,{kind,nondeletable}] of a.map){
+        for(const [key,sourceCode] of a.map){
           if(a.duplicate.has(key)||b.duplicate.has(key))continue;
+          const {kind,nondeletable}=sourceCode,targetCode=b.map.get(key);
           if(!b.map.has(key))add('target',nondeletable?'missing_nondeletable_code':'missing_target_code');
-          else if(b.map.get(key).kind!==kind)add('both','code_kind_changed');
+          else if(targetCode.kind!==kind)add('both','code_kind_changed');
+          else if(!sourceCode.isCopy&&!targetCode.isCopy){
+            let unresolved=false;
+            for(const [name,code] of slots[kind]){
+              const ar=sourceCode.node.getAttributeNS(null,name),br=targetCode.node.getAttributeNS(null,name);
+              if(ar===null||br===null)continue;
+              const aData=values.get(ar),bData=values.get(br);
+              if(typeof aData!=='string'||typeof bData!=='string')unresolved=true;
+              else if(aData!==bData)add('both',code);
+            }
+            if(unresolved)add('both','native_data_not_compared');
+          }
         }
         for(const key of b.map.keys()){
           if(!b.duplicate.has(key)&&!a.map.has(key))add('target','extra_target_code');
@@ -104,7 +144,7 @@ function inspect(raw){
   if(!segments)throw Error('No XLIFF 2.0 file/unit/segment entries to compare.');
   return {segments,compared,flags};
 }
-const caveat='Review differences against your CAT export rules. Code reordering alone is not flagged. A source canDelete="no" is noted for missing IDs in this segment; cross-segment moves, other permissions, copies, sc/ec pairs, dataRef payloads and translation quality are not resolved.';
+const caveat='Review differences against your CAT export rules. Code reordering alone is not flagged. Matching codes compare explicit source and target references to plain-text originalData in the same unit. Single-sided references, cross-segment moves, other permissions, copies, sc/ec pairs and translation quality are outside the comparison.';
 function display({capture}){
   const {segments,compared,flags}=inspect(capture);
   return ['Segments with a source and target: '+compared+'/'+segments+'.','Review flags: '+flags.length+'.',
@@ -118,9 +158,9 @@ globalThis.KitPack=[{
   evidence:['https://docs.oasis-open.org/xliff/xliff-core/v2.0/os/xliff-core-v2.0-os.html','https://github.com/xueyang-dev/Folith/issues/144','https://github.com/hyperlocalise/hyperlocalise/pull/2729','https://github.com/translate/pootle/issues/1811'],
   fields:[['capture','UTF-8 XLIFF 2.0 text',failed,'area']],
   maxInputChars:240000,
-  quickDemos:{missing:{capture:failed},control:{capture:control},deletionHints:{capture:deletionHints}},
+  quickDemos:{missing:{capture:failed},control:{capture:control},deletionHints:{capture:deletionHints},nativeRefs:{capture:nativeRefs},nativeControl:{capture:nativeControl}},
   validateTextFile:inspect,
-  isFictionalRun({capture}){return [failed,control,deletionHints].includes(normalize(capture));},
+  isFictionalRun({capture}){return [failed,control,deletionHints,nativeRefs,nativeControl].includes(normalize(capture));},
   run:display,
   reviewCsv({capture}){
     return ['file_position,unit_position,segment_position,side,issue',...inspect(capture).flags.map(r=>r.join(','))].join('\r\n')+'\r\n';

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When an XLIFF placeholder keeps its ID but points to different text</title>
+      <link>https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/?via=kit-field-notes#native-data-reference-example</link>
+      <guid>https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/#native-data-reference-example</guid>
+      <pubDate>Tue, 08 Dec 2026 09:43:00 +0000</pubDate>
+      <description>Run two fictional XLIFF 2.0 files. One placeholder keeps its ID but resolves to different original data; another changes reference IDs without changing the text. The local check flags only the first. This is not schema validation or an editor re-import test.</description>
+      <category>Localization handoff</category>
+    </item>
+    <item>
       <title>When two identical-looking PDF tables have different header tags</title>
       <link>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags</link>
       <guid>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags</guid>
