@@ -7,6 +7,7 @@ import shutil
 from tempfile import TemporaryDirectory
 import warnings
 
+from affine import Affine
 import numpy as np
 import rasterio
 from rasterio.errors import NotGeoreferencedWarning
@@ -53,8 +54,28 @@ def main():
         deltas = [[x2 - x1, y2 - y1] for (x1, y1), (x2, y2) in
                   zip(control["outer_corners"], shifted["outer_corners"])]
         assert deltas == [[6.5, -4.0]] * 4
+        # GeoTIFF can carry internal positioning as well as the external world file.
+        tiff = base / "grid.tif"
+        with rasterio.open(tiff, "w", driver="GTiff", width=3, height=2, count=1,
+                           dtype="uint8", transform=Affine.from_gdal(*control["gdal_transform"])) as dataset:
+            dataset.write(pixels, 1)
+        shutil.copyfile(base / "center/grid.pgw", tiff.with_suffix(".tfw"))
+        assert sorted(p.name for p in base.glob("grid.*")) == ["grid.tfw", "grid.tif"]
+        geotiff = {}
+        for label, options, expected in (
+            ("default", {}, control["gdal_transform"]),
+            ("internal_only", {"GEOREF_SOURCES": "INTERNAL"}, control["gdal_transform"]),
+            ("worldfile_only", {"GEOREF_SOURCES": "WORLDFILE"}, shifted["gdal_transform"]),
+        ):
+            with rasterio.open(tiff, **options) as dataset:
+                actual = list(dataset.transform.to_gdal())
+                assert actual == expected, (label, actual, expected)
+                assert np.array_equal(dataset.read(1), pixels)
+                assert dataset.crs is None
+            geotiff[label] = actual
     print(json.dumps({"rasterio": rasterio.__version__, "gdal": rasterio.__gdal_version__,
-                      **records, "shift_minus_control": deltas, "crs": None}, indent=2))
+                      **records, "shift_minus_control": deltas, "geotiff": geotiff,
+                      "crs": None}, indent=2))
 
 
 if __name__ == "__main__":
