@@ -51,11 +51,22 @@
       </ol>
       <p>This fictional CSV exercise starts after extraction. It does not detect the PDF’s table boundaries or certify every cell. The <a href="https://github.com/dolanmiu/docx/discussions/3960#discussioncomment-20227258">public example that prompted it</a> describes a PDF whose headers were printed only on its first page, not a DOCX rendering failure.</p>
     </section>
+    <section id="pdf-table-header-tags" aria-labelledby="table-header-tags-title">
+      <h2 id="table-header-tags-title">The header looks right, but is it tagged as a header?</h2>
+      <p>Download the fictional <a href="fictional-table-first-row-data.pdf" download>first row tagged as data</a> and <a href="fictional-table-column-headers.pdf" download>first row tagged as column headings</a>. Both display the same two-column table. In PDF.js 6.5.438, both rendered the same pixels at 2× scale and returned the same extracted text for the page.</p>
+      <ol>
+        <li>Open each file in a tool that exposes the document’s structure tree. Expand <code>Table</code> and the first <code>TR</code> (table row).</li>
+        <li>Check the roles of the cells containing “Item” and “Units”: they are both <code>TD</code> (data cell) in the first file and both <code>TH</code> (header cell) in the second. In the second PDF, each header's Table attribute specifies column scope. The four body cells are <code>TD</code> in both.</li>
+        <li>In your deliverable, verify each intended header’s relationship to data cells. A complex or merged table needs additional checks. Follow <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF6">W3C’s PDF6 test procedure</a>, including a pass in the recipient’s assistive technology when that is part of acceptance.</li>
+      </ol>
+      <p>A screenshot or a TXT or CSV comparison cannot establish a header's role in the PDF. This is a one-page structural control: we did not test a screen reader or certify either file for PDF/UA or WCAG.</p>
+    </section>
     <section id="zh" lang="zh-CN">
       <h2>中文摘要：六句话一字不差，也可能串栏</h2>
       <p>先看 PDF 的阅读约定：左栏从上到下，再读右栏。错版 TXT 在第 2 行就跳到右栏，合格对照在第 4 行才开始右栏。两份文字逐句计数完全相同；验收时要另外核对阅读顺序。本页只提供虚构样张，不转换或上传文件。</p>
       <p><a href="/tools/pdf-extracted-txt-line-order-review/#example">直接运行六行对照</a>。也可打开本地两份 UTF-8 TXT；结果只显示计数和位置，不显示原句。</p>
       <p><a href="#table-continuation">如果只有 PDF 首页印了表头</a>，先确认续页仍属同一张表，再用首页核准的列名复核。既要看续页首行有没有丢，也要按列名查字段值有没有串列。英文部分有三份虚构 CSV 对照。</p>
+      <p><a href="#pdf-table-header-tags">外观相同的 PDF 表头标签对照</a>：第一页的首行分别是数据单元格 TD 和列标题 TH；两份 PDF 的渲染与抽取文字都相同。请查结构树，不用截图判断标签，也不把标签检查当作无障碍合规验收。</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
