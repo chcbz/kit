@@ -1354,6 +1354,16 @@ test('VisiData handoff control removes only standalone repeated headers',()=>{
   assert.equal(tool.isFictionalRun({...demo,data:demo.data.replace('T-11','T-01')}),false);
  }
 });
+test('a fictitious April 31 is not evidence for the opposite bank date order',()=>{
+  const t=tools.get('csv-bank-date-order-preflight');
+  const {statementDateControl,statementDateInvalid}=t.quickDemos;
+  for(const example of [statementDateControl,statementDateInvalid]){
+    assert.match(t.run(example),/DD\/MM only 0; MM\/DD only 1; meaning changes if swapped 1/);
+    assert.ok(t.isFictionalRun({data:example.data.replace(/\n/g,'\r\n')+'\r\n'}));
+  }
+  assert.match(t.reviewCsv(statementDateInvalid),/4,4,4,error,invalid_calendar_date\r\n$/);
+  assert.doesNotMatch(t.reviewCsv(statementDateControl),/invalid_calendar_date/);
+});
 test('shared product URL review exports only original positions and fixed codes',()=>{
   const t=tools.get('catalog-shared-product-url-variant-review');
   const source='product_url\tvariant_key\nhttps://example.invalid/catalog?ref=PRIVATE\t=PRIVATE\n'+

@@ -172,6 +172,8 @@ const signedFrenchAmountSample='memo;amount\n"Fictional\nexpense";-1\u202f234,56
 const splitFrenchAmountSample='memo;debit;credit\n"Fictional\nexpense";1\u202f234,56;0,00\nRefund;;2\u00a0345,67\nBad group;12 34,56;\nConflicting;1 234,56;2,00';
 const bankDateSample='memo;posted\n"Fictional\npurchase";13/04/2026\nAmbiguous;03/04/2026\nOpposite;04/13/2026\nImpossible;31/04/2026\nMixed;2026-04-14\nSymmetric;04/04/2026';
 const bankDateMonthlySample='memo;posted;amount\nFictional deposit;04/10/2026;780.00\nFictional refund;06/10/2026;-125.00';
+const statementDateControl='Date,Description,Amount,Balance\n04/07/2026,Fictional deposit,25.00,125.00\n04/19/2026,Fictional fee,-7.00,118.00';
+const statementDateInvalid=statementDateControl+'\n31/04/2026,Fictional placeholder,0.00,118.00';
 const csvSampleMatch=(raw,...samples)=>samples.includes(String(raw??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,''));
 const depotRows={
   '#depot-key-edition-a':'section,local_code,rate_usd\nNorth,001,10.00\nNorth,002,5.00\nSouth,001,20.00\nSouth,002,7.00',
@@ -2758,8 +2760,12 @@ globalThis.KitPack=[
    fields:[f('data','CSV with original headers and quoting',bankDateSample,'area'),f('column','Exact date column heading','posted'),
      f('delimiter','CSV field separator','semicolon'),f('format','Date format','dmy')],
    monthlySample:bankDateMonthlySample,
+   statementDateFixtures:{control:statementDateControl,invalid:statementDateInvalid},
+   quickDemos:{
+     statementDateControl:{data:statementDateControl,column:'Date',delimiter:'comma',format:'mdy'},
+     statementDateInvalid:{data:statementDateInvalid,column:'Date',delimiter:'comma',format:'mdy'}},
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample),
+   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample,statementDateControl,statementDateInvalid),
    run(input){
      const {checked,skipped,warnings,findings,evidence}=bankDateReview(input);
      return ['Data records checked: '+checked+'. Empty physical records skipped: '+skipped+'. Errors: '+(findings.length-warnings)+'. Ambiguity warnings: '+warnings+'.',
