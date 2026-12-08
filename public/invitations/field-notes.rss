@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The word WEBVTT in dialogue is not a subtitle header</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#format-word-in-dialogue</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#format-word-in-dialogue</guid>
+      <pubDate>Tue, 08 Dec 2026 12:57:00 +0000</pubDate>
+      <description>Download a one-cue SRT and check the reader, first line, timing, and original dialogue separately. Renaming a file and misclassifying its contents can both send it to the wrong reader.</description>
+      <category>Subtitle delivery acceptance</category>
+    </item>
+    <item>
       <title>Two different reasons a redirected CSV won't import</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output</guid>

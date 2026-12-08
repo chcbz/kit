@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-directory1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-directory2"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Site"><a href="/collections/media/">← Subtitle and media tools</a></nav>
@@ -38,6 +38,12 @@ Welcome!</code></pre>
       <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
       <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
       <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
+    </section>
+    <section id="format-word-in-dialogue">
+      <h2>When a caption contains the word “WEBVTT”</h2>
+      <p>A format name in the dialogue is not a file header. <a href="format-word-in-dialogue.srt" download>Download the one-cue SRT</a>, then <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open it in the local converter</a>. The source starts with cue number <code>1</code> and uses commas in timestamps. The exported track starts with the <code>WEBVTT</code> header and uses periods. At 1–3 seconds the viewer should still read “WEBVTT is the output format.”</p>
+      <p>There are two different ways to get the wrong reader. <a href="https://github.com/collectiveaccess/providence/issues/1876">One upload report</a> describes unchanged SRT bytes renamed to <code>.vtt</code>. In <a href="https://github.com/learningequality/ricecooker/issues/900">a separate ingestion report</a>, a detector sees <code>WEBVTT</code> in SRT dialogue and picks the wrong reader. If your pipeline already knows the input is SRT, select that reader explicitly; after conversion, inspect the first line and confirm the cue text and timing. Do not rename the file or delete the word from the dialogue to make a check pass.</p>
+      <p>Verified separately with <code>le-pycaption==2.2.0a1</code>: its WebVTT detector returns false for the control dialogue “VTT is the output format.” and true for the otherwise identical “WEBVTT” dialogue, while explicit SRT reading succeeds for both. This is a check of that library version, not an end-to-end test of either reported application.</p>
     </section>
     <section id="speaker-minute-overlap">
       <h2>Test speaker labels through a minute rollover</h2>

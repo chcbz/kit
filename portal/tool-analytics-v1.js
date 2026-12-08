@@ -210,7 +210,7 @@
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback'],
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum'],
-    'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check'],
+    'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue'],
     'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt'],
     'media-collection':['/collections/media/','#tools'],
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#verify-one-file'],
