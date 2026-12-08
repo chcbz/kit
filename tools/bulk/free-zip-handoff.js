@@ -414,9 +414,10 @@ globalThis.KitPack=[
      if(rows.length>2000||rows.some(x=>/[\x00-\x1f\x7f]/.test(x)))throw Error('Use up to 2,000 exact entry names without control characters.');
      if(path&&(/[\\?#%:\x00-\x1f\x7f]/.test(path)||path.split('/').some(x=>!x||x==='.'||x==='..')))
        throw Error('Enter a literal relative ZIP filename, not a URL, an encoded URI or a dot-segment path.');
-     const root='imsmanifest.xml',exact=rows.filter(x=>x===root).length;
-     const variants=rows.filter(x=>x!==root&&x.toLowerCase()===root).length;
-     const nested=rows.filter(x=>x.includes('/')&&x.slice(x.lastIndexOf('/')+1).toLowerCase()===root).length;
+     const root='imsmanifest.xml',exactRoot=listed.filter(({name})=>name===root);
+     const rootVariants=listed.filter(({name})=>name!==root&&name.toLowerCase()===root);
+     const nestedRoot=listed.filter(({name})=>name.includes('/')&&name.slice(name.lastIndexOf('/')+1).toLowerCase()===root);
+     const exact=exactRoot.length,variants=rootVariants.length,nested=nestedRoot.length;
      const matches=path?rows.filter(x=>x===path).length:0;
      const foldedPath=path.toLowerCase();
      const caseOnly=path?listed.filter(({name})=>name!==path&&name.toLowerCase()===foldedPath):[];
@@ -431,6 +432,9 @@ globalThis.KitPack=[
        'Root case variants: '+variants+'; manifest names inside folders: '+nested+'.',
        exact===1?'One exact root manifest name was found.':exact>1?'Duplicate exact root manifests; the package is ambiguous.':nested?'No exact root manifest; a surrounding folder may have been zipped.':'No exact root manifest; check the packaged name and location.',
        ...(exact===1&&variants?['Other case spellings of the root manifest coexist; an exact match does not remove that ambiguity.']:[]),
+       ...(exact>1?launchCandidateLines(exactRoot,'Duplicate root manifest'):[]),
+       ...launchCandidateLines(rootVariants,'Root manifest case variant'),
+       ...launchCandidateLines(nestedRoot,'Manifest inside folder'),
        path?'Exact launch path entries: '+matches+'.':'Launch path not checked.',
        ...(matches>1?['Duplicate exact launch names; the target is ambiguous.']:[]),
        ...(caseOnly.length?[matches?'Case variants alongside the exact launch path: '+caseOnly.length+'. They do not change the exact count.':'Case-only launch candidates: '+caseOnly.length+'. Compare exact spelling.',...launchCandidateLines(caseOnly,matches?'Case sibling':'Case-only')]:[]),
@@ -438,7 +442,7 @@ globalThis.KitPack=[
        ...(!matches&&(caseOnly.length||folderOnly.length)?['Candidate names are clues, not confirmed launch targets.']:[]),
        next,
        'Name check only. Manifest content, dependencies and LMS playback were not verified.'].join('\n');
-   },expected:'Exact root manifest entries: 0.\nRoot case variants: 0; manifest names inside folders: 1.\nNo exact root manifest; a surrounding folder may have been zipped.\nExact launch path entries: 0.\nLaunch suffix under an extra folder: 1. Confirm the intended base path.\n  Extra folder — input line 2: "course/launch/index.html"\nCandidate names are clues, not confirmed launch targets.\nNext: restore one exact imsmanifest.xml at the ZIP root, then reopen the rebuilt package.\nName check only. Manifest content, dependencies and LMS playback were not verified.'},
+   },expected:'Exact root manifest entries: 0.\nRoot case variants: 0; manifest names inside folders: 1.\nNo exact root manifest; a surrounding folder may have been zipped.\n  Manifest inside folder — input line 1: "course/imsmanifest.xml"\nExact launch path entries: 0.\nLaunch suffix under an extra folder: 1. Confirm the intended base path.\n  Extra folder — input line 2: "course/launch/index.html"\nCandidate names are clues, not confirmed launch targets.\nNext: restore one exact imsmanifest.xml at the ZIP root, then reopen the rebuilt package.\nName check only. Manifest content, dependencies and LMS playback were not verified.'},
   {id:'scorm-item-resource-reference-check',title:'SCORM item resource reference check',zh:'SCORM 课程条目资源引用核对',
    desc:'Open one course ZIP or imsmanifest.xml locally. Check that each declared item identifierref points to exactly one resource ID before LMS import.',
    zhDesc:'本地打开课程 ZIP 或 imsmanifest.xml，检查每个已声明的条目 identifierref 是否精确指向唯一资源 ID。不测试 LMS 播放。',

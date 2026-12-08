@@ -20,6 +20,16 @@ test('truncated central metadata and canceled file reads fail without returning 
  const empty=await tool.readZip(file());
  assert.equal(empty,'');
 });
+test('manifest diagnostics point to exact input lines without counting directories or case variants as exact files',()=>{
+ const report=tool.run({entries:'imsmanifest.xml\r\n\r\nIMSMANIFEST.XML\r\ncourse/iMsMaNiFeSt.XmL\r\nimsmanifest.xml\r\ncourse/imsmanifest.xml/',launch:''});
+ assert.match(report,/Duplicate root manifest — input line 1:[\s\S]*Duplicate root manifest — input line 5:/);
+ assert.match(report,/Root manifest case variant — input line 3: "IMSMANIFEST.XML"/);
+ assert.match(report,/Manifest inside folder — input line 4: "course\/iMsMaNiFeSt.XmL"/);
+ assert.match(report,/Root case variants: 1; manifest names inside folders: 1/);
+ assert.doesNotMatch(report,/input line 6:/);
+ const clean=tool.run({entries:'imsmanifest.xml\nlaunch/index.html',launch:'launch/index.html'});
+ assert.doesNotMatch(clean,/manifest.* — input line/i);
+});
 test('launch lookup preserves whitespace and does not promote case, suffix or duplicate hints to exact matches',()=>{
  const entries='imsmanifest.xml\nLaunch/Index.html\nwrapped/launch/index.html\nstart.html \notherstart.html';
  const run=launch=>tool.run({entries,launch});
