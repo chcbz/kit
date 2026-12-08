@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Fix a Merchant Center price mismatch: feed, product page and checkout · Kit</title>
-  <meta name="description" content="Check the same product variant and market at three points. A fictional checkout price mismatch, a local checker and a blank Merchant Center readback checklist.">
+  <meta name="description" content="Check whether a Merchant Center feed link opens the intended variant before comparing feed, product page and checkout prices. Includes a local checker and a handoff checklist.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/merchant-price-handoff.html">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
 </head>
@@ -17,6 +17,17 @@
       <h2 id="same-variant">1. Keep the comparison on the same item and market</h2>
       <p>Keep the variant options, buying quantity, currency, comparable tax presentation, promotion eligibility and observation time consistent. Capture the product line’s comparable item price, not the full checkout total with shipping or unrelated charges. Do not treat a “from” price as the selected variant’s price. If you cannot reach checkout, record it as not checked.</p>
     </section>
+    <section aria-labelledby="variant-before-price">
+      <h2 id="variant-before-price">Check which variant the feed link actually opens</h2>
+      <p>Open the exact feed URL in a fresh browser session for the intended market. Keep the original and final URLs in your team’s notes. Before touching the variant picker, record the options the page initially selects. For a Shopify link using <code>?variant=</code>, compare the intended variant with that initial selection, not just with the ID in the address bar. If you cannot verify the selected variant, mark the price comparison as not checked.</p>
+      <p>Four fictional checks for a feed link that should open the 60 cm shelf at USD 42:</p>
+      <ul>
+        <li><strong>Selector missing, wrong size:</strong> the final URL drops <code>?variant=602</code> and the picker starts at 30 cm. Trace the redirect hops to find where the parameter was lost.</li>
+        <li><strong>Selector present, wrong size:</strong> the final URL keeps <code>?variant=602</code> but the picker still starts at 30 cm. Check how the storefront chooses its initial variant.</li>
+        <li><strong>Same price, wrong size:</strong> the picker starts at 30 cm and also shows USD 42. This is still a variant mismatch. An HTTP 200, matching URLs in two CSVs, or matching prices cannot prove the intended size was selected.</li>
+        <li><strong>Correct size, different price:</strong> the page initially selects 60 cm at USD 42, and checkout confirms the 60 cm item line at USD 48. Now use the <a href="#run-example">three-price comparison</a> to record where the amounts diverge.</li>
+      </ul>
+    </section>
     <section aria-labelledby="run-example">
       <h2 id="run-example">2. Verify three readbacks, without placing a test order</h2>
       <p><a href="/tools/merchant-variant-price-parity-readback/#example">Run the fictional example</a>: the feed and selected variant both say <strong>25.00 USD</strong>, but the checkout item line says <strong>30.00 USD</strong>. The result identifies checkout as the disagreement. It does not assume that the feed price is correct. Check the catalog, selected options and storefront pricing before changing any value.</p>
@@ -28,7 +39,7 @@
       <p>Working through several variants? <a href="/tools/merchant-variant-price-batch-review/#example">Run the three-row batch example</a> or <a href="merchant-price-batch-example.csv" download>download the example CSV</a>. Keep its four headings and use one market and observation time per batch. The two flagged records are a checkout price difference and a checkout not checked. Export the findings for a teammate without including product identifiers or amounts. Keep the original sheet nearby: the report references positions after the header and skips blank records.</p>
       <p><a href="/inquire/?tool=merchant-feed-readback&amp;purpose=feedback">Tell us which step still takes manual work</a>. No customer data, live feed or real price is needed.</p>
     </section>
-    <p>Reference: Merchant Center <a href="https://support.google.com/merchants/answer/6324371?hl=en">price</a> and <a href="https://support.google.com/merchants/answer/6324471?hl=en">sale price</a>. This workflow is for ordinary comparable item prices; follow the platform’s guidance for market-specific taxes, fees or exceptions.</p>
+    <p>References: Merchant Center <a href="https://support.google.com/merchants/answer/6324416?hl=en">product link</a>, <a href="https://support.google.com/merchants/answer/6324371?hl=en">price</a> and <a href="https://support.google.com/merchants/answer/6324471?hl=en">sale price</a>; Shopify <a href="https://shopify.dev/docs/storefronts/themes/product-merchandising/variants#variant-deep-link-handling">variant deep link handling</a>. This workflow is for ordinary comparable item prices; follow the platform’s guidance for market-specific taxes, fees or exceptions.</p>
   </article>
 </main>
 </body>
