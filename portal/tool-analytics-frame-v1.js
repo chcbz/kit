@@ -237,7 +237,7 @@
     if ((!redirectReview&&!receiptPilot&&!receiptGuide&&!captureGuide&&!pdfTextGuide&&!catalogGuide&&!promotedGuide&&!iiifSearchGuide&&!ids.includes(id)&&!['caption-preflight','srt-utf8'].includes(id)) ||
         (event!=='page_view' && event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||promotedGuide)?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
         typeof event!=='string') return;
-    const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope'].includes(entry))||
+    const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope','kit_bank_import_guide'].includes(entry))||
       (receiptPreflight&&['kit_receipt_guide','kit_receipt_offer'].includes(entry))||
       (captureGuide&&['field_notes_rss','kit_invitations','software_testing_weekly'].includes(entry))||
       ((pdfTextGuide||catalogGuide||iiifSearchGuide||receiptGuide)&&entryLabels.includes(entry))||

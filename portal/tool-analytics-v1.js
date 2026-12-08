@@ -290,6 +290,7 @@
     : (id === 'pdf-bound-interior-bleed-preflight'||id === 'pdf-extracted-snippet-spacing-review'||tiffOrientation) && location.search === '?via=kit-print-guide' ? 'kit_print_guide' : null
     : receiptPilot && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : receiptPilot && location.search === '?via=kit-receipt-guide' ? 'kit_receipt_guide'
+    : receiptPilot && location.search === '?via=kit-bank-import-guide' && location.hash === '#one-item-check' ? 'kit_bank_import_guide'
     : receiptPilot && location.search === '?via=kit-receipt-capacity' ? 'kit_receipt_capacity'
     : redirectReview && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : redirectReview && location.search === '?via=kit-redirect-desk' ? 'kit_redirect_desk'
