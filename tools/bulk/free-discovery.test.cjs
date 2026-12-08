@@ -623,6 +623,21 @@ test('Shopify launch permanent-first policy, full redacted export and shared dem
   assert.equal(issues.at(-1),'66,first_hop_not_permanent,yes');
   assert.doesNotMatch(issues.join('\n'),/private-sku|https|2026-/);
 });
+test('Shopify launch separates a lost approved variant selector from a human variant failure',()=>{
+  const tool=tools.get('shopify-redirect-launch-evidence-review');
+  const destination='https://new-store.invalid/products/shelf?variant=602';
+  const source='https://old-store.invalid/old-shelf';
+  const csv=[tool.inputCsvHeader,
+    [source,destination,'301 then final 200',destination.split('?')[0],'PASS','',''].join(','),
+    [source,destination,'301 then final 200',destination,'FAIL','','Initial selection was 30 cm instead of 60 cm'].join(',')
+  ].join('\n');
+  assert.equal(tool.reviewCsv({csv}),[
+    'worksheet_record,finding,contradicts_pass',
+    '2,final_url_mismatch,yes',
+    '3,human_decision_open,no',''
+  ].join('\r\n'));
+  assert.doesNotMatch(tool.reviewCsv({csv}),/variant=602|30 cm/);
+});
 test('Shopify launch can reject stale or missing retest evidence without sharing timestamps',()=>{
   const tool=tools.get('shopify-redirect-launch-evidence-review');
   const [header,row]=tool.fields[0][2].split('\n');
