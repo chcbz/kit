@@ -1046,6 +1046,10 @@ globalThis.KitPack=(()=>{
    ...(ref?.findings||[]).map(([b,first,issue])=>['',b,'',first,issue])];
   return {capture,ref,cmp,rows};
  }
+ function captureGroupLines(side,lines,limit=lines.length){
+  return side+' '+(lines.length===1?'line ':'lines ')+lines.slice(0,limit).join(', ')+
+   (lines.length>limit?' (+'+(lines.length-limit)+' more; see downloads)':'');
+ }
  const captureQuestions={
   blank_name:'What name appeared in the original capture?',
   blank_price:'What price text appeared in the original capture?',
@@ -1062,13 +1066,12 @@ globalThis.KitPack=(()=>{
  function captureFollowup(rows,comparison,fictional){
   if(!rows.length)return '';
   const groups=new Map();
-  const setPosition=(side,lines)=>side+' '+(lines.length===1?'line ':'lines ')+lines.join(', ');
   for(const [left,right,leftFirst,rightFirst,issue] of rows){
    const position=(side,line,first)=>line?side+' line '+line+(first?' (group starts at line '+first+')':''):'';
    if(!groups.has(issue))groups.set(issue,[]);
    const ambiguous=issue==='reference_pair_ambiguous'?comparison.ambiguousGroups.get(left):null;
    groups.get(issue).push(ambiguous
-    ?setPosition('Capture',ambiguous.capture)+'; '+setPosition('reference',ambiguous.reference)+' (not paired)'
+    ?captureGroupLines('Capture',ambiguous.capture)+'; '+captureGroupLines('reference',ambiguous.reference)+' (not paired)'
     :[position('Capture',left,leftFirst),position('Reference',right,rightFirst)].filter(Boolean).join(' / '));
   }
   return [fictional?'FICTIONAL EXAMPLE — Catalog follow-up':'Catalog follow-up — automated draft',
@@ -1765,7 +1768,12 @@ globalThis.KitPack=(()=>{
     const head='Product rows: '+r.rows+' · Distinct usable link strings: '+r.distinct+' · Repeated link groups: '+r.repeated;
     if(ref){
      const structural=(label,rows)=>rows.map(([line,first,issue])=>label+' line '+line+(first?' (group starts at '+first+')':'')+': '+captureIssues[issue]+'.');
-     const notes=[...cmp.findings.map(([left,right,issue])=>[left?'Capture line '+left:'',right?'reference line '+right:''].filter(Boolean).join(' / ')+': '+captureIssues[issue]+'.'),
+     const notes=[...cmp.findings.map(([left,right,issue])=>{
+      const group=issue==='reference_pair_ambiguous'?cmp.ambiguousGroups.get(left):null;
+      const positions=group?captureGroupLines('Capture',group.capture,12)+'; '+captureGroupLines('reference',group.reference,12):
+       [left?'Capture line '+left:'',right?'reference line '+right:''].filter(Boolean).join(' / ');
+      return positions+': '+captureIssues[issue]+'.';
+     }),
       ...structural('Capture',r.findings),...structural('Reference',ref.findings)];
      const same=sameCaptureRows(r.comparedCells,ref.comparedCells);
      return [head,'Reference rows: '+ref.rows+' · Distinct usable link strings: '+ref.distinct,

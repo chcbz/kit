@@ -98,12 +98,24 @@ test('follow-up lists every physical start line in each shared URL group without
  const h='product_name,price,product_url';
  const src=[h,'"PRIVATE\nblue",,https://example.test/shared','Other,4,https://example.test/other','PRIVATE red,9,https://example.test/shared'].join('\r\n');
  const reference=[h,'Other,4,https://example.test/other','PRIVATE green,8,https://example.test/shared'].join('\n');
+ const preview=t.run({src,reference});
+ assert.match(preview,/Capture lines 2, 5; reference line 3: repeated URL on either side; no one-to-one comparison/);
+ assert.doesNotMatch(preview,/PRIVATE|example\.test|Capture line 2 \/ reference line 3/);
  const draft=t.findingPositionLists({src,reference}).followup;
  assert.match(draft,/\[reference_pair_ambiguous\][^\n]*\n- Capture lines 2, 5; reference line 3 \(not paired\)/);
  assert.doesNotMatch(draft,/PRIVATE|example\.test|Capture line 2 \/ Reference line 3/);
  assert.match(t.reviewCsv({src,reference}),/^2,3,,,reference_pair_ambiguous\r?$/m);
  const second=t.findingPositionLists({src:reference,reference:src}).followup;
  assert.match(second,/- Capture line 3; reference lines 2, 5 \(not paired\)/);
+});
+test('the ambiguous group preview is bounded but the position-only exports retain late source rows',()=>{
+ const h='product_name,price,product_url', row='Private,1,https://example.test/shared';
+ const src=[h,...Array(20).fill(row)].join('\n'),reference=h+'\n'+row;
+ const preview=t.run({src,reference});
+ assert.match(preview,/Capture lines 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 \(\+8 more; see downloads\); reference line 2:/);
+ assert.doesNotMatch(preview,/price differs|example\.test|Private/);
+ assert.match(t.reviewCsv({src,reference}),/^21,,2,,same_url_same_fields\r?$/m);
+ assert.match(t.findingPositionLists({src,reference}).followup,/19, 20, 21; reference line 2 \(not paired\)/);
 });
 test('optional supplied reference compares unique literal links, with stable positions and no source values',()=>{
  const hdr='product_name,price,product_url';
