@@ -1,0 +1,4 @@
+row_kind,document_work_id,reference_revision,check,approved_or_expected,observed_or_evidence,status,next_action
+fictional,Interview-02,Proof-template-A,IDML declared page sizes,612 x 792 pt within 0.01 pt each axis,"Page 2 (spread 2 page 1): 595.27 x 841.89 pt",needs-review,Compare with approved page exception list before resizing
+fictional,Interview-02,Proof-template-A,Final EPUB reading order and target reader,Use approved chapter order in target reader,,not-checked,Test the exported EPUB separately
+blank,,,,,,,
