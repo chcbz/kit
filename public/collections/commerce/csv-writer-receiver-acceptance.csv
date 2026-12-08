@@ -1,0 +1,4 @@
+case_id,fixture_class,expected_rows,expected_note_result,actual_rows,actual_note_result,receiver_and_version,result,sanitized_evidence_reference
+WR-01,quoted_control,2,exact,,,,,
+WR-02,unquoted_counterexample,,,,,,,
+WR-03,actual_writer_output,2,exact,,,,,
