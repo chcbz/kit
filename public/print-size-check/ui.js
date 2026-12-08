@@ -215,6 +215,7 @@ function discardSampleOpening(){
   $('custom-opening').open=false;$('opening-error').textContent='';
 }
 function reset(){ticket++;pendingImage=null; guide='';$('pair-reply').value='';$('frame-reply').value='';$('frame-reply-status').textContent='';clearGuideCopy();last=null;previewRows=[];$('error').textContent='';$('result').hidden=true;
+  for(const id of ['width','height'])$(id).removeAttribute('aria-invalid');
   $('pair-reply-status').textContent='';
   $('artwork-feedback').hidden=true;
   $('framer-status').textContent='';$('framer-text').value='';$('framer-note').hidden=true;$('framer-note').open=false;
@@ -333,7 +334,7 @@ function renderFramerNote(){
 }
 $('sample').onclick=event=>{
   const draft=pendingImage!==null||last&&!last.sample||
-    (!last?.sample&&['width','height'].some(id=>$(id).value!==''||$(id).validity.badInput))||
+    (!last?.sample&&['width','height'].some(id=>$(id).value!==''))||
     opening&&!opening.sample||hasPendingOpening()||
     (!opening&&['opening-width','opening-height'].some(id=>$(id).value!==''||$(id).validity.badInput));
   if(draft||event.button!==0||event.ctrlKey||event.shiftKey||event.metaKey||event.altKey)return;
@@ -346,11 +347,25 @@ $('own-artwork').onclick=()=>{
   reset();discardSampleOpening();sampleSize=null;$('width').value='';$('height').value='';$('file').value='';$('width').focus();
 };
 $('dims').onsubmit=e=>{
-  e.preventDefault();reset();discardSampleOpening();$('file').value='';
-  const w=Number($('width').value), h=Number($('height').value);
+  e.preventDefault();reset();
+  const checked=[];
+  for(const [id,label] of [['width','Width'],['height','Height']]){
+    const field=$(id), raw=field.value.trim();
+    const px=/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(raw)?Number(raw.replaceAll(',','')):NaN;
+    if(!Number.isSafeInteger(px)||px<1||px>1000000){
+      field.setAttribute('aria-invalid','true');
+      $('error').textContent=raw?label+' must be a whole number from 1 to 1,000,000 pixels (for example, 3,600).':'Enter '+id+' in pixels.';
+      field.focus();
+      return;
+    }
+    checked.push(px);
+  }
+  const [w,h]=checked;
+  discardSampleOpening();$('file').value='';
   const sameSample=sampleSize?.[0]===w && sampleSize?.[1]===h;
   try{
     render(w,h,sameSample?'Sample artwork':'Entered dimensions',sameSample);
+    if(e.isTrusted)$('output-title').focus();
     if(!sameSample)measurePrintRun(e.isTrusted,w,h,true);
   }catch(err){$('error').textContent=err.message;}
 };
