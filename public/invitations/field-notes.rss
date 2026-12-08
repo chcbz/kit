@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>One byte in a quoted CSV note can change the value without changing the record count</title>
+      <link>https://kit.chcbz.net/tools/csv-multiline-field-roundtrip-review/?via=kit-field-notes#quoted-bare-cr</link>
+      <guid>https://kit.chcbz.net/tools/csv-multiline-field-roundtrip-review/#quoted-bare-cr</guid>
+      <pubDate>Tue, 08 Dec 2026 10:08:00 +0000</pubDate>
+      <description>Download a fictional pair with one data record each. The only changed byte is LF versus lone CR inside quotes. Compare the field value as well as the record count.</description>
+      <category>Spreadsheet handoff</category>
+    </item>
+    <item>
       <title>Two 256-byte paths, only one fits plain ustar</title>
       <link>https://kit.chcbz.net/tools/ustar-path-field-split-review/?via=kit-field-notes#equal-byte-paths</link>
       <guid>https://kit.chcbz.net/tools/ustar-path-field-split-review/#equal-byte-paths</guid>

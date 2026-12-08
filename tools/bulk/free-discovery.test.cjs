@@ -1354,6 +1354,15 @@ test('VisiData handoff control removes only standalone repeated headers',()=>{
   assert.equal(tool.isFictionalRun({...demo,data:demo.data.replace('T-11','T-01')}),false);
  }
 });
+test('CSV exact round-trip reports an LF-to-bare-CR change without splitting the record',()=>{
+  const t=tools.get('csv-multiline-field-roundtrip-review');
+  const {before,after,lineEndings}=t.quickDemos.exactBareCR;
+  const input={before,after,lineEndings,key:'row_key',notes:'notes',delimiter:'comma'};
+  assert.equal(after.replace('\rcall ahead','\ncall ahead'),t.exactFixtures['lf-after']);
+  assert.match(t.reviewCsv(input),/\r\n2,2,3,2,2,3,break_encoding_changed\r\n$/);
+  assert.match(t.run({...input,lineEndings:'equivalent'}),/Findings: 0/);
+  assert.ok(t.isFictionalRun({before:'',after}));
+});
 test('CSV boundary control keeps quoted newlines and trailing fields when imported with CRLF',()=>{
  const tool=tools.get('csv-record-physical-line-locator'),demo=tool.quickDemos.boundaryRows;
  const input={...demo,data:demo.data.replaceAll('\n','\r\n')+'\r\n'};

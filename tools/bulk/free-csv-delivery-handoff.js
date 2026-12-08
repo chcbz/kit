@@ -496,6 +496,7 @@ const multilineAfter='notes,row_key\n"leave\n\nat reception",b\n"dock, east",a\n
 const multilineExactBefore='row_key,notes\r\na,"موعد, ""east""\ncall ahead"\r\n';
 const multilineExactAfter='notes,row_key\n"موعد, ""east""\r\ncall ahead",a\n';
 const multilineExactControl='notes,row_key\n"موعد, ""east""\ncall ahead",a\n';
+const multilineExactBareCR=multilineExactControl.replace('\ncall ahead','\rcall ahead');
 const multilineIssues={...identifierIssues,line_breaks_removed:'All embedded line breaks removed',
   line_breaks_added:'Embedded line breaks added to a single-line field',
   break_encoding_changed:'Embedded line-ending spelling changed (same text and layout)',
@@ -2505,12 +2506,13 @@ globalThis.KitPack=[
    rawCsvFields:['before','after'],requiresRawCsv:({lineEndings})=>lineEndings==='exact',
    rawCsvQuickDemos:true,quickDemos:{
      exactChanged:{before:multilineExactBefore,after:multilineExactAfter,lineEndings:'exact'},
-     exactPreserved:{before:multilineExactBefore,after:multilineExactControl,lineEndings:'exact'}},
+     exactPreserved:{before:multilineExactBefore,after:multilineExactControl,lineEndings:'exact'},
+     exactBareCR:{before:multilineExactBefore,after:multilineExactBareCR,lineEndings:'exact'}},
    holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
-   exactFixtures:{'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl},
+   exactFixtures:{'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl,'bare-cr-after':multilineExactBareCR},
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    isFictionalRun:({before,after})=>[multilineBefore,multilineExactBefore].some(s=>csvSampleMatch(before,s.replace(/\r\n?/g,'\n').replace(/\n$/,'')))||
-     [multilineAfter,multilineExactAfter,multilineExactControl].some(s=>csvSampleMatch(after,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))),
+     [multilineAfter,multilineExactAfter,multilineExactControl,multilineExactBareCR].some(s=>csvSampleMatch(after,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))),
    run:multilineReport,
    reviewCsv(input){
      const columns=row=>row?[row.record,row.start,row.end]:['','',''];

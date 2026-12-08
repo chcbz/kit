@@ -69,6 +69,7 @@ for name in ("fictional-crlf-after.csv", "fictional-lf-after.csv"):
     print(name, sum(before[key] != after[key] for key in before))</code></pre>
     <p>Expected counts: <strong>1</strong> for the changed export and <strong>0</strong> for the preserving export. This short control compares line-ending sequences only; use the checker for positions and other differences in the selected field.</p>
   </details>
+  <p>For a third case, <a href="/tools/csv-multiline-field-roundtrip-review/#quoted-bare-cr">compare a lone CR inside a quoted note with an LF control</a>. The exports differ by one byte and both have one data record. The independent check above also works with <code>fictional-bare-cr-after.csv</code>; expect one change.</p>
   <section aria-labelledby="csv-copy-record-endings">
     <h3 id="csv-copy-record-endings">PostgreSQL COPY: one LF header can make a CRLF file fail</h3>
     <p>Download <a href="/tools/csv-record-terminator-review/fictional-mixed.csv" download>the mixed CSV</a> and <a href="/tools/csv-record-terminator-review/fictional-consistent.csv" download>the CRLF record control</a> without resaving them. They differ by one byte: a CR before the header’s LF. The LF inside the quoted note is unchanged, and neither final record has a trailing terminator. The <a href="/tools/csv-record-terminator-review/#example">browser check</a> locates the mismatch on physical line 1; it does not upload or fix either file.</p>
