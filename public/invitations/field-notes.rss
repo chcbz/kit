@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The first tab can show balances but no bank transactions</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</guid>
+      <pubDate>Tue, 08 Dec 2026 13:57:00 +0000</pubDate>
+      <description>Open a public fictional workbook with a summary on the first tab and eight transactions on the second. Confirm the selected tab and header before exporting to CSV, then check the rows your receiver actually accepted.</description>
+      <category>Bank import acceptance</category>
+    </item>
+    <item>
       <title>A matching InDesign page size is not an EPUB sign-off</title>
       <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</link>
       <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</guid>
