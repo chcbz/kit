@@ -10,3 +10,7 @@
 #capture pre,#mbtiles-query pre,#large-asset-receipt pre,#source-tarball-member pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #f-matching{max-width:100%}
 #manifest-sizes-icon{display:block;max-width:100%;font:inherit}
+#contrast-gray-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.75rem}
+#contrast-gray-controls .contrast-gray-swatch{background:#777777;color:#ffffff;font:400 16px/32px system-ui;padding:.25rem .5rem}
+#contrast-gray-controls .contrast-gray-black{color:#000000}
+#contrast-gray-controls .contrast-gray-large{font-size:24px}

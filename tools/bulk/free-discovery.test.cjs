@@ -2405,6 +2405,14 @@ test('text contrast uses unrounded values and applies each rendered large-text b
     assert.throws(()=>run(id,{text}),/opaque sRGB/);
   for(const size of ['1em','16 px','100%'])assert.throws(()=>run(id,{size}),/Font size/);
 });
+test('gray contrast controls separate the color-pair ratio from the size threshold',()=>{
+  const id='wcag-text-contrast-size-threshold',tool=tools.get(id);
+  const {whiteSmall,blackSmall,whiteLarge}=tool.quickDemos;
+  assert.match(run(id,whiteSmall),/4\.478089:1[\s\S]*4\.5:1[\s\S]*Below/);
+  assert.match(run(id,blackSmall),/4\.689500:1[\s\S]*4\.5:1[\s\S]*Meets/);
+  assert.match(run(id,whiteLarge),/4\.478089:1[\s\S]*3:1[\s\S]*Meets/);
+  assert.ok([whiteSmall,blackSmall,whiteLarge].every(x=>tool.isFictionalRun(x)));
+});
 test('target spacing distinguishes tangent geometry from rectangular and circular overlap',()=>{
   const id='wcag-rectangular-target-spacing-check';
   assert.match(run(id,{neighbors:'20,0,24,24'}),/no spacing overlap/);
