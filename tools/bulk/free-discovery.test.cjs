@@ -2914,7 +2914,11 @@ test('OpenChronology fixtures separate physical framing from header order',()=>{
   assert.equal(t.run(splitEvent),'Complete object lines: 1.\nLine 2: not one complete JSON value.\nLine 3: not one complete JSON value.');
   assert.equal(t.run(secondHeader),'Complete object lines: 2.');
   assert.equal(t.reviewCsv(secondHeader),'physical_line,issue_code\r\n');
-  for(const example of [splitEvent,secondHeader])assert.ok(t.isFictionalRun({...example,json:example.json.replace(/\n/g,'\r\n')+'\r\n'}));
+  for(const example of [splitEvent,secondHeader])for(const eol of ['\n','\r\n','\r']){
+    const reloaded={...example,json:example.json.replace(/\n/g,eol)+eol};
+    assert.equal(t.run(reloaded),t.run(example));
+    assert.ok(t.isFictionalRun(reloaded));
+  }
 });
 test('GeoJSON antimeridian bbox includes both ±180 representations but not its complement',()=>{
   const id='geojson-antimeridian-bbox-readback';

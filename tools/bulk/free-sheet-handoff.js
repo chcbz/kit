@@ -374,14 +374,14 @@ globalThis.KitPack=[
    zhDesc:'上线 BigQuery JSON 装载前，核对文本样例的每个非空物理行是否各含一个 JSON 对象。仅回报行号，不回显内容或核对字段类型及精度。',
    evidence:['https://cloud.google.com/bigquery/docs/loading-data-cloud-storage-json#limitations'],
    fields:[f('json','One exported record per line','{"order":"X01","count":2}\n[{"order":"X02"}]\n{"order":\n"X03"}','area'),f('expectedCount','Optional count from an independent export manifest','')],
-   billingFixtures,
+   billingFixtures,chronFixtures,
    quickDemos:{cut:{json:billingFixtures.cut,expectedCount:'3'},control:{json:billingFixtures.control,expectedCount:'3'},
     splitEvent:{json:chronFixtures.splitEvent,expectedCount:''},secondHeader:{json:chronFixtures.secondHeader,expectedCount:''}},
    demoReplacePrompt:'Replace your current NDJSON and expected count with a fictional sample?',
    holdFailedFileInputs:true,
    resetDependentFields:{json:['expectedCount']},
    resetDependentMessage:'The previous expected count was cleared. Enter a count from the manifest for this file.',
-   isFictionalRun:({json})=>[...Object.values(billingFixtures),...Object.values(chronFixtures)].some(s=>s.trimEnd()===String(json??'').replace(/\r\n/g,'\n').trimEnd()),
+   isFictionalRun:({json})=>[...Object.values(billingFixtures),...Object.values(chronFixtures)].some(s=>s.trimEnd()===String(json??'').replace(/\r\n?/g,'\n').trimEnd()),
    run(input){
      const {objects,issues,expected,tail}=ndjsonFramingAudit(input);
      return ['Complete object lines: '+objects+'.',
