@@ -316,6 +316,8 @@ def page(lang,selected=None):
  for route,kind,en_title,zh_title in guide_routes.get(selected,[]):
   if (OUT/route.lstrip('/')).is_file():
    guides.append(f'<a class="guide" href="{route}"><small>{kind}</small><span>{l(en_title,zh_title)}</span><b aria-hidden="true">↗</b></a>')
+ if selected=='print' and (OUT/'collections/print/pdf-column-reading-order-proof.html').is_file():
+  guides.append(f'<a class="guide" href="/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags"><small>PDF</small><span>{l("Compare visible PDF table headings with their tags","核对 PDF 表头的可见文字与语义标签")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/questionnaire-full-page-capture-handoff.html').is_file():
   guides.append(f'<a class="guide" href="/collections/commerce/questionnaire-full-page-capture-handoff.html"><small>QA</small><span>{l("Capture a questionnaire on desktop and mobile","桌面与手机问卷截图交付（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/split-shipment-invoice-handoff.html').is_file():
@@ -511,7 +513,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/tilejson-endpoint-origin-review/':'2026-12-06',
   'https://kit.chcbz.net/tools/docx-adjacent-numbering-instance-review/':'2026-12-06',
   'https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/':'2026-12-06',
- 'https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html':'2026-12-07',
+ 'https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html':'2026-12-08',
  'https://kit.chcbz.net/tools/pdf-extracted-txt-line-order-review/':'2026-12-07',
  'https://kit.chcbz.net/tools/refund-unit-ceiling/':'2026-12-07',
  'https://kit.chcbz.net/tools/woo-csv-variation-parent-preflight/':'2026-12-07',

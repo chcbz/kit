@@ -59,6 +59,16 @@
         <li>Check the roles of the cells containing “Item” and “Units”: they are both <code>TD</code> (data cell) in the first file and both <code>TH</code> (header cell) in the second. In the second PDF, each header's Table attribute specifies column scope. The four body cells are <code>TD</code> in both.</li>
         <li>In your deliverable, verify each intended header’s relationship to data cells. A complex or merged table needs additional checks. Follow <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF6">W3C’s PDF6 test procedure</a>, including a pass in the recipient’s assistive technology when that is part of acceptance.</li>
       </ol>
+      <details>
+        <summary>Repeat this check offline with Poppler</summary>
+        <p>If you already have Poppler’s <code>pdfinfo</code> with <code>-struct-text</code> support, save both samples to the same folder and run one command per file:</p>
+        <ol>
+          <li><code>pdfinfo -struct-text fictional-table-first-row-data.pdf</code></li>
+          <li><code>pdfinfo -struct-text fictional-table-column-headers.pdf</code></li>
+        </ol>
+        <p>Poppler 20.11.0 reports the first row as <code>TD</code>/<code>TD</code> in the first file and <code>TH</code>/<code>TH</code> with <code>/Scope /Column</code> in the second. <a href="pdf-table-header-poppler-readback.txt" download>Download the complete readback of both fictional files</a>. If your own document shows no structure, report that you could not verify its table roles; do not substitute the visual order or claim that every header is missing.</p>
+      </details>
+      <p>If you convert the PDFs to HTML, distinguish an inferred heading from a source tag. In <a href="https://github.com/opendataloader-project/opendataloader-pdf/discussions/972">the OpenDataLoader PDF v2.5.25 readback</a>, the default export rendered both first rows as <code>th</code> cells. Adding <code>--use-struct-tree</code> left the data-only first row as <code>td</code> cells and the tagged first row as <code>th</code> cells. Use the latter as this pair’s source-role control; it is not a check of every heading relationship.</p>
       <p>A screenshot or a TXT or CSV comparison cannot establish a header's role in the PDF. This is a one-page structural control: we did not test a screen reader or certify either file for PDF/UA or WCAG.</p>
     </section>
     <section id="zh" lang="zh-CN">

@@ -1,0 +1,43 @@
+pdfinfo version 20.11.0
+
+Fictional controls; structure only, not a screen-reader test or a compliance certificate.
+
+$ pdfinfo -struct-text fictional-table-first-row-data.pdf
+Document
+  Table (block)
+    TR
+      TD
+        "Item"
+      TD
+        "Units"
+    TR
+      TD
+        "Blue folder"
+      TD
+        "3"
+    TR
+      TD
+        "Gray pouch"
+      TD
+        "8"
+
+$ pdfinfo -struct-text fictional-table-column-headers.pdf
+Document
+  Table (block)
+    TR
+      TH:
+         /Scope /Column
+        "Item"
+      TH:
+         /Scope /Column
+        "Units"
+    TR
+      TD
+        "Blue folder"
+      TD
+        "3"
+    TR
+      TD
+        "Gray pouch"
+      TD
+        "8"
