@@ -137,6 +137,7 @@ function apngReadback(b){
  if(b.length<33||!bytes(sig).every((n,i)=>n===b[i]))throw Error('Open a complete PNG file.');
  const view=new DataView(b.buffer,b.byteOffset,b.byteLength);
  let p=8,n=0,frames=0,declared=null,numPlays=null,defaultInAnimation=null,idat=false,ended=false;
+ let firstFcTL=null,firstIDAT=null;
  while(p<b.length){
    if(++n>20000)throw Error('Use a PNG with up to 20,000 chunks.');
    if(p+12>b.length)throw Error('Truncated PNG chunk.');
@@ -154,10 +155,11 @@ function apngReadback(b){
        if(!declared)throw Error('acTL declares zero frames.');
      }else{
        if(declared===null||(!idat&&frames>0))throw Error('Frame control occurs in an unsupported order.');
+       if(!frames)firstFcTL=p;
        frames++;
      }
    }else if(type==='IDAT'&&!idat){
-     idat=true;defaultInAnimation=frames===1;
+     idat=true;firstIDAT=p;defaultInAnimation=frames===1;
    }else if(type==='fdAT'&&(!idat||!frames)){
      throw Error('Animation image data occurs before its frame control or default image.');
    }else if(type==='IEND'){
@@ -168,14 +170,23 @@ function apngReadback(b){
  }
  if(!ended||!idat)throw Error('Expected IDAT and a complete IEND.');
  if(declared===null)throw Error('This PNG has no acTL before IDAT; no APNG frame count was read.');
- return {numFrames:declared,frameControlCount:frames,numPlays,defaultInAnimation:frames?defaultInAnimation:null,
+ return {numFrames:declared,frameControlCount:frames,numPlays,defaultInAnimation:frames?defaultInAnimation:null,firstFcTL,firstIDAT,
    fictional:apngFixtures.some(a=>a.length===b.length&&a.every((v,i)=>v===b[i]))};
 }
 add('apng-animation-control-frame-count-review','APNG frame count and default image check','APNG 动画帧数与默认图核对','Open an APNG or paste copied counts. Compare acTL with fcTL and check whether the PNG default image participates in animation.','打开 APNG 或粘贴块计数，对照 acTL 与 fcTL，判断 PNG 默认图是否计入动画。','acTL-chunk','Object with numFrames and observed frameControlCount',{numFrames:3,frameControlCount:2},json,x=>{
  obj(x);const n=int(x.numFrames,4294967295,1),c=int(x.frameControlCount,4294967295);
  const role=typeof x.defaultInAnimation==='boolean'?'\nPNG default image: '+(x.defaultInAnimation?'counts as animation frame 1.':'fallback only; not part of the animation.'):'';
  const plays=Object.hasOwn(x,'numPlays')?int(x.numPlays,4294967295):null;
- return 'Declared frames: '+n+'. Observed fcTL: '+c+'. '+(n===c?'Match.':'Mismatch.')+role+
+ let order='';
+ if(Object.hasOwn(x,'firstIDAT')){
+   const image=int(x.firstIDAT,8*1024*1024-12,8);
+   const frame=x.firstFcTL===null&&c===0?null:int(x.firstFcTL,8*1024*1024-12,8);
+   if(frame!==null&&(frame===image||c===0||(typeof x.defaultInAnimation==='boolean'&&x.defaultInAnimation!==(frame<image))))
+     throw Error('Chunk positions disagree with the frame count or default-image role.');
+   order='\nChunk starts (0-based bytes): first fcTL '+(frame===null?'not found':frame)+
+     '; first IDAT '+image+'.';
+ }
+ return 'Declared frames: '+n+'. Observed fcTL: '+c+'. '+(n===c?'Match.':'Mismatch.')+role+order+
   (plays===null?'':'\nAPNG acTL num_plays: '+plays+(plays===0?' (unlimited by declaration).':plays===1?' (one play by declaration).':' ('+plays+' total plays by declaration).'));
 },'Declared frames: 3. Observed fcTL: 2. Mismatch.');
 Object.assign(pack.at(-1),{

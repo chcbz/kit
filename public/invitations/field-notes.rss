@@ -479,7 +479,7 @@
       <title>Check whether an APNG default image counts as an animation frame</title>
       <link>https://kit.chcbz.net/tools/apng-animation-control-frame-count-review/#example</link>
       <guid isPermaLink="false">kit:png:apng-default-image-role</guid>
-      <description>Two fictional APNGs declare two frames. One includes the red default image in the animation; the other uses the same red image as a static fallback only.</description>
+      <description>Two fictional APNGs declare two frames. One includes the red default image in the animation; the other uses the same red image as a static fallback only. Compare the exact byte positions of the first frame-control and image-data chunks without uploading either file.</description>
       <category>Image delivery</category>
     </item>
     <item>

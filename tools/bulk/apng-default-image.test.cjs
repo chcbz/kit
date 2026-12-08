@@ -16,7 +16,9 @@ test('default PNG pixels can match while the first APNG animation image differs'
  assert.deepEqual([...inflateSync(second.find(c=>c.type==='fdAT').payload.subarray(4))],[0,0,255,0]);
  for(const [b,participates] of [[included,true],[fallback,false]]){
   const data=await importFile(b);
-  assert.deepEqual(JSON.parse(data),{numFrames:2,frameControlCount:2,numPlays:1,defaultInAnimation:participates,fictional:true});
+  const items=chunks(b),firstFcTL=items.find(c=>c.type==='fcTL').p,firstIDAT=items.find(c=>c.type==='IDAT').p;
+  assert.deepEqual(JSON.parse(data),{numFrames:2,frameControlCount:2,numPlays:1,defaultInAnimation:participates,firstFcTL,firstIDAT,fictional:true});
+  assert.match(tool.run({data}),new RegExp('first fcTL '+firstFcTL+'; first IDAT '+firstIDAT));
   assert.ok(tool.isFictionalRun({data}));
  }
  assert.match(tool.run({data:await importFile(fallback)}),/fallback only/);
@@ -43,6 +45,7 @@ test('manual JSON comparison retains the previous result format',()=>{
  const data=JSON.stringify({numFrames:3,frameControlCount:2});
  assert.equal(tool.run({data}),tool.expected);
  assert.equal(tool.run({data:JSON.stringify({numFrames:6,frameControlCount:6})}),'Declared frames: 6. Observed fcTL: 6. Match.');
+ assert.throws(()=>tool.run({data:JSON.stringify({numFrames:2,frameControlCount:2,defaultInAnimation:true,firstFcTL:76,firstIDAT:53})}),/disagree/);
 });
 test('APNG plays are independent from frame count and preserve uint32',async()=>{
  const data=await importFile(Buffer.from(tool.apngFixtures[2]));
