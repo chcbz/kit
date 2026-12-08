@@ -5,6 +5,11 @@
   capture=el('f-capture'), run=el('tool-run');
  const tool=globalThis.KitPack?.find(t=>t.id==='xlsx-worksheet-literal-cell-storage-review');
  if(!tool||run?.disabled||!choice)return;
+ const advanced=path.closest('details'), pathHint=document.createElement('small');
+ pathHint.id='xlsx-literal-path-help';
+ pathHint.textContent='This path is used only once, when this panel is open and the next file you select is an XLSX. Choose the worksheet tab by name for other files.';
+ path.insertAdjacentElement('afterend',pathHint);
+ path.setAttribute('aria-describedby',pathHint.id);
  const workbookNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
  const packageNS='http://schemas.openxmlformats.org/package/2006/relationships';
  const officeNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -32,7 +37,7 @@
   finally{if(!canceled())run.disabled=false;}
  }
  path.addEventListener('input',()=>{reset();set('');status.textContent='Worksheet path changed. Open the file again.';});
- for(const id of ['tool-example','tool-clear-example'])el(id).addEventListener('click',()=>{reset();status.textContent='';});
+ for(const id of ['tool-example','tool-clear-example'])el(id).addEventListener('click',()=>{reset();path.value='';status.textContent='';});
  choice.addEventListener('change',()=>{
   if(activeFile&&choice.value!==''&&paths[Number(choice.value)])
    read(activeFile,paths[Number(choice.value)],'worksheet tab “'+choice.selectedOptions[0].textContent+'”');
@@ -40,10 +45,12 @@
  });
  picker.addEventListener('change',async()=>{
   const file=picker.files?.[0];if(!file)return;
+  const explicitPart=advanced?.open ? path.value.trim() : '';
+  path.value='';
   picker.value='';reset();
-  if(!/\.xlsx$/i.test(file.name)){await read(file,path.value,'the uploaded worksheet XML');return;}
-  if(path.value.trim()){
-   await read(file,path.value,'explicit part path '+path.value.trim()+' (tab name not checked)');return;
+  if(!/\.xlsx$/i.test(file.name)){await read(file,'','the uploaded worksheet XML');return;}
+  if(explicitPart){
+   await read(file,explicitPart,'explicit part path '+explicitPart+' (tab name not checked)');return;
   }
   set('');
   const id=++ticket,canceled=()=>id!==ticket;
