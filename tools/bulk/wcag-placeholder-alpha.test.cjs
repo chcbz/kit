@@ -28,3 +28,12 @@ test('does not guess transparent backgrounds, clamping, unsupported spaces or la
   assert.throws(()=>old.run({...old.lithosCase,text:'rgb(255 255 255 / .5)'}),/fully opaque/);
   assert.equal(old.run(old.lithosCase),old.expected);
 });
+test('the gray-background controls vary just ink or just size and remain fictional',()=>{
+  const d=old.quickDemos;
+  for(const sample of Object.values(d))assert.ok(old.isFictionalRun(sample));
+  assert.match(old.run(d.whiteSmall),/4\.478089:1[\s\S]*4\.5:1 \(non-large text\)[\s\S]*Below/);
+  assert.match(old.run(d.blackSmall),/4\.689500:1[\s\S]*4\.5:1 \(non-large text\)[\s\S]*Meets/);
+  assert.match(old.run(d.whiteLarge),/4\.478089:1[\s\S]*3:1 \(large text\)[\s\S]*Meets/);
+  assert.ok(old.isFictionalRun({...d.whiteLarge,text:'rgb(255 255 255)',size:'24'}));
+  assert.ok(!old.isFictionalRun({...d.whiteLarge,size:'25px'}));
+});

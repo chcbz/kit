@@ -1509,7 +1509,7 @@
       <title>Paste computed colors and font size into a text contrast check</title>
       <link>https://kit.chcbz.net/invitations/#computed-contrast</link>
       <guid>https://kit.chcbz.net/invitations/#computed-contrast</guid>
-      <description>Try opaque rgb values and 16px copied from a fictional element. The ratio is 4.478089:1, below 4.5 at this size. Transparent backgrounds are not measured, and the check cannot certify a whole page.</description>
+      <description>Try opaque rgb values and 16px copied from a fictional element. Then compare three controls: the same gray background with white or black text at 16px, and white text at 24px. Changing size changes the threshold, not the color ratio. These examples do not certify a page.</description>
       <category>Accessibility handoff</category>
     </item>
     <item>

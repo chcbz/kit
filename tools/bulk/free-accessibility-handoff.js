@@ -50,6 +50,7 @@ function contrastSize(value){
   return number(/^[\d.]+px$/i.test(s)?s.slice(0,-2):s,'Font size',0.001,1024);
 }
 const lithosCase={text:'#ffffff',back:'#777777',size:'16px',bold:'no'};
+const lithosControls={whiteSmall:lithosCase,blackSmall:{...lithosCase,text:'#000000'},whiteLarge:{...lithosCase,size:'24px'}};
 const placeholderCase={ink:'rgba(0, 0, 0, 0.64)',back:'#ffffff',opacity:'0.5'};
 const placeholderControl={...placeholderCase,opacity:'1'};
 function placeholderContrast({ink,back,opacity}){
@@ -64,13 +65,14 @@ globalThis.KitPack=[
    desc:'Paste opaque sRGB colors and the rendered font size from browser developer tools, then compare the manually selected text threshold. No gradient, image, opacity or whole-page assessment.',
    zhDesc:'直接粘贴开发者工具里的不透明 sRGB 颜色和实际字号，核对 WCAG 2.2 AA 文本对比度阈值。不处理渐变、图片、透明合成或整页评估。',
    evidence:[doc+'contrast-minimum.html','https://www.w3.org/TR/WCAG22/#dfn-relative-luminance','https://www.w3.org/TR/css-color-4/#rgb-functions'],
-   lithosCase,
+   lithosCase,quickDemos:lithosControls,
    fields:[f('text','Text color (opaque hex or CSS rgb)','#777777'),f('back','Background color (opaque hex or CSS rgb)','#ffffff'),
      f('size','Rendered font size (e.g. 16px)','16'),f('bold','Rendered face is bold','no')],
    isFictionalRun({text,back,size,bold}){
-     const a=opaqueSrgb(text),b=opaqueSrgb(back);
-     return bold==='no'&&contrastSize(size)===16&&(
-       a.every(c=>c===119/255)&&b.every(c=>c===1)||a.every(c=>c===1)&&b.every(c=>c===119/255));
+     if(bold!=='no')return false;
+     const a=opaqueSrgb(text),b=opaqueSrgb(back),px=contrastSize(size),solid=(rgb,value)=>rgb.every(c=>c===value);
+     return (px===16&&solid(a,119/255)&&solid(b,1))||
+       (solid(b,119/255)&&((px===16&&(solid(a,1)||solid(a,0)))||(px===24&&solid(a,1))));
    },
    run({text,back,size,bold}){
      const a=fromSrgb(opaqueSrgb(text)),b=fromSrgb(opaqueSrgb(back)),px=contrastSize(size);
