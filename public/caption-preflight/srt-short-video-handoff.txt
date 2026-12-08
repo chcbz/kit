@@ -4,14 +4,20 @@ Clip / agreed delivery deadline (include timezone):
 Approved cut revision / date:
 Final MP4 filename:
 Matching SRT filename:
+Brief: native stored dimensions or display orientation only?
+Observed MP4 stored dimensions / reported rotation (or NOT CHECKED):
+Caption delivery required: separate SRT / burned-in + separate SRT
 Exact final video duration, if known (not a rounded player time):
 Approved script / language(s), if applicable:
 Reviewer / date:
 
 Use PASS / FAIL / NOT CHECKED for each applicable item.
+Final MP4 dimensions / orientation against the brief:
 File check against the actual brief:
 Cue ends compared against exact final video duration (if available):
 Playback: final MP4 and SRT opened as a pair from start to finish:
+If both are required: burned-in text verified with selectable captions off
+and separate SRT loaded and checked independently:
 After the last edit: cue before and after the cut checked for drift:
 Speech, names and each language checked against the approved material:
 

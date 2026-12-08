@@ -22,5 +22,6 @@
 <li>If the client requires a native 1080 × 1920 raster, do not mark a 1920 × 1080 raster as passing just because your phone displays it vertically. For a display-only requirement, confirm the destination renders the intended orientation.</li>
 <li>Review captions and faces on the actual destination. A native portrait raster does not prove the subtitle text is visible or synchronized. Use the <a href="/caption-preflight/checklist-sample.html#burned-in-shorts">three-clip burned-in caption handoff</a> for the final preview.</li></ol>
 <p>References: <a href="https://ffmpeg.org/ffprobe.html">ffprobe options</a> and <a href="https://ffmpeg.org/ffmpeg.html#Video-Options">FFmpeg display-rotation documentation</a>.</p></section>
+<p>Delivering an editable subtitle file alongside the MP4? Use the <a href="/caption-preflight/checklist-sample.html#shorts-portrait-sidecar">MP4 + separate SRT handoff</a> to record both files and check them independently.</p>
 <section id="zh-note" lang="zh-CN" aria-labelledby="zh-title"><h2 id="zh-title">竖屏交付：保存尺寸与显示方向分开记</h2><p>原生 1080 × 1920 与附带四分之一圈旋转标记的 1920 × 1080，都可能显示为竖屏。如果客户要求写入画面的实际尺寸，不能用播放器的竖屏效果替代核对。上面的两个 JSON 可作对照；未上报旋转不等于不存在其他变换。最后还要在目标终端检查字幕和构图。</p></section>
 </main></body></html>
