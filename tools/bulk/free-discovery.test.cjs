@@ -3345,12 +3345,15 @@ test('EPUB container lookup preserves exact names and rejects ambiguous lists',(
 });
 test('EPUB page-list before and after examples keep four anchors and classify only source positions',()=>{
   const tool=tools.get('epub-nav-page-list-declaration-review');
-  const {readestMixed,readestReviewed}=tool.quickDemos;
+  const {readestMixed,readestReviewed,readestWrapped}=tool.quickDemos;
   assert.equal(tool.run(readestMixed),tool.expected);
   assert.match(tool.run(readestReviewed),/ordered lists 1; XHTML anchors 4/);
   assert.doesNotMatch(tool.run(readestReviewed),/Review:|Page-list link/);
   assert.equal(tool.reviewCsv(readestMixed),'page_list_link_position,issue_code\r\n,list_shape\r\n2,repeated_href\r\n3,blank_href\r\n');
   assert.equal(tool.reviewCsv(readestReviewed),'page_list_link_position,issue_code\r\n');
+  assert.match(tool.run(readestWrapped),/ordered lists 1; XHTML anchors 4[\s\S]*expected a direct XHTML ordered list/);
+  assert.equal(tool.reviewCsv(readestWrapped),'page_list_link_position,issue_code\r\n,nav_child_model\r\n');
+  assert.equal(tool.isFictionalRun(readestWrapped),true);
   assert.equal(tool.isFictionalRun(readestMixed),true);
   assert.equal(tool.isFictionalRun(readestReviewed),true);
 });

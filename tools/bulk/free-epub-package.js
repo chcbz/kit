@@ -550,10 +550,12 @@ const pageListMixed='<html xmlns="'+xhtmlNS+'" xmlns:epub="'+epubTypeNS+'"><head
 const pageListControl=pageListMixed.replace('<a href="one.xhtml#iv">1','<a href="one.xhtml#p1">1')
   .replace('<li><a>2</a><ol><li><a href="two.xhtml#p3">3</a></li></ol></li>',
     '<li><a href="one.xhtml#p2">2</a></li><li><a href="two.xhtml#p3">3</a></li>');
+const pageListWrapped=pageListControl.replace('hidden="hidden"><ol>','hidden="hidden"><div><ol>').replace('</ol></nav></body>','</ol></div></nav></body>');
 const pageListExample=JSON.stringify({navTotal:2,pageNavs:[2],listCount:2,anchorCount:4,findings:[[0,'list_shape'],[2,'repeated_href'],[3,'blank_href']],fictional:true});
 const pageListReviewed=JSON.stringify({...JSON.parse(pageListExample),listCount:1,findings:[]});
+const pageListWrappedExample=JSON.stringify({...JSON.parse(pageListReviewed),findings:[[0,'nav_child_model']]});
 const pageListCodes={no_page_list:'no EPUB page-list declaration in this file',multiple_page_lists:'more than one declared page-list',
-  list_shape:'expected one ordered list without nested sublists',no_anchors:'no XHTML anchors to review',
+  list_shape:'expected one ordered list without nested sublists',nav_child_model:'expected a direct XHTML ordered list, optionally preceded by one XHTML heading',no_anchors:'no XHTML anchors to review',
   blank_href:'missing or blank href',repeated_href:'literal href repeats an earlier link destination'};
 async function readEpubPageList(file,canceled=()=>false){
   const signature=new Uint8Array(await file.slice(0,4).arrayBuffer());
@@ -577,6 +579,11 @@ async function readEpubPageList(file,canceled=()=>false){
     const anchors=[...nav.getElementsByTagNameNS(xhtmlNS,'a')].filter(owned);
     listCount=lists.length;anchorCount=anchors.length;
     if(anchorCount>5000)throw Error('Use a page-list with up to 5,000 anchors.');
+    const children=[...nav.children];
+    const is=(el,pattern)=>el?.namespaceURI===xhtmlNS&&pattern.test(el.localName);
+    if(!((children.length===1&&is(children[0],/^ol$/))||
+         (children.length===2&&is(children[0],/^h[1-6]$/)&&is(children[1],/^ol$/))))
+      findings.push([0,'nav_child_model']);
     if(listCount!==1||[...nav.getElementsByTagNameNS(xhtmlNS,'ul')].some(owned))findings.push([0,'list_shape']);
     if(!anchorCount)findings.push([0,'no_anchors']);
     const seen=new Set();
@@ -588,7 +595,7 @@ async function readEpubPageList(file,canceled=()=>false){
     });
   }
   const original=new TextDecoder().decode(data).replace(/\r\n?/g,'\n').trim();
-  return JSON.stringify({navTotal:navs.length,pageNavs,listCount,anchorCount,findings,fictional:[pageListMixed,pageListControl].some(s=>s.trim()===original)});
+  return JSON.stringify({navTotal:navs.length,pageNavs,listCount,anchorCount,findings,fictional:[pageListMixed,pageListControl,pageListWrapped].some(s=>s.trim()===original)});
 }
 function parseEpubPageList(capture){
   let x;try{x=JSON.parse(capture);}catch{throw Error('Open a local navigation document or run the fictional example.');}
@@ -596,7 +603,7 @@ function parseEpubPageList(capture){
   const pos=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
   if(!pos(navTotal,40000)||!pos(listCount,40000)||!pos(anchorCount,5000)||
     !Array.isArray(pageNavs)||pageNavs.length>navTotal||!pageNavs.every((n,i)=>pos(n,navTotal)&&n>(pageNavs[i-1]??0))||
-    !Array.isArray(findings)||findings.length>anchorCount+2||!findings.every(row=>Array.isArray(row)&&row.length===2&&
+    !Array.isArray(findings)||findings.length>anchorCount+3||!findings.every(row=>Array.isArray(row)&&row.length===2&&
       pos(row[0],anchorCount)&&typeof row[1]==='string'&&Object.hasOwn(pageListCodes,row[1])))
     throw Error('Invalid EPUB page-list readback.');
   return {navTotal,pageNavs,listCount,anchorCount,findings};
@@ -1356,9 +1363,9 @@ globalThis.KitPack=[
   {id:'epub-nav-page-list-declaration-review',title:'EPUB navigation page-list declaration check',zh:'EPUB 导航页码表声明核对',
    desc:'Open a local EPUB 3 export or extracted navigation XHTML. Check whether it declares one page-list, its basic list shape, and empty or repeated literal link destinations.',
    zhDesc:'本地打开 EPUB 3 或提取后的导航 XHTML，区分页码表、普通目录和地标列表，并核对空白或原样重复的目标；不验证外部章节。',
-   evidence:[spec+'#sec-nav-pagelist','https://github.com/gutenbergtools/ebookmaker/issues/299','https://github.com/BCLibCoop/nnels-a11y-publishing/issues/18'],
-   fields:[f('capture','Local EPUB page-list readback',pageListExample,'area')],fixture:pageListMixed,repairedFixture:pageListControl,
-   quickDemos:{readestMixed:{capture:pageListExample},readestReviewed:{capture:pageListReviewed}},
+   evidence:[spec+'#sec-nav-pagelist',spec+'#sec-nav-def-model','https://github.com/gutenbergtools/ebookmaker/issues/299','https://github.com/BCLibCoop/nnels-a11y-publishing/issues/18'],
+   fields:[f('capture','Local EPUB page-list readback',pageListExample,'area')],fixture:pageListMixed,repairedFixture:pageListControl,wrappedFixture:pageListWrapped,
+   quickDemos:{readestMixed:{capture:pageListExample},readestReviewed:{capture:pageListReviewed},readestWrapped:{capture:pageListWrappedExample}},
    readLocal:readEpubPageList,offlineInvalidFile:'epub-page-list-file',maxInputChars:450000,
    isFictionalRun({capture}){try{return JSON.parse(capture)?.fictional===true;}catch{return false;}},
    run:epubPageListReport,
