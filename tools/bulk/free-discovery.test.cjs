@@ -2987,6 +2987,14 @@ test('World-file corner conversion keeps a half decimal quantum and rejects ambi
   assert.throws(()=>run(id,{observed:'{"geoTransform":[0,1,2,3,4,5]}'}),/Observed GT\(0\) needs a plain decimal/);
   assert.throws(()=>run(id,{observed:'[0,1,2,3,4,5'}),/Observed GT\(0\) needs a plain decimal/);
 });
+test('Map delivery world-file downloads isolate the center-as-corner substitution',()=>{
+  const fixture=(name)=>fs.readFileSync(path.join(__dirname,'../../public/collections/print',name),'utf8').trim();
+  const id='gdal-world-file-corner-origin-check', coeff=fixture('fictional-rotated-grid.tfw');
+  const corner=fixture('fictional-rotated-grid-corner.json'), center=fixture('fictional-rotated-grid-center.json');
+  assert.deepEqual(JSON.parse(center).flatMap((value,i)=>value===JSON.parse(corner)[i]?[]:[i]),[0,3]);
+  assert.match(run(id,{coeff,observed:corner}),/All six observed coefficients match/);
+  assert.match(run(id,{coeff,observed:center}),/GT\(0\): \+6\.5; GT\(3\): -4[\s\S]*equals the world-file pixel center/);
+});
 test('GDAL window handoff checks rotating vectors and scales drift across the entire edge',()=>{
   const id='gdal-srcwin-output-corner-check';
   assert.match(run(id,{}),/GT\(0\)…GT\(5\): 212, 20, 9, 180, 4, -30[\s\S]*Top left: ΔX 0, ΔY 0[\s\S]*Bottom right: ΔX 0, ΔY 0\.1[\s\S]*Exceeds the 0\.05/);
