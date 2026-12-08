@@ -4362,7 +4362,15 @@ if(!redirectDeskCsp||redirectDeskScripts.length!==1||!redirectDeskScripts.every(
   fail('redirect-desk/check.html','inline script does not match the CSP hash');
 // A tagged owned link would otherwise render normally while recording no events.
 const [ownedEntryIds]=JSON.parse(entryRegistrations[0]);
-const ownedAnalytics=new vm.Script(fs.readFileSync(path.join(ROOT,'portal/tool-analytics-v1.js'),'utf8'));
+const ownedAnalyticsSource=fs.readFileSync(path.join(ROOT,'portal/tool-analytics-v1.js'),'utf8');
+const ownedAnalytics=new vm.Script(ownedAnalyticsSource);
+const guideRoutesLiteral=ownedAnalyticsSource.match(/const promotedGuideRoutes = (\{[\s\S]*?\n  \});/)?.[1];
+if(!guideRoutesLiteral)fail('tool analytics','missing promoted guide routes');
+const guideIdsByRoute=new Map();
+for(const [id,[route]] of Object.entries(vm.runInNewContext('('+guideRoutesLiteral+')',{}, {timeout:500}))){
+  if(guideIdsByRoute.has(route))fail('tool analytics','duplicate promoted guide route: '+route);
+  guideIdsByRoute.set(route,id);
+}
 const checkedOwnedLocations=new Set();
 function ownedLandingMessage(href,id){
   const load=[],messages=[];
@@ -4375,7 +4383,7 @@ function ownedLandingMessage(href,id){
       createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
   return JSON.stringify(messages);
 }
-let ownedTaggedLinks=0,ownedBareLinks=0;
+let ownedTaggedLinks=0,ownedBareLinks=0,ownedGuideLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
   const source=fs.readFileSync(path.join(ROOT,'public',file),'utf8');
   const pattern=new RegExp('/tools/([a-z0-9-]+)/\\?via='+tag+'(?=[#"&<\\s])[^"<\\s]*','g');
@@ -4394,6 +4402,17 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
     checkedOwnedLocations.add(href);
     if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']]))
       fail(file,'analytics does not admit the exact public bookmark: '+href);
+  }
+  for(const [,href,route] of source.matchAll(/(?:href="|<link>)(?:https:\/\/kit\.chcbz\.net)?((\/(?!\/)[a-z0-9/.-]+)#[a-z0-9-]+)(?=["<])/g)){
+    const id=guideIdsByRoute.get(route);
+    if(!id||checkedOwnedLocations.has(href))continue;
+    checkedOwnedLocations.add(href);
+    ownedGuideLinks++;
+    if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']]))
+      fail(file,'analytics does not admit the exact public guide bookmark: '+href);
+    if(ownedLandingMessage(href.replace('#','?case=private#'),id)!=='[]'||
+       ownedLandingMessage(route+'#private-fixture-not-a-public-bookmark',id)!=='[]')
+      fail(file,'analytics admitted a nonpublic guide URL: '+href);
   }
 }
 const readme=fs.readFileSync(path.join(ROOT,'README.md'),'utf8');
@@ -4458,7 +4477,7 @@ const registrations=analyticsFiles.map(asset=>{
   return [...ids].sort().join('\n');
 });
 if(registrations[0]!==registrations[1])fail('tool analytics','page and relay allowlists must agree');
-if(checkOnly){console.log('Validated '+report.length+' unique tool definitions, exact sample outputs and '+ownedTaggedLinks+' tagged / '+ownedBareLinks+' untagged measured invitation/RSS bookmarks.');process.exit(0);}
+if(checkOnly){console.log('Validated '+report.length+' unique tool definitions, exact sample outputs and '+ownedTaggedLinks+' tagged / '+ownedBareLinks+' untagged tool bookmarks plus '+ownedGuideLinks+' distinct public guide bookmarks in invitations/RSS.');process.exit(0);}
 if(workflowStage){
   const pages=workflowStage.map(id=>{
     const rel='tools/'+id+'/index.html',html=artifacts.get(rel);
