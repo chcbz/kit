@@ -1,0 +1,27 @@
+Merchant price readback (fictional)
+The .example addresses are placeholders, not a live store.
+
+Intended variant / options: 60 cm shelf, variant 602
+Market / currency: US / USD
+Quantity and comparable tax basis: 1 / both quoted before tax
+Observation date, time and timezone: e.g. 09:30 UTC
+
+1. Verify the landing page before touching the variant picker
+Original feed URL: https://shelves.example/products/shelf?variant=602
+Final URL: https://shelves.example/products/shelf?variant=602
+Initial variant / options as displayed: 30 cm shelf
+Variant verdict: WRONG VARIANT
+Selector state: present in final URL; the initial selection still differs
+
+2. Compare amounts only after verifying the variant
+Effective feed field: price
+Feed amount and currency: 42.00 USD
+Selected variant on landing page, amount and currency: 30 cm, 42.00 USD (context only)
+Checkout variant and item amount/currency: NOT CHECKED
+Price verdict: NOT CHECKED
+
+3. Handoff and retest
+Mismatch and where it first appears: initial variant selection; equal prices are not a pass.
+Owner of the next check: storefront maintainer, to check how the link sets the initial variant.
+Expected price confirmed by: pending variant verification.
+Retest time and outcome: pending. Reopen the original URL in a fresh session; compare amounts only after confirming the initial variant is 60 cm.

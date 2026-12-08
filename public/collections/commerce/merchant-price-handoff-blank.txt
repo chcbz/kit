@@ -1,15 +1,30 @@
 Merchant price readback (blank)
 Keep completed copies internal. Do not place a test order or include customer details.
 
-Variant / options (internal reference):
+Intended variant / options (from the feed row or catalog):
 Market / currency:
 Quantity and comparable tax basis:
 Observation date, time and timezone:
+
+1. Verify the landing page before touching the variant picker
+Original feed URL (internal only; omit tokens and customer identifiers):
+Final URL (internal only; omit tokens and customer identifiers):
+Initial variant / options as displayed:
+Variant verdict (MATCH / WRONG VARIANT / NOT CHECKED):
+If wrong or unverified: selector lost, selector present, or unknown:
+If the variant is wrong or unverified, leave the price verdict NOT CHECKED.
+
+2. Compare amounts only after verifying the variant
 Effective feed field (price or active sale_price):
 Feed amount and currency:
 Selected variant on landing page, amount and currency:
-Checkout item amount and currency, or NOT CHECKED:
+Checkout variant and item amount/currency, or NOT CHECKED:
+Price verdict (MATCH / MISMATCH / NOT CHECKED):
+Use comparable item prices, not shipping totals. MATCH requires all three
+prices to agree for the same variant. If a readback is missing or the
+checkout variant is unverified, record the unchecked step rather than a MATCH.
 
+3. Handoff and retest
 Mismatch and where it first appears:
 Owner of the next check:
 Expected price confirmed by:
