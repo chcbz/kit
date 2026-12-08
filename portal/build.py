@@ -318,6 +318,7 @@ def page(lang,selected=None):
    guides.append(f'<a class="guide" href="{route}"><small>{kind}</small><span>{l(en_title,zh_title)}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'collections/print/pdf-column-reading-order-proof.html').is_file():
   guides.append(f'<a class="guide" href="/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags"><small>PDF</small><span>{l("Compare visible PDF table headings with their tags","核对 PDF 表头的可见文字与语义标签")}</span><b aria-hidden="true">↗</b></a>')
+  guides.append(f'<a class="guide" href="/collections/print/pdf-column-reading-order-proof.html#table-continuation"><small>CSV</small><span>{l("Check PDF continuation rows that lost their headers","核对 PDF 续页漏行和 CSV 串列")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/questionnaire-full-page-capture-handoff.html').is_file():
   guides.append(f'<a class="guide" href="/collections/commerce/questionnaire-full-page-capture-handoff.html"><small>QA</small><span>{l("Capture a questionnaire on desktop and mobile","桌面与手机问卷截图交付（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/split-shipment-invoice-handoff.html').is_file():

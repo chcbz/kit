@@ -14,7 +14,7 @@
   <meta property="og:url" content="https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:alt" content="Kit browser checks and worked examples">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=pdf-column-order1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=pdf-column-order2"></script>
 </head>
 <body><main data-kit-id="pdf-column-order-guide">
   <nav aria-label="Site"><a href="/collections/print/">Print and PDF tools</a> · <a href="#zh" lang="zh-CN">中文摘要</a></nav>
@@ -23,6 +23,7 @@
       <p class="kicker">Worked example · PDF-to-TXT handoff</p>
       <h1>The TXT has every sentence, but in the wrong order</h1>
       <p>A PDF can contain selectable text, yet a plain export can mix instructions from two columns. A word count and a check for missing text will not catch this.</p>
+      <p><a href="#table-continuation">Checking a PDF table exported to CSV instead?</a></p>
     </header>
     <section aria-labelledby="worked-example">
       <h2 id="worked-example">Compare the two handoffs against the approved route</h2>
@@ -49,6 +50,8 @@
         <li><a href="pdf-column-order-proof/table-first-row-missing.csv" download>Missing-row control</a>: page 2 still has <code>D-103</code>, but loses <code>D-102</code>. Comparing row-ID counts per page catches this.</li>
         <li><a href="pdf-column-order-proof/table-values-swapped.csv" download>Wrong-column control</a>: every row ID is still on the correct page, but the values under <code>zone</code> and <code>status</code> for <code>D-102</code> are swapped. Find the row by ID and check the <em>named fields</em>; counting rows cannot catch it.</li>
       </ol>
+      <p><a href="pdf-column-order-proof/table-continuation-review.csv" download>Download the blank continuation-row review sheet (CSV)</a>. Use one row per named field you can check against the PDF. Count the expected ID on that physical page separately from checking the field value. Record the first data row on each continuation page, not just an easy row from page 1.</p>
+      <p>If the ID is missing or appears more than expected, leave the observed field blank until you can identify the intended row. If you cannot establish the column or read the value on the source PDF, mark the field <em>not verified</em>, not <em>wrong column</em>. Keep the sheet with your source files; nothing is submitted to Kit.</p>
       <p>This fictional CSV exercise starts after extraction. It does not detect the PDF’s table boundaries or certify every cell. The <a href="https://github.com/dolanmiu/docx/discussions/3960#discussioncomment-20227258">public example that prompted it</a> describes a PDF whose headers were printed only on its first page, not a DOCX rendering failure.</p>
     </section>
     <section id="pdf-table-header-tags" aria-labelledby="table-header-tags-title">

@@ -1,0 +1,1 @@
+physical_pdf_page,row_id,expected_id_count_on_page,observed_id_count_on_page,approved_column_name,expected_pdf_value,observed_csv_value,field_result,review_note
