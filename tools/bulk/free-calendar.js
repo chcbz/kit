@@ -72,10 +72,10 @@ function unfoldCalendar(source){
   return lines;
 }
 const allDayFileLimit=100000;
-const allDayFixture=days=>[
+const allDayFixture=(days,start='20270110',end=days?'2027011'+days:'',key=days??'no-end')=>[
   'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kit//Fictional all-day readback//EN','BEGIN:VEVENT',
-  'UID:fictional-'+(days??'no-end')+'@kit.example.test','DTSTAMP:20261206T000000Z','SUMMARY:Fictional delivery window',
-  'DTSTART;VALUE=DATE:20270110',...(days?['DTEND;VALUE=DATE:2027011'+days]:[]),'END:VEVENT','END:VCALENDAR','',
+  'UID:fictional-'+key+'@kit.example.test','DTSTAMP:20261206T000000Z','SUMMARY:Fictional delivery window',
+  'DTSTART;VALUE=DATE:'+start,...(end?['DTEND;VALUE=DATE:'+end]:[]),'END:VEVENT','END:VCALENDAR','',
 ].join('\r\n');
 function allDayInputs(source){
   const scope='Choose one VCALENDAR with exactly one direct VEVENT.';
@@ -523,7 +523,9 @@ globalThis.KitPack=[
    zhDesc:'在本机打开 .ics，或手工输入一个全天事件的 DATE 型起止日，查看最后包含日期和天数，不上传文件。',
    evidence:[ical+'#section-3.6.1'],
    fields:[field('start','DTSTART date (YYYYMMDD)','20261101'),field('end','DTEND date (optional)','20261104')],
-   allDayFixtures:[allDayFixture(1),allDayFixture(2),allDayFixture()],
+   allDayFixtures:[allDayFixture(1),allDayFixture(2),allDayFixture(),allDayFixture(1,'20261025','20261026','fallback')],
+   quickDemos:{fallback:{start:'20261025',end:'20261026'}},
+   isFictionalRun({start,end}){return start===this.quickDemos.fallback.start&&end===this.quickDemos.fallback.end;},
    async readAllDayFile(file){
      if(!file.size||file.size>allDayFileLimit)throw Error('Choose a nonempty UTF-8 .ics file of at most 100,000 bytes.');
      let text;

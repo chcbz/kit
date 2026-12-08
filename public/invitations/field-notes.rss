@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Check a 25-hour all-day event at the DST fallback</title>
+      <link>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/?via=kit-field-notes#calendar-days-not-hours</link>
+      <guid>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/#calendar-days-not-hours</guid>
+      <pubDate>Tue, 08 Dec 2026 09:46:00 +0000</pubDate>
+      <description>Run or download a single fictional DATE event for October 25 in Europe/Berlin. The last included date is October 25 even though the two local midnights are 25 hours apart. The separate, linked parser tests cover recurring events.</description>
+      <category>Calendar handoff</category>
+    </item>
+    <item>
       <title>When an XLIFF placeholder keeps its ID but points to different text</title>
       <link>https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/?via=kit-field-notes#native-data-reference-example</link>
       <guid>https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/#native-data-reference-example</guid>
