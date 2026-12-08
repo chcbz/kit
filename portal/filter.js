@@ -72,9 +72,18 @@
   return guideCount=links.length;
  }
  const other=document.querySelector('#other-directory-results'),otherList=other?.querySelector('ul');
+ const otherMore=other&&document.createElement('button');
+ const initialOtherLimit=4,otherBatch=12;
+ if(otherMore){
+  otherList.id='other-directory-list';
+  otherMore.type='button';otherMore.id='other-directory-more';
+  otherMore.setAttribute('aria-controls',otherList.id);
+  otherMore.hidden=true;other.append(otherMore);
+ }
  const remoteState=document.querySelector('#other-directory-state'), retry=document.querySelector('#retry-directory-index');
  const checkOther=document.querySelector('#check-other-categories');
  let otherIndex=null,indexLoading=false,indexUnavailable=false,lookupTimer=null,expandedQuery=null;
+ let otherLimit=initialOtherLimit,otherRenderQuery=null,otherRendered=0;
  const searchable=cards.map((node,index)=>({node,index,category:node.dataset.category,path:pathKey(node.querySelector('h3 a').pathname)}));
  function prepareItem(item){
   if(item.names)return item;
@@ -122,7 +131,10 @@
  function otherResults(query,terms,shown){
   if(!other)return 0;
   other.hidden=true;
-  otherList.replaceChildren();
+  otherMore.hidden=true;
+  if(query!==otherRenderQuery){
+   otherRenderQuery=query;otherRendered=0;otherList.replaceChildren();
+  }
   if(lookupTimer!==null){clearTimeout(lookupTimer);lookupTimer=null;}
   const pathSearch=query.startsWith('/');
   const offer=Boolean(checkOther&&query&&!pathSearch&&shown&&query!==expandedQuery);
@@ -142,14 +154,18 @@
   }).sort((a,b)=>b.score-a.score||a.index-b.index);
   if(!matches.length){showRemoteState(isEnglish?'No matches in other categories.':'其他分类也没有匹配的工具。');return 0;}
   showRemoteState('');
-  const display=matches.slice(0,4);
-  for(const {url,name} of display){
+  const visibleCount=Math.min(matches.length,otherLimit);
+  for(const {url,name} of matches.slice(otherRendered,visibleCount)){
    const li=document.createElement('li'),a=document.createElement('a');
    a.href=url;a.textContent=name;li.append(a);otherList.append(li);
   }
+  otherRendered=visibleCount;
   other.querySelector('p').textContent=isEnglish
-   ?'Matching tools in other categories ('+display.length+' of '+matches.length+'):'
-   :'其他分类中的工具（显示 '+display.length+' / '+matches.length+' 项）：';
+   ?'Matching tools in other categories ('+visibleCount+' of '+matches.length+'):'
+   :'其他分类中的工具（显示 '+visibleCount+' / '+matches.length+' 项）：';
+  const next=Math.min(otherBatch,matches.length-visibleCount);
+  otherMore.hidden=!next;
+  otherMore.textContent=next?(isEnglish?'Show '+next+' more from other categories':'再显示 '+next+' 个其他分类工具'):'';
   other.hidden=false;
   return matches.length;
  }
@@ -172,7 +188,7 @@
  }
  function update(){
   const query=composing?(lastQuery||''):searchKey(input.value), terms=query?query.split(' '):[];
-  if(query!==lastQuery||filter!==lastFilter){limit=pageSize;expandedQuery=null;lastQuery=query;lastFilter=filter;}
+  if(query!==lastQuery||filter!==lastFilter){limit=pageSize;otherLimit=initialOtherLimit;expandedQuery=null;lastQuery=query;lastFilter=filter;}
   localResults(query,terms);
   currentCards=localMatches.slice(0,limit);
   const visible=new Set(currentCards.map(({node})=>node));
@@ -210,7 +226,8 @@
   if(fileType.textContent!==extensionLabel)fileType.textContent=extensionLabel;
   outside.hidden=!buttons.length||!query||!otherMatches;
   outside.textContent=outside.hidden?'':isEnglish?'Search all categories ('+otherMatches+(otherMatches===1?' match)':' matches)'):'搜索全部分类（'+otherMatches+' 项匹配）';
-  const announcement=count+(crossCategory||!outside.hidden?(isEnglish?'; '+(crossCategory||otherMatches)+' found in other categories':'；其他分类有 '+(crossCategory||otherMatches)+' 项匹配'):'')+
+  const announcement=count+(crossCategory?(isEnglish?'; showing '+otherRendered+' of '+crossCategory+' from other categories':'；显示 '+otherRendered+' / '+crossCategory+' 个其他分类工具'):
+   !outside.hidden?(isEnglish?'; '+otherMatches+' found in other categories':'；其他分类有 '+otherMatches+' 项匹配'):'')+
    (guidesFound?(isEnglish?'; '+guidesFound+' matching worked guide'+(guidesFound===1?'':'s'):'；'+guidesFound+' 项使用示例匹配'):'');
   if(status.textContent!==announcement)status.textContent=announcement;
  }
@@ -236,6 +253,11 @@
  });
  checkOther?.addEventListener('click',()=>{expandedQuery=lastQuery;loadOtherIndex();input.focus();update();});
  retry?.addEventListener('click',()=>{indexUnavailable=false;loadOtherIndex();input.focus();update();});
+ otherMore?.addEventListener('click',()=>{
+  const previous=otherRendered;
+  otherLimit+=otherBatch;update();
+  otherList.children[previous]?.querySelector('a')?.focus();
+ });
  if(paged){
   more.addEventListener('click',()=>reveal(false));
   showAll.addEventListener('click',()=>reveal(true));
