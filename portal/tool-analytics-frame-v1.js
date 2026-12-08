@@ -246,7 +246,7 @@
       (id==='redirect-check'&&entry==='kit_redirect_review')||
       (id==='redirect-signoff-verifier'&&entryLabels.includes(entry));
     const mapGuideEntry=id==='maplibre-line-gradient-source-check'&&entry==='kit_print_guide';
-    const printGuideEntry=id==='print-size-check'&&entry==='kit_print_guide';
+    const printGuideEntry=id==='print-size-check'&&['kit_print_guide','kit_designer_news'].includes(entry);
     const txtLocatorEntry=id==='utf8-txt-hidden-character-locator'&&['kit_print_guide','kit_invitations'].includes(entry);
     const scormDirectoryEntry=id==='scorm-zip-root-manifest-check'&&entry==='scorm_tools_directory';
     const kitReadmeEntry=entry==='kit_readme'&&['scorm-zip-root-manifest-check','wcag-text-contrast-size-threshold','apng-animation-control-frame-count-review'].includes(id);

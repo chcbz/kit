@@ -351,7 +351,6 @@ $('dims').onsubmit=e=>{
   const sameSample=sampleSize?.[0]===w && sampleSize?.[1]===h;
   try{
     render(w,h,sameSample?'Sample artwork':'Entered dimensions',sameSample);
-    if(!sameSample)window.kitManualPrintCheck?.();
     if(!sameSample)measurePrintRun(e.isTrusted,w,h,true);
   }catch(err){$('error').textContent=err.message;}
 };
@@ -402,7 +401,6 @@ $('file').onchange=async e=>{
     discardSampleOpening();sampleSize=null;render(img.naturalWidth,img.naturalHeight,'Your artwork');
     const photo=$('crop-photo');photo.src=url;photo.hidden=false;previewUrl=url;url=null;
     if(fromSample)$('output-title').focus();
-    window.kitUsed?.('print-size-check');
     measurePrintRun(trusted,img.naturalWidth,img.naturalHeight,false);
   }catch(err){if(id===ticket){
     $('error').textContent=err.message;

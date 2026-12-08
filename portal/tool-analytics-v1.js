@@ -261,6 +261,7 @@
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
     : id === 'srt-webvtt-export' && location.search === '?via=kit-webvtt-guide' && ['', '#example'].includes(location.hash) ? 'kit_webvtt_guide'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
+    : id === 'print-size-check' && /^\?example=(frame-fit|frame-crop|mat-opening)&via=designer-news$/.test(location.search) && location.hash === '#result' ? 'kit_designer_news'
     : id === 'srt-ass-alignment-marker-review' && location.search === '?via=kit-srt-upload-guide' && !location.hash ? 'kit_srt_upload_guide'
     : id === 'tilejson-scheme-request-row-readback' && location.search === '?via=kit-tilejson-zoom-check' && !location.hash ? 'kit_tilejson_zoom_check'
     : id === 'flac-streaminfo-md5-handoff-review' && location.search === '?via=kit-flac-audio-fields' && !location.hash ? 'kit_flac_audio_fields'
@@ -355,7 +356,8 @@
     ? ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
       ['', '?example=inch-cm', '?example=metric-border', '?example=frame-crop', '?example=frame-fit',
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
-      location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide')
+      location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide') ||
+      entry === 'kit_designer_news'
     : (!location.search || entry !== null) && (!location.hash || ['#example','#worked-example'].includes(location.hash) ||
       (!location.search && Object.hasOwn(ownedBareBookmarks,id) && ownedBareBookmarks[id].includes(location.hash)) ||
       (id === 'campaign-tag-coverage' && ['#campaign-csv-input','#umami-campaign-example'].includes(location.hash)) ||
