@@ -21,26 +21,30 @@
  function reset(){
   ticket++;activeFile=null;paths=[];row.hidden=true;choice.replaceChildren();run.disabled=false;
  }
- async function read(file,part){
+ async function read(file,part,source){
   set('');
   const id=++ticket,canceled=()=>id!==ticket;
-  run.disabled=true;status.textContent='Reading file structure locally…';
+  run.disabled=true;status.textContent='Reading '+source+' locally…';
   try{
    const value=await tool.readLocal(file,canceled,part);
-   if(!canceled()){set(value);status.textContent='Local structure loaded. Select Run to review the findings.';}
+   if(!canceled()){set(value);status.textContent='Local structure loaded from '+source+'. Select Run to review the findings.';}
   }catch(error){if(!canceled())status.textContent=error.message;}
   finally{if(!canceled())run.disabled=false;}
  }
  path.addEventListener('input',()=>{reset();set('');status.textContent='Worksheet path changed. Open the file again.';});
  for(const id of ['tool-example','tool-clear-example'])el(id).addEventListener('click',()=>{reset();status.textContent='';});
  choice.addEventListener('change',()=>{
-  if(activeFile&&choice.value!==''&&paths[Number(choice.value)])read(activeFile,paths[Number(choice.value)]);
+  if(activeFile&&choice.value!==''&&paths[Number(choice.value)])
+   read(activeFile,paths[Number(choice.value)],'worksheet tab “'+choice.selectedOptions[0].textContent+'”');
   else {ticket++;set('');run.disabled=false;status.textContent='Choose a worksheet tab before running the comparison.';}
  });
  picker.addEventListener('change',async()=>{
   const file=picker.files?.[0];if(!file)return;
   picker.value='';reset();
-  if(!/\.xlsx$/i.test(file.name)||path.value.trim()){await read(file,path.value);return;}
+  if(!/\.xlsx$/i.test(file.name)){await read(file,path.value,'the uploaded worksheet XML');return;}
+  if(path.value.trim()){
+   await read(file,path.value,'explicit part path '+path.value.trim()+' (tab name not checked)');return;
+  }
   set('');
   const id=++ticket,canceled=()=>id!==ticket;
   run.disabled=true;status.textContent='Reading workbook tab names locally…';
