@@ -41,7 +41,7 @@
   const date=stamp.slice(0,10),d=new Date(date+'T00:00:00Z');
   return Number.isFinite(+d)&&d.toISOString().slice(0,10)===date?date:'';
  }
- function importCsv(s){
+ function importCsv(s,scope){
   const [h,...records]=csvRecords(s);
   if(h.cells.length!==12||h.cells.join('\t')!==header.replace(/,/g,'\t')||!records.length)
    throw Error('Choose the Solidtime Detailed Report CSV with its original English header, or the two-column TSV.');
@@ -58,15 +58,20 @@
     throw Error('CSV line '+line+' needs a project name, a complete start/end and unrounded Duration H:MM:SS.');
    const seconds=+clock[1]*3600 + +clock[2]*60 + +clock[3];
    if(seconds>31622400)throw Error('Duration exceeds the supported limit at CSV line '+line+'.');
-   entries.push({key:JSON.stringify([client,project,date]),seconds,line});
+   entries.push({key:JSON.stringify(scope==='project'?[client,project]:[client,project,date]),seconds,line});
   }
   if(!entries.length)throw Error('No billable non-break entries found in the report.');
-  return {entries,source:'Solidtime Detailed Report: grouped by exact client, project and printed start date.',breakCount,nonbillable};
+  return {entries,source:scope==='project'
+   ?'Solidtime Detailed Report: grouped by exact client and project across dates in this file.'
+   :'Solidtime Detailed Report: grouped by exact client, project and printed start date.',breakCount,nonbillable};
  }
- function importEntries(s){
+ function importEntries(s,scope){
   if(!s||s.length>100000||s.includes('\0'))throw Error('Use UTF-8 text with at most 100,000 characters.');
   const lines=s.split('\n');
-  if(lines[0]!=='billing_group\tduration_seconds')return importCsv(s);
+  if(lines[0]!=='billing_group\tduration_seconds'){
+   if(!['day','project'].includes(scope))throw Error('Choose a Solidtime CSV grouping.');
+   return importCsv(s,scope);
+  }
   if(lines.length<2||lines.length>1001)throw Error('Use the two-column TSV template with 1–1,000 data rows.');
   const entries=lines.slice(1).map((text,i)=>{
    const [key,seconds,...rest]=text.split('\t');
@@ -76,11 +81,11 @@
   });
   return {entries};
  }
- function inspect({entries,minutes,direction}){
+ function inspect({entries,minutes,direction,csvScope}){
   const s=norm(entries),q=String(minutes??'').trim(),m=String(direction??'').trim();
   if(!/^\d{1,3}$/.test(q)||+q<1||+q>120)throw Error('Enter a whole rounding step from 1 to 120 minutes.');
   if(!Object.hasOwn(mode,m))throw Error('Choose up, down, or nearest.');
-  const input=importEntries(s);
+  const input=importEntries(s,csvScope||'day');
   const step=Number(q)*60;
   const round=n=>{const r=n%step;return n-r+((m==='up'&&r>0||m==='nearest'&&r*2>=step)?step:0);};
   const groups=new Map();
@@ -110,7 +115,7 @@
   desc:'Compare per-entry and per-group rounding from a local Solidtime Detailed Report CSV or custom TSV. Find differences by original source line. No file uploads or invoice edits.',
   zhDesc:'本地用同一份未舍入工时清单，比较先逐条舍入和先分组汇总的差额；原表与账单不修改、不上传。',
   evidence:['https://github.com/solidtime-io/solidtime/discussions/1354','https://github.com/solidtime-io/solidtime/issues/861','https://github.com/kimai/kimai/discussions/6351','https://clockify.me/help/track-time-and-expenses/time-rounding'],
-  fields:[['entries','Unrounded entries: Solidtime CSV or two-column TSV',demo,'area'],['minutes','Rounding step (whole minutes)','30','text'],['direction','Direction: up, down, or nearest','up','text']],
+  fields:[['entries','Unrounded entries: Solidtime CSV or two-column TSV',demo,'area'],['minutes','Rounding step (whole minutes)','30','text'],['direction','Direction: up, down, or nearest','up','text'],['csvScope','Solidtime CSV grouping','day','text']],
   csvDemo,taskDemo,
   quickDemos:{
    threeEntries:{entries:demo,minutes:'30',direction:'up'},

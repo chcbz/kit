@@ -719,7 +719,7 @@
       <title>Three ten-minute entries can show 30 or 90 billable minutes</title>
       <link>https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/#rounding-example</link>
       <guid>https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/</guid>
-      <description>See how rounding each original entry differs from adding the durations first. Try the two-column TSV or the fictional Solidtime Detailed Report CSV, with a different day as the control.</description>
+      <description>Compare rounding each original entry with rounding daily or cross-day client/project totals from one fictional Solidtime Detailed Report CSV. Use the two-column TSV for custom invoice lines.</description>
       <category>Billing handoff</category>
     </item>
     <item>

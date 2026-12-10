@@ -39,6 +39,24 @@ test('native CSV rejects partial completed records and bad quoting instead of si
  A.throws(()=>t.run(x(t.csvDemo.replace('"Design, draft"','"Design, draft"x'))),/record starting on line 2/);
  A.throws(()=>t.run(x(t.csvDemo.replaceAll(',Yes,No,',',No,No,'))),/No billable/);
 });
+test('native cross-day grouping uses the whole file but keeps different clients and exact project names separate',()=>{
+ const entries=t.csvDemo+'\n'+[
+  'Test,,Example A,Second client,Example user,2026-01-05 11:00:00,2026-01-05 11:10:00,0:10:00,0.1667,Yes,No,',
+  'Test,,example A,Demo client,Example user,2026-01-05 11:00:00,2026-01-05 11:10:00,0:10:00,0.1667,Yes,No,'
+ ].join('\n');
+ const x={...demo,entries,minutes:'45',csvScope:'project'};
+ A.match(t.run(x),/Groups: 3; differing: 1/);
+ A.match(t.run(x),/across dates in this file/);
+ A.match(t.reviewCsv(x),/2,4,3600,10800,5400,5400\r\n9,1,600,2700,2700,0\r\n10,1,600,2700,2700,0/);
+ A.doesNotMatch(t.reviewCsv(x)+t.run(x),/Second client|Demo client|example A|2026-01/i);
+ A.match(t.run({...x,csvScope:'day'}),/Groups: 4; differing: 1/);
+ A.throws(()=>t.run({...x,csvScope:'monthly'}),/Choose a Solidtime CSV grouping/);
+});
+test('the Solidtime grouping control never overrides an explicit TSV invoice group',()=>{
+ const x=data(['A\t600','B\t600','A\t600']);
+ A.equal(t.reviewCsv({...x,csvScope:'project'}),t.reviewCsv(x));
+ A.equal(t.run({...x,csvScope:'project'}),t.run(x));
+});
 test('independent invoice-line example rounds 70 to 75 rather than 90 at a 15-minute step',()=>{
  const input={...demo,entries:t.taskDemo,minutes:'15'};
  A.match(t.run(input),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);
