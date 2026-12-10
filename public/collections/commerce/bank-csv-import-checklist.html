@@ -34,6 +34,19 @@
       <li><strong>The full export does not tie to the statement:</strong> <a href="/tools/bank-statement-export-balance-tieout/#example">Compare opening and closing balances</a> with all posted credits and debits. If balances are included per row, also check the running steps in source order.</li>
     </ul>
   </section>
+  <section id="bank-account-vs-local-currency" aria-labelledby="bank-account-vs-local-title">
+    <h2 id="bank-account-vs-local-title">Bank CSV import: use account amounts, not local purchase amounts</h2>
+    <p>A card transaction can contain two amount and currency pairs: the amount posted to the bank account and the amount charged in the merchant’s local currency. If your target is a GBP account, map the amounts posted in GBP. Keep the local pair as reference without adding it to the GBP balance. Check the bank’s actual headers and signs before mapping; don’t pick a column just because its name contains “amount.”</p>
+    <p>Try this fictional two-row example. It uses generic column names, not an export from a specific bank. The account starts at GBP 500.00 and closes at GBP 490.00. The closing balance agrees even if the two local amounts are used by mistake, because the differences cancel.</p>
+    <pre><code>posted_date,signed_amount,running_balance,account_currency,local_amount,local_currency
+2026-12-05,-20.00,480.00,GBP,-25.00,EUR
+2026-12-09,10.00,490.00,GBP,15.00,EUR</code></pre>
+    <ol>
+      <li>Open the <a href="/tools/bank-statement-export-balance-tieout/">local bank balance checker</a>, expand <strong>Paste or inspect the transaction CSV</strong>, and paste the sample. Set December 1–31, 2026, opening 500.00, closing 490.00, and statement count 2. Expect a closing difference of 0.00 and zero running balance mismatches.</li>
+      <li>To rehearse the wrong mapping, use a copy: rename <code>signed_amount</code> to <code>account_amount</code> and <code>local_amount</code> to <code>signed_amount</code>. Keep the account running balances unchanged. Expect the same closing difference of 0.00 but two mismatches, at CSV lines 2 and 3.</li>
+    </ol>
+    <p>The checker does not infer currencies or exchange rates. If your source has no running balances, independently verify the account-currency amount for the payment and the refund against the bank statement before accepting the import. Don’t convert local amounts using a current exchange rate to make the totals tie.</p>
+  </section>
   <section aria-labelledby="multiline-date-reject">
     <h2 id="multiline-date-reject">Find the whole rejected transaction, not just its first CSV line</h2>
     <p>A quoted bank memo can span two lines without creating an extra transaction. Paste this fictional CSV as written into the <a href="/tools/csv-bank-date-order-preflight/">bank CSV date-order check</a>. Use the column <code>Date</code>, comma separator, and <strong>MM/DD/YYYY</strong>.</p>
