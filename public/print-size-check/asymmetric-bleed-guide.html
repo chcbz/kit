@@ -39,6 +39,12 @@
       <p>Already have the PDF box coordinates? <a href="/tools/pdf-production-box-audit/">Compare the reported trim and bleed boxes</a>. Use PDF points, with left, bottom, right and top in that order. For facing pages, translate “inside” and “outside” to the physical page edges first; they swap sides across a spread. The calculator does not open or certify a PDF, and top-down canvas coordinates are not PDF box coordinates.</p>
       <p><a href="/inquire/?tool=print-size-check&amp;purpose=feedback&amp;topic=uneven-bleed">Which print handoff step still takes time?</a> Describe the task without sending customer files.</p>
     </section>
+    <section id="wraparound-label-trim" aria-labelledby="wraparound-label-title">
+      <h2 id="wraparound-label-title">Wrap-around jar label: confirm trim before adding bleed</h2>
+      <p>When a brief gives one width and height, ask whether they describe the finished cut or the total artwork area. Get the converter’s dieline and confirm the seam or overlap and the safe area separately. Don’t treat the seam allowance as extra bleed or spread it across both sides.</p>
+      <p>For a fictional label with <strong>290.5 × 68.25 mm finished trim</strong>, assume the printer asks for 2 mm left, 4 mm right and 2 mm each above and below. Enter those six values in the <a href="/tools/asymmetric-bleed-artboard/">flat artwork size calculator</a>. The outer size is <strong>296.5 × 72.25 mm</strong>. Centering the trim horizontally leaves 3 mm per side, which is 1 mm short at the right. If the document already applies separate bleed settings, keep its page at trim size and don’t enlarge it a second time.</p>
+      <p>Before handoff, match the PDF against the actual dieline and review the artwork near the seam. The geometry check cannot verify fit around the jar, artwork coverage, safe text or CMYK separations.</p>
+    </section>
     <section id="bound-page">
       <h2>After export: find the one edge short on a bound page</h2>
       <p>Reviewing a whole book interior with different inside and outside limits? <a href="/collections/print/book-interior-binding-bleed.html">Follow the alternating-edge proof across four example pages</a>. Confirm which edge is inside on the first physical page, and use the printer’s limits. Keep blank pages in sequence; exclude covers, spreads and imposed sheets.</p>
