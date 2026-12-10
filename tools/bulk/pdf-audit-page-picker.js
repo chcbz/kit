@@ -3,12 +3,13 @@
  const el=id=>document.getElementById(id);
  const setup=el('audit-pdf-enable'),file=el('audit-pdf-file'),page=el('audit-pdf-page'),read=el('audit-pdf-read');
  const status=el('audit-pdf-status'),run=el('tool-run'),paste=el('pdfinfo-import'),text=el('pdfinfo-output');
- if(!setup||!paste)return;
+ const fallback=el('audit-pdf-use-draft'),form=el('tool-form'),example=el('tool-example');
+ if(!setup||!paste||!fallback)return;
  const workerUrl='/tools/pdf-proof-final-trim-bleed-review/pdf-box-worker-v3.js';
  const openFromHash=()=>{if(location.hash==='#local-audit-pdf')el('local-audit-pdf').open=true;};
  openFromHash();
  window.addEventListener('hashchange',openFromHash);
- let worker,ready=false,active,timer,sequence=0;
+ let worker,ready=false,active,timer,sequence=0,selectionPending=false;
  const errors={page_number:'That physical page is not present.',page_scale:'This page has a non-default UserUnit.',
   explicit_boxes_required:'This page does not declare both TrimBox and BleedBox.',
   not_pdf:'That file does not start with a PDF header.',
@@ -17,12 +18,29 @@
   setup.disabled=!!worker;
   file.disabled=page.disabled=!ready;
   read.disabled=!ready||!!active||!file.files.length;
+  fallback.hidden=!selectionPending;
  }
  function stop(message){
   worker?.terminate();worker=undefined;ready=false;active=undefined;clearTimeout(timer);
   run.disabled=false;controls();status.textContent=message+' Existing box inputs were kept.';
  }
  function cancel(){if(active)stop('Pending read cancelled. Enable the reader again to continue.');}
+ function abandonSelection(message){
+  cancel();selectionPending=false;file.value='';controls();status.textContent=message;
+ }
+ // The shared runner may re-enable Run when a draft field changes.
+ // Stop stale results and run events at the form boundary, including Enter.
+ form.addEventListener('submit',event=>{
+  if(!selectionPending)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  el('local-audit-pdf').open=true;
+  el('tool-status').textContent='Read the selected PDF page successfully, or choose Use existing box inputs instead.';
+ },true);
+ fallback.addEventListener('click',()=>{
+  abandonSelection('PDF selection cleared. Run will check the existing box inputs, not the rejected PDF.');
+  el('tool-status').textContent='Existing box inputs selected. No PDF was read.';
+  run.focus();
+ });
  setup.addEventListener('click',()=>{
   try{worker=new Worker(workerUrl);}
   catch{stop('Could not start the reader.');return;}
@@ -38,18 +56,28 @@
    if(data.error){status.textContent=(errors[data.error]||'Unsupported PDF page geometry.')+' Existing box inputs were kept.';return;}
    text.value=data.text;paste.click();
    const imported=el('pdfinfo-status').textContent;
-   status.textContent=imported.startsWith('Three boxes loaded.')?'Page boxes read locally. Confirm edge orientation and minimum, then select Run.':imported;
+   const loaded=imported.startsWith('Three boxes loaded.');
+   if(loaded){selectionPending=false;controls();}
+   status.textContent=loaded?'Page boxes read locally. Confirm edge orientation and minimum, then select Run.':imported;
   });
  });
  for(const input of [file,page])input.addEventListener(input===file?'change':'input',()=>{
   cancel();el('f-media').dispatchEvent(new Event('input',{bubbles:true}));
-  controls();if(ready)status.textContent='Selection changed. Read the selected page before comparing it.';
+  if(file.files.length)selectionPending=true;
+  controls();if(ready&&selectionPending)status.textContent='Selection changed. Read the selected page before comparing it.';
  });
  for(const key of ['media','bleed','trim','minimum'])el('f-'+key).addEventListener('input',cancel);
- el('tool-example').addEventListener('click',cancel);
+ example.addEventListener('click',()=>{
+  if(selectionPending)abandonSelection('Fictional example selected. No PDF was read.');
+ });
+ paste.addEventListener('click',event=>{
+  if(event.isTrusted&&selectionPending&&el('pdfinfo-status').textContent.startsWith('Three boxes loaded.'))
+   abandonSelection('Pasted box coordinates selected. No PDF was read.');
+ });
  read.addEventListener('click',async()=>{
   if(!ready||active)return;
   const selected=file.files[0],n=page.value.trim();
+  if(selected){selectionPending=true;controls();}
   if(!selected||selected.size<8||selected.size>12*1024*1024){status.textContent='Choose a local PDF up to 12 MiB.';return;}
   if(!/^[1-9]\d{0,8}$/.test(n)){status.textContent='Enter a positive physical page number.';return;}
   el('f-media').dispatchEvent(new Event('input',{bubbles:true}));
