@@ -2,6 +2,12 @@
 
 [Kit](https://kit.chcbz.net/) is a directory of small tools for ecommerce, print production, and media delivery. The directory helps you find the right check; each tool runs on its own shareable page. When a tool accepts files, it processes them locally in your browser. English is the primary language; a [Chinese directory](https://kit.chcbz.net/zh/) is also available.
 
+## Start with your own file
+
+- [Check a CSV or TSV for duplicate column names](https://kit.chcbz.net/tools/csv-import-header-collision-review/#csv-local-input). Inspect the first logical record before you import, including headers that wrap across lines.
+- [Check an image for a target print size](https://kit.chcbz.net/print-size-check/#pixel-target). Compare its two dimensions to a print size and resolution; the pixel check is not a lab approval.
+- [Check one SRT subtitle file](https://kit.chcbz.net/caption-preflight/#caption-input-heading). See timing and layout findings without uploading the file. The check does not compare cues against audio.
+
 ## Try a worked example
 
 - [Review a Shopify redirect CSV before migration](https://kit.chcbz.net/redirect-desk/sample-review.html#review-scope). Start with a fictional nine-row map, see the difference between a file finding and a merchant decision, then choose the free local checker or see what the optional manual review covers. Neither checks live HTTP responses.
@@ -38,6 +44,8 @@ On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the s
 ## Contributing
 
 Use English for repository documentation and the default product copy, including tool titles, labels, help text, and examples. If a change affects a localized directory listing, keep the translation in sync. Keep existing tool URLs stable so bookmarked and shared links still work.
+
+If a result or worked example is hard to reproduce, [report it as a public GitHub issue](https://github.com/chcbz/kit/issues/new?template=tool-feedback.yml). Include the tool's public URL without query parameters, the result you expected, and the smallest fictional example that shows the difference. Do not include real files, customer details, private URLs, credentials, or financial records. For a workflow suggestion that need not be public, use Kit's [private feedback form](https://kit.chcbz.net/inquire/?purpose=feedback) without attaching client material.
 
 ## Original prototype: Redirect Desk
 

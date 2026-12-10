@@ -1,0 +1,38 @@
+name: Tool result or example feedback
+description: Report an unexpected result or an unclear worked example. This is public.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping us reproduce the problem. This issue will be public.
+        Use fictional data only. Do not include real files, private URLs, credentials, client information, or financial records.
+  - type: input
+    id: tool-url
+    attributes:
+      label: Public Kit tool or example URL
+      description: Remove query parameters and private values. A public bookmark is fine.
+      placeholder: https://kit.chcbz.net/tools/example/
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps with a fictional input
+      description: Include the selected settings. If you used a built-in example, name it. Browser and operating system are useful if relevant.
+      placeholder: Open the worked example, set the separator to Tab, and select Run.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-observed
+    attributes:
+      label: What did you expect, and what happened instead?
+      description: Describe the difference without copying any real file contents, names, or records.
+    validations:
+      required: true
+  - type: checkboxes
+    id: public-data
+    attributes:
+      label: Public-data check
+      options:
+        - label: I used fictional input only and removed private data and credentials.
+          required: true
