@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A CSV can keep its row count and still change content</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt</guid>
+      <pubDate>Thu, 10 Dec 2026 10:17:34 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>CSV receiver testing</category>
+      <description>Run four fictional CSVs through the Python reference, then rerun with the normalizing reader control. Each file still returns one record, but CRLF and CR inside a quoted note fail the preservation check. A blank worksheet separates pass, fail and not run for a different receiving application.</description>
+    </item>
+    <item>
       <title>PrettyTable can mistake a skipped CSV preamble for the header</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#prettytable-preamble-readback</guid>

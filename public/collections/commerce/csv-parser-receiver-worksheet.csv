@@ -1,0 +1,5 @@
+fixture,receiver_version,expected_data_records,expected_note_ending,observed_data_records,observed_note_ending,status,finding
+fictional-lf-before.csv,,1,LF,,,not_run,
+fictional-lf-after.csv,,1,LF,,,not_run,
+fictional-crlf-after.csv,,1,CRLF,,,not_run,
+fictional-bare-cr-after.csv,,1,CR,,,not_run,

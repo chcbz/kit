@@ -557,7 +557,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/utf8-txt-hidden-character-locator/':'2026-12-06',
   'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-06',
   'https://kit.chcbz.net/caption-preflight/fix-srt-drift.html':'2026-12-06',
-  'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-08',
+  'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-10',
   'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-08',
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-08',
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-08',
