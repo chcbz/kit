@@ -4,6 +4,8 @@ const origin='https://kit.chcbz.net';
 const fixtures=[
  ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
  ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
+ ['commerce','Shopify variant belongs to the wrong product','Shopify 变体归错商品怎么核对','/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review'],
+ ['commerce','Supplier SKU has the wrong product handle','供应商 SKU 对应的商品 handle 错了','/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review'],
  ['media','portrait MP4 plus editable SRT for client delivery','竖屏 MP4 和独立 SRT 怎么交付','/caption-preflight/checklist-sample.html#shorts-portrait-sidecar'],
  ['commerce','why Windows CSV extra blank rows appear','Windows 导出 CSV 多出空行怎么查','/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output'],
 ];
