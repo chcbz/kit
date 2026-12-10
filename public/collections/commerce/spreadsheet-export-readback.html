@@ -70,7 +70,32 @@
   <h3 id="csv-identifier-roundtrip">Recheck CSV identifiers when the second export is reordered</h3>
   <p><a href="/tools/csv-identifier-roundtrip-review/?via=kit-csv-guide#example">Open the fictional before and after CSVs</a>. Both have three rows. A separate unchanged row key pairs them even though the column and record order changed. The code <code>0007</code> becomes <code>7</code> (before physical lines 2–3, after line 4), <code>000</code> becomes <code>0</code>, and <code>0015</code> survives. A repeated key is reported rather than paired. The review CSV contains both file positions and fixed reasons, not the identifiers; keep both originals for review.</p>
   <p id="csv-export-new-duplicate">Try the <a href="/tools/csv-identifier-roundtrip-review/fictional-collision-before.csv" download>before CSV</a> and <a href="/tools/csv-identifier-roundtrip-review/fictional-collision-after.csv" download>after CSV</a> with headings <code>row_key</code> and <code>code</code>. Both exports still have three records, but <code>0007</code> changes to <code>7</code> and now shares that string with the row already coded <code>7</code>. Expect one new group and flagged positions for both rows, including the one whose code did not change. Previously repeated identifiers do not make a new group by themselves. This checks matched rows only; it does not certify uniqueness for an entire database.</p>
-  <p id="dbt-seed-identifier-readback">Using dbt seed with DuckDB? <a href="/tools/csv-identifier-roundtrip-review/?via=kit-csv-guide#dbt-seed-readback">Run the inferred and explicit-text exports</a>. In this three-row example, the default load infers an integer and loses two prefixes; declaring <code>code</code> as <code>varchar</code> and running <code>dbt seed --full-refresh</code> preserves them. Keep a separate stable key and compare the re-export rather than trusting the row count.</p>
+  <section aria-labelledby="dbt-seed-identifier-readback">
+    <h3 id="dbt-seed-identifier-readback">dbt seed: why a varchar declaration can still lose leading zeros</h3>
+    <p>In dbt Core 1.10.15 with dbt-duckdb 1.10.0 and DuckDB 1.4.4, column <code>data_type: varchar</code> alone did not control how the seed was stored. In <a href="https://github.com/dbt-labs/dbt/discussions/17434#discussioncomment-20282686">the two-seed test</a>, both loads reported three rows. The metadata-only seed stored <code>7, 7, 12</code> as integers; configuring the seed's <code>column_types</code> preserved <code>0007, 7, 0012</code> as text.</p>
+    <p><strong>Try it without dbt:</strong> <a href="/tools/csv-identifier-roundtrip-review/?via=kit-csv-guide#dbt-seed-readback">Compare the saved exports in the browser</a>. The integer export produces two lost prefixes and one new shared-code group; the text export clears the findings. The stable <code>row_key</code> pairs rows even if the export order changes.</p>
+    <details>
+      <summary>Reproduce the two loads in a disposable local dbt project</summary>
+      <p>Download <a href="/tools/csv-identifier-roundtrip-review/fictional-dbt-seed.csv" download>the same three-row seed CSV</a>. In a new local DuckDB-backed dbt project, save identical copies in <code>seeds/metadata_only.csv</code> and <code>seeds/storage_config.csv</code>. Save this as <code>seeds/seed.yml</code>:</p>
+      <pre><code>version: 2
+seeds:
+  - name: metadata_only
+    columns:
+      - name: code
+        data_type: varchar
+  - name: storage_config
+    config:
+      column_types:
+        code: varchar</code></pre>
+      <p>Run <code>dbt seed --full-refresh --select metadata_only storage_config</code> only against that disposable database. With the default schema, inspect storage directly:</p>
+      <pre><code>select row_key, m.code, typeof(m.code),
+       s.code, typeof(s.code)
+from main.metadata_only m
+join main.storage_config s using (row_key)
+order by row_key;</code></pre>
+      <p>Adapter type names and behavior can differ. Check the exported values on your own adapter before changing a shared seed table.</p>
+    </details>
+  </section>
   <p>Only have the final mail index and exported files? <a href="/tools/mbox-export-file-index-coverage/#example">Compare the CSV File column with the actual EML or HTML filenames</a>. An equal row count can still hide missing and unlisted files. The comparison uses filenames, not message bodies.</p>
   <h3 id="csv-multiline-roundtrip">Recheck quoted notes, not only the number of records</h3>
   <p>Both versions contain three data records. One note loses everything after its embedded line break even though its key survives and the CSV is valid. <a href="/tools/csv-multiline-field-roundtrip-review/?via=kit-csv-guide#example">Run the fictional check</a> or download the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-before.csv" download>before CSV</a> and the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-after.csv" download>after CSV</a>. Use <code>row_key</code> and <code>notes</code>: expect one finding at before lines 2–3 and after line 5. A different note with two embedded breaks is preserved after reordering. This checks one selected column only.</p>
