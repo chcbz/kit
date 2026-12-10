@@ -73,7 +73,15 @@ async function prepare(context,blocked){
   await bare.goto(origin+'/');
   assert.equal(await bare.locator('.grid [data-tool]:visible').count(),total);
   assert.equal(await bare.locator('#directory-pager').isHidden(),true);
-  assert.ok(await bare.locator('.grid [data-tool] h3 a').last().getAttribute('href'));
+  const lastLink=bare.locator('.grid [data-tool] h3 a').last();
+  assert.ok(await lastLink.getAttribute('href'));
+  await lastLink.scrollIntoViewIfNeeded();
+  await lastLink.focus();
+  assert.equal(await lastLink.evaluate(link=>{
+   if(document.activeElement!==link)return false;
+   const {top,bottom,height}=link.getBoundingClientRect();
+   return height>0&&bottom>0&&top<innerHeight;
+  }),true,'the final offscreen card remains rendered and focusable after scrolling without scripts');
   const firstCard=bare.locator('.grid [data-tool]').first(), primary=firstCard.locator('h3 a.go');
   await primary.focus();
   const expectedNext=firstCard.locator('.try-example');

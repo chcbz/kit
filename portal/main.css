@@ -6,3 +6,8 @@ nav.paths{display:block;margin:0 0 36px}.paths h2{font-size:1.35rem}.paths ul{di
 .other-directory button{margin:.65rem 0 0;min-height:44px;background:#fff;border:1px solid #a9b9ab;border-radius:30px;padding:.45rem .9rem;color:var(--ink)}
 .card h3 .go{display:inline;font-weight:inherit;border:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}.try-example{display:inline-flex;align-items:center;align-self:flex-start;min-height:36px;margin-top:auto;color:var(--sub);text-underline-offset:3px}
 .directory-count{margin:.65rem 0 0;color:var(--sub)}.directory-pager{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}.directory-pager button{min-height:44px;background:#fff;border:1px solid #a9b9ab;border-radius:30px;padding:.45rem .9rem;color:var(--ink)}.directory-pager button:first-child{color:white;background:var(--ink);border-color:var(--ink)}
+/* Keep the full directory in HTML for crawlability and no-script browsing.
+   Avoid laying out offscreen card contents while that HTML is still streaming. */
+@supports (content-visibility:auto) and (contain-intrinsic-block-size:auto 220px){
+  .grid > .card:nth-child(n+25){content-visibility:auto;contain-intrinsic-block-size:auto 220px}
+}
