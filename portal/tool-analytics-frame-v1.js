@@ -210,6 +210,8 @@
     if (window.parent === window || origin !== site || source !== window.parent ||
         !Array.isArray(data) || (data.length !== 3 && data.length !== 4) || data[0] !== 'kit-ga-v1') return;
     const [, id, event, entry] = data;
+    const printOffer=id==='print-collection-offer';
+    if(printOffer&&(event!=='page_view'||entry!=='kit_print_results'))return;
     const receiptPilot=id==='receipt-gap-review',receiptGuide=id==='receipt-gap-workflow';
     const receiptPreflight=id==='receipt-pilot-csv-capacity-check'||id==='bank-confirmed-ledger-split-check';
     const redirectReview=id==='redirect-review-example';
@@ -217,6 +219,7 @@
     const pdfTextGuide=id==='pdf-text-proof-guide';
     const catalogGuide=id==='catalog-capture-guide';
     const promotedGuideRoutes={
+      'print-collection-offer':'/print-size-check/collection-guide-sample.html',
       'kit-invitations-page':'/invitations/',
       'pwa-open-with-guide':'/collections/commerce/pwa-open-with-handoff.html',
       'spreadsheet-export-guide':'/collections/commerce/spreadsheet-export-readback.html',
@@ -259,7 +262,7 @@
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&

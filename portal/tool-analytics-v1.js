@@ -204,6 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
+      'print-collection-offer':['/print-size-check/collection-guide-sample.html'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
       '#manifest-install-screenshots','#maskable-png-foreground','#music-phrase-two-tempos',
@@ -255,7 +256,10 @@
     'wcag-text-contrast-size-threshold':'#worked-example',
     'apng-animation-control-frame-count-review':'#maintenance-workflow',
   };
-  const entry = location.search === '?via=kit-readme' && Object.hasOwn(readmeBookmarks,id) && location.hash === readmeBookmarks[id]
+  const printOffer = id === 'print-collection-offer';
+  const entry = printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
+    ? 'kit_print_results'
+    : location.search === '?via=kit-readme' && Object.hasOwn(readmeBookmarks,id) && location.hash === readmeBookmarks[id]
     ? 'kit_readme'
     : id === 'pdf-proof-final-trim-bleed-review' &&
     location.search === '?utm_source=github&utm_medium=referral&utm_campaign=ai_tool_lab_builder_call'
@@ -333,7 +337,7 @@
     'panorama-tile-budget':['#capture-check'],
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
-  const validLocation = redirectReview
+  const validLocation = printOffer ? entry === 'kit_print_results' : redirectReview
     ? (!location.search || entry !== null) && ['', '#review-scope','#new-conflicts'].includes(location.hash)
     : receiptPilot
     ? (!location.search || entry !== null) && ['', '#interest','#choose-review','#inputs','#export-coverage','#export-readiness','#one-item-check','#deliverables','#example'].includes(location.hash)
