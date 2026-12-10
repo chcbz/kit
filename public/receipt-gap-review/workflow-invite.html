@@ -18,6 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=receipt-filter1"></script>
+  <script defer src="copy-single-receipt-request.js"></script>
 </head>
 <body>
 <main data-kit-id="receipt-gap-workflow">
@@ -29,10 +30,13 @@
       <p>Ask for the missing receipt, not the whole ledger. Use this message once you have a bank export and a separate receipt index. Ask one specific question per payment so the client knows what to send.</p>
       <p id="blank-client-request"><a class="cta" href="client-receipt-request-template.txt" download>Download the blank client message (TXT)</a></p>
       <h2>What to write when a client receipt is missing</h2>
-      <p><strong>Subject:</strong> Receipt for [date] payment — [month] close</p>
-      <blockquote>
-        <p>Hi [client name], could you send the receipt for the [currency and amount] payment to [merchant] on [date] through [our secure channel]? There’s no need to send a full bank statement. If the receipt covers only part of the payment, please tell me which amount it covers. Thanks, [your name].</p>
-      </blockquote>
+      <div id="single-receipt-request">
+        <p data-subject><strong>Subject:</strong> Receipt for [date] payment — [month] close</p>
+        <blockquote>
+          <p>Hi [client name], could you send the receipt for the [currency and amount] payment to [merchant] on [date] through [our secure channel]? There’s no need to send a full bank statement. If the receipt covers only part of the payment, please tell me which amount it covers. Thanks, [your name].</p>
+        </blockquote>
+      </div>
+      <p><button id="copy-single-receipt-request" type="button" hidden>Copy the one-payment message</button> <span id="copy-single-receipt-status" role="status"></span></p>
       <p>If two receipts could match, ask which document the payment settled instead of asking for a fresh receipt. For a partial reply, record the amount the document supports and leave the remainder open. <a href="#worked-questions">See three worked examples</a>.</p>
       <p>Teaching this workflow? Use the <a href="month-end-receipt-exercise.html">printable practice exercise and separate answer key</a>.</p>
     </header>
