@@ -179,6 +179,8 @@ const bankDateSample='memo;posted\n"Fictional\npurchase";13/04/2026\nAmbiguous;0
 const bankDateMonthlySample='memo;posted;amount\nFictional deposit;04/10/2026;780.00\nFictional refund;06/10/2026;-125.00';
 const statementDateControl='Date,Description,Amount,Balance\n04/07/2026,Fictional deposit,25.00,125.00\n04/19/2026,Fictional fee,-7.00,118.00';
 const statementDateInvalid=statementDateControl+'\n31/04/2026,Fictional placeholder,0.00,118.00';
+// Exact bytes (apart from normal CSV line endings) of the public rejection exercise.
+const bankDateRejectSample='Date,Description,Amount,Reference\n04/19/2026,Fictional control,5.00,DEMO-A\n31/04/2026,"Fictional memo\ncontinued",77.31,DEMO-B\n04/07/2026,Fictional ambiguous,55.19,DEMO-C';
 const csvSampleMatch=(raw,...samples)=>samples.includes(String(raw??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,''));
 const depotRows={
   '#depot-key-edition-a':'section,local_code,rate_usd\nNorth,001,10.00\nNorth,002,5.00\nSouth,001,20.00\nSouth,002,7.00',
@@ -2800,7 +2802,7 @@ globalThis.KitPack=[
      statementDateControl:{data:statementDateControl,column:'Date',delimiter:'comma',format:'mdy'},
      statementDateInvalid:{data:statementDateInvalid,column:'Date',delimiter:'comma',format:'mdy'}},
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample,statementDateControl,statementDateInvalid),
+   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample,statementDateControl,statementDateInvalid,bankDateRejectSample),
    run(input){
      const {checked,skipped,warnings,findings,evidence}=bankDateReview(input);
      return ['Data records checked: '+checked+'. Empty physical records skipped: '+skipped+'. Errors: '+(findings.length-warnings)+'. Ambiguity warnings: '+warnings+'.',

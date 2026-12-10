@@ -1603,6 +1603,13 @@ test('Bank CSV French grouping is opt-in, exact and shared by both amount layout
   assert.equal(signed.reviewCsv({...args,data,column:'paid'}),'source_record,start_line,end_line,issue\r\n4,4,4,bad_grouping\r\n5,5,5,bad_grouping\r\n6,6,6,too_many_fraction_digits\r\n7,7,7,bad_grouping\r\n8,8,8,invalid_amount_syntax\r\n');
   assert.match(split.reviewCsv({...args,data:'debit;credit\n-1 234,56;0',debit:'debit',credit:'credit'}),/debit,invalid_amount_syntax/);
 });
+test('Bank CSV rejection exercise stays excluded from usage after download',()=>{
+  const tool=tools.get('csv-bank-date-order-preflight');
+  const data=fs.readFileSync(path.join(__dirname,'../../public/collections/commerce/fictional-bank-date-reject.csv'),'utf8');
+  assert.equal(tool.isFictionalRun({data}),true);
+  assert.equal(tool.isFictionalRun({data:'\ufeff'+data.replace(/\n/g,'\r\n')}),true);
+  assert.equal(tool.isFictionalRun({data:data.replace('77.31','78.31')}),false);
+});
 test('Bank CSV date preflight finds true day and month ambiguity without guessing',()=>{
   const id='csv-bank-date-order-preflight',tool=tools.get(id),head='source_record,start_line,end_line,level,issue\r\n';
   assert.equal(tool.reviewCsv({data:tool.fields[0][2],column:'posted'}),head+'3,4,4,warning,ambiguous_day_month\r\n4,5,5,error,opposite_order_only\r\n5,6,6,error,invalid_calendar_date\r\n6,7,7,error,format_mismatch\r\n');
