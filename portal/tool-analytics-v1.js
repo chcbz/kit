@@ -266,7 +266,9 @@
     : receiptFilterExample && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : id === 'maplibre-line-gradient-source-check' && location.search === '?via=kit-print-guide' && location.hash === '#example' ? 'kit_print_guide'
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
-    : id === 'srt-webvtt-export' && location.search === '?via=kit-webvtt-guide' && ['', '#example'].includes(location.hash) ? 'kit_webvtt_guide'
+    : location.search === '?via=kit-webvtt-guide' &&
+      ((id === 'srt-webvtt-export' && ['', '#example'].includes(location.hash)) ||
+       (id === 'caption-preflight' && location.hash === '#caption-input-heading')) ? 'kit_webvtt_guide'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
     : id === 'print-size-check' && /^\?example=(frame-fit|frame-crop|mat-opening)&via=designer-news$/.test(location.search) && location.hash === '#result' ? 'kit_designer_news'
     : id === 'srt-ass-alignment-marker-review' && location.search === '?via=kit-srt-upload-guide' && !location.hash ? 'kit_srt_upload_guide'
@@ -344,7 +346,7 @@
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
     : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
-    ? ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
+    ? entry === 'kit_webvtt_guide' || ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
         '?example=line-count', '?example=line-count-recheck'].includes(location.search)
     : utf8
