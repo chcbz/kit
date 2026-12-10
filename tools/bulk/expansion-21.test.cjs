@@ -63,6 +63,24 @@ test('BOM native KiCad CSV matches TSV, preserves physical starts and flags dupl
  assert.throws(()=>refs.validateCsvFile('placement',csv.replace('Ref,','Designator,')),/exact KiCad placement/);
  assert.throws(()=>refs.validateCsvFile('placement',csv+'\n,,,,,,'),/explicit references/);
 });
+test('BOM membership pass does not imply a grouped footprint matches each placement',()=>{
+ const input={
+  bom:'designators\tintent\nC1,C2\tFIT',
+  placement:'Ref,Val,Package,PosX,PosY,Rot,Side\n"C1","demo","Demo_NoSilkscreen",1,2,0,top\n"C2","demo","Demo",3,4,0,top'
+ };
+ refs.validateCsvFile('placement',input.placement);
+ assert.match(refs.run(input),/FIT references present exactly once: 2/);
+ assert.equal(refs.detailCsv(input),'bom_tsv_lines,placement_csv_start_lines,issue_code\r\n');
+});
+test('native KiCad POS compares membership without interpreting coordinates or shifting source lines',()=>{
+ const raw='### Footprint positions - created on Fictional ###\r\n### Printed by KiCad version 9.0.0\r\n## Unit = inches, Angle = deg.\r\n## Side : All\r\n# Ref  Val  Package  PosX  PosY  Rot  Side\r\nR9  Demo_Value  Pkg  -0.5000  0.2500  0.0000  top\r\nC9              Pkg   0.5000  0.2500 90.0000  bottom\r\n## End\r\n';
+ const input={bom:'designators\tintent\nR9\tFIT\nC9\tDNP',placement:raw};
+ assert.doesNotThrow(()=>refs.validateCsvFile('placement',raw));
+ assert.match(refs.run(input),/C9: marked DNP but present/);
+ assert.equal(refs.detailCsv(input),'bom_tsv_lines,placement_pos_lines,issue_code\r\n3,7,dnp_in_placement\r\n');
+ for(const bad of [raw.replace('## End',''), raw+'R8 Demo Pkg 1 1 0 top',raw.replace('0.2500','bad'),raw.replace('# Ref','## Ref')])
+   assert.throws(()=>refs.validateCsvFile('placement',bad),/KiCad.*POS/);
+});
 test('BOM line-only CSV keeps physical positions even with blank lines and grouped repeats',()=>{
  const bom='designators\tintent\r\nR3,R3\tFIT\r\n\r\nU99\tDNP\r\nZ1\tFIT',placement='designator\nR3\n\nU99\nG2\nG2';
  const header='bom_tsv_lines,placement_tsv_lines,issue_code\r\n';

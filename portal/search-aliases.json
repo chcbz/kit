@@ -185,7 +185,7 @@
   "tools/ebay-required-aspects-presence-check": "eBay taxonomy missing item specifics aspectRequired eBay 类目必填属性 商品属性漏填",
   "tools/epub-mimetype-prefix-check": "epub mimetype first entry ZIP stored container mimetype 首条封装 未压缩",
   "tools/epub-distributor-isbn-readback": "onix isbn 13 ebook distributor identifier urn:isbn 电子书ISBN 分销目录书号复核",
-  "tools/pcb-bom-placement-designator-check": "pcba cpl pick and place designator missing DNP PCB BOM贴装位号 不装漏贴",
+  "tools/pcb-bom-placement-designator-check": "pcba cpl pick and place designator missing DNP KiCad ASCII POS PCB BOM贴装位号 位号核对 不装漏贴 贴装文件",
   "tools/pcb-placement-coordinate-readback": "compare two KiCad placement CSV PosX PosY Rot centroid rotation PNP PCB贴装坐标与角度 KiCad坐标文件比对 板面朝向",
   "tools/ffprobe-video-color-tag-handoff": "color metadata range tv pc transfer primaries bt709 bt2020 视频色彩元数据 色彩标记 全限幅",
   "tools/peppol-payable-amount-readback": "BR-CO-16 BT-115 PayableAmount Peppol invoice amount due 电子发票实付金额 应付额差异",

@@ -610,10 +610,33 @@ globalThis.KitPack=(()=>{
   return records;
  }
  function placementDesignators(raw,csvOnly=false){
-  const first=String(raw??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/,1)[0];
-  const csv=csvOnly||first!=='designator';
-  const rows=csv?kicadPlacementRecords(raw,'Placement'):handoffRows(raw,'designator','Placement');
-  return {csv,rows:rows.map(({line,cells:[id]})=>({line,id}))};
+  const text=String(raw??'').replace(/^\uFEFF/,''),first=text.split(/\r\n?|\n/,1)[0];
+  if(first.startsWith('### Footprint positions - created on ')){
+   const bad=detail=>bail('Placement: invalid KiCad ASCII POS '+detail+'.');
+   if(text.length>160000||text.includes('\u0000'))bad('(limit 160,000 characters)');
+   const lines=text.split(/\r\n?|\n/),rows=[];
+   if(!/^### Printed by KiCad version \S/.test(lines[1]??''))bad('version line');
+   const header=lines.findIndex((line,i)=>i<10&&/^# Ref\s+Val\s+Package\s+PosX\s+PosY\s+Rot\s+Side\s*$/.test(line));
+   if(header<0)bad('column header');
+   let ended=false;
+   const decimal=/^-?\d+\.\d{4}$/;
+   for(let i=header+1;i<lines.length;i++){
+    const row=lines[i].trim();
+    if(!row)continue;
+    if(ended)bad('data after the end marker at line '+(i+1));
+    if(row==='## End'){ended=true;continue;}
+    const columns=row.split(/[ \t]+/),[x,y,angle,side]=columns.slice(-4);
+    if(columns.length<5||columns.length>7||![x,y,angle].every(n=>decimal.test(n))||
+       !['top','bottom'].includes(side))bad('row at line '+(i+1));
+    rows.push({line:i+1,id:columns[0]});
+    if(rows.length>2000)bad('(limit 2,000 records)');
+   }
+   if(!ended)bad('(missing end marker; reopen a complete export)');
+   return {format:'pos',rows};
+  }
+  const format=csvOnly||first!=='designator'?'csv':'tsv';
+  const rows=format==='csv'?kicadPlacementRecords(text,'Placement'):handoffRows(text,'designator','Placement');
+  return {format,rows:rows.map(({line,cells:[id]})=>({line,id}))};
  }
  function placementDecimal(value,label){
   const s=String(value??''),m=/^(-?)(\d{1,6})(?:\.(\d{1,6}))?$/.exec(s);
@@ -2072,16 +2095,21 @@ globalThis.KitPack=(()=>{
      ...(required.length?[]:['No aspects are marked required in the supplied snapshot. This is not a publication check.']),...notes].join('\n');
    },expected:'Listings supplied: 2\nExplicitly required aspects in snapshot: 2\nListings with missing required values: 1\nListing beginning on line 2: missing or blank "Type"'},
   {id:'pcb-bom-placement-designator-check',title:'PCB BOM and placement designator handoff',zh:'PCB BOM 与贴装位号交接复核',
-   desc:'Compare a BOM intent TSV with a native KiCad placement CSV or a reference TSV. Check fitted, DNP and duplicate references without editing the files.',
-   zhDesc:'比对装配意图 TSV 与 KiCad 原生贴装 CSV 或位号 TSV，核查应装、不装和重复位号，不修改文件。',
+   desc:'Compare a BOM intent TSV with a native KiCad placement CSV, ASCII POS or a reference TSV. Check fitted, DNP and duplicate references without editing the files.',
+   zhDesc:'比对装配意图 TSV 与 KiCad 原生贴装 CSV、ASCII POS 或位号 TSV，核查应装、不装和重复位号，不修改文件。',
    evidence:['https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly','https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html#component_placement_files','https://github.com/KiCad/kicad-source-mirror/blob/9.0.0/pcbnew/exporters/place_file_exporter.cpp','https://github.com/FindMyCat/hardware-files/issues/8','https://github.com/nikki-uwu/Meower/issues/7'],
    dnpReviewNote:'A DNP reference in the placement file may be intentional. Confirm the export setting and the assembler’s instructions for this build before changing either file.',
    fields:[['bom','BOM TSV: designators, intent. Use comma lists with FIT or DNP.','designators\tintent\nR1,R2\tFIT\nC1\tDNP\nU1\tFIT','area'],
-    ['placement','Placement CSV from KiCad or TSV: designator','designator\nR1\nR2\nC1\nTP1','area']],
+    ['placement','Placement CSV or ASCII POS from KiCad, or normalized designator TSV','designator\nR1\nR2\nC1\nTP1','area']],
    holdFailedFileInputs:true,failedFileLabels:{bom:'BOM',placement:'placement'},
    kicadMembershipFixture(){
     return placementCsvHeader+'\n'+this.fields[1][2].split('\n').slice(1)
       .map(id=>'"'+id+'","Fictional, only","Demo_Footprint",10,20,0,top').join('\n');
+   },
+   kicadPosFixture(){
+    return ['### Footprint positions - created on 2026-12-10T00:00:00 ###','### Printed by KiCad version 9.0.0',
+     '## Unit = mm, Angle = deg.','## Side : All','# Ref  Val   Package  PosX     PosY     Rot     Side',
+     ...this.fields[1][2].split('\n').slice(1).map(id=>id+'     Demo  Fiction  10.0000  20.0000  0.0000  top'),'## End'].join('\n');
    },
    validateCsvFile(key,raw){
     if(key!=='placement')bail('Choose the placement CSV, not a BOM CSV.');
@@ -2094,6 +2122,10 @@ globalThis.KitPack=(()=>{
     if(key==='placement')try{return JSON.stringify(placementDesignators(text).rows.map(r=>r.id).sort());}catch{}
     return text;
    },
+   clearExamplePeersWhen:(key,raw)=>['bom','placement'].includes(key)&&Boolean(raw.trim()),
+   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
+   examplePeerFields:['bom','placement'],
+   examplePeerNotice:'The other fictional input was cleared. Open the matching BOM or placement export before running the comparison.',
    isFictionalRun({placement,bom}){
     return this.normalizeExample('placement',placement)===this.normalizeExample('placement',this.fields[1][2])||
       this.normalizeExample('bom',bom)===this.normalizeExample('bom',this.fields[0][2]);
@@ -2116,7 +2148,7 @@ globalThis.KitPack=(()=>{
      }
     }
     if(!a.size)bail('Provide at least one BOM designator.');
-    const {csv,rows:placementRows}=placementDesignators(placement);
+    const {format,rows:placementRows}=placementDesignators(placement);
     for(const {id,line} of placementRows){
      validate(id,'Placement line '+line);
      if(!b.has(id))b.set(id,[]);
@@ -2141,7 +2173,7 @@ globalThis.KitPack=(()=>{
      if(!a.has(id))note(id,'not_in_bom','in placement but not in BOM');
      if(lines.length>1)note(id,'repeated_placement','repeated placement reference on lines '+lines.join(', '));
     }
-    if(positionsOnly)return {positionCsv:'bom_tsv_lines,'+(csv?'placement_csv_start_lines':'placement_tsv_lines')+',issue_code\r\n'+findings.map(([id,code])=>
+    if(positionsOnly)return {positionCsv:'bom_tsv_lines,'+({csv:'placement_csv_start_lines',pos:'placement_pos_lines',tsv:'placement_tsv_lines'})[format]+',issue_code\r\n'+findings.map(([id,code])=>
      (a.get(id)??[]).map(row=>row.line).join('|')+','+(b.get(id)??[]).join('|')+','+code+'\r\n').join('')};
     return {findings,text:['BOM references: '+a.size+' (unambiguous FIT '+fit+', DNP '+dnp+')','Placement references: '+b.size,
      'FIT references present exactly once: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
