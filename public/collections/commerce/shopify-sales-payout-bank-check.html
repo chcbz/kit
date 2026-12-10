@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shopify sales don't match your bank payout? Start here · Kit</title>
-  <meta name="description" content="Separate Shopify sales, payment methods, one Shopify Payments payout and the matched bank deposit. Try a small fictional reconciliation before sharing a discrepancy.">
+  <meta name="description" content="Find Shopify's monthly payments activity report, export a specific payout, and check a bank deposit separately. Includes a fictional month-end example.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Why Shopify sales don’t match a bank payout">
@@ -19,13 +19,20 @@
     <header>
       <p class="kicker">Store bookkeeping · Worked example</p>
       <h1>Why Shopify sales don’t match your bank payout</h1>
-      <p>A sales report describes orders over a period. A Shopify Payments payout describes one transfer. Your bank statement records cash that actually arrived. Check which number you have before treating the difference as missing money.</p>
+      <p>A sales report describes orders over a period. The Shopify Payments activity report explains changes in your Shopify Payments balance. An individual payout describes one transfer. Your bank statement records cash that actually arrived. Check which number you have before treating the difference as missing money.</p>
+      <p><a href="#monthly-reconciliation-report">Find the monthly report</a> · <a href="#fictional-payout">Check one payout with a worked example</a></p>
     </header>
     <ol>
       <li><strong>Check the payment method on the order.</strong> A cash-on-delivery order is not a Shopify Payments transaction. If a courier collects the cash, compare the courier’s remittance report against those deliveries separately. For another provider, start with that provider’s settlement record.</li>
       <li><strong>Identify one payout before summing transactions.</strong> Match the payout ID, currency and account, then use only the activity assigned to that payout. The <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsPayout">Shopify Payments payout reference</a> gives distinct fields for the issue time, status and net amount. Refunds, fees and adjustments can change the net. An order date or a similar amount does not establish membership.</li>
       <li><strong>Match the bank entry independently.</strong> Compare the transfer reference when available, currency and receiving account. Enter the observed amount only after identifying the entry. If no matching deposit is visible, leave the bank comparison open; a platform status or expected date is not a bank statement.</li>
     </ol>
+    <section aria-labelledby="monthly-reconciliation-report">
+      <h2 id="monthly-reconciliation-report">Where is Shopify’s monthly reconciliation report?</h2>
+      <p>For opening and closing balances, go to <strong>Finance → Documents → Shopify Payments activity report</strong> in Shopify admin. Select <strong>Last month</strong> or the dates you want, then choose the payout currency. The <a href="https://help.shopify.com/en/manual/payments/shopify-payments/payouts/payouts-activity-report">official instructions</a> explain how to export the summary and balance activity as PDF, and what the report excludes. It covers Shopify Payments, not third-party processors, and is not a statement of revenue.</p>
+      <p>For one bank deposit, open the <a href="https://help.shopify.com/en/manual/payments/shopify-payments/payouts/view-details#export-a-payout">specific payout on the Payouts page and export its transactions as CSV</a>. Keep the monthly PDF as the period record and the bank statement as independent evidence of receipt. If several payouts share a date, select the actual payout rather than combining the whole day.</p>
+      <p><strong>Example:</strong> Shopify sends a 117.00 USD payout on April 30; the bank posts 117.00 USD on May 2. Check Shopify’s April payout and the May bank entry together using the payout ID, bank reference if shown, and receiving account. Keep both dates in your reconciliation notes. If you can’t identify the deposit, leave it unmatched rather than moving either date or using the payout amount as proof of receipt.</p>
+    </section>
     <section aria-labelledby="what-to-review">
       <h2 id="what-to-review">What should I check when the numbers differ?</h2>
       <ul>
