@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A vector TileJSON source can reach an image loader before zoom matters</title>
+      <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#stac-vector-tilejson-as-raster</link>
+      <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#stac-vector-tilejson-as-raster</guid>
+      <pubDate>Thu, 10 Dec 2026 11:11:49 +0000</pubDate>
+      <description>Compare a fictional vector response with the same template but no layer metadata. The merged ol-stac manifest check and Kit answer different questions: source selection versus declared layer zooms. Check the installed viewer version before diagnosing rendering.</description>
+      <category>Map handoff</category>
+    </item>
+    <item>
       <title>Find an original CSV line without opening the whole export</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</guid>
