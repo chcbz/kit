@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two different timesheets can have the same rounded export</title>
+      <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#raw-versus-rounded-export</link>
+      <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#raw-versus-rounded-export</guid>
+      <pubDate>Thu, 10 Dec 2026 11:40:21 +0000</pubDate>
+      <description>Two fictional sets of entries round to the same three exported durations and 90-minute total. Rounding the original invoice lines produces 75 versus 90 minutes. Use an unrounded report instead of trying to reconstruct it from the export.</description>
+      <category>Billing handoff</category>
+    </item>
+    <item>
       <title>Count failed backlinks without counting a timeout as a 404</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</guid>

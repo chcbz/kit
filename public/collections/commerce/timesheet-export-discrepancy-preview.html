@@ -30,6 +30,17 @@ Total               960   Total               960</pre>
 4               90m 01s   105m 00s</pre>
 <p>The per-entry and per-group results should agree on all three lines. If your separate billing export shifts the exact boundary, first verify the unrounded durations, the units, the configured increment, and whether the report already applied another rule. Do not add a second rounding pass to an already rounded export.</p>
 </section>
+<section aria-labelledby="raw-versus-rounded-export">
+<h2 id="raw-versus-rounded-export">Can you recover original hours from a rounded timesheet export?</h2>
+<p>Not from the rounded durations alone. The <a href="https://clockify.me/help/track-time-and-expenses/time-rounding">Clockify reporting guide</a> says that the setting leaves tracked entries unchanged, but rounds each entry before totaling and applies that rounding to exports. If your approved billing policy rounds once per invoice line, a rounded export is the wrong input for replaying that policy.</p>
+<p>Two fictional sets of entries show why. Assume all three entries belong to the same invoice line and the rule is <strong>round up to 15 minutes</strong>:</p>
+<ul>
+<li><strong>7, 22 and 41 minutes:</strong> each entry rounds to 15, 30 and 45; raw total 70 rounds once to <strong>75</strong>.</li>
+<li><strong>14, 29 and 44 minutes:</strong> the same three rounded entries, but raw total 87 rounds once to <strong>90</strong>.</li>
+</ul>
+<p>Both rounded exports could show 90 minutes. Grouping those exported values again cannot tell you whether the approved amount of billable time was 75 or 90 minutes. <a href="/tools/billing-time-entry-rounding-scope/#one-invoice-line-example">Run the first case in the local checker</a>.</p>
+<p>For a real comparison, get a Detailed Report with report rounding turned off and use a duration format that preserves seconds. Keep the same date range, filters and rows in both captures. Convert the original durations to whole seconds and use the <a href="/tools/billing-time-entry-rounding-scope/#time-rounding-tsv">two-column TSV input</a>, not the native Solidtime CSV importer. If only rounded values are available, leave the raw-duration comparison unresolved rather than estimating the originals.</p>
+</section>
 <section aria-labelledby="rounding-day-or-invoice-line">
 <h2 id="rounding-day-or-invoice-line">A daily group is not necessarily an invoice line</h2>
 <p>Assume three unrounded 10-minute entries for the same client and project: two start on Monday and one starts on Tuesday. Round up in 30-minute increments. Rounding each entry gives <strong>90 minutes</strong>. Rounding the two daily subtotals gives <strong>60 minutes</strong>. If the contract treats all three entries as one invoice line, rounding that subtotal gives <strong>30 minutes</strong>. The source time is 30 minutes in all three cases.</p>
