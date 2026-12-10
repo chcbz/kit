@@ -4,6 +4,7 @@
 
 ## Try a worked example
 
+- [Find two wrong payout rows even when the bank deposit matches](https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html#payout-total-matches-row-errors). Open the fictional four-column TSV in the browser-local checker, compare row net amounts, and export only line numbers and finding codes. No bank connection, account, or API key needed.
 - [Check an SRT revision against the same delivery brief](https://kit.chcbz.net/caption-preflight/checklist-sample.html#classroom). Reproduce three findings, then rerun the revised file without changing the limits. A clean file report still does not verify speech sync.
 - [Find the extra folder in a SCORM ZIP](https://kit.chcbz.net/tools/scorm-zip-root-manifest-check/?via=kit-readme#example). Compare the wrapped and root-level layouts. This checks entry names, not LMS playback.
 - [See why the same text colors can pass at one size but fail at another](https://kit.chcbz.net/tools/wcag-text-contrast-size-threshold/?via=kit-readme#worked-example). The color ratio stays the same; the WCAG AA threshold can change.
