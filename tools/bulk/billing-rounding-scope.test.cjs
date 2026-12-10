@@ -56,6 +56,22 @@ test('the Solidtime grouping control never overrides an explicit TSV invoice gro
  const x=data(['A\t600','B\t600','A\t600']);
  A.equal(t.reviewCsv({...x,csvScope:'project'}),t.reviewCsv(x));
  A.equal(t.run({...x,csvScope:'project'}),t.run(x));
+ A.equal(t.reviewCsv({...x,csvScope:'description'}),t.reviewCsv(x));
+});
+test('description grouping spans the selected file without collapsing different case, spaces or projects',()=>{
+ const row=(description,project='Private project',client='Private client',date='2026-01-05')=>
+  `${description},,${project},${client},User,${date} 09:00:00,${date} 09:10:00,0:10:00,0.1667,Yes,No,`;
+ const header=t.csvDemo.split('\n')[0];
+ const entries=[header,row('"Private\nphase"'),row('"Private\nphase"','Private project','Private client','2026-01-06'),row('private phase'),row('private phase '),row('Private phase'),row('"Private\nphase"','Other project'),row('"Private\nphase"','Private project','Other client')].join('\n');
+ const input={...demo,entries,csvScope:'description'};
+ A.match(t.run(input),/Groups: 6; differing: 1/);
+ A.match(t.reviewCsv(input),/^first_csv_line[^\r]+\r\n2,2,1200,3600,1800,1800\r\n6,1,600,1800,1800,0/);
+ A.doesNotMatch(t.run(input)+t.reviewCsv(input),/private phase|private client|private project|other project|2026-01/i);
+ const blank={...input,entries:[header,row('   ')].join('\n')};
+ A.throws(()=>t.run(blank),/CSV line 2 has a blank Description/);
+ A.throws(()=>t.reviewCsv(blank),/blank Description/);
+ A.match(t.run({...blank,csvScope:'day'}),/Groups: 1/);
+ A.match(t.run({...blank,entries:[header,row('   ').replace(',Yes,No,',',No,No,'),row('valid')].join('\n')}),/Excluded 1 non-billable/);
 });
 test('independent invoice-line example rounds 70 to 75 rather than 90 at a 15-minute step',()=>{
  const input={...demo,entries:t.taskDemo,minutes:'15'};
