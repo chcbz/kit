@@ -304,6 +304,7 @@
     : receiptPilot && location.search === '?via=kit-receipt-capacity' ? 'kit_receipt_capacity'
     : redirectReview && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : redirectReview && location.search === '?via=kit-redirect-desk' ? 'kit_redirect_desk'
+    : redirectReview && location.search === '?via=kit-migration-inventory' && location.hash === '#review-scope' ? 'kit_migration_inventory'
     : redirectReview && location.search === '?via=kit-redirect-guide' ? 'kit_redirect_guide'
     : id === 'redirect-check' && location.search === '?via=kit-redirect-review' && location.hash === '#input-title' ? 'kit_redirect_review'
     : receiptPilot && location.search === '?via=kit-receipt-scope' ? 'kit_receipt_scope' : null;

@@ -244,7 +244,7 @@
       (captureGuide&&['field_notes_rss','kit_invitations','software_testing_weekly'].includes(entry))||
       ((pdfTextGuide||catalogGuide||iiifSearchGuide||receiptGuide)&&entryLabels.includes(entry))||
       (id==='pdf-proof-final-trim-bleed-review'&&entry==='ai_tool_lab_builder_call');
-    const redirectEntry=(redirectReview&&['kit_invitations','kit_redirect_desk','kit_redirect_guide'].includes(entry))||
+    const redirectEntry=(redirectReview&&['kit_invitations','kit_redirect_desk','kit_redirect_guide','kit_migration_inventory'].includes(entry))||
       (id==='redirect-check'&&entry==='kit_redirect_review')||
       (id==='redirect-signoff-verifier'&&entryLabels.includes(entry));
     const mapGuideEntry=id==='maplibre-line-gradient-source-check'&&entry==='kit_print_guide';
