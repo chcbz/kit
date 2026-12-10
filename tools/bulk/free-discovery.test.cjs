@@ -678,6 +678,22 @@ test('Shopify launch separates a lost approved variant selector from a human var
   ].join('\r\n'));
   assert.doesNotMatch(tool.reviewCsv({csv}),/variant=602|30 cm/);
 });
+test('Recorded language can contradict a PASS even with identical URLs and HTTP 301 then 200',()=>{
+  const tool=tools.get('shopify-redirect-launch-evidence-review');
+  const [header,valid]=tool.fields[0][2].split('\n');
+  const rows=[header+',approved_language,observed_language',valid+',de,en',valid+',fr-CA,FR-ca',
+    valid+',de,',valid+',,en',valid+',en,English text',valid+',,',valid+',en-US,en'];
+  const csv=rows.join('\r\n');
+  assert.match(tool.run({csv}),/evidence: 2.*Needs review: 5.*\nRecorded page language was compared on 6 row/);
+  const expected=['worksheet_record,finding,contradicts_pass','2,locale_mismatch,yes','4,locale_evidence_incomplete,yes',
+    '5,locale_evidence_incomplete,yes','6,locale_evidence_invalid,yes','8,locale_mismatch,yes',''].join('\r\n');
+  assert.equal(tool.reviewCsv({csv}),expected);
+  const withTrace=rows.map((row,i)=>(i?'old,pair,':'old_path_from_file,approved_target_from_file,')+row).join('\n');
+  assert.equal(tool.reviewCsv({csv:withTrace}),expected);
+  assert.throws(()=>tool.run({csv:[header+',approved_language',valid+',en'].join('\n')}),/append approved_language and observed_language together/);
+  assert.throws(()=>tool.run({csv:[rows[0],valid+',en'].join('\n')}),/Record 2 must have 9 columns/);
+  assert.doesNotMatch(expected,/https|fr-CA|English text|en-US/);
+});
 test('Shopify launch can reject stale or missing retest evidence without sharing timestamps',()=>{
   const tool=tools.get('shopify-redirect-launch-evidence-review');
   const [header,row]=tool.fields[0][2].split('\n');

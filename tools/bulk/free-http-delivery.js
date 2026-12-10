@@ -151,6 +151,9 @@ function httpDate(value,label){
 }
 const positive=n=>n>0n?n:0n;
 const launchHeader='source_url,approved_destination_url,observed_first_status_or_behavior,observed_final_url,result,checked_at_utc,next_action';
+const launchColumns=launchHeader.split(',');
+const signoffLaunchColumns=['old_path_from_file','approved_target_from_file',...launchColumns];
+const launchLocaleColumns=['approved_language','observed_language'];
 function launchCsv(input){
  const text=String(input??'').replace(/^\uFEFF/,'');
  if(!text.trim()||text.length>40000)throw Error('Paste a comma-delimited checklist of up to 40,000 characters.');
@@ -164,10 +167,15 @@ function launchCsv(input){
    if(m[3]==='\r'&&text[p]==='\n')p++;
    rows.push(row);row=[];
  }while(p<text.length||row.length);
- if(rows[0].join(',')!==launchHeader||rows[0].length!==7)throw Error('Use the seven launch worksheet columns in the original order.');
+ const layout=[[launchColumns,0],[signoffLaunchColumns,2]].flatMap(([base,offset])=>[[base,offset],[[...base,...launchLocaleColumns],offset]])
+   .find(([expected])=>rows[0].length===expected.length&&expected.every((name,i)=>rows[0][i]===name));
+ if(!layout)throw Error('Use the original seven-column launch worksheet or nine-column Redirect Desk export, with headers in order. Optionally append approved_language and observed_language together.');
+ const [columns,offset]=layout;
  const records=rows.slice(1);
- for(const [i,row] of records.entries())if(row.some(v=>v.trim())&&row.length!==7)throw Error('Record '+(i+2)+' must have seven columns.');
- return records;
+ for(const [i,row] of records.entries())if(row.some(v=>v.trim())&&row.length!==columns.length)throw Error('Record '+(i+2)+' must have '+columns.length+' columns to match its header.');
+ // Drop the file-only trace columns, not rows: verdicts and record positions
+ // depend only on the review columns and the original CSV record order.
+ return offset?records.map(row=>row.slice(offset)):records;
 }
 function launchUrl(v){
  if(!/^https?:\/\//i.test(v)||/[\s\\\x00-\x1f\x7f]/u.test(v)||/%(?![\da-f]{2})/i.test(v))return false;
@@ -185,8 +193,12 @@ const launchIssues={
   checked_time_missing:'no UTC check time was recorded for the retest',
   checked_time_invalid:'recorded check time is not a valid UTC time in YYYY-MM-DDTHH:MM:SSZ format',
   checked_before_cutoff:'recorded check predates the retest cutoff',
+  locale_evidence_incomplete:'expected and observed languages must both be recorded',
+  locale_evidence_invalid:'use language tags such as en, de or fr-CA, not prose',
+  locale_mismatch:'observed page language differs from approval',
   human_decision_open:'consistent URL/status evidence; keep the human decision under review'
 };
+const launchLocaleTag=/^[a-z]{2,8}(?:-[a-z0-9]{1,8})*$/i;
 function launchUTC(value){
   if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(value)||value.startsWith('0000-'))return null;
   const n=Date.parse(value);
@@ -196,11 +208,13 @@ function launchReport({csv,policy='',cutoff=''}){
   if(!['','any','permanent'].includes(policy))throw Error('Choose the expected first-hop policy.');
   const cutoffText=String(cutoff??'').trim(),minimum=launchUTC(cutoffText);
   if(cutoffText&&minimum===null)throw Error('Enter a valid retest cutoff in UTC (YYYY-MM-DDTHH:MM:SSZ) or leave it blank.');
-  const rows=launchCsv(csv),findings=[];let checked=0,consistent=0;
+  const rows=launchCsv(csv),findings=[];let checked=0,consistent=0,localeRows=0;
   for(const [i,row] of rows.entries()){
     if(row.every(v=>!v.trim()))continue;
     checked++;
-    const [source,expected,note,observed,decision,checkedAt]=row.map(x=>x.trim());
+    const [source,expected,note,observed,decision,checkedAt,,expectedLocale='',observedLocale='']=row.map(x=>x.trim());
+    const checkLocale=Boolean(expectedLocale||observedLocale);
+    if(checkLocale)localeRows++;
     const status=/^(\d{3}) then final (\d{3})$/i.exec(note),pass=decision.toUpperCase()==='PASS';
     const checkedTime=minimum===null?null:launchUTC(checkedAt);
     let issue='';
@@ -214,15 +228,18 @@ function launchReport({csv,policy='',cutoff=''}){
     else if(minimum!==null&&!checkedAt)issue='checked_time_missing';
     else if(minimum!==null&&checkedTime===null)issue='checked_time_invalid';
     else if(minimum!==null&&checkedTime<minimum)issue='checked_before_cutoff';
+    else if(checkLocale&&(!expectedLocale||!observedLocale))issue='locale_evidence_incomplete';
+    else if(checkLocale&&(!launchLocaleTag.test(expectedLocale)||!launchLocaleTag.test(observedLocale)))issue='locale_evidence_invalid';
+    else if(checkLocale&&expectedLocale.toLowerCase()!==observedLocale.toLowerCase())issue='locale_mismatch';
     else if(!pass)issue='human_decision_open';
     else consistent++;
     if(issue)findings.push({record:i+2,issue,pass});
   }
   if(!checked)throw Error('Include at least one checklist record.');
-  return {checked,consistent,findings,hasCutoff:minimum!==null};
+  return {checked,consistent,findings,hasCutoff:minimum!==null,localeRows};
 }
 function launchExampleKey(csv){
-  const select=rows=>rows.map(row=>row.slice(0,5).map(value=>value.trim()));
+  const select=rows=>rows.map(row=>[...row.slice(0,5),...row.slice(7,9)].map(value=>value.trim()));
   try{
     const demo=select(launchCsv(launchExample)),input=select(launchCsv(csv));
     const observed=JSON.stringify(input),primary=JSON.stringify(demo);
@@ -1080,7 +1097,7 @@ globalThis.KitPack=[
    run:crawlNoindexReview,
    expected:'Googlebot path: blocked by Disallow on robots.txt line 5.\nSaved page: explicit Googlebot noindex in Response line 3 (X-Robots-Tag).\nBlocked crawling can prevent discovery of the saved noindex. This is not evidence of removal from search.\nSaved public-page evidence only. No live crawl or index check. For private content, use authentication or access control.'},
   {id:'shopify-redirect-launch-evidence-review',title:'Shopify Migration Redirect Check (301, 308 & Final URL)',zh:'Shopify 迁站跳转检查：301、308 与最终网址',
-   desc:'Review Shopify migration redirects from your completed launch CSV. Flag wrong destinations and inconsistent PASS labels, optionally require a permanent first hop, and export findings without URLs.',
+   desc:'Review Shopify migration redirects from your completed launch CSV. Flag wrong destinations, mismatched recorded languages and inconsistent PASS labels; export findings without URLs.',
    zhDesc:'核对 Shopify 迁站上线表，标出错落地和证据不足的 PASS；可要求首跳永久重定向，下载不含网址的异常表。',
    evidence:['https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect',rfc(9110)+'15.4'],
    inputCsvHeader:launchHeader,
@@ -1089,9 +1106,10 @@ globalThis.KitPack=[
      ['policy','Expected first redirect','','text'],['cutoff','Retest cutoff in UTC, optional (YYYY-MM-DDTHH:MM:SSZ)','','text']],
    normalizeExample:(_key,csv)=>launchExampleKey(csv),exampleIgnoreFields:['policy','cutoff'],
    run(input){
-     const {checked,consistent,findings,hasCutoff}=launchReport(input);
+     const {checked,consistent,findings,hasCutoff,localeRows}=launchReport(input);
      const lines=findings.slice(0,60).map(x=>'Record '+x.record+': '+launchIssues[x.issue]+(x.pass?' (PASS needs review)':'')+'.');
      return ['Records: '+checked+'. PASS with consistent URL/status'+(hasCutoff?'/retest-time':'')+' evidence: '+consistent+'. Needs review: '+findings.length+'.',
+       ...(localeRows?['Recorded page language was compared on '+localeRows+' row(s); blank language pairs were not checked.']:[]),
        ...lines,...(findings.length>60?['Only the first 60 findings are shown; download the CSV for all findings.']:[])].join('\n');
    },
    reviewCsv(input){return ['worksheet_record,finding,contradicts_pass',

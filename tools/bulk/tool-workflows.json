@@ -2139,8 +2139,8 @@
     "field": "csv",
     "sample": "source_url,approved_destination_url,observed_first_status_or_behavior,observed_final_url,result,checked_at_utc,next_action\nhttps://old-store.invalid/old-rug,https://new-store.invalid/products/rug,301 then final 200,https://new-store.invalid/products/rug,PASS,2026-01-15T14:30:00Z,\nhttps://old-store.invalid/old-lighting?ref=postcard,https://new-store.invalid/collections/lighting,301 then final 200,https://new-store.invalid/,PASS,2026-01-15T14:31:00Z,",
     "steps": [
-      "Use a completed launch worksheet with the approved destination and recorded first and final response for each source, preserving all seven columns.",
-      "Choose the required first-hop policy and investigate any flagged pass before accepting the worksheet as consistent evidence."
+      "Fill in the full source and approved destination URLs and record the first and final response for each redirect. Use the seven-column worksheet or the nine-column Redirect Desk export without removing columns.",
+      "For multilingual checks, append approved_language and observed_language together. Enter recorded tags such as en or fr-CA. Two blank cells skip the comparison; the tool cannot read page content."
     ]
   },
   "mailer-flat-fit": {
