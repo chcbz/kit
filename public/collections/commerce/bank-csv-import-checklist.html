@@ -43,6 +43,12 @@
 continued",77.31,DEMO-B
 04/07/2026,Fictional ambiguous,55.19,DEMO-C</pre>
     <p>Expect one invalid-calendar-date error for physical lines <strong>3–4</strong>, then one ambiguity warning for line <strong>5</strong>. The first data record, on line 2, is the only month-first evidence. The findings CSV gives the line ranges and issue codes without the dates, amounts, memos or references.</p>
+    <p><a href="fictional-bank-date-reject.csv" download>Download the same fictional CSV</a> to test an importer in a blank test workspace with month-first dates. Check the saved records and the import's rejection report, not just the success banner:</p>
+    <ul>
+      <li><strong>Saved:</strong> DEMO-A on 2026-04-19 and DEMO-C on 2026-04-07, totaling 60.19.</li>
+      <li><strong>Rejected:</strong> DEMO-B with an invalid-date reason. Its quoted memo spans two physical lines but it is one transaction worth 77.31.</li>
+      <li><strong>Accounted for:</strong> two saved plus one rejected equals three source transactions. The raw 137.50 includes the rejected amount; it is not the amount that should be posted.</li>
+    </ul>
     <p>When checking a real import, use those source positions to find the entire transaction. Reconcile the accepted and rejected records against the destination separately. A date warning is not proof that a transaction was skipped, and a successful banner is not proof it was saved.</p>
   </section>
   <section aria-labelledby="bank-workbook-statement-tab">
