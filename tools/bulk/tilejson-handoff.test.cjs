@@ -29,6 +29,18 @@ test('omitted, explicitly null and invalid metadata remain distinct',async()=>{
 const layerTool=KitPack.find(t=>t.id==='tilejson-vector-layer-zoom-check');
 const layerFile=text=>layerTool.readLocal(new Blob([text]));
 const layers=async patch=>JSON.parse(await layerFile(JSON.stringify({tilejson:'3.0.0',...patch})));
+test('actionable wrong-input diagnostics never repeat supplied addresses or markup',async()=>{
+  for(const [text,diagnostic] of [
+    ['  https://private.example/metadata?key=secret',/not the response body.*does not fetch URLs/],
+    ['<!doctype html><title>secret</title>',/looks like markup.*login or error page/],
+    ['{"version":8,"sources":{"secret":{"type":"vector"}},"layers":[]}',/looks like a MapLibre or Mapbox style.*response body/],
+    ['{"tilejson":"3.0.0","vector_layers":[]}',/No usable vector_layers array/],
+    ['{"tilejson":',/well-formed UTF-8 TileJSON/],
+  ]){
+    await assert.rejects(layerFile(text),error=>diagnostic.test(error.message)&&!/secret|private\.example/.test(error.message));
+  }
+  await assert.rejects(layers({vector_layers:Array.from({length:1001},()=>({}))}),/1,000-layer limit.*No partial report/);
+});
 test('legacy vector layer extension compares explicit root bounds without changing the view tool',async()=>{
   const src={tilejson:'2.0.0',minzoom:0,maxzoom:6,tiles:['https://private.example/secret'],
     vector_layers:[{id:'private-layer',minzoom:0,maxzoom:4},{minzoom:1,maxzoom:7},{}]};
@@ -42,8 +54,21 @@ test('legacy vector layer extension compares explicit root bounds without changi
   await assert.rejects(layerFile(JSON.stringify({...src,minzoom:undefined})),/needs both tileset/);
   await assert.rejects(layerFile(JSON.stringify({...src,maxzoom:undefined})),/no defaults are inferred/);
   await assert.rejects(layerFile(JSON.stringify({...src,vector_layers:undefined})),/vector_layers array/);
-  await assert.rejects(layerFile(JSON.stringify({...src,tilejson:'2.2.0'})),/Expected TileJSON 3\.0\.0 or a 2\.0\.0/);
   await assert.rejects(local(JSON.stringify(src)),/Expected a single TileJSON 3\.0\.0/);
+});
+test('documented 2.x TileJSON versions read explicit extension limits but do not infer a range',async()=>{
+  for(const tilejson of ['2.1.0','2.2.0']){
+    const src={tilejson,minzoom:0,maxzoom:6,vector_layers:[{id:'private_layer',minzoom:3,maxzoom:7},{}]};
+    const capture=await layerFile(JSON.stringify(src));
+    assert.ok(layerTool.run({capture}).includes('TileJSON '+tilejson+': reading the vector_layers extension'));
+    assert.equal(layerTool.reviewCsv({capture}),'layer_position,issue\r\n1,layer_above_tileset\r\n');
+    assert.doesNotMatch(layerTool.run({capture}),/private_layer/);
+    await assert.rejects(layerFile(JSON.stringify({...src,maxzoom:undefined})),/needs both tileset/);
+    await assert.rejects(local(JSON.stringify(src)),/Expected a single TileJSON 3\.0\.0/);
+  }
+  for(const tilejson of ['2.2.1','2.3.0','2.2.0-preview','3.0.1']){
+    await assert.rejects(layerFile(JSON.stringify({tilejson,minzoom:0,maxzoom:6,vector_layers:[{}]})),/Expected TileJSON/);
+  }
 });
 test('optional tile zoom separates exclusion, finite range, missing bounds and invalid metadata',async()=>{
   const capture=JSON.stringify(await layers({minzoom:5,maxzoom:12,vector_layers:[

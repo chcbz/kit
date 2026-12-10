@@ -20,10 +20,20 @@ const issueFields={invalid_bounds:'bounds',wrapping_bounds:'bounds',south_above_
 const inRange=(n,low,high)=>Number.isFinite(n)&&n>=low&&n<=high;
 const zoom=n=>Number.isInteger(n)&&inRange(n,0,30);
 const lon=x=>inRange(x,-180,180),lat=y=>inRange(y,-90,90);
+const legacyLayerVersions=new Set(['2.0.0','2.1.0','2.2.0']);
 function document(text,allowLegacyLayerExtension=false){
-  let src;try{src=JSON.parse(text);}catch{throw Error('Expected well-formed UTF-8 TileJSON.');}
-  if(!src||Array.isArray(src)||typeof src!=='object'||(src.tilejson!=='3.0.0'&&!(allowLegacyLayerExtension&&src.tilejson==='2.0.0')))
-    throw Error(allowLegacyLayerExtension?'Expected TileJSON 3.0.0 or a 2.0.0 response containing the vector_layers extension, not a style or archive.':'Expected a single TileJSON 3.0.0 document, not a style, an archive or an older TileJSON version.');
+  let src;try{src=JSON.parse(text);}catch{
+    if(allowLegacyLayerExtension){
+      const beginning=text.trimStart();
+      if(/^https?:\/\//i.test(beginning))throw Error('This is a URL, not the response body. Open the vector source response in your browser and paste its JSON body. Kit does not fetch URLs.');
+      if(beginning.startsWith('<'))throw Error('This looks like markup, not JSON. Check the vector source request in your browser: it may have returned a login or error page. Save or copy the successful JSON response.');
+    }
+    throw Error('Expected well-formed UTF-8 TileJSON.');
+  }
+  if(allowLegacyLayerExtension&&src?.version===8&&typeof src.sources==='object'&&src.sources!==null&&!Object.hasOwn(src,'tilejson'))
+    throw Error('This looks like a MapLibre or Mapbox style. Open the vector source URL from the style, then save or paste that response body instead of the style JSON.');
+  if(!src||Array.isArray(src)||typeof src!=='object'||(src.tilejson!=='3.0.0'&&!(allowLegacyLayerExtension&&legacyLayerVersions.has(src.tilejson))))
+    throw Error(allowLegacyLayerExtension?'Expected TileJSON 3.0.0 or a 2.0.0, 2.1.0 or 2.2.0 response containing the vector_layers extension, not a style or archive.':'Expected a single TileJSON 3.0.0 document, not a style, an archive or an older TileJSON version.');
   return src;
 }
 async function readTilejson(file){
@@ -113,11 +123,12 @@ const layerObject=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function layerScan(text){
   const src=document(text,true);
   const {vector_layers:layers}=src;
-  if(!Array.isArray(layers)||!layers.length||layers.length>layerLimit)throw Error('Choose TileJSON containing a vector_layers array with 1–1,000 entries.');
+  if(!Array.isArray(layers)||!layers.length)throw Error('No usable vector_layers array. Choose the vector source response with its layer metadata, not a raster source or an individual tile.');
+  if(layers.length>layerLimit)throw Error('This vector_layers array exceeds the 1,000-layer limit. No partial report was generated.');
   const has=(x,k)=>Object.hasOwn(x,k);
-  const legacy=src.tilejson==='2.0.0';
+  const legacy=legacyLayerVersions.has(src.tilejson);
   if(legacy&&(!has(src,'minzoom')||!has(src,'maxzoom')))
-    throw Error('This 2.0.0 extension check needs both tileset minzoom and maxzoom explicitly declared; no defaults are inferred.');
+    throw Error('This '+src.tilejson+' extension check needs both tileset minzoom and maxzoom explicitly declared; no defaults are inferred.');
   const min=has(src,'minzoom')?src.minzoom:0,max=has(src,'maxzoom')?src.maxzoom:30;
   const issues=[];
   if(!zoom(min))issues.push(['','invalid_tileset_min']);
@@ -146,13 +157,14 @@ function layerScan(text){
       else if(b<min)add('layer_ends_before_tileset');
     }
   }
-  return {layers:layers.length,noLimits,comparable,issues,tileset:comparable?[min,max]:null,ranges,...(legacy?{legacy:true}:{}),
+  return {layers:layers.length,noLimits,comparable,issues,tileset:comparable?[min,max]:null,ranges,...(legacy?{legacy:src.tilejson}:{}),
     fictional:text.length<=4096&&layerDemos.has(JSON.stringify(src))};
 }
 function layerCapture(capture){
   let d;try{d=JSON.parse(capture);}catch{throw Error('Open a local vector TileJSON file or use the fictional example.');}
   const integer=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
   if(!d||!integer(d.layers,1,layerLimit)||!integer(d.noLimits,0,d.layers)||typeof d.comparable!=='boolean'||!Array.isArray(d.issues)||d.issues.length>3*d.layers+3||
+     (Object.hasOwn(d,'legacy')&&!legacyLayerVersions.has(d.legacy))||
      d.issues.some(row=>!Array.isArray(row)||row.length!==2||!Object.hasOwn(layerLabels,row[1])||(tilesetIssues.has(row[1])?row[0]!=='':!integer(row[0],1,d.layers))))
     throw Error('The local layer zoom summary is invalid. Reopen the file.');
   return d;
@@ -190,8 +202,8 @@ function zoomProbe(raw,d){
 }
 globalThis.KitPack.push({
  id:'tilejson-vector-layer-zoom-check',title:'TileJSON vector layer zoom range check',zh:'TileJSON 矢量图层缩放范围核对',
- desc:'Compare layer and tileset minzoom and maxzoom from local TileJSON 3.0.0, or 2.0.0 with explicit tileset zoom limits and vector_layers. No tile requests or uploads.',
- zhDesc:'本地核对 TileJSON 3.0.0，或含 vector_layers 扩展及明示缩放上下限的 2.0.0，定位矢量图层 minzoom、maxzoom 越界或颠倒。不请求瓦片、不上传。',
+ desc:'Compare layer and tileset minzoom and maxzoom from local TileJSON 3.0.0, or 2.0.0–2.2.0 with explicit tileset zoom limits and vector_layers. No tile requests or uploads.',
+ zhDesc:'本地核对 TileJSON 3.0.0，或含 vector_layers 扩展及明示缩放上下限的 2.0.0–2.2.0，定位矢量图层 minzoom、maxzoom 越界或颠倒。不请求瓦片、不上传。',
  evidence:['https://github.com/mapbox/tilejson-spec/tree/master/3.0.0','https://github.com/portolan-sdi/rashid/issues/373','https://github.com/go-spatial/fresco/issues/154'],
  fields:[['capture','Local vector layer zoom summary',JSON.stringify(layerScan(layerFixture)),'area'],
    ['checkZoom','Tile zoom to investigate (optional, 0–30)','','number']],
@@ -203,8 +215,8 @@ globalThis.KitPack.push({
  run({capture,checkZoom}){
   const d=layerCapture(capture),{layers,noLimits,comparable,issues}=d;
   return ['Vector layers: '+layers+'. No explicit layer zoom limits: '+noLimits+'. Findings: '+issues.length+'.',
-    ...(d.legacy===true?['TileJSON 2.0.0: reading the vector_layers extension and explicit limits only; not a conformance check.']:[]),
-    comparable?(d.legacy===true?'Compared declared layer limits with the explicit tileset minzoom and maxzoom.':'Compared declared layer limits with the tileset range (omitted tileset limits use 0 or 30).'):'Tileset range is invalid; layer-to-tileset comparisons were skipped.',
+    ...(d.legacy?['TileJSON '+d.legacy+': reading the vector_layers extension and explicit limits only; not a conformance check.']:[]),
+    comparable?(d.legacy?'Compared declared layer limits with the explicit tileset minzoom and maxzoom.':'Compared declared layer limits with the tileset range (omitted tileset limits use 0 or 30).'):'Tileset range is invalid; layer-to-tileset comparisons were skipped.',
     ...issues.slice(0,80).map(([p,k])=>(p?'Layer position '+p:'Tileset')+': '+layerLabels[k]),
     ...(issues.length>80?['Showing 80 findings; download the CSV for all positions.']:[]),
     ...zoomProbe(checkZoom,d),
