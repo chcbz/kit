@@ -518,3 +518,10 @@ if(example==='mat-opening'){
   render(3600,4800,'Sample: 19 × 24 cm mat opening',true);$('crop-size').value=String(previewRows.length-1);cropPreview();
   if(location.hash==='#framer-note')$('framer-note').open=true;
 }
+if(location.search==='?example=a4-poster'){
+  reset();opening={width:36,height:48,unit:'in',sample:true};
+  $('opening-width').value=36;$('opening-height').value=48;$('opening-unit').value='in';
+  $('minimum').value='150';
+  render(4961,7016,'Sample: A4 raster on a 36 × 48 inch poster',true);
+  $('crop-size').value=String(previewRows.length-1);cropPreview();
+}
