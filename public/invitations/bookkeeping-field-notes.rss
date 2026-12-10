@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Check whether an unnamed CSV amount column is blank or missing</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#blank-amount-preview</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#blank-amount-preview</guid>
+      <pubDate>Thu, 10 Dec 2026 11:43:10 +0000</pubDate>
+      <description>Use one fictional record to distinguish a blank column label from a column the mapping preview omits. Check the actual amount separately; a header comparison is not proof of a successful import.</description>
+      <category>Bank import acceptance</category>
+    </item>
+    <item>
       <title>Bank import acceptance: two saved transactions and one explicit reject</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject</guid>
