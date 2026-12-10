@@ -194,6 +194,12 @@ if(postcardPpi){
 }
 let ticket=0, guide='', guideVersion=0, last=null, previewUrl='', previewRows=[], opening=null, sampleSize=null;
 let pendingImage=null;
+const artworkStatus=$('artwork-file-status'),checkSizes=$('dims').querySelector('button');
+function setArtworkReading(id){
+  pendingImage=id;
+  checkSizes.disabled=id!==null;
+  artworkStatus.textContent=id===null?'':'Reading artwork dimensions locally…';
+}
 const fixtureDimensions=new Set(['3600x4800','3558x4744','3000x3000']);
 function emitPrintRun(){
   document.querySelector('main[data-kit-id="print-size-check"]')?.dispatchEvent(new Event('kit:real-tool-run'));
@@ -214,7 +220,7 @@ function discardSampleOpening(){
   opening=null;$('opening-width').value='';$('opening-height').value='';$('opening-unit').value='in';
   $('custom-opening').open=false;$('opening-error').textContent='';
 }
-function reset(){ticket++;pendingImage=null; guide='';$('pair-reply').value='';$('frame-reply').value='';$('frame-reply-status').textContent='';clearGuideCopy();last=null;previewRows=[];$('error').textContent='';$('result').hidden=true;
+function reset(){ticket++;setArtworkReading(null); guide='';$('pair-reply').value='';$('frame-reply').value='';$('frame-reply-status').textContent='';clearGuideCopy();last=null;previewRows=[];$('error').textContent='';$('result').hidden=true;
   for(const id of ['width','height'])$(id).removeAttribute('aria-invalid');
   $('pair-reply-status').textContent='';
   $('artwork-feedback').hidden=true;
@@ -347,7 +353,9 @@ $('own-artwork').onclick=()=>{
   reset();discardSampleOpening();sampleSize=null;$('width').value='';$('height').value='';$('file').value='';$('width').focus();
 };
 $('dims').onsubmit=e=>{
-  e.preventDefault();reset();
+  e.preventDefault();
+  if(pendingImage!==null)return;
+  reset();
   const checked=[];
   for(const [id,label] of [['width','Width'],['height','Height']]){
     const field=$(id), raw=field.value.trim();
@@ -407,7 +415,10 @@ $('opening-clear').onclick=()=>{
 };
 $('file').onchange=async e=>{
   const file=e.target.files[0],trusted=e.isTrusted;if(!file)return;
-  const fromSample=!!last?.sample,id=reset();pendingImage=id;$('file').value='';let url;
+  const id=reset();setArtworkReading(id);$('file').value='';let url;
+  $('width').value=$('height').value='';
+  const focusFromArtwork=()=>trusted&&(document.activeElement===document.body||
+    $('artwork').contains(document.activeElement));
   try {
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024)throw Error('Choose a JPEG, PNG or WebP up to 25 MiB, or enter its dimensions.');
     const img=new Image();url=URL.createObjectURL(file);
@@ -415,12 +426,12 @@ $('file').onchange=async e=>{
     if(id!==ticket)return;
     discardSampleOpening();sampleSize=null;render(img.naturalWidth,img.naturalHeight,'Your artwork');
     const photo=$('crop-photo');photo.src=url;photo.hidden=false;previewUrl=url;url=null;
-    if(fromSample)$('output-title').focus();
+    if(focusFromArtwork())$('output-title').focus();
     measurePrintRun(trusted,img.naturalWidth,img.naturalHeight,false);
   }catch(err){if(id===ticket){
     $('error').textContent=err.message;
-    if(fromSample)$('error').focus();
-  }}finally{if(pendingImage===id)pendingImage=null;if(url)URL.revokeObjectURL(url);}
+    if(focusFromArtwork())$('error').focus();
+  }}finally{if(pendingImage===id)setArtworkReading(null);if(url)URL.revokeObjectURL(url);}
 };
 $('copy').onclick=async()=>{
   const version=guideVersion, value=guide;
