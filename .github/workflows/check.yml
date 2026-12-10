@@ -31,6 +31,8 @@ jobs:
           python-version: '3.11'
       - name: Rebuild site and verify public links
         run: bash ops/build-site.sh
+      - name: Verify offer sample share metadata
+        run: node ops/check-offer-share-metadata.cjs
       - name: Run local tool tests
         run: |
           node --test --test-concurrency=4 --test-reporter=dot preflight.test.cjs tools/bulk/*.test.cjs
