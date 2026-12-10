@@ -76,7 +76,8 @@ function scanCues(source,visit,{allowEmpty=false,inspectPayload=false,inspectSet
 const inlineTrackMessages={
   timestamp_not_inside:'timestamp must be strictly inside the cue',
   timestamp_not_increasing:'timestamp must exceed all earlier timestamps in this cue',
-  timestamp_malformed:'timestamp tag is incomplete or invalid'
+  timestamp_malformed:'timestamp tag is incomplete or invalid',
+  timestamp_after_unclosed_angle:'timestamp-like text follows an unclosed <; check whether the earlier bracket should be escaped as &lt;'
 };
 function inlineTrackReview(source){
   let tags=0;
@@ -84,13 +85,18 @@ function inlineTrackReview(source){
   const cues=scanCues(source,c=>{
     if(c.end<=c.start)throw Error('End must be later than start at timing line '+c.line+'.');
     if(c.payload.includes('-->'))throw Error('A raw timing arrow inside the cue body may hide a cue boundary near timing line '+c.line+'.');
-    let max=null;
+    let max=null,open=false;
     c.payload.split('\n').forEach((line,i)=>{
-      for(const match of line.matchAll(/<([^<>]*)(>|(?=<|$))/g)){
+      for(const match of line.matchAll(/<([^<>]*)(>|(?=<|$))|>/g)){
         const [,value,close]=match;
+        if(value===undefined){open=false;continue;}
+        const nested=open;
+        open=!close;
         if(!/^[0-9+-]/.test(value))continue;
         tags++;
         const add=key=>findings.push([c.line,c.line+i+1,match.index+1,key]);
+        // Report the ambiguous position without treating it as a usable time for later order checks.
+        if(nested){add('timestamp_after_unclosed_angle');continue;}
         let valueMs;
         try{
           if(!close||value!==value.trim())throw Error('Incomplete tag');

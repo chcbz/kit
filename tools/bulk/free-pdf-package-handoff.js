@@ -212,9 +212,9 @@ function printedPoint(value){
  if(!m)throw Error('Coordinates must be plain decimal points (up to six decimal places).');
  return BigInt((m[2]||'0')+(m[3]||m[4]||'').padEnd(6,'0'))*(m[1]==='-'?-1n:1n);
 }
-function pointString(n){
- const abs=n<0n?-n:n,frac=(abs%1000000n).toString().padStart(6,'0').replace(/0+$/,'');
- return (n<0n?'-':'')+(abs/1000000n).toString()+(frac?'.'+frac:'');
+function pointString(n,places=6){
+ const scale=10n**BigInt(places),abs=n<0n?-n:n,frac=(abs%scale).toString().padStart(places,'0').replace(/0+$/,'');
+ return (n<0n?'-':'')+(abs/scale).toString()+(frac?'.'+frac:'');
 }
 function proofBoxes(raw,label){
  if(typeof raw!=='string'||raw.length>24000)throw Error(label+': paste up to 24,000 characters.');
@@ -284,14 +284,17 @@ const scanIssues={...scanErrors,below_minimum:'below the entered minimum',trim_o
 const scanEdges=['left','bottom','right','top'];
 function pageScan({capture,minimum,first,insideMax},bound=false){
  if(bound&&first!=='left'&&first!=='right')throw Error('Select an inside edge for the first physical page.');
- const readMm=s=>{
-  if(!/^(?:\d{1,4}(?:\.\d{1,6})?|\.\d{1,6})$/.test(s))throw Error('Enter a non-negative millimetre minimum, up to six decimal places.');
-  return printedPoint(s);
+ const readLimit=s=>{
+  const m=/^(\d{1,4}(?:\.\d{1,6})?|\.\d{1,6})(?:[ \t]*(mm|in))?$/i.exec(s);
+  if(!m||(!bound&&m[2]))throw Error(bound?'Enter a non-negative decimal limit, up to six decimal places. Use mm (default) or add in for inches.':'Enter a non-negative millimetre minimum, up to six decimal places.');
+  // Integer fifths of a micrometre preserve all six decimal places of inches: 1 in = 127/5 mm.
+  return printedPoint(m[1])*(m[2]?.toLowerCase()==='in'?127n:5n);
  };
+ const limitMm=n=>pointString(n*2n,7);
  const mm=String(minimum??'').trim();
- const limits=bound?mm.split(',').map(s=>s.trim()).map(readMm):[readMm(mm)];
+ const limits=bound?mm.split(',').map(s=>s.trim()).map(readLimit):[readLimit(mm)];
  if(bound&&limits.length!==4)throw Error('Enter four millimetre minimums: inside, outside, top, bottom.');
- const [min]=limits,ceiling=bound&&String(insideMax??'').trim()?readMm(String(insideMax).trim()):null;
+ const [min]=limits,ceiling=bound&&String(insideMax??'').trim()?readLimit(String(insideMax).trim()):null;
  if(ceiling!==null&&ceiling<min)throw Error('Inside maximum cannot be below its minimum.');
  let raw;
  try{raw=JSON.parse(capture);}catch{throw Error('Read a local PDF or load the fictional example first.');}
@@ -310,7 +313,7 @@ function pageScan({capture,minimum,first,insideMax},bound=false){
   const insideIsLeft=(first==='left')===(i%2===0);
   const roles=[insideIsLeft?'inside':'outside','bottom',insideIsLeft?'outside':'inside','top'];
   const add=(edge,code,value='',j=-1,k=-1,threshold=null)=>findings.push(bound?
-   [i+1,edge,code,value,scanEdges[k]??'',roles[j]??'',threshold===null?'':pointString(threshold)]:[i+1,edge,code,value]);
+   [i+1,edge,code,value,scanEdges[k]??'',roles[j]??'',threshold===null?'':limitMm(threshold)]:[i+1,edge,code,value]);
   if(page&&Object.hasOwn(page,'issue')&&Object.hasOwn(scanErrors,page.issue)){
    unresolved++;add('',page.issue);continue;
   }
@@ -322,8 +325,8 @@ function pageScan({capture,minimum,first,insideMax},bound=false){
    // Positive PDF Rotate is clockwise. In L/B/R/T view order, 90° maps to raw B/R/T/L.
    const k=(j+rotation/90)%4,role=roles[j],low=bound?limits[['inside','outside','top','bottom'].indexOf(role)]:min;
    if(nominal[k]<0n)add(edge,'trim_outside_bleed',pointString(nominal[k]),j,k);
-   else if(nominal[k]*127n<low*360n)add(edge,'below_minimum',pointString(nominal[k]),j,k,low);
-   else if(ceiling!==null&&role==='inside'&&nominal[k]*127n>ceiling*360n)add(edge,'above_inside_maximum',pointString(nominal[k]),j,k,ceiling);
+   else if(nominal[k]*635n<low*360n)add(edge,'below_minimum',pointString(nominal[k]),j,k,low);
+   else if(ceiling!==null&&role==='inside'&&nominal[k]*635n>ceiling*360n)add(edge,'above_inside_maximum',pointString(nominal[k]),j,k,ceiling);
    // Separate geometric checks: a crop boundary does not prove how a printer will image the PDF.
    if(fitsMedia[k]<0n)add(edge,'bleed_outside_media',pointString(fitsMedia[k]),j,k);
    if(fitsCrop[k]<0n&&fitsCrop[k]!==fitsMedia[k])add(edge,'bleed_outside_crop',pointString(fitsCrop[k]),j,k);
@@ -331,11 +334,11 @@ function pageScan({capture,minimum,first,insideMax},bound=false){
    if(trimInCrop[k]<0n&&trimInCrop[k]!==trimInMedia[k])add(edge,'trim_outside_crop',pointString(trimInCrop[k]),j,k);
    const remaining=[nominal[k],trimInMedia[k],trimInCrop[k]].reduce((a,b)=>a<b?a:b);
    // Report the smaller usable clearance even when nominal bleed is already short.
-   if(remaining>=0n&&remaining<nominal[k]&&remaining*127n<low*360n)
+   if(remaining>=0n&&remaining<nominal[k]&&remaining*635n<low*360n)
     add(edge,'clipped_below_minimum',pointString(remaining),j,k,low);
   }
  }
- return {findings,pages:raw.pages.length,unresolved,min:pointString(min)};
+ return {findings,pages:raw.pages.length,unresolved,min:limitMm(min)};
 }
 const boundSample={pages:[
  {trim:['0','9','441','657'],bleed:['0','0','450','666'],media:['0','0','450','666'],crop:['0','0','450','666'],rotation:0},
@@ -695,7 +698,7 @@ globalThis.KitPack=[
    zhDesc:'本地核对书籍单页内页 PDF。指定第一页装订边、不同的出血下限与可选内侧上限，按物理页定位镜像与旋转后的边缘问题。',
    evidence:['https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6','https://github.com/EddyXorb/fotobuch/pull/129',spec],
    fields:[f('capture','Local PDF box readback',JSON.stringify(boundSample),'area'),f('first','Inside edge of the first physical page','left'),
-    f('minimum','Inside, outside, top, bottom minimums (mm)','0,3,3,3'),f('insideMax','Inside maximum (mm, optional)','0')],
+    f('minimum','Inside, outside, top, bottom minimums','0,3,3,3'),f('insideMax','Inside maximum (optional)','0')],
    exampleIgnoreFields:['first','minimum','insideMax'],
    normalizeExample:(_key,text)=>JSON.stringify(JSON.parse(text)),
    run(input){

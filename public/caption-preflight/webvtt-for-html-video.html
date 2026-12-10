@@ -118,6 +118,7 @@ Welcome!</code></pre>
     <section id="inline-timestamp-before-remux" aria-labelledby="inline-timestamp-before-remux-title">
       <h2 id="inline-timestamp-before-remux-title">If karaoke timing changes after remuxing</h2>
       <p>For a delivered file, <a href="/tools/webvtt-track-inline-timestamp-review/#example">scan the full WebVTT track for inline timestamps</a>. The fictional pair shows a tag equal to cue start and a tag that goes backwards across a line break. The control changes only those two tags. The CSV gives positions, not caption text; it does not test HLS mapping or playback.</p>
+      <p><strong>A literal opening bracket can hide a word timestamp.</strong> In a cue from 1 to 5 seconds, Chromium treats <code>&lt;draft &lt;00:04.000&gt;word</code> as having no parsed timestamp. When the bracket is meant as text, write <code>&amp;lt;draft &lt;00:04.000&gt;word</code>. The full-track checker flags the candidate after the unclosed bracket without using it to judge subsequent timestamps. After correcting the source, rerun the check and verify your target player.</p>
       <p>Check the source cue before changing the export. Copy both lines of this fictional cue into <a href="/tools/webvtt-inline-timestamp-window/">the single-cue timestamp checker</a>. The first tag is half a second before the cue starts and is reported at line 2, column 3; the second tag is inside the window.</p>
       <pre id="fictional-inline-cue"><code>00:05.000 --&gt; 00:08.000
 A &lt;00:04.500&gt;B &lt;00:06.500&gt;C</code></pre>

@@ -295,11 +295,17 @@ test('bound interior bleed separates view rotation, parity and exact limits',()=
   for(const [i,rotation] of [0,90,180,270].entries()){
     const page={rotation,trim:trims[i],bleed:outer,media:outer,crop:outer};
     assert.match(run(id,{capture:JSON.stringify({pages:[page]}),minimum:'0,3.175,3.175,3.175'}),/1 physical pages\. 0 with findings/);
+    const capture=JSON.stringify({pages:[page]});
+    assert.equal(run(id,{capture,minimum:'0,0.125 in,3.175 mm,.125in',insideMax:'0 in'}),
+      run(id,{capture,minimum:'0,3.175,3.175,3.175',insideMax:'0'}));
+    assert.match(run(id,{capture,minimum:'0,.125001 in,.125 in,.125 in'}),/9 pt, limit 3\.1750254 mm/);
     assert.match(run(id,{capture:JSON.stringify({pages:[page,page]}),minimum:'0,3.175,3.175,3.175'}),/Page 2 \/ left \(outside,[^\n]*below[\s\S]*Page 2 \/ right \(inside,[^\n]*above/);
   }
   assert.match(run(id,{insideMax:''}),/Page 2 \/ left \(outside/);
   assert.doesNotMatch(run(id,{insideMax:''}),/above the inside maximum/);
   assert.throws(()=>run(id,{minimum:'1,3,3,3',insideMax:'0'}),/maximum cannot be below/);
+  assert.throws(()=>run(id,{minimum:'.125 in,3,3,3',insideMax:'3.174999 mm'}),/maximum cannot be below/);
+  assert.throws(()=>run(id,{minimum:'0,1/8 in,3,3'}),/decimal/);
   assert.match(run(id,{capture:JSON.stringify({pages:[{rotation:null}]})}),/rotation unavailable; page not checked/);
 });
 test('podcast duration compares hour, minute and second forms without rounding across tolerance',()=>{

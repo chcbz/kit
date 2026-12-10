@@ -8,6 +8,24 @@
  const ticket=intent?[el('f-condition'),el('f-components')].filter(Boolean):[];
  const editedTicket=new Set();
  for(const field of ticket)field.addEventListener('input',event=>{if(event.isTrusted)editedTicket.add(field);});
+ const boundSettings=bound?['f-first','f-minimum','f-insideMax'].map(el).filter(Boolean):[];
+ const fictionalSettings=new Set();
+ const markBoundExample=()=>{for(const field of boundSettings)fictionalSettings.add(field);};
+ if(bound){
+  // The runner can load a linked example before this deferred script executes.
+  if(el('tool-clear-example')?.hidden===false)markBoundExample();
+  setup.closest('main')?.addEventListener('kit:example-loaded',markBoundExample);
+  for(const field of boundSettings)field.addEventListener('input',event=>{if(event.isTrusted)fictionalSettings.delete(field);});
+ }
+ const clearBoundExample=()=>{
+  let cleared=false;
+  for(const field of fictionalSettings){
+   cleared ||= field.value!=='';
+   field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  fictionalSettings.clear();
+  return cleared;
+ };
  let worker,ready=false,pending=0,nextId=0,timer;
  const reset=message=>{
   worker?.terminate();worker=null;ready=false;pending=0;clearTimeout(timer);
@@ -33,7 +51,8 @@
       unreadable_pdf:'Could not read the PDF. It may be encrypted, malformed or unsupported.'};
     status.textContent=messages[data.error]||'Could not read the selected PDF.';return;
    }
-   fill(data.text);status.textContent=intent?'Output intents read locally. Enter the expected condition and select Run.':'Page boxes read locally. Set the minimum and select Run.';
+   fill(data.text);status.textContent=intent?'Output intents read locally. Enter the expected condition and select Run.':
+    bound?'Page boxes read locally. Confirm the first inside edge and printer limits, then select Run.':'Page boxes read locally. Set the minimum and select Run.';
   });
  });
  select.addEventListener('change',()=>{
@@ -45,11 +64,13 @@
   if(pending)reset('The earlier read was cancelled. Enable the reader again.');
   else status.textContent=intent?'Select Read output intents to inspect the selected PDF locally.':'Select Read page boxes to inspect the selected PDF locally.';
   if(cleared)status.textContent+=' Fictional job ticket values were cleared. Enter the values from your printer.';
+  if(select.files?.length&&clearBoundExample())status.textContent+=' Untouched example settings cleared. Use your own binding edge and printer limits.';
   fill('');update();
  });
  read.addEventListener('click',async()=>{
   const file=select.files?.[0];
   if(!ready||pending||!file)return;
+  clearBoundExample();
   fill('');
   if(file.size<8||file.size>12*1024*1024){status.textContent='Choose a PDF that is no larger than 12 MiB.';return;}
   const id=++nextId,current=worker;

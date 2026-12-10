@@ -504,7 +504,8 @@ if manifest.exists() and not args.directories_only:
  editorial_updates={
   'https://kit.chcbz.net/tools/perfect-bind-cover-spine/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
-  'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-10',
+  'https://kit.chcbz.net/tools/pdf-bound-interior-bleed-preflight/':'2026-12-10',
   'https://kit.chcbz.net/tools/csv-record-terminator-review/':'2026-12-07',
   'https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html':'2026-12-07',
   'https://kit.chcbz.net/invitations/':'2026-12-08',

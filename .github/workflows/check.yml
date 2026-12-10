@@ -32,4 +32,6 @@ jobs:
       - name: Rebuild site and verify public links
         run: bash ops/build-site.sh
       - name: Run local tool tests
-        run: node --test --test-concurrency=4 --test-reporter=dot preflight.test.cjs tools/bulk/*.test.cjs
+        run: |
+          node --test --test-concurrency=4 --test-reporter=dot preflight.test.cjs tools/bulk/*.test.cjs
+          node ops/check-webvtt-track-inline.cjs
