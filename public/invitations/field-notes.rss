@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A successful redirect can still land in the wrong language</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</guid>
+      <description>Run a fictional loopback test with three legacy URL variants. Both rules return 301 then 200; only the query-aware run sends all visitors to their approved destinations.</description>
+      <category>Migration checks</category>
+    </item>
+    <item>
       <title>Two different timesheets can have the same rounded export</title>
       <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#raw-versus-rounded-export</link>
       <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#raw-versus-rounded-export</guid>
