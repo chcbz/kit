@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When a SQL join exports to CSV but cannot create the destination table</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#sqlite-join-output</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#sqlite-join-output</guid>
+      <pubDate>Thu, 10 Dec 2026 06:31:00 +0000</pubDate>
+      <description>A checked SQLite example separates raw result names, the CSV writer’s suffixed names and the destination schema. Explicit aliases preserve both IDs; a successful export does not prove the destination insert will work.</description>
+      <category>CSV import</category>
+    </item>
+    <item>
       <title>Why Shopify sales don’t match a bank payout</title>
       <link>https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html</link>
       <guid>https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html</guid>
