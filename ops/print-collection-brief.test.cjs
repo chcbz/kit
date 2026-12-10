@@ -1,0 +1,53 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict'),test=require('node:test');
+const api=require('../public/print-size-check/collection-brief.js');
+const sample=fs.readFileSync('public/print-size-check/collection-dimensions-template.csv','utf8');
+const head=sample.split(/\r?\n/)[0];
+test('sample omits blank row and returns only the aggregate fields',()=>{
+ const {data:d,exampleRows}=api.summarize(sample);
+ assert.equal(exampleRows,3);
+ assert.deepEqual(d,{count:3,minW:3000,maxW:5400,minH:3000,maxH:4500,in:true,cm:true});
+ assert.equal(api.format(d),'3 artworks. Source width: 3000–5400 px; source height: 3000–4500 px. Requested print units: inches and centimetres.');
+});
+test('quoted labels and pixel limits are handled locally',()=>{
+ const {data:d,exampleRows}=api.summarize('\uFEFF'+head+'\r\n"Client, ""Secret""\r\nother-name",1,1000000,,,');
+ assert.equal(exampleRows,0);
+ assert.equal(api.format(d),'1 artwork. Source width: 1 px; source height: 1000000 px. Requested print units not yet specified.');
+ for(const input of [head+'\nfoo,0,10,,,',head+'\nfoo,10.5,12,,,',head+'\nfoo,10,1e4,,,',head+'\nfoo,10,12,8,,cm'])
+   assert.throws(()=>api.summarize(input),/Line 2/);
+});
+test('free preview and paid handoff have separate limits',()=>{
+ const sheet=n=>[head,...Array.from({length:n},(_,i)=>'A'+i+',3000,4500,8,12,in')].join('\n');
+ assert.equal(api.summarize(sheet(10)).data.count,10);
+ for(const count of [11,50]){
+  const result=api.summarize(sheet(count));
+  assert.equal(result.count,count);
+  assert.equal(result.preview.length,count);
+  assert.deepEqual(result.preview.at(-1),{line:count+1,sameShape:true,fillAt300:true});
+  assert.equal(result.data,null);
+ }
+ assert.throws(()=>api.summarize(sheet(51)),{code:'COLLECTION_LIMIT'});
+ assert.throws(()=>api.format({...api.summarize(sheet(1)).data,count:11}),/Invalid/);
+});
+test('incomplete worksheet and forged aggregate are rejected',()=>{
+ assert.throws(()=>api.summarize(head),/at least one/);
+ assert.throws(()=>api.summarize(head+'\nfoo,10,12,,,\nfoo,20,24,,,'),/unique artwork label/);
+ assert.throws(()=>api.summarize(head+'\n"no'),/unclosed quote/);
+ assert.throws(()=>api.format({...api.summarize(head+'\nfoo,10,12,,,').data,maxW:50}),/Invalid/);
+});
+test('requested-size preview separates exact aspect and fill PPI and exposes positions only',()=>{
+ const {preview,data}=api.summarize([
+  head,'"Private, artwork",2400,3000,8.000,10,in',
+  'different,2400,3000,8,10.001,in',
+  'cm edge,2400,3000,20.32,25.4,cm',
+  'shape only,2392,2990,8,10,in',
+  'no requested size,2400,3000,,,',
+ ].join('\r\n'));
+ assert.deepEqual(preview,[
+  {line:2,sameShape:true,fillAt300:true},
+  {line:3,sameShape:false,fillAt300:false},
+  {line:4,sameShape:true,fillAt300:true},
+  {line:5,sameShape:true,fillAt300:false},
+ ]);
+ assert.doesNotMatch(JSON.stringify(data),/20\.32|sameShape|fillAt300|Private/);
+});

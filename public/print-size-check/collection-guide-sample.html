@@ -7,8 +7,8 @@
   <meta name="description" content="Preview a buyer-facing print size guide for three fictional artworks, with frame sizes, matching files and a crop warning. See what the US$15 pilot delivers.">
   <link rel="canonical" href="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="collection-brief.js?v=fit-preview1"></script>
-  <script defer src="collection-brief-ui.js?v=brief-review1"></script>
+  <script defer src="collection-brief.js?v=preview-50-1"></script>
+  <script defer src="collection-brief-ui.js?v=preview-50-1"></script>
 </head>
 <body><main>
   <nav aria-label="Site"><a href="./">← Free Print Size Check</a> · <a href="/">Kit directory</a></nav>
@@ -58,14 +58,16 @@
     <h2 id="scope">See if your collection fits the pilot</h2>
     <p><strong>US$15 proposed:</strong> one English buyer-facing guide for up to ten existing artworks. Start with your artwork count, pixel dimensions and the sizes or units your buyers ask about. No images or payment needed to ask.</p>
     <p><a class="cta" href="/inquire/?tool=print-size-check">Ask about the US$15 collection guide</a> · <a href="#worksheet-brief">Prepare a private worksheet first</a></p>
-    <h3>Prepare your artwork list offline</h3>
+    <h3 id="worksheet-template">Prepare your artwork list offline</h3>
     <p><a href="collection-dimensions-template.csv" download>Download the editable dimensions worksheet (CSV)</a>. It includes three fictional rows and a blank row. Replace the sample rows with one row per source file. Give width first for both the image and the requested print. If you haven’t chosen a print size, leave the last three columns blank.</p>
     <p>This is a prep sheet, not an upload. Keep it on your device; for the first inquiry, share only the artwork count, a typical pixel size and whether buyers use inches or centimetres. Don’t send original images, customer names or order details.</p>
+    <p>Check up to 50 artworks at a time for free. If you have more, make local copies and keep the same header in each. The US$15 pilot still covers one collection of up to 10 artworks; larger worksheets stay local and cannot be carried into an inquiry.</p>
     <div id="worksheet-brief">
       <h3>Check your completed worksheet locally</h3>
       <p>Open a UTF-8 CSV saved from the worksheet. If a row includes a requested print size, you can preview its aspect ratio and whether filling the print reaches 300 PPI. Remove the three example rows before continuing with your own.</p>
       <p><label for="collection-worksheet">Open dimensions worksheet CSV</label><br><input type="file" id="collection-worksheet" accept=".csv,text/csv" disabled></p>
       <p id="collection-brief-status" role="status"></p>
+      <p id="collection-over-limit" hidden><a href="#worksheet-template">Get the worksheet and batch instructions</a>.</p>
       <div id="collection-fit-preview" hidden>
         <h4>Private preview: ratio and 300 PPI when filling</h4>
         <ul id="collection-fit-rows"></ul>

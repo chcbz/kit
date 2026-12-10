@@ -2,6 +2,7 @@
 (() => {
  const header=['Artwork label','Pixel width','Pixel height','Requested print width','Requested print height','Print unit (in or cm)'];
  const key='kit-print-collection-brief-v1';
+ const previewLimit=50,pilotLimit=10;
  const exampleLabels=new Set(['Fern (example)','Jetty (example)','Orbit (example)']);
  const validPixel=n=>Number.isInteger(n)&&n>=1&&n<=1000000;
  function summarize(raw) {
@@ -25,7 +26,11 @@
   if(rows[0]?.row.length!==header.length||header.some((x,i)=>rows[0].row[i]!==x))throw Error('Use the headers from the dimensions worksheet.');
   const body=rows.slice(1);
   if(!body.length)throw Error('Add at least one artwork row.');
-  if(body.length>10)throw Error('More than 10 artworks: outside the US$15 pilot scope. Use the blank inquiry to ask about this collection.');
+  if(body.length>previewLimit){
+   const error=Error('More than 50 artworks: split the file into worksheets of up to 50 rows for free local checks.');
+   error.code='COLLECTION_LIMIT';
+   throw error;
+  }
   const w=[],h=[],seen=new Set(),units=new Set(),preview=[];
   const printSize=s=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(s)&&Number(s)>0;
   const thousandths=s=>{const [whole,fraction='']=s.split('.');return Number(whole)*1000+Number(fraction.padEnd(3,'0'));};
@@ -44,11 +49,11 @@
     }
     seen.add(label);w.push(+px);h.push(+py);
   }
-  return {data:{count:body.length,minW:Math.min(...w),maxW:Math.max(...w),minH:Math.min(...h),maxH:Math.max(...h),
-   in:units.has('in'),cm:units.has('cm')},exampleRows:[...seen].filter(label=>exampleLabels.has(label)).length,preview};
+  return {count:body.length,data:body.length<=pilotLimit?{count:body.length,minW:Math.min(...w),maxW:Math.max(...w),minH:Math.min(...h),maxH:Math.max(...h),
+   in:units.has('in'),cm:units.has('cm')}:null,exampleRows:[...seen].filter(label=>exampleLabels.has(label)).length,preview};
  }
  function format(d){
-  if(!d||!Number.isInteger(d.count)||d.count<1||d.count>10||![d.minW,d.maxW,d.minH,d.maxH].every(validPixel)||
+  if(!d||!Number.isInteger(d.count)||d.count<1||d.count>pilotLimit||![d.minW,d.maxW,d.minH,d.maxH].every(validPixel)||
      d.minW>d.maxW||d.minH>d.maxH||typeof d.in!=='boolean'||typeof d.cm!=='boolean'||
      d.count===1&&(d.minW!==d.maxW||d.minH!==d.maxH))throw Error('Invalid collection summary.');
   const range=(a,b)=>a===b?String(a):a+'–'+b;

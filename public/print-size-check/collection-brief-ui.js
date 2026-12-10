@@ -5,13 +5,14 @@
  const preview=document.getElementById('collection-fit-preview'),rows=document.getElementById('collection-fit-rows');
  const review=document.getElementById('collection-brief-review'),textBox=document.getElementById('collection-brief-text');
  const fallback=document.getElementById('collection-brief-fallback');
- if(!api||!file||!status||!button||!preview||!rows||!review||!textBox||!fallback)return;
+ const overLimit=document.getElementById('collection-over-limit');
+ if(!api||!file||!status||!button||!preview||!rows||!review||!textBox||!fallback||!overLimit)return;
  let current=0,data=null;
  file.disabled=false;
  file.addEventListener('change',async()=>{
   const now=++current,pick=file.files?.[0];data=null;button.disabled=true;
   preview.hidden=true;rows.replaceChildren();
-  textBox.value='';review.hidden=true;fallback.hidden=true;
+  textBox.value='';review.hidden=true;fallback.hidden=true;overLimit.hidden=true;
   if(!pick){status.textContent='No worksheet selected.';return;}
   status.textContent='Reading the worksheet locally…';
   try{
@@ -19,9 +20,9 @@
    const bytes=await pick.arrayBuffer();
    if(now!==current)return;
    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-   const {data:brief,exampleRows,preview:findings}=api.summarize(text);
-   const summary=api.format(brief);
-   status.textContent=summary+(exampleRows?' Remove the fictional example rows before continuing.':'');
+   const {count,data:brief,exampleRows,preview:findings}=api.summarize(text);
+   const summary=brief?api.format(brief):count+' artworks checked locally. The US$15 pilot covers up to 10 artworks; this worksheet can’t be carried into an inquiry.';
+   status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
    for(const {line,sameShape,fillAt300} of findings){
     const row=document.createElement('li');
     row.textContent='CSV line '+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
@@ -29,10 +30,13 @@
     rows.append(row);
    }
    preview.hidden=findings.length===0;
-   if(!exampleRows){
+   if(brief&&!exampleRows){
     data=brief;textBox.value=summary;review.hidden=false;button.disabled=false;
    }
-  }catch(e){if(now===current)status.textContent=e.message;}
+  }catch(e){if(now===current){
+   status.textContent=e.message;
+   overLimit.hidden=e.code!=='COLLECTION_LIMIT';
+  }}
  });
  button.addEventListener('click',()=>{
   if(!data)return;

@@ -593,6 +593,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/zip-filename-utf8-flag-review/':'2026-12-07',
   'https://kit.chcbz.net/print-size-check/':'2026-12-07',
   'https://kit.chcbz.net/print-size-check/metric-frame-guide.html':'2026-12-07',
+  'https://kit.chcbz.net/print-size-check/collection-guide-sample.html':'2026-12-10',
   'https://kit.chcbz.net'+webvtt_guide:'2026-12-08',
   'https://kit.chcbz.net/tools/webvtt-export-cue-preservation-review/':'2026-12-07',
   'https://kit.chcbz.net/collections/commerce/localization-export-handoff.html':'2026-12-07',
