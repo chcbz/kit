@@ -2297,6 +2297,7 @@ globalThis.KitPack=[
    fields:[f('data','First CSV record, with the original quotes',headerExample,'area'),f('delimiter','Separator: comma, semicolon, or tab','comma'),
      f('matching','Destination name comparison','exact'),f('observedDelimiter','Importer header separator','source'),
      f('observed','Observed importer header (optional)','', 'area')],
+   holdFailedFileInputs:true,failedFileLabels:{data:'source header',observed:'importer header'},
    normalizedHeaderExample,exampleIgnoreFields:['matching','observed','observedDelimiter'],
    importerHeaderExample,wordRunHeader,
    excelDirectiveExample:'sep=;\nItem;Item',
