@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>DB Browser for SQLite: CSV headings do not map an existing table</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#db4s-csv-column-order</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#db4s-csv-column-order</guid>
+      <pubDate>Thu, 10 Dec 2026 12:53:45 +0000</pubDate>
+      <description>A two-column fictional CSV has the right names in reverse order. Compare a positional insert and a named copy from a staging table. Both retain one row, but only the named copy keeps billing and shipping codes in the intended fields.</description>
+      <category>CSV import</category>
+    </item>
+    <item>
       <title>A successful redirect can still land in the wrong language</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</guid>
