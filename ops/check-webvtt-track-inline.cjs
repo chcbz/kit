@@ -22,6 +22,12 @@ assert.equal(csv(body(nested)),head+'5,6,11,timestamp_after_unclosed_angle\r\n')
 assert.equal(csv(body(escaped)),head+'5,7,1,timestamp_not_increasing\r\n');
 assert.equal(csv(body('<draft\n<00:06.000>')),head+'5,7,1,timestamp_after_unclosed_angle\r\n');
 assert.equal(csv(body('<00:04.000><b>word</b> <00:05.000>')),head+'5,6,24,timestamp_not_inside\r\n');
+const angle=tool.angleFixtures;
+assert.equal(angle.raw.replace('<draft','&lt;draft'),angle.escaped);
+assert.equal(csv(angle.raw),head+'3,4,8,timestamp_after_unclosed_angle\r\n');
+assert.equal(csv(angle.escaped),head);
+for(const value of Object.values(angle))
+  assert.equal(tool.isFictionalRun({source:'\uFEFF'+value.replace(/\n/g,'\r\n')+'\r\n'}),true);
 assert.throws(()=>csv(body('A\n00:02.000 --> 00:03.000\nB')),/hide a cue boundary/);
 assert.equal(tool.isFictionalRun({source:control+'\n'}),true);
 assert.equal(tool.isFictionalRun({source:control.replace('Ready','Original')}),false);
@@ -56,6 +62,10 @@ async function verify(){
       const r=await ctx.request.get(base+'fictional-'+fixture+'.vtt');
       assert.ok(r.ok());assert.equal(await r.text(),value+'\n');
     }
+    for(const [fixture,value] of Object.entries(angle)){
+      const r=await ctx.request.get(base+'fictional-angle-'+fixture+'.vtt');
+      assert.ok(r.ok());assert.equal(await r.text(),value+'\n');
+    }
     await p.evaluate(()=>{window.runs=0;document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.runs++);});
     await ctx.setOffline(true);
     const run=()=>p.locator('#tool-run').click(),file=p.locator('#tool-vtt-file'),
@@ -69,14 +79,20 @@ async function verify(){
     assert.equal((await readFile(await d.path(),'utf8')).replace(/^\uFEFF/,''),expected);
     await put(control+'\n');await run();assert.match(await out.inputValue(),/Findings: 0\./);
     assert.equal(await p.evaluate(()=>window.runs),0);
+    for(const value of Object.values(angle)){
+      await put(value+'\n');await run();
+      assert.equal(await out.inputValue(),tool.run({source:value}));
+    }
+    assert.equal(await p.evaluate(()=>window.runs),0,'public angle fixtures must never count as use');
     await field.fill(control.replace('Ready','Localized'));await run();
     assert.equal(await p.evaluate(()=>window.runs),1);
     const browserTimes=await p.evaluate(values=>values.map(text=>{
       const walker=document.createTreeWalker(new VTTCue(1,5,text).getCueAsHTML(),NodeFilter.SHOW_PROCESSING_INSTRUCTION);
       const values=[];for(let n=walker.nextNode();n;n=walker.nextNode())if(n.target==='timestamp')values.push(n.data);
       return values;
-    }),[nested,escaped]);
-    assert.deepEqual(browserTimes,[['00:00:03.000'],['00:00:04.000','00:00:03.000']]);
+    }),[nested,escaped,angle.raw,angle.escaped]);
+    assert.deepEqual(browserTimes,[['00:00:03.000'],['00:00:04.000','00:00:03.000'],
+      ['00:00:04.000'],['00:00:02.000','00:00:04.000']]);
     await put(body(nested));await run();
     assert.match(await out.inputValue(),/Line 6, column 11.*unclosed </);
     assert.doesNotMatch(await out.inputValue(),/must exceed/);
@@ -108,7 +124,15 @@ async function verify(){
     await assertLabel('kit_invitations');
     const rss=await metrics.request.get(site+'/invitations/field-notes.rss');
     const rssUrl=base+'?via=kit-field-notes#example';
-    assert.ok((await rss.text()).includes(rssUrl));
+    const feed=await rss.text(),guideUrl=site+'/caption-preflight/webvtt-for-html-video.html#inline-timestamp-before-remux';
+    assert.ok(feed.includes(rssUrl));
+    assert.equal(feed.split('<guid>'+guideUrl+'</guid>').length,2);
+    assert.ok(feed.includes('<link>'+guideUrl+'</link>'));
+    await tagged.goto(guideUrl);
+    for(const [name,label] of [['raw','raw bracket track'],['escaped','escaped control']]){
+      const [file]=await Promise.all([tagged.waitForEvent('download'),tagged.getByRole('link',{name:label,exact:true}).click()]);
+      assert.equal(await readFile(await file.path(),'utf8'),angle[name]+'\n');
+    }
     await tagged.goto(rssUrl);
     await assertLabel('field_notes_rss');
     console.log('Live WebVTT track timestamps: bilingual search, guide, 360px offline file QA, positional CSV, sample exclusion and intercepted referral tags passed.');

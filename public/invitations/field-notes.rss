@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a WebVTT word timestamp disappears after a stray opening bracket</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#inline-timestamp-before-remux</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#inline-timestamp-before-remux</guid>
+      <pubDate>Thu, 10 Dec 2026 06:56:00 +0000</pubDate>
+      <description>Compare two downloadable subtitle tracks that differ by one escaped bracket. Chromium parses one timestamp in the raw track and two in the control. The offline checker reports the original source position without uploading the track.</description>
+      <category>Subtitle handoff</category>
+    </item>
+    <item>
       <title>When a SQL join exports to CSV but cannot create the destination table</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#sqlite-join-output</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#sqlite-join-output</guid>

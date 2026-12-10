@@ -39,6 +39,8 @@ const cueTimingLine=/^((?:\d{2,6}:)?\d{2}:\d{2}\.\d{3})[ \t]+-->[ \t]+((?:\d{2,6
 const inlineCueDemo='00:05.000 --> 00:08.000\nA <00:04.500>B <00:06.500>C';
 const inlineTrackDemo='WEBVTT\n\n00:01.000 --> 00:03.400\n<00:01.000>Ready <00:01.650>now\n\n00:05.000 --> 00:08.000\nHold <00:06.800> steady\nthen <00:06.200> go';
 const inlineTrackControl=inlineTrackDemo.replace('<00:01.000>','<00:01.100>').replace('<00:06.200>','<00:07.200>');
+const inlineAngleRaw='WEBVTT\n\n00:01.000 --> 00:05.000\n<draft <00:02.000>first\n<00:04.000>second';
+const inlineAngleEscaped=inlineAngleRaw.replace('<draft','&lt;draft');
 function scanCues(source,visit,{allowEmpty=false,inspectPayload=false,inspectSettings=false,normalizedOnly=false,onRegion=null}={}){
   if(typeof source!=='string'||!source.trim()||source.length>120000)throw Error('Paste up to 120,000 characters of WebVTT text.');
   const lines=source.replace(/^\uFEFF/,'').split(/\r\n|\r|\n/);
@@ -757,7 +759,8 @@ globalThis.KitPack=[
    evidence:[vtt+'#webvtt-cue-timestamp','https://github.com/Zelenov/capt-rust/issues/3','https://github.com/afterlab/bloom/issues/776'],
    fields:[f('source','Complete WebVTT track (up to 120,000 characters)',inlineTrackDemo,'area')],
    repairedFixture:inlineTrackControl,
-   isFictionalRun({source}){return [inlineTrackDemo,inlineTrackControl].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''));},
+   angleFixtures:{raw:inlineAngleRaw,escaped:inlineAngleEscaped},
+   isFictionalRun({source}){return [inlineTrackDemo,inlineTrackControl,inlineAngleRaw,inlineAngleEscaped].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''));},
    validateVttFile(source){inlineTrackReview(source);},discardPriorOnFile:true,offlineInvalid:{key:'source',value:'not a VTT'},
    run({source}){
      const r=inlineTrackReview(source);
