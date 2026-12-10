@@ -209,7 +209,7 @@ const printFit=document.getElementById('print-fit'),printNeed=document.getElemen
 const printWorksheet=['/print-size-check/collection-guide-sample.html#worksheet-brief','Open the free collection dimensions worksheet'];
 const printRoutes={
  'size-only':['Use the free checker for a single artwork’s print dimensions and crop. If you need a guide written for buyers, choose the guide option above. Draft entries stay here.','/print-size-check/','Open the free single-artwork checker'],
- 'over-limit':['A guide for more than 10 artworks is outside the US$15 pilot. You can review dimensions locally in separate worksheets of up to 10 artworks each. This does not create a paid order. Draft entries stay here.',...printWorksheet]
+ 'over-limit':['A guide for more than 10 artworks is outside the US$15 pilot. The free worksheet checks up to 50 artworks locally at a time. Split larger files into batches. This does not create a paid order. Draft entries stay here.',...printWorksheet]
 };
 function printOutsidePilot(){
  return !feedback && s.value==='print-size-check' && Object.hasOwn(printRoutes,printNeed.value);
