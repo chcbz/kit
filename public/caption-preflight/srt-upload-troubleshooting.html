@@ -28,6 +28,7 @@
     <p>Accents only appear later? <a href="utf8/?example=late-accent#convert-title">Try the seven-cue example</a>. The first six cues contain only ASCII. The preview finds the first accent in cue 7, so you can check the decoded word before approving a copy.</p>
     <p>Checking a long or bilingual track? If the last non-ASCII character falls outside the first excerpt, the converter shows a second excerpt. Compare both against the original, then spot-check the downloaded file in your subtitle editor before delivery. The excerpts cannot verify the entire track or identify an unknown encoding.</p>
     <p><a href="utf8/?example=replacement#convert-title">Try a readable UTF-8 file containing a saved replacement character</a>. The warning shows an excerpt around the first <code>�</code>, even if it is well past the first cue. If it was not intentional, work from a copy made before the character was replaced.</p>
+    <p id="unexpected-nul-in-paste"><strong>“Unexpected NUL” is a different problem.</strong> An invisible NUL (<code>U+0000</code>) can survive a copy even when the words look right. The <a href="/caption-preflight/">local SRT checker</a> stops and reports the physical line for pasted text; it does not guess the original encoding or make a partial report. Reopen the original in the editor that wrote it, export a new SubRip file as UTF-8, then check that file. A NUL alone does not prove the source was UTF-16.</p>
   </section>
   <section>
     <h2>2. The .srt name doesn’t match the subtitle format</h2>

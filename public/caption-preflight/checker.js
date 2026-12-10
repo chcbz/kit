@@ -116,6 +116,11 @@ const CaptionPreflight = (() => {
     const videoEndMs=videoEnd?ms(videoEnd):0;
     if (videoEnd && !(videoEndMs>0)) throw Error('Enter the final video duration as HH:MM:SS,mmm, or leave it blank.');
     if (typeof raw !== 'string' || raw.length>MAX_BYTES || (!fileEncoding && new TextEncoder().encode(raw).length>MAX_BYTES)) throw Error('Use an SRT up to 512 KiB.');
+    const nul=raw.indexOf('\u0000');
+    if(nul!==-1){
+      const line=raw.slice(0,nul).split(/\r\n|\r|\n/).length;
+      throw Error('Unexpected NUL character on physical line '+line+'. Re-export the original subtitles as UTF-8 text, then check that copy.');
+    }
     const blocks = blockSpans(raw);
     if (!blocks.length) throw Error('Choose a non-empty SRT or try the example.');
     if(blocks.length>MAX_BLOCKS) throw Error('Please split the file into batches of at most 5,000 cues.');

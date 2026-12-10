@@ -544,7 +544,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/tilejson-vector-layer-zoom-check/':'2026-12-07',
   'https://kit.chcbz.net/tools/json-locale-dotted-key-collision-review/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html':'2026-12-06',
-  'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-07',
+  'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-10',
   'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/print-spot-plate-name-readback/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html':'2026-12-08',

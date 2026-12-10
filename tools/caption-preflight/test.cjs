@@ -2,6 +2,19 @@ const {test} = require('node:test'), a=require('node:assert/strict'),q=require('
 const blk=(id,start,end,text='A')=>[id,start+' --> '+end,text].join('\n');
 const tick=n=>'00:00:'+String(n).padStart(2,'0')+',000';
 const rules=r=>r.rows.map(i=>i.rule);
+test('pasted NULs block the whole report and cite the physical line without displaying cue text',()=>{
+ for(const sep of ['\n','\r\n','\r']){
+  const clean=['1',tick(0)+' --> '+tick(2),'Sample.','','2',tick(3)+' --> '+tick(6),'Private cue.'].join(sep);
+  const invalid=clean.replace('Private cue.','Private\u0000cue.');
+  a.throws(()=>q.check(invalid),err=>{
+   a.match(err.message,/NUL character on physical line 7\./);
+   a.doesNotMatch(err.message,/Private|cue\./);
+   return true;
+  });
+  a.throws(()=>q.readFileBytes(Buffer.from(invalid)),/Unexpected NUL bytes/);
+  a.deepEqual(q.check(clean).rows,[]);
+ }
+});
 test('nonpositive timings cite physical lines, distinguish direction, and exclude the published pair from usage',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const load=name=>fs.readFileSync(path.join(__dirname,'../../public/caption-preflight',name),'utf8');
