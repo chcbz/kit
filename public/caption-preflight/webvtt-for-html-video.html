@@ -98,6 +98,18 @@ Welcome!</code></pre>
     <section id="cue-ids" aria-labelledby="cue-ids-title">
       <h2 id="cue-ids-title">If captions render but a cue ID points to the wrong cue</h2>
       <p>WebVTT identifiers are optional, but an identifier used in a track must be unique in that file. If you joined several exports that reused the same IDs, <a href="/tools/webvtt-cue-identifier-uniqueness-review/#example">try the repeated-ID example</a> or <a href="cue-ids-example.vtt" download>download the fictional two-cue file</a> to rehearse opening it locally. The report shows lines 3 and 7 without quoting the identifier or captions. Review any CSS or script that references an ID before renaming it. This check is separate from CDN delivery and does not change the track.</p>
+      <h3 id="separate-numbered-webvtt-exports">Check cue IDs again after joining numbered exports</h3>
+      <p>Numbering that is unique within each export can repeat in the combined track. For example, Tero Subtitler’s <a href="https://github.com/URUWorks/TeroSubtitler/blob/10ec57dc8ed3ff61403627418570033645de33dd/TeroSubtitler/subtitleapi/Formats/WebVTT.pas#L1207-L1208">WebVTT writer numbers cues from 1 when Write Cue Identifiers is enabled</a>. That is an export option, not a bug in the editor. This synthetic exercise checks a separate assembly step; it was not exported from Tero.</p>
+      <pre><code>WEBVTT
+
+1
+00:00.000 --&gt; 00:01.000
+Part A caption
+
+1
+00:01.000 --&gt; 00:02.000
+Part B caption</code></pre>
+      <p>Paste the assembled track into the <a href="/tools/webvtt-cue-identifier-uniqueness-review/">local cue ID checker</a>. The track has one header and ordered timings, but the checker reports the repeated ID on lines 3 and 7. Change only the second cue’s ID to <code>2</code> and rerun: there are no repeats. Before renumbering or removing IDs in real files, check whether the delivery specification, a player script, or styling refers to them. Separately verify timing and playback in the final destination.</p>
     </section>
     <section id="cue-order" aria-labelledby="cue-order-title">
       <h2 id="cue-order-title">If a merged WebVTT has cues out of order</h2>
