@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>CSV preview passed, but Save skipped a row</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#preview-save-duplicate</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#preview-save-duplicate</guid>
+      <pubDate>Thu, 10 Dec 2026 08:53:00 +0000</pubDate>
+      <description>Use a fictional CSV and three downloadable readbacks to locate a multiline source record, distinguish preview rejection from a Save skip, and check why a key in the final export does not prove this batch wrote it.</description>
+    </item>
+    <item>
       <title>Two label PDFs with the same BleedBox but different artwork bleed</title>
       <link>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</link>
       <guid>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</guid>

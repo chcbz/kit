@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spreadsheet export handoff: check dates and identifiers before importing · Kit</title>
-<meta name="description" content="Try worked examples for CSV headers repeated inside data, multiline records, dates shifted in Excel, and lost leading zeros before import.">
+<meta name="description" content="Trace skipped rows after CSV import, locate multiline records, and catch repeated headers, shifted Excel dates or lost leading zeros with downloadable examples.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Spot export problems that a row count can miss">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>[data-kit-id="spreadsheet-export-guide"] pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js?v=spreadsheet-refresh1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-preview-save1"></script>
 <main data-kit-id="spreadsheet-export-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce and data tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Read the export back before sending the same file to another team</h1>
@@ -34,7 +34,7 @@
     <h2 id="preview-save-duplicate">A row can pass CSV preview and still be skipped at Save</h2>
     <p>In this fictional customer import, preview rejects <code>C-03</code> on physical line 5. A duplicate <code>C-02</code> appears after preview but before Save. Save creates <code>C-01</code> and skips <code>C-02</code> on physical line 4. The final export contains both keys, even though this batch wrote only one. The prior quoted note spans lines 2–3, so the data-row number is not the source line.</p>
     <ol>
-      <li><a href="csv-preview-save-fictional-source.csv" download>Download the original CSV</a> to check the physical lines. Preserve the preview rejection and Save skip separately; do not put a preview-only row in the submitted list.</li>
+      <li><a href="csv-preview-save-fictional-source.csv" download>Download the original CSV</a> and open it in the <a href="/tools/csv-record-physical-line-locator/#line-locator-file">local CSV line locator</a>. Select <strong>Comma</strong>, enter <code>line=3,data=2,line=5</code> and run. The match for line 3 spans lines 2–3; data record 2 starts on line 4, and the preview rejection is on line 5. These lookups refer to the original file, not positions in the preview. Keep the preview rejection separate from the Save skip.</li>
       <li>Open the <a href="/tools/csv-import-receipt-key-tieout/#worked-example">local receipt checker</a> and load <a href="csv-preview-save-submitted.tsv" download>submitted keys</a>, <a href="csv-preview-save-receipt.tsv" download>the Save receipt</a> and <a href="csv-preview-save-saved.tsv" download>the independent saved export</a>. Enter <code>1</code> as the applied count after loading the files.</li>
       <li>Expect one applied key present and one skipped key present; the latter does not prove a write. The checker’s reported lines refer to its TSV inputs. Use your original data and importer diagnostic to locate CSV line 4 and determine why Save skipped it.</li>
     </ol>

@@ -210,7 +210,7 @@
       '#png-background-palette-exercise','#rounding-plug','#python-field-notes','#catalog-capture-handoff',
       '#locale-handoff','#software-release-handoff','#web-manifest','#woo-update-identity'],
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
-    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows',
+    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#sqlite-join-output'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
