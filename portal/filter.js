@@ -40,6 +40,11 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report',
+   'Find Shopify’s monthly reconciliation report and check a deposit across months','查找 Shopify 月度对账报告、核对跨月到账（英文）',
+   [],q=>/\bshopify\b/.test(q)&&(
+    (/\b(?:monthly|month end|last month)\b|月度|每月|月末/.test(q)&&/\b(?:reconciliation|payout|payments activity) report\b|对账报告|对账单/.test(q))||
+    (/\bpayouts?\b|打款|结算/.test(q)&&/\b(?:next|following) month\b|跨月|下月|下个月/.test(q)&&/\b(?:bank|deposit|arriv\w*|posted)\b|到账|入账/.test(q)))],
   ['/print-size-check/metric-frame-guide.html#a4-to-36x48-poster',
    'Check an A4 raster at 36 × 48 inches: crop versus borders','核对 A4 放大到 36 × 48 英寸的裁切、留边与 PPI（英文）',
    [],q=>/\ba4\b/.test(q)&&/\b36(?:x| x | by )48\b/.test(q)&&/\b(?:print|poster|ppi|dpi|pdf)\b|海报|印刷|放大/.test(q)],

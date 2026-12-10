@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','Where is the Shopify monthly reconciliation report PDF?','Shopify 月度对账报告 PDF 在哪里','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
+ ['commerce','Shopify payout sent in April but bank deposit arrived the next month','Shopify 上月打款下月到账怎么对账','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
  ['print','Can an A4 PDF at 600 dpi print at 36 by 48 inches?','A4 600 DPI 放大到 36×48 英寸海报','/print-size-check/metric-frame-guide.html#a4-to-36x48-poster'],
  ['commerce','bank CSV local amount vs account amount','银行 CSV 本地金额和账户金额不一样','/collections/commerce/bank-csv-import-checklist.html#bank-account-vs-local-currency'],
  ['media','WebVTT duplicate cue identifiers after joining clips','WebVTT 合并后字幕编号重复','/caption-preflight/webvtt-for-html-video.html#separate-numbered-webvtt-exports'],
