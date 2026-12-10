@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','CSV row count matches but quoted newlines changed','CSV 行数相同但引号内换行被改','/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt'],
+ ['commerce','CSV CRLF inside quoted fields becomes LF','CSV 引号内 CRLF 被转成 LF','/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt'],
  ['commerce','bank CSV import missing a transaction','银行 CSV 导入少了一笔','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['commerce','bank CSV invalid date silently dropped','银行 CSV 无效日期被静默跳过','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
