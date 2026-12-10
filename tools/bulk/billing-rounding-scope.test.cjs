@@ -32,6 +32,20 @@ test('native CSV uses physical source positions, ignores breaks and non-billable
  A.match(t.reviewCsv(sample),/^first_csv_line[^\r]+\r\n2,3,1800,5400,1800,3600\r\n6,1,1800,1800,1800,0/);
  A.doesNotMatch(t.reviewCsv(sample)+t.run(sample),/Demo client|Example user|Example A|Design|2026-01/);
 });
+test('trailing empty lines are not records, but blank fields and internal blank rows still fail',()=>{
+ for(const entries of [demo.entries,t.csvDemo]){
+  const input={...demo,entries};
+  const padded={...input,entries:'\uFEFF'+entries.replaceAll('\n','\r\n')+'\r\n\r\n\r'};
+  A.equal(t.run(padded),t.run(input));
+  A.equal(t.reviewCsv(padded),t.reviewCsv(input));
+  A.ok(t.isFictionalRun(padded));
+  A.throws(()=>t.run({...input,entries:entries+'\n\t\n\n'}),/Line 6|CSV line 9/);
+  A.throws(()=>t.run({...input,entries:entries.replace('\n','\n\n')}),/Line 2|CSV line 2/);
+ }
+ A.throws(()=>t.run({...demo,entries:t.csvDemo+'\n,,,,,,,,,,,\n\n'}),/CSV line 9/);
+ A.throws(()=>t.run(data(['g\t'],{entries:'billing_group\tduration_seconds\ng\t\n\n'})),/Line 2/);
+ A.equal(t.isFictionalRun(data(['g\t5\n\n'])),false);
+});
 test('native CSV rejects partial completed records and bad quoting instead of silently dropping hours',()=>{
  const x=entries=>({...demo,entries});
  A.throws(()=>t.run(x(t.csvDemo.replace('0:10:00','0.16'))),/CSV line 2/);

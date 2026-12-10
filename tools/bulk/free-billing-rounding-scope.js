@@ -14,7 +14,12 @@
   'Coffee,,Example A,Demo client,Example user,2026-01-05 10:40:00,2026-01-05 10:45:00,0:05:00,0.0833333333,Yes,Yes,'
  ].join('\n');
  const mode={up:'Up',down:'Down',nearest:'Nearest (ties up)'};
- const norm=x=>String(x??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'');
+ const norm=x=>{
+  const text=String(x??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+  let end=text.length;
+  while(end>0&&text.charCodeAt(end-1)===10)end--;
+  return text.slice(0,end);
+ };
  function csvRecords(s){
   const rows=[];
   let cells=[],value='',quoted=false,closed=false,line=1,first=1;
