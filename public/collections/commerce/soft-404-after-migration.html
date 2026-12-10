@@ -64,6 +64,16 @@
 <p>Keep the list of approved simple URL pairs independent of both the baseline and revised maps. If both maps omit the same legacy PDF or page, a comparison of the two maps alone cannot find the omission. <a href="/redirect-desk/sample-review.html#independent-coverage">Try the free three-file example</a> to distinguish a missing path from a changed destination.</p>
 <p>Once the source and destination columns are filled, <a href="/redirect-desk/sample-review.html?via=kit-migration-inventory#review-scope">see the optional US$19 single-file review and sample deliverables</a> if you need a second person to sort the flags. It covers one prepared map up to 500 data records and 20 flagged records, not inventory collection, plugin conversion, the three-file comparison, or live URL testing.</p>
 </section>
+<section id="search-console-redirect-validation" aria-labelledby="search-console-redirect-validation-heading">
+<h2 id="search-console-redirect-validation-heading">Search Console says “Page with redirect”: what to verify before changing the map</h2>
+<p>Search Console’s <a href="https://support.google.com/webmasters/answer/7440203?hl=en">Page indexing report</a> describes the old URL, not whether its replacement was indexed. An intentional redirect is not an indexing error on the old URL. A failed validation result is not enough to tell you whether today’s redirect is broken.</p>
+<ol>
+<li><strong>Start with the approved destination.</strong> For each old URL, record the owner-approved target or the decision to retire it. Do not guess from a similar slug or redirect unrelated URLs to the homepage.</li>
+<li><strong>Capture the old URL, then the target separately.</strong> If the old URL permanently redirects to the approved page and a direct GET for that target returns 200 with the intended content, the redirect can pass even if the source is excluded. A loop, 404 destination or wrong page remains a redirect defect. If the target should be indexed but declares a different canonical or noindex, log a separate target issue.</li>
+<li><strong>Keep the evidence separate.</strong> Save the approved target, observed first status, final URL and status, target canonical and capture time. In Search Console, inspect the intended canonical URL separately. Keep the old redirect out of the sitemap; list only eligible canonical pages. A correct live capture does not prove that Search Console has refreshed.</li>
+</ol>
+<p>Try the <a href="/tools/sitemap-redirect-canonical-capture-check/#migration-canonical-example">fictional redirect and stale canonical comparison</a>: the old 301 is excluded from the sitemap in both cases; only the canonical returned by the new page changes. Use the <a href="/redirect-desk/launch-verification-worksheet.csv" download>launch verification worksheet</a> to record the separate observations.</p>
+</section>
 <section id="next-checks">
 <h2>Next checks once the correct page loads</h2>
 <ul>
