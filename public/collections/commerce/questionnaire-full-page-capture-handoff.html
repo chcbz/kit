@@ -14,6 +14,7 @@
   <article>
     <header><p class="kicker">Web QA · screenshot delivery</p><h1>How to capture a multi-step questionnaire on desktop and mobile</h1>
       <p>A full-page screenshot shows one scrollable state. It can’t show questions that only appear after you select <strong>Next</strong>. Capture each agreed state separately, including the final confirmation when you are allowed to trigger it.</p>
+      <p>Need a second person to check a release? <a href="#one-path-qa-pilot">See the proposed US$75 one-path staging QA pilot</a>.</p>
     </header>
     <section><h2>1. Agree on the path and name the states before you start</h2>
       <p>For a fictional three-state form, use <code>001</code> for Welcome, <code>002</code> for Questions, and <code>003</code> for Confirmation. <a id="capture-example-index" href="questionnaire-capture-index-example.tsv" download>Download the six-row example index</a>. Duplicate the rows for a second branch rather than assuming both paths have the same states. Keep branch sets in separate folders.</p>
@@ -45,6 +46,12 @@
       <h3>Give the next tester a separate retest row</h3>
       <p><a href="onboarding-retest-handoff.tsv" download>Download the retest worksheet with one fictional readback and three blank rows</a>. Copy the original observation ID; don’t overwrite the first tester’s result. Record the build, starting state and wait limit so the two observations can be compared.</p>
       <p>In the worksheet, the second tester reaches Review in 6 seconds, within the original 15-second limit. The original card did not name a build, so the tester cannot confirm that the builds match. Record <strong>Not reproduced in this run</strong>, not “fixed.” If the retry could not be attempted, record <strong>Not run</strong> with the blocker instead. Do not retry a submission that was outside the approved scope.</p>
+    </section>
+    <section id="one-path-qa-pilot" aria-labelledby="one-path-qa-title">
+      <h2 id="one-path-qa-title">One staging path, one independent QA report · US$75 pilot</h2>
+      <p>For a release owner who needs a second check of one questionnaire or onboarding path. The proposed fixed scope is one branch with up to five agreed checkpoints, in Chromium at one desktop and one mobile viewport. The mobile run is emulated, not a physical-device test.</p>
+      <p>You get a short report with pass, fail or not-run results, the browser and viewport used, and reproducible steps and redacted screenshots for observed failures. <a href="#onboarding-observation-card">See the fictional report example and retest worksheet</a>. This is not a site-wide audit, a fix, a cross-browser review or a real payment test.</p>
+      <p><a href="mailto:cn00522321@gmail.com?subject=Kit%20staging%20QA%20pilot%20%28US%2475%29">Ask about the US$75 pilot by email</a> (<span>cn00522321@gmail.com</span>). Tell me the path you want checked, the expected final state and your deadline. No credentials, customer data or payment in the first email. I’ll confirm scope, authorization and availability before any testing or charge.</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
