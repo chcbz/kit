@@ -526,7 +526,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/tools/refund-unit-ceiling/':'2026-12-07',
  'https://kit.chcbz.net/tools/woo-csv-variation-parent-preflight/':'2026-12-07',
  'https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html':'2026-12-07',
-  'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-06',
+  'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-10',
   'https://kit.chcbz.net/caption-preflight/':'2026-12-06',
   'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-08',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html':'2026-12-07',
