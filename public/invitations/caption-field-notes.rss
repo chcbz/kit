@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a literal arrow can leave a WebVTT caption blank</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-webvtt-punctuation</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-webvtt-punctuation</guid>
+      <description>Compare a raw arrow, a correctly escaped payload, and one escaped twice. All three tracks use the same timing.</description>
+      <category>File troubleshooting</category>
+    </item>
+    <item>
       <title>A passing SRT does not sign off a final MP4</title>
       <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#shorts-portrait-sidecar</link>
       <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#shorts-portrait-sidecar</guid>

@@ -14,6 +14,17 @@ test('speaker prefixes and line breaks survive overlap and a minute boundary',()
  assert.equal(webvtt.run({src:srt})+'\n',vtt);
 });
 
+test('plain SRT payload is escaped exactly once and matches the public WebVTT fixture',()=>{
+ const fs=require('node:fs'), path=require('node:path');
+ const dir=path.resolve(__dirname,'../../public/caption-preflight');
+ const raw=fs.readFileSync(path.join(dir,'literal-punctuation-raw.vtt'),'utf8').trimEnd().split('\n').at(-1);
+ const expected=fs.readFileSync(path.join(dir,'literal-punctuation-escaped.vtt'),'utf8');
+ const twice=fs.readFileSync(path.join(dir,'literal-punctuation-double-escaped.vtt'),'utf8');
+ const output=webvtt.run({src:'1\n00:00:01,000 --> 00:00:03,000\n'+raw})+'\n';
+ assert.equal(output,expected);
+ assert.notEqual(output,twice);
+});
+
 test('timing-line padding is ignored without trimming caption lines',()=>{
  assert.equal(webvtt.run({src:cue}),'WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nCafé &amp; tea.  \n你好');
  assert.equal(get('subtitle-offset-copy').run({src:cue,offset:500}),'1\n00:00:01,500 --> 00:00:02,500\n'+text);

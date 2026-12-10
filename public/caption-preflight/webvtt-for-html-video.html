@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>How to add SRT captions to HTML video with WebVTT · Kit</title>
-  <meta name="description" content="Convert SRT to WebVTT and add an HTML video track. Troubleshoot missing captions, text/vtt responses, and cross-origin tracks served from a CDN.">
+  <meta name="description" content="Convert SRT to WebVTT and add an HTML video track. Diagnose missing captions, literal punctuation, text/vtt responses, and cross-origin CDN tracks.">
   <link rel="canonical" href="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Subtitles and media","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"WebVTT for HTML video","item":"https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html"}]}</script>
   <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
@@ -31,6 +31,7 @@
     <section id="caption-handoff" aria-labelledby="caption-handoff-title">
       <h2 id="caption-handoff-title">After the track loads, check the format you deliver</h2>
       <ul>
+        <li><strong>A caption vanishes or shows entity spellings:</strong> <a href="#literal-webvtt-punctuation">check how the exporter handles literal punctuation and arrows</a>.</li>
         <li><strong>Delivering WebVTT for the web:</strong> <a href="#written-line-budget">check written line limits in the WebVTT file</a>, then watch the final video with captions on. A successful browser load does not check timing against the audio, caption text, or placement.</li>
         <li><strong>Also handing off an SRT:</strong> <a href="/caption-preflight/?via=kit-webvtt-guide#caption-input-heading">check the original SRT locally for long lines, fast cues and overlaps</a>. The SRT check is free and does not upload the file. Do not feed the converted WebVTT into it.</li>
         <li><strong>Using the same English SRT brief on repeat jobs:</strong> <a href="checklist-sample.html#checklist-pilot">preview the reusable checklist and the optional US$19 scope</a>. It turns one written brief into checks your team can reuse; it does not edit captions, inspect video or certify accessibility.</li>
@@ -47,6 +48,17 @@ Welcome!</code></pre>
       <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
       <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
       <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
+    </section>
+    <section id="literal-webvtt-punctuation" aria-labelledby="literal-webvtt-punctuation-title">
+      <h2 id="literal-webvtt-punctuation-title">Keep literal &lt;, &gt;, &amp; and arrows in WebVTT captions</h2>
+      <p>If a timed cue disappears or its text changes after export, check the <strong>cue payload</strong> separately from the timing line. A literal <code>--&gt;</code> is not allowed in WebVTT cue text. For plain text, escape <code>&amp;</code>, <code>&lt;</code> and <code>&gt;</code> once as <code>&amp;amp;</code>, <code>&amp;lt;</code> and <code>&amp;gt;</code>. Leave the timing line’s <code>--&gt;</code> untouched.</p>
+      <p>These three one-cue tracks have the same timing. Read the file bytes and compare the browser’s decoded text, not just whether the HTTP request succeeds:</p>
+      <ul>
+        <li><a href="literal-punctuation-raw.vtt" download>Raw payload</a>: in Chromium the track loads and the timed cue is present, but its displayed text is empty.</li>
+        <li><a href="literal-punctuation-escaped.vtt" download>Escaped once</a>: the text reads <code>Plan &lt;b&gt;beta&lt;/b&gt; &amp; review --&gt; approve.</code>; the brackets and tag-like text are visible, not bold markup.</li>
+        <li><a href="literal-punctuation-double-escaped.vtt" download>Escaped twice</a>: the cue loads but entity spellings such as <code>&amp;lt;</code> appear in the caption.</li>
+      </ul>
+      <p>Use this rule when exporting <em>plain text</em>, not as a blanket replacement across an existing WebVTT file: authored cue tags such as <code>&lt;i&gt;</code> and the timing syntax serve a purpose. If your source is plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">convert your own file locally</a>; this converter treats styling markup in the source as literal text. See the <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-text">cue-text specification</a>.</p>
     </section>
     <section id="format-word-in-dialogue">
       <h2>When a caption contains the word “WEBVTT”</h2>
