@@ -112,6 +112,16 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
     </ol>
     <p>In a <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7454833992">public test report using these two fixtures</a>, Structmint’s maintainer reported zero extracted rows in v1 and all four rows per edition plus the two expected cell changes in v1.1. That is the maintainer’s report, not a Kit integration or a guarantee for other PDFs. The local checker tests key uniqueness in a supplied table; it does not extract PDF tables, pair versions or monitor URLs.</p>
   </section>
+  <section id="single-rule-wrapped-description">
+    <h2>A wrapped description can start where you expect the code</h2>
+    <p>These two fictional one-page schedules have a single rule under the header and the same two service codes and rates. The only visible difference is where <code>includes basic follow-up</code> starts: under <strong>Description</strong> in the <a href="pdf-wrap-indented.pdf" download>indented control (PDF)</a>, and under <strong>Code</strong> in the <a href="pdf-wrap-left-edge.pdf" download>left-edge case (PDF)</a>. Both are text-layer PDFs.</p>
+    <ol>
+      <li>Run <code>pdftotext -layout</code> on each PDF. The prose line shifts left, but the two printed code/rate pairs stay <code>001 / 12.50</code> and <code>002 / 27.50</code>. Do not recognize the first token of the prose as another service code.</li>
+      <li>Keep that original line, its page reference and its observed placement in the extraction evidence. The author of this fixture intended it as part of the description for <code>001</code>; in a real file, placement alone does not establish whether prose at the left edge is a continuation or a note. If the receiver cannot tell, flag it for review rather than silently folding or dropping it.</li>
+      <li>After that association is independently confirmed, a comparison by service code should report no changes in rates or keys. A missing prose line is still an extraction defect in this test, even if the rate comparison passes.</li>
+    </ol>
+    <p>The <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7469488514">public discussion about single-rule tables</a> distinguishes raw extraction from an optional pre-diff fold. The above checks use the fixture PDFs and local text extraction, not that service.</p>
+  </section>
   <h2>Try a local baseline first</h2>
   <p>With Poppler installed, run <code>pdftotext -enc UTF-8 -nopgbrk "input.pdf" "input.txt"</code>. Use a fresh output name. The <a href="https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html">Poppler manual</a> describes the default reading-order mode and the alternative <code>-layout</code> mode. <code>-nopgbrk</code> removes form-feed separators; it does not remove all visible page headers or guarantee sentence-level reflow. Compare the TXT to the PDF before handing it off.</p>
   <p>In our separate test with pypdf 6.12.2, plain extraction kept the two clean sentences, kept both line-end hyphens and repeated headers in the wrapped sample, and returned the table as one cell per line. Layout mode showed table columns in this fixture, but that is not a guarantee on other PDFs.</p>
