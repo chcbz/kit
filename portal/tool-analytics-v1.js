@@ -211,7 +211,7 @@
       '#locale-handoff','#software-release-handoff','#web-manifest','#woo-update-identity'],
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
     'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
-      '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe'],
+      '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe','#csv-parser-acceptance-receipt'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#sqlite-join-output'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
@@ -345,7 +345,7 @@
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
       (signoffLaunchExample && (location.search === '?example=launch-scope' || entry !== null))
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
-    : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
+    : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#single-rule-wrapped-description', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
     ? entry === 'kit_webvtt_guide' || ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
