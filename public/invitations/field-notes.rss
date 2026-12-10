@@ -10,7 +10,7 @@
       <title>A successful redirect can still land in the wrong language</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</guid>
-      <description>Run a fictional loopback test with three legacy URL variants. Both rules return 301 then 200; only the query-aware run sends all visitors to their approved destinations.</description>
+      <description>Run a fictional loopback test with three legacy URL variants. Both rules return 301 then 200; only the query-aware run sends all visitors to their approved destinations. The companion &lt;a href="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wrangler-pages-query-redirect"&gt;Cloudflare Pages test&lt;/a&gt; reproduces the distinction in Wrangler and includes a six-row launch verification worksheet.</description>
       <category>Migration checks</category>
     </item>
     <item>
