@@ -26,6 +26,14 @@
       <li><strong>Identify one payout before summing transactions.</strong> Match the payout ID, currency and account, then use only the activity assigned to that payout. The <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ShopifyPaymentsPayout">Shopify Payments payout reference</a> gives distinct fields for the issue time, status and net amount. Refunds, fees and adjustments can change the net. An order date or a similar amount does not establish membership.</li>
       <li><strong>Match the bank entry independently.</strong> Compare the transfer reference when available, currency and receiving account. Enter the observed amount only after identifying the entry. If no matching deposit is visible, leave the bank comparison open; a platform status or expected date is not a bank statement.</li>
     </ol>
+    <section aria-labelledby="what-to-review">
+      <h2 id="what-to-review">What should I check when the numbers differ?</h2>
+      <ul>
+        <li><strong>Sales report vs. payout:</strong> Check which payment methods and dates are included. Use the payout’s own transaction detail, not a second export of the same order list.</li>
+        <li><strong>One payout vs. no identifiable deposit:</strong> Keep the issue date, transfer reference if present, and receiving account as a private lookup checklist. Do not enter an expected payout as the bank amount. You can still check row arithmetic while leaving the bank amount blank.</li>
+        <li><strong>Deposit matches but an individual row looks wrong:</strong> Review the row against its own gross amount and fee. The example below shows why comparing only the batch total can miss two errors.</li>
+      </ul>
+    </section>
     <section aria-labelledby="fictional-payout">
       <h2 id="fictional-payout">Example: the deposit ties, but two rows are wrong</h2>
       <p>In this fictional shop, the same order list contains 142.00 in card sales and 120.00 in cash-on-delivery orders. Keep the 120.00 out of the card payout check. The identified card batch contains the two card sales and a −20.00 refund; after 5.00 in fees its calculated net is 117.00.</p>
