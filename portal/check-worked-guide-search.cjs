@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','bank CSV import missing a transaction','银行 CSV 导入少了一笔','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
+ ['commerce','bank CSV invalid date silently dropped','银行 CSV 无效日期被静默跳过','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
  ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
  ['commerce','Shopify variant belongs to the wrong product','Shopify 变体归错商品怎么核对','/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review'],
