@@ -1,0 +1,7 @@
+fixture,source_url,approved_destination_url,approved_language,observed_first_status,observed_final_url,observed_final_status,observed_language,outcome
+static-redirect,https://old.example.invalid/shipping,https://new.example.invalid/en/help/shipping,en,301,https://new.example.invalid/en/help/shipping,200,en,pass
+static-redirect,https://old.example.invalid/shipping?lang=en,https://new.example.invalid/en/help/shipping,en,301,https://new.example.invalid/en/help/shipping?lang=en,200,en,query-retained-confirm-policy
+static-redirect,https://old.example.invalid/shipping?lang=de,https://new.example.invalid/de/help/shipping,de,301,https://new.example.invalid/en/help/shipping?lang=de,200,en,wrong-language
+pages-function,https://old.example.invalid/shipping,https://new.example.invalid/en/help/shipping,en,301,https://new.example.invalid/en/help/shipping,200,en,pass
+pages-function,https://old.example.invalid/shipping?lang=en,https://new.example.invalid/en/help/shipping,en,301,https://new.example.invalid/en/help/shipping,200,en,pass
+pages-function,https://old.example.invalid/shipping?lang=de,https://new.example.invalid/de/help/shipping,de,301,https://new.example.invalid/de/help/shipping,200,de,pass
