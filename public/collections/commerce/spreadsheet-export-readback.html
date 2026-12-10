@@ -20,6 +20,16 @@
   <h1>Read the export back before sending the same file to another team</h1>
   <p>Working with bank data? Start with the <a href="/collections/commerce/bank-csv-import-checklist.html">bank CSV import reconciliation checklist</a> to pick the relevant check before or after import.</p>
   <p>Did the import report success but some records seem missing? <a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Compare submitted keys, per-row receipts and an independent saved export</a>. Download a handoff with only source lines and issue codes.</p>
+  <section aria-labelledby="frappe-books-import-readback">
+    <h2 id="frappe-books-import-readback">Frappe Books CSV import: a source invoice group label is not a saved invoice number</h2>
+    <p>The <a href="https://docs.frappe.io/books/import-wizard">Frappe Books Import Wizard guide</a> says the wizard creates new entries only. Rows with the same source <strong>Invoice No</strong> are grouped into one entry, which is then named from the number series (for example, <code>SINV-1001</code>). Count invoice groups, not item rows, and do not compare a source label such as <code>A</code> directly with the generated invoice number.</p>
+    <ol>
+      <li>Retain the import summary and any failed-entry details before clearing the wizard. The documented <strong>Show me</strong> shortcut opens the new-entry list only when no entry failed.</li>
+      <li>Check the saved invoices in the relevant list/export. Use a reference you confirmed exists on both sides or a mapping you verified independently. Check that the readback covers the intended batch, including drafts if you kept the imported records as drafts.</li>
+      <li>Mark a key missing from that readback as <em>not observed</em>, not as a failed write. If there is no reliable mapping, leave the comparison unresolved. For each matched invoice, check the fields that matter separately: a key match does not verify item quantities or prices.</li>
+    </ol>
+    <p><a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Try the two-key comparison in your browser</a>: two reported applied keys, one observed key. It uses fictional files with comparable keys, not a Frappe Books export or an integration test.</p>
+  </section>
   <section aria-labelledby="wix-import-readback">
     <h2 id="wix-import-readback">Wix store to store: an import without errors is not a verified catalog</h2>
     <p>Start with a small batch of physical products and a known variant. Save the source export, the destination’s <a href="https://support.wix.com/en/article/wix-stores-importing-products-to-wix-stores">blank Wix import template for another store</a>, and the exact file submitted. Wix documents a limit of 5,000 <em>rows</em> per CSV, not 5,000 products; product and variant rows take space in the same file. The product <code>handleId</code> is shared with its variants, so it is not by itself a unique variant key.</p>
