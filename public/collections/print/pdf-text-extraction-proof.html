@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF to plain text: three checks before you deliver the TXT | Kit</title>
-<meta name="description" content="Try downloadable PDF and TXT examples to catch lost hyphens and hidden characters. Compare two pinned public PDFs and check text locally.">
+<meta name="description" content="Use downloadable examples to check lost hyphens and hidden characters after PDF extraction, then match PDF filenames to spreadsheet rows before handoff.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Check hidden characters and lost hyphens after PDF to TXT">
@@ -18,6 +18,7 @@
   <nav aria-label="Related pages"><a href="/collections/print/">Print tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>PDF to plain text: check the output before you deliver it</h1>
   <p>Selectable text is a good starting point, not proof that the TXT has the right words or reading order. Try these three fictional PDFs locally. This page does not convert, upload or read a file you choose.</p>
+  <p>Delivering a spreadsheet rather than TXT? <a href="#pdf-filename-row-coverage">Check that each expected PDF has exactly one delivery row</a> before comparing the extracted fields.</p>
   <ol>
     <li>
       <strong>Control: two complete sentences.</strong> <a href="text-proof-clean.pdf" download>Download the clean PDF</a>. Your TXT should contain “The box is sealed.” followed by “The label is ready.” If either is missing, stop before applying cleanup.
@@ -121,6 +122,18 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
       <li>After that association is independently confirmed, a comparison by service code should report no changes in rates or keys. A missing prose line is still an extraction defect in this test, even if the rate comparison passes.</li>
     </ol>
     <p>The <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7469488514">public discussion about single-rule tables</a> distinguishes raw extraction from an optional pre-diff fold. The above checks use the fixture PDFs and local text extraction, not that service.</p>
+  </section>
+  <section id="pdf-filename-row-coverage">
+    <h2>PDF to Excel handoff: match filenames, not just the row count</h2>
+    <p>A delivery can have one row per expected PDF on paper and still repeat one file or omit another. Keep an independent inventory from the original folder. Export the sheet you will actually hand over and compare its filename column to that inventory. If subfolders can contain the same basename, agree on relative paths as the keys before extraction.</p>
+    <p><a href="pdf-filename-expected.csv" download>Download the fictional inventory (CSV)</a> and <a href="pdf-filename-delivered.csv" download>the fictional spreadsheet export (CSV)</a>. These files are hand-written controls, not customer data or output from a PDF extractor. Both lists have four entries:</p>
+    <ul>
+      <li><code>policy-001.pdf</code> has two delivery rows, so neither row is automatically authoritative.</li>
+      <li><code>policy-002.pdf</code> and <code>policy-0007.pdf</code> have no delivery row. <code>policy-7.pdf</code> is an unexpected name, not an automatic match for <code>policy-0007.pdf</code>.</li>
+      <li><code>policy-015.pdf</code> matches exactly once, but the effective date is blank. Verify the requested title, policy number and date against the original PDF separately; a unique filename does not verify extraction accuracy.</li>
+    </ul>
+    <p>For a small real batch, use the <a href="/tools/csvw-composite-foreign-key-coverage/#input-heading">local tuple coverage checker</a> with width <code>1</code>, a one-cell string tuple per inventory entry and a separate list of delivered filename tuples. Retain repeated names. Run inventory → delivery for missing or ambiguous files, then reverse the lists to find unexpected delivery rows. A reverse match does not clear a duplicate found on the first run. The checker uses exact text; it does not open PDFs or Excel, infer aliases, or compare the extracted fields.</p>
+    <p>For a large batch, do the same bidirectional count with your local spreadsheet or script across both complete lists. If you split the work, partition both lists by the same agreed key, not by row ranges: a duplicate can otherwise appear once in each batch. Keep missing filename cells separate from unmatched nonblank keys.</p>
   </section>
   <h2>Try a local baseline first</h2>
   <p>With Poppler installed, run <code>pdftotext -enc UTF-8 -nopgbrk "input.pdf" "input.txt"</code>. Use a fresh output name. The <a href="https://manpages.debian.org/bookworm/poppler-utils/pdftotext.1.en.html">Poppler manual</a> describes the default reading-order mode and the alternative <code>-layout</code> mode. <code>-nopgbrk</code> removes form-feed separators; it does not remove all visible page headers or guarantee sentence-level reflow. Compare the TXT to the PDF before handing it off.</p>
