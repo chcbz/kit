@@ -1,0 +1,15 @@
+CSV error position — support handoff
+
+Unchanged export revision (non-sensitive internal label):
+Importer / version:
+Delimiter and encoding used by the importer:
+Importer numbering (physical line / record / data row / unknown):
+Reported position:
+If this is an excerpt: original line of its first complete record:
+Locator's matched position or "unresolved":
+Expected behaviour, without source values:
+
+Attach a position-only line map if there is more than one error.
+Do not attach the original file or include customer data, filenames,
+account IDs or an error excerpt containing input values.
+Confirm the same unchanged export before using these positions.
