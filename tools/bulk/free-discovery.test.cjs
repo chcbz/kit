@@ -1370,6 +1370,22 @@ test('a fictitious April 31 is not evidence for the opposite bank date order',()
   assert.match(t.reviewCsv(statementDateInvalid),/4,4,4,error,invalid_calendar_date\r\n$/);
   assert.doesNotMatch(t.reviewCsv(statementDateControl),/invalid_calendar_date/);
 });
+test('bank date findings preserve the whole invalid multiline record and redact values',()=>{
+  const t=tools.get('csv-bank-date-order-preflight');
+  const lines=['Date,Description,Amount,Reference','04/19/2026,Fictional control,5.00,DEMO-A',
+    '31/04/2026,"Fictional memo','continued",77.31,DEMO-B','04/07/2026,Fictional ambiguous,55.19,DEMO-C'];
+  for(const newline of ['\n','\r\n']){
+    const input={data:lines.join(newline)+newline,column:'Date',delimiter:'comma',format:'mdy'};
+    const summary=t.run(input);
+    assert.match(summary,/Data records checked: 3\. Empty physical records skipped: 0\. Errors: 1\. Ambiguity warnings: 1\./);
+    assert.match(summary,/Record 3 \(physical lines 3–4, error\): not a valid calendar date/);
+    assert.match(summary,/Record 4 \(physical line 5, warning\): valid in both slash orders/);
+    assert.match(summary,/DD\/MM only 0; MM\/DD only 1; meaning changes if swapped 1/);
+    assert.doesNotMatch(summary,/Fictional|continued|77\.31|55\.19|DEMO-|31\/04\/2026/);
+    assert.equal(t.reviewCsv(input),'source_record,start_line,end_line,level,issue\r\n'+
+      '3,3,4,error,invalid_calendar_date\r\n4,5,5,warning,ambiguous_day_month\r\n');
+  }
+});
 test('shared product URL review exports only original positions and fixed codes',()=>{
   const t=tools.get('catalog-shared-product-url-variant-review');
   const source='product_url\tvariant_key\nhttps://example.invalid/catalog?ref=PRIVATE\t=PRIVATE\n'+

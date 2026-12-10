@@ -11,6 +11,7 @@
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <style>[data-kit-id="bank-import-guide"] pre{max-width:100%;overflow-x:auto}</style>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-guides2"></script>
 </head>
 <body>
@@ -26,12 +27,23 @@
     <h2 id="before-import">Before import: choose the check that matches the symptom</h2>
     <ul>
       <li><strong>The bank sent an Excel workbook:</strong> <a href="#bank-workbook-statement-tab">confirm the transaction tab and header</a> before saving that sheet as CSV.</li>
-      <li><strong>Dates switch months or look valid both ways:</strong> <a href="/tools/csv-bank-date-order-preflight/#example">Check the original slash dates</a> against the source's convention. If both interpretations are still plausible, <a href="/tools/bank-csv-monthly-date-shift-review/#example">compare monthly counts and totals</a> before choosing. Do not guess from the spreadsheet locale.</li>
+      <li><strong>Dates switch months or look valid both ways:</strong> <a href="/tools/csv-bank-date-order-preflight/#example">Check the original slash dates</a> against the source's convention. If both interpretations are still plausible, <a href="/tools/bank-csv-monthly-date-shift-review/#example">compare monthly counts and totals</a> before choosing. Do not guess from the spreadsheet locale. For a quoted memo that spans lines, <a href="#multiline-date-reject">find the complete rejected record in the source</a>.</li>
       <li><strong>The statement month differs from the transaction month:</strong> <a href="/tools/bank-csv-posted-date-cutoff-review/?via=kit-bank-guide#example">Check the same period using the transaction and posted date columns</a>. Confirm which date the report uses and make sure the export includes rows near both boundaries.</li>
       <li><strong>Amounts look wrong or a row has both debit and credit:</strong> <a href="/tools/csv-signed-amount-format-preflight/#example">Check a signed amount column</a> or <a href="/tools/csv-debit-credit-column-preflight/#example">check separate debit and credit columns</a>. Do not use the bank's decimal mark as the field separator by default. If a database cast succeeds but the total changes, <a href="#duckdb-decimal-preflight">try the DuckDB decimal exercise</a>.</li>
       <li><strong>Everything imports as money in:</strong> if there is one amount column and a separate label such as Debit or Credit, <a href="/tools/bank-csv-amount-direction-preflight/#example">compare the direction-aware and raw totals</a>. Check the labels against the source account; don't apply the sign twice.</li>
       <li><strong>The full export does not tie to the statement:</strong> <a href="/tools/bank-statement-export-balance-tieout/#example">Compare opening and closing balances</a> with all posted credits and debits. If balances are included per row, also check the running steps in source order.</li>
     </ul>
+  </section>
+  <section aria-labelledby="multiline-date-reject">
+    <h2 id="multiline-date-reject">Find the whole rejected transaction, not just its first CSV line</h2>
+    <p>A quoted bank memo can span two lines without creating an extra transaction. Paste this fictional CSV as written into the <a href="/tools/csv-bank-date-order-preflight/">bank CSV date-order check</a>. Use the column <code>Date</code>, comma separator, and <strong>MM/DD/YYYY</strong>.</p>
+    <pre>Date,Description,Amount,Reference
+04/19/2026,Fictional control,5.00,DEMO-A
+31/04/2026,"Fictional memo
+continued",77.31,DEMO-B
+04/07/2026,Fictional ambiguous,55.19,DEMO-C</pre>
+    <p>Expect one invalid-calendar-date error for physical lines <strong>3–4</strong>, then one ambiguity warning for line <strong>5</strong>. The first data record, on line 2, is the only month-first evidence. The findings CSV gives the line ranges and issue codes without the dates, amounts, memos or references.</p>
+    <p>When checking a real import, use those source positions to find the entire transaction. Reconcile the accepted and rejected records against the destination separately. A date warning is not proof that a transaction was skipped, and a successful banner is not proof it was saved.</p>
   </section>
   <section aria-labelledby="bank-workbook-statement-tab">
     <h2 id="bank-workbook-statement-tab">A workbook’s first tab may not contain the transactions</h2>
