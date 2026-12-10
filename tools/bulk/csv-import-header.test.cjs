@@ -3,6 +3,24 @@ const test=require('node:test'),assert=require('node:assert/strict');
 require('./free-csv-delivery-handoff.js');
 const tool=KitPack.find(x=>x.id==='csv-import-header-collision-review');
 const match=KitPack.find(x=>x.id==='postgres-copy-csv-header-match-review');
+test('one-column parses suggest alternative separators without treating them as settings or findings',async()=>{
+ const input={data:'hidden;hidden\r\n1;2',delimiter:'comma',observed:'alias\talias'};
+ const header='column,first_column,issue\r\n';
+ const output=tool.run(input);
+ assert.match(output,/Columns: 1; findings: 0/);
+ assert.match(output,/Source separator check: .*Semicolon \(2 columns\)/);
+ assert.match(output,/Importer separator check: .*Tab \(2 columns\)/);
+ assert.doesNotMatch(output,/hidden|alias/);
+ assert.equal(tool.reviewCsv(input),header+'1,,observed_label_changed\r\n');
+ assert.match(tool.run({...input,delimiter:'semicolon',observedDelimiter:'tab'}),/Columns: 2; findings: 1/);
+ assert.doesNotMatch(tool.run({...input,delimiter:'semicolon',observedDelimiter:'tab'}),/separator check/);
+ assert.match(tool.run({data:'one;two\tthree\tfour',delimiter:'comma'}),/Semicolon \(2 columns\) or Tab \(3 columns\)/);
+ for(const data of ['"Hidden; still one"','id\n1;2','"Hidden, keep it\ninside; a multiline field"','only_one']){
+   assert.doesNotMatch(tool.run({data,delimiter:'comma'}),/separator check/);
+ }
+ assert.doesNotMatch(tool.run({data:'sep=,\nValue;Title',delimiter:'excel-comma'}),/separator check/);
+ assert.equal(await tool.readCsvHeader(new Blob([input.data]),input),'hidden;hidden');
+});
 test('leading Excel separator declaration needs explicit agreement and preserves physical selections',async()=>{
  const input={data:'\ufeffsep=;\r\n"Private\r\nLabel";"Private\nLabel"\r\n1;2',delimiter:'excel-semicolon',observed:'Alias;Alias'};
  const result=tool.runWithLocalPositions(input);

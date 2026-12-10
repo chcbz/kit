@@ -1584,6 +1584,21 @@ function csvHeaderReview({data,delimiter,matching='exact'}){
   return {header,findings,lineOffset:layout.lineOffset};
 }
 const importerHeaderMode=({delimiter,observedDelimiter})=>observedDelimiter&&observedDelimiter!=='source'?observedDelimiter:delimiter;
+function oneColumnSeparatorHint(data,mode,width){
+  if(width!==1)return '';
+  const layout=csvHeaderLayout(data,mode);
+  if(layout.lineOffset)return ''; // An explicit Excel declaration already fixes the separator.
+  const candidates=[];
+  for(const [label,separator] of [['Comma',','],['Semicolon',';'],['Tab','\t']]){
+    if(separator===layout.sep)continue;
+    // Strictly reparse only the header. Separators within quoted values are not evidence.
+    let count;
+    try{count=records(layout.data,separator,false,true)[0]?.fields;}
+    catch{continue;}
+    if(count>1&&count<=2000)candidates.push(label+' ('+count+' columns)');
+  }
+  return candidates.length?'Other separators would parse this as '+candidates.join(' or ')+'. Confirm the export settings; if you change the separator, reopen any loaded file.':'';
+}
 function importHeaderReadback(input,source){
   const {observed}=input;
   const raw=String(observed??'');
@@ -2284,14 +2299,18 @@ globalThis.KitPack=[
    runWithLocalPositions(input,includePositions=true){
      const {header,findings,lineOffset}=csvHeaderReview(input);
      const compared=importHeaderReadback(input,header);
+     const sourceHint=oneColumnSeparatorHint(input.data,input.delimiter,header.fields);
+     const importerHint=compared&&oneColumnSeparatorHint(input.observed,importerHeaderMode(input),compared.width);
      const text=['Columns: '+header.fields+'; findings: '+findings.length+'.',
       ...(lineOffset?['Source: skipped the leading Excel separator directive; header starts on physical line 2.']:[]),
       ...((header.cells[0]==='HEADER'&&sectionCode(header.cells[1]))?['This looks like a framed CSV section. The first-record check does not validate later sections.']:[]),
       ...(header.fields===1?['Only one column parsed; verify the selected separator if the CSV has more columns.']:[]),
+      ...(sourceHint?['Source separator check: '+sourceHint]:[]),
       ...findings.slice(0,80).map(([column,first,issue])=>'Column '+column+': '+(first?(issue==='duplicate_generated_header'?'collides with column '+first+' after generating a label for a blank header':(issue==='duplicate_exact_header'?'exact duplicate of column ':'matches after the selected normalization at column ')+first):issue==='empty_normalized_header'?'empty after punctuation normalization':'blank header')+'.'),
       ...(findings.length>80?['First 80 shown; download positions for all findings.']:[]),
       ...(compared?['','Observed importer header: '+compared.width+' columns; source: '+header.fields+'.',
         ...(compared.width===1&&header.fields>1?['Only one importer column parsed; verify its separator if the export contains multiple columns.']:[]),
+        ...(importerHint?['Importer separator check: '+importerHint]:[]),
         ...(compared.lineOffset?['Importer: skipped the leading Excel separator directive; header starts on physical line 2.']:[]),
         ...(compared.width===header.fields?[]:['Widths differ. Positions are not a field mapping; one insertion or removal can shift the rest.']),
         'Compared positionally: '+compared.findings.length+' changed or unmatched positions.',
