@@ -57,7 +57,7 @@ stopifnot(
           <li>Compare those positions with the names in the data frame you will actually use. Confirm what each duplicate column means with the data owner before selecting it by position or assigning a new name.</li>
           <li>Read back an independently known value from each selected column. A unique set of names and an unchanged row count do not prove that your report reads the intended amount.</li>
         </ol>
-        <p>To compare headings without uploading the CSV, paste the original header as the source and <code>sku,Amount,Amount.2,Amount.1</code> as the observed import in the <a href="/tools/csv-import-header-collision-review/#importer-readback">local CSV header checker</a>. It reports header differences, not what any column means or whether its data survived.</p>
+        <p>To compare headings without uploading the CSV, paste <code>sku,Amount,Amount,Amount.1</code> as the source in the <a href="/tools/csv-import-header-collision-review/#importer-readback">local CSV header checker</a>. Expand <strong>Compare the header the importer actually returned</strong> and paste <code>sku,Amount,Amount.2,Amount.1</code> as the observed header. The checker locates the change at column 3; it cannot tell you what that column means or whether its data survived.</p>
       </section>
       <footer>
         <p>References: <a href="https://stat.ethz.ch/R-manual/R-devel/library/utils/html/read.table.html">base R import and <code>check.names</code></a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/make.unique.html"><code>make.unique</code></a> · <a href="https://rweekly.org/">R Weekly</a> · <a href="/invitations/field-notes.rss">Kit Field Notes (RSS)</a>.</p>
