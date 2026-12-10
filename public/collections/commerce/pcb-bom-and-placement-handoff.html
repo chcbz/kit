@@ -11,6 +11,16 @@
   <h1>Check what gets fitted before checking where it goes</h1>
   <h2>1. Confirm the exact references for this build</h2>
   <p>Copy BOM designators and approved FIT or DNP intent into the first TSV, then open the native KiCad placement CSV or ASCII POS directly or supply a one-column TSV. Use the same board revision, assembly option and single-board scope. <a href="/tools/pcb-bom-placement-designator-check/#example">Try the fictional BOM/CPL mismatch</a> or <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-placement.csv" download>download the native placement sample</a>. One DNP is in the placement list, one fitted part is missing, and a test point has no BOM row. This check does not read positions or edit files.</p>
+  <h3 id="kicad-ascii-pos-readback">Reproduce the check with an original KiCad ASCII .pos file</h3>
+  <ol>
+    <li><a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-placement.pos" download>Download the fictional KiCad ASCII .pos</a>, then <a href="/tools/pcb-bom-placement-designator-check/#kicad-csv-placement">open it in the KiCad CSV or POS picker</a> without converting it.</li>
+    <li>Paste these four tab-separated rows in the BOM box:</li>
+  </ol>
+  <pre>designators&#9;intent
+R1,R2&#9;FIT
+C1&#9;DNP
+U1&#9;FIT</pre>
+  <p>Run the check and choose <strong>Download line-only CSV</strong>. The report should show <code>dnp_in_placement</code> at BOM line 3 and POS line 8, <code>fit_missing</code> at BOM line 4, and <code>not_in_bom</code> at POS line 9. The <code>placement_pos_lines</code> column counts physical lines from the original export, including its header. This checks which references appear; it does not validate positions, rotation, or assembly readiness.</p>
   <h3 id="line-only-findings">Share a finding without sharing reference designators</h3>
   <p>A DNP reference in a placement export is a review item, not automatically an error. <a href="https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html#component_placement_files">KiCad can include or exclude it</a>; check the export setting and ask the assembler which convention applies to this build. Keep a missing FIT reference separate from that question.</p>
   <p>Choose <strong>Download line-only CSV</strong> after running the reference check. It contains physical start lines from the BOM TSV and the supplied placement file, plus fixed issue codes. A blank side means no matching entry; <code>2|2</code> means the same reference was entered twice on one grouped line. Count quoted CSV continuations as physical lines when looking up a finding. The example has BOM line 3 and placement line 4 for the DNP conflict. The detailed findings CSV still includes designators.</p>

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Find a DNP reference on the original KiCad ASCII .pos line</title>
+      <link>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-ascii-pos-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-ascii-pos-readback</guid>
+      <pubDate>Thu, 10 Dec 2026 07:09:00 +0000</pubDate>
+      <description>Download a fictional native KiCad ASCII placement export and compare it with the approved BOM intent. The local checker reports an unexpected DNP at original POS line 8 without converting the file or checking coordinates.</description>
+      <category>Assembly handoff</category>
+    </item>
+    <item>
       <title>Why a WebVTT word timestamp disappears after a stray opening bracket</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#inline-timestamp-before-remux</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#inline-timestamp-before-remux</guid>
