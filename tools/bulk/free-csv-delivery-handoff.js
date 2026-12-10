@@ -138,7 +138,8 @@ function locateRecords({data,where,delimiter='comma'}){
     return [m[1],uint(m[2],'Lookup position')];
   });
   const headerExcluded=positions.some(([kind])=>kind==='data'||kind==='nonblank-data');
-  if(headerExcluded&&!mode.startsWith('excel-')&&leadingExcelCsvDirective.test(raw)){
+  const plainSeparatorDirective=!mode.startsWith('excel-')&&leadingExcelCsvDirective.test(raw);
+  if(headerExcluded&&plainSeparatorDirective){
     throw Error('The first line looks like an Excel sep= directive. For header-relative lookups, choose the matching “Allow leading Excel sep=” mode. If it is a literal header, quote the sep= field.');
   }
   const layout=mode.startsWith('excel-')?csvHeaderLayout(raw,mode):{data:raw,sep:dialect(mode),lineOffset:0};
@@ -153,7 +154,8 @@ function locateRecords({data,where,delimiter='comma'}){
   const blanks=a.reduce((n,row)=>n+Number(row.blankLine),0);
   const multiline=a.reduce((n,row)=>n+Number(row.end>row.start),0);
   const summary='Source records: '+a.length+'; physically blank records: '+blanks+'. '+
-    (a[0]?.blankLine?'Header-relative count unavailable: source record 1 is blank.':
+    (plainSeparatorDirective?'Header-relative count unavailable: the first line looks like an Excel sep= declaration. Choose the matching “Allow leading Excel sep=” mode, or quote the sep= field if it is a literal header.':
+      a[0]?.blankLine?'Header-relative count unavailable: source record 1 is blank.':
       'If record 1 is the header: '+(a.length-1)+' data records ('+(a.length-1-blanks)+' excluding physically blank records).')+
     ' Physical lines: '+(a.at(-1)?.end??0)+'; records spanning multiple lines: '+multiline+'.'+
     (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'');

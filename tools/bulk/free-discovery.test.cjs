@@ -1492,6 +1492,18 @@ test('CSV line locator syntax errors keep original physical positions after a se
   assert.throws(()=>tool.runWithLocalPositions({data:'sep=;\r\nid;memo\r\n1;"private\r\nlook"x',where:'data=1',delimiter:'excel-semicolon'}),
     error=>/Physical line 4/.test(error.message)&&error.csvSyntaxPosition.startLine===3&&error.csvSyntaxPosition.inspectLine===4);
 });
+test('CSV line locator does not count an apparent Excel directive as a header in its summary',()=>{
+  const tool=tools.get('csv-record-physical-line-locator');
+  const data='\ufeffsep=;\r\nid;memo\r\n1;"private\r\ncontinuation"\r\n2;ready';
+  const plain=tool.run({data,where:'',delimiter:'semicolon'});
+  assert.match(plain,/Source records: 4.*Header-relative count unavailable: the first line looks like an Excel sep=/);
+  assert.doesNotMatch(plain,/If record 1 is the header|private|continuation/);
+  const line=tool.runWithLocalPositions({data,where:'line=4',delimiter:'semicolon'});
+  assert.match(line.text,/Source record 3: physical lines 3–4/);
+  assert.equal(line.summary,plain);
+  assert.match(tool.run({data,where:'',delimiter:'excel-semicolon'}),/Source records: 3.*2 data records.*Physical lines: 5/);
+  assert.match(tool.run({data:'"sep=";note\r\n1;example',where:'',delimiter:'semicolon'}),/If record 1 is the header: 1 data records/);
+});
 test('CSV line locator selection exposes only positions, excluding unmatched lookups',()=>{
   const tool=tools.get('csv-record-physical-line-locator');
   const input={data:'id,notes\r\n1,"private\r\n\r\ntext"\r\n\r\n2,end',where:'line=3, line=5, record=99, data=3'};
