@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Count failed backlinks without counting a timeout as a 404</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</guid>
+      <pubDate>Thu, 10 Dec 2026 11:30:00 +0000</pubDate>
+      <description>Try a fictional eight-row cutover audit. Three failing links affect two distinct paths; one timeout is unresolved and two rows fall outside the audited host and scheme.</description>
+      <category>Migration QA</category>
+    </item>
+    <item>
       <title>A vector TileJSON source can reach an image loader before zoom matters</title>
       <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#stac-vector-tilejson-as-raster</link>
       <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#stac-vector-tilejson-as-raster</guid>

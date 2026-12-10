@@ -1,0 +1,9 @@
+source_url,scope,path_group,approved_destination_url,observed_result,outcome
+https://old-site.invalid/podcast/old-episode?ref=archive,https-apex,/podcast/old-episode,https://new-site.invalid/podcast/episode,404,fail
+https://old-site.invalid/podcast/old-episode?ref=syllabus,https-apex,/podcast/old-episode,https://new-site.invalid/podcast/episode,404,fail
+https://old-site.invalid/media/slides.pdf,https-apex,/media/slides.pdf,https://new-site.invalid/files/slides.pdf,301 to homepage then 200,fail
+https://old-site.invalid/faq,https-apex,/faq,https://new-site.invalid/faq,No response,unresolved
+https://old-site.invalid/events,https-apex,/events,https://new-site.invalid/events,301 then intended 200,pass
+https://old-site.invalid/start,https-apex,/start,https://new-site.invalid/start,301 then intended 200,pass
+http://old-site.invalid/events,http-apex,/events,https://new-site.invalid/events,Not tested,outside-scope
+https://archive.old-site.invalid/start,other-host,/start,https://new-site.invalid/start,Not tested,outside-scope

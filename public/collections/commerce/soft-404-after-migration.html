@@ -64,6 +64,17 @@
 <p>Keep the list of approved simple URL pairs independent of both the baseline and revised maps. If both maps omit the same legacy PDF or page, a comparison of the two maps alone cannot find the omission. <a href="/redirect-desk/sample-review.html#independent-coverage">Try the free three-file example</a> to distinguish a missing path from a changed destination.</p>
 <p>Once the source and destination columns are filled, <a href="/redirect-desk/sample-review.html?via=kit-migration-inventory#review-scope">see the optional US$19 single-file review and sample deliverables</a> if you need a second person to sort the flags. It covers one prepared map up to 500 data records and 20 flagged records, not inventory collection, plugin conversion, the three-file comparison, or live URL testing.</p>
 </section>
+<section id="backlink-cutover-audit" aria-labelledby="backlink-cutover-title">
+<h2 id="backlink-cutover-title">Audit old backlinks separately from the new sitemap</h2>
+<p>The <a href="https://github.com/DataTalksClub/website/issues/569">DataTalks.Club migration issue</a> documents a gap a sitemap check could not see. It reports 925 HTTPS apex rows: 868 passed the path probe, 56 returned failures and one had no response. The 56 failed rows represented 47 distinct paths. Another 53 rows (HTTP apex or other hosts) were outside that subtotal. These are the maintainers’ reported results, not a Kit retest or a final cutover sign-off.</p>
+<p><a href="/redirect-desk/fictional-backlink-cutover-audit.csv" download>Download the eight-row fictional backlink audit</a>. Filter to <code>https-apex</code> first. You should get six rows: two pass, three fail and one is unresolved. The three failures affect two paths because two published query variants share <code>/podcast/old-episode</code>. The HTTP and other-host rows still need a separate check; they are not passes or failures.</p>
+<ol>
+<li><strong>Keep both counts.</strong> Preserve the raw source URL per linked record, including host, scheme and intentional query parameters. Use distinct paths to estimate repair work, not to replace the original URLs in acceptance.</li>
+<li><strong>Separate timeouts from HTTP errors.</strong> Leave a no-response row unresolved, with no invented status. Recheck it through an authorized route and record a new observation.</li>
+<li><strong>Verify the approved replacement.</strong> Check exact legacy URLs through to the intended content. Confirm query behavior separately. A similar-looking slug, a homepage fallback or a bare-path success does not prove the original link works.</li>
+</ol>
+<p><a href="/redirect-desk/launch-verification-worksheet.csv" download>Record approved targets and observed results</a>. If you already have a filled source-to-target CSV, <a href="/redirect-desk/check.html">preflight the map locally</a> before running live checks. The checker does not crawl these URLs or infer replacement pages.</p>
+</section>
 <section id="search-console-redirect-validation" aria-labelledby="search-console-redirect-validation-heading">
 <h2 id="search-console-redirect-validation-heading">Search Console says “Page with redirect”: what to verify before changing the map</h2>
 <p>Search Console’s <a href="https://support.google.com/webmasters/answer/7440203?hl=en">Page indexing report</a> describes the old URL, not whether its replacement was indexed. An intentional redirect is not an indexing error on the old URL. A failed validation result is not enough to tell you whether today’s redirect is broken.</p>
