@@ -1,0 +1,27 @@
+Single-rule fee schedule — receiver acceptance worksheet
+Use with the two fictional PDFs and pdf-wrap-expected-table.csv.
+This blank worksheet does not assert acceptance of any converter.
+
+Converter and version:
+Settings (including any optional merge or normalization):
+
+For each layout, keep the raw extraction before editing or merging.
+Use Not run / Pass / Fail / Needs review; leave unknown results as Not run.
+
+Indented control (pdf-wrap-indented.pdf, page 1)
+- Raw continuation retained and location recorded: Not run
+- Reviewed table matches all three fields of both expected rows: Not run
+- Evidence or unresolved association:
+
+Left-edge case (pdf-wrap-left-edge.pdf, page 1)
+- Raw continuation retained and location recorded: Not run
+- Reviewed table matches all three fields of both expected rows: Not run
+- Evidence or unresolved association:
+
+Compare reviewed tables by text code, preserving the leading zeros.
+- No added codes, removed codes, or rate changes: Not run
+- Evidence:
+
+If the rates agree but either extraction lost the continuation or cannot
+establish which record owns it, do not mark that extraction as passed.
+For a real delivery, share page and row references rather than client text.

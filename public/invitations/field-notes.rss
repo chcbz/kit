@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A PDF rate comparison can pass after both extractions lose the same text</title>
+      <link>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#single-rule-wrapped-description</link>
+      <guid>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#single-rule-wrapped-description</guid>
+      <pubDate>Thu, 10 Dec 2026 10:24:00 +0000</pubDate>
+      <description>Two fictional fee schedules differ only in where a wrapped description line starts. Compare both extractions with the author-confirmed CSV and record extraction and rate comparison separately on the blank worksheet.</description>
+      <category>PDF handoff</category>
+    </item>
+    <item>
       <title>All SKUs survived, but one Shopify variant landed under the wrong product</title>
       <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review</link>
       <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review</guid>
