@@ -1,0 +1,4 @@
+physical_pdf_page,row_id,expected_id_count_on_page,observed_id_count_on_page,approved_column_name,expected_pdf_value,observed_csv_value,field_result,review_note
+2,D-102,1,1,status,Open,Open,match,Confirmed against the reference for this exercise
+2,D-103,1,1,status,Closed,South,mismatch,Confirmed against the reference for this exercise
+2,D-103,1,1,zone,,Closed,not verified,Reference value deliberately withheld for this exercise
