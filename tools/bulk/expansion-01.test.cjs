@@ -293,9 +293,14 @@ test('payout tie-out detects offsetting row mismatches and supports signed fee c
  const t=commerce.get('payout-itemized-net-tieout'),x=fixture(t);
  assert.equal(t.run(x),t.expected);
  assert.match(t.run({...x,bank:'116.99'}),/Bank amount minus reported total: -0.01/);
+ assert.match(t.run({...x,bank:'116.99'}),/Bank result: The entered bank amount and the supplied reported total differ\./);
+ const clean=t.run({bank:'300.00',src:'row_id\tgross\tfee\treported_net\nA\t100.00\t0.00\t100.00\nB\t200.00\t0.00\t200.00'});
+ assert.match(clean,/Bank result: Amounts agree for the rows supplied\./);
+ assert.match(clean,/does not verify payout membership, export completeness, or bank receipt/);
  const rowsOnly=t.run({...x,bank:''});
  assert.match(rowsOnly,/Rows with net discrepancies: 2[\s\S]*Bank comparison: not run/);
  assert.doesNotMatch(rowsOnly,/Bank amount minus/);
+ assert.match(rowsOnly,/Bank result: Not checked; no bank amount was supplied\./);
  assert.match(t.run({...x,bank:'0'}),/Bank amount minus reported total: -117.00/);
  assert.throws(()=>t.run({...x,bank:'117,00'}),/Bank amount: use a signed amount/);
  assert.equal(t.isFictionalRun({...x,bank:''}),true);

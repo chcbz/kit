@@ -1392,12 +1392,17 @@ globalThis.KitPack=(()=>{
      if(calculated!==net)notes.push('Line '+line+': recomputed '+money(calculated)+' vs reported '+money(net));
      recomputed+=calculated;total+=net;
     }
+    const difference=received===null?null:received-total;
+    const bankStatus=difference===null?'Not checked; no bank amount was supplied.':
+     difference!==0n?'The entered bank amount and the supplied reported total differ.':
+      notes.length?'Amounts agree, but row discrepancies remain.':'Amounts agree for the rows supplied.';
     return ['Rows checked: '+rows.length,'Rows with net discrepancies: '+notes.length,'Recomputed net total: '+money(recomputed),
-     'Reported net total: '+money(total),received===null?'Bank comparison: not run (no bank amount entered).':'Bank amount minus reported total: '+money(received-total),...notes].join('\n');
+     'Reported net total: '+money(total),difference===null?'Bank comparison: not run (no bank amount entered).':'Bank amount minus reported total: '+money(difference),
+     'Bank result: '+bankStatus,'Scope: one independently identified payout only. This check does not verify payout membership, export completeness, or bank receipt.',...notes].join('\n');
    },
    reviewCsv:({src})=>['source_line,issue',...payoutRows(src).flatMap(({line,gross,fee,net})=>
     gross-fee===net?[]:[line+','+(gross-fee>net?'calculated_net_above_reported':'calculated_net_below_reported')])].join('\r\n')+'\r\n',
-   expected:'Rows checked: 3\nRows with net discrepancies: 2\nRecomputed net total: 117.00\nReported net total: 117.00\nBank amount minus reported total: 0.00\nLine 2: recomputed 97.00 vs reported 96.00\nLine 3: recomputed 40.00 vs reported 41.00'},
+   expected:'Rows checked: 3\nRows with net discrepancies: 2\nRecomputed net total: 117.00\nReported net total: 117.00\nBank amount minus reported total: 0.00\nBank result: Amounts agree, but row discrepancies remain.\nScope: one independently identified payout only. This check does not verify payout membership, export completeness, or bank receipt.\nLine 2: recomputed 97.00 vs reported 96.00\nLine 3: recomputed 40.00 vs reported 41.00'},
   {id:'receipt-allocation-leftover-review',title:'Customer payment allocation remainder review',zh:'客户收款分摊余额复核',
    desc:'Compare customer payments with their already identified invoice allocations. Find unapplied or over-allocated payment amounts. Does not guess matches or calculate invoice balances.',
    zhDesc:'对照客户收款与已明确归属的发票分摊，找出未分摊或超分摊的收款余额；不猜匹配，不计算发票应收余额。',
