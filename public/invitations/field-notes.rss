@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Find an original CSV line without opening the whole export</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</guid>
+      <pubDate>Thu, 10 Dec 2026 04:28:06 +0000</pubDate>
+      <description>An importer cites physical line 2404, but the excerpt starts at line 2401. Enter that start in the local locator and query line 2404 directly: the quoted record spans original lines 2403–2405. Download the position without cell values. This works for physical lines, not filtered row numbers.</description>
+      <category>CSV import handoff</category>
+    </item>
+    <item>
       <title>A PDF rate comparison can pass after both extractions lose the same text</title>
       <link>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#single-rule-wrapped-description</link>
       <guid>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#single-rule-wrapped-description</guid>

@@ -125,7 +125,7 @@ const recordEndingTool={
   expected:'Logical records (including header if present): 4.\nRecord endings: CRLF 2 · LF 1 · CR 0.\nInside quoted fields (not record endings): CRLF 0 · LF 1 · CR 0.\nFinal record without a terminator: yes (not counted as a mismatch).\nMismatched record endings: 1.\nRecord 1 ends on physical line 1: LF; expected CRLF.'
 };
 const lineLocatorChars=1000000, lineLocatorRecords=50000;
-function locateRecords({data,where,delimiter='comma'}){
+function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const raw=String(data??''),mode=String(delimiter??'');
   if(raw.includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
   if(raw.length-Number(raw.startsWith('\ufeff'))>lineLocatorChars)throw Error('Paste a nonempty CSV excerpt of at most 1,000,000 characters.');
@@ -138,30 +138,44 @@ function locateRecords({data,where,delimiter='comma'}){
     return [m[1],uint(m[2],'Lookup position')];
   });
   const headerExcluded=positions.some(([kind])=>kind==='data'||kind==='nonblank-data');
+  const first=String(firstOriginalLine??'').trim();
+  const offset=first?uint(first,'First original line',2,9999999)-1:0;
+  if(offset&&(headerExcluded||mode.startsWith('excel-')))
+    throw Error('For an excerpt starting after line 1, use line=N or record=N and a plain separator. A header or Excel sep= declaration cannot be inferred.');
   const plainSeparatorDirective=!mode.startsWith('excel-')&&leadingExcelCsvDirective.test(raw);
   if(headerExcluded&&plainSeparatorDirective){
     throw Error('The first line looks like an Excel sep= directive. For header-relative lookups, choose the matching “Allow leading Excel sep=” mode. If it is a literal header, quote the sep= field.');
   }
   const layout=mode.startsWith('excel-')?csvHeaderLayout(raw,mode):{data:raw,sep:dialect(mode),lineOffset:0};
-  const a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
-    {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
+  let a;
+  try{
+    a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
+      {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
+  }catch(error){
+    if(offset&&error.csvSyntaxPosition)error.message='In the excerpt: '+error.message;
+    throw error;
+  }
+  if(offset+(a.at(-1)?.end??0)>9999999)throw Error('The last original line must be at most 9,999,999.');
   if(headerExcluded&&a[0]?.blankLine)throw Error('Header-relative lookups require the header in source record 1, not a leading blank line.');
   const nonblank=positions.some(([kind])=>kind==='nonblank-data')?a.flatMap((row,i)=>i>0&&!row.blankLine?[i]:[]):[];
   const results=positions.map(([kind,n])=>{
-    const i=kind==='record'?n-1:kind==='data'?n:kind==='nonblank-data'?(nonblank[n-1]??-1):a.findIndex(x=>n>=x.start&&n<=x.end);
+    const i=kind==='record'?n-1:kind==='data'?n:kind==='nonblank-data'?(nonblank[n-1]??-1):a.findIndex(x=>n-offset>=x.start&&n-offset<=x.end);
     return {kind,n,record:i+1,row:a[i]};
   });
   const blanks=a.reduce((n,row)=>n+Number(row.blankLine),0);
   const multiline=a.reduce((n,row)=>n+Number(row.end>row.start),0);
-  const summary='Source records: '+a.length+'; physically blank records: '+blanks+'. '+
-    (plainSeparatorDirective?'Header-relative count unavailable: the first line looks like an Excel sep= declaration. Choose the matching “Allow leading Excel sep=” mode, or quote the sep= field if it is a literal header.':
+  const summary=(offset?'Excerpt':'Source')+' records: '+a.length+'; physically blank records: '+blanks+'. '+
+    (offset?'Header-relative count unavailable in an excerpt starting after line 1.':
+      plainSeparatorDirective?'Header-relative count unavailable: the first line looks like an Excel sep= declaration. Choose the matching “Allow leading Excel sep=” mode, or quote the sep= field if it is a literal header.':
       a[0]?.blankLine?'Header-relative count unavailable: source record 1 is blank.':
       'If record 1 is the header: '+(a.length-1)+' data records ('+(a.length-1-blanks)+' excluding physically blank records).')+
     ' Physical lines: '+(a.at(-1)?.end??0)+'; records spanning multiple lines: '+multiline+'.'+
-    (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'');
-  return {results,summary,hasDirective:layout.lineOffset===1};
+    (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'')+
+    (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
+  return {results,summary,hasDirective:layout.lineOffset===1,offset};
 }
 const lineLocatorSample='day,notes\n1,"top\nbottom"\n2,done';
+const offsetLocatorSample='2401,plain row\n2402,another row\n2403,"note starts here\ndiagnostic line inside the note\nnote ends here"\n2406,following row';
 const lineLocatorExcelSample='sep=;\nid;memo\n1;"Example note\ncontinued"\n2;done';
 const messageLocatorSample='guid,text,earlier_text\nfiction-01,"Morning, Ada!\n\nHe said ""ready"".","First draft\nSecond draft\nEnd of draft"\nfiction-02,All set,';
 const rustLocatorSample='id,notes\n6,"a\n\nb"\n8,ready';
@@ -2630,7 +2644,8 @@ globalThis.KitPack=[
    evidence:[rfc+'#section-2',model+'#dfn-row-source-number','https://docs.python.org/3/library/csv.html#csv.csvreader.line_num','https://github.com/honua-io/honua-server/issues/10166'],
    fields:[f('data','CSV excerpt with original field quoting',lineLocatorSample,'area'),
      f('where','Lookups: record=N, line=N, data=N or nonblank-data=N','line=3','area'),
-     f('delimiter','Delimiter: comma, semicolon, or tab','comma')],
+     f('delimiter','Delimiter: comma, semicolon, or tab','comma'),
+     f('firstOriginalLine','Original line of excerpt line 1 (optional)','')],
    decodeCsvFile(buffer){
      const b=new Uint8Array(buffer);
      const le=b[0]===255&&b[1]===254,be=b[0]===254&&b[1]===255;
@@ -2643,6 +2658,8 @@ globalThis.KitPack=[
      }catch{throw Error('Use UTF-8 or BOM-marked UTF-16 text. Check the original export format before re-saving.');}
    },
    holdFailedFileInputs:true,maxInputChars:lineLocatorChars,
+   resetDependentFields:{data:['firstOriginalLine']},
+   resetDependentMessage:'Original line offset cleared because the CSV changed. Enter the new excerpt start if known.',
    validateCsvFile(_key,text){
      if(text.length>lineLocatorChars)throw Error('Choose a CSV file or excerpt of at most 1,000,000 characters.');
      // Parse at Run so the user can choose the delimiter after opening the file.
@@ -2654,28 +2671,31 @@ globalThis.KitPack=[
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
-     const {results,summary,hasDirective}=locateRecords(input);
+     const {results,summary,hasDirective,offset}=locateRecords(input);
      const text=results.map(({kind,n,record,row})=>{
        const prefix=results.length>1?kind+'='+n+' → ':'';
        if(!row)return prefix+(hasDirective&&kind==='line'&&n===1?'Physical line 1 is the Excel sep= declaration, not a CSV record.':'No matching record for that position in this excerpt.');
        const {start,end,fields}=row;
-       return prefix+'Source record '+record+': physical '+(start===end?'line '+start:'lines '+start+'–'+end)+'. Fields counted: '+fields+'.';
+       const range=(a,b)=>a===b?'line '+a:'lines '+a+'–'+b;
+       return prefix+(offset?'Excerpt record ':'Source record ')+record+': '+(offset?'original physical ':'physical ')+range(start+offset,end+offset)+
+         (offset?' (excerpt '+range(start,end)+')':'')+'. Fields counted: '+fields+'.';
      }).join('\n');
      const positions=results.flatMap(({kind,n,record,row})=>row?[{
-       label:kind+'='+n+' → record '+record+' (line'+(row.start===row.end?' '+row.start:'s '+row.start+'–'+row.end)+')',
-       start:row.start,end:row.end,...(kind==='line'&&row.start!==row.end?{citedLine:n}:{})
+       label:offset?kind+'='+n+' → orig. '+(row.start+offset)+(row.start===row.end?'':'–'+(row.end+offset)):
+         kind+'='+n+' → record '+record+' (line'+(row.start===row.end?' '+row.start:'s '+row.start+'–'+row.end)+')',
+       start:row.start,end:row.end,...(kind==='line'&&row.start!==row.end?{citedLine:n-offset}:{})
      }]:[]);
      return {text:text||summary,positions,summary:text?summary:'',countOnly:!results.length};
    },
    reviewCsv(input){
-     const {results,hasDirective}=locateRecords(input);
-     return ['lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status',
+     const {results,hasDirective,offset}=locateRecords(input);
+     return [offset?'lookup_kind,lookup_position,excerpt_record,original_start_line,original_end_line,field_count,status':'lookup_kind,lookup_position,source_record,start_line,end_line,field_count,status',
        ...results.map(({kind,n,record,row})=>{
-         const result=row?[record,row.start,row.end,row.fields,'matched']:
+         const result=row?[record,row.start+offset,row.end+offset,row.fields,'matched']:
            hasDirective&&kind==='line'&&n===1?['',1,1,'','excel_separator_directive']:['','','','','out_of_range'];
          return [kind,n,...result].join(',');
        })

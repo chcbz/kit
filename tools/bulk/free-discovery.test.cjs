@@ -1540,6 +1540,22 @@ test('CSV line locator counts without a lookup and separates quoted empties from
     assert.match(tool.run({data,where:''}),/0 data records.*Physical lines: 1; records spanning multiple lines: 0/);
   assert.throws(()=>tool.run({data:'a,"open',where:''}),/not closed/);
 });
+test('CSV line locator returns original physical spans while keeping excerpt-local selection',()=>{
+  const tool=tools.get('csv-record-physical-line-locator');
+  const data='17,plain\r\n18,"skip\r\n\r\nkeep"\r\n21,last\r\n';
+  const input={data,where:'line=2404,record=2,line=2400',firstOriginalLine:'2401'};
+  const result=tool.runWithLocalPositions(input);
+  assert.match(result.text,/line=2404 → Excerpt record 2: original physical lines 2402–2404 \(excerpt lines 2–4\)/);
+  assert.match(result.summary,/Original physical lines covered: 2401–2405/);
+  assert.deepEqual([...result.positions].map(({start,end,citedLine})=>[start,end,citedLine]),[[2,4,4],[2,4,undefined]]);
+  assert.equal(tool.reviewCsv(input),'lookup_kind,lookup_position,excerpt_record,original_start_line,original_end_line,field_count,status\r\nline,2404,2,2402,2404,2,matched\r\nrecord,2,2,2402,2404,2,matched\r\nline,2400,,,,,out_of_range\r\n');
+  assert.throws(()=>tool.run({...input,where:'data=1'}),/header or Excel sep=/);
+  assert.throws(()=>tool.run({...input,delimiter:'excel-comma'}),/plain separator/);
+  assert.throws(()=>tool.run({...input,firstOriginalLine:'9999998'}),/last original line/);
+  assert.throws(()=>tool.run({...input,firstOriginalLine:'1'}),/First original line expects/);
+  assert.throws(()=>tool.run({...input,data:'1,"no\nend'}),error=>error.csvSyntaxPosition.inspectLine===1&&error.message.startsWith('In the excerpt:'));
+  assert.match(tool.run({...input,where:'line=3',firstOriginalLine:''}),/Source record 2: physical lines 2–4/);
+});
 test('CSV line locator indexes beyond 5,000 records without collecting cell values',()=>{
   const id='csv-record-physical-line-locator',tool=tools.get(id);
   const data='id,notes\r\n'+'1,fictional filler 1234567\r\n'.repeat(6200)+'42,"Private\r\ntext"\r\n\r\n43,end';
