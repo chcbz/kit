@@ -19,7 +19,7 @@
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce and data tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Read the export back before sending the same file to another team</h1>
   <p>Working with bank data? Start with the <a href="/collections/commerce/bank-csv-import-checklist.html">bank CSV import reconciliation checklist</a> to pick the relevant check before or after import.</p>
-  <p>Did the import report success but some records seem missing? <a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Compare submitted keys, per-row receipts and an independent saved export</a>. Download a handoff with only source lines and issue codes.</p>
+  <p>Did the import report success but some records seem missing? <a href="#frappe-books-import-readback">See what to verify after a CSV import</a>, then compare submitted keys, per-row receipts and an independent saved export using the fictional exercise below.</p>
   <section aria-labelledby="frappe-books-import-readback">
     <h2 id="frappe-books-import-readback">Frappe Books CSV import: a source invoice group label is not a saved invoice number</h2>
     <p>The <a href="https://docs.frappe.io/books/import-wizard">Frappe Books Import Wizard guide</a> says the wizard creates new entries only. Rows with the same source <strong>Invoice No</strong> are grouped into one entry, which is then named from the number series (for example, <code>SINV-1001</code>). Count invoice groups, not item rows, and do not compare a source label such as <code>A</code> directly with the generated invoice number.</p>
