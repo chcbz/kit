@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kit Field Notes: Caption Delivery</title>
+    <link>https://kit.chcbz.net/invitations/#caption-field-notes</link>
+    <description>Worked SRT and WebVTT delivery checks for caption editors and video publishers. Fictional files and expected results, without uploads.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>A passing SRT does not sign off a final MP4</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#shorts-portrait-sidecar</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#shorts-portrait-sidecar</guid>
+      <description>Test the editable track and the exported portrait video separately. Record the approved MP4 revision, then check cropping, overlays and sync in playback.</description>
+      <category>Delivery sign-off</category>
+    </item>
+    <item>
+      <title>Should a two-frame subtitle gap pass at 24 fps?</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#frame-gap</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#frame-gap</guid>
+      <description>Compare the exact frame interval with whole-millisecond SRT timestamps. Check the receiver's rounding rule before treating a one-millisecond discrepancy as a timing edit.</description>
+      <category>Timing</category>
+    </item>
+    <item>
+      <title>An SRT line can look blank without separating cues</title>
+      <link>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#srt-blank-looking-separator</link>
+      <guid>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#srt-blank-looking-separator</guid>
+      <description>Compare an empty separator with a line containing invisible characters. Use the fictional examples to distinguish a block boundary problem from a timing problem.</description>
+      <category>File troubleshooting</category>
+    </item>
+    <item>
+      <title>A one-millisecond WebVTT cue is not a zero-duration cue</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#zero-duration</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#zero-duration</guid>
+      <description>Download the fictional track and locate the one cue whose start and end are equal. Share the timing line number and finding code without subtitle text.</description>
+      <category>Web playback</category>
+    </item>
+  </channel>
+</rss>
