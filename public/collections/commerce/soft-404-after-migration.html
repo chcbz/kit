@@ -47,6 +47,16 @@
 </ul>
 <p>Reference: <a href="https://developers.google.com/search/docs/crawling-indexing/http-network-errors#2xx-success">Google’s successful status and soft 404 guidance</a>.</p>
 </section>
+<section id="wordpress-redirect-inventory" aria-labelledby="wordpress-redirect-inventory-heading">
+<h2 id="wordpress-redirect-inventory-heading">WordPress migration: a sitemap is not the whole redirect inventory</h2>
+<p>Build the list of <em>old URLs to test</em> before approving any destinations. Collect each locale’s child sitemaps, the owner’s existing redirect export, and important downloads and query URLs linked from pages, campaigns or printed material. For example, the <a href="https://github.com/isaqb-org/atrium/issues/16">public iSAQB relaunch task</a> calls out English and German sitemaps, existing plugin rules, PDFs and a language-switch query as separate inputs. Its <a href="https://www.isaqb.org/de/service/downloads/">German downloads page</a> links to PDFs on both the site and a separate subdomain. This is an inventory example, not a review of that project’s redirects.</p>
+<ul>
+<li><strong>Keep the original request intact.</strong> Record the host, locale, path, and queries that change behavior. A localized page or a PDF on a different host may have a different owner. Revisit known query variants on the authorized test host instead of stripping them from the inventory.</li>
+<li><strong>Preserve the original rule export.</strong> Ask an authorized owner for the <a href="https://redirection.me/support/import-export-redirects/">Redirection plugin export</a>. Review query behavior, regex matching and non-301 actions separately before converting anything to simple URL pairs. A 404 log can add candidates; it does not choose replacements.</li>
+<li><strong>Sign off the actual result.</strong> For each old URL record the approved action and destination, then record the observed first status, final URL, final status and content. For a PDF, verify the intended document rather than passing an HTML fallback that returns 200. If the owner has no approved target, leave the row unresolved.</li>
+</ul>
+<p><a href="/redirect-desk/launch-verification-worksheet.csv" download>Download the launch verification worksheet</a> to record approved and observed URLs separately. For an already reviewed table of simple redirects, <a href="/redirect-desk/check.html">check the map locally</a>; the checker does not preserve WordPress rule semantics or test live requests.</p>
+</section>
 <section id="next-checks">
 <h2>Next checks once the correct page loads</h2>
 <ul>
