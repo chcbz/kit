@@ -1306,7 +1306,17 @@ test('Stripe private TSV preserves exact signed amounts and the downstream tool 
   assert.equal(tsv,'row_id\tgross\tfee\treported_net\nrow_2\t100.00\t3.00\t96.00\nrow_4\t-20.00\t-1.25\t-18.75\n');
   assert.doesNotMatch(tsv,/txn_|po_|496/);
   assert.equal(exporter.isFictionalRun({bank:'77.25',src:tsv}),true);
-  assert.match(exporter.run({bank:'77.25',src:tsv}),/1\nRecomputed net total: 78.25\nReported net total: 77.25\nBank amount minus reported total: 0.00\nLine 2: recomputed 97.00 vs reported 96.00/);
+  const tieOut=exporter.run({bank:'77.25',src:tsv}).split('\n');
+  assert.deepEqual(tieOut,[
+    'Rows checked: 2',
+    'Rows with net discrepancies: 1',
+    'Recomputed net total: 78.25',
+    'Reported net total: 77.25',
+    'Bank amount minus reported total: 0.00',
+    'Bank result: Amounts agree, but row discrepancies remain.',
+    'Scope: one independently identified payout only. This check does not verify payout membership, export completeness, or bank receipt.',
+    'Line 2: recomputed 97.00 vs reported 96.00',
+  ]);
   const quoted={...input,report:input.report.replace(/^(.*)$/gm,(_m,line)=>line+(line.startsWith('automatic')?',note':',"a\nb"'))};
   assert.match(t.privatePayoutTsv(quoted),/row_6\t-20.00/);
   assert.equal(t.isFictionalRun({...input,payout:'po_Other',report:'\ufeff'+input.report.replace(/\n/g,'\r\n')+'\r\n'}),true);
