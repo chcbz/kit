@@ -3,6 +3,16 @@ const fs=require('node:fs'),assert=require('node:assert/strict'),test=require('n
 const api=require('../public/print-size-check/collection-brief.js');
 const sample=fs.readFileSync('public/print-size-check/collection-dimensions-template.csv','utf8');
 const head=sample.split(/\r?\n/)[0];
+test('regional semicolon exports keep decimal print sizes and quoted labels local',()=>{
+ const regional=head.split(',').map(h=>'"'+h+'"').join(';');
+ const result=api.summarize('\uFEFF'+regional+'\r\n"Client; ""hidden""\r\ncopy";2400;3000;20,32;25,4;cm\r\nB;2400;3000;8;10.001;in');
+ assert.deepEqual(result.preview,[{line:2,sameShape:true,fillAt300:true},{line:4,sameShape:false,fillAt300:false}]);
+ assert.equal(api.format(result.data),'2 artworks. Source width: 2400 px; source height: 3000 px. Requested print units: inches and centimetres.');
+ assert.doesNotMatch(JSON.stringify(result.data),/hidden|20[.,]32|25[.,]4/);
+ assert.throws(()=>api.summarize(regional+'\nA;2,400;3000;20,32;25,4;cm'),/whole pixel dimensions/);
+ assert.throws(()=>api.summarize(regional+'\nA;2400;3000;20,3.2;25,4;cm'),/requested print sizes/);
+ assert.throws(()=>api.summarize(head+'\nA,2400,3000,"20,32",25.4,cm'),/requested print sizes/);
+});
 test('sample omits blank row and returns only the aggregate fields',()=>{
  const {data:d,exampleRows}=api.summarize(sample);
  assert.equal(exampleRows,3);

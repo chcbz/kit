@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools and worked examples">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="collection-brief.js?v=preview-50-1"></script>
+  <script defer src="collection-brief.js?v=regional-csv-1"></script>
   <script defer src="collection-brief-ui.js?v=preview-50-1"></script>
 </head>
 <body><main data-kit-id="print-collection-offer">
@@ -76,7 +76,7 @@
     <p>Check up to 50 artworks at a time for free. If you have more, make local copies and keep the same header in each. The US$15 pilot still covers one collection of up to 10 artworks; larger worksheets stay local and cannot be carried into an inquiry.</p>
     <div id="worksheet-brief">
       <h3>Check your completed worksheet locally</h3>
-      <p>Open a UTF-8 CSV saved from the worksheet. If a row includes a requested print size, you can preview its aspect ratio and whether filling the print reaches 300 PPI. Remove the three example rows before continuing with your own.</p>
+      <p>Open a UTF-8 CSV saved from the worksheet. Keep its original column headings. Comma-separated and semicolon-separated exports both work; in a semicolon-separated file, a print size such as <code>20,32</code> means <code>20.32</code>, not two fields. Enter source pixels as whole numbers without thousands separators. If a row includes a requested print size, preview its aspect ratio and whether filling the print reaches 300 PPI. Remove the three example rows before continuing with your own.</p>
       <p><label for="collection-worksheet">Open dimensions worksheet CSV</label><br><input type="file" id="collection-worksheet" accept=".csv,text/csv" disabled></p>
       <p id="collection-brief-status" role="status"></p>
       <p id="collection-over-limit" hidden><a href="#worksheet-template">Get the worksheet and batch instructions</a>.</p>

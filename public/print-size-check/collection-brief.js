@@ -8,6 +8,11 @@
  function summarize(raw) {
   const text=String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if(!text||text.length>16000||text.includes('\0'))throw Error('Use a UTF-8 worksheet no larger than 16,000 characters.');
+  // The exact worksheet header chooses the delimiter; commas in data never do.
+  const firstLine=text.slice(0,text.indexOf('\n')<0?text.length:text.indexOf('\n'));
+  const leadingLine=firstLine.split(';');
+  const delimiter=leadingLine.length===header.length&&header.every((label,i)=>
+   leadingLine[i]===label||leadingLine[i]==='"'+label+'"')?';':',';
   const rows=[];let row=[],cell='',state=0,start=1,line=1;
   const field=()=>{row.push(cell);cell='';state=0;};
   const record=()=>{field();if(row.some(s=>s.trim()))rows.push({row,line:start});row=[];};
@@ -15,7 +20,7 @@
    const c=text[i];
    if(state===2){
     if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else state=3;}else{cell+=c;if(c==='\n')line++;}
-   }else if(c===',')field();
+   }else if(c===delimiter)field();
    else if(c==='\n'){record();start=++line;}
    else if(c==='"'&&state===0)state=2;
    else if(state===3||c==='"')throw Error('Malformed CSV quoting near line '+line+'.');
@@ -32,6 +37,7 @@
    throw error;
   }
   const w=[],h=[],seen=new Set(),units=new Set(),preview=[];
+  const decimalSize=s=>delimiter===';'?s.replace(',','.'):s;
   const printSize=s=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(s)&&Number(s)>0;
   const thousandths=s=>{const [whole,fraction='']=s.split('.');return Number(whole)*1000+Number(fraction.padEnd(3,'0'));};
   for(const {row:r,line:n} of body){
@@ -39,9 +45,10 @@
     if(r.length!==6||!label||seen.has(label)||!/^\d{1,7}$/.test(px)||!/^\d{1,7}$/.test(py)||![+px,+py].every(validPixel))
      throw Error('Line '+n+': use one unique artwork label and two whole pixel dimensions.');
     if(x||y||unit){
-     if(!printSize(x)||!printSize(y)||!['in','cm'].includes(unit))throw Error('Line '+n+': enter both requested print sizes and in or cm, or leave all three blank.');
+     const sizeX=decimalSize(x),sizeY=decimalSize(y);
+     if(!printSize(sizeX)||!printSize(sizeY)||!['in','cm'].includes(unit))throw Error('Line '+n+': enter both requested print sizes and in or cm, or leave all three blank.');
      units.add(unit);
-     const width=thousandths(x),height=thousandths(y),inch=unit==='cm'?2540:1000;
+     const width=thousandths(sizeX),height=thousandths(sizeY),inch=unit==='cm'?2540:1000;
      // Both dimensions must reach the image PPI target when filling the rectangle.
      // Integer comparisons also avoid treating a nearly matching aspect ratio as exact.
      preview.push({line:n,sameShape:+px*height===+py*width,
