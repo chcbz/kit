@@ -518,6 +518,21 @@ test('WebVTT identifier review ignores non-cue blocks and preserves literal iden
   assert.throws(()=>run(id,{source:'WEBVTT\n00:00.000 --> 00:01.000\nCaption'}),/empty line/);
   assert.match(run(id,{source:'WEBVTT\n\nintro\n00:01.000 --> 00:00.000\nCaption\n\nintro\n00:00.000 --> 00:02.000\nCaption'}),/Line 7 repeats the identifier first used at line 3/);
 });
+test('numbered WebVTT guide and its control are excluded from real runs without masking changed input',()=>{
+  const tool=tools.get('webvtt-cue-identifier-uniqueness-review');
+  const guide=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/webvtt-for-html-video.html'),'utf8');
+  const section=guide.split('id="separate-numbered-webvtt-exports"')[1];
+  const source=section.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1].replaceAll('&gt;','>');
+  const control=source.replace('\n1\n00:01.000','\n2\n00:01.000');
+  assert.notEqual(source,control);
+  for(const sample of [source,control,'\uFEFF'+source.replaceAll('\n','\r\n')+'\r\n']){
+    assert.equal(tool.isFictionalRun({source:sample}),true);
+  }
+  assert.equal(tool.isFictionalRun({source:control.replace('Part B caption','Different caption')}),false);
+  assert.equal(tool.isFictionalRun({source:control.replace('00:02.000','00:02.125')}),false);
+  assert.match(tool.run({source}),/Line 7 repeats the identifier first used at line 3/);
+  assert.match(tool.run({source:control}),/Repeated occurrences: 0/);
+});
 test('WebVTT time order accepts ties and overlap, and keeps the preceding maximum rather than only the previous cue',()=>{
   const id='webvtt-cue-time-order-review',tool=tools.get(id);
   const fixture=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/cue-time-order-example.vtt'),'utf8');

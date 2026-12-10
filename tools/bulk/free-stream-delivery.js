@@ -635,6 +635,10 @@ globalThis.KitPack=[
    zhDesc:'打开本地或粘贴 WebVTT，按字面及大小写检查字幕标识符重复行；跳过 NOTE、STYLE、REGION，不输出标识符或字幕正文，不做完整校验。',
    evidence:[vtt+'#webvtt-cue-identifier'],
    validateVttFile:identifierReview,
+   isFictionalRun({source}){
+     const text=String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd();
+     return /^WEBVTT\n\n1\n00:00\.000 --> 00:01\.000\nPart A caption\n\n[12]\n00:01\.000 --> 00:02\.000\nPart B caption$/.test(text);
+   },
    fields:[f('source','Complete WebVTT document','WEBVTT\n\nintro\n00:00.000 --> 00:01.000\nFirst caption\n\nintro\n00:01.000 --> 00:02.000\nSecond caption','area')],
    run({source}){return identifierReview(source);},expected:'Cues: 2. With identifiers: 2. Repeated occurrences: 1.\nLine 7 repeats the identifier first used at line 3.'},
   {id:'webvtt-cue-written-line-budget',title:'WebVTT written lines and characters-per-line check',zh:'WebVTT 行数与每行字符预算核对',
