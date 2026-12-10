@@ -530,7 +530,7 @@
           }
         }else if(Object.hasOwn(picker.dataset,'kitTextFile')&&tool.acceptPlainTextControls===true){
           if(!text.length)throw Error('Choose a nonempty UTF-8 text file.');
-        }else if(!text.trim()||text.includes('\u0000'))throw Error('Choose a nonempty '+(csv&&tool.decodeCsvFile?'text ':'UTF-8 ')+kind+', not a '+(srt?'media file':'spreadsheet or binary file')+'.');
+        }else if((!text.trim()&&!(csvHeader&&tool.id==='csv-import-header-collision-review'&&text.includes('\t')))||text.includes('\u0000'))throw Error('Choose a nonempty '+(csv&&tool.decodeCsvFile?'text ':'UTF-8 ')+kind+', not a '+(srt?'media file':'spreadsheet or binary file')+'.');
         if(srt){
           try{tool.validateFile(picker.dataset.kitSrtField,text);}
           catch(error){throw Error(error.message+' The existing input was kept.');}

@@ -21,6 +21,23 @@ test('one-column parses suggest alternative separators without treating them as 
  assert.doesNotMatch(tool.run({data:'sep=,\nValue;Title',delimiter:'excel-comma'}),/separator check/);
  assert.equal(await tool.readCsvHeader(new Blob([input.data]),input),'hidden;hidden');
 });
+test('explicit empty header cells are findings on both sides, even when labels agree',async()=>{
+ const csv='column,first_column,issue\r\n';
+ const args={data:'secret,,qty',observed:'secret,,qty',delimiter:'comma'};
+ const report=tool.runWithLocalPositions(args);
+ assert.match(report.text,/0 changed or unmatched positions[\s\S]*Importer column 2: blank header/);
+ assert.doesNotMatch(report.text,/secret|qty/);
+ assert.equal(tool.reviewCsv(args),csv+'2,,blank_header\r\n2,,observed_blank_header\r\n');
+ assert.deepEqual(report.positions.map(({label,from,to})=>[label,from,to]),[['Source column 2',7,7],['Importer column 2',7,7]]);
+ for(const [data,delimiter,count] of [[',,','comma',3],['\t\t','tab',3],['sep=\t\n\t\t','excel-tab',3],['""','comma',1]]){
+   const input={data,delimiter,observed:data};
+   assert.match(tool.run(input),new RegExp('Columns: '+count+'; findings: '+count));
+   assert.match(tool.run(input),new RegExp('Observed importer header has '+count+' blank'));
+   assert.equal(await tool.readCsvHeader(new Blob([data+'\nDO_NOT_READ']),input),data);
+ }
+ assert.throws(()=>tool.run({data:'\nitem,price',delimiter:'comma'}),/not a blank line/);
+ assert.doesNotMatch(tool.run({data:'sku',observed:'\n ',delimiter:'comma'}),/Observed importer header/);
+});
 test('leading Excel separator declaration needs explicit agreement and preserves physical selections',async()=>{
  const input={data:'\ufeffsep=;\r\n"Private\r\nLabel";"Private\nLabel"\r\n1;2',delimiter:'excel-semicolon',observed:'Alias;Alias'};
  const result=tool.runWithLocalPositions(input);
@@ -71,7 +88,7 @@ test('local field selections keep quotes, normalized line offsets and empty inse
  assert.deepEqual(result.positions.map(({field,label,line,from,to})=>
   [label,line,fields[field].replace(/\r\n?/g,'\n').slice(from,to)]),[
   ['Source column 1',1,'"💠;\nName"'],['Source column 2',2,'"💠;\nName"'],
-  ['Source column 3',3,''],['Importer column 2',2,'alias'],['Importer column 4',2,'EXTRA']
+  ['Source column 3',3,''],['Importer column 2',2,'alias'],['Importer column 3',2,''],['Importer column 4',2,'EXTRA']
  ]);
  assert.doesNotMatch(result.text,/Name|alias|EXTRA|TRAILER/);
  const missing=tool.runWithLocalPositions({data:'a,b,c',observed:'a,b',delimiter:'comma'});

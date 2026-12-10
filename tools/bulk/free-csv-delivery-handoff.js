@@ -1544,6 +1544,8 @@ function pgCopyHeader({data,expected,delimiter='comma'}){
 }
 const excelCsvDirective=/^sep=([,;\t|])$/i;
 const leadingExcelCsvDirective=/^\ufeff?(sep=[,;\t|])(?:\r\n|\n|\r|$)/i;
+const hasHeaderInput=(text,separator)=>!!text.trim()||
+  (separator==='\t'&&/^\ufeff?[ \t]*\t[ \t]*(?:\r\n|\r|\n|$)/.test(text));
 function csvHeaderLayout(data,delimiter){
   const raw=String(data??''),mode=String(delimiter??''),extended=mode.startsWith('excel-');
   const sep=dialect(extended?mode.slice(6):mode);
@@ -1554,20 +1556,21 @@ function csvHeaderLayout(data,delimiter){
   if(!extended)throw Error('The first line looks like an Excel sep= directive, not a header. Choose a matching “Allow leading Excel sep=” separator mode if it is a directive. If it is a literal header, quote the sep= field.');
   if(declared!==sep)throw Error('The leading sep= directive disagrees with the selected separator. Choose the matching “Allow leading Excel sep=” mode.');
   const header=raw.slice(first[0].length);
-  if(!header.trim())throw Error('The leading sep= directive is not followed by a header record.');
+  if(!hasHeaderInput(header,sep))throw Error('The leading sep= directive is not followed by a header record.');
   return {data:header,sep,lineOffset:1};
 }
 function csvHeaderReview({data,delimiter,matching='exact'}){
   if(!['exact','ascii','trim','trim-ascii','trim-generated-column','word-run-underscore'].includes(matching))throw Error('Choose an explicit header comparison rule.');
   const layout=csvHeaderLayout(data,delimiter);
-  if(!layout.data.replace(/^\ufeff/,'').trim())throw Error('Supply the actual first header record, not a blank line.');
+  if(!hasHeaderInput(layout.data,layout.sep))throw Error('Supply the actual first header record, not a blank line.');
   let header;
   try{header=records(layout.data,layout.sep,true,true)[0];}
   catch(error){
     if(!layout.lineOffset)throw error;
     throw Error(error.message.replace(/^Physical line (\d+):/,(_,line)=>'Physical line '+(Number(line)+layout.lineOffset)+':'));
   }
-  if(!header||!header.cells.some(x=>x.trim()))throw Error('Supply the actual first header record, not a blank line.');
+  if(!header||header.blankLine||(header.fields===1&&!header.cells[0].trim()&&!/^\ufeff?"/.test(layout.data)))
+    throw Error('Supply the actual first header record, not a blank line.');
   if(header.cells.some(x=>x.includes('\u0000'))||header.cells.length>2000)throw Error('Use a text header with at most 2,000 columns.');
   const exact=new Map(),normalized=new Map(),findings=[];
   if(matching==='trim-generated-column'){
@@ -1617,9 +1620,13 @@ function oneColumnSeparatorHint(data,mode,width){
 }
 function importHeaderReadback(input,source){
   const {observed}=input;
-  const raw=String(observed??'');
-  if(!raw.replace(/^\ufeff/,'').trim())return null;
-  const {header,lineOffset}=csvHeaderReview({data:raw,delimiter:importerHeaderMode(input)});
+  const raw=String(observed??''),mode=importerHeaderMode(input);
+  if(!hasHeaderInput(raw,mode==='tab'||mode==='excel-tab'?'\t':''))return null;
+  const {header,lineOffset,findings:observedIssues}=csvHeaderReview({data:raw,delimiter:mode,matching:'exact'});
+  const duplicates=observedIssues.filter(([, ,issue])=>issue==='duplicate_exact_header')
+    .map(([column,first])=>[column,first,'observed_duplicate_exact_header']);
+  const blanks=observedIssues.filter(([, ,issue])=>issue==='blank_header')
+    .map(([column])=>[column,'','observed_blank_header']);
   const findings=[];
   for(let i=0;i<Math.max(source.fields,header.fields);i++){
     const issue=i>=header.fields?'observed_position_missing':i>=source.fields?'observed_position_extra':
@@ -1633,7 +1640,7 @@ function importHeaderReadback(input,source){
     const p=sourcePositions.get(name);
     return p===i+1?[]:[[p,i+1]];
   }):[];
-  return {width:header.fields,findings,lineOffset,moved};
+  return {width:header.fields,findings,lineOffset,moved,duplicates,blanks};
 }
 function headerFindingPositions(input,source,issues,readback){
   const marked={data:new Set(),observed:new Set()};
@@ -1645,6 +1652,11 @@ function headerFindingPositions(input,source,issues,readback){
     if(column<=source.fields)marked.data.add(column);
     if(column<=readback.width)marked.observed.add(column);
   }
+  for(const [column,first] of readback?.duplicates||[]){
+    marked.observed.add(column);
+    marked.observed.add(first);
+  }
+  for(const [column] of readback?.blanks||[])marked.observed.add(column);
   return Object.entries(marked).flatMap(([field,columns])=>{
     if(!columns.size)return [];
     const raw=String(input[field]??'').replace(/\r\n?/g,'\n');
@@ -2276,8 +2288,8 @@ globalThis.KitPack=[
    reviewCsv(input){return ['source,csv_line,finding,comparison_first_line,comparison_group_size',...crmChecks(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
    expected:'Comparable incoming records: 4; findings: 5.\nIncoming line 5: no email to check.\nIncoming line 2: email already present in existing export (first comparison line 2; 1 record in group).\nIncoming line 3: repeated in incoming batch (first comparison line 2; 2 records in group).\nIncoming line 3: email already present in existing export (first comparison line 2; 1 record in group).\nIncoming line 4: mailbox spelling differs only in case from existing export (first comparison line 3; 1 record in group).'},
   {id:'csv-import-header-collision-review',title:'CSV import duplicate header check',zh:'CSV 导入前重复表头核对',
-   desc:'Find duplicate and blank source column names before importing. Optionally compare the importer’s observed header by position. Inspect only the first logical record locally; export positions without names.',
-   zhDesc:'CSV 导入前检查源表头的重复或空白列名，可选逐列核对导入器实际输出的表头。仅本地读取首条记录，导出不含列名。',
+   desc:'Find duplicate and blank CSV source headers. Compare the actual importer output by position and catch names still repeated after import. Inspect the first logical record locally; export positions without names.',
+   zhDesc:'检查 CSV 源表头的重复或空白列名，逐列核对导入器实际输出，并找出导入后仍然重复的列名。仅本地读取首条记录，导出不含列名。',
    evidence:['https://github.com/simonw/sqlite-utils/issues/986','https://github.com/datazip-inc/olake-go/issues/1537','https://github.com/mcclowes/keyed/issues/48','https://github.com/open-mercato/open-mercato/issues/11108','https://github.com/honua-io/honua-server/issues/10166','https://github.com/storytold/gridcraft/issues/1446',rfc+'#section-2'],
    fields:[f('data','First CSV record, with the original quotes',headerExample,'area'),f('delimiter','Separator: comma, semicolon, or tab','comma'),
      f('matching','Destination name comparison','exact'),f('observedDelimiter','Importer header separator','source'),
@@ -2288,11 +2300,14 @@ globalThis.KitPack=[
    quickDemos:{importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
-   isFictionalRun:({data,delimiter})=>(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
+   isFictionalRun:({data,delimiter,observed,observedDelimiter})=>(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
      (delimiter==='comma'&&csvSampleMatch(data,'demo_id,demo_title,demo_quantity'))||
      (delimiter==='tab'&&csvSampleMatch(data,reportTsvHeader,reportTsvExample))||
      (delimiter==='comma'&&csvSampleMatch(data,wordRunHeader))||
-     (delimiter==='comma'&&csvSampleMatch(data,'Id,,Column 2','Id,,Column 3','Id,,Column 2\n1,first,second','Id,,Column 3\n1,first,second')),
+     (delimiter==='comma'&&csvSampleMatch(data,'Id,,Column 2','Id,,Column 3','Id,,Column 2\n1,first,second','Id,,Column 3\n1,first,second'))||
+     (delimiter==='comma'&&importerHeaderMode({delimiter,observedDelimiter})==='comma'&&
+      csvSampleMatch(data,'Amount,Amount,Amount_2,Amount_3','Amount,Amount,Amount_2,Amount_3\n10,21,32,43')&&
+      csvSampleMatch(observed,'Amount,Amount_2,Amount_2,Amount_3','Amount,Amount_4,Amount_2,Amount_3','Amount,Amount,Amount_2,Amount_3')),
    async readCsvHeader(file,values,field='data'){
      const delimiter=field==='observed'?importerHeaderMode(values):values.delimiter;
      const limit=65536,bytes=new Uint8Array(await file.slice(0,limit).arrayBuffer());
@@ -2338,12 +2353,22 @@ globalThis.KitPack=[
          observed_position_extra:'no source column at this observed position'
         }[issue])+'.'),
         ...(compared.findings.length>80?['Showing first 80 readback positions. Download the CSV for all positions.']:[]),
+        ...(compared.duplicates.length?[
+          'Observed importer header has '+compared.duplicates.length+' repeated nonblank '+(compared.duplicates.length===1?'position.':'positions.'),
+          ...compared.duplicates.slice(0,80).map(([column,first])=>'Importer column '+column+': exact duplicate of importer column '+first+'.'),
+          ...(compared.duplicates.length>80?['Showing first 80 importer duplicates. Download the CSV for all positions.']:[])
+        ]:[]),
+        ...(compared.blanks.length?[
+          'Observed importer header has '+compared.blanks.length+' blank '+(compared.blanks.length===1?'label.':'labels.'),
+          ...compared.blanks.slice(0,80).map(([column])=>'Importer column '+column+': blank header.'),
+          ...(compared.blanks.length>80?['Showing first 80 importer blanks. Download the CSV for all positions.']:[])
+        ]:[]),
         'Literal names after CSV parsing. Does not prove a rename, field mapping, or preservation of values.']:[])].join('\n');
      return {text,summary:'',positions:includePositions?headerFindingPositions(input,header,findings,compared):[]};
    },
    reviewCsv(input){
      const {header,findings}=csvHeaderReview(input),comparison=importHeaderReadback(input,header);
-     return ['column,first_column,issue',...findings.concat(comparison?.findings||[]).map(row=>row.join(','))].join('\r\n')+'\r\n';
+     return ['column,first_column,issue',...findings.concat(comparison?.findings||[],comparison?.duplicates||[],comparison?.blanks||[]).map(row=>row.join(','))].join('\r\n')+'\r\n';
    },
    expected:'Columns: 5; findings: 2.\nColumn 4: exact duplicate of column 3.\nColumn 5: blank header.'},
   {id:'ibkr-flex-section-structure-review',title:'IBKR Flex CSV section structure review',zh:'IBKR Flex CSV 区段导入预检',
