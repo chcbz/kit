@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Bank import acceptance: two saved transactions and one explicit reject</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject</guid>
+      <pubDate>Thu, 10 Dec 2026 09:44:00 +0000</pubDate>
+      <description>Download a fictional three-transaction bank CSV. In a month-first test import, compare two saved records with the rejection report. The row with the invalid date has a quoted two-line memo; count it as one rejected transaction, not zero or two, and reconcile the saved total separately.</description>
+      <category>Bank import acceptance</category>
+    </item>
+    <item>
       <title>The first tab can show balances but no bank transactions</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</guid>
