@@ -40,6 +40,16 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/print-size-check/metric-frame-guide.html#a4-to-36x48-poster',
+   'Check an A4 raster at 36 × 48 inches: crop versus borders','核对 A4 放大到 36 × 48 英寸的裁切、留边与 PPI（英文）',
+   [],q=>/\ba4\b/.test(q)&&/\b36(?:x| x | by )48\b/.test(q)&&/\b(?:print|poster|ppi|dpi|pdf)\b|海报|印刷|放大/.test(q)],
+  ['/collections/commerce/bank-csv-import-checklist.html#bank-account-vs-local-currency',
+   'Separate the posted account amount from the original local amount','区分银行 CSV 的账户入账金额与原交易币种金额（英文）',
+   [],q=>/\bbank(?: statement)? csv\b|银行 ?csv/.test(q)&&/\b(?:local|foreign) (?:amount|currency)\b|本地金额|原币金额|外币金额/.test(q)&&/\b(?:account|statement|posted) (?:amount|currency)\b|账户金额|入账金额|账单金额/.test(q)],
+  ['/caption-preflight/webvtt-for-html-video.html#separate-numbered-webvtt-exports',
+   'Check for repeated cue IDs after joining numbered WebVTT exports','核对合并 WebVTT 后重复的字幕编号（英文）',
+   [],q=>/\bwebvtt\b/.test(q)&&/\b(?:join(?:ing|ed)?|merg(?:e|ing|ed)|combin(?:e|ing|ed))\b|合并|拼接/.test(q)&&
+    /\b(?:duplicate|repeated) cue (?:ids?|identifiers?|numbers?)\b|(?:字幕 ?编号|cue ?id).{0,5}重复|重复.{0,5}(?:字幕 ?编号|cue ?id)/.test(q)],
   ['/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff',
    'Share a CSV error position without sharing the file','只分享 CSV 报错行号，不发送原文件（英文）',
    ['share csv error line without sharing the file','csv importer error position without customer data','csv 报错行号不发原文件','只分享 csv 报错行号']],

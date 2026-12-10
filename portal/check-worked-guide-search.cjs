@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['print','Can an A4 PDF at 600 dpi print at 36 by 48 inches?','A4 600 DPI 放大到 36×48 英寸海报','/print-size-check/metric-frame-guide.html#a4-to-36x48-poster'],
+ ['commerce','bank CSV local amount vs account amount','银行 CSV 本地金额和账户金额不一样','/collections/commerce/bank-csv-import-checklist.html#bank-account-vs-local-currency'],
+ ['media','WebVTT duplicate cue identifiers after joining clips','WebVTT 合并后字幕编号重复','/caption-preflight/webvtt-for-html-video.html#separate-numbered-webvtt-exports'],
  ['commerce','share CSV error line without sharing the file','只分享 CSV 报错行号','/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff'],
  ['commerce','KiCad variant POS still includes DNP','KiCad 变体 POS 漏了应装元件','/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-variant-pos-readback'],
  ['print','print dimensions CSV with semicolons','印刷尺寸表用小数逗号','/print-size-check/collection-guide-sample.html#worksheet-brief'],
