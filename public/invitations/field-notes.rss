@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>All SKUs survived, but one Shopify variant landed under the wrong product</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review</guid>
+      <pubDate>Thu, 10 Dec 2026 09:32:00 +0000</pubDate>
+      <description>Three SKUs and two product handles survive a fictional Shopify catalog preview, but one variant belongs to the wrong product. Compare each exact SKU with its independently approved handle and option tuple, then check a fresh export after import. No store access or file upload needed for the example.</description>
+      <category>Catalog handoff</category>
+    </item>
+    <item>
       <title>CSV preview passed, but Save skipped a row</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#preview-save-duplicate</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#preview-save-duplicate</guid>
