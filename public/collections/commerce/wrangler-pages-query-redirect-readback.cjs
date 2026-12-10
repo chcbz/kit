@@ -50,7 +50,7 @@ async function check(mode) {
     const origin = 'http://127.0.0.1:' + port;
     child = spawn('npm', ['exec', '--yes', '--package=wrangler@' + version, '--',
       'wrangler', 'pages', 'dev', './public', '--ip', '127.0.0.1',
-      '--port', String(port), '--compatibility-date', '2026-04-01'],
+      '--port', String(port), '--inspector-port', '0', '--compatibility-date', '2026-04-01'],
       { cwd, detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: 'false' } });
     let log = '', launchError;
     child.on('error', error => { launchError = error; });
