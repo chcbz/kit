@@ -505,12 +505,14 @@ if manifest.exists() and not args.directories_only:
    ET.SubElement(ET.SubElement(root,tag('url')),tag('loc')).text=guide_url
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/tools/clip-subtitle-extract/':'2026-12-10',
+  'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-10',
   'https://kit.chcbz.net/tools/perfect-bind-cover-spine/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-10',
   'https://kit.chcbz.net/tools/pdf-bound-interior-bleed-preflight/':'2026-12-10',
   'https://kit.chcbz.net/tools/csv-record-terminator-review/':'2026-12-07',
-  'https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html':'2026-12-07',
+  'https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html':'2026-12-10',
   'https://kit.chcbz.net/invitations/':'2026-12-08',
   'https://kit.chcbz.net/tools/web-manifest-open-with-extension-drift/':'2026-12-07',
  'https://kit.chcbz.net/tools/web-manifest-launch-handler-drift-review/':'2026-12-07',
@@ -562,8 +564,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-08',
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-08',
   'https://kit.chcbz.net/redirect-desk/':'2026-12-07',
-  'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-07',
-  'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-07',
+  'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-10',
+  'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-10',
   'https://kit.chcbz.net/tools/xlsx-workbook-date-system-readback/':'2026-12-07',
   'https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html':'2026-12-10',
   'https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/':'2026-12-10',

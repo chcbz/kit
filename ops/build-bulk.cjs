@@ -591,6 +591,8 @@ function metadata(t,theme,category,zhCategory){
     en:[category,'',t.desc,''],zh:[zhCategory,'',t.zhDesc,'']};
 }
 function page(t,theme,category,bundle,runner){
+  if(t.id==='clip-subtitle-extract')t={...t,title:'Trim an SRT File to a Video Clip',
+    desc:'Enter the start and end of one continuous clip, then download an SRT that starts at the clip’s zero point. No video processing or subtitle upload.'};
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
