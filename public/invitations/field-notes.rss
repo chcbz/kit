@@ -34,7 +34,7 @@
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</guid>
       <pubDate>Thu, 10 Dec 2026 11:30:00 +0000</pubDate>
-      <description>Try a fictional eight-row cutover audit. Three failing links affect two distinct paths; one timeout is unresolved and two rows fall outside the audited host and scheme.</description>
+      <description>Try a fictional eight-row cutover audit. Three failing links affect two distinct paths; one timeout is unresolved and two rows fall outside the audited host and scheme. For links within your own content, see &lt;a href="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wiki-folder-move-link-audit"&gt;what to check after moving a wiki folder&lt;/a&gt;.</description>
       <category>Migration QA</category>
     </item>
     <item>
@@ -81,7 +81,7 @@
       <link>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</link>
       <guid>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</guid>
       <pubDate>Thu, 10 Dec 2026 08:28:00 +0000</pubDate>
-      <description>Compare two downloadable label PDFs with the same boxes and cut contour. Only one has process artwork outside trim. Use this fictional pair to explain why a box comparison cannot replace checking the artwork or the process plates.</description>
+      <description>Compare two downloadable label PDFs with the same boxes and cut contour. Only one has process artwork outside trim. Use this fictional pair to explain why a box comparison cannot replace checking the artwork or the process plates. If you are still setting up the file, &lt;a href="https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#wraparound-label-trim"&gt;confirm trim and seam separately before adding bleed&lt;/a&gt;.</description>
     </item>
     <item>
       <title>Find a DNP reference on the original KiCad ASCII .pos line</title>

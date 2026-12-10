@@ -225,7 +225,7 @@
     'redirect-desk-landing':['/redirect-desk/','#manual-review'],
     'redirect-signoff-verifier':['/redirect-desk/verify-signoff.html','#sheet'],
     'pdf-column-order-guide':['/collections/print/pdf-column-reading-order-proof.html','#worked-example','#single-column-stream-order','#table-continuation','#pdf-table-header-tags','#zh'],
-    'browser-print-box-guide':['/print-size-check/asymmetric-bleed-guide.html','#browser-print-crop-marks','#unchanged-below-minimum','#bound-page','#proof-final-pdf','#all-page-review','#explicit-trim-not-fallback','#ink','#same-size-trim-origin','#dieline-versus-bleed'],
+    'browser-print-box-guide':['/print-size-check/asymmetric-bleed-guide.html','#browser-print-crop-marks','#unchanged-below-minimum','#bound-page','#proof-final-pdf','#all-page-review','#explicit-trim-not-fallback','#ink','#same-size-trim-origin','#dieline-versus-bleed','#wraparound-label-trim'],
     'dispatch-receipt-cutoff-guide':['/collections/commerce/dispatch-receipt-cutoff-proof.html','#worked-example','#handoff','#billing-units','#zh'],
   };
   const promotedGuide = Object.hasOwn(promotedGuideRoutes,id);
