@@ -1847,9 +1847,12 @@ const splitStatementSample=splitStatementHeader+'\n2026-12-05,,84.10\n2026-12-09
 const statementIdSample=statementHeader+',transaction_id\n2026-12-05,-84.10,DEMO-001\n2026-12-09,20.00,DEMO-002\n2026-12-12,-34.80,DEMO-001\n2027-01-01,20.00,DEMO-003';
 const statementRunningSample=statementHeader+',running_balance\n2026-12-05,-84.10,415.90\n2026-12-09,20.00,436.90\n2026-12-12,-34.80,401.10\n2026-12-31,18.90,420.00';
 const statementSummarySample=statementHeader+',running_balance\n2026-12-05,-50.00,450.00\n2026-12-09,20.00,470.00\n2026-12-12,-35.00,435.00\n2026-12-31,15.00,450.00';
+// The public bank CSV import guide shows this exact synthetic pair.
+const statementCurrencySample=statementHeader+',running_balance,account_currency,local_amount,local_currency\n2026-12-05,-20.00,480.00,GBP,-25.00,EUR\n2026-12-09,10.00,490.00,GBP,15.00,EUR';
+const statementCurrencyWrongSample=statementCurrencySample.replace('signed_amount','account_amount').replace('local_amount','signed_amount');
 function statementExample(text){
   const normalized=String(text).replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').trim();
-  return [splitStatementSample,statementIdSample,statementRunningSample,statementSummarySample].includes(normalized)?statementSample:normalized;
+  return [splitStatementSample,statementIdSample,statementRunningSample,statementSummarySample,statementCurrencySample,statementCurrencyWrongSample].includes(normalized)?statementSample:normalized;
 }
 const postedDate=value=>{
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

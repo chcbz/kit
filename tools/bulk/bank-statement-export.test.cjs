@@ -3,6 +3,20 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const tool=vm.runInNewContext(fs.readFileSync(__dirname+'/free-csv-delivery-handoff.js','utf8')+'\nglobalThis.KitPack')
  .find(tool=>tool.id==='bank-statement-export-balance-tieout');
 const sample=Object.fromEntries(tool.fields.map(([key,,value])=>[key,value]));
+test('both public account-vs-local currency examples are fictional but changed amounts are not',()=>{
+ const guide=fs.readFileSync(require('node:path').join(__dirname,'../../public/collections/commerce/bank-csv-import-checklist.html'),'utf8');
+ const [, data]=guide.match(/id="bank-account-vs-local-currency"[\s\S]*?<pre><code>([^<]+)<\/code>/);
+ const wrong=data.replace('signed_amount','account_amount').replace('local_amount','signed_amount');
+ const input={...sample,closing:'490.00',count:'2'};
+ for (const [csv,mismatches] of [[data,0],[wrong,2]]) {
+  assert.equal(tool.normalizeExample('data','\ufeff'+csv.replaceAll('\n','\r\n')+'\r\n'),sample.data);
+  assert.equal(tool.clearExamplePeersWhen('data',csv),false);
+  assert.match(tool.run({...input,data:csv}),new RegExp('closing balance: 0\\.00[\\s\\S]*mismatches: '+mismatches+';'));
+ }
+ const changed=data.replace('-20.00','-21.00');
+ assert.equal(tool.normalizeExample('data',changed),changed);
+ assert.equal(tool.clearExamplePeersWhen('data',changed),true);
+});
 test('running balances catch two offsetting breaks at source positions, even though totals match',()=>{
  const input={...sample,data:tool.runningSample};
  assert.equal(tool.normalizeExample('data',tool.runningSample+'\n'),sample.data);
