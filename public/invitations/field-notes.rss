@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why Shopify sales don’t match a bank payout</title>
+      <link>https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html</link>
+      <guid>https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html</guid>
+      <pubDate>Thu, 10 Dec 2026 06:12:00 +0000</pubDate>
+      <description>Separate cash-on-delivery orders, one Shopify Payments payout and the observed bank entry. An offline fictional exercise shows two wrong rows that cancel even when the payout matches the deposit.</description>
+      <category>Payment handoff</category>
+    </item>
+    <item>
       <title>The first tab can show balances but no bank transactions</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#bank-workbook-statement-tab</guid>

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Check same-origin HTML and Field Notes links, including virtual examples."""
+import re
 import sys
 from collections import Counter, deque
 from html.parser import HTMLParser
@@ -29,6 +30,7 @@ class Page(HTMLParser):
         self.tool = None
         self.fields = []
         self.runner = False
+        self.csv_header_runner = False
         # HTML permits omitted head tags when the metadata precedes the body.
         self.in_head = True
         self.title_parts = None
@@ -63,8 +65,11 @@ class Page(HTMLParser):
             self.tool = attrs.get('data-kit-id')
         if 'data-field' in attrs:
             self.fields.append(attrs)
-        if tag == 'script' and urlsplit(attrs.get('src', '') or '').path == '/portal-assets/tool-runner.js':
-            self.runner = True
+        if tag == 'script':
+            script = urlsplit(attrs.get('src', '') or '')
+            if not script.netloc and not script.scheme:
+                self.runner |= script.path == '/portal-assets/tool-runner.js'
+                self.csv_header_runner |= bool(re.fullmatch(r'/portal-assets/csv-header-runner-[a-f0-9]{12}\.js', script.path))
 
     def handle_data(self, data):
         if self.title_parts is not None:
@@ -80,7 +85,8 @@ class Page(HTMLParser):
     def has_fragment(self, fragment):
         if fragment in self.ids or fragment.startswith(':~:'):
             return True
-        if not (self.runner and self.tool and self.fields):
+        runner = self.runner or (self.csv_header_runner and self.tool == 'csv-import-header-collision-review')
+        if not (runner and self.tool and self.fields):
             return False
         if fragment == 'example':
             return True

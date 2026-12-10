@@ -475,6 +475,7 @@ if manifest.exists() and not args.directories_only:
                '/collections/commerce/merchant-package-and-offer-readback.html',
                '/collections/commerce/merchant-price-handoff.html',
                '/collections/commerce/stripe-charge-amount-handoff.html',paypal_guide,
+               '/collections/commerce/shopify-sales-payout-bank-check.html',
                '/collections/commerce/stripe-invoice-line-pagination.html',
                '/collections/commerce/spreadsheet-export-readback.html',
                '/collections/commerce/supplier-statement-ap-exception-handoff.html',
@@ -600,7 +601,9 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-05',
   'https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html':'2026-12-05',
   'https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html':'2026-12-05',
-  'https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html':'2026-12-05',
+  'https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html':'2026-12-10',
+  'https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html':'2026-12-10',
+  'https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html':'2026-12-10',
  }
  for node in root:
   updated=editorial_updates.get(node.findtext(tag('loc')))

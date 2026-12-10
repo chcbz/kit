@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Review a Stripe charge amount without sharing prices · Kit</title>
-  <meta name="description" content="Check 100× Stripe charge amount mistakes for JPY, ISK and UGX. Run a fictional CSV locally and share only exception row numbers and codes.">
+  <title>Stripe charge amount checks: 100× errors, partial capture and payouts · Kit</title>
+  <meta name="description" content="Check 100× Stripe charge amount errors for JPY, ISK and UGX. See how to review a partial capture, refund snapshot or payout without sharing your payment export.">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="A repeatable check for 100× Stripe charge amount errors">
-  <meta property="og:description" content="Try a fictional JPY and ISK handoff, then export only the source row and reason code.">
+  <meta property="og:title" content="Stripe charge amount checks: currency scale, capture and payouts">
+  <meta property="og:description" content="Start with the file you have: a price CSV, saved Charge JSON, refund snapshots or a payout report. Try the fictional examples locally.">
   <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html">
@@ -21,11 +21,19 @@
       <h1>Find a 100× Stripe charge error before sharing the price sheet</h1>
       <p>Do not apply one conversion factor to every currency. In this fictional export, converting JPY like USD gives an amount 100 times too high. Treating ISK like JPY gives an amount 100 times too low.</p>
     </header>
-    <section>
-      <h2>Start with one reproducible export</h2>
+    <nav aria-label="Choose your Stripe evidence">
+      <p><strong>Start with the file you have:</strong> <a href="#amount-scale">Price CSV</a> · <a href="#capture-vs-intent">Charge JSON</a> · <a href="#refund-snapshots">Refund snapshots</a> · <a href="#payout-membership">Payout report</a></p>
+    </nav>
+    <section aria-labelledby="amount-scale">
+      <h2 id="amount-scale">Price CSV: check the currency scale</h2>
       <p><a href="/tools/stripe-charge-api-amount-readback/fictional-amounts.csv" download>Download the four fictional rows</a> and open them in the <a href="/tools/stripe-charge-api-amount-readback/?via=kit-stripe-guide#example">local amount checker</a>. Row 2 intends 500 JPY but records 50,000. Row 3 intends 5 ISK but records 5; the integer Stripe expects is 500. The USD and UGX examples agree. Select <strong>Download amount exceptions CSV</strong> for the two failing row numbers and codes.</p>
       <p>For your own review, copy only three columns: currency, the intended final amount as shown to the payer, and the saved integer amount for that same charge. Use the same currency and compare like for like, not a net payout or an amount converted to another currency. Keep an unchanged copy of the three-column file so a reviewer can trace the physical rows (header is row 1).</p>
-      <p id="capture-vs-intent">A matching currency scale does not prove the full amount was captured. If you have the saved Charge object, <a href="/tools/stripe-charge-captured-amount-review/#example">compare its intended, captured and refunded fields</a>. A partial capture can be intentional. Use a different check for a balance transaction or bank deposit.</p>
+    </section>
+    <section aria-labelledby="capture-vs-intent">
+      <h2 id="capture-vs-intent">Charge JSON: compare intended, captured and refunded amounts</h2>
+      <p>A matching currency scale does not prove the full amount was captured. Stripe's <a href="https://docs.stripe.com/api/charges/object">Charge object reference</a> distinguishes <code>amount</code>, <code>amount_captured</code> and <code>amount_refunded</code>. A partial capture can be intentional. A zero capture in one snapshot is not a failure diagnosis.</p>
+      <p><a href="/tools/stripe-charge-captured-amount-review/fictional-charge-snapshots.json" download>Download the fictional Charge JSON</a>. Open it in the <a href="/tools/stripe-charge-captured-amount-review/">local capture checker</a> and select <strong>Run</strong>. Record 1 intends <code>10000</code> USD minor units and captures <code>6000</code>; record 2 has no positive capture; record 4 shows a refund above the captured amount. Record 5 omits a field and stays unchecked, not zero.</p>
+      <p>Select <strong>Download capture findings CSV</strong> to share positions and issue codes only. Use a different check for a balance transaction or bank deposit; a clean Charge result does not prove settlement.</p>
     </section>
     <section>
       <h2>Send the finding, not the payment export</h2>
@@ -38,8 +46,8 @@
       <h2>中文摘要</h2>
       <p>先把标价、币种和同一笔收款的整数 amount 整理成三列，不能拿净打款金额来对比。下载的异常 CSV 只列原表行号、状态和问题代码，不含价格或币种；保留原表供授权同事定位。未核对的行不等于通过。</p>
     </section>
-    <section>
-      <h2>Checking a refund instead of the original charge?</h2>
+    <section aria-labelledby="refund-snapshots">
+      <h2 id="refund-snapshots">Refund snapshots: compare the cumulative amount</h2>
       <p>Do not compare the cumulative refund counter with the purchase price as if it were one refund. <a href="/tools/stripe-charge-refund-cumulative-readback/?via=kit-stripe-guide#refund-local-inputs">Open your own saved snapshots locally</a> or <a href="/tools/stripe-charge-refund-cumulative-readback/?via=kit-stripe-guide#example">compare two saved refund snapshots with fictional data</a>. Verify individual refund records separately.</p>
       <p>Working from PayPal instead? <a href="/collections/commerce/paypal-capture-fee-handoff.html">Review missing capture fees without sharing the payment export</a>. The PayPal check uses decimal strings, not Stripe’s integer amounts.</p>
       <p id="balance-fees">Working from a saved Stripe Balance Transaction? <a href="/tools/stripe-balance-transaction-fee-tieout/?via=kit-stripe-guide#example">Tie out signed fees and net</a>. A refund fee credit can be negative. The example distinguishes a missing breakdown from a sum mismatch; neither is a reason to assume a fee-policy error.</p>
@@ -55,6 +63,10 @@
       <h3 id="mixed-channel-payout">One bank payout can cover two sales channels</h3>
       <p><a href="/tools/stripe-payout-report-scope-check/fictional-mixed-channel-payout.csv" download>Download the fictional two-channel USD report</a>. The last two columns are merchant-added labels, not Stripe report columns. Tour A / Web contributes 770.00 after its refund and fees; Tour B / Messenger contributes 780.00. In a filtered view, show the channel’s contribution, not the full bank payout repeated for each channel.</p>
       <p><a href="/tools/stripe-payout-report-scope-check/?via=kit-stripe-guide#example">Open the scope checker</a>, replace the built-in CSV with this file, and select <code>po_KitDemo</code> / <code>USD</code>. Three rows pass and one belongs to a different payout. Download the private TSV and open it in the <a href="/tools/payout-itemized-net-tieout/#payout-inputs">bank tie-out</a>. For this exercise only, enter 1550.00: three rows, no arithmetic differences, and zero bank difference. The tools check payout scope and arithmetic; they do not determine the tour or channel allocation.</p>
+      <h3 id="payout-total-matches-row-errors">What if the bank deposit matches but individual payout rows are wrong?</h3>
+      <p>Use this separate <a href="/tools/payout-itemized-net-tieout/fictional-payout-rows.tsv" download>fictional normalized TSV</a>, not a raw Stripe report. In the <a href="/tools/payout-itemized-net-tieout/#payout-inputs">local payout checker</a>, open the TSV, leave the bank amount empty and select <strong>Run</strong>. The bank comparison says <strong>not run</strong>, but the tool still finds two row discrepancies.</p>
+      <p>On source line 2, 100.00 − 3.00 gives 97.00, not the reported 96.00. On line 3, 42.00 − 2.00 gives 40.00, not 41.00. The refund on line 4 is correct at −20.00. The two errors cancel: the reported and calculated totals both equal 117.00.</p>
+      <p>Now enter <code>117.00</code> as the fictional bank deposit and run again. The bank difference becomes 0.00, but the two row findings remain. <strong>Download row discrepancies CSV</strong> to hand off lines 2 and 3 and their issue codes without exposing IDs or amounts. For your own file, verify the deposit separately and keep the source order unchanged so the recipient can locate those lines.</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>

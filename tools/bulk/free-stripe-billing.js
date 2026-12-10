@@ -387,6 +387,7 @@ globalThis.KitPack=[
    zhDesc:'本地核对 Stripe Charge 快照中的计划金额、部分扣款、零扣款和退款超出扣款等情况，不推断结算或银行到账。',
    evidence:[docs+'api/charges/object',docs+'payments/place-a-hold-on-a-payment-method','https://github.com/Jaal-Yantra-Textiles/v2/issues/1456'],
    fields:[field('data','Saved Stripe Charge JSON',captureExample,'area')],validateJsonFile:(_key,data)=>{parseCaptureRows(data);},
+   acceptsJsonArray:true,
    isFictionalRun({data}){
      try{
        const signature=s=>parseCaptureRows(s).rows.map(x=>JSON.stringify([x?.id,x?.object,x?.currency,x?.amount,x?.amount_captured,x?.amount_refunded])).sort().join('\n');

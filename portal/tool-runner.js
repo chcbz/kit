@@ -43,8 +43,24 @@
   let fictionalAllDayFile=null;
   const pendingFiles=new Map(), failedFiles=new Map();
   const rawCsvInputs=new Map();
+  const importedHeaderModes=tool.id==='csv-import-header-collision-review'?new Map():null;
+  function headerMode(field,values){
+    return field==='observed'&&values.observedDelimiter&&values.observedDelimiter!=='source'
+      ?values.observedDelimiter:values.delimiter;
+  }
+  function staleHeaderMessage(values){
+    if(!importedHeaderModes?.size)return '';
+    const stale=[...importedHeaderModes].filter(([key,mode])=>mode!==headerMode(key,values));
+    if(!stale.length)return '';
+    const labels=stale.map(([key])=>key==='data'?'source file':'importer file').join(' and ');
+    return 'Separator changed after opening a file. Reopen the '+labels+' or paste the header for the selected separator before running.';
+  }
   function reviewedEntries(){
     const entries=fields.map(input=>[input.dataset.field,input.value]);
+    if(importedHeaderModes?.size){
+      const message=staleHeaderMessage(Object.fromEntries(entries));
+      if(message)throw Error(message);
+    }
     if(!tool.requiresRawCsv?.(Object.fromEntries(entries)))return entries;
     return entries.map(([key,value])=>{
       if(!tool.rawCsvFields.includes(key))return [key,value];
@@ -304,6 +320,7 @@
     if(event.target.type==='file')return;
     fictionalAllDayFile=null;
     rawCsvInputs.delete(event.target.dataset.field);
+    importedHeaderModes?.delete(event.target.dataset.field);
     if(event.target.dataset.field)editedFields.add(event.target);
     markDraft();clearForChangedInput(event.target);
     if(resetDependentFields(event.target))
@@ -311,6 +328,10 @@
     else if(clearExamplePeers(event.target,event.target.value))
       el('tool-status').textContent=examplePeerNotice;
     if(tool.holdFailedFileInputs&&failedFiles.size)showHeldFileErrors();
+    else if(importedHeaderModes?.size){
+      const message=staleHeaderMessage(Object.fromEntries(fields.map(input=>[input.dataset.field,input.value])));
+      if(message)el('tool-status').textContent=message;
+    }
   });
   el('catalog-remove-reference')?.addEventListener('click',()=>{
     const input=el('f-reference');
@@ -457,7 +478,7 @@
       run.disabled=true;status.textContent='Reading '+kind+' locally…';
       try{
         if(!flac&&!artifact&&!zipNames&&(!file.size||(!csvHeader&&file.size>(utmHar?4194304:sitemap?2097152:inputLimit*4+3))))throw Error('Choose a nonempty '+kind+' file within the input limit.');
-        let text;
+        let text, openedHeaderMode;
         let bytes=flac||batch||artifact||zipNames||csvHeader?null:await file.arrayBuffer();
         if(!current())return;
         if(sitemap){
@@ -484,7 +505,11 @@
         else if(batch)text=await tool.readSitemapBatch(files,()=>!current());
         else if(zipNames)text=await tool.readZipNames(file,()=>!current());
         else if(artifact)text=await tool.readLfsArtifact(file);
-        else if(csvHeader)text=await tool.readCsvHeader(file,Object.fromEntries(fields.map(x=>[x.dataset.field,x.value])),picker.dataset.kitCsvField);
+        else if(csvHeader){
+          const values=Object.fromEntries(fields.map(x=>[x.dataset.field,x.value]));
+          if(importedHeaderModes)openedHeaderMode=headerMode(picker.dataset.kitCsvField,values);
+          text=await tool.readCsvHeader(file,values,picker.dataset.kitCsvField);
+        }
         else if(csv&&tool.decodeCsvFile)text=tool.decodeCsvFile(bytes);
         else{
           try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:tool.preserveUtf8Bom===true}).decode(bytes);}
@@ -527,6 +552,7 @@
         token.resetDependent=target.value!==text&&resetDependentFields(target);
         token.removedExamplePeer=(flac||artifact||zipNames||json||sitemap||batch||Boolean(picker.dataset.kitTsvField)||(csv&&tool.clearExamplePeersOnCsv))&&clearExamplePeers(target,text);
         target.value=text;
+        if(openedHeaderMode!==undefined)importedHeaderModes.set(target.dataset.field,openedHeaderMode);
         if(keepRaw)rawCsvInputs.set(target.dataset.field,{text,preview:target.value});
         if(tool.preserveImportedExamplePeers)editedFields.add(target);
       }catch(error){if(current())failedFiles.set(target,error.message+
@@ -685,6 +711,7 @@
     fictionalAllDayFile=null;
     clear();
     rawCsvInputs.clear();
+    importedHeaderModes?.clear();
     hasDraft=false;
     editedFields.clear();
     if(quick)quick.textContent='Run the fictional example';
