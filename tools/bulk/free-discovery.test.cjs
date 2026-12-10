@@ -610,6 +610,14 @@ test('Shopify launch readback accepts the actual worksheet and cannot turn a wro
   assert.match(run(id,{csv:header+'\n'+row.replace(',PASS,',',FAIL,')}),/keep the human decision/);
   assert.throws(()=>run(id,{csv:header+'\n"unclosed'}),/Invalid CSV quoting on record 2/);
 });
+test('Shopify launch readback checks a shared query separately from passing path variants',()=>{
+  const id='shopify-redirect-launch-evidence-review';
+  const csv=fs.readFileSync(path.join(__dirname,'../../public/redirect-desk/launch-verification-share-link-example.csv'),'utf8');
+  const result=run(id,{csv});
+  assert.match(result,/Records: 3\. PASS with consistent URL\/status evidence: 2\. Needs review: 1\./);
+  assert.match(result,/Record 4: observed destination differs from approval/);
+  assert.doesNotMatch(result,/old-store|units=in/);
+});
 test('Shopify launch permanent-first policy, full redacted export and shared demo identity',()=>{
   const tool=tools.get('shopify-redirect-launch-evidence-review');
   const file=fs.readFileSync(path.join(__dirname,'../../public/redirect-desk/launch-verification-worked-example.csv'),'utf8');
