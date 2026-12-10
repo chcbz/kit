@@ -7,6 +7,11 @@ const fixtures={
  receipt:receiptHeader+'\n0002\tcreated\n0001\tcreated\n0003\tskipped\n0004\tpending\n0006\tupdated',
  saved:keysHeader+'\n0003\n0001\n0007',
 };
+const saveSkipExample={
+ submitted:keysHeader+'\nC-01\nC-02',
+ receipt:receiptHeader+'\nC-01\tcreated\nC-02\tskipped',
+ saved:keysHeader+'\nC-02\nC-01',
+};
 const statuses=new Set(['created','updated','skipped','rejected','pending']);
 const labels={submitted:'Submitted',receipt:'Receipt',saved:'Saved'};
 const norm=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
@@ -73,7 +78,8 @@ globalThis.KitPack=[{
  failedFileLabels:{submitted:'submitted keys',receipt:'receipt',saved:'saved keys'},
  resetDependentFields:{submitted:['claimed'],receipt:['claimed']},
  resetDependentMessage:'The old banner count was cleared. Enter the count for this batch if available.',
- isFictionalRun:input=>Object.entries(fixtures).some(([key,value])=>norm(input[key])===value),
+ isFictionalRun:input=>Object.entries(fixtures).some(([key,value])=>norm(input[key])===value)||
+  Object.entries(saveSkipExample).every(([key,value])=>norm(input[key])===value),
  run(input){return audit(input).text;},
  reviewCsv(input){
   return ['submitted_line,receipt_line,saved_line,issue_code',...audit(input).findings.map(x=>x.join(','))].join('\r\n')+'\r\n';

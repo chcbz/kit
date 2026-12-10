@@ -17,6 +17,17 @@ for(const t of tools.values()){
   const native=nativeXmlChecks[t.id];
   test(t.id+' example',native?{skip:'Native DOMParser exercised in '+native}:{},()=>assert.equal(run(t.id),t.expected));
 }
+test('CSV Save receipt example keeps present-but-skipped separate from applied',()=>{
+  const t=tools.get('csv-import-receipt-key-tieout');
+  const input={claimed:'1'};
+  for(const key of ['submitted','receipt','saved'])
+    input[key]=fs.readFileSync(path.join(__dirname,'../../public/collections/commerce/csv-preview-save-'+key+'.tsv'),'utf8');
+  assert.match(t.run(input),/applied and present: 1; applied but not seen: 0; non-applied receipts: 1; no receipt: 0/);
+  assert.match(t.run(input),/SKIPPED \(key present; not proof of an applied action\)/);
+  assert.equal(t.reviewCsv(input),'submitted_line,receipt_line,saved_line,issue_code\r\n3,3,2,skipped\r\n');
+  assert.equal(t.isFictionalRun(input),true);
+  assert.equal(t.isFictionalRun({...input,saved:input.saved.replace('C-02','C-23')}),false);
+});
 test('supplier activity honors named columns and reports physical lines without amounts',()=>{
   const tool=tools.get('supplier-ap-activity-summary-tieout');
   const rows='\uFEFF\r\n"ap_count",statement_gross_amount,activity,statement_count,ap_gross_amount\r\n1,120,invoice,1,120\r\n1,90,payment,1,120\r\n0,30,credit,1,0\r\n';

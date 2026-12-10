@@ -30,6 +30,15 @@
     </ol>
     <p><a href="/tools/csv-import-receipt-key-tieout/?via=kit-csv-guide#worked-example">Try the two-key comparison in your browser</a>: two reported applied keys, one observed key. It uses fictional files with comparable keys, not a Frappe Books export or an integration test.</p>
   </section>
+  <section aria-labelledby="preview-save-duplicate">
+    <h2 id="preview-save-duplicate">A row can pass CSV preview and still be skipped at Save</h2>
+    <p>In this fictional customer import, preview rejects <code>C-03</code> on physical line 5. A duplicate <code>C-02</code> appears after preview but before Save. Save creates <code>C-01</code> and skips <code>C-02</code> on physical line 4. The final export contains both keys, even though this batch wrote only one. The prior quoted note spans lines 2–3, so the data-row number is not the source line.</p>
+    <ol>
+      <li><a href="csv-preview-save-fictional-source.csv" download>Download the original CSV</a> to check the physical lines. Preserve the preview rejection and Save skip separately; do not put a preview-only row in the submitted list.</li>
+      <li>Open the <a href="/tools/csv-import-receipt-key-tieout/#worked-example">local receipt checker</a> and load <a href="csv-preview-save-submitted.tsv" download>submitted keys</a>, <a href="csv-preview-save-receipt.tsv" download>the Save receipt</a> and <a href="csv-preview-save-saved.tsv" download>the independent saved export</a>. Enter <code>1</code> as the applied count after loading the files.</li>
+      <li>Expect one applied key present and one skipped key present; the latter does not prove a write. The checker’s reported lines refer to its TSV inputs. Use your original data and importer diagnostic to locate CSV line 4 and determine why Save skipped it.</li>
+    </ol>
+  </section>
   <section aria-labelledby="wix-import-readback">
     <h2 id="wix-import-readback">Wix store to store: an import without errors is not a verified catalog</h2>
     <p>Start with a small batch of physical products and a known variant. Save the source export, the destination’s <a href="https://support.wix.com/en/article/wix-stores-importing-products-to-wix-stores">blank Wix import template for another store</a>, and the exact file submitted. Wix documents a limit of 5,000 <em>rows</em> per CSV, not 5,000 products; product and variant rows take space in the same file. The product <code>handleId</code> is shared with its variants, so it is not by itself a unique variant key.</p>
