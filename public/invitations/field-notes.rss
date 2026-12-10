@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two label PDFs with the same BleedBox but different artwork bleed</title>
+      <link>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</link>
+      <guid>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#dieline-versus-bleed</guid>
+      <pubDate>Thu, 10 Dec 2026 08:28:00 +0000</pubDate>
+      <description>Compare two downloadable label PDFs with the same boxes and cut contour. Only one has process artwork outside trim. Use this fictional pair to explain why a box comparison cannot replace checking the artwork or the process plates.</description>
+    </item>
+    <item>
       <title>Find a DNP reference on the original KiCad ASCII .pos line</title>
       <link>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-ascii-pos-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-ascii-pos-readback</guid>
