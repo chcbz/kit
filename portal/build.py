@@ -362,6 +362,9 @@ def page(lang,selected=None):
   _,desc_en,desc_zh=collections[selected]
   intro=l(f'{len(included)} free browser tools. {desc_en} No sign-up.',f'{len(included)} 个免费浏览器工具。{desc_zh}无需注册。')
  path=l(en_path,zh_path);other=l(zh_path,en_path)
+ examples_follow=''
+ if selected=='caption' and (OUT/'invitations/caption-field-notes.rss').is_file():
+  examples_follow=f'<p><a href="/invitations/caption-field-notes.rss">{l("Follow SRT and WebVTT delivery examples (RSS)","订阅 SRT 与 WebVTT 交付示例（英文 RSS）")}</a></p>'
  collection_links=[]
  if selected:
   collection_links.append(f'<a href="{home}#tools">{l("All Kit tools","Kit 全部工具")}</a>')
@@ -397,7 +400,7 @@ def page(lang,selected=None):
 <nav class="paths" aria-labelledby="paths-title"><h2 id="paths-title">{l('Start with a task','按当前任务开始')}</h2><ul>{''.join(path_cards)}</ul></nav>
 {collection_nav}
 <section id="tools"{other_search}><div class="sectionhead"><div><p class="kicker">01 &nbsp;/&nbsp; INDEX</p><h2>{l('Tool directory','工具目录')}</h2></div><label class="search" hidden><span aria-hidden="true">⌕</span><input type="search" aria-label="{l('Search tools','搜索工具')}" placeholder="{l('Search tools or file types…','搜索名称、用途或文件类型…')}"></label></div>{filter_controls}{other_results}<p id="directory-count" class="directory-count" hidden></p><div class="grid" id="directory-grid">{''.join(cards)}</div><div id="directory-pager" class="directory-pager" hidden><button type="button" id="directory-more" aria-controls="directory-grid">{l("Show more","显示更多")}</button><button type="button" id="directory-all" aria-controls="directory-grid">{l("Show all","显示全部")}</button></div><p id="status" class="sr" role="status"></p><div id="empty" hidden><span id="no-tools">{(l('No matches in this category.','当前分类没有找到匹配的工具。') if selected else l('No tools match your search.','没有找到符合条件的工具。'))}</span> <button type="button" id="reset">{l('Clear filters','清除筛选')}</button>{browse_all}</div></section>
-<section id="examples"><p class="kicker">02 &nbsp;/&nbsp; FIELD NOTES</p><h2>{l('Worked examples','使用示例')}</h2>{l('','<p>门户提供中文导航，工具界面、示例与导出报告目前为英文。</p>')}<div class="guides">{''.join(guides)}</div><p><a href="/invitations/#pilot-samples">{l('Browse handoff samples by task','按任务查看完整交付样张（英文）')}</a></p></section>
+<section id="examples"><p class="kicker">02 &nbsp;/&nbsp; FIELD NOTES</p><h2>{l('Worked examples','使用示例')}</h2>{l('','<p>门户提供中文导航，工具界面、示例与导出报告目前为英文。</p>')}<div class="guides">{''.join(guides)}</div><p><a href="/invitations/#pilot-samples">{l('Browse handoff samples by task','按任务查看完整交付样张（英文）')}</a></p>{examples_follow}</section>
 <footer><strong>Kit / CHCBZ</strong><span>{l('Local processing · No sign-up','本地处理 · 无需注册')}</span><a href="/invitations/">{l('Pilot invitations','试点邀请（英文）')}</a><a href="/invitations/field-notes.rss">{l('Worked examples (RSS)','使用示例 RSS（英文）')}</a><a href="/inquire/">{l('Pilot inquiries','服务询盘')}</a><a href="/privacy.html">{l('Privacy','隐私说明')}</a></footer></main></body></html>'''
 if not args.sitemap_only:
  for asset in ('main.css','filter.js','analytics.js'):
