@@ -3,12 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCB assembly handoff: KiCad .pos, BOM and placement checks | Kit</title>
-<meta name="description" content="Cross-check a native KiCad ASCII .pos file against BOM fit intent without CSV conversion. Find DNP and missing references on original file lines; review coordinates separately.">
+<meta name="description" content="Check KiCad .pos exports against approved BOM intent without CSV conversion. Find included DNP parts or missing fitted parts, and verify variant exports.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <main>
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check what gets fitted before checking where it goes</h1>
+  <p>Running a named assembly variant? <a href="#kicad-variant-pos-readback">Check the KiCad 10 position export for both extra DNP and missing fitted parts</a>.</p>
   <h2>1. Confirm the exact references for this build</h2>
   <p>Copy BOM designators and approved FIT or DNP intent into the first TSV, then open the native KiCad placement CSV or ASCII POS directly or supply a one-column TSV. Use the same board revision, assembly option and single-board scope. <a href="/tools/pcb-bom-placement-designator-check/#example">Try the fictional BOM/CPL mismatch</a> or <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-placement.csv" download>download the native placement sample</a>. One DNP is in the placement list, one fitted part is missing, and a test point has no BOM row. This check does not read positions or edit files.</p>
   <h3 id="kicad-ascii-pos-readback">Reproduce the check with an original KiCad ASCII .pos file</h3>

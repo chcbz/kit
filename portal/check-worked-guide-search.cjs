@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','share CSV error line without sharing the file','只分享 CSV 报错行号','/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff'],
+ ['commerce','KiCad variant POS still includes DNP','KiCad 变体 POS 漏了应装元件','/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-variant-pos-readback'],
+ ['print','print dimensions CSV with semicolons','印刷尺寸表用小数逗号','/print-size-check/collection-guide-sample.html#worksheet-brief'],
  ['commerce','CSV row count matches but quoted newlines changed','CSV 行数相同但引号内换行被改','/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt'],
  ['commerce','CSV CRLF inside quoted fields becomes LF','CSV 引号内 CRLF 被转成 LF','/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt'],
  ['commerce','bank CSV import missing a transaction','银行 CSV 导入少了一笔','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],

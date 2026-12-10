@@ -40,6 +40,15 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff',
+   'Share a CSV error position without sharing the file','只分享 CSV 报错行号，不发送原文件（英文）',
+   ['share csv error line without sharing the file','csv importer error position without customer data','csv 报错行号不发原文件','只分享 csv 报错行号']],
+  ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-variant-pos-readback',
+   'Check FIT and DNP references in a KiCad variant position export','核对 KiCad 变体贴装文件里的应装和不装位号（英文）',
+   ['kicad variant pos still includes dnp','kicad variant position export missing fitted parts','kicad 变体贴装仍有不装元件','kicad 变体 pos 漏了应装元件']],
+  ['/print-size-check/collection-guide-sample.html#worksheet-brief',
+   'Open a print dimensions CSV with semicolons and decimal commas','打开分号分隔、小数逗号的印刷尺寸表（英文）',
+   ['print dimensions csv with semicolons','print size worksheet decimal comma','印刷尺寸表 分号 csv','印刷尺寸表用小数逗号']],
   ['/caption-preflight/webvtt-for-html-video.html#cdn-captions',
    'Diagnose a WebVTT track that returns 200 but will not load','排查 WebVTT 返回 200 但字幕不显示（英文）',
    ['webvtt returns 200','cdn subtitles not loading','vtt cors','跨域 vtt 字幕不显示','webvtt 返回 200 但字幕不显示','cdn 字幕加载失败']],
