@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why R read.csv names a duplicate Amount column Amount.2</title>
+      <link>https://kit.chcbz.net/collections/commerce/r-read-csv-duplicate-column-names.html</link>
+      <guid>https://kit.chcbz.net/collections/commerce/r-read-csv-duplicate-column-names.html</guid>
+      <pubDate>Thu, 10 Dec 2026 14:58:11 +0000</pubDate>
+      <description>Run a one-row base R example. Compare the source and repaired names by position, then confirm the two amounts separately; name repair does not establish the intended report mapping.</description>
+      <category>CSV import</category>
+    </item>
+    <item>
       <title>DB Browser for SQLite: CSV headings do not map an existing table</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#db4s-csv-column-order</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#db4s-csv-column-order</guid>

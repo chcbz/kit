@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why R read.csv renames duplicate column names · Kit</title>
+  <meta name="description" content="Reproduce why base R turns a duplicate Amount header into Amount.2 when Amount.1 already exists. Compare names by position before using the imported data.">
+  <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/r-read-csv-duplicate-column-names.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kit">
+  <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/r-read-csv-duplicate-column-names.html">
+  <meta property="og:title" content="Why R read.csv renames duplicate column names">
+  <meta property="og:description" content="A runnable base R example: Amount.2 comes before the original Amount.1, while both duplicate values remain in their original columns.">
+  <link rel="stylesheet" href="/portal-assets/main.css">
+  <link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Other CSV resources"><a href="/collections/commerce/">Commerce tools</a> / <a href="csv-duplicate-header-case.html">CSV header checks</a></nav>
+    <article>
+      <header>
+        <h1>Why R read.csv renames duplicate column names</h1>
+        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time></p>
+        <p>If a CSV contains <code>Amount,Amount,Amount.1</code>, base R can import those three columns as <code>Amount,Amount.2,Amount.1</code>. The suffix is not a column number. Both original amounts survive the import, but a lookup by name can still choose the wrong column for your report.</p>
+      </header>
+      <section aria-labelledby="reproduce">
+        <h2 id="reproduce">Reproduce it in base R</h2>
+        <p>This fictional CSV has one record and needs no packages. The assertions were tested in R 4.6.0 using webR.</p>
+        <pre tabindex="0" aria-label="Runnable base R example"><code id="r-reproduction">csv &lt;- "sku,Amount,Amount,Amount.1\nA-01,10,25,5\n"
+repaired &lt;- read.csv(text = csv)
+literal &lt;- read.csv(text = csv, check.names = FALSE)
+
+print(names(repaired))
+# [1] "sku"      "Amount"   "Amount.2" "Amount.1"
+
+print(data.frame(
+  position = seq_along(literal),
+  source = names(literal),
+  imported = names(repaired),
+  first_row = unlist(literal[1L, ], use.names = FALSE)
+))
+
+stopifnot(
+  identical(names(repaired), c("sku", "Amount", "Amount.2", "Amount.1")),
+  identical(names(literal), c("sku", "Amount", "Amount", "Amount.1")),
+  identical(literal[["Amount"]], 10L),
+  identical(literal[[3L]], 25L),
+  identical(literal[[4L]], 5L),
+  identical(repaired[["Amount.2"]], 25L)
+)</code></pre>
+        <p>The default <code>check.names = TRUE</code> asks R to make syntactically valid, unique names. In this fixture the original <code>Amount.1</code> already uses that suffix, so the other <code>Amount</code> gets <code>.2</code>. With <code>check.names = FALSE</code>, R preserves the duplicate names, but <code>literal[["Amount"]]</code> retrieves the first one, not both.</p>
+      </section>
+      <section aria-labelledby="acceptance">
+        <h2 id="acceptance">Verify the mapping before you use it</h2>
+        <ol>
+          <li>Read a disposable copy without name repair and record the source names and positions.</li>
+          <li>Compare those positions with the names in the data frame you will actually use. Confirm what each duplicate column means with the data owner before selecting it by position or assigning a new name.</li>
+          <li>Read back an independently known value from each selected column. A unique set of names and an unchanged row count do not prove that your report reads the intended amount.</li>
+        </ol>
+        <p>To compare headings without uploading the CSV, paste the original header as the source and <code>sku,Amount,Amount.2,Amount.1</code> as the observed import in the <a href="/tools/csv-import-header-collision-review/#importer-readback">local CSV header checker</a>. It reports header differences, not what any column means or whether its data survived.</p>
+      </section>
+      <footer>
+        <p>References: <a href="https://stat.ethz.ch/R-manual/R-devel/library/utils/html/read.table.html">base R import and <code>check.names</code></a> · <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/make.unique.html"><code>make.unique</code></a> · <a href="https://rweekly.org/">R Weekly</a> · <a href="/invitations/field-notes.rss">Kit Field Notes (RSS)</a>.</p>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>
