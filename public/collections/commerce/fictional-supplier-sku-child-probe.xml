@@ -1,0 +1,2 @@
+<supplier xmlns="urn:inventory" xmlns:m="urn:supplier-meta"
+          sku="A-7" m:sku="B-2"><sku>C-9</sku></supplier>

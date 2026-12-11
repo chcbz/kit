@@ -1,0 +1,4 @@
+kind,namespace_uri,local_name,baseline_value,probe_value
+attribute,,sku,A-7,A-7
+attribute,urn:supplier-meta,sku,B-2,B-2
+element,urn:inventory,sku,A-7,C-9

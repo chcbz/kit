@@ -22,7 +22,7 @@
       <h1>Compare a supplier statement with your AP ledger</h1>
       <p>Does the closing balance agree? Keep checking the transactions. A missing credit note and a different payment amount can offset each other, leaving the same closing balance in both exports.</p>
       <p><a class="cta" href="/receipt-gap-review/supplier-ap-exception-template.csv" download>Download the blank AP exception template (CSV)</a></p>
-      <p><a href="#balance-bridge">Check opening-to-closing balances first</a></p>
+      <p><a href="#cutoff-evidence">Check whether both reports use the same cutoff</a> · <a href="#balance-bridge">Check opening-to-closing balances</a></p>
       <p><a href="#ambiguous-credit-reference">Try the repeated-credit-reference acceptance case</a></p>
     </header>
     <section aria-labelledby="worked-case">
@@ -33,6 +33,16 @@
         <li><strong>Credit <code>CR-08</code> has no AP counterpart.</strong> Statement row <code>S03</code> reduces what is owed by US$30. Leave the AP source ID blank until you locate a counterpart. Check for another export or status before concluding that the credit was never posted.</li>
         <li><strong>Payment <code>PAY-12</code> has different amounts.</strong> Statement row <code>S04</code> reduces what is owed by US$90; AP row <code>A03</code> shows US$120. Check the actual amount and whether either source netted it against the credit. Keep this separate from the missing-credit question, but don’t count the two findings as two losses.</li>
       </ul>
+    </section>
+    <section aria-labelledby="cutoff-evidence">
+      <h2 id="cutoff-evidence">A credit can be outside the export without being missing from the ledger</h2>
+      <p>Before marking a statement-only credit as unposted, record the date field and inclusive endpoints shown by each report. Two files named “November” can use different rules. Use the report settings or ask the exporter; do not infer the filter from the first and last rows.</p>
+      <p>In this <a href="/receipt-gap-review/fictional-ap-credit-cutoff.csv" download>fictional two-row cutoff example</a>, the supplier includes a US$30 credit dated November 29. The AP November export uses posting date through November 30; the credit appears in a separately exported December window with a December 2 posting date. Rows <code>S26</code> and <code>A41</code> belong to different extracts. This sample assumes the source documents were independently checked to establish the match.</p>
+      <ol>
+        <li><strong>Before finding the second export:</strong> keep <code>statement_only</code> in the November comparison. Ask for the same supplier and currency in the follow-on AP posting window; leave the AP row blank until evidence is found.</li>
+        <li><strong>After confirming the match:</strong> keep the original November finding and add the later export, row ID and posting date to the follow-up note. Explain that this is outside the original filter, not necessarily missing from AP. If multiple rows remain plausible, keep the match unresolved.</li>
+        <li><strong>When handing it off:</strong> do not import the later row into the November balance bridge or suggest a new posting from the screenshot or reference alone. Let the accounting owner decide whether the period treatment needs any action.</li>
+      </ol>
     </section>
     <section aria-labelledby="balance-bridge">
       <h2 id="balance-bridge">Check opening-to-closing balances separately</h2>
@@ -62,11 +72,12 @@
         <li>A review passes this case if it retains both candidate row IDs, separates the payment finding and proposes no automatic postings. Two findings are not two confirmed losses.</li>
       </ol>
       <p>This is a free synthetic acceptance fixture, not a statement of how any particular ERP behaves. The download contains no customer data or spreadsheet formulas.</p>
+      <p><a href="/receipt-gap-review/ap-exception-manual-test-card.txt" download>Download the manual acceptance card (.txt)</a>. It gives four checkpoints with room for observed results, and separates differences from checks blocked by the receiving system.</p>
     </section>
     <section aria-labelledby="compare-rows">
       <h2 id="compare-rows">What to keep in the exception list</h2>
       <ol>
-        <li>Before comparing, confirm the supplier account, currency, date cutoff and sign convention independently for both files. Keep source identifiers as text so leading zeros survive.</li>
+        <li>Before comparing, confirm the supplier account, currency, date cutoff and sign convention independently for both files. Keep source identifiers as text so leading zeros survive. If the local ID is reused in more than one company, <a href="/collections/commerce/spreadsheet-export-readback.html#supplier-company-key-scope">check the supplier master’s key scope</a> separately from transaction matching.</li>
         <li>Compare references within that scope, including document type. Check one-to-one pairs for amount differences. If a reference repeats or could cover several transactions, list the candidate source IDs and mark it ambiguous; do not force a join or pair by amount alone.</li>
         <li>Retain the original row IDs, signed values, status and next question. Use <code>statement_only</code>, <code>ap_only</code>, <code>amount_differs</code> or <code>ambiguous_reference</code> to distinguish what happened. Leave an unavailable source ID or amount blank, not zero.</li>
       </ol>

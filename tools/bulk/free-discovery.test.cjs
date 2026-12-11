@@ -2012,6 +2012,14 @@ test('CSVW duplicate review exports only positions and issue codes for CSV and J
     'position_unit,start,end,group_first_start,issue\r\ntuple_index,1,1,1,duplicate_key\r\ntuple_index,2,2,,null_key_component\r\ntuple_index,3,3,1,duplicate_key\r\n');
   assert.equal(tool.reviewCsv({width:'1',rows:'[["no finding"]]'}),'position_unit,start,end,group_first_start,issue\r\n');
 });
+test('supplier key-scope download retains company scope and leading zeroes',()=>{
+  const tool=tools.get('csvw-composite-primary-key-duplicates');
+  const rows=fs.readFileSync(path.join(__dirname,'../../public/collections/commerce/fictional-supplier-key-scope.csv'),'utf8');
+  const input={format:'comma',columns:'company_code\nsupplier_id',payload:'master_status',rows};
+  assert.match(tool.run(input),/physical lines: 2, 5 — known selected values conflict/);
+  assert.match(tool.run({...input,columns:'supplier_id'}),/physical lines: 2, 3, 5 — known selected values conflict/);
+  assert.equal(tool.reviewCsv(input),'position_unit,start,end,group_first_start,issue\r\nphysical_line,2,2,2,duplicate_key_values_conflict\r\nphysical_line,5,5,2,duplicate_key_values_conflict\r\n');
+});
 test('CSVW repeat groups distinguish conflicting, matching and missing selected values without exposing them',()=>{
   const tool=tools.get('csvw-composite-primary-key-duplicates');
   const input={format:'comma',columns:'conversation_id',payload:'vendor_billed\nissue_addressed',rows:tool.conversationBillingCsv};

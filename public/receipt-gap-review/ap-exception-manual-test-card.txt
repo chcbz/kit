@@ -1,0 +1,43 @@
+SUPPLIER STATEMENT / AP LEDGER — MANUAL ACCEPTANCE CARD
+Fictional USD fixtures · Hugh Chen, Kit
+
+Use the three “repeated-credit-reference” CSVs linked in the guide:
+https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference
+
+This is a read-only test of a reconciliation report, not an ERP import
+script or a recommendation to post anything. If a test environment
+cannot load or represent both snapshots, mark the affected checks
+BLOCKED instead of treating them as passes.
+
+Receiver and version: ______________________________________________
+Run date and report scope (account / currency / cutoff): ___________
+Evidence reference (saved synthetic test output): __________________
+
+01. Closing balance is a control, not a match result
+Compare the two snapshots. Both open and close at USD 1,000.00.
+Expected: equal balances; the two transaction exceptions below stay open.
+Observed / PASS, FAIL, or BLOCKED: _________________________________
+
+02. Invoice and credit reuse the same reference
+Inspect R-007. Statement invoice S12 and AP invoice A12 each add
+USD 120.00. Both sides also contain a credit with that reference.
+Expected: S12 pairs only with A12. The invoice does not consume a credit.
+Observed / PASS, FAIL, or BLOCKED: _________________________________
+
+03. Matching the amount does not resolve two credit candidates
+Inspect statement credit S13 (−30.00) and AP credits A13 (−30.00)
+and A14 (−10.00). No independent document identifier is supplied.
+Expected: one ambiguous_reference finding with both AP IDs and no
+selected AP amount. Do not treat A14 as AP-only just by choosing A13.
+Observed / PASS, FAIL, or BLOCKED: _________________________________
+
+04. Payment stays separate
+Compare payment PAY-003: S14 is −90.00 and A15 is −80.00.
+Expected: one amount_differs finding anchored to S14 and A15.
+Do not infer a loss or adjust a posting from these test files.
+Observed / PASS, FAIL, or BLOCKED: _________________________________
+
+Before reporting a failure, retain the exact conditions and rows.
+If the report's labels differ, compare the meaning before failing it.
+Not covered: posting, tax, multi-currency, document identity, or
+production behavior. Do not send real supplier records with this card.

@@ -1,0 +1,5 @@
+company_code,supplier_id,supplier_name,master_status
+WEST,001,Fictional Supplier A,active
+EAST,001,Fictional Supplier A,active
+WEST,1,Fictional Supplier B,active
+WEST,001,Fictional Supplier A,hold

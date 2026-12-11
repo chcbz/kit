@@ -567,7 +567,7 @@
       <link>https://kit.chcbz.net/tools/xml-namespace-expanded-name-readback/?via=kit-field-notes#example</link>
       <guid isPermaLink="false">kit:catalog:supplier-expanded-sku-names</guid>
       <pubDate>Mon, 07 Dec 2026 07:32:00 +0000</pubDate>
-      <description>Run three names from a fictional item and download the same XML for your own parser. The default namespace applies to the child element, not to the unprefixed attribute.</description>
+      <description>Run three names from a fictional item and download the same XML for your own parser. The default namespace applies to the child element, not to the unprefixed attribute. Then change only the child SKU in a second file to help distinguish two fields that initially have the same value.</description>
       <category>Catalog handoff</category>
     </item>
     <item>
@@ -1502,7 +1502,7 @@
       <title>Two supplier credits share a reference; don't guess the match</title>
       <link>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference</link>
       <guid>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference</guid>
-      <description>Three fictional CSVs show what an AP exception report should retain when two candidate credit notes share one reference and the closing balance still agrees.</description>
+      <description>Three fictional CSVs and a downloadable four-checkpoint test card show what an AP exception report should retain when two credit notes share one reference and closing balances still agree. Record pass, fail or blocked without posting changes.</description>
       <category>Accounts payable handoff</category>
     </item>
     <item>
