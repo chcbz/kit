@@ -1,36 +1,37 @@
 KIT — SAMPLE ONE-PATH STAGING QA REPORT
-Fictional example only. No client site or browser run is represented.
+Demonstration only: real browser observations on an intentionally faulty,
+offline questionnaire mock. This was not a client engagement.
 
-Release decision supported: can a fresh questionnaire draft reach Review?
-Scope: one branch, QA-01 to QA-03 below. Allowed: public-facing staging
-welcome and draft steps using synthetic data. Out of scope: submitting the
-review, triggering a real confirmation, or accessing production.
-Build: example-build-A (fictional).
-Browser: Chromium, desktop 1280 x 800 and mobile emulation 360 x 640.
-Mobile emulation is not a physical-device test.
+Run: 2026-12-11 UTC. Build: Questionnaire mock A.
+Release question: can a fresh draft reach Review with the entered name?
+Chromium 151.0.7922.34; desktop 1280 x 800 and mobile emulation 360 x 640.
+Two fresh-page attempts per viewport. No physical phone or tablet was used.
 
 CHECKPOINT     DESKTOP   MOBILE EMULATION   EXPECTED
-QA-01 Welcome  PASS      PASS               Start is visible
-QA-02 Review   FAIL      PASS               Review opens within 15 seconds
-QA-03 Submit   NOT RUN   NOT RUN            Confirmation would appear
+QA-01 Start    PASS 2/2  PASS 2/2            Start opens Details
+QA-02 Review   FAIL 2/2  PASS 2/2            Review with draft name within 3 s
+QA-03 Submit   NOT RUN   NOT RUN            Outside the agreed path
 
-QA-02 — desktop failure (example)
-1. Start with a fresh test draft and open the Details step.
-2. Enter the synthetic draft name "Example 47" and select Continue.
-3. Wait up to 15 seconds.
-Expected: Review opens and the Saving indicator clears.
-Observed: "Saving" remained on step 2 at 15 seconds on both desktop attempts.
-Mobile emulation: Review opened in 6 seconds on the mobile example; this
-does not override the desktop result or establish the cause.
-Evidence: onboarding-observation-after.svg (synthetic illustration of the
-desktop state at 15 seconds, not a client capture).
+QA-02 — desktop failure
+1. Open a fresh mock page and select Start.
+2. Enter the synthetic draft name "Example 47".
+3. Select Continue and wait up to 3 seconds for Review.
+Expected: Review shows "Example 47".
+Observed: Review did not appear and "Saving…" remained visible on both
+desktop attempts. Mobile emulation reached Review with the exact draft name
+on both attempts. This is a deliberately injected fixture failure, not a
+diagnosis of a server or a claim about any real questionnaire product.
 
-QA-03 — neither viewport attempted submission. No result or evidence file.
-Handoff: prioritize QA-02 for desktop retest on the next named staging build.
-Record any new result separately; do not overwrite the original observation
-or mark the issue fixed solely because it did not recur once.
+QA-03 — no submission attempted or recorded. No form data left the browser.
+Release handoff: retest QA-02 on the next named build before signing off
+desktop. Keep the original observation and record new outcomes separately.
+A mobile pass is not a substitute for a desktop retest.
 
-Evidence illustration:
-https://kit.chcbz.net/collections/commerce/onboarding-observation-after.svg
-Observation and retest worksheets:
-https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card
+Screenshot from the first desktop timeout (mock data only):
+https://kit.chcbz.net/collections/commerce/one-path-qa-mock-saving.png
+
+Reproduction script (offline mock, no credentials or production requests):
+https://github.com/chcbz/kit/blob/main/ops/check-one-path-qa-sample.cjs
+
+Proposed pilot scope and inquiry options:
+https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot
