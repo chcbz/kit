@@ -1,0 +1,30 @@
+; Synthetic QA fixture. No bank or customer records.
+; Intentional error: the observed balance is reused before applying old movements.
+option "title" "Kit bank CSV backfill: double count"
+option "operating_currency" "USD"
+
+2026-11-01 open Assets:Bank:Demo USD
+2026-11-01 open Equity:Opening-Balances USD
+2026-11-01 open Income:Demo USD
+2026-11-01 open Expenses:Demo USD
+
+2026-11-01 * "Wrong: reuse the observed amount as an earlier opening anchor"
+  Assets:Bank:Demo            700.00 USD
+  Equity:Opening-Balances   -700.00 USD
+
+2026-11-19 * "Earlier credit"
+  Assets:Bank:Demo            220.00 USD
+  Income:Demo                -220.00 USD
+
+2026-11-26 * "Earlier debit"
+  Assets:Bank:Demo            -20.00 USD
+  Expenses:Demo                20.00 USD
+
+; Beancount tests the balance at the start of this date.
+2026-12-01 balance Assets:Bank:Demo 700.00 USD
+
+2026-12-02 * "Later debit"
+  Assets:Bank:Demo            -35.00 USD
+  Expenses:Demo                35.00 USD
+
+2026-12-03 balance Assets:Bank:Demo 665.00 USD

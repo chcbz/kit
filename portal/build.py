@@ -513,7 +513,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/pdf-bound-interior-bleed-preflight/':'2026-12-10',
   'https://kit.chcbz.net/tools/csv-record-terminator-review/':'2026-12-07',
   'https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html':'2026-12-10',
-  'https://kit.chcbz.net/invitations/':'2026-12-08',
+  'https://kit.chcbz.net/invitations/':'2026-12-11',
   'https://kit.chcbz.net/tools/web-manifest-open-with-extension-drift/':'2026-12-07',
  'https://kit.chcbz.net/tools/web-manifest-launch-handler-drift-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/ical-recurrence-override-key-review/':'2026-12-07',

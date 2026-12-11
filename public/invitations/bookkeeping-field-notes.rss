@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Bank CSV backfill: catch a balance that counts old transactions twice</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#historical-import-balance</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#historical-import-balance</guid>
+      <pubDate>Fri, 11 Dec 2026 03:41:43 +0000</pubDate>
+      <description>Use two fictional Beancount files to compare a passing opening anchor with a double-apply control, then use the separate worksheet to verify retry and optional scoped Undo in the destination.</description>
+      <category>Bank import acceptance</category>
+    </item>
+    <item>
       <title>Check whether an unnamed CSV amount column is blank or missing</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#blank-amount-preview</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#blank-amount-preview</guid>
