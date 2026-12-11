@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-WoZmvSfetamgxTU2dciNFhTrtNqX30SgWx4Z4VeAOqo='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/KVaBzOQgxianwAyHkW576hGV1yTwcLHhhbW5ARDSAs='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops before import. Download a findings CSV. No file upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -36,7 +36,7 @@
 <p role="alert" id="notice"></p>
 <p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
 <p id="seopress-next" hidden><a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review this SEOPress rules file instead</a>. Choose the same file there; it is not sent or carried over.</p></section>
-<section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title">Findings</h2><button id="download">Download findings CSV</button></div>
+<section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
 <div id="offer" hidden><p class="fine" id="offer-scope"></p>
 <p>Need a second pair of eyes? A human review turns the findings into a short list of fixes and decisions for the store owner. It does not test or change the live store.</p>
@@ -117,9 +117,11 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : issues.length > 100 ? 'Showing the first 100 findings. Download the CSV for all findings.' : '';
   el('result').hidden = false;
 }
-el('demo').onclick = () => { reset(); el('file').value = ''; show(RedirectQA.sample, 'Example map'); };
+const focusFindings = () => el('result-title').focus();
+el('demo').onclick = () => { reset(); el('file').value = ''; show(RedirectQA.sample, 'Example map'); focusFindings(); };
 el('file').onchange = async event => {
   const file = event.target.files[0]; if (!file) return;
+  const inputFocus = document.activeElement;
   const id = reset(); el('file').value = '';
   try {
     if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
@@ -130,6 +132,7 @@ el('file').onchange = async event => {
     if (id === turn) {
       const example = isExample(input);
       show(input, example ? 'Fictional example file' : file.name, !example);
+      if (document.activeElement === inputFocus) focusFindings();
       fromFile = !example;
       if(fromFile&&event.isTrusted){
         window.kitUsed?.('redirect-desk');
@@ -152,6 +155,7 @@ checkPasted.onclick=event=>{
       throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
     const example=isExample(input);
     show(input,example?'Fictional example text':'Pasted CSV',!example,'');
+    focusFindings();
     if(!example&&event.isTrusted)document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
   }catch(e){showError(e);}
 };
