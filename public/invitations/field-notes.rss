@@ -110,6 +110,14 @@
       <category>Map handoff</category>
     </item>
     <item>
+      <title>A Stripe Charge can show a partial capture even when the currency scale is right</title>
+      <link>https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html#capture-vs-intent</link>
+      <guid>https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html#capture-vs-intent</guid>
+      <pubDate>Thu, 10 Dec 2026 05:54:38 +0000</pubDate>
+      <description>Open the five-record fictional Charge JSON locally. Separate partial capture, no positive capture, a refund above the captured amount, and an unchecked record. The report shows record positions and issue codes, not amounts; it does not verify settlement.</description>
+      <category>Payment handoff</category>
+    </item>
+    <item>
       <title>Find an original CSV line without opening the whole export</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-excerpt-line-offset</guid>
@@ -178,6 +186,54 @@
       <pubDate>Thu, 10 Dec 2026 06:12:00 +0000</pubDate>
       <description>Separate cash-on-delivery orders, one Shopify Payments payout and the observed bank entry. An offline fictional exercise shows two wrong rows that cancel even when the payout matches the deposit.</description>
       <category>Payment handoff</category>
+    </item>
+    <item>
+      <title>Is a zero gap an overlap in an SRT file?</title>
+      <link>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap</link>
+      <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap</guid>
+      <pubDate>Thu, 10 Dec 2026 02:36:49 +0000</pubDate>
+      <description>Download two fictional SRTs that differ by one start timestamp. One cue overlaps by 250 ms; the other touches the previous end. Compare both in the browser, then turn on a 1 ms minimum gap to see why touching and overlapping are different findings.</description>
+      <category>Subtitle delivery</category>
+    </item>
+    <item>
+      <title>A GeoPackage tile span can land exactly on the tolerance boundary</title>
+      <link>https://kit.chcbz.net/tools/geopackage-tile-matrix-span-tieout/#example</link>
+      <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#geopackage-tolerance-boundary</guid>
+      <pubDate>Tue, 08 Dec 2026 16:50:11 +0000</pubDate>
+      <description>Enter extent 0,0,1,1; matrix dimensions 1,1; tile dimensions 1,1; pixel sizes 1.1,0.9; and absolute tolerance 0.1. Both axes pass. Change the X pixel size to 1.100000000000000001 and only X fails. The checker uses the saved decimal inputs, not a database connection or a coverage check.</description>
+      <category>Map delivery handoff</category>
+    </item>
+    <item>
+      <title>PostgreSQL COPY: the first table column can be the second CSV field</title>
+      <link>https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#example</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#postgres-copy-force-null</guid>
+      <pubDate>Tue, 08 Dec 2026 16:35:12 +0000</pubDate>
+      <description>Enter NA,"NA",ordinary with NULL marker NA, FORCE_NULL position 2 and FORCE_NOT_NULL position 1. Unquoted NA stays text; quoted NA becomes SQL NULL. Count positions in the explicit COPY list, not the table definition. The browser example links to a downloadable SQL reproduction for a disposable session.</description>
+      <category>Database import handoff</category>
+    </item>
+    <item>
+      <title>A duplicate Odoo External ID can look safe after deduplication</title>
+      <link>https://kit.chcbz.net/tools/odoo-external-id-model-scope-review/#example</link>
+      <guid>https://kit.chcbz.net/tools/odoo-external-id-model-scope-review/#example</guid>
+      <pubDate>Tue, 08 Dec 2026 15:59:32 +0000</pubDate>
+      <description>Try a fictional relation-import handoff. Keep each saved registry row: a repeated ID remains ambiguous even if both rows name the same model. The position-only CSV flags the reference without choosing a registry row or running an Odoo import.</description>
+      <category>ERP import acceptance</category>
+    </item>
+    <item>
+      <title>A valid region override cannot fix an invalid OpenAPI default</title>
+      <link>https://kit.chcbz.net/tools/openapi-server-variable-substitution-review/#example</link>
+      <guid>https://kit.chcbz.net/tools/openapi-server-variable-substitution-review/#maintenance-workflow</guid>
+      <pubDate>Tue, 08 Dec 2026 15:53:29 +0000</pubDate>
+      <description>Load the fictional server template. Empty overrides select eu; the supplied override selects us. Set the declared default to ap and leave the override at us: the default still fails the enum check. The tool substitutes text locally and never contacts the server.</description>
+      <category>API specification handoff</category>
+    </item>
+    <item>
+      <title>A PDF row can survive under the wrong column names</title>
+      <link>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#table-continuation</link>
+      <guid>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#table-continuation</guid>
+      <pubDate>Tue, 08 Dec 2026 15:44:58 +0000</pubDate>
+      <description>On page 2 of a fictional PDF table readback, both row IDs can match even when a later lookup returns the wrong value. Download the controls, blank review sheet and completed scorecard to report matching, mismatched and not-verified lookup values separately from row coverage.</description>
+      <category>PDF table extraction acceptance</category>
     </item>
     <item>
       <title>The first tab can show balances but no bank transactions</title>

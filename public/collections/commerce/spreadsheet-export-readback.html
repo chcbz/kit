@@ -267,8 +267,14 @@ SELECT count(*) AS rows, count(*) FILTER (WHERE strpos(note, chr(10)) &gt; 0)
       <li><a href="/tools/bigquery-ndjson-physical-record-review/second-header.chronstream" download>Second header</a>: expect no framing findings, but a format-aware receiver should reject the header on physical line 2. If it rejects the right line and rule but labels it <code>schema</code>, record a stage mismatch against this fixture, not an accepted invalid stream. If it accepts the file, record an acceptance failure.</li>
     </ul>
     <p>Baseline: <a href="https://github.com/knoj/openchronology/blob/92c3533d446b501c4d18d4728e6739824e3030f8/spec/tests/v0.4/chronstream/expected.json">OpenChronology v0.4 fixture expectations at <code>92c3533</code></a> explicitly use <code>stream</code> for <code>header-after-line-1</code>. The <a href="https://github.com/knoj/openchronology/discussions/2#discussioncomment-20222157">maintainer confirmed both fixtures</a> and asked whether to keep that stage separate; the pinned <a href="https://github.com/knoj/openchronology/blob/92c3533d446b501c4d18d4728e6739824e3030f8/spec/tests/v0.4/chronstream/README.md#open-points">draft notes</a> still leave the spec decision open. These cases do not establish schema coverage, default application, or reference resolution.</p>
-    <h4 id="stream-default-order">Test omitted fields separately from explicit null</h4>
-    <p><a href="stream-default-order-example.py" download>Download a five-case Python example</a> and run <code>python3 stream-default-order-example.py</code>. In this small fictional format, a missing calendar inherits the header default, but an explicit null fails the raw shape check. A nonempty, unknown calendar name passes the shape check and then fails reference resolution. The script also checks an unknown inherited default and stops on a malformed header. It uses built-in fixtures only and is not an OpenChronology validator; its field names and error labels are illustrative.</p>
+    <h4 id="stream-default-order">Reproduce framing, shape, stream order and reference failures</h4>
+    <p><a href="stream-default-order-example.py" download>Download the eight-case Python example</a> and run <code>python3 stream-default-order-example.py</code>. It uses Python’s standard library and synthetic records only. In this fictional format:</p>
+    <ul>
+      <li>A split event fails framing on physical lines 2 and 3.</li>
+      <li>Two well-formed headers produce a stream-order error on line 2. The rejected second header cannot replace the first header’s default. A malformed second header fails the shape check instead.</li>
+      <li>An omitted calendar inherits the first header’s default; an explicit null fails the shape check. An unknown calendar fails reference resolution whether supplied or inherited. An invalid first header stops the reader.</li>
+    </ul>
+    <p>This example is not an OpenChronology validator. Its synthetic cases illustrate how to separate stages; use the pinned upstream fixtures above when checking an OpenChronology implementation.</p>
   </section>
   <p>For a CSV that loads the expected number of rows but loses a field, <a href="/collections/commerce/csv-duplicate-header-case.html">reproduce how duplicate headings collapse in a named reader</a> and add a positional readback.</p>
   <section id="download-filename-contract">

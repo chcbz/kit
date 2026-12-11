@@ -3,6 +3,15 @@
 import json
 
 
+def is_header(record):
+    return (
+        isinstance(record, dict)
+        and record.get("type") == "header"
+        and isinstance(record.get("default_calendar"), str)
+        and bool(record["default_calendar"])
+    )
+
+
 def diagnose(raw_lines, known_calendars):
     """Return (physical line, stage, rule) tuples for synthetic input."""
     calendar_default = None
@@ -15,15 +24,16 @@ def diagnose(raw_lines, known_calendars):
                 return
             continue
         if number == 1:
-            if (
-                not isinstance(record, dict)
-                or record.get("type") != "header"
-                or not isinstance(record.get("default_calendar"), str)
-                or not record["default_calendar"]
-            ):
+            if not is_header(record):
                 yield number, "schema", "invalid-header"
                 return
             calendar_default = record["default_calendar"]
+            continue
+        if isinstance(record, dict) and record.get("type") == "header":
+            if is_header(record):
+                yield number, "stream", "header-after-line-1"
+            else:
+                yield number, "schema", "invalid-header"
             continue
         if not isinstance(record, dict) or record.get("type") != "event":
             yield number, "schema", "expected-event"
@@ -43,6 +53,18 @@ def main():
     known = {"demo"}
     header = '{"type":"header","default_calendar":"demo"}'
     cases = {
+        "split-event-breaks-framing-on-two-lines": (
+            [header, '{"type":"event",', '"calendar":"demo"}'],
+            [(2, "framing", "invalid-json"), (3, "framing", "invalid-json")],
+        ),
+        "valid-header-in-wrong-position-is-a-stream-error": (
+            [header, '{"type":"header","default_calendar":"other"}', '{"type":"event"}'],
+            [(2, "stream", "header-after-line-1")],
+        ),
+        "malformed-second-header-fails-shape-before-position": (
+            [header, '{"type":"header","default_calendar":null}'],
+            [(2, "schema", "invalid-header")],
+        ),
         "omitted-inherits": ([header, '{"type":"event"}'], []),
         "null-does-not-inherit": (
             [header, '{"type":"event","calendar":null}'],
