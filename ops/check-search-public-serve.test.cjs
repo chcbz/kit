@@ -5,13 +5,13 @@ const {check} = require('./check-search-public-serve.cjs');
 const origin = 'https://kit.chcbz.net';
 const pages = ['/', '/zh/', '/caption-preflight/', '/tools/bug-report-evidence-handoff-review/',
   '/tools/git-lfs-release-artifact-readback/', '/collections/commerce/questionnaire-full-page-capture-handoff.html'];
-function fixture(mutate = () => {}) {
+function fixture(mutate = () => {}, sitemapPages = pages) {
   return async (url, options) => {
     const {pathname} = new URL(url);
     const row = pathname === '/robots.txt'
       ? {body: 'User-agent: *\nDisallow: /api/\nSitemap: ' + origin + '/sitemap.xml\n', type: 'text/plain'}
       : pathname === '/sitemap.xml'
-      ? {body: '<urlset>' + pages.map(path => '<url><loc>' + origin + path + '</loc></url>').join('') + '</urlset>', type: 'text/xml'}
+      ? {body: '<urlset>' + sitemapPages.map(path => '<url><loc>' + origin + path + '</loc></url>').join('') + '</urlset>', type: 'text/xml'}
       : {body: '<head><link rel="canonical" href="' + url + '"></head>', type: 'text/html'};
     mutate(row, pathname, options.headers['user-agent']);
     return new Response(row.body, {status: row.status || 200, headers: {'content-type': row.type, ...row.headers}});
@@ -19,6 +19,17 @@ function fixture(mutate = () => {}) {
 }
 test('accepts equivalent public responses and scoped API exclusion', async () => {
   assert.deepEqual(await check(fixture()), {checkedPaths: 8, httpRequests: 32, sitemapUrls: 6});
+});
+test('checks the exact URLs from the Bing inspection sample and their sitemap entries', async () => {
+  const bingPages = ['/', '/tools/camt053-pagination-sequence-review/',
+    '/tools/geojson-antimeridian-bbox-readback/', '/caption-preflight/webvtt-for-html-video.html'];
+  const seen = new Set();
+  const options = {bingInspectionSample: true};
+  assert.deepEqual(await check(fixture((row, path) => seen.add(path), bingPages), options),
+    {checkedPaths: 6, httpRequests: 24, sitemapUrls: 4});
+  assert.deepEqual([...seen].sort(), ['/robots.txt', '/sitemap.xml', ...bingPages].sort());
+  await assert.rejects(check(fixture(undefined, bingPages.slice(0, -1)), options),
+    /webvtt-for-html-video.html absent from sitemap/);
 });
 test('rejects bot-only response differences and HTTP failures', async () => {
   await assert.rejects(check(fixture((row, path, ua) => {

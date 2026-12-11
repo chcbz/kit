@@ -9,16 +9,21 @@ const paths = [
   '/tools/bug-report-evidence-handoff-review/', '/tools/git-lfs-release-artifact-readback/',
   '/collections/commerce/questionnaire-full-page-capture-handoff.html',
 ];
+const bingInspectionPaths = [
+  '/robots.txt', '/sitemap.xml', '/', '/tools/camt053-pagination-sequence-review/',
+  '/tools/geojson-antimeridian-bbox-readback/', '/caption-preflight/webvtt-for-html-video.html',
+];
 const excludes = token => /(?:^|[,:\s])(?:none|noindex)(?:[,;\s]|$)/i.test(token);
 const attributes = tag => Object.fromEntries(Array.from(
   tag.matchAll(/\b([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g),
   ([, key, double, single, plain]) => [key.toLowerCase(), double ?? single ?? plain],
 ));
 
-async function check(fetchPage = fetch) {
+async function check(fetchPage = fetch, {bingInspectionSample = false} = {}) {
   const result = [];
   let locs;
-  for (const path of paths) {
+  const selected = bingInspectionSample ? bingInspectionPaths : paths;
+  for (const path of selected) {
     const url = origin + path;
     const responses = await Promise.all(agents.map(async agent => {
       const label = agent + ': ' + path;
@@ -64,12 +69,12 @@ async function check(fetchPage = fetch) {
     if (responses[0].sitemap) locs = responses[0].sitemap;
     result.push(path);
   }
-  for (const path of paths.slice(2)) assert(locs.includes(origin + path), path + ' absent from sitemap');
+  for (const path of selected.slice(2)) assert(locs.includes(origin + path), path + ' absent from sitemap');
   return {checkedPaths: result.length, httpRequests: result.length * agents.length, sitemapUrls: locs.length};
 }
 
 module.exports = {check};
-if (require.main === module) check().then(summary => {
+if (require.main === module) check(fetch, {bingInspectionSample: process.argv.includes('--bing-inspection-sample')}).then(summary => {
   console.log(JSON.stringify({...summary, scope: 'Public delivery with simulated User-Agent headers, not crawler IPs, indexing, or rankings.'}, null, 2));
 }).catch(error => {
   console.error(error.message);
