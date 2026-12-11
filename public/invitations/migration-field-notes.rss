@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kit Field Notes: Website Migration</title>
+    <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html</link>
+    <description>Reproducible checks for prepared redirect maps and saved launch evidence, from deciding which targets should win to checking where an old URL actually landed.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Sign off the approved result, not just the final HTTP status</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-approved-statuses</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-approved-statuses</guid>
+      <description>Use six fictional paths to check a retained 200, a one-hop 301, and a direct 410. A final-status-only comparison clears all six; the approved-result comparison catches a wrong destination, an extra hop and a 200 fallback.</description>
+      <category>Cutover QA</category>
+    </item>
+    <item>
+      <title>A successful redirect can still land in the wrong language</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale</guid>
+      <description>Run a fictional loopback test with three old URL variants. Both rules produce a 301 followed by a 200, but only the query-aware rule sends each visitor to the approved language version. A separate Cloudflare Pages example checks the same distinction.</description>
+      <category>Language routing</category>
+    </item>
+    <item>
+      <title>Count failed backlinks without counting a timeout as a 404</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#backlink-cutover-audit</guid>
+      <pubDate>Thu, 10 Dec 2026 11:30:00 +0000</pubDate>
+      <description>Read an eight-row fictional audit: three failing link instances affect two paths, one timeout is unresolved, and two rows fall outside the audited host and scheme.</description>
+      <category>Backlink follow-up</category>
+    </item>
+    <item>
+      <title>Why a valid Shopify redirect CSV can still contain a restricted source</title>
+      <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#shopify-source-limits</link>
+      <guid isPermaLink="false">kit:redirect-desk:shopify-source-limits</guid>
+      <description>Compare four fictional URL pairs to distinguish a restricted old path from a path that merely has a similar name. No store access or real imports.</description>
+      <category>Shopify migration</category>
+    </item>
+    <item>
+      <title>Replay a merchant's redirect decisions before import</title>
+      <link>https://kit.chcbz.net/redirect-desk/sample-review.html</link>
+      <guid>https://kit.chcbz.net/redirect-desk/sample-review.html</guid>
+      <description>Download a fictional reviewer handoff and the client-facing summary. Separate straightforward file fixes from destination decisions that the client needs to approve.</description>
+      <category>Merchant sign-off</category>
+    </item>
+  </channel>
+</rss>

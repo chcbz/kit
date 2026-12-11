@@ -17,6 +17,7 @@
 </style>
 <style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}</style>
 <style>#paste-csv textarea{display:block;width:100%;min-height:8rem;margin:.35rem 0 .65rem;padding:.5rem;font:1rem/1.4 ui-monospace,monospace;color:inherit}#paste-csv label{display:block;margin-top:.55rem;font-weight:600}#paste-csv button:disabled{opacity:.55;cursor:default}</style>
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Website Migration" href="https://kit.chcbz.net/invitations/migration-field-notes.rss">
 <script defer src="/portal-assets/tool-analytics-v1.js?v=redirect-check-paste1"></script>
 </head>
 <body><main data-kit-id="redirect-check" data-ga4>
@@ -65,6 +66,7 @@
 <details><summary>What this check can and cannot tell you</summary>
 <p>Local paths match exactly, including case, trailing slashes and percent encoding. Absolute destinations, queries and fragments need manual review. Segments like <code>/../</code> or <code>/%2e/</code> are also flagged because browsers can remove them; the checker does not rewrite those paths. <a href="?example=dot-segments#result">See the dot-segment example</a>. Duplicate pairs are checked separately from conflicting destinations. Record 1 is the header.</p>
 <p>This checks the file, not the storefront. It flags some <a href="signoff-invite.html#shopify-source-limits">documented source restrictions</a>; it cannot confirm a 404, store-specific import acceptance, or whether a destination exists. A clean report is not a launch sign-off. The findings CSV is for review, not re-import. <a href="signoff-invite.html#live-check">Use the separate worksheet to record live results.</a></p></details>
+<p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
 <script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=conflict-fixtures1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=3"></script><script>
 'use strict';
