@@ -29,6 +29,10 @@ const bbox = [170,-10,-170,10];
 // Turf 7.5.1: pip(point, {...geometry,bbox}) / pip(point, geometry)
 // [175,0] and [-175,0]: false / true
 // [0,0] and [175,12]:   false / false</code></pre>
+  <p><a href="turf-wrapped-bbox-reproduction.cjs" download>Download the four-point Node reproduction</a>. In a scratch folder next to the download, install only the pinned predicate and run the script:</p>
+  <pre><code>npm install --ignore-scripts --save-exact @turf/boolean-point-in-polygon@7.5.1
+node turf-wrapped-bbox-reproduction.cjs</code></pre>
+  <p>The script asserts this table only on 7.5.1. For another installed version, it prints the actual results without asserting the older behavior. It uses fictional geometry, reads no files from your project and makes no network requests during execution.</p>
   <p>In the <a href="/tools/geojson-antimeridian-bbox-readback/#example">local bbox check</a>, paste that bbox and try the same points. The first two fit the 20° box, <code>[0,0]</code> is outside its longitude interval, and <code>[175,12]</code> is outside its latitude interval. This checks only the rectangle; for polygon containment, test the geometry and the exact Turf version you ship.</p>
   <h2 id="geojson-line-parts">The bounding box is right, but a line may still take the long way around</h2>
   <p>In the <a href="/tools/geojson-antimeridian-line-jump-check/#example">local line check</a>, open the <a href="/tools/geojson-antimeridian-line-jump-check/fictional-unsplit-route.geojson" download>fictional unsplit route</a>. A single edge joins <code>[177,-18]</code> to <code>[-178,-18]</code>. The report points to feature 1, part 1, positions 1 and 2. The <a href="/tools/geojson-antimeridian-line-jump-check/fictional-split-route.geojson" download>two-part version</a> ends one part at <code>[180,-18]</code> and starts the other at <code>[-180,-18]</code>, with no edge between parts.</p>
