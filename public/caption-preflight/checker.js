@@ -137,6 +137,10 @@ const CaptionPreflight = (() => {
           error.code='TIMECODE_IN_BLOCK';
           throw error;
         }
+        if(b>0 && !/^\d+$/.test(id) && !id.includes('-->') && !time.includes('-->')){
+          const gap={start:blocks[b-1].end+1,end:block.start-1};
+          throw Error(message+' Text follows blank-looking '+lineRange(gap)+'. If it belongs to the preceding cue, remove the blank line inside that cue in your editor. Otherwise check the new cue number and time range. Re-export and check the whole track.');
+        }
         throw Error(message+' Use numbered SRT blocks, HH:MM:SS,mmm timecodes, a blank line between cues, and no position settings.');
       }
       const start=ms(times[1]), end=ms(times[2]);

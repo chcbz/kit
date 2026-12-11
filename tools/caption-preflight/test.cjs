@@ -50,6 +50,22 @@ test('a missing separator reports the exact physical range and nested timing lin
  });
  a.throws(()=>q.check('\n\n7\nbad'),/block 1 \(physical lines 3–4\)/);
 });
+test('an orphaned caption after a blank-looking break identifies the gap without exposing text',()=>{
+ const first=blk(1,tick(0),tick(2),'Private first line.'),tail='Private continuation.';
+ for(const sep of ['\n','\r\n','\r']){
+  const broken=('\ufeff\n'+first+'\n \t \n\n'+tail).replaceAll('\n',sep);
+  a.throws(()=>q.check(broken),err=>{
+   a.match(err.message,/block 2 \(physical line 7\).*blank-looking lines 5–6/);
+   a.doesNotMatch(err.message,/Private/);
+   return true;
+  });
+  a.equal(q.check(broken.replace(sep+' \t '+sep+sep,sep)).count,1);
+ }
+ a.throws(()=>q.check(first+'\n\n'+tail),/blank-looking line 4\./);
+ a.equal(q.check(first+'\n \t\n'+blk(2,tick(3),tick(4))).count,2);
+ for(const bad of ['2\nbad time','Word\n00:00:03,000 --> 00:00:04,000'])
+  a.throws(()=>q.check(first+'\n\n'+bad),/Use numbered SRT blocks/);
+});
 test('the published CRLF parser pair is recognized as fictional and one extra blank line is sufficient',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const read=kind=>fs.readFileSync(path.resolve(__dirname,'../../public/tools/srt-missing-cue-separator-review/fictional-french-crlf-'+kind+'.srt'),'utf8');
