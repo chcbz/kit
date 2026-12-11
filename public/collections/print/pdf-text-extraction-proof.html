@@ -19,6 +19,7 @@
   <h1>PDF to plain text: check the output before you deliver it</h1>
   <p>Selectable text is a good starting point, not proof that the TXT has the right words or reading order. Try these three fictional PDFs locally. This page does not convert, upload or read a file you choose.</p>
   <p>Delivering a spreadsheet rather than TXT? <a href="#pdf-filename-row-coverage">Check that each expected PDF has exactly one delivery row</a> before comparing the extracted fields.</p>
+  <p>Did a PDF table extractor stop after a wrapped line? <a href="#single-rule-wrapped-description">Use two matched PDFs to check whether it dropped the next data row</a>.</p>
   <ol>
     <li>
       <strong>Control: two complete sentences.</strong> <a href="text-proof-clean.pdf" download>Download the clean PDF</a>. Your TXT should contain “The box is sealed.” followed by “The label is ready.” If either is missing, stop before applying cleanup.
@@ -114,7 +115,7 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
     <p>In a <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7454833992">public test report using these two fixtures</a>, Structmint’s maintainer reported zero extracted rows in v1 and all four rows per edition plus the two expected cell changes in v1.1. That is the maintainer’s report, not a Kit integration or a guarantee for other PDFs. The local checker tests key uniqueness in a supplied table; it does not extract PDF tables, pair versions or monitor URLs.</p>
   </section>
   <section id="single-rule-wrapped-description">
-    <h2>A wrapped description can start where you expect the code</h2>
+    <h2>Check for rows missing after a wrapped PDF table description</h2>
     <p>These two fictional one-page schedules have a single rule under the header and the same two service codes and rates. The only visible difference is where <code>includes basic follow-up</code> starts: under <strong>Description</strong> in the <a href="pdf-wrap-indented.pdf" download>indented control (PDF)</a>, and under <strong>Code</strong> in the <a href="pdf-wrap-left-edge.pdf" download>left-edge case (PDF)</a>. Both are text-layer PDFs.</p>
     <ol>
       <li>Run <code>pdftotext -layout</code> on each PDF. The prose line shifts left, but the two printed code/rate pairs stay <code>001 / 12.50</code> and <code>002 / 27.50</code>. Do not recognize the first token of the prose as another service code.</li>
@@ -122,6 +123,9 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
       <li>After that association is independently confirmed, a comparison by service code should report no changes in rates or keys. A missing prose line is still an extraction defect in this test, even if the rate comparison passes.</li>
     </ol>
     <p>The <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7469488514">public discussion about single-rule tables</a> distinguishes raw extraction from an optional pre-diff fold. The above checks use the fixture PDFs and local text extraction, not that service.</p>
+    <h3 id="wrapped-row-version-check">Retest the next keyed row separately from the wrapped text</h3>
+    <p>In the <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7591149722">maintainer’s 1.0.12 test</a>, the indented control retained both service codes. The left-edge case stopped after <code>001</code>: both the wrapped text and the following <code>002 | Calibration | 27.50</code> row disappeared. In the <a href="https://github.com/stqnbapxao-source/structmint-b2b-automation-kit/issues/1#issuecomment-7607727804">maintainer’s 1.0.13 retest</a>, the left-edge case retained <code>002</code> without guessing where the ambiguous line belonged. The indented control still retained the continuation. These are the maintainer’s reported extraction results, not an independent Kit run of the hosted service.</p>
+    <p>For your own retest, compare the original PDF to the raw export before turning on any row merging. Require both keyed rows and the original rates in both layouts. Record whether the left-edge line is visible in the raw evidence or flagged for separate review; restoring <code>002</code> does not restore its preceding line or resolve who owns that text. Then check the final reviewed table separately.</p>
     <h3>Record the extraction and the rate comparison separately</h3>
     <p>Download the <a href="pdf-wrap-expected-table.csv" download>author-confirmed table for both layouts (CSV)</a> and the <a href="pdf-wrap-acceptance-worksheet.txt" download>blank acceptance worksheet (TXT)</a>. Import <code>code</code> as text so <code>001</code> does not become <code>1</code>. The expected CSV describes the author's intent after review; it is not a converter's output and does not tell a parser to merge every left-aligned line.</p>
     <p>Compare both received tables with the expected CSV, not just with each other: both extractions could lose the same words and still produce an empty diff. Record an unresolved association as <strong>Needs review</strong> in the extraction check, even if the rate check passes. Keep the original page evidence separate from the reviewed table.</p>

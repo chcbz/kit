@@ -9,11 +9,13 @@ For each layout, keep the raw extraction before editing or merging.
 Use Not run / Pass / Fail / Needs review; leave unknown results as Not run.
 
 Indented control (pdf-wrap-indented.pdf, page 1)
+- Raw output contains both keyed rows and their expected rates: Not run
 - Raw continuation retained and location recorded: Not run
 - Reviewed table matches all three fields of both expected rows: Not run
 - Evidence or unresolved association:
 
 Left-edge case (pdf-wrap-left-edge.pdf, page 1)
+- Raw output contains both keyed rows and their expected rates: Not run
 - Raw continuation retained and location recorded: Not run
 - Reviewed table matches all three fields of both expected rows: Not run
 - Evidence or unresolved association:
@@ -22,6 +24,8 @@ Compare reviewed tables by text code, preserving the leading zeros.
 - No added codes, removed codes, or rate changes: Not run
 - Evidence:
 
-If the rates agree but either extraction lost the continuation or cannot
-establish which record owns it, do not mark that extraction as passed.
+Expected keyed rows in both layouts: 001 / 12.50 and 002 / 27.50.
+Keeping row 002 is a separate check from retaining the wrapped line.
+If the rates agree but the line is missing, record that separately. If the
+line is present but its association is uncertain, mark that Needs review.
 For a real delivery, share page and row references rather than client text.
