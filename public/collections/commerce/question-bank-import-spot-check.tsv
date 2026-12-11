@@ -1,0 +1,11 @@
+question_key	category	configuration	what_to_try	expected	observed	status
+S-001	Start	Multiple choice	Choose the keyed answer	Full credit and feedback appears		not_run
+S-002	Start	Multiple choice	Choose the fictional distractor	No credit and distractor feedback appears		not_run
+S-015	Start	True/false	Choose False for a question keyed False	Full credit		not_run
+S-038	Start	Short answer	Submit the agreed accepted spelling	Accepted spelling receives full credit		not_run
+S-047	Start	Short answer	Submit a spelling outside the agreed answers	Unlisted answer is not accepted		not_run
+C-006	Core	Matching	Match every pair using the source key	All expected pairs appear and score correctly		not_run
+C-018	Core	Embedded answers	Answer the two blanks differently	Each blank has its own expected scoring		not_run
+C-031	Core	Embedded answers	Try the wrong answer in the second blank only	The second blank does not receive full credit		not_run
+E-010	Evidence	Essay (text)	Open preview and enter sample text	Text response control matches the source spec		not_run
+E-015	Evidence	Essay (file required)	Try preview without a file before using the agreed dummy file	Required attachment rule is applied		not_run

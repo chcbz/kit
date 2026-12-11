@@ -15,6 +15,7 @@
     <header><p class="kicker">Web QA · screenshot delivery</p><h1>How to capture a multi-step questionnaire on desktop and mobile</h1>
       <p>A full-page screenshot shows one scrollable state. It can’t show questions that only appear after you select <strong>Next</strong>. Capture each agreed state separately, including the final confirmation when you are allowed to trigger it.</p>
       <p>Testing whether a financial upload matches the right rows? <a href="#commission-import-acceptance">Try the fictional commission import acceptance case</a>.</p>
+      <p>Reviewing imported questions? <a href="#question-bank-import-sample">Plan a ten-question spot check that includes rare settings</a>.</p>
       <p>Need a second person to check a release? <a href="#one-path-qa-pilot">See the proposed US$75 one-path staging QA pilot</a>.</p>
     </header>
     <section><h2>1. Agree on the path and name the states before you start</h2>
@@ -59,6 +60,12 @@
         <li><strong>Duplicate to review:</strong> POL-04 repeats the same fictional receipt reference and amount. Preserve both source rows as evidence; do not count a second payment or silently discard it. After excluding the duplicate from the unique-receipt total, USD 260.00 remains.</li>
       </ul>
       <p>Join by carrier, policy, installment and currency; policy alone may repeat for legitimate installments. Check whether the selected destination reproduces these findings on an authorized test account, using fictional records. This checks one data-handling path only, not carrier rules, real payments or security. If you need screenshots for any failure you actually observed, <a href="#onboarding-observation-card">use the report and retest worksheet</a>.</p>
+    </section>
+    <section id="question-bank-import-sample" aria-labelledby="question-bank-import-title">
+      <h2 id="question-bank-import-title">Question-bank import QA: make the spot check cover rare settings</h2>
+      <p>This fictional bank has 100 questions: 50 in Start, 35 in Core and 15 in Evidence. Even if all category counts match, checking the first ten in Start can miss the only question that requires a file. Choose the ten keys before previewing: five in Start, three in Core and two in Evidence, deliberately including that rare configuration.</p>
+      <p><a href="question-bank-import-spot-check.tsv" download>Download the ten-question spot-check worksheet (TSV)</a>. Each question has an expected behavior. Record the destination build and category counts separately, then add the observed outcome after attempting the check. All sample rows start as <code>not_run</code>: this is a coverage plan, not a claim that a bank imported correctly, an estimate of its defect rate, or a Moodle import file.</p>
+      <p>For Moodle, the <a href="https://moodledev.io/docs/4.5/apis/subsystems/question">Question API documentation</a> distinguishes question types from behaviors, and the <a href="https://github.com/moodle/moodle/blob/MOODLE_405_STABLE/question/type/essay/edit_essay_form.php">4.5 essay editor</a> includes separate allowed and required attachment settings. Preview with approved fictional data and record the actual behavior in your destination. Matching category counts is not evidence that grading, media, feedback or attachment rules survived.</p>
     </section>
     <section id="one-path-qa-pilot" aria-labelledby="one-path-qa-title">
       <h2 id="one-path-qa-title">One staging path, one independent QA report · US$75 pilot</h2>
