@@ -438,6 +438,12 @@ const identifierCollisionAfter=identifierAfter.replace('0,zero,beta','7,already 
 const dbtSeedBefore='row_key,code\nrow_a,0007\nrow_b,7\nrow_c,0012';
 const dbtSeedTyped='row_key,code\nrow_c,0012\nrow_b,7\nrow_a,0007';
 const dbtSeedInferred='row_key,code\nrow_c,12\nrow_b,7\nrow_a,7';
+const pandasAppendBefore='key\tcode\tnote\nA\t001\tNA';
+const pandasAppendDefault='key\tcode\tnote\nA\t1\t\nB\t002\tnew';
+const pandasAppendText='key\tcode\tnote\nA\t001\tNA\nB\t002\tnew';
+const identifierSampleField=(key,text)=>key==='before'
+  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore)
+  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText);
 const identifierIssues={leading_zero_loss:'Leading zeros removed',identifier_changed:'Other identifier change',identifier_blank_after:'Identifier blank after export',non_digit_identifier_before:'Original identifier is not digit-only',invalid_key:'Stable key is blank or multiline',ambiguous_key:'Stable key is not unique across the two files',only_before:'Key occurs only before export',only_after:'Key occurs only after export',new_identifier_collision:'Different original identifiers now share one value'};
 const digitIdentifier=value=>value.length>0&&!/[^0-9]/.test(value);
 const unpadIdentifier=value=>value.replace(/^0+(?=\d)/,'');
@@ -482,6 +488,7 @@ function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false
 }
 function identifierRoundtrip(input){
   const {paired,ordered}=pairCsvExports(input,input.code),findings=[];
+  if(!ordered.length)throw Error('Neither CSV contains data records. Re-export the rows as well as the headers before comparing identifiers.');
   let unchanged=0;
   const byAfterIdentifier=new Map(),add=(issue,a,b,group=0)=>findings.push({issue,a,b,group});
   for(const item of ordered){
@@ -511,6 +518,7 @@ function identifierReport(input){
   const location=(side,row)=>side+' record '+row.record+' (line '+row.start+(row.start===row.end?'':'–'+row.end)+')';
   const examples=findings.slice(0,50).map(({issue,a,b,group})=>[identifierIssues[issue]+(group?' (group '+group+')':''),...(a?[location('before',a)]:[]),...(b?[location('after',b)]:[])].join(' · '));
   return ['Exact unique key pairs: '+paired+'; unchanged digit identifiers: '+unchanged+'.',
+    ...(!paired?['No identifiers were compared: there are no exact, unique key pairs. Check both exports and the selected stable-key heading.']:[]),
     'Findings: '+findings.length+'.',...(collisionGroups?['New shared-identifier groups among matched rows: '+collisionGroups+'.']:[]),
     ...examples,...(findings.length>50?['First 50 shown. Download all finding positions.']:[])].join('\n');
 }
@@ -2565,9 +2573,16 @@ globalThis.KitPack=[
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    collisionFixtures:[identifierCollisionBefore,identifierCollisionAfter],
    quickDemos:{dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},
-     dbtSeedTyped:{before:dbtSeedBefore,after:dbtSeedTyped,key:'row_key',code:'code',delimiter:'comma'}},
-   isFictionalRun:({before,after})=>csvSampleMatch(before,identifierBefore,identifierCollisionBefore,dbtSeedBefore)&&
-     csvSampleMatch(after,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped),
+     dbtSeedTyped:{before:dbtSeedBefore,after:dbtSeedTyped,key:'row_key',code:'code',delimiter:'comma'},
+     pandasAppendDefault:{before:pandasAppendBefore,after:pandasAppendDefault,key:'key',code:'code',delimiter:'tab'},
+     pandasAppendText:{before:pandasAppendBefore,after:pandasAppendText,key:'key',code:'code',delimiter:'tab'}},
+   isFictionalRun:({before,after})=>identifierSampleField('before',before)&&identifierSampleField('after',after),
+   isFictionalField:identifierSampleField,
+   clearExamplePeersWhen:(key,text)=>['before','after'].includes(key)&&!identifierSampleField(key,text),
+   examplePeerFields:['before','after'],clearExamplePeersOnCsv:true,
+   preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
+   examplePeerNotice:'The other fictional CSV was cleared. Open or paste the matching export before running.',
+   holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
    run:identifierReport,
    reviewCsv(input){
      const columns=row=>row?[row.record,row.start,row.end]:['','',''];
