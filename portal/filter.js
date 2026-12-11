@@ -49,6 +49,11 @@
    'Reproduce a CSV record swallowed by PHP’s backslash escape','复现 PHP CSV 反斜杠吞行（英文）',
    [],q=>/\bfgetcsv\b/.test(q)?(/\b(?:backslash|escape)\b|反斜杠|转义/.test(q)&&/\b(?:row|rows|record|records|trailing|ends)\b|吞|少|下一行|末尾/.test(q)):
     /\bphp\b/.test(q)&&/\bcsv\b/.test(q)&&/\bbackslash\b|反斜杠/.test(q)&&/\b(?:trailing|literal|row|rows|record|records|ends)\b|吞|少|下一行|末尾/.test(q)],
+  ['/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview',
+   'Check quoted empty CSV records that disappear in a preview','核对 CSV 预览中消失的引号空记录（英文）',
+   [],q=>/\bcsv\b/.test(q)&&/\b(?:opencode|preview\w*)\b|预览/.test(q)&&
+    /\b(?:quoted empty|empty quoted) (?:single column )?(?:fields?|cells?|values?|records?|strings?)\b|引号(?:包裹的|括起的)?\s*(?:空值|空字段|空字符串|空记录)/.test(q)&&
+    /\b(?:skip\w*|drop\w*|miss\w*|disappear\w*|lost|loses|omit\w*|vanish\w*)\b|漏|跳过|不显示|少行|丢|消失/.test(q)],
   ['/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample',
    'Plan a Moodle question-bank import spot check that covers rare configurations','抽查 Moodle 导入题库，覆盖少见题型和配置（英文）',
    [],q=>/\bmoodle\b/.test(q)&&/\bquestion bank\b|题库/.test(q)&&

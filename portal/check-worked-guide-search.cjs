@@ -5,6 +5,8 @@ const fixtures=[
  ['commerce','camt.053 no missing pages but closing balance differs','camt.053 页码连续但余额差一分钱','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
  ['commerce','camt053 opening balance mismatch between pages','camt053 分页之间的过账余额怎么衔接','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
  ['commerce','PHP CSV trailing backslash swallows next row','PHP CSV 反斜杠吞掉下一行','/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'],
+ ['commerce','OpenCode CSV preview skips quoted empty single-column records','CSV 单列预览漏掉双引号空值','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'],
+ ['commerce','CSV preview drops quoted empty fields','CSV 预览时引号包裹的空字段被跳过','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'],
  ['commerce','Moodle question bank import spot check','Moodle 题库导入怎么抽查','/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample'],
  ['commerce','commission import totals match but a receipt is missing','佣金导入总额一致却少一笔','/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'],
  ['commerce','Where is the Shopify monthly reconciliation report PDF?','Shopify 月度对账报告 PDF 在哪里','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
@@ -63,6 +65,10 @@ const fixtures=[
   for(const query of ['php csv','moodle question bank','commission import','mysql csv trailing backslash','moodle video captions','stripe payout csv missing deposit']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a:is([href$="#php-csv-trailing-backslash"],[href$="#question-bank-import-sample"],[href$="#commission-import-acceptance"])').count(),0,query);
+  }
+  for(const query of ['CSV preview','CSV quoted empty','CSV preview skips physically blank lines','PostgreSQL COPY CSV quoted empty string NULL marker','CSV 预览少了空白行','bank CSV import missing a transaction']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#csv-quoted-empty-preview"]').count(),0,query);
   }
   console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
