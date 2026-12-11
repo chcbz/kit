@@ -30,6 +30,16 @@ Total               960   Total               960</pre>
 4               90m 01s   105m 00s</pre>
 <p>The per-entry and per-group results should agree on all three lines. If your separate billing export shifts the exact boundary, first verify the unrounded durations, the units, the configured increment, and whether the report already applied another rule. Do not add a second rounding pass to an already rounded export.</p>
 </section>
+<section aria-labelledby="decimal-export-readback">
+<h2 id="decimal-export-readback">Three 20-minute entries can become 0.99 hours</h2>
+<p>An <a href="https://github.com/kimai/kimai/issues/5554">archived Kimai export report</a> describes three 20-minute entries totaling 0.99 hours in a decimal export even though the source showed one hour. This fictional example shows how to distinguish that loss of precision from applying a billable rounding rule. It does not test a current Kimai release.</p>
+<ol>
+<li><a href="fictional-timesheet-decimal-readback.csv" download>Download the three-row comparison (CSV)</a>. It has the original duration as whole seconds in column B and a separate saved decimal-hours value in C.</li>
+<li>In an empty spreadsheet cell, enter <code>=SUM(B2:B4)/3600</code> to get <strong>1.00 h</strong>. In another cell, enter <code>=SUM(C2:C4)</code> to get <strong>0.99 h</strong>. If the latter sum is 0, first check that the CSV importer treated the decimal point correctly and loaded those cells as numbers.</li>
+<li>Read the real export values, not just the spreadsheet display. If each stored value is already 0.33, changing its display to four decimals cannot recover the lost 36 seconds. If the file retained more precision, recompute using those stored values before drawing a conclusion.</li>
+</ol>
+<p>For your own review, use a known set of included rows and retain the source duration as seconds or another exact unit. If you have only decimal values, ask for an export with the original durations; do not reverse-engineer them. Apply any agreed billable rounding only after checking the raw total.</p>
+</section>
 <section aria-labelledby="raw-versus-rounded-export">
 <h2 id="raw-versus-rounded-export">Can you recover original hours from a rounded timesheet export?</h2>
 <p>Not from the rounded durations alone. The <a href="https://clockify.me/help/track-time-and-expenses/time-rounding">Clockify reporting guide</a> says that the setting leaves tracked entries unchanged, but rounds each entry before totaling and applies that rounding to exports. If your approved billing policy rounds once per invoice line, a rounded export is the wrong input for replaying that policy.</p>

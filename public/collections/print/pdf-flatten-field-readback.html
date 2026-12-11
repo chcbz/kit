@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF flatten check: did the filled value survive? | Kit</title>
-<meta name="description" content="Compare a small fillable practice PDF and two noninteractive outputs. Check separately that the form fields are gone and that the filled text is visible.">
+<meta name="description" content="Compare a fillable practice PDF and three noninteractive outputs. Check separately that the field is gone, its text is visible, and the visible value matches the approved input.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/pdf-flatten-field-readback.html">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/portal-assets/main.css">
@@ -10,21 +10,26 @@
 </head><body><main>
 <nav aria-label="Related pages"><a href="/collections/print/">Print and PDF tools</a> · <a href="#zh">中文说明</a></nav>
 <h1>No form fields left does not mean the filled text survived</h1>
-<p>When you send an already-flattened PDF, open the saved output in the recipient’s viewer. Check two separate things: the recipient cannot edit the field as a form control, and the value itself is still visible in the expected place.</p>
-<section aria-labelledby="practice"><h2 id="practice">Practice with three one-page PDFs</h2>
+<p>When you send an already-flattened PDF, open the saved output in the recipient’s viewer. Check that the field is no longer editable as a form control, that something is visible in the expected place, and that the visible value matches the approved input.</p>
+<section aria-labelledby="practice"><h2 id="practice">Practice with four one-page PDFs</h2>
 <table>
-<caption>All three are synthetic files with no real form data. The sample value is <code>KIT QA SAMPLE</code>.</caption>
+<caption>All four are synthetic files with no real form data. The approved value is <code>KIT QA SAMPLE</code>.</caption>
 <thead><tr><th scope="col">PDF sample</th><th scope="col">Form control</th><th scope="col">Value on screen</th></tr></thead>
 <tbody>
-<tr><th scope="row"><a href="fictional-flatten-filled-widget.pdf" download>Editable reference</a></th><td>One text field</td><td>Visible</td></tr>
-<tr><th scope="row"><a href="fictional-flatten-text-retained.pdf" download>Output with retained text</a></th><td>None</td><td>Visible</td></tr>
+<tr><th scope="row"><a href="fictional-flatten-filled-widget.pdf" download>Editable reference</a></th><td>One text field</td><td><code>KIT QA SAMPLE</code></td></tr>
+<tr><th scope="row"><a href="fictional-flatten-text-retained.pdf" download>Output with retained text</a></th><td>None</td><td><code>KIT QA SAMPLE</code></td></tr>
 <tr><th scope="row"><a href="fictional-flatten-text-lost.pdf" download>Output with missing text</a></th><td>None</td><td>Blank</td></tr>
+<tr><th scope="row"><a href="fictional-flatten-stale-value.pdf" download>Output with wrong text</a></th><td>None</td><td><code>KIT Q4 SAMPLE</code></td></tr>
 </tbody>
 </table>
-<p>Both outputs satisfy the structural check, but the second one fails the visual check. We verified field presence, the two output text extractions, and the painted sample region in PDFium 159.0.8149.0. These files simulate two outcomes; they do not reproduce a particular application's flattening defect.</p>
+<p>All three outputs pass the field-removal check. Two fail the handoff: one has no visible value and one shows the wrong value. We checked fields, output text extraction, and the painted sample region in PDFium 159.0.8149.0. The files simulate outcomes; they do not reproduce a particular application's flattening defect.</p>
+</section>
+<section aria-labelledby="stale-visible-value"><h2 id="stale-visible-value">The box can show text and still be wrong</h2>
+<p>Open the <a href="fictional-flatten-text-retained.pdf" download>retained-value control</a> and the <a href="fictional-flatten-stale-value.pdf" download>wrong-value output</a>. In both, page 1 has no interactive fields and paints text in the same box. Only the first displays the approved <code>KIT QA SAMPLE</code>; the other displays <code>KIT Q4 SAMPLE</code>. A test for “nonblank” would accept both.</p>
+<p>Compare the exact string against a source you approved before export, not against text copied back out of the delivered PDF. A <a href="https://github.com/storytold/pdfcraft/issues/7863">PdfCraft report about an out-of-date field appearance</a> describes one reason this can happen; a separate <a href="https://github.com/cantoo-scribe/pdf-lib/issues/86">pdf-lib report</a> describes a field that went blank. These are user reports, not findings about every viewer or export.</p>
 </section>
 <section aria-labelledby="use"><h2 id="use">What to record for a real handoff</h2>
 <p>Use a fictional value in a training copy. Reopen the final export, check the page and expected position, and note the recipient viewer/version. Try editing the field as a form control; text selection alone does not mean it is still a field. Search or extraction is a useful additional check but cannot establish that the value is painted. If previewing the original editable form instead, <a href="pdf-form-tab-order-check.html">test Tab order separately</a>.</p>
 <p>This page does not flatten or inspect your files, verify signatures, or certify accessibility. If you already pay for a separate final-form handoff check, <a href="mailto:cn00522321@gmail.com?subject=PDF%20flatten%20handoff%20feedback">tell Kit what gets checked</a>. Do not attach filled forms or personal information.</p></section>
-<section id="zh" lang="zh-CN"><h2>扁平化后不能编辑，不代表填写内容还在</h2><p>三个虚构 PDF 展示原始字段、文字保留的输出和文字丢失的输出。后两份都没有可交互字段，但只有一份在对应位置显示示例值。请用收件人使用的阅读器分别确认。本页不接收、检查或修改文件。</p></section>
+<section id="zh" lang="zh-CN"><h2>扁平化后不能编辑，不代表填写内容正确</h2><p>四个虚构 PDF 分别展示原始字段、保留值、丢失值和变成错误值的输出。后三份都没有可交互字段，两份能看到文字，却只有一份与签发前确认的值一致。请用收件人使用的阅读器在对应位置检查。本页不接收、检查或修改文件。</p></section>
 </main></body></html>

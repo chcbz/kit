@@ -77,6 +77,16 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
       <p>Review the delivered HTML for two <code>ol</code> elements with two direct <code>li</code> children each. Confirm that the second list starts at the approved value. Four matching item texts, or a forced visual reset inside one <code>ol</code>, do not satisfy a requirement for two semantic lists. If the brief expects one continuing list, the one-list result may be correct.</p>
     </details>
   </section>
+  <section id="word-paragraph-readback">
+    <h2>PDF to Word: matching words can still hide a merged paragraph</h2>
+    <p>For this exercise, the client brief explicitly requests both sentences from the <a href="text-proof-clean.pdf" download>fictional source PDF</a>, each in its own editable paragraph. This is an approved delivery rule, not something inferred from the physical PDF lines. Both independently authored DOCX files contain the same two sentences in the same order.</p>
+    <ul>
+      <li><a href="pdf-prose-paragraph-separate.docx" download>Download the two-paragraph control</a>. “The box is sealed.” and “The label is ready.” are in two body paragraphs, one sentence each.</li>
+      <li><a href="pdf-prose-paragraph-soft-break.docx" download>Download the lookalike with a line break</a>. Both sentences are in one paragraph with a manual line break between them. The visual line count and spelling still match.</li>
+    </ul>
+    <p>Turn on formatting marks in your word processor: expect a paragraph mark (¶) after each sentence in the control. In the lookalike, the first sentence ends with a manual line break (↵). In DOCX markup, the control has two body-level <code>w:p</code> entries; the lookalike has one <code>w:p</code> with an internal <code>w:br</code>. Inspect a copy so the delivered file stays unchanged.</p>
+    <p>For a real job, confirm whether the recipient wants editable paragraphs, a visual facsimile, or plain text only. A wrapped PDF line should not automatically become a Word paragraph. Record the page and paragraph that failed instead of pasting client text into the report.</p>
+  </section>
   <section id="editable-table-readback">
     <h2>Editable Word handoff: check the grid, then the cell text</h2>
     <p>Start from the third fictional PDF above. The brief for this exercise is one editable table with three columns (<code>Batch</code>, <code>Planned</code>, <code>Shipped</code>) and two data rows. Both <code>07</code> cells in the B2 row must remain as written. Open these three independently authored DOCX files in your word processor; none is a claimed output from a specific converter.</p>

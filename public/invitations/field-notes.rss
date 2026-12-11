@@ -196,12 +196,35 @@
       <category>Subtitle delivery</category>
     </item>
     <item>
+      <title>Why three 20-minute timesheet rows can add up to 0.99 hours</title>
+      <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#decimal-export-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#decimal-export-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 22:43:34 +0000</pubDate>
+      <description>Download a three-row fictional CSV and sum the saved decimal-hours column separately from the original seconds. The two totals differ by 36 seconds. This checks export precision before applying a billing rule; it does not determine which hours are owed.</description>
+      <category>Timesheet handoff</category>
+    </item>
+    <item>
+      <title>PDF to Word: a matching line can still be the wrong paragraph</title>
+      <link>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#word-paragraph-readback</link>
+      <guid>https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html#word-paragraph-readback</guid>
+      <description>Open two small fictional DOCX handoffs with identical sentence text. One has two editable paragraphs; the other has one paragraph and a line break. Use formatting marks to check the final file without sharing it.</description>
+      <category>Document handoff</category>
+    </item>
+    <item>
       <title>A redirect can return to the old URL and still get an HTTP 200</title>
       <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#captured-return</link>
       <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#captured-return</guid>
       <pubDate>Tue, 08 Dec 2026 20:58:39 +0000</pubDate>
       <description>Replay one fictional document-request capture twice: with the return request present, and with only a Location pointing back. The local report distinguishes a recorded revisit from missing evidence without printing the URLs. A revisit alone is not proof of an infinite loop.</description>
       <category>Site migration handoff</category>
+    </item>
+    <item>
+      <title>A flattened PDF can show a value and still be wrong</title>
+      <link>https://kit.chcbz.net/collections/print/pdf-flatten-field-readback.html#stale-visible-value</link>
+      <guid>https://kit.chcbz.net/collections/print/pdf-flatten-field-readback.html#stale-visible-value</guid>
+      <pubDate>Tue, 08 Dec 2026 17:20:40 +0000</pubDate>
+      <description>Two fictional one-page PDFs have no interactive field and both show a value. Only one says KIT QA SAMPLE; the other says KIT Q4 SAMPLE. Open both to test field removal, visibility and the exact approved value separately.</description>
+      <category>PDF form handoff</category>
     </item>
     <item>
       <title>A GeoPackage tile span can land exactly on the tolerance boundary</title>
