@@ -1,0 +1,36 @@
+KIT — SAMPLE ONE-PATH STAGING QA REPORT
+Fictional example only. No client site or browser run is represented.
+
+Release decision supported: can a fresh questionnaire draft reach Review?
+Scope: one branch, QA-01 to QA-03 below. Allowed: public-facing staging
+welcome and draft steps using synthetic data. Out of scope: submitting the
+review, triggering a real confirmation, or accessing production.
+Build: example-build-A (fictional).
+Browser: Chromium, desktop 1280 x 800 and mobile emulation 360 x 640.
+Mobile emulation is not a physical-device test.
+
+CHECKPOINT     DESKTOP   MOBILE EMULATION   EXPECTED
+QA-01 Welcome  PASS      PASS               Start is visible
+QA-02 Review   FAIL      PASS               Review opens within 15 seconds
+QA-03 Submit   NOT RUN   NOT RUN            Confirmation would appear
+
+QA-02 — desktop failure (example)
+1. Start with a fresh test draft and open the Details step.
+2. Enter the synthetic draft name "Example 47" and select Continue.
+3. Wait up to 15 seconds.
+Expected: Review opens and the Saving indicator clears.
+Observed: "Saving" remained on step 2 at 15 seconds on both desktop attempts.
+Mobile emulation: Review opened in 6 seconds on the mobile example; this
+does not override the desktop result or establish the cause.
+Evidence: onboarding-observation-after.svg (synthetic illustration of the
+desktop state at 15 seconds, not a client capture).
+
+QA-03 — neither viewport attempted submission. No result or evidence file.
+Handoff: prioritize QA-02 for desktop retest on the next named staging build.
+Record any new result separately; do not overwrite the original observation
+or mark the issue fixed solely because it did not recur once.
+
+Evidence illustration:
+https://kit.chcbz.net/collections/commerce/onboarding-observation-after.svg
+Observation and retest worksheets:
+https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card
