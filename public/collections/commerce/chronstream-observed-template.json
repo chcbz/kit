@@ -1,0 +1,14 @@
+{
+  "fixtures": [
+    {
+      "file": "framing-split-event.chronstream",
+      "valid": null,
+      "errors": []
+    },
+    {
+      "file": "second-header.chronstream",
+      "valid": null,
+      "errors": []
+    }
+  ]
+}

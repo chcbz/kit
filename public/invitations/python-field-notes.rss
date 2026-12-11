@@ -16,6 +16,19 @@
       <description>Run four fictional CSVs through the Python reference, then rerun with the normalizing reader control. Each file still returns one record, but CRLF and CR inside a quoted note fail the preservation check. A blank worksheet separates pass, fail and not run for a different receiving application.</description>
     </item>
     <item>
+      <title>Compare an OpenChronology receiver’s diagnostics in CI</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#chronstream-diagnostic-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#chronstream-diagnostic-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 21:54:17 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python standard library</category>
+      <category>Regression testing</category>
+      <description><![CDATA[
+        <p>Should CI fail because a broken stream was accepted, or because a correct rejection used a different stage label? Compare the actual receiver results for two upstream OpenChronology fixtures against their pinned line and rule expectations.</p>
+        <p><a href="https://kit.chcbz.net/collections/commerce/chronstream-diagnostic-readback.py">Download the comparator</a> and run <code>python3 chronstream-diagnostic-readback.py observed.json</code>. The guide’s example prints <code>MATCH</code> for the split event and <code>STAGE_DIFFERENCE</code> for the second header, exiting 1. No dependencies, uploads, or stream parsing; the receiver runs separately.</p>
+      ]]></description>
+    </item>
+    <item>
       <title>Test which stage rejects a stream record</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#stream-default-order</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#stream-default-order</guid>

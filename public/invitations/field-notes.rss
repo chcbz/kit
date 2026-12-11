@@ -118,6 +118,14 @@
       <category>Payment handoff</category>
     </item>
     <item>
+      <title>Verify the bibliography survives an MDZip handoff</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#mdzip-embedded-bibliography</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#mdzip-embedded-bibliography</guid>
+      <pubDate>Thu, 10 Dec 2026 04:44:33 +0000</pubDate>
+      <description>Convert a two-file fictional archive with Pandoc 3.14 and MDZip-Pandoc 0.10.0. With citeproc, the embedded BibTeX entry appears in the DOCX text and the HTML reference list; without it, the HTML retains the raw citation. Use an empty working directory to rule out a loose bibliography masking the result.</description>
+      <category>Publishing handoff</category>
+    </item>
+    <item>
       <title>A WebVTT track can load with an invalid hour spelling</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#one-digit-webvtt-hour</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#one-digit-webvtt-hour</guid>
