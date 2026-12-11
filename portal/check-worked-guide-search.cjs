@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','camt.053 no missing pages but closing balance differs','camt.053 页码连续但余额差一分钱','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
+ ['commerce','camt053 opening balance mismatch between pages','camt053 分页之间的过账余额怎么衔接','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
  ['commerce','PHP CSV trailing backslash swallows next row','PHP CSV 反斜杠吞掉下一行','/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'],
  ['commerce','Moodle question bank import spot check','Moodle 题库导入怎么抽查','/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample'],
  ['commerce','commission import totals match but a receipt is missing','佣金导入总额一致却少一笔','/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'],
