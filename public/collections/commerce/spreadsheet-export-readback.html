@@ -208,6 +208,23 @@ for name, exported in examples.items():
     <p><a href="php-csv-trailing-backslash-repro.php.txt" download>Download the in-memory PHP reproduction</a> and run <code>php php-csv-trailing-backslash-repro.php.txt</code> on PHP 8.4. Expect <code>backslash data_records=1 exact_fields=no</code> and <code>empty data_records=2 exact_fields=yes</code>. The script exits nonzero if either control differs; it takes no input files and writes nothing to disk.</p>
     <p>The <a href="https://www.php.net/manual/en/function.fgetcsv.php">PHP manual</a> recommends an explicit empty escape for conventional doubled-quote CSV and deprecates relying on the default from PHP 8.4. This comparison deliberately passes both arguments explicitly. If a legacy producer uses a different escape convention, test its actual format before changing the reader. A historical <a href="https://github.com/thephpleague/csv/issues/307">League CSV report</a> concerns a writer on PHP 7.2; the fixture here tests native PHP 8.4 reads, not the League package.</p>
   </section>
+  <section aria-labelledby="csv-quoted-empty-preview">
+    <h3 id="csv-quoted-empty-preview">CSV preview missing rows? A quoted empty field is not a blank line</h3>
+    <p>In the <a href="csv-quoted-empty-record-example.csv" download>fictional single-column CSV</a>, line 1 is the header. Lines 2 and 5 each contain <code>""</code>, an explicitly empty value; line 3 is physically blank. A reader that skips only physically blank lines should still return three data records: empty, <code>nonempty</code>, empty.</p>
+    <p>We ran the unchanged <a href="https://github.com/anomalyco/opencode/blob/d98c6c183c72d0f9aa66108721b2a27c04936df2/packages/gui-plugins/src/file/artifact.ts#L23-L88">preview parser function from OpenCode v2.5.1</a> referenced by <a href="https://github.com/anomalyco/opencode/issues/65435">issue #65435</a>. It returned one data record for LF, CRLF, and no-final-newline variants; it returned three when the two quoted empty values were replaced by nonempty text. This was a source-function check, not a test of the desktop UI or an import into storage.</p>
+    <details>
+      <summary>Verify the exact values with Python’s standard CSV reader</summary>
+      <pre><code>import csv
+
+with open("csv-quoted-empty-record-example.csv", newline="", encoding="utf-8") as source:
+    header, *rows = csv.reader(source, strict=True)
+
+assert header == ["value"]
+assert rows == [[""], [], ["nonempty"], [""]]
+print([row for row in rows if row])  # [[''], ['nonempty'], ['']]</code></pre>
+    </details>
+    <p>To send just the locations, open the fixture in the <a href="/tools/csv-record-physical-line-locator/">local CSV line locator</a>, keep the comma delimiter, and run <code>line=2,line=3,line=5,nonblank-data=3</code>. The last lookup points to physical line 5. The position CSV includes no cell values. Check your actual receiving program before treating a preview count as evidence that rows were lost.</p>
+  </section>
   <section aria-labelledby="csv-copy-record-endings">
     <h3 id="csv-copy-record-endings">PostgreSQL COPY: one LF header can make a CRLF file fail</h3>
     <p>Download <a href="/tools/csv-record-terminator-review/fictional-mixed.csv" download>the mixed CSV</a> and <a href="/tools/csv-record-terminator-review/fictional-consistent.csv" download>the CRLF record control</a> without resaving them. They differ by one byte: a CR before the header’s LF. The LF inside the quoted note is unchanged, and neither final record has a trailing terminator. The <a href="/tools/csv-record-terminator-review/#example">browser check</a> locates the mismatch on physical line 1; it does not upload or fix either file.</p>

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>CSV preview missing rows? A quoted empty field is not a blank line</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview</guid>
+      <pubDate>Fri, 11 Dec 2026 05:16:00 +0000</pubDate>
+      <description>A five-line single-column CSV distinguishes quoted empty values from a physically blank line. Compare three reference data records with one from the OpenCode v2.5.1 preview parser, then export only original line positions.</description>
+      <category>CSV handoff</category>
+    </item>
+    <item>
       <title>PHP CSV: a trailing backslash can swallow the next record</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash</guid>
