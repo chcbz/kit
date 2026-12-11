@@ -240,7 +240,8 @@
     const promotedGuide=Object.hasOwn(promotedGuideRoutes,id);
     const iiifSearchGuide=id==='iiif-search-target-guide';
     if ((!redirectReview&&!receiptPilot&&!receiptGuide&&!captureGuide&&!pdfTextGuide&&!catalogGuide&&!promotedGuide&&!iiifSearchGuide&&!ids.includes(id)&&!['caption-preflight','srt-utf8'].includes(id)) ||
-        (event!=='page_view' && event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||promotedGuide)?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
+        (event!=='page_view' && !(captureGuide&&event==='kit_pilot_draft_click') &&
+          event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||promotedGuide)?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
         typeof event!=='string') return;
     const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope','kit_bank_import_guide'].includes(entry))||
       (receiptPreflight&&['kit_receipt_guide','kit_receipt_offer'].includes(entry))||
@@ -280,7 +281,7 @@
     const route = site + (promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : id === 'caption-preflight' ? '/caption-preflight/' : id === 'srt-utf8' ? '/caption-preflight/utf8/' : id === 'redirect-signoff' ? '/redirect-desk/signoff/' : id === 'redirect-check' ? '/redirect-desk/check.html' : id === 'redirect-compare' ? '/redirect-desk/compare.html' : id === 'print-size-check' ? '/print-size-check/' : '/tools/' + id + '/');
     if (!bound) {
       if (event !== 'page_view') return;
-      bound = { id, entry, onceEvent:false };
+      bound = { id, entry, onceEvents:new Set() };
       window.dataLayer = [];
       push('consent', 'default', { ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied' });
       push('set', { send_page_view:false, page_location:route, page_referrer:'', page_title:id });
@@ -294,9 +295,9 @@
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + stream;
       document.head.append(script);
     } else if (bound.id !== id || bound.entry !== entry || event === 'page_view') return;
-    if(event==='kit_pilot_scope_view'||event==='kit_guide_sample_click'){
-      if(bound.onceEvent)return;
-      bound.onceEvent=true;
+    if(event==='kit_pilot_scope_view'||event==='kit_guide_sample_click'||event==='kit_pilot_draft_click'){
+      if(bound.onceEvents.has(event))return;
+      bound.onceEvents.add(event);
     }
     push('event', event, { send_to:stream, page_location:route, page_referrer:'', page_title:id,
       ...(entry ? {kit_entry:entry} : {}) });

@@ -344,7 +344,7 @@
     : receiptGuide
     ? (receiptFilterExample && (!location.search || entry !== null)) ||
       (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
-    : captureGuide ? ['', '#onboarding-observation-card'].includes(location.hash) && (!location.search || entry !== null)
+    : captureGuide ? ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup'].includes(location.hash)
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
       (signoffLaunchExample && (location.search === '?example=launch-scope' || entry !== null))
@@ -507,7 +507,8 @@
     } catch (_) { /* Empty/stripped referrer is unclassified. */ }
   }
 
-  let ready = false, pending = null;
+  let ready = false;
+  const pending = new Set();
   const frame = document.createElement('iframe');
   frame.title = 'Tool analytics relay';
   frame.className = 'kit-analytics-frame';
@@ -523,12 +524,13 @@
     if (ready) return;
     ready = true;
     send('page_view');
-    if (pending) send(pending);
+    for (const kind of pending) send(kind);
+    pending.clear();
   });
   function record(kind) {
     if (navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
     if (ready) send(kind);
-    else pending = kind;
+    else pending.add(kind);
   }
   if(redirectReview||receiptPilot){
     const scope=document.getElementById(redirectReview?'redirect-review-scope':'pilot-offer-scope');
@@ -553,9 +555,17 @@
       clicked=true;
       record('kit_guide_sample_click');
     });
+    if(captureGuide){
+      let draftClicked = false;
+      page.querySelector('#one-path-qa-pilot a[href^="mailto:"]')?.addEventListener('click',event=>{
+        if(!event.isTrusted||draftClicked)return;
+        draftClicked=true;
+        record('kit_pilot_draft_click');
+      });
+    }
   }else if(!receiptGuide&&!catalogGuide&&!promotedGuide){
     page.addEventListener('kit:real-tool-run', () => record('kit_tool_run'));
   }
-  frame.src = relay + '/kit/tool-analytics-frame-v1.html';
+  frame.src = relay + '/kit/tool-analytics-frame-v1.html' + (captureGuide ? '?v=qa-draft1' : '');
   page.append(frame);
 })();
