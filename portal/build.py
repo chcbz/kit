@@ -140,12 +140,6 @@ guide_routes={
   ('/collections/media/mkv-subtitle-flags-handoff.html','MKV','Check default and forced subtitle flags','检查默认与强制字幕轨标记（英文）'),
  ],
 }
-card_icons={
- 'route':'<path d="M6 9h8a6 6 0 0 1 6 6v11m-5-5 5 5 5-5M25 9h5"/>',
- 'print':'<rect x="6" y="6" width="21" height="23" rx="1"/><path d="m10 23 5-6 4 4 3-3 3 4"/><circle cx="13" cy="12" r="1.5"/>',
- 'caption':'<path d="M5 7h25v18H16l-6 5v-5H5zM10 14h6m3 0h6m-15 5h12"/>',
-}
-symbols='<svg class="sr" width="0" height="0" aria-hidden="true"><defs>'+''.join(f'<g id="card-icon-{key}">{shape}</g>' for key,shape in card_icons.items())+'</defs></svg>'
 handoff_examples={
  'print':('gallery-row-layout','right-clearance-example','Space frames around a wall switch','为墙面开关预留位置'),
  'caption':('sequence-gap-list','worked-example','Export missing EXR frame ranges','导出 EXR 缺帧区间'),
@@ -178,7 +172,7 @@ def page(lang,selected=None):
  cards=[];filters=[];guides=[]
  for i,x in enumerate(included,1):
   slug=html.escape(x['slug'],quote=True);name=html.escape(x['name'] if en else x.get('zhName',x['name']));cat,title,desc,g=map(html.escape,x[lang]);url=html.escape(link(x),quote=True);idx=f'{i:02}'
-  icon=f'<span class="icon {x["theme"]}"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#card-icon-{x["theme"]}"/></svg></span>'
+  icon=f'<span class="icon {x["theme"]}" aria-hidden="true"></span>'
   job=f'<p class="job">{title}</p>' if title else ''
   # Visible text and the alternate title are already searched by filter.js.
   hidden_terms=x['zh' if en else 'en'][2] if duplicated_tags(x) else x['tags']
@@ -396,7 +390,7 @@ def page(lang,selected=None):
   sharing+='<meta name="twitter:card" content="summary_large_image">'
  return f'''<!doctype html><html lang="{l('en','zh-CN')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(intro,quote=True)}">{sharing}<link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="alternate" hreflang="en" href="https://kit.chcbz.net{en_path}"><link rel="alternate" hreflang="zh-CN" href="https://kit.chcbz.net{zh_path}"><link rel="alternate" hreflang="x-default" href="https://kit.chcbz.net{en_path}"><link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss"><link rel="stylesheet" href="/portal-assets/main.css?v={style_revision}"><script defer src="/portal-assets/filter.js?v={filter_revision}"></script>{analytics}</head><body><a href="#tools" class="skip">{l('Skip to tools','跳至工具')}</a>
 <header><div class="bar"><a class="brand" href="{home}" aria-label="Kit"><span class="mark" aria-hidden="true">K</span> Kit<span class="brandtag"> / CHCBZ</span></a><nav><a href="#tools">{l('Directory','工具目录')}</a><a href="#examples">{l('Examples','使用示例')}</a><a class="language" lang="{l('zh-CN','en')}" href="{other}">{l('中文','English')}</a></nav></div></header>
-<main{analytics_main}>{symbols}<section class="hero"><div><p class="eyebrow">CHCBZ &nbsp;/&nbsp; FIELD TOOLS</p><h1>{heading}</h1><p class="lead">{intro}</p><a class="herocta" href="#tools">{l('Browse the tools','浏览工具')} ↓</a></div><div class="drawing" aria-hidden="true"><div class="drawlabel">FIG. 01 — PREFLIGHT</div><svg viewBox="0 0 300 155" fill="none"><g stroke="#aac1a7" stroke-width="1.5" stroke-linejoin="round"><path d="m45 92 87-48 124 49-90 51z"/><path d="m45 75 87-48 124 49-90 51z" fill="#234d40"/><path d="m45 58 87-48 124 49-90 51z" fill="#396b53"/><path d="m62 57 71-39 105 42-72 40z" stroke-dasharray="3 4"/></g><path d="m111 56 25 15 46-25" stroke="#d0ef87" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="drawlabel right">CSV &nbsp; / &nbsp; IMG &nbsp; / &nbsp; SRT</div></div></section>
+<main{analytics_main}><section class="hero"><div><p class="eyebrow">CHCBZ &nbsp;/&nbsp; FIELD TOOLS</p><h1>{heading}</h1><p class="lead">{intro}</p><a class="herocta" href="#tools">{l('Browse the tools','浏览工具')} ↓</a></div><div class="drawing" aria-hidden="true"><div class="drawlabel">FIG. 01 — PREFLIGHT</div><svg viewBox="0 0 300 155" fill="none"><g stroke="#aac1a7" stroke-width="1.5" stroke-linejoin="round"><path d="m45 92 87-48 124 49-90 51z"/><path d="m45 75 87-48 124 49-90 51z" fill="#234d40"/><path d="m45 58 87-48 124 49-90 51z" fill="#396b53"/><path d="m62 57 71-39 105 42-72 40z" stroke-dasharray="3 4"/></g><path d="m111 56 25 15 46-25" stroke="#d0ef87" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="drawlabel right">CSV &nbsp; / &nbsp; IMG &nbsp; / &nbsp; SRT</div></div></section>
 <nav class="paths" aria-labelledby="paths-title"><h2 id="paths-title">{l('Start with a task','按当前任务开始')}</h2><ul>{''.join(path_cards)}</ul></nav>
 {collection_nav}
 <section id="tools"{other_search}><div class="sectionhead"><div><p class="kicker">01 &nbsp;/&nbsp; INDEX</p><h2>{l('Tool directory','工具目录')}</h2></div><label class="search" hidden><span aria-hidden="true">⌕</span><input type="search" aria-label="{l('Search tools','搜索工具')}" placeholder="{l('Search tools or file types…','搜索名称、用途或文件类型…')}"></label></div>{filter_controls}{other_results}<p id="directory-count" class="directory-count" hidden></p><div class="grid" id="directory-grid">{''.join(cards)}</div><div id="directory-pager" class="directory-pager" hidden><button type="button" id="directory-more" aria-controls="directory-grid">{l("Show more","显示更多")}</button><button type="button" id="directory-all" aria-controls="directory-grid">{l("Show all","显示全部")}</button></div><p id="status" class="sr" role="status"></p><div id="empty" hidden><span id="no-tools">{(l('No matches in this category.','当前分类没有找到匹配的工具。') if selected else l('No tools match your search.','没有找到符合条件的工具。'))}</span> <button type="button" id="reset">{l('Clear filters','清除筛选')}</button>{browse_all}</div></section>
