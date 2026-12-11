@@ -1,0 +1,24 @@
+<?php
+// Fictional data only. Run: php php-csv-trailing-backslash-repro.php.txt
+$expected = [['id', 'note'], ['A', 'demo path '.chr(92)], ['B', 'second row']];
+$stream = fopen('php://memory', 'w+');
+foreach ($expected as $row) {
+    if (fputcsv($stream, $row, escape: '', eol: "\r\n") === false) {
+        throw new RuntimeException('Could not write the fixture');
+    }
+}
+printf("PHP %s\n", PHP_VERSION);
+foreach (['backslash' => chr(92), 'empty' => ''] as $label => $escape) {
+    rewind($stream);
+    $rows = [];
+    while (($row = fgetcsv($stream, escape: $escape)) !== false) {
+        $rows[] = $row;
+    }
+    $exact = $rows === $expected;
+    printf("%s data_records=%d exact_fields=%s\n", $label, count($rows)-1, $exact ? 'yes' : 'no');
+    if ($label === 'backslash' ? ($exact || count($rows) !== 2) : !$exact) {
+        fwrite(STDERR, "Unexpected result for $label; review this PHP version.\n");
+        exit(1);
+    }
+}
+fclose($stream);
