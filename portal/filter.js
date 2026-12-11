@@ -46,6 +46,16 @@
   ['/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference',
    'Review two supplier credits that share one reference','核对共用一个参考号的两笔供应商贷项（英文）',
    ['two supplier credits share the same reference','two credit notes share the same reference','两笔供应商贷项共用一个参考号','两张贷项单参考号相同']],
+  ['/collections/commerce/inventory-handoff.html#same-case-price-smaller-pack',
+   'Compare cash needed when a supplier case gets smaller at the same price','核对箱价不变、装箱量减少后的整单采购金额（英文）',
+   [],
+   q=>/\b(?:case|carton|pack)\b|每箱|装箱/.test(q)&&/\b(?:smaller|fewer units|size decreased)\b|减少|变少/.test(q)&&
+     /\b(?:same (?:case )?price|price stayed flat|price unchanged|unchanged case price)\b|箱价不变|箱价没变/.test(q)],
+  ['/collections/commerce/stock-import-and-lot-delivery.html#item-master-key-and-unit',
+   'Separate duplicate item keys from missing case conversion factors','区分重复物料键与缺失的箱装换算系数（英文）',
+   [],
+   q=>/\b(?:item master|item codes?|sku)\b|物料编码|物料主数据/.test(q)&&/\b(?:duplicate\w*|same|repeated)\b|重复|同一个/.test(q)&&
+     /\b(?:unit|uom|pack|case) (?:conversion|factor)\b|单位换算|箱装换算/.test(q)],
   ['/collections/commerce/variant-media-and-catalog-prices.html#supplier-sku-child-probe',
    'Test whether the importer reads the XML SKU child or attribute','核对导入器读取 XML SKU 子元素还是属性（英文）',
    ['xml sku child or attribute','supplier xml sku child vs attribute','xml sku 子元素还是属性','供应商 xml sku 子元素和属性同名']],

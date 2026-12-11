@@ -1,0 +1,7 @@
+company_code,item_code,existing_item_name,source_uom,base_units_per_source_uom
+NORTH,0007,Cloth wipe,EA,1
+NORTH,0007,Cloth wipe,CASE,
+NORTH,7,Tube cap,EA,1
+SOUTH,0007,Cloth wipe,EA,1
+NORTH,0051,Sample pouch,EA,1
+NORTH,0052,Sample pouch,PACK,

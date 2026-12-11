@@ -4,6 +4,20 @@ require('./commerce.js');
 const tool=globalThis.KitPack.find(t=>t.id==='supplier-case-order');
 const fixture=(...rows)=>({csv:['sku,needed,case_pack',...rows].join('\n')});
 
+test('same-price quote exercise agrees with whole-case and surplus calculations',()=>{
+ const {readFileSync}=require('node:fs'),{join}=require('node:path');
+ const sheet=readFileSync(join(__dirname,'../../public/collections/commerce/case-pack-quote-readback.csv'),'utf8');
+ const rows=sheet.trimEnd().split(/\r?\n/).slice(1);
+ assert.equal(rows.length,2);
+ for(const row of rows){
+   const [name,price,pack,need,sale,unit,margin,cases,cash,surplus]=row.split(',');
+   assert.equal(tool.run(fixture(`${name},${need},${pack}`)),`${name}: ${cases} case${cases==='1'?'':'s'}; ${surplus} extra units`);
+   assert.equal(Number(price)/Number(pack),Number(unit));
+   assert.equal(((Number(sale)-Number(unit))/Number(sale)*100).toFixed(1),margin);
+   assert.equal(Number(cases)*Number(price),Number(cash));
+ }
+});
+
 test('review retains base-unit inputs, rounded case count, actual units and surplus',()=>{
  const inputs=fixture('"0001,XL",25,12','PIN,10,5','PIN,0,5');
  assert.equal(tool.run(inputs),'0001,XL: 3 cases; 11 extra units\nPIN: 2 cases; 0 extra units\nPIN: 0 cases; 0 extra units');

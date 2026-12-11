@@ -987,6 +987,7 @@ function page(t,theme,category,bundle,runner){
     'subtitle-offset-copy':['Is the timing error different near the end?','/caption-preflight/fix-srt-drift.html','Check for drift before applying a fixed offset'],
     'clip-subtitle-extract':['Working on a social cut from a longer video?','#clip-workflow','Check both clip boundaries before delivery'],
     'inventory-available-units':['Still reconciling the physical count?','/collections/commerce/inventory-handoff.html','Separate count variance, availability, and bin moves'],
+    'supplier-case-order':['Did the supplier keep the case price but ship fewer units per case?','/collections/commerce/inventory-handoff.html#same-case-price-smaller-pack','Compare order cash in the quote worksheet'],
     'bundle-build-capacity':['Need to check which stock belongs in the snapshot?','/collections/commerce/inventory-handoff.html#bundle-capacity','Walk through the gift-kit example'],
     'bin-replenishment-moves':['Need to document what moved without changing total stock?','/collections/commerce/inventory-handoff.html','See the inventory handoff example'],
     'pick-wave-totals':['Need to refill a pick face before releasing the wave?','/tools/bin-replenishment-moves/#worked-example','Review eligible reserve and the remaining shortage separately'],

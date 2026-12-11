@@ -44,6 +44,13 @@ MAIN-B8,CB-42,10,10</pre>
       <h2 id="receiving-pack-labels-title">At receiving, reconcile each physical pack before relabeling</h2>
       <p>Use the <a href="/tools/purchase-receipt-pack-label-quantity-review/blank-pack-label-worksheet.csv" download>blank two-column sheet</a> for one receipt line. Count the contents independently of what the label says; read the label into the second column or leave it blank if unreadable. Keep a local copy in the same order as the boxes. Do not substitute the ordered quantity for what was accepted.</p>
       <p><a href="/tools/purchase-receipt-pack-label-quantity-review/#example">Try the offsetting label example</a>: the two totals agree at 3,300 but sheet lines 3 and 4 still need a physical recheck. Hand the position-only findings CSV to the receiver together with the original sheet, not as an instruction to change stock.</p>
+      <p>About to print labels rather than count the packs? <a href="#label-batch-preview">Compare requested and previewed copies by variant</a> before printing the batch.</p>
+    </aside>
+    <aside id="label-batch-preview" aria-labelledby="label-batch-preview-title">
+      <h2 id="label-batch-preview-title">Six labels requested, six in the preview, still the wrong batch</h2>
+      <p>Save the <a href="fictional-label-batch-preview.csv" download>fictional three-variant worksheet</a>. Write down requested copies from the receiving or relabel job before opening the print dialog. Record preview copies by the same variant. Keep the IDs as text; an explicitly unwanted variant has a count of zero, while an unreadable or unverified preview count stays blank.</p>
+      <p>The worksheet has six requested and six previewed labels. Blue needs four but gets one (three short); green needs none but gets three (three extra); red gets the two requested. Comparing only the two totals hides both errors. Fix the selections and recheck the preview before spending stock or applying labels to products.</p>
+      <p>Print and scan one sample to confirm the intended variant and check that the human-readable identifier is visible. Preview counts alone cannot tell whether the label scans or fits the stock. For a separate issue where variants share a normalized GTIN, use the <a href="/tools/catalog-gtin-normalized-sharing-review/#example">catalog sharing check</a>. This worksheet does not open Shopify, send a print job, or change stock.</p>
     </aside>
     <section>
       <h2>2. Recalculate what can be promised</h2>
@@ -71,6 +78,20 @@ CB-42,10,14,16</pre>
       <p><a href="/tools/supplier-case-order/#example">Try the two-SKU case rounding example</a>. MUG needs 25 units, but three cases of 12 contain 36: 11 extra. PIN needs 10 units and has no surplus. Run the example and use <strong>Download surplus rows only (CSV)</strong> to hand the buyer just the MUG row for review.</p>
       <p>Use the supplier’s current case size for each line. The report keeps the source row and calculates each row separately. Review repeated SKUs and check supplier minimums or carton changes separately; the CSV neither creates nor approves an order.</p>
       <p><a href="/tools/supplier-case-order/#mixed-case-example">Try the mixed case sizes example</a>. Select Run to flag MUG on rows 1 and 3: the same SKU appears once with 12 per case and again with 6. The mixed-size CSV keeps those two rows, not the unrelated PIN on row 2. This can mean an old carton size or two valid supplier packs. Check the original supplier records before ordering; the calculator does not merge rows or choose between packs.</p>
+      <h3 id="same-case-price-smaller-pack">The case price stayed flat. Did the next order get more expensive?</h3>
+      <p>In this fictional example, the shop needs 13 units, sells each for US$18 and pays US$90 per case. The supplier changes the case from 15 units to 9 without changing its price. Compare the two quotes separately; they are alternatives, not two lines to order.</p>
+      <table>
+        <thead><tr><th scope="col">Check</th><th scope="col">15 units per case</th><th scope="col">9 units per case</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Product cost per unit</th><td>US$6</td><td>US$10</td></tr>
+          <tr><th scope="row">Gross margin at US$18, excluding other costs</th><td>66.7%</td><td>44.4%</td></tr>
+          <tr><th scope="row">Whole cases needed</th><td>1</td><td>2</td></tr>
+          <tr><th scope="row">Cash for the order, before extras</th><td>US$90</td><td>US$180</td></tr>
+          <tr><th scope="row">Units beyond demand</th><td>2</td><td>5</td></tr>
+        </tbody>
+      </table>
+      <p><a href="case-pack-quote-readback.csv" download>Download the quote acceptance worksheet (CSV)</a>. Run the two case counts as separate checks in the <a href="/tools/supplier-case-order/">case rounding tool</a>, then record what your purchasing system shows. The tool checks whole cases and surplus only; it does not calculate cost, margin or cash. For the worksheet, divide case price by case size, divide unit gross profit by selling price for margin, and multiply whole cases by case price for cash. Confirm quoted units, tax, freight and other charges before using any number to order.</p>
+      <p class="muted">The distinction between unit cost and cash needed was raised in a <a href="https://github.com/Skyelleo/StockSync-Desktop/discussions/2#discussioncomment-20148610">StockSync feature discussion</a>. This worksheet uses different fictional figures and does not test StockSync.</p>
     </section>
     <section id="receiving">
       <h2>Before stock is available: separate missing from damaged</h2>

@@ -1,0 +1,3 @@
+case_name,case_price_usd,units_per_case,units_needed,sale_price_usd_per_unit,expected_unit_cost_usd,expected_gross_margin_pct,expected_whole_cases,expected_order_cash_usd_before_extras,expected_surplus_units,observed_whole_cases,observed_order_cash_usd,review_notes
+larger_pack,90,15,13,18,6,66.7,1,90,2,,,
+smaller_pack,90,9,13,18,10,44.4,2,180,5,,,

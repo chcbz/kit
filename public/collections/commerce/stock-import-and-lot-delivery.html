@@ -13,6 +13,26 @@
   <p>Export the intended signed inventory changes and the posted ledger. Keep the import batch and source-row references as text. This comparison requires both keys; if your export hides those keys, ask for the detailed reference export rather than assuming an adjustment with the same quantity is yours.</p>
   <p><a href="/tools/stock-import-movement-readback/#example">Try the synthetic stock ledger</a>. The row for B2 has the expected decrease but is posted to WEST instead of EAST. C3 has two posted rows with the same source reference; review the source system to distinguish a valid split, a repeated export row, and a double posting. An untagged movement is excluded, not attributed. The report is not an adjustment file.</p>
   <p><a href="/tools/stock-import-movement-readback/#worked-example">Open the two-row InvenTree discussion example</a> and download the stock movement exceptions CSV. Plan and ledger line 3 indicate the warehouse mismatch, and ledger line 4 has no proven batch. Share those positions and issue codes rather than stock identifiers or quantities. Keep the exact input revisions so the positions remain useful.</p>
+  <section id="stock-location-same-total" aria-labelledby="stock-location-same-total-title">
+    <h2 id="stock-location-same-total-title">Same total, wrong warehouse: a two-row receiving check</h2>
+    <p>Two movements for the same SKU are expected at EAST: +10 units received and −2 issued. The ledger credits EAST for the receipt but charges WEST for the issue. Both versions show a company-wide change of +8, so checking only the total would miss the location error.</p>
+    <table>
+      <caption>Fictional signed stock changes by warehouse</caption>
+      <thead><tr><th scope="col">Warehouse</th><th scope="col">Planned change</th><th scope="col">Posted change</th></tr></thead>
+      <tbody><tr><th scope="row">EAST</th><td>+8</td><td>+10</td></tr><tr><th scope="row">WEST</th><td>0</td><td>−2</td></tr><tr><th scope="row">Combined</th><td>+8</td><td>+8</td></tr></tbody>
+    </table>
+    <p>In a real batch, match the posting to its batch and source-row reference before reporting a warehouse mismatch. An unmatched or untagged row stays unresolved; a matching overall total or quantity is not evidence it belongs to this batch. <a href="/tools/stock-import-movement-readback/#worked-example">Run the related keyed warehouse example</a> to see what goes into an exceptions handoff. Do not update either balance from this report alone.</p>
+  </section>
+  <section id="item-master-key-and-unit" aria-labelledby="item-master-key-and-unit-title">
+    <h2 id="item-master-key-and-unit-title">Before import: a repeated item code does not settle the unit</h2>
+    <p><a href="fictional-item-master-key-unit.csv" download>Download the fictional item master (CSV)</a> and <a href="fictional-item-master-key-unit-review.csv" download>compare the three exception rows (CSV)</a>. Read company and item code as text. The exercise assumes the destination expects one item record per exact company and item code, with a separate table for alternate units.</p>
+    <ol>
+      <li><strong>Lines 2 and 3:</strong> one exact key appears twice. Keep both source lines for review. The <code>EA</code> row records one base unit; the <code>CASE</code> row lacks a confirmed quantity per case. Don’t merge the rows or guess the conversion.</li>
+      <li><strong>Line 4:</strong> <code>7</code> is not <code>0007</code>. <strong>Line 5:</strong> the same code in another company is a different key. Neither is reported as a duplicate.</li>
+      <li><strong>Lines 6 and 7:</strong> the two labels are identical but the codes differ. The exercise does not declare an identity match from the name. Line 7’s <code>PACK</code> factor still needs confirmation; a blank factor does not mean one.</li>
+    </ol>
+    <p>Record the destination’s key and the authority for each unit conversion before any cleanup. <a href="https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-setup-units-of-measure">Business Central’s separate base and alternate unit settings</a> are an example of why the factor matters, not a claim about Focus X or your import. This example does not assign categories or certify readiness.</p>
+  </section>
   <h2 id="lot-receipt">Compare the allocated lot with the expected receipt date</h2>
   <p>Use the customer’s agreed minimum days, not the internal warning horizon. <a href="/tools/lot-receipt-shelf-days-review/#example">Try the three fictional allocations</a>: a lot expiring January 9 meets a 30-day minimum for December 10 receipt; January 8 is one day short. A lot without a reported expiry remains unverified. Recheck after a receipt date moves.</p>
   <p>Download the receipt exceptions CSV to hand back lines 3 and 4. One row is short by a day; the other has no expiry date to verify. The CSV omits lot IDs, allocation IDs and calendar dates. Keep the source TSV with the same line numbers; the first line is the header.</p>

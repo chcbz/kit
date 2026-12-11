@@ -2878,7 +2878,7 @@
       <title>Right quantity, wrong warehouse: read back the stock import</title>
       <link>https://kit.chcbz.net/tools/stock-import-movement-readback/?via=kit-field-notes#worked-example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/collections/commerce/stock-import-and-lot-delivery.html</guid>
-      <description>Reproduce a wrong-warehouse movement with the right quantity. Export original line numbers and fixed reason codes only, including a separate warning where a ledger row has no proven batch.</description>
+      <description>Reproduce a wrong-warehouse movement with the right quantity. The &lt;a href="https://kit.chcbz.net/collections/commerce/stock-import-and-lot-delivery.html#item-master-key-and-unit"&gt;fictional item-master check&lt;/a&gt; separates repeated company/item keys from missing alternate-unit factors.</description>
       <category>Warehouse handoff</category>
     </item>
     <item>
@@ -3368,7 +3368,7 @@
       <title>Send only the lines with surplus units to the buyer</title>
       <link>https://kit.chcbz.net/collections/commerce/inventory-handoff.html#case-surplus</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/supplier-case-order/</guid>
-      <description>Try two fictional SKUs: 25 units needed in 12-unit cases leaves 11 extra. Export the surplus line with its source row. If a repeated SKU has different case sizes, a separate report keeps every affected row so a buyer can confirm the pack. No report places an order.</description>
+      <description>Try two fictional SKUs: 25 units needed in 12-unit cases leaves 11 extra. Export the surplus line with its source row. A separate worksheet shows how an unchanged case price can double the cash needed when the case gets smaller. No report places an order.</description>
       <category>Warehouse operations</category>
     </item>
     <item>
