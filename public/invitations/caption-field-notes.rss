@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When a picture cut moves, do the SRT timestamps need to move?</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#picture-cut-control</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#picture-cut-control</guid>
+      <pubDate>Fri, 11 Dec 2026 08:05:02 +0000</pubDate>
+      <description>Try the same two cues against two fictional exports. At 11.900 s, the last cue overruns by 200 ms; at 12.400 s, it stays within bounds. If only the picture cut moved while speech timing stayed the same, check playback before retiming the SRT.</description>
+      <category>Timing</category>
+    </item>
+    <item>
       <title>Why checking only adjacent SRT cues misses some overlaps</title>
       <link>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-nested-overlap</link>
       <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-nested-overlap</guid>
