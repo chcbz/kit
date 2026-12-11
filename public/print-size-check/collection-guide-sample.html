@@ -76,8 +76,14 @@
     <p>Check up to 50 artworks at a time for free. If you have more, make local copies and keep the same header in each. The US$15 pilot still covers one collection of up to 10 artworks; larger worksheets stay local and cannot be carried into an inquiry.</p>
     <div id="worksheet-brief">
       <h3>Check your completed worksheet locally</h3>
-      <p>Open a UTF-8 CSV saved from the worksheet. Keep its original column headings. Comma-separated and semicolon-separated exports both work; in a semicolon-separated file, a print size such as <code>20,32</code> means <code>20.32</code>, not two fields. Enter source pixels as whole numbers without thousands separators. If a row includes a requested print size, preview its aspect ratio and whether filling the print reaches 300 PPI. Remove the three example rows before continuing with your own.</p>
+      <p>Check up to 50 artworks free. Your CSV stays on this device.</p>
       <p><label for="collection-worksheet">Open dimensions worksheet CSV</label><br><input type="file" id="collection-worksheet" accept=".csv,text/csv" disabled></p>
+      <p>No worksheet? <a id="collection-blank-inquiry" href="/inquire/?tool=print-size-check">Ask about the US$15 guide without a CSV</a> (up to 10 artworks, no payment to inquire).</p>
+      <noscript><p>The local CSV check needs JavaScript. You can still open the blank inquiry or use the worksheet offline.</p></noscript>
+      <details>
+        <summary>CSV format and what the checker measures</summary>
+        <p>Save as UTF-8 and keep the original column headings. Comma-separated and semicolon-separated exports both work; in a semicolon-separated file, a print size such as <code>20,32</code> means <code>20.32</code>, not two fields. Enter source pixels as whole numbers without thousands separators. If a row includes a requested size, the checker previews its aspect ratio and whether filling that size reaches 300 PPI. Remove the three example rows before continuing with your own.</p>
+      </details>
       <p id="collection-brief-status" role="status"></p>
       <p id="collection-over-limit" hidden><a href="#worksheet-template">Get the worksheet and batch instructions</a>.</p>
       <div id="collection-fit-preview" hidden>
