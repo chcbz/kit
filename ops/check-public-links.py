@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Check same-origin HTML and Field Notes links, including virtual examples."""
+import base64
+import hashlib
 import re
 import sys
 from collections import Counter, deque
@@ -42,6 +44,9 @@ class Page(HTMLParser):
         self.descriptions = []
         self.canonicals = []
         self.rss_alternates = []
+        self.script_hash_policies = []
+        self.inline_scripts = []
+        self.inline_script = None
         self.noindex = False
         self.feed(source)
 
@@ -58,6 +63,18 @@ class Page(HTMLParser):
             self.rss_alternates.append((attrs.get('href'), (attrs.get('title') or '').strip()))
         if self.in_head and tag == 'meta':
             name, content = (attrs.get('name') or '').lower(), attrs.get('content') or ''
+            if (attrs.get('http-equiv') or '').lower() == 'content-security-policy':
+                directives = {}
+                for part in content.split(';'):
+                    words = part.lower().split()
+                    if words:
+                        directives.setdefault(words[0], part.split()[1:])
+                rules = next((directives[key] for key in ('script-src-elem', 'script-src', 'default-src')
+                              if key in directives), [])
+                hashes = {token[1:-1] for token in rules
+                          if re.fullmatch(r"'sha(?:256|384|512)-[A-Za-z0-9+/=]+'", token)}
+                if hashes:
+                    self.script_hash_policies.append((*self.getpos(), hashes))
             if name == 'description':
                 self.descriptions.append(' '.join(content.split()))
             if name in {'robots', 'googlebot', 'bingbot'}:
@@ -75,6 +92,10 @@ class Page(HTMLParser):
             self.fields.append(attrs)
         if tag == 'script':
             script = urlsplit(attrs.get('src', '') or '')
+            kind = (attrs.get('type') or '').strip().lower()
+            if 'src' not in attrs and kind in {'', 'module', 'text/javascript', 'application/javascript',
+                                               'importmap', 'speculationrules'}:
+                self.inline_script = [self.getpos(), []]
             if not script.netloc and not script.scheme:
                 self.runner |= script.path == '/portal-assets/tool-runner.js'
                 self.csv_header_runner |= bool(re.fullmatch(r'/portal-assets/csv-header-runner-[a-f0-9]{12}\.js', script.path))
@@ -82,13 +103,32 @@ class Page(HTMLParser):
     def handle_data(self, data):
         if self.title_parts is not None:
             self.title_parts.append(data)
+        if self.inline_script is not None:
+            self.inline_script[1].append(data)
 
     def handle_endtag(self, tag):
+        if tag == 'script' and self.inline_script is not None:
+            position, parts = self.inline_script
+            self.inline_scripts.append((position, ''.join(parts)))
+            self.inline_script = None
         if tag == 'title' and self.title_parts is not None:
             self.titles.append(' '.join(''.join(self.title_parts).split()))
             self.title_parts = None
         if tag == 'head':
             self.in_head = False
+
+    def inline_hash_failures(self):
+        """Check executable inline blocks covered by this site's hash-based meta policies."""
+        for policy_line, policy_column, hashes in self.script_hash_policies:
+            for (line, column), source in self.inline_scripts:
+                if (line, column) <= (policy_line, policy_column) or not source.strip():
+                    continue
+                for algorithm in {entry.split('-', 1)[0] for entry in hashes}:
+                    digest = hashlib.new(algorithm, source.encode('utf-8')).digest()
+                    if algorithm + '-' + base64.b64encode(digest).decode('ascii') in hashes:
+                        break
+                else:
+                    yield line, 'inline script does not match the CSP hash'
 
     def has_fragment(self, fragment):
         if fragment in self.ids or fragment.startswith(':~:'):
@@ -107,7 +147,9 @@ def main(root):
     pages = {path.relative_to(root).as_posix(): Page(path.read_text(encoding='utf-8'))
              for path in sorted(root.rglob('*.html'))}
     checked = 0
-    failures = set()
+    failures = {(rel, line, '', reason) for rel, page in pages.items()
+                for line, reason in page.inline_hash_failures()}
+    print(f'Hash-based inline script policies: {sum(len(p.script_hash_policies) for p in pages.values())} checked')
     for topic, entries in TOPIC_FEED_ENTRIES.items():
         feed = 'invitations/' + topic + '.rss'
         absolute = HOST + '/' + feed
