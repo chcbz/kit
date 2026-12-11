@@ -40,6 +40,11 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut',
+   'Compare Turf point-in-polygon results with and without a wrapped bbox','对照 Turf 传入跨日界线边界框前后的点位结果（英文）',
+   [],q=>/\bturf\b/.test(q)&&/\b(?:bbox|bounding box)\b|边界框/.test(q)&&
+    /\b(?:wrap(?:ped|ping)?|antimeridian|date ?line)\b|跨(?:日期变更线|日界线|反经线)/.test(q)&&
+    /\b(?:false|outside|reject\w*|miss\w*)\b|误判|判为外部|判为框外|漏判/.test(q)],
   ['/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue',
    'Find the blank line that breaks a cue in an SRT','定位切断 SRT 字幕正文的空行（英文）',
    [],q=>/\bsrt\b/.test(q)&&(

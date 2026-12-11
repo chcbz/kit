@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['print','Turf wrapped bbox returns false for points inside a MultiPolygon','Turf 跨日期变更线的边界框内的点被判为外部','/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut'],
+ ['print','Turf booleanPointInPolygon rejects inside points when bbox crosses the antimeridian','Turf 跨日界线 bbox 点在框内却返回 false','/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut'],
  ['media','SRT blank line inside a cue','SRT 字幕正文里有空白行','/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue'],
  ['media','SRT empty line within subtitle text after editing','SRT 改词后字幕文本中间多了空行','/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue'],
  ['commerce','camt.053 no missing pages but closing balance differs','camt.053 页码连续但余额差一分钱','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
@@ -76,6 +78,13 @@ const fixtures=[
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#blank-line-inside-srt-cue"]').count(),0,query);
   }
+  for(const query of ['GeoJSON bounding box','Turf bbox','Turf point in polygon returns false','STAC wrapped bbox returns false for inside points','Turf 边界框 怎么算']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#turf-wrapped-bbox-shortcut"]').count(),0,query);
+  }
+  assert.equal((await page.goto(origin+'/tools/geojson-antimeridian-bbox-readback/')).status(),200);
+  await page.getByRole('link',{name:'Compare Turf results with and without a wrapped bbox'}).press('Enter');
+  await page.waitForURL(origin+'/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut');
   console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
