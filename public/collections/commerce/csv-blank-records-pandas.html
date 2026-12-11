@@ -5,11 +5,13 @@
 <title>Why blank-looking CSV lines change a pandas row count | Kit</title>
 <meta name="description" content="Reproduce a pandas CSV row-count difference on nine fictional lines. Distinguish physical blank lines, delimiter-only rows, quoted empties and space-only fields before changing an import.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <main>
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="#zh-note" lang="zh-CN">中文速查</a></nav>
   <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
+  <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
   <h2>Reproduce it in pandas 2.3.3</h2>
   <p>This nine-line fixture has a real header on line 1. The blank-looking line 3 is inside a quoted field, while line 5 is an empty record. Line 6 is a comma, line 7 is two explicitly quoted empty strings, and line 8 contains spaces on both sides of a comma. The final newline terminates line 9; it is not an extra record.</p>
   <p>Run this in a Python environment with <code>pandas==2.3.3</code>. The code needs no input files or network access after pandas is installed.</p>
@@ -36,6 +38,11 @@ True  True  5 4</code></pre>
   <h2 id="na-markers">What if the row survives but a code disappears?</h2>
   <p>On the <a href="/tools/pandas-csv-na-marker-review/fictional-na-markers.csv" download>fictional market-code CSV</a>, pandas 2.3.3's C engine counts four missing cells in <code>market</code> with default markers, even with <code>dtype=str</code>. Quoting <code>NA</code> doesn't preserve it. With <code>keep_default_na=False, na_values={"market": ["", "missing"]}</code>, only the empty value and <code>missing</code> count there. Check the desired behavior for any other columns separately before changing a real import.</p>
   <p><a href="/tools/pandas-csv-na-marker-review/?via=kit-csv-guide#example">Compare the two missing-marker lists on one column</a>. This is a local review of exact text matches, not a pandas runtime; case and spaces stay significant, and the handoff contains positions and match codes only.</p>
+  <h2 id="pandas-append-readback">Appending one row can change old IDs and notes</h2>
+  <p>This applies when an append operation reads the existing file, combines the old and new rows, and rewrites the whole file. It does not describe a writer that only appends bytes. In the two-row TSV control, all three modes save two data rows. Under pandas 2.3.3 defaults, the existing code <code>001</code> becomes <code>1</code> and the literal note <code>NA</code> becomes empty. With <code>dtype=str</code> alone, the code survives but the note still disappears. With <code>dtype=str, keep_default_na=False</code>, both old values survive in this example.</p>
+  <p><a href="pandas-tsv-append-readback.py" download>Download the pandas append check</a> and run <code>python3 pandas-tsv-append-readback.py</code> with pandas 2.3.3. It uses fictional in-memory streams, then reads the rewritten TSV with Python’s <code>csv.reader</code> so pandas does not infer the types again during verification. No input files, output files or network access are needed.</p>
+  <p>For a real handoff, compare existing rows by a separate, unique key before and after the write. Test new keys separately; one correct addition does not prove any old values survived. The <a href="/tools/csv-identifier-roundtrip-review/#example">local identifier checker</a> can compare digit IDs by that separate key. Check notes independently. If some columns need missing-value markers, define and test those per column rather than treating all literal <code>NA</code> as missing.</p>
+  <p><a href="/invitations/python-field-notes.rss">Subscribe to Python Field Notes via RSS</a>.</p>
   <h2 id="merge-null-keys">Why do the missing keys multiply after a merge?</h2>
   <p><a href="https://pandas.pydata.org/docs/reference/api/pandas.merge.html">pandas documents that null keys match null keys</a>, unlike usual SQL behavior. With two on each side, these rows form four pairs. With an explicit empty-string-only missing rule here, each side has one null key and there is just one null-key pair. Other matches are outside this count.</p>
   <pre style="max-width:100%;overflow:auto"><code>from io import StringIO
@@ -56,4 +63,5 @@ for options in ({}, {"keep_default_na": False, "na_values": {"key": [""]}}):
   <p lang="zh-CN">同一份样例用 pandas 2.3.3 的 C 引擎读取：不跳空行有 6 条数据，跳空行后有 5 条。纯空字段与纯空格字段仍保留；NA 设置影响单元格，不改变这个样例的行数。浏览器检查器的 3 条和 2 条是另设规则下的假设结果，并非 pandas 或其他导入器的预测。</p>
   <p lang="zh-CN">如果行还在而 <code>NA</code> 代码变成缺失值，用<a href="/tools/pandas-csv-na-marker-review/#example">指定列缺失值标记核对</a>先对比默认表与自定表；不要用改全表设置来盲修一列。</p>
   <p lang="zh-CN">合并两份表前先<a href="#merge-null-keys">估算缺失键会带来多少行</a>。两边各有两个缺失键时会配成四对，这与普通 SQL 联接不同。</p>
+  <p lang="zh-CN">追加时如果会重写原表，<a href="#pandas-append-readback">按原键核对旧记录</a>，别只看多了一行。字符串类型能保住样例的前导零，但单独使用仍会丢掉字面量 <code>NA</code>。</p>
 </main>

@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Read back existing TSV values after a pandas append</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-append-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-append-readback</guid>
+      <pubDate>Fri, 11 Dec 2026 08:52:00 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>pandas</category>
+      <description>All three pandas read/append/rewrite runs save two rows, but only one preserves the existing code 001 and literal note NA. The downloadable control verifies the rewritten strings with Python's csv.reader instead of asking pandas to infer them again.</description>
+    </item>
+    <item>
       <title>A CSV can keep its row count and still change content</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt</guid>
