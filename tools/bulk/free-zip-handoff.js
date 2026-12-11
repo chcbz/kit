@@ -130,7 +130,7 @@ function gerberReview({job,entries,jobPath}){
   for(let layer=1;layer<=layers;layer++)if(!roles.has(layer))issue('',layer,'missing_copper_declaration');
   return {layers,declared:roles.size,issues};
 }
-async function scormArchiveNames(file,canceled=()=>false,{explicitUtf8=false}={}){
+async function scormArchiveNames(file,canceled=()=>false,{explicitUtf8=false,rejectEmpty=false}={}){
   const need=(ok,message)=>{if(!ok)throw Error(message);};
   const size=file.size,view=b=>new DataView(b.buffer,b.byteOffset,b.byteLength);
   const bounds='ZIP directory metadata is missing or outside the supported bounds.';
@@ -165,6 +165,7 @@ async function scormArchiveNames(file,canceled=()=>false,{explicitUtf8=false}={}
     names.push(name);i=next;
   }
   need(i===length,bounds);
+  need(!rejectEmpty||names.length>0,'The ZIP contains no member names. Choose another ZIP or paste an entry list.');
   return names.join('\n');
 }
 const scormAssetDemo='imsmanifest.xml\nlesson/index.html\nstyles/main.css\nlibs/Widgets.js';
@@ -292,7 +293,9 @@ const pathCaseTarget='Exports/side.3mf\nREADME.txt\nreference.txt';
 const pathCaseClear='Exports/Layer-X.stl\nExports/Layer-X-v2.stl\nmanual/Intro.txt\nExports/Side-v2.3mf\nReleaseNotes.txt';
 const reportArchiveFixtures={
  conflict:[['orders/day.csv','qty\n7\n'],['orders/Day.csv','qty\n0\n']],
- control:[['orders/day.csv','qty\n7\n'],['orders/day-alt.csv','qty\n0\n']]
+ control:[['orders/day.csv','qty\n7\n'],['orders/day-alt.csv','qty\n0\n']],
+ 'folder-alias':[['Docs/A.txt','Sample A\n'],['docs/B.txt','Sample B\n']],
+ 'folder-control':[['Docs/A.txt','Sample A\n'],['Docs/B.txt','Sample B\n']]
 };
 const linkedFixtureHtml='<!doctype html><title>Fictional export</title><a href="documents/Guide.txt">Technical guide</a> <a href="documents/guide.txt">Quick guide</a>\n';
 const linkedDeliveryFixtures={
@@ -305,14 +308,17 @@ const caseText=raw=>String(raw??'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const pathKey=s=>s.normalize('NFC').replace(/[A-Z]/g,c=>c.toLowerCase());
 const validCaseParts=(name,parts)=>name.length<=1024&&parts.length<=40&&parts.every(p=>p&&p!=='.'&&p!=='..'&&!/[\\:\u0000-\u001f\u007f]/.test(p)&&!p.endsWith('.')&&!p.endsWith(' '));
 const zipCaseLabels={same_file_path:'archive file path repeats exactly',folded_file_path:'distinct archive filenames match under the selected name comparison',
+ folded_directory_path:'distinct archive directory names match under the selected comparison; folder trees may combine',
  file_directory_path:'a file and a directory, including an implied parent, use the same comparison key',
  existing_same_path:'destination already has this exact file path',existing_folded_path:'destination has a differently spelled file at the same comparison key',
- existing_file_directory_path:'archive and destination disagree about file versus directory at this key',unsupported_path:'path is outside the supported name model; skipped',
+ existing_file_directory_path:'archive and destination disagree about file versus directory at this key',
+ existing_folded_directory_path:'destination has a differently spelled directory at this comparison key; folder trees may combine',
+ unsupported_path:'path is outside the supported name model; skipped',
  expected_unsupported_path:'expected path is not a supported literal file path; skipped',expected_repeated_path:'expected file path repeats in the checklist; counted once',
  expected_missing_file:'expected file has no exact archive entry',expected_alias_only:'only a differently spelled archive file matches this expected path after folding',
  expected_multiple_entries:'expected file occurs more than once under its exact archive path'};
 function zipCaseAudit({entries,target,expectedPaths}){
- const groups=new Map(),counts=[0,0],issues=[],exactCounts=new Map();
+ const groups=new Map(),counts=[0,0],issues=[],directoryIssues=new Map(),exactCounts=new Map();
  for(const [side,source] of ['archive','destination'].map((s,i)=>[s,i?target:entries])){
   const raw=caseText(source),list=raw.split('\n');
   if(raw.length>140000||list.length>2000)throw Error('Limit each list to 2,000 physical lines and 140,000 characters.');
@@ -329,13 +335,25 @@ function zipCaseAudit({entries,target,expectedPaths}){
     const key=pathKey(path),isFile=j===parts.length-1&&!dir;
     if(!groups.has(key))groups.set(key,{archive:[],destination:[],archiveDir:null,destinationDir:null});
     const g=groups.get(key),entry={side,n:i+1,path};
-    if(isFile)g[side].push(entry);else g[side+'Dir']??=entry;
+    if(isFile)g[side].push(entry);
+    else {
+     const first=g[side+'Dir']??=entry;
+     if(side==='archive'){
+      g.archiveDirs??=new Map();
+      if(!g.archiveDirs.has(path)){
+       g.archiveDirs.set(path,entry);
+       // A redacted CSV needs only one finding per pair of source rows,
+       // even when both an ancestor and its descendant fold together.
+       if(first.path!==path)directoryIssues.set('archive:'+i+1+':'+first.n,['archive',i+1,'archive',first.n,'folded_directory_path']);
+      }
+     }else if(first.path!==path)g.destinationDirAlias??=entry;
+    }
    }
   }
  }
  if(!counts[0])throw Error('Open the delivery ZIP or supply its entry list.');
  const emit=(row,other,code)=>issues.push([row.side,row.n,other.side,other.n,code]);
- for(const {archive,destination,archiveDir,destinationDir} of groups.values()){
+ for(const {archive,destination,archiveDir,destinationDir,archiveDirs,destinationDirAlias} of groups.values()){
   if(archive.length){
    const exact=new Map(),first=archive[0];
    for(const row of archive){
@@ -355,6 +373,11 @@ function zipCaseAudit({entries,target,expectedPaths}){
    }
   }
   if(archiveDir&&destination[0])emit(archiveDir,destination[0],'existing_file_directory_path');
+  if(archiveDirs&&destinationDir)for(const row of archiveDirs.values()){
+   const peer=row.path===destinationDir.path?destinationDirAlias:destinationDir;
+   if(peer)directoryIssues.set('destination:'+row.n+':'+peer.n,
+    ['archive',row.n,'destination',peer.n,'existing_folded_directory_path']);
+  }
  }
  const raw=caseText(expectedPaths),list=raw.split('\n'),seen=new Map();
  if(raw.length>140000||list.length>2000)throw Error('Limit the expected checklist to 2,000 physical lines and 140,000 characters.');
@@ -370,7 +393,8 @@ function zipCaseAudit({entries,target,expectedPaths}){
   const alias=groups.get(pathKey(name))?.archive[0];
   issues.push(['expected',n,alias?'archive':'',alias?.n??0,alias?'expected_alias_only':'expected_missing_file']);
  }
- return {counts,coverage,hasChecklist:!!raw,issues:issues.sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1])};
+ return {counts,coverage,hasArchiveFiles:exactCounts.size>0,hasChecklist:!!raw,
+  issues:issues.concat([...directoryIssues.values()]).sort((a,b)=>a[0].localeCompare(b[0])||a[1]-b[1])};
 }
 globalThis.KitPack=[
   {id:'zip-delivery-case-collision-review',title:'ZIP delivery filename collision check',zh:'ZIP 交付文件名碰撞核对',
@@ -379,7 +403,7 @@ globalThis.KitPack=[
    evidence:[spec,'https://github.com/esaueng/OpenZCAD/issues/2368','https://github.com/marmelroy/Zip/issues/171','https://github.com/bjackerman/deckcraft/issues/13'],
    fields:[f('entries','Exact delivery ZIP entry names, one per line',pathCaseSample,'area'),f('target','Optional destination entry names, one per line',pathCaseTarget,'area'),f('expectedPaths','Optional expected file paths, one per line','','area')],clearFixture:pathCaseClear,
    reportArchiveFixtures,linkedDeliveryFixtures,linkedDeliveryExpected,
-   readZipNames:(file,canceled)=>scormArchiveNames(file,canceled,{explicitUtf8:true}),holdFailedFileInputs:true,discardPriorOnFile:true,
+   readZipNames:(file,canceled)=>scormArchiveNames(file,canceled,{explicitUtf8:true,rejectEmpty:true}),holdFailedFileInputs:true,discardPriorOnFile:true,
    failedFileLabels:{entries:'delivery ZIP entry list',target:'destination entry list (or clear it to run without a destination)'},
    examplePeerNotice:'The untouched fictional list was cleared. Supply its real counterpart if needed.',
    preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
@@ -387,9 +411,13 @@ globalThis.KitPack=[
    clearExamplePeersWhen(key,value){return !this.isFictionalField(key,value);},
    isFictionalRun({entries,target,expectedPaths}){return pathCaseFixtures.includes(caseText(entries))&&(!caseText(target)||caseText(target)===pathCaseTarget)&&(!caseText(expectedPaths)||caseText(expectedPaths)===linkedDeliveryExpected);},
    run(input){
-    const {counts,issues,coverage,hasChecklist}=zipCaseAudit(input);
+    const {counts,issues,coverage,hasArchiveFiles,hasChecklist}=zipCaseAudit(input);
     return ['Archive entries: '+counts[0]+'; destination entries: '+counts[1]+'.',
-      ...(hasChecklist?['Expected paths present exactly once: '+coverage.once+' of '+coverage.total+' valid unique file paths.'] : []),'Findings: '+issues.length+'.',
+      ...(!hasArchiveFiles?['No supported archive file entries were checked. Only available directory names and input findings can be reviewed.']:[]),
+      ...(hasChecklist?[coverage.total
+        ? 'Expected paths present exactly once: '+coverage.once+' of '+coverage.total+' valid unique file paths.'
+        : 'No supported expected file paths were checked. List exact file paths, not directories.']:[]),
+      !hasArchiveFiles&&!issues.length?'No directory-name findings.':'Findings: '+issues.length+'.',
       ...issues.slice(0,80).map(([side,n,peer,p,code])=>side+' line '+n+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'),
       ...(issues.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
       'Comparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'].join('\n');
