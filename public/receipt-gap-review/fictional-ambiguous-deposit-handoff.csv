@@ -1,0 +1,3 @@
+exception_id,bank_csv_line,deposit_currency,deposit_amount,review_status,candidate_group,ledger_csv_lines,candidate_total,next_question
+DEPOSIT-01,24,USD,84.10,open_unconfirmed,A,12 and 13,84.10,Which ledger rows are named in the settlement or remittance record?
+DEPOSIT-01,24,USD,84.10,open_unconfirmed,B,17 and 18,84.10,Is the deposit net of any fees or refunds?

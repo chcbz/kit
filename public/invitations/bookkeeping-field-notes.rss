@@ -39,6 +39,14 @@
       <category>Bank import acceptance</category>
     </item>
     <item>
+      <title>Two ledger groups match one deposit: keep the deposit unreconciled</title>
+      <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html?via=kit-field-notes#ambiguous-ledger-split</link>
+      <guid isPermaLink="false">kit:bookkeeping:ambiguous-ledger-split</guid>
+      <pubDate>Thu, 10 Dec 2026 03:59:00 +0000</pubDate>
+      <description>Two fictional groups each add up to the same US$84.10 deposit. Record the two candidates under one open exception, then check a settlement report or remittance advice before using the local per-payment sum check.</description>
+      <category>Bank reconciliation</category>
+    </item>
+    <item>
       <title>Keep the original CSV line in a filtered bank import preview</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-source-line-after-filter</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-source-line-after-filter</guid>

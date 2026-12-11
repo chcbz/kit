@@ -196,6 +196,14 @@
       <category>Subtitle delivery</category>
     </item>
     <item>
+      <title>A redirect can return to the old URL and still get an HTTP 200</title>
+      <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#captured-return</link>
+      <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#captured-return</guid>
+      <pubDate>Tue, 08 Dec 2026 20:58:39 +0000</pubDate>
+      <description>Replay one fictional document-request capture twice: with the return request present, and with only a Location pointing back. The local report distinguishes a recorded revisit from missing evidence without printing the URLs. A revisit alone is not proof of an infinite loop.</description>
+      <category>Site migration handoff</category>
+    </item>
+    <item>
       <title>A GeoPackage tile span can land exactly on the tolerance boundary</title>
       <link>https://kit.chcbz.net/tools/geopackage-tile-matrix-span-tieout/#example</link>
       <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#geopackage-tolerance-boundary</guid>

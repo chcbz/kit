@@ -729,6 +729,24 @@ test('Captured redirect hops distinguish a missing record from a mismatching nex
   assert.match(runJson(id,[{...a,location:'file:///tmp/test'}]),/does not resolve/);
   assert.match(runJson(id,[{...a,status:304},b]),/non-redirect response/);
 });
+test('Published redirect return example distinguishes observation from intent',()=>{
+  const guide=fs.readFileSync(path.join(__dirname,'../../public/redirect-desk/signoff-invite.html'),'utf8');
+  const capture=JSON.parse(guide.match(/<pre id="captured-return-example"[^>]*><code>([\s\S]*?)<\/code>/)[1]);
+  const id='http-redirect-captured-hop-linkage-review';
+  const full=runJson(id,capture),partial=runJson(id,capture.slice(0,-1));
+  assert.match(full,/next request 3 returns to an earlier request URL \(request 1\)/);
+  assert.match(partial,/next request was not captured; Location points back to request 1/);
+  assert.doesNotMatch(full+partial,/https:\/\//);
+});
+test('Published ambiguous deposit exercise keeps two candidates under one open exception',()=>{
+  const fixture=fs.readFileSync(path.join(__dirname,'../../public/receipt-gap-review/fictional-ambiguous-deposit-handoff.csv'),'utf8');
+  const rows=fixture.trimEnd().split(/\r?\n/).slice(1).map(row=>row.split(','));
+  assert.equal(rows.length,2);
+  assert.deepEqual(rows.map(row=>row.slice(0,8)),[
+    ['DEPOSIT-01','24','USD','84.10','open_unconfirmed','A','12 and 13','84.10'],
+    ['DEPOSIT-01','24','USD','84.10','open_unconfirmed','B','17 and 18','84.10'],
+  ]);
+});
 test('Feed checks distinguish missing elements, a missing archive target, and a pagination loop',()=>{
   assert.match(runJson('atom-entry-author-fallback',{entry:0,source:0,feed:1}),/feed \(1\)/);
   assert.match(runJson('atom-entry-alternate-link-fallback',{content:0,rels:['self','related']}),/at least one/);

@@ -109,6 +109,27 @@
       <h3>Why a 302 instead of a 301 can fail a Shopify migration check</h3>
       <p>A 302 can take shoppers to the right page while still describing the move as temporary. For a permanent move, <a href="https://developers.google.com/search/docs/crawling-indexing/301-redirects">Google treats server-side 301 and 308 redirects as signals to use the destination as canonical</a>. Record the status you actually saw rather than assuming a redirect was permanent from the final page alone. The worksheet review does not check any live URL, intermediate redirect, page content, or search index.</p>
       <p>Captured several document requests? <a href="/tools/http-redirect-captured-hop-linkage-review/#example">Check whether each recorded request follows the previous Location</a> before writing the status pair. A missing captured hop does not prove the store failed to redirect. Copy only the document URL, status and Location; do not share the full Network export or HAR.</p>
+      <h3 id="one-hop-redirect-check">Does a 301 followed by a 200 prove it was one hop?</h3>
+      <p>No. Both a direct 301 and the two-redirect capture below produce <code>301 then final 200</code>. If your launch plan requires exactly one redirect, capture one navigation in the browser Network panel with Preserve log on, clear the log first, and check the document requests in order. A one-hop pass needs two linked requests: the old URL returns the required redirect status, and its Location leads straight to the approved URL returning 200. If an intermediate URL redirects again, leave the one-hop result as FAIL. If you cannot capture the full sequence, leave the result open until you can retest.</p>
+      <details><summary>Fictional two-redirect capture to paste into the hop checker</summary>
+      <pre id="two-redirect-capture" style="white-space:pre-wrap;overflow-wrap:anywhere"><code>[
+  {"url":"https://old-store.invalid/old-rug","status":301,"location":"/rug"},
+  {"url":"https://old-store.invalid/rug","status":302,"location":"https://new-store.invalid/products/rug"},
+  {"url":"https://new-store.invalid/products/rug","status":200}
+]</code></pre>
+      <p>The hop checker reports three linked requests. The worksheet can confirm a permanent first response and the final destination, but those facts do not certify a direct link. Record the failed one-hop requirement in the next-action field; do not change the observed status pair to force a failure.</p>
+      </details>
+      <h3 id="captured-return">Did a redirect actually return to an earlier URL?</h3>
+      <p>In this fictional capture, the second response points back to the old URL. With only the first two records, the return was not captured: retest before calling it a loop. With the third record included, the browser did revisit the earlier URL, even though that response was 200. A revisit is not proof of an infinite loop.</p>
+      <details><summary>Fictional capture with and without the return request</summary>
+      <pre id="captured-return-example" style="white-space:pre-wrap;overflow-wrap:anywhere"><code>[
+  {"url":"https://old-store.invalid/old-rug","status":301,"location":"/rug"},
+  {"url":"https://old-store.invalid/rug","status":302,"location":"/old-rug#details"},
+  {"url":"https://old-store.invalid/old-rug","status":200}
+]</code></pre>
+      <p>Paste all three records into the hop checker below, then remove the last record and its preceding comma. The report should distinguish the captured return from the missing request. Keep query strings when comparing requests, but ignore fragments: the browser does not send them to the server.</p>
+      </details>
+      <p><a href="/tools/http-redirect-captured-hop-linkage-review/#example">Open the local hop checker</a>. Share the request numbers and finding, not the URLs or raw capture.</p>
       <p>When the approved page loads but a campaign tag is missing, <a href="/tools/redirect-utm-hop-check/?via=kit-redirect-guide#utm-hop-inputs">open a single-navigation HAR locally to find the affected hop</a>. Attach the findings CSV instead of the HAR: it identifies the captured request positions and affected UTM keys without copying URLs, campaign values or headers. A clean file is not a GA4 attribution check.</p>
       <h3 id="variant-destination-check">Before signing off on a product variant link</h3>
       <p>If the approved destination ends in <code>/products/shelf?variant=602</code> but the browser lands on <code>/products/shelf</code>, record the actual final URL. The worksheet review flags that difference even if the browser reaches HTTP 200. Check which redirect first dropped the selector; do not fill in the missing parameter in the observed URL.</p>

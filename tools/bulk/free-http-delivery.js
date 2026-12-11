@@ -1115,9 +1115,9 @@ globalThis.KitPack=[
    reviewCsv(input){return ['worksheet_record,finding,contradicts_pass',
      ...launchReport(input).findings.map(x=>x.record+','+x.issue+','+(x.pass?'yes':'no'))].join('\r\n')+'\r\n';},
    expected:'Records: 2. PASS with consistent URL/status evidence: 1. Needs review: 1.\nRecord 3: observed destination differs from approval (PASS needs review).'},
-  {id:'http-redirect-captured-hop-linkage-review',title:'HTTP captured redirect hop linkage review',zh:'HTTP 实测重定向逐跳衔接核对',
-   desc:'Read a manually captured sequence of document-request URLs, response status codes and Location values. Resolve redirects, distinguish a missing next capture from an unexpected next request, and reconstruct the first/final status pair. Does not follow URLs or read a HAR file.',
-   zhDesc:'检查手工摘录的文档请求 URL、状态码与 Location，区分缺下一跳与下一跳不符，并整理首末状态。不跟随 URL 或读取 HAR。',
+  {id:'http-redirect-captured-hop-linkage-review',title:'HTTP redirect chain check from captured requests',zh:'HTTP 重定向链核对（已捕获请求）',
+   desc:'Check a saved HTTP redirect chain for a missing hop, a mismatched Location, or a return to an earlier URL. Runs locally without visiting URLs or reading HAR.',
+   zhDesc:'本地核对已记录的 HTTP 重定向链，区分缺下一跳、Location 与下个请求不符、实际返回旧网址。不访问网址或读取 HAR。',
    evidence:[rfc(9110)+'10.2.2',rfc(9110)+'15.4'],
    fields:[['data','JSON array: {url,status,location}; location may be omitted for the final response',JSON.stringify([{url:'https://old-store.invalid/old-rug',status:301,location:'https://new-store.invalid/products/rug'},{url:'https://new-store.invalid/products/rug',status:200}],null,2),'area']],
    run({data}){
@@ -1126,15 +1126,19 @@ globalThis.KitPack=[
      if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('Use one to 100 document request records.');
      const requestKey=value=>{const u=new URL(value);u.hash='';return u.href;};
      for(const [i,r] of rows.entries())if(!r||typeof r.url!=='string'||!launchUrl(r.url)||!Number.isInteger(r.status)||r.status<100||r.status>599)throw Error('Hop '+(i+1)+' needs an absolute HTTP(S) URL and a numeric HTTP status.');
-     const issues=[];
+     const issues=[],firstRequest=new Map();
      for(const [i,r] of rows.entries()){
        const next=rows[i+1],prefix='Hop '+(i+1)+': ';
+       const current=requestKey(r.url);
+       if(!firstRequest.has(current))firstRequest.set(current,i+1);
        if(!redirect.has(r.status)){if(next)issues.push(prefix+'non-redirect response is followed by another request.');continue;}
        if(typeof r.location!=='string'||!r.location||/[\s\\\x00-\x1f\x7f]/u.test(r.location)||/%(?![\da-f]{2})/i.test(r.location)){issues.push(prefix+'missing or unsupported Location.');continue;}
        let resolved;try{resolved=new URL(r.location,r.url).href;}catch{}
        if(!resolved||!launchUrl(resolved)){issues.push(prefix+'Location does not resolve to a supported HTTP(S) URL.');continue;}
-       if(!next)issues.push(prefix+'next request was not captured.');
-       else if(requestKey(resolved)!==requestKey(next.url))issues.push(prefix+'next request differs from the resolved Location.');
+       const destination=requestKey(resolved),earlier=firstRequest.get(destination);
+       if(!next)issues.push(prefix+'next request was not captured'+(earlier?'; Location points back to request '+earlier:'')+'.');
+       else if(destination!==requestKey(next.url))issues.push(prefix+'next request differs from the resolved Location.');
+       else if(earlier)issues.push(prefix+'next request '+(i+2)+' returns to an earlier request URL (request '+earlier+').');
      }
      return 'Captured requests: '+rows.length+'.\n'+(issues.length?'Sequence needs review:\n'+issues.join('\n'):
        'Captured requests link in order.\n'+(rows.length>1?'Worksheet status text: '+rows[0].status+' then final '+rows.at(-1).status+'.':'Single response status: '+rows[0].status+'.'));
