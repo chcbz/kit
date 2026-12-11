@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
-const fs=require('node:fs'),path=require('node:path'),{inflateSync}=require('node:zlib');
+const fs=require('node:fs'),path=require('node:path'),{crc32,inflateSync}=require('node:zlib');
 const context={};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-png-structure-handoff.js'),'utf8'),context);
 const tool=context.KitPack.find(t=>t.id==='apng-animation-control-frame-count-review');
@@ -40,6 +40,26 @@ test('quick demos are exact local readbacks of the downloadable fictional pair',
   assert.ok(tool.isFictionalRun(demo));
   assert.match(tool.run(demo),role);
  }
+});
+test('a valid fcTL CRC does not excuse a default canvas mismatch',async()=>{
+ const fixture=fs.readFileSync(path.join(__dirname,'../../public/collections/media/fictional-apng-default-width-mismatch.png'));
+ const first=chunks(included).find(c=>c.type==='fcTL');
+ const fixCRC=(b,c)=>b.writeUInt32BE(crc32(b.subarray(c.p+4,c.end-4)),c.end-4);
+ const expected=Buffer.from(included);
+ expected.writeUInt32BE(2,first.p+12);
+ fixCRC(expected,first);
+ assert.deepEqual(fixture,expected);
+ await assert.rejects(importFile(fixture),/Default-image fcTL must match the IHDR/);
+ for(const [offset,value] of [[16,2],[20,1],[24,1]]){
+  const control=Buffer.from(included);
+  control.writeUInt32BE(value,first.p+offset);
+  fixCRC(control,first);
+  await assert.rejects(importFile(control),/Default-image fcTL must match the IHDR/);
+ }
+ const laterOnly=Buffer.from(fallback);
+ const later=chunks(laterOnly).find(c=>c.type==='fcTL');
+ assert.ok(later.p>chunks(laterOnly).find(c=>c.type==='IDAT').p);
+ assert.equal(JSON.parse(await importFile(laterOnly)).defaultInAnimation,false);
 });
 test('manual JSON comparison retains the previous result format',()=>{
  const data=JSON.stringify({numFrames:3,frameControlCount:2});

@@ -577,7 +577,7 @@ function toolWorkflow(id){
   const entry=workflows[id];
   return entry?'<section id="maintenance-workflow"><h2>Before running this check</h2><ol>'+
     entry.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+
-    (id==='apng-animation-control-frame-count-review'?'<p><a href="#example">Jump to the two default-image controls</a> to compare the exact chunk positions.</p>':'')+'</section>':'';
+    (id==='apng-animation-control-frame-count-review'?'<p><a href="#example">Jump to the two default-image controls</a> to compare the exact chunk positions. <a href="/collections/media/gif-loop-playback-troubleshooting.html#apng-default-canvas-control">Download the malformed default-frame comparison</a> for a width mismatch with a valid CRC.</p>':'')+'</section>':'';
 }
 function write(rel,content){
   const p=path.join(OUT,rel),next=Buffer.isBuffer(content)?content:Buffer.from(content);

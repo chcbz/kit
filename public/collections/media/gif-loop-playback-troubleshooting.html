@@ -26,6 +26,12 @@
   </ol>
   <p><a href="gif-loop-playback-report-template.txt" download>Download the short playback report template</a>. Add the tool’s text result and use an approved sample for sharing. The checker does not test an app, fix pixel data or verify total playback.</p>
   <p>If the served asset is animated PNG rather than GIF, <a href="/tools/apng-animation-control-frame-count-review/#example">check whether its default image belongs to the animation</a>. Some APNGs provide a static fallback that is not the first animation frame.</p>
+  <section id="apng-default-canvas-control">
+    <h2>APNG: a valid frame-control CRC does not prove the canvas matches</h2>
+    <p>Download the <a href="/tools/apng-animation-control-frame-count-review/fictional-default-in-animation.png" download>matching default-frame control</a> and the <a href="fictional-apng-default-width-mismatch.png" download>deliberately malformed width variant</a>. Both declare a 1 × 1 canvas and two animation frames. Only the first <code>fcTL</code> width changes from 1 to 2; its CRC is recomputed. The compressed image bytes and all other chunks are identical.</p>
+    <p>Open the matching file in the <a href="/tools/apng-animation-control-frame-count-review/#example">local APNG checker</a> and run it. It reports two frame controls and includes the default image as frame 1. Replace it with the malformed file: the checker stops at the default-frame width mismatch and removes the previous report. This is an intentionally broken fixture, not a repaired image or a viewer playback test.</p>
+    <p>The <a href="https://www.w3.org/TR/png-3/#fcTL-chunk">PNG specification</a> requires the frame backed by the default image to match the full canvas and use zero offsets. Later animation frames can describe smaller regions. A matching CRC checks the stored bytes, not whether those bytes describe a valid frame.</p>
+  </section>
   <section id="apng-webp-loop-handoff">
     <h2>Did converting APNG to animated WebP change the loop count?</h2>
     <p>Keep both files. First read <a href="/tools/apng-animation-control-frame-count-review/#example">the APNG source’s acTL num_plays</a>, then <a href="/tools/webp-animation-loop-count-readback/#example">the delivered WebP’s ANIM count</a>. The fictional source declares three plays; the paired WebPs declare three or zero (unlimited). Only the latter shows a changed file declaration. If both say three and the target keeps looping, check the viewer or a later transformation separately.</p>

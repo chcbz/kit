@@ -155,6 +155,11 @@ function apngReadback(b){
        if(!declared)throw Error('acTL declares zero frames.');
      }else{
        if(declared===null||(!idat&&frames>0))throw Error('Frame control occurs in an unsupported order.');
+       // The leading IHDR payload starts at byte 16. A frame backed by IDAT
+       // uses that entire canvas, unlike later frames, which can use regions.
+       if(!idat&&(view.getUint32(start+4)!==view.getUint32(16)||view.getUint32(start+8)!==view.getUint32(20)
+         ||view.getUint32(start+12)!==0||view.getUint32(start+16)!==0))
+         throw Error('Default-image fcTL must match the IHDR width and height and have zero offsets.');
        if(!frames)firstFcTL=p;
        frames++;
      }
