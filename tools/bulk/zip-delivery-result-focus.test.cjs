@@ -1,0 +1,36 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const test = require('node:test');
+const vm = require('node:vm');
+
+test('ZIP report navigation requires a trusted submission with a visible completed result', () => {
+  const calls = [];
+  const form = {}, run = {disabled:false}, output = {value:'Findings: 1.'};
+  const report = {
+    hidden:false,
+    setAttribute:(key,value)=>calls.push([key,value]),
+    focus:opts=>calls.push(['focus',opts.preventScroll]),
+    scrollIntoView:opts=>calls.push(['scroll',opts.block]),
+  };
+  const elements = {'#tool-form':form,'#tool-run':run,'#tool-result':report,'#tool-output':output};
+  let submit;
+  const main = {querySelector:id=>elements[id],addEventListener:(name,fn)=>{assert.equal(name,'submit');submit=fn;}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('./zip-delivery-result-focus.js'),'utf8'),{document:{querySelector:()=>main}});
+  assert.deepEqual(calls.splice(0),[['aria-label','ZIP filename findings']]);
+  submit({target:{},isTrusted:true});
+  submit({target:form,isTrusted:false});
+  report.hidden = true;
+  submit({target:form,isTrusted:true});
+  report.hidden = false;
+  run.disabled = true;
+  submit({target:form,isTrusted:true});
+  run.disabled = false;
+  output.value = '';
+  submit({target:form,isTrusted:true});
+  assert.deepEqual(calls,[]);
+  output.value = 'Findings: 1.';
+  submit({target:form,isTrusted:true});
+  assert.equal(report.tabIndex,-1);
+  assert.deepEqual(calls,[['focus',true],['scroll','start']]);
+});
