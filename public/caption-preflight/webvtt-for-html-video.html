@@ -10,13 +10,15 @@
   <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Caption Delivery" href="https://kit.chcbz.net/invitations/caption-field-notes.rss">
   <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
+  <link rel="stylesheet" href="webvtt-guide-v1.css">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Add SRT captions to HTML video and troubleshoot a WebVTT track">
   <meta property="og:description" content="A worked SRT-to-WebVTT example, a starter HTML file, and a guide to diagnosing caption files that do not load from a CDN.">
   <meta property="og:url" content="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-directory2"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-hour-width1"></script>
+  <script defer src="webvtt-served-track-demo-v1.js?v=hour-width1"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Subtitles and media</a> › <span aria-current="page">WebVTT for HTML video</span></nav>
@@ -29,6 +31,14 @@
       <p>This checks delivery, not caption accuracy: review the words, meaningful sounds, and timing against your video.</p>
       <p>Using Moodle 4.5’s editor? <a href="/collections/media/moodle-video-caption-check.html">Attach the track without editing HTML and verify the learner view</a>.</p>
     </header>
+    <section aria-labelledby="missing-captions-title">
+      <h2 id="missing-captions-title">WebVTT captions not showing? Find the first failing step</h2>
+      <ol>
+        <li><strong>No track request:</strong> open DevTools → Network before reloading, then turn captions on in the video controls. A disabled text track may not be fetched yet. If the request is still absent, inspect the rendered <code>&lt;video&gt;</code> for its <code>&lt;track&gt;</code> child and resolved <code>src</code>. <a href="#classroom-starter">Compare with a minimal native player</a>.</li>
+        <li><strong>Request seen, but no captions:</strong> check the final status, response type and body. HTTP 200 can still be your site’s HTML fallback or an SRT file renamed to <code>.vtt</code>. <a href="#served-vtt-check">Try three 200 responses side by side</a>. If the same file works on the page origin but not on the CDN, <a href="#cdn-captions">check cross-origin permissions</a>.</li>
+        <li><strong>Track loads, but the video is blank at this moment:</strong> select the correct track and seek into a cue’s time window. In Kit’s sample, “Welcome!” is active from 1 second until 3 seconds; a time outside that interval is not a loading failure. Test the actual video and track together before changing timestamps.</li>
+      </ol>
+    </section>
     <section id="caption-handoff" aria-labelledby="caption-handoff-title">
       <h2 id="caption-handoff-title">After the track loads, check the format you deliver</h2>
       <ul>
@@ -46,6 +56,14 @@
 00:00:01.000 --&gt; 00:00:03.000
 Welcome!</code></pre>
       <p id="served-vtt-check"><a href="captions-example.vtt" download>Download the known-good WebVTT sample</a> to test your own player without doing a conversion first. To inspect the network response, <a href="captions-example.vtt">open the sample over HTTPS</a>. In your browser’s Network panel, verify the final response is <code>200</code> with <code>Content-Type: text/vtt</code> and a body starting with <code>WEBVTT</code>. A <code>200</code> response containing your site’s HTML error or fallback page is not a caption track.</p>
+      <fieldset>
+        <legend>Browser check: three HTTP 200 responses, only one loads captions</legend>
+        <p>Compare a real WebVTT file, an HTML page, and <a href="renamed-subrip-example.vtt" download>an intentionally broken .vtt sample</a>. The broken sample has the right extension and HTTP type, but its unchanged SRT body starts with a cue number instead of <code>WEBVTT</code>. No video, upload, or external URL is needed.</p>
+        <button id="served-track-run" type="button" hidden>Compare the three track responses</button>
+        <p id="served-track-results" role="status" aria-live="polite"></p>
+        <noscript><p>Without JavaScript, download both samples and open them as plain text. Only the working one starts with <code>WEBVTT</code>. This HTML page is the third, non-caption response.</p></noscript>
+        <div id="served-track-fixtures" hidden aria-hidden="true"></div>
+      </fieldset>
       <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
       <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
       <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
@@ -71,6 +89,7 @@ Welcome!</code></pre>
       <h2>Test speaker labels through a minute rollover</h2>
       <p>Download the <a href="speaker-minute-overlap.srt" download>three-cue SRT</a> and <a href="speaker-minute-overlap.vtt" download>expected WebVTT</a>, or <a href="/tools/srt-webvtt-export/#speaker-overlap-example" target="_blank" rel="noopener noreferrer">open the SRT prefilled in the local converter</a> and verify all three cues. Speaker A spans the minute boundary, Speaker B overlaps A for 80 ms, and the third cue touches A’s end without overlapping it. The multiline cue and visible speaker prefixes should survive; the literal ampersand is written as <code>&amp;amp;</code> in WebVTT and displays as <code>&amp;</code>.</p>
       <p>These are scripted boundary-test durations, not readable caption durations for production. The converter works on millisecond timestamps already in the SRT. In the exporter upstream, rounding <code>59.9996 s</code> to milliseconds should carry into <code>00:01:00.000</code> rather than producing a second value of 60. In the destination player, test overlapping cues and caption placement with the real video; parsing alone does not prove what will be visible.</p>
+      <p><strong>Converting SRT to WebVTT does not fix overlapping timestamps.</strong> WebVTT can preserve intentional overlaps (for example, two speakers). If your delivery brief requires one cue at a time, <a href="worked-example.html#srt-overlap">check the source SRT for overlaps and zero gaps</a> before conversion. If the converted captions do not appear at all, start with the <a href="#served-vtt-check">track response check</a> instead.</p>
       <p><a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline speaker check (HTML)</a>, open it in a browser, and choose <strong>Test the overlapping speakers sample</strong>. Expect three native cues and zero differing positions. To check a different export of this same exercise, open its WebVTT and paste the <a href="speaker-minute-expected.json" download>expected text and millisecond times (JSON)</a>. This compares the browser parser’s cue text and clock times; it does not play the video or check caption placement.</p>
     </section>
     <section>
@@ -91,7 +110,7 @@ Welcome!</code></pre>
       <h2>3. Check the deployed page</h2>
       <ol>
         <li>Play the video and select the track in the player’s captions menu. For the fictional track, look between 1 and 3 seconds.</li>
-        <li>If nothing appears, check the <code>.vtt</code> request in the browser’s Network panel. The response should be the caption file, not a 404 page or HTML returned by a site fallback. For self-hosting, serve it as <code>text/vtt</code>. If it’s on a CDN, <a href="#cdn-captions">check both sides of the cross-origin request</a>.</li>
+        <li>In Network, confirm the final <code>.vtt</code> response belongs to this track and returns the expected bytes, not an earlier export or a fallback page.</li>
         <li>Compare cues near the start, middle and end against the actual video. If the text is visible but consistently late, <a href="srt-upload-troubleshooting.html#plays-out-of-sync">diagnose timing in the SRT</a> before converting again. A playable track does not prove that the wording, sound cues or accessibility are correct.</li>
       </ol>
       <p><a href="/inquire/?tool=caption-preflight&amp;purpose=feedback">Tell us which handoff step took time</a>. An anonymized description is enough; do not send caption text or private video links.</p>
@@ -131,6 +150,11 @@ Part B caption</code></pre>
       <h2 id="cue-order-title">If a merged WebVTT has cues out of order</h2>
       <p>A preview can appear to work even if a downstream converter rejects the track. <a href="/tools/webvtt-cue-time-order-review/#example">Run the cue timing example</a> or <a href="cue-time-order-example.vtt" download>download the fictional three-cue file</a> and open it locally. The report marks the start that goes backward (line 6) and the zero-duration cue (line 10).</p>
       <p>The <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-timings">WebVTT authoring rules</a> allow cues to overlap and to share a start time. Move entire cue blocks when correcting order, preserve any IDs and settings, and verify the result in the actual destination. The checker does not alter the file or infer new times.</p>
+      <h3 id="one-digit-webvtt-hour">A browser can load a timestamp an authoring check rejects</h3>
+      <p>Check both ends of the cue that crosses the one-hour mark. WebVTT <a href="https://www.w3.org/TR/webvtt1/#webvtt-timestamp">requires at least two hour digits when the hour is present</a>. Its <a href="https://www.w3.org/TR/webvtt1/#collect-a-webvtt-timestamp">playback parser can recover a one-digit hour</a>, so seeing cues render is not proof that the file meets the authoring syntax.</p>
+      <p><button type="button" id="hour-width-run" hidden>Compare the two tracks in this browser</button></p>
+      <p id="hour-width-results" role="status"></p>
+      <p>Open the <a href="fictional-one-digit-hour.vtt" download>fictional track with a one-digit hour</a> in the <a href="/tools/webvtt-cue-time-order-review/">local timing checker</a>. The first cue crosses the hour: its start can omit the hour, but its end needs <code>01:</code>, not <code>1:</code>. Compare the <a href="fictional-padded-hour.vtt" download>padded control</a>. Padding changes the written form only: once parsed, the cues still overlap by 600 ms. The timing checker checks source syntax and cue order, not whether an overlap violates your delivery requirements.</p>
       <h3 id="zero-duration">A short cue is not the same as a zero-duration cue</h3>
       <p>Still have the original microsecond start and end offsets? <a href="/tools/subtitle-millisecond-rounding-collapse-review/#example">Preview millisecond rounding before export</a>. A positive source interval can round to one value; an already-equal source pair needs a different investigation.</p>
       <p><a href="cue-zero-duration-example.vtt" download>Download the fictional zero-duration track</a> and open it in the timing checker above. The first cue is one millisecond long. The middle cue has equal start and end at timing line 8; only that line is flagged. The last cue shares the middle cue's start but has a later end. The check flags invalid timing, not reading speed.</p>

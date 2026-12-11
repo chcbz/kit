@@ -116,6 +116,15 @@ test('an optional exact media end flags only later ends, carries the entered lim
  a.doesNotMatch(q.report(run('')),/entered_video_end/);
  for(const invalid of ['11.9','00:00:00,000','00:00:61,000'])a.throws(()=>run(invalid),/leave it blank/);
 });
+test('Published 24 fps cue gaps reflect separately rounded boundaries',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const fixture=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/fictional-24fps-gap-rounding.srt'),'utf8');
+ a.equal(q.isExample(fixture),true);
+ const strict=q.check(fixture,42,20,'',84).rows;
+ a.deepEqual(strict.map(x=>[x.block,x.rule]),[[2,'Short cue gap']]);
+ a.match(strict[0].note,/83 ms after block 1/);
+ a.deepEqual(q.check(fixture,42,20,'',83).rows,[]);
+});
 test('worked example flags block 2 by all three checks',()=>{const r=q.check(q.sample);a.equal(r.count,3);a.equal(r.rows.length,3);a.deepEqual([...new Set(r.rows.map(i=>i.block))],[2]);a.deepEqual(rules(r),['Long line','Fast reading','Time overlap']);});
 test('counts code points, ignores simple tags/edge spaces/BOM/CRLF',()=>{const r=q.check('\uFEFF'+blk(1,tick(0),tick(1),' <i>é😃</i>  \r\nAb'),2,4);a.equal(r.rows.length,0);});
 test('exact limit passes, above limit fails',()=>{const raw=blk(1,tick(0),tick(1),'a b');a.deepEqual(rules(q.check(raw,3,3)),[]);a.deepEqual(rules(q.check(raw,2,2)),['Long line','Fast reading']);});

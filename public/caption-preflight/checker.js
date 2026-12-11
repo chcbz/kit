@@ -34,10 +34,11 @@ const CaptionPreflight = (() => {
   const overlapSample = '1\n00:00:01,000 --> 00:00:03,000\nBring the chart.\n\n2\n00:00:02,750 --> 00:00:05,000\nSet it here.';
   const touchingSample = overlapSample.replace('00:00:02,750', '00:00:03,000');
   const nestedOverlapSample = '1\n00:00:01,000 --> 00:00:05,000\nKeep watching.\n\n2\n00:00:02,000 --> 00:00:02,500\nWait.\n\n3\n00:00:03,000 --> 00:00:06,000\nGo now.';
+  const frameGapRoundingSample = '1\n00:00:00,000 --> 00:00:01,000\nOpen.\n\n2\n00:00:01,083 --> 00:00:02,083\nPause.\n\n3\n00:00:02,167 --> 00:00:03,167\nClose.';
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
   const knownSamples = new Set([
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
-    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,overlapSample,touchingSample,nestedOverlapSample,
+    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,nestedOverlapSample,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
     '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
   ].map(sampleText));
