@@ -19,6 +19,15 @@
   <p>Start with one point, ring, arc, pixel or tile. The local examples do not request maps or inspect a complete dataset.</p>
   <h2 id="longitude-span">The rectangle got much wider around the antimeridian</h2>
   <p>GeoJSON bbox <code>[177,-20,-178,-16]</code> covers five degrees of longitude, not 355 degrees. <a href="/tools/geojson-antimeridian-bbox-readback/#example">Try a point in the five-degree box</a>. For a simple ring that does not cross the antimeridian, <a href="/tools/geojson-polygon-ring-winding-review/#example">check closure and winding separately</a>.</p>
+  <h3 id="turf-wrapped-bbox-shortcut">Turf says both sides of a wrapped bbox are outside</h3>
+  <p>On <code>@turf/boolean-point-in-polygon@7.5.1</code> with Node 22, we reproduced <a href="https://github.com/Turfjs/turf/issues/3216">Turf #3216</a>: adding the RFC 7946 bbox <code>[170,-10,-170,10]</code> to an already split MultiPolygon changes the predicate without changing any coordinates. Run the same query with and without <code>bbox</code> on a copy; keep the original file intact.</p>
+  <pre><code>const rect = (w, e) =&gt; [[[w,-10],[e,-10],[e,10],[w,10],[w,-10]]];
+const geometry = {type:'MultiPolygon', coordinates:[rect(170,180),rect(-180,-170)]};
+const bbox = [170,-10,-170,10];
+// Turf 7.5.1: pip(point, {...geometry,bbox}) / pip(point, geometry)
+// [175,0] and [-175,0]: false / true
+// [0,0] and [175,12]:   false / false</code></pre>
+  <p>In the <a href="/tools/geojson-antimeridian-bbox-readback/#example">local bbox check</a>, paste that bbox and try the same points. The first two fit the 20° box, <code>[0,0]</code> is outside its longitude interval, and <code>[175,12]</code> is outside its latitude interval. This checks only the rectangle; for polygon containment, test the geometry and the exact Turf version you ship.</p>
   <h2 id="geojson-line-parts">The bounding box is right, but a line may still take the long way around</h2>
   <p>In the <a href="/tools/geojson-antimeridian-line-jump-check/#example">local line check</a>, open the <a href="/tools/geojson-antimeridian-line-jump-check/fictional-unsplit-route.geojson" download>fictional unsplit route</a>. A single edge joins <code>[177,-18]</code> to <code>[-178,-18]</code>. The report points to feature 1, part 1, positions 1 and 2. The <a href="/tools/geojson-antimeridian-line-jump-check/fictional-split-route.geojson" download>two-part version</a> ends one part at <code>[180,-18]</code> and starts the other at <code>[-180,-18]</code>, with no edge between parts.</p>
   <p>The split clears the one reported jump without changing the intended short route. Decide whether a different real route is meant to take the long way around, and test the final file in the target renderer. This check does not modify coordinates or validate polygon geometry.</p>
