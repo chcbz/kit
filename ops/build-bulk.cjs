@@ -4422,7 +4422,10 @@ function ownedLandingMessage(href,id){
 // These first-party case links are navigable without adding new tracked bookmarks.
 const unmeasuredOwnedGuideBookmarks=new Set([
   '/collections/commerce/bank-csv-import-checklist.html#historical-import-balance',
-  '/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'
+  '/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance',
+  '/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample',
+  '/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot',
+  '/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'
 ]);
 let ownedTaggedLinks=0,ownedBareLinks=0,ownedGuideLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){

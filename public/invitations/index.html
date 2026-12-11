@@ -46,6 +46,8 @@
         <li><strong>Wix import completed, catalog not yet verified.</strong> <a href="/collections/commerce/spreadsheet-export-readback.html#wix-import-readback">Separate import errors, saved fields, and images still processing</a> using a five-row sample.</li>
         <li><strong>Valid JSON, but an invalid stream.</strong> <a href="/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance">Download the OpenChronology acceptance worksheet</a>. A split event should flag physical lines 2 and 3; a second complete header passes framing but should still be rejected by the receiver on line 2.</li>
         <li><strong>Commission totals match, but installments do not.</strong> <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance">Test a short payment, a missing payment and a duplicate receipt</a> with two fictional CSVs.</li>
+        <li><strong>PHP reads one record instead of two.</strong> <a href="/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash">Run the trailing-backslash CSV comparison</a> with the same bytes and two escape settings.</li>
+        <li><strong>Question counts match, but a rare setting may be wrong.</strong> <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample">Download the ten-question spot-check plan</a>, including a question that requires a file.</li>
         <li><strong>No repro, but no proof of a fix.</strong> <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card">Try the independent QA retest worksheet</a>. Keep the original failure and the later observation separate, especially when you cannot confirm they used the same build.</li>
       </ul>
       <p>Testing a CSV export? <a href="/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr">Run the quoted and unquoted controls and record what your receiver actually did</a>.</p>
@@ -60,6 +62,7 @@
     </section>
     <section id="pilot-samples" aria-labelledby="pilot-samples-title">
       <h2 id="pilot-samples-title">What each handoff looks like</h2>
+      <p><a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot">One-path staging QA report — US$75</a>. One authorized staging path, up to five checkpoints, in two Chromium viewports.</p>
       <p>Start with a free local check or inspect a fictional delivery sample. If you want help preparing the deliverable, compare the proposed pilot scope and price below. An inquiry is not an order; we confirm scope and price before starting.</p>
       <ul>
         <li id="bank-statement-cutover-handoff"><strong>Bank statement cutover:</strong> <a href="/tools/bank-statement-period-bridge-check/?via=kit-invitations#example">Run the one-day overlap example</a>. The stated balances match, but the local result shows exactly which printed dates are shared. The handoff CSV gives a reviewer the source line numbers without exposing dates or balances.</li>
