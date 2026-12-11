@@ -42,10 +42,12 @@ function readSpread(bytes){
   return {sizes,fictional:xml.trim()===fixture([792,612])};
 }
 function measurement(value,label,zero=false){
-  const s=String(value??'').trim(),n=point(s);
-  if(!/^(?:\d{1,8}(?:\.\d{1,7})?|\.\d{1,7})$/.test(s)||!Number.isFinite(n)||n<0||(!zero&&n===0))
-    throw Error(label+' needs '+(zero?'a nonnegative':'a positive')+' point value (up to seven decimal places).');
-  return n;
+  const m=/^(\d{1,8}(?:\.\d{1,7})?|\.\d{1,7})(?:[ \t]*(pt|mm|in))?$/i.exec(String(value??'').trim());
+  const unit=m?.[2]?.toLowerCase()||'pt';
+  const valueInPoints=m&&Number(m[1])*(unit==='mm'?72/25.4:unit==='in'?72:1);
+  if(!m||valueInPoints>1e7||(!zero&&valueInPoints===0))
+    throw Error(label+' needs '+(zero?'a nonnegative':'a positive')+' number, optionally followed by pt, mm or in (decimal point, up to seven decimal places, at most 10 million pt).');
+  return stable(valueInPoints);
 }
 function compare({capture,width,height,tolerance}){
   let data;
@@ -66,11 +68,11 @@ function compare({capture,width,height,tolerance}){
 }
 globalThis.KitPack=[{
  id,title:'InDesign IDML document page size check',zh:'InDesign IDML 逐页尺寸核对',
- desc:'Open an IDML or one document Spread XML and compare each declared page width and height with the approved size in points. Find mixed formats before handoff.',
- zhDesc:'本地打开 IDML 或一份正文 Spread XML，按点数将各页尺寸与指定模板比较，找出交付文件里混入的不同页面尺寸。',
+ desc:'Open an IDML or one document Spread XML and compare each page with the approved size in points, millimeters or inches. Find mixed formats before handoff.',
+ zhDesc:'本地打开 IDML 或一份正文 Spread XML，按点、毫米或英寸输入核准尺寸，找出交付文件里混入的不同页面尺寸。',
  evidence:['https://www.freelancer.com/projects/adobe-creative-suite/Standardise-InDesign-Files-for-EPUB',
   'https://github.com/rrickyhuang/North-Arrow/issues/112','https://helpx.adobe.com/indesign/using/pages-spreads-1.html','https://github.com/storytold/designcraft/issues/429'],
- fields:[['capture','Local page sizes',example,'area'],['width','Approved width (pt)','612','text'],['height','Approved height (pt)','792','text'],['tolerance','Tolerance per dimension (pt)','0.01','text']],
+ fields:[['capture','Local page sizes',example,'area'],['width','Approved width (pt, mm or in)','612','text'],['height','Approved height (pt, mm or in)','792','text'],['tolerance','Tolerance per dimension (pt, mm or in)','0.01','text']],
  exampleIgnoreFields:['width','height','tolerance'],fixture:fixture([792,612]),
  mapFixture:`<Document xmlns:idPkg="${ns}"><idPkg:Spread src="Spreads/Spread_cover.xml"/><idPkg:Spread src="Spreads/Spread_inside.xml"/></Document>`,
  partsFixture:[
