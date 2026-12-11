@@ -1,0 +1,32 @@
+KIT — ONE-PATH STAGING QA PILOT
+Proposed fixed price: US$75 for the scope below.
+This card is for review or internal approval, not an order or invoice.
+
+WHEN IT FITS
+One questionnaire or onboarding branch on an authorized staging build.
+Agree up to five checkpoints in advance. A checkpoint has an action,
+an expected state and, when relevant, a wait limit.
+
+WHAT GETS CHECKED
+One Chromium desktop viewport and one Chromium mobile emulation viewport.
+Mobile emulation is not a phone or tablet test. Use synthetic test data.
+Do not trigger real payments, production writes or contact with customers.
+
+WHAT YOU GET
+A short report with each checkpoint marked pass, fail or not run by
+viewport. It names the staging build and browser settings where available.
+For observed failures it includes reproduction steps and redacted screenshots.
+A passing report applies only to these agreed observations.
+
+NOT INCLUDED
+Entire sites or all branches, fixes, other browsers, device matrices,
+live transactions, or security or accessibility certification.
+
+BEFORE ANY WORK
+In a first email, share the flow name, expected final state, and deadline
+with time zone. Do NOT include private URLs, credentials, customer data
+or payment. Scope, test authorization and availability must be confirmed
+before testing or charging.
+
+See the illustrated report and inquiry options:
+https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot
