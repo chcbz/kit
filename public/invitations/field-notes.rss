@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PHP CSV: a trailing backslash can swallow the next record</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash</guid>
+      <pubDate>Fri, 11 Dec 2026 04:46:00 +0000</pubDate>
+      <description>Run a dependency-free PHP 8.4 reproduction against the same in-memory CSV bytes twice. A backslash escape returns one record; explicitly disabling that escape preserves both records and their exact fields in this fixture.</description>
+      <category>CSV handoff</category>
+    </item>
+    <item>
+      <title>Question-bank import QA: make the spot check cover rare settings</title>
+      <link>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample</link>
+      <guid>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample</guid>
+      <pubDate>Fri, 11 Dec 2026 04:46:00 +0000</pubDate>
+      <description>Download a ten-question spot-check worksheet for a fictional 100-question bank. Sample across three categories and deliberately include the only question that requires a file. The worksheet is a plan, not a Moodle import file or a pass report.</description>
+      <category>Question-bank import QA</category>
+    </item>
+    <item>
       <title>Commission import QA: matching totals can hide three exceptions</title>
       <link>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance</link>
       <guid>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance</guid>
