@@ -2399,7 +2399,18 @@ globalThis.KitPack=[
    desc:'Before a name-based import into an existing SQLite table, map CSV headings to destination columns by SQLite ASCII case rules and spot aliases or absent names. No database access.',
    zhDesc:'按 SQLite 的 ASCII 大小写规则对照 CSV 首行与现有表列名，定位重复指向或不存在的列。不连接数据库。',
    evidence:['https://www.sqlite.org/c3ref/stricmp.html','https://www.sqlite.org/cli.html#csv','https://www.sqlite.org/pragma.html#pragma_table_xinfo','https://github.com/simonw/sqlite-utils/issues/986'],
-   datasetteCase,acceptsJsonArray:true,validateJsonFile(_key,text){sqliteTargetMetadata(text);},
+   datasetteCase,acceptsJsonArray:true,holdFailedFileInputs:true,
+   failedFileLabels:{data:'CSV header',columns:'JSON metadata'},
+   clearExamplePeersWhen:(key,value)=>['data','columns'].includes(key)&&Boolean(value.trim()),
+   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
+   examplePeerFields:['data','columns'],
+   isFictionalField(key,value){
+     const text=this.normalizeExample(key,value);
+     return [key==='data'?sqliteMapExample:sqliteMapDest,datasetteCase[key]]
+       .some(example=>this.normalizeExample(key,example)===text);
+   },
+   examplePeerNotice:'The other example input was cleared. Supply the matching CSV header or SQLite metadata before running the check.',
+   validateJsonFile(_key,text){sqliteTargetMetadata(text);},
    fields:[f('data','First comma CSV record, with original quotes',sqliteMapExample,'area'),
      f('columns','Destination names or table_xinfo rows (JSON)',sqliteMapDest,'area')],
    async readCsvHeader(file){
