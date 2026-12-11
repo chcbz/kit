@@ -103,6 +103,13 @@
 <p id="shorts-portrait-sidecar">Does the brief require a <strong>native 1080 × 1920 MP4 plus an editable SRT</strong>? <a href="/collections/media/portrait-mp4-orientation-handoff.html#delivery">Record the final MP4’s stored size and reported rotation</a> separately from the SRT file check. A 1920 × 1080 file with a 90° rotation may look vertical but does not meet a native-raster requirement.</p>
 <p>If the brief also asks for text burned into the MP4, turn selectable and automatic captions off for that playback check. Then test the separate SRT as its own track with the final cut. Don’t give the sidecar a pass just because the captions already visible in the MP4 look right.</p>
 <p><a href="./?example=delivery-shortened#results">Recheck the revised SRT against a shorter fictional cut</a>. The final export ends at 11.900 s, but cue 2 ends at 12.100 s, so the report flags a 200 ms overrun. Use the exact duration of the final export at zero, not its timeline starting timecode or the rounded time shown by some players. Check playback separately before changing the cue.</p>
+<h3 id="picture-cut-control">Distinguish a moved picture cut from a shorter export</h3>
+<p>In this fictional edit, the picture cut under cue 1 moves from 9.500 s to 10.250 s. The speech, audio start and 12.400 s export duration are unchanged. Keep the same two cues: moving a visual cut alone does not move spoken words.</p>
+<ol>
+<li>Open the shorter-cut example above. With <strong>Final video duration</strong> set to <code>00:00:11,900</code>, cue 2 overruns by 200 ms.</li>
+<li>Without changing the SRT, enter <code>00:00:12,400</code>. The overrun clears. That is the expected file result for the picture-only edit; it does not prove sync.</li>
+<li>Play the export around both cut points. If the audio was slipped, trimmed or replaced, confirm sync with the actual speech before reusing timestamps. If the brief forbids captions across picture cuts, review that as a separate rule even when the audio did not move.</li>
+</ol>
 <p><a href="srt-short-video-hold-example.txt" download>Download the completed fictional HOLD note (.txt)</a>. The 200 ms overrun is a file-check failure; playback and language review are still not checked. The note keeps those states separate and gives the editor a next action before sending a revised pair.</p>
 <p>Confirm which delivery the client wants: a separate SRT, a selectable subtitle track inside the video file, or text burned into the picture. This note is for separate SRTs; it does not create or inspect embedded tracks. If you use Shotcut, its <a href="https://forum.shotcut.org/t/view-subtitles/45312">Subtitles panel guide</a> recommends finishing timeline edits first because moving or cutting clips can break sync.</p>
 </section>
