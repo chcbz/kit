@@ -9,6 +9,10 @@ from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree
 
 HOST = 'https://kit.chcbz.net'
+TOPIC_FEED_ENTRIES = {
+    'caption-field-notes': ('caption-preflight/index.html', 'caption-preflight/checklist-sample.html'),
+    'bookkeeping-field-notes': ('receipt-gap-review/index.html', 'receipt-gap-review/month-end-receipt-exercise.html'),
+}
 ALTERNATE = {
     'mixed-case-example': 'supplier-case-order',
     'repeat-lines-example': 'pick-wave-totals',
@@ -37,6 +41,7 @@ class Page(HTMLParser):
         self.titles = []
         self.descriptions = []
         self.canonicals = []
+        self.rss_alternates = []
         self.noindex = False
         self.feed(source)
 
@@ -48,6 +53,9 @@ class Page(HTMLParser):
             self.title_parts = []
         if self.in_head and tag == 'link' and 'canonical' in (attrs.get('rel') or '').lower().split():
             self.canonicals.append(attrs.get('href'))
+        if (self.in_head and tag == 'link' and (attrs.get('type') or '').lower() == 'application/rss+xml'
+                and 'alternate' in (attrs.get('rel') or '').lower().split()):
+            self.rss_alternates.append((attrs.get('href'), (attrs.get('title') or '').strip()))
         if self.in_head and tag == 'meta':
             name, content = (attrs.get('name') or '').lower(), attrs.get('content') or ''
             if name == 'description':
@@ -100,6 +108,17 @@ def main(root):
              for path in sorted(root.rglob('*.html'))}
     checked = 0
     failures = set()
+    for topic, entries in TOPIC_FEED_ENTRIES.items():
+        feed = 'invitations/' + topic + '.rss'
+        absolute = HOST + '/' + feed
+        for entry in entries:
+            page = pages.get(entry)
+            if not page or len(page.rss_alternates) != 1 or page.rss_alternates[0][0] != absolute or not page.rss_alternates[0][1]:
+                failures.add((entry, 0, absolute, 'expected one titled topical RSS alternate in the head'))
+            if not page or not any(urljoin(HOST + '/' + entry, href) == absolute for _, href in page.links):
+                failures.add((entry, 0, absolute, 'missing topical RSS subscription link'))
+            if not (root / feed).is_file():
+                failures.add((entry, 0, absolute, 'missing expected topical RSS file'))
     for rel in NON_SEARCH_PAGE:
         if rel not in pages or not pages[rel].noindex:
             failures.add((rel, 0, '', 'expected a non-search utility page with meta noindex'))
