@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Release QA: two desktop stalls, two mobile-emulation passes</title>
+      <link>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot</link>
+      <guid>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot</guid>
+      <pubDate>Fri, 11 Dec 2026 05:59:26 +0000</pubDate>
+      <description>Download a free report and see the captured evidence from two attempts in each viewport on a deliberately faulty offline questionnaire. This is a mock, not a customer case or physical-device test. The same page lists optional paid help for a single authorized staging flow.</description>
+      <category>Release QA</category>
+    </item>
+    <item>
+      <title>GeoJSON: Turf 7.5.1 rejects inside points when a bbox wraps</title>
+      <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut</link>
+      <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut</guid>
+      <pubDate>Fri, 11 Dec 2026 05:59:26 +0000</pubDate>
+      <description>Compare the same split MultiPolygon with and without its 20-degree wrapped bbox. Two points inside the box and two controls separate longitude and latitude from polygon containment.</description>
+      <category>GIS handoff</category>
+    </item>
+    <item>
       <title>CSV preview missing rows? A quoted empty field is not a blank line</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview</guid>
