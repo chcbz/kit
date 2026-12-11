@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Commission import QA: matching totals can hide three exceptions</title>
+      <link>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance</link>
+      <guid>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance</guid>
+      <pubDate>Fri, 11 Dec 2026 03:52:00 +0000</pubDate>
+      <description>Compare two fictional CSV files whose totals both equal USD 330. Find one short installment, one missing installment and one duplicate receipt before relying on the import. After excluding the duplicate, unique receipts total USD 260.</description>
+      <category>Commission import QA</category>
+    </item>
+    <item>
       <title>Bank CSV backfill: catch a balance that counts old transactions twice</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#historical-import-balance</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#historical-import-balance</guid>
