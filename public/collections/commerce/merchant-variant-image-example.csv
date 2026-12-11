@@ -1,0 +1,5 @@
+case,approved_image,shopify_variant_image,merchant_primary_image,reference_finding,display_checked
+source_assignment,green,blue,blue,shopify_assignment_differs,no
+merchant_reference,green,green,blue,merchant_primary_differs,no
+references_agree,green,green,green,references_match,no
+offer_unverified,green,green,,merchant_reference_unverified,no

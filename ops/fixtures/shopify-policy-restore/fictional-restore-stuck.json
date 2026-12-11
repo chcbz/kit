@@ -1,0 +1,27 @@
+{
+  "data": {
+    "productVariants": {
+      "pageInfo": {
+        "hasNextPage": false
+      },
+      "nodes": [
+        {
+          "id": "gid://shopify/ProductVariant/91001",
+          "inventoryPolicy": "DENY",
+          "inventoryQuantity": 0,
+          "inventoryItem": {
+            "tracked": true
+          }
+        },
+        {
+          "id": "gid://shopify/ProductVariant/91002",
+          "inventoryPolicy": "DENY",
+          "inventoryQuantity": 0,
+          "inventoryItem": {
+            "tracked": true
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+reference,bom_source_line,placement_source_line,bom_footprint_original,placement_package_original,review_status
+C1,2,4,DemoLib:DEMO_0603_LargeMark,DEMO_0603_LargeMark,name_matches_after_namespace_removal
+C2,2,3,DemoLib:DEMO_0603_LargeMark,DEMO_0603,review_name_difference
+R1,3,2,DemoLib:DEMO_0603,DEMO_0603,name_matches_after_namespace_removal

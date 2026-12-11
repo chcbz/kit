@@ -5,7 +5,18 @@ const targetHandoff=$('target-handoff'),targetNoteStatus=$('target-handoff-statu
 let targetNote='';
 const targetSample=$('target-sample');
 const targetSamplePlan={w:20,h:30,unit:'cm',ppi:300,width:2362,height:3543};
+const sheetSamples=new Map([
+  ['a1-photo',{w:594,h:841,unit:'mm',ppi:240,width:4000,height:6000}],
+  ['a2-photo',{w:420,h:594,unit:'mm',ppi:240,width:4000,height:6000}],
+  ['a2-photo-300',{w:420,h:594,unit:'mm',ppi:300,width:4000,height:6000}],
+  ['a2-cut-control',{w:420,h:594,unit:'mm',ppi:300,width:5000,height:7050}],
+  ['a2-bleed-shortfall',{w:426,h:600,unit:'mm',ppi:300,width:5000,height:7050}],
+]);
 function isTargetFixture(w,h,unit,ppi,observed){
+  for(const sheet of sheetSamples.values()){
+    if(w===sheet.w&&h===sheet.h&&unit===sheet.unit&&ppi===sheet.ppi&&
+       (!observed||observed.width===sheet.width&&observed.height===sheet.height))return true;
+  }
   const plan=targetSamplePlan;
   if(w!==plan.w||h!==plan.h||unit!==plan.unit)return false;
   // Clearing the sample pixels leaves its planned size in the editor.
@@ -113,7 +124,7 @@ targetForm.addEventListener('submit',event=>{
         return rounded.toLocaleString('en-US',{maximumFractionDigits:2})+' PPI';
       };
       const density=$('target-density-result');
-      density.textContent='At this finished size: '+show(axisPpi.width,shortfall.width)+' across width; '+
+      density.textContent='At the entered size: '+show(axisPpi.width,shortfall.width)+' across width; '+
         show(axisPpi.height,shortfall.height)+' across height. Calculated from pixel counts, not the file’s resolution tag.';
       density.hidden=false;
       const layout=$('target-layout-result');
@@ -483,8 +494,10 @@ $('save').onclick=()=>{if(guide)saveText(guide,'print-size-guide.txt');};
 $('print').onclick=()=>window.print();
 
 const example=new URLSearchParams(location.search).get('example');
-if(example==='pixel-minimum'){
-  const {w,h,unit,ppi,width,height}=targetSamplePlan;
+const targetExample=example==='pixel-minimum'?targetSamplePlan:
+  location.search==='?example='+example?sheetSamples.get(example):undefined;
+if(targetExample){
+  const {w,h,unit,ppi,width,height}=targetExample;
   $('target-width').value=w;$('target-height').value=h;
   $('target-unit').value=unit;targetPpi.value=ppi;syncTargetPpi();
   $('target-observed-width').value=width;$('target-observed-height').value=height;

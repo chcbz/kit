@@ -216,7 +216,7 @@
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#sqlite-join-output','#db4s-csv-column-order'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
-    'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi'],
+    'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a2-bleed-pixel-check'],
     'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue',
       '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#classroom-starter','#inline-timestamp-before-remux'],
     'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt','#srt-blank-looking-separator'],

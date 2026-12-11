@@ -36,6 +36,37 @@ C1&#9;DNP</pre>
   <h3 id="part-changed-same-reference">Zero reference findings can still hide a part-number change</h3>
   <p>In this fictional example, the approved BOM and the order BOM both list <code>C1</code> as <code>FIT</code>. The placement list still contains <code>C1</code>. But the approved manufacturer part number is <code>DEMO-PART-A</code>, and the part selected on the order is <code>DEMO-PART-B</code>. To reproduce the reference check, enter one BOM row with <code>C1</code> and <code>FIT</code>, and one placement row with <code>C1</code>. Expect zero findings: the checker compares references and fit intent, not manufacturer part numbers.</p>
   <p>Before releasing the order, compare the actual order selection with the approved BOM and any documented substitution approval for that board revision and assembly option. If they disagree or the approval is missing, hold the changed line for the design owner to review. An unchanged placement file does not show that a substitute is approved or electrically compatible.</p>
+  <h3 id="shared-omission-readback">A BOM and placement list can agree and still omit a fitted part</h3>
+  <p>A <a href="https://github.com/Aero123421/pcb-agent-skills/issues/4">public release-gate report</a> describes two exports that both listed R1 but omitted C1. Reproduce the distinction below with fictional data. A two-file match is not the same as a match against an independent list of fitted parts for the approved build.</p>
+  <ol>
+    <li>Open the <a href="/tools/pcb-bom-placement-designator-check/#input-heading">reference checker</a>. Paste the first two blocks into the BOM and placement fields and run. Expect zero findings: both exports list just R1.</li>
+    <li>Replace the BOM input with the third block (the independent approved fit list) and rerun. Expect <code>C1: marked FIT but missing from supplied placement</code>.</li>
+    <li>Use that same independent list to check the order BOM separately. For a fitted-only order BOM, put its individual references in the one-column <code>designator</code> format and use that as the second input. In this example it also lists only R1, so the same missing reference appears.</li>
+  </ol>
+  <p>First input: the exported BOM, normalized for this exercise.</p>
+  <pre id="shared-omission-bom"><code>designators&#9;intent
+R1&#9;FIT</code></pre>
+  <p>Second input: the placement reference list.</p>
+  <pre id="shared-omission-placement"><code>designator
+R1</code></pre>
+  <p>Replacement first input: the independent approved fit list.</p>
+  <pre id="shared-omission-approved"><code>designators&#9;intent
+R1&#9;FIT
+C1&#9;FIT</code></pre>
+  <p>Obtain the independent list from the approved board revision and assembly option, not from either export you are checking. If that evidence is unavailable, record the review as “exports agree; approved fit list not checked.” This tool does not read a board file or establish what should be populated.</p>
+  <h3 id="grouped-footprint-readback">A grouped BOM can hide different footprints</h3>
+  <p>In a <a href="https://github.com/gerhardmalberg/bms-cmu-bq79616-hardware/issues/1">public rev0.1 handoff report</a>, the <a href="https://github.com/gerhardmalberg/bms-cmu-bq79616-hardware/blob/9aa976c289820253000bae025cf8e88dceaa9ef1/manufacturing/rev0.1-2026-11-01/assembly/bom-fitted.csv">fitted BOM</a> and the <a href="https://github.com/gerhardmalberg/bms-cmu-bq79616-hardware/blob/9aa976c289820253000bae025cf8e88dceaa9ef1/manufacturing/rev0.1-2026-11-01/assembly/placement.csv">placement export</a> contain the same 157 fitted references. But 10 references have different footprint names when compared without the BOM’s library prefix. For example, the BOM groups C205 and C206 under the same footprint, while placement lists <code>C_0603_1608Metric_NoSilkscreenBody</code> for C205 and <code>C_0603_1608Metric</code> for C206.</p>
+  <p>For a footprint review, split the grouped list into one reference per row, keeping its original BOM line, then compare each reference with the corresponding placement package. Strip a library prefix only if you have confirmed that the exports use different naming conventions; retain suffixes and both original names for review. A name difference is not a compatibility verdict. The FIT/DNP checker above deliberately compares reference membership, not footprints.</p>
+  <section aria-labelledby="pcb-footprint-worksheet">
+    <h4 id="pcb-footprint-worksheet">Try it with three fictional references</h4>
+    <p>Download the <a href="pcb-footprint-example-bom.csv" download>grouped BOM CSV</a> and the <a href="pcb-footprint-example-placement.csv" download>reordered placement CSV</a>. These are training files, not a manufacturable board package. No account or file upload is needed.</p>
+    <ol>
+      <li>Open the CSVs as separate sheets. Expand the quoted <code>C1, C2</code> cell into one row per reference. Keep original BOM line 2 on both rows. Keep original placement line numbers before sorting (headers are on line 1).</li>
+      <li>Match rows by exact reference, not by their order in the sheets. Check that each reference is unique on both sides before matching. All three references should match once.</li>
+      <li>For this exercise only, compare the BOM name after <code>DemoLib:</code> with the full placement package. Keep the suffix and compare case exactly. C1 and R1 should match; C2 should be flagged at BOM line 2 and placement line 3.</li>
+    </ol>
+    <p>Check your work against the <a href="pcb-footprint-example-worksheet.csv" download>completed review worksheet</a>. Send the original names and source lines to the design owner for review. Do not treat this exercise as an approval to substitute a footprint, or as a check of rotation, placement origin, or the assembler's preview.</p>
+  </section>
   <h2>2. Compare a later export with an approved readback</h2>
   <p>In KiCad’s Component Placement export, choose <strong>CSV</strong> and <strong>millimetres</strong>. Export both files with the same origin, bottom-side X sign setting, and board/side scope. Then open the approved and later CSV in the tool. Try the fictional <a href="/tools/pcb-placement-coordinate-readback/fictional-kicad-plan.csv" download>KiCad approved CSV</a> and <a href="/tools/pcb-placement-coordinate-readback/fictional-kicad-observed.csv" download>KiCad later CSV</a>. The tool does not infer units, mirror coordinates, or compare part values.</p>
   <p><a href="/tools/pcb-placement-coordinate-readback/#example">Try the 359° to 1° example</a>, or download the <a href="/tools/pcb-placement-coordinate-readback/fictional-plan.tsv" download>approved TSV</a> and <a href="/tools/pcb-placement-coordinate-readback/fictional-observed.tsv" download>later TSV</a> to practise file import. Open the pair in the matching fields, then select Run.</p>

@@ -118,6 +118,14 @@
       <category>Payment handoff</category>
     </item>
     <item>
+      <title>After unblocking a Shopify variant, check the selling policy on both variants</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#inventory-policy-restore</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#inventory-policy-restore</guid>
+      <pubDate>Thu, 10 Dec 2026 05:04:34 +0000</pubDate>
+      <description>In a fictional Business Central handoff, both variants stay at zero inventory. Compare the original approved policies with what Shopify saved after unblocking. A target that stays on DENY and a sibling incorrectly switched to CONTINUE are separate failures. The check does not establish checkout behavior.</description>
+      <category>Shopify inventory handoff</category>
+    </item>
+    <item>
       <title>Verify the bibliography survives an MDZip handoff</title>
       <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#mdzip-embedded-bibliography</link>
       <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#mdzip-embedded-bibliography</guid>
@@ -212,12 +220,28 @@
       <category>Subtitle delivery</category>
     </item>
     <item>
+      <title>Can the same photo fill A1 and A2 at 240 PPI?</title>
+      <link>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#a1-a2-photo-print</link>
+      <guid>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#a1-a2-photo-print</guid>
+      <pubDate>Tue, 08 Dec 2026 23:19:20 +0000</pubDate>
+      <description>A fictional 4,000 × 6,000 px portrait falls below a 240 PPI target at A1 and meets it at A2, but filling A2 still cuts pixels from the top and bottom. A second control at 300 PPI passes the A2 cut size and falls short by 32 × 37 px when the full raster must include 3 mm of bleed on each edge.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Why two subtitle gaps of two frames can read as 83 and 84 ms</title>
       <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#frame-gap-rounding</link>
       <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#frame-gap-rounding</guid>
       <pubDate>Tue, 08 Dec 2026 23:04:08 +0000</pubDate>
       <description>Download a three-cue SRT and its fictional 24 fps source boundaries. Both gaps are two frames, but rounding each endpoint before subtraction produces 83 and 84 ms. A millisecond preflight check cannot replace the actual delivery timeline and its endpoint convention.</description>
       <category>Subtitle delivery</category>
+    </item>
+    <item>
+      <title>Two postcard PDFs with the same proportions but different TrimBoxes</title>
+      <link>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#postcard-pdf-readback</link>
+      <guid>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#postcard-pdf-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 23:02:05 +0000</pubDate>
+      <description>Download two fictional PDF pages and read their declared cut sizes without relying on the preset name: 100 × 150 mm and 101.6 × 152.4 mm. Compare the TrimBox rather than the screen preview. There is no image, bleed artwork or physical proof.</description>
+      <category>Print handoff</category>
     </item>
     <item>
       <title>Why three 20-minute timesheet rows can add up to 0.99 hours</title>
@@ -259,6 +283,14 @@
       <category>Video delivery handoff</category>
     </item>
     <item>
+      <title>When both PCB exports omit the same fitted part</title>
+      <link>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#shared-omission-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#shared-omission-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 16:55:42 +0000</pubDate>
+      <description>The fictional order BOM and placement list both include R1 and show no differences. Compare each with an independent approved fit list that also includes C1: both exports now have one missing reference. Copy the three small tables and replay the check locally.</description>
+      <category>PCB assembly handoff</category>
+    </item>
+    <item>
       <title>A GeoPackage tile span can land exactly on the tolerance boundary</title>
       <link>https://kit.chcbz.net/tools/geopackage-tile-matrix-span-tieout/#example</link>
       <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#geopackage-tolerance-boundary</guid>
@@ -275,6 +307,14 @@
       <category>Database import handoff</category>
     </item>
     <item>
+      <title>Shopify has the green photo, but Google Shopping shows blue</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#merchant-variant-image-handoff</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#merchant-variant-image-handoff</guid>
+      <pubDate>Tue, 08 Dec 2026 16:21:00 +0000</pubDate>
+      <description>One variant, four fictional outcomes. Compare the approved image with the Shopify variant assignment and Merchant Center primary image. Keep an unverified offer separate from a mismatch, and check actual display separately even when all references match.</description>
+      <category>Commerce handoff</category>
+    </item>
+    <item>
       <title>A duplicate Odoo External ID can look safe after deduplication</title>
       <link>https://kit.chcbz.net/tools/odoo-external-id-model-scope-review/#example</link>
       <guid>https://kit.chcbz.net/tools/odoo-external-id-model-scope-review/#example</guid>
@@ -289,6 +329,14 @@
       <pubDate>Tue, 08 Dec 2026 15:53:29 +0000</pubDate>
       <description>Load the fictional server template. Empty overrides select eu; the supplied override selects us. Set the declared default to ap and leave the override at us: the default still fails the enum check. The tool substitutes text locally and never contacts the server.</description>
       <category>API specification handoff</category>
+    </item>
+    <item>
+      <title>All 157 fitted references match, but ten footprint names differ</title>
+      <link>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#grouped-footprint-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html#grouped-footprint-readback</guid>
+      <pubDate>Tue, 08 Dec 2026 15:49:02 +0000</pubDate>
+      <description>Compare a public fitted BOM and placement export pinned to the same revision. Expand grouped references and inspect the footprint on each reference; a membership match does not check package names or approve manufacturing.</description>
+      <category>Assembly handoff acceptance</category>
     </item>
     <item>
       <title>A PDF row can survive under the wrong column names</title>

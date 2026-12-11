@@ -1,0 +1,10 @@
+[
+  {
+    "id": "gid://shopify/ProductVariant/91001",
+    "policy": "CONTINUE"
+  },
+  {
+    "id": "gid://shopify/ProductVariant/91002",
+    "policy": "DENY"
+  }
+]

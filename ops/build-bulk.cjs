@@ -3017,6 +3017,10 @@ for(const [file,count,theme,category,zhCategory] of configs){
     }
     if(t.id==='shopify-variant-inventory-policy-readback'){
       for(const [key,,sample] of t.fields)artifacts.set('tools/'+t.id+'/fictional-'+key+'.json',sample+'\n');
+      for(const scenario of ['approved','stuck','sibling','restored']){
+        const file='fictional-restore-'+scenario+'.json';
+        artifacts.set('tools/'+t.id+'/'+file,fs.readFileSync(path.join(ROOT,'ops/fixtures/shopify-policy-restore',file)));
+      }
     }
     if(t.id==='shopify-requires-shipping-readback'){
       artifacts.set('tools/'+t.id+'/plan-by-kind.csv','sku,kind\r\n');
