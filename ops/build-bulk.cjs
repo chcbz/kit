@@ -1912,7 +1912,7 @@ function page(t,theme,category,bundle,runner){
     if(t.id==='scorm-item-resource-reference-check'&&key==='capture')
       return '<p><label for="scorm-manifest-file">Open a course ZIP or extracted UTF-8 imsmanifest.xml</label><input id="scorm-manifest-file" type="file" accept=".zip,.xml,application/zip,application/xml,text/xml" data-kit-local-status="scorm-manifest-status" aria-describedby="scorm-manifest-help" disabled></p><p id="scorm-manifest-status" role="status"></p><p id="scorm-manifest-help">Only the root manifest is read from an ordinary ZIP. Use one top-level organizations block and one resources block, no nested manifests, and a manifest up to 512 KiB. In the output, 1.1.2 means organization 1, its first item, then that item’s second child. An absent reference can be valid on a grouping item and is not flagged. Nothing is uploaded or executed. Compare the <a href="fictional-item-references.zip" download>broken ZIP</a> with the <a href="fictional-item-references-aligned.xml" download>corrected XML</a>; neither is a runnable course.</p><script defer src="scorm-manifest-zip-v1.js"></script><textarea id="f-capture" data-field="capture" hidden readonly></textarea><script defer src="scorm-manifest-local-v1.js"></script>';
     if(t.id==='questionnaire-screenshot-coverage-check'&&key==='files')
-      return '<p><label for="questionnaire-capture-files">Select desktop and mobile capture files together</label><input id="questionnaire-capture-files" type="file" multiple aria-describedby="questionnaire-capture-help questionnaire-capture-status" disabled></p><p id="questionnaire-capture-help" class="muted">Use an agreed path with the same states on both devices, including confirmation. Name each separate capture <code>desktop-001.png</code>, <code>mobile-001.png</code>, and so on. For one PDF per state, use <code>.pdf</code>; do not count a PDF containing the whole journey as one capture per state. This reads names only and never opens the files.</p><p id="questionnaire-capture-status" role="status"></p><label for="f-files">'+e(label)+'</label><textarea id="f-files" data-field="files" rows="7" spellcheck="false"></textarea><script defer src="questionnaire-capture-names-v1.js"></script>';
+      return '<p><label for="questionnaire-capture-files">Select desktop and mobile capture files together</label><input id="questionnaire-capture-files" type="file" multiple aria-describedby="questionnaire-capture-help questionnaire-capture-status" disabled></p><p id="questionnaire-capture-help" class="muted">Use an agreed path with the same states on both devices, including confirmation. Name each separate capture <code>desktop-001.png</code>, <code>mobile-001.png</code>, and so on. For one PDF per state, use <code>.pdf</code>; do not count a PDF containing the whole journey as one capture per state. This reads names only and never opens the files.</p><p id="questionnaire-capture-status" role="status"></p><label for="f-files">'+e(label)+'</label><textarea id="f-files" data-field="files" rows="7" aria-describedby="questionnaire-capture-status" spellcheck="false"></textarea><script defer src="questionnaire-capture-names-v2.js"></script>';
     if(t.id==='mbtiles-zoom-coverage-readback'&&key==='rows')
       return '<p><label for="mbtiles-grouped-csv">Open a local grouped zoom CSV</label><input id="mbtiles-grouped-csv" type="file" data-kit-csv-field="rows" accept=".csv,text/csv" disabled></p><p><a href="fictional-tile-counts.csv" download>Download the fictional tile counts CSV</a></p><label for="f-rows">'+e(label)+'</label><textarea id="f-rows" data-field="rows" rows="5" spellcheck="false"></textarea>';
     if(t.id==='soft-404-evidence-check'){
@@ -4141,7 +4141,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set(base+'fictional-item-references-aligned.xml',t.repairedFixture+'\n');
     }
     if(t.id==='questionnaire-screenshot-coverage-check')
-      artifacts.set('tools/'+t.id+'/questionnaire-capture-names-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/questionnaire-capture-names.js')));
+      artifacts.set('tools/'+t.id+'/questionnaire-capture-names-v2.js',fs.readFileSync(path.join(ROOT,'tools/bulk/questionnaire-capture-names.js')));
     if(t.id==='mbtiles-zoom-coverage-readback')
       artifacts.set('tools/'+t.id+'/fictional-tile-counts.csv',t.fields.find(f=>f[0]==='rows')[2].replace(/\n/g,'\r\n')+'\r\n');
     if(t.id==='soft-404-evidence-check')
@@ -4419,6 +4419,11 @@ function ownedLandingMessage(href,id){
       createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
   return JSON.stringify(messages);
 }
+// These first-party case links are navigable without adding new tracked bookmarks.
+const unmeasuredOwnedGuideBookmarks=new Set([
+  '/collections/commerce/bank-csv-import-checklist.html#historical-import-balance',
+  '/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'
+]);
 let ownedTaggedLinks=0,ownedBareLinks=0,ownedGuideLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
   const source=fs.readFileSync(path.join(ROOT,'public',file),'utf8');
@@ -4448,7 +4453,8 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
       if(ownedLandingMessage(href,id)!=='[]')fail(file,'untagged print offer bookmark emitted analytics: '+href);
       continue;
     }
-    if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']]))
+    const expected=unmeasuredOwnedGuideBookmarks.has(href)?'[]':JSON.stringify([['kit-ga-v1',id,'page_view']]);
+    if(ownedLandingMessage(href,id)!==expected)
       fail(file,'analytics does not admit the exact public guide bookmark: '+href);
     if(ownedLandingMessage(href.replace('#','?case=private#'),id)!=='[]'||
        ownedLandingMessage(route+'#private-fixture-not-a-public-bookmark',id)!=='[]')
