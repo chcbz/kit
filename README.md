@@ -42,6 +42,8 @@ When changing a tool, edit its source and rebuild. Do not commit generated pages
 
 On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the site from a clean checkout and runs regression tests. It does not deploy the site or access production data.
 
+To check public search delivery without signing in, run `node ops/check-search-public-serve.cjs`. It compares a small set of live pages, robots.txt, and the sitemap across ordinary and search crawler User-Agent headers. This does not check actual crawler visits, indexing, or rankings.
+
 ## Contributing
 
 Use English for repository documentation and the default product copy, including tool titles, labels, help text, and examples. If a change affects a localized directory listing, keep the translation in sync. Keep existing tool URLs stable so bookmarked and shared links still work.
