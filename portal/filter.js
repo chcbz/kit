@@ -40,6 +40,11 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue',
+   'Find the blank line that breaks a cue in an SRT','定位切断 SRT 字幕正文的空行（英文）',
+   [],q=>/\bsrt\b/.test(q)&&(
+    /\b(?:blank|empty|whitespace only) lines? (?:inside|within|in the middle of) (?:(?:a|the) )?(?:srt )?(?:cue(?: text| payload)?|subtitle text|caption text)\b/.test(q)||
+    /(?:正文|字幕文本|字幕内容).{0,8}(?:里|中|内部).{0,10}空(?:白)?行/.test(q))],
   ['/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity',
    'Check whether booked balances carry forward between camt.053 pages','区分 camt.053 页码连续与过账余额衔接（英文）',
    [],q=>/\bcamt ?053\b/.test(q)&&/\b(?:pages?|pagination)\b|页码|分页|跨页/.test(q)&&

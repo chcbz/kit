@@ -43,7 +43,14 @@
     <h2>3. It’s readable but a numbered block won’t parse</h2>
     <p>Basic SubRip has a cue number, a range such as <code>00:00:00,000 --&gt; 00:00:02,000</code>, subtitle text and a blank line between blocks. Check the block named in the error. In the fixture below, milliseconds use a period instead of a comma. Re-export from the editor rather than replacing punctuation throughout the file.</p>
     <p><a href="utf8/?example=bad-timecode#convert-title">Try the invalid-timecode sample</a>. It decodes as UTF-8, but fails the SubRip check in block 1.</p>
+    <h3 id="blank-line-inside-srt-cue">A blank line inside an SRT cue can break the cue</h3>
     <p>If a wording correction leaves an empty line <em>inside</em> a cue, the next text line can be read as the start of a new block without a cue number or timestamp. <a href="./">Caption Preflight</a> now points to the blank-looking physical lines before that text. In your editor, check whether to rejoin text within the original cue or restore a separate cue header; keep intentional separators between cues. Re-export before checking again. <a href="https://github.com/golgeek/visualsubforge/issues/261">VisualSubForge documented this after a language correction</a>; an editor may refuse that save before an SRT exists.</p>
+    <pre><code>1
+00:00:01,000 --&gt; 00:00:03,000
+First subtitle line.
+
+Second subtitle line.</code></pre>
+    <p>In this fictional SRT, the tool points to physical line 4. If both sentences belong to cue 1, remove only the blank line between them, leaving each sentence on its own line. If they belong to separate cues, keep a blank separator and give the second cue a number and its own time range. Confirm the choice against the original timing instead of automatically deleting every blank line.</p>
     <p>If several numbered cues look like one block, <a href="/tools/srt-missing-cue-separator-review/?via=kit-srt-upload-guide#worked-example">try the one-blank-line SRT comparisons</a> before checking your original file. The French UTF-8/CRLF example is downloadable and locates the missing split at source lines 4 and 5. Compare any flagged number and timing lines with your source and re-export from your editor. The report does not change subtitle text or timing.</p>
     <details id="srt-separator-parser-readback" open>
       <summary>When a missing blank line looks like a markup error</summary>

@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['media','SRT blank line inside a cue','SRT 字幕正文里有空白行','/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue'],
+ ['media','SRT empty line within subtitle text after editing','SRT 改词后字幕文本中间多了空行','/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue'],
  ['commerce','camt.053 no missing pages but closing balance differs','camt.053 页码连续但余额差一分钱','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
  ['commerce','camt053 opening balance mismatch between pages','camt053 分页之间的过账余额怎么衔接','/collections/commerce/bank-csv-import-checklist.html#camt053-page-balance-continuity'],
  ['commerce','PHP CSV trailing backslash swallows next row','PHP CSV 反斜杠吞掉下一行','/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'],
@@ -69,6 +71,10 @@ const fixtures=[
   for(const query of ['CSV preview','CSV quoted empty','CSV preview skips physically blank lines','PostgreSQL COPY CSV quoted empty string NULL marker','CSV 预览少了空白行','bank CSV import missing a transaction']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#csv-quoted-empty-preview"]').count(),0,query);
+  }
+  for(const query of ['SRT','SRT missing blank line between cues','SRT whitespace separator','WebVTT blank line inside a cue','SRT timing shifted after editing','SRT 字幕缺少分隔空行','SRT 字幕条目之间有空行','CSV 引号内多了空行']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#blank-line-inside-srt-cue"]').count(),0,query);
   }
   console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
