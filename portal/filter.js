@@ -40,6 +40,18 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot',
+   'Ask about a US$75 QA report for one staging flow','咨询单条预发布流程的 75 美元 QA 报告（英文）',
+   [],q=>/\b(?:staging|pre release|pre launch)\b|预发布|测试环境/.test(q)&&
+    /\b(?:onboarding|questionnaire)\b|注册流程|引导流程|问卷/.test(q)&&
+    /\b(?:hire|paid|fixed price|quote)\b|付费|报价|找人/.test(q)&&
+    /\b(?:qa|smoke test|test report|qa report)\b|验收|测试报告/.test(q)],
+  ['/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card',
+   'Record a stalled onboarding step so someone else can retest it','记录卡住的引导流程，让别人能独立复测（英文）',
+   [],q=>/\b(?:onboarding|questionnaire)\b|注册流程|引导流程|问卷/.test(q)&&
+    /\b(?:stuck|stalls?|stalled|hangs?)\b|卡住|卡在/.test(q)&&
+    /\b(?:saving|continue|review)\b|保存|继续|审核/.test(q)&&
+    /\b(?:retest|reproduce|report|evidence)\b|复测|复现|报告|证据/.test(q)],
   ['/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut',
    'Compare Turf point-in-polygon results with and without a wrapped bbox','对照 Turf 传入跨日界线边界框前后的点位结果（英文）',
    [],q=>/\bturf\b/.test(q)&&/\b(?:bbox|bounding box)\b|边界框/.test(q)&&

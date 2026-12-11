@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','hire someone for a staging onboarding QA report','找人做预发布注册流程的验收报告','/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot'],
+ ['commerce','paid pre launch questionnaire smoke test','测试环境问卷付费验收报价','/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot'],
+ ['commerce','onboarding stuck on Saving after Continue how to retest','注册流程点继续卡在保存如何复测','/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card'],
  ['print','Turf wrapped bbox returns false for points inside a MultiPolygon','Turf 跨日期变更线的边界框内的点被判为外部','/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut'],
  ['print','Turf booleanPointInPolygon rejects inside points when bbox crosses the antimeridian','Turf 跨日界线 bbox 点在框内却返回 false','/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut'],
  ['media','SRT blank line inside a cue','SRT 字幕正文里有空白行','/caption-preflight/srt-upload-troubleshooting.html#blank-line-inside-srt-cue'],
@@ -85,6 +88,11 @@ const fixtures=[
   assert.equal((await page.goto(origin+'/tools/geojson-antimeridian-bbox-readback/')).status(),200);
   await page.getByRole('link',{name:'Compare Turf results with and without a wrapped bbox'}).press('Enter');
   await page.waitForURL(origin+'/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut');
+  await page.goto(origin+'/');
+  for(const query of ['staging QA','questionnaire test report','hire a QA tester','free staging onboarding smoke test','onboarding stuck on Saving after Continue','invoice saving stuck how to retest','测试环境问卷免费验收']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a:is([href$="#one-path-qa-pilot"],[href$="#onboarding-observation-card"])').count(),0,query);
+  }
   console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
