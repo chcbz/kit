@@ -534,7 +534,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html':'2026-12-07',
   'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-11',
   'https://kit.chcbz.net/caption-preflight/':'2026-12-11',
-  'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-08',
+  'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-11',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html':'2026-12-07',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-student.html':'2026-12-07',
   'https://kit.chcbz.net/invitations/npm-package-file-handoff.html':'2026-12-06',
