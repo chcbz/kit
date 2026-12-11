@@ -40,6 +40,15 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/commerce/soft-404-after-migration.html#redirect-inventory-acceptance',
+   'Find approved URLs missing from both redirect maps','找出两份跳转表都遗漏的已批准网址（英文）',
+   ['approved urls missing from both redirect maps','urls are missing from both redirect maps','url missing from both redirect maps','redirect missing from both exports','两份跳转表都漏了同一个网址','两份重定向表同时漏掉网址']],
+  ['/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference',
+   'Review two supplier credits that share one reference','核对共用一个参考号的两笔供应商贷项（英文）',
+   ['two supplier credits share the same reference','two credit notes share the same reference','两笔供应商贷项共用一个参考号','两张贷项单参考号相同']],
+  ['/collections/commerce/variant-media-and-catalog-prices.html#supplier-sku-child-probe',
+   'Test whether the importer reads the XML SKU child or attribute','核对导入器读取 XML SKU 子元素还是属性（英文）',
+   ['xml sku child or attribute','supplier xml sku child vs attribute','xml sku 子元素还是属性','供应商 xml sku 子元素和属性同名']],
   ['/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot',
    'Ask about a US$75 QA report for one staging flow','咨询单条预发布流程的 75 美元 QA 报告（英文）',
    [],q=>/\b(?:staging|pre release|pre launch)\b|预发布|测试环境/.test(q)&&
