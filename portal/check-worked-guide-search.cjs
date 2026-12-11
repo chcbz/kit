@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['media','the last SRT cue ends after the video','SRT 最后一条字幕超出视频时长','/caption-preflight/checklist-sample.html#picture-cut-control'],
+ ['print','compare trim and bleed between proof and final PDF','PDF 样稿和成品的裁切框出血对比','/print-size-check/asymmetric-bleed-guide.html#proof-final-pdf'],
  ['commerce','hire someone for a staging onboarding QA report','找人做预发布注册流程的验收报告','/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot'],
  ['commerce','paid pre launch questionnaire smoke test','测试环境问卷付费验收报价','/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot'],
  ['commerce','onboarding stuck on Saving after Continue how to retest','注册流程点继续卡在保存如何复测','/collections/commerce/questionnaire-full-page-capture-handoff.html#onboarding-observation-card'],

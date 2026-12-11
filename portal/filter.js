@@ -40,6 +40,14 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/caption-preflight/checklist-sample.html#picture-cut-control',
+   'Check an SRT cue that extends past the final video','核对字幕超出成片时长，以及只改画面切点的情况（英文）',
+   ['srt cue ends after the video','srt cue ends after the final video','last srt cue ends after the video','srt cue exceeds video duration','srt cue outlasts the final video','srt 最后一条字幕超出视频时长','srt 字幕结束超出成片时长','只改画面切点 字幕时间码要改吗']],
+  ['/print-size-check/asymmetric-bleed-guide.html#proof-final-pdf',
+   'Compare trim and bleed between proof and final PDFs','对比 PDF 样稿和成品的裁切框与出血（英文）',
+   [],q=>/\bpdfs?\b/.test(q)&&(
+    (/\bproof\b/.test(q)&&/\b(?:final|press)\b/.test(q)&&/\b(?:trim|bleed)\b/.test(q))||
+    (/样稿|打样/.test(q)&&/成品|终稿/.test(q)&&/裁切|出血/.test(q)))],
   ['/collections/commerce/soft-404-after-migration.html#redirect-inventory-acceptance',
    'Find approved URLs missing from both redirect maps','找出两份跳转表都遗漏的已批准网址（英文）',
    ['approved urls missing from both redirect maps','urls are missing from both redirect maps','url missing from both redirect maps','redirect missing from both exports','两份跳转表都漏了同一个网址','两份重定向表同时漏掉网址']],
