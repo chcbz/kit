@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why checking only adjacent SRT cues misses some overlaps</title>
+      <link>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-nested-overlap</link>
+      <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-nested-overlap</guid>
+      <pubDate>Fri, 11 Dec 2026 06:41:05 +0000</pubDate>
+      <description>Use a downloadable three-cue SRT: the third cue no longer overlaps the second, but still overlaps the first by 2,000 ms. Run the browser-local check and compare the two flagged cues.</description>
+      <category>Timing</category>
+    </item>
+    <item>
       <title>Why a literal arrow can leave a WebVTT caption blank</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-webvtt-punctuation</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-webvtt-punctuation</guid>
