@@ -1,0 +1,6 @@
+action	balance_as_of_2026_11_30T2300Z_usd	later_balance_usd	older_rows	later_rows	check
+Record dated bank observation	700.00		0	0	Posted balance only; not available balance or pre-history opening balance
+Backfill the older +220.00 and -20.00	700.00		2	0	If readback is 900.00 the +200.00 was applied twice in this example
+Import separately posted later debit -35.00	700.00	665.00	2	1	Later debit changes the later balance only
+Retry the original older file	700.00	665.00	2	1	Check that rows also do not duplicate
+Undo only the older batch, if supported	700.00	665.00	0	1	Do not undo the later entry or edit the bank observation
