@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ask about a pilot · Kit</title>
 <style>*{box-sizing:border-box}body{max-width:650px;margin:3rem auto;padding:0 20px;background:#f5f6f0;color:#19392f;font:16px/1.5 system-ui}a{color:#195a43}input,select,textarea,button{font:inherit}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:8px;margin:4px 0 18px}button{display:block;margin:18px 0;padding:9px 16px;background:#195a43;color:#fff;border:0;border-radius:6px}.hp{display:none}</style>
 <a href="/">← Kit</a><h1 id="heading">Ask about a pilot</h1><p id="intro">Tell us the result you need. This is an inquiry, not an order or payment. We’ll agree on scope and price before any work begins.</p>
+<p id="staging-pilot-route">Checking one staging flow? <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot" target="_blank" rel="noopener noreferrer">US$75 staging QA pilot (opens in a new tab)</a>. Ask by email for that pilot; this form stays open.</p>
 <nav aria-label="Inquiry type" id="request-modes" hidden><a id="pilot-mode" href="/inquire/">Ask about a paid pilot</a> · <a id="feedback-mode" href="/inquire/?purpose=feedback">Send product feedback</a><p>Choose before writing your message. The links open a fresh form and do not carry your entries.</p></nav>
 <form method="post" action="/api/inquiry"><label for="inquiry-tool">Tool</label><select id="inquiry-tool" name="tool" required><option value="">Choose a tool</option><option value="redirect-desk">Redirect Desk</option><option value="print-size-check">Print Size Check</option><option value="caption-preflight">Caption Preflight</option><option value="srt-paper-edit" data-feedback-only hidden disabled>Timestamped Paper Edit</option><option value="inventory-available-units" data-feedback-only hidden disabled>Available-to-promise units</option><option value="merchant-feed-readback" data-feedback-only hidden disabled>Merchant Feed Readback</option></select>
 <noscript>
@@ -81,7 +82,6 @@
   <p>Do not include client data, files, credentials or payment. If you email, don’t retry the form for this same request.</p>
 </section>
 <p>Looking for the bookkeeping test? <a href="/receipt-gap-review/#interest">Respond to the US$29 Receipt Gap Review proposal</a>.</p>
-<p>Need a staging QA report instead? <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot">Review the US$75 one-path scope and open an email draft</a>. Do not use this form for that pilot or include credentials.</p>
 <script defer src="/print-size-check/collection-brief.js"></script><script>
 const s=document.querySelector('select[name="tool"]'),params=new URLSearchParams(location.search),v=params.get('tool');
 const feedback=params.get('purpose')==='feedback';
