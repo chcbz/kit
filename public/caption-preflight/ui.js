@@ -210,6 +210,12 @@ if(briefExample==='line-count' || briefExample==='line-count-recheck'){
   if(briefExample==='line-count')run(CaptionPreflight.lineCountSample,'Fictional lines-per-cue example');
   else run(CaptionPreflight.lineCountRevised,'Revised fictional cue — written lines only');
 }
+if(location.search==='?example=srt-overlap' || location.search==='?example=srt-touching'){
+  const touching=briefExample==='srt-touching';
+  run(touching?CaptionPreflight.touchingSample:CaptionPreflight.overlapSample,
+    touching?'Fictional SRT — cues touch without overlap':'Fictional SRT — 250 ms overlap');
+}
+if(location.search==='?example=srt-nested-overlap')run(CaptionPreflight.nestedOverlapSample,'Fictional SRT — overlap with an earlier cue');
 if(briefExample==='japanese-line' || briefExample==='japanese-wrap'){
   el('chars').value=30;el('speed').value=18;el('max-lines').value=2;
   const wrapped=briefExample==='japanese-wrap';

@@ -37,5 +37,6 @@ jobs:
         run: |
           node --test --test-concurrency=4 --test-reporter=dot preflight.test.cjs tools/bulk/*.test.cjs
           node --test ops/print-collection-brief.test.cjs
+          node --test tools/caption-preflight/test.cjs
           node --test ops/check-search-public-serve.test.cjs
           node ops/check-webvtt-track-inline.cjs

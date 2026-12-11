@@ -2,6 +2,21 @@ const {test} = require('node:test'), a=require('node:assert/strict'),q=require('
 const blk=(id,start,end,text='A')=>[id,start+' --> '+end,text].join('\n');
 const tick=n=>'00:00:'+String(n).padStart(2,'0')+',000';
 const rules=r=>r.rows.map(i=>i.rule);
+test('published SRT timing downloads match the built-in examples and findings',()=>{
+ const fs=require('node:fs'), path=require('node:path');
+ for(const [file,embedded,expected] of [
+  ['overlap',q.overlapSample,[[2,250]]],
+  ['touching',q.touchingSample,[]],
+  ['nested-overlap',q.nestedOverlapSample,[[2,500],[3,2000]]],
+ ]){
+  const srt=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/fictional-'+file+'.srt'),'utf8');
+  a.equal(srt,embedded+'\n');
+  a.equal(q.isExample(srt),true);
+  const findings=q.check(srt).rows;
+  a.deepEqual(rules({rows:findings}),expected.map(()=> 'Time overlap'));
+  a.deepEqual(findings.map(x=>[x.block,Number(/by (\d+) ms\./.exec(x.note)?.[1])]),expected);
+ }
+});
 test('pasted NULs block the whole report and cite the physical line without displaying cue text',()=>{
  for(const sep of ['\n','\r\n','\r']){
   const clean=['1',tick(0)+' --> '+tick(2),'Sample.','','2',tick(3)+' --> '+tick(6),'Private cue.'].join(sep);
