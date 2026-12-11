@@ -40,3 +40,4 @@ jobs:
           node --test tools/caption-preflight/test.cjs
           node --test ops/check-search-public-serve.test.cjs
           node ops/check-webvtt-track-inline.cjs
+          node public/collections/commerce/redirect-cutover-status-readback.cjs
