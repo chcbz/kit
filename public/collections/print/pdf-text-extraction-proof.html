@@ -139,6 +139,10 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
     <h3>Record the extraction and the rate comparison separately</h3>
     <p>Download the <a href="pdf-wrap-expected-table.csv" download>author-confirmed table for both layouts (CSV)</a> and the <a href="pdf-wrap-acceptance-worksheet.txt" download>blank acceptance worksheet (TXT)</a>. Import <code>code</code> as text so <code>001</code> does not become <code>1</code>. The expected CSV describes the author's intent after review; it is not a converter's output and does not tell a parser to merge every left-aligned line.</p>
     <p>Compare both received tables with the expected CSV, not just with each other: both extractions could lose the same words and still produce an empty diff. Record an unresolved association as <strong>Needs review</strong> in the extraction check, even if the rate check passes. Keep the original page evidence separate from the reviewed table.</p>
+    <h3 id="pdf-wrap-csv-readback">Replay the two checks locally</h3>
+    <p><a href="pdf-wrap-csv-readback.py" download>Download the Python CSV readback</a>. Save the receiver export as UTF-8 CSV with columns <code>code,description,rate</code>, keeping codes and rates as printed. Use a copy and leave unassigned continuation rows unkeyed. Run this command beside the downloaded expected CSV:</p>
+    <pre><code>python3 pdf-wrap-csv-readback.py pdf-wrap-expected-table.csv received.csv</code></pre>
+    <p>If both original codes and rates survive but the left-edge text is missing, the first check passes and the reviewed table still needs review. If the next keyed row disappears, the first check fails as well. An unkeyed row is counted, not merged. The script does not read or modify a PDF, perform rate rounding, or upload any file; it prints counts without echoing cell values. Use the original PDF to decide whether a flagged association is correct.</p>
   </section>
   <section id="pdf-filename-row-coverage">
     <h2>PDF to Excel handoff: match filenames, not just the row count</h2>
