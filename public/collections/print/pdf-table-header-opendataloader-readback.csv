@@ -1,0 +1,5 @@
+fixture,mode,first_cell_role,second_cell_role,body_td_count,html_sha256
+fictional-table-first-row-data.pdf,default,TH,TH,4,0312380ef9275404220e586f6f70f939b1327101bf0ab4e73b8025340980b410
+fictional-table-first-row-data.pdf,struct-tree,TD,TD,4,8816398c254b0cdb76db83f500ab1cffda24f200f27c8d862efa4050974c8c3e
+fictional-table-column-headers.pdf,default,TH,TH,4,d4ff25a31204a9610d722986d10b6ba52cb57d6312f41ed613674536e2e8a7cb
+fictional-table-column-headers.pdf,struct-tree,TH,TH,4,d4ff25a31204a9610d722986d10b6ba52cb57d6312f41ed613674536e2e8a7cb

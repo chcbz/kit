@@ -511,7 +511,7 @@
       <link>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags</link>
       <guid>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags</guid>
       <pubDate>Tue, 08 Dec 2026 09:32:00 +0000</pubDate>
-      <description>Open two fictional tables with identical rendered pixels and extracted text. Inspect the first row in a structure-tree viewer: its two cells are data in one sample and column headings in the other. This is a structural control, not a screen-reader test or a compliance certificate.</description>
+      <description>Open two fictional tables with identical rendered pixels and extracted text. Inspect the first row in a structure-tree viewer: its two cells are data in one sample and column headings in the other. Download the four-run OpenDataLoader readback and use the guide’s commands to reproduce why default HTML inference is not proof of the source tags. This is a structural control, not a screen-reader test or a compliance certificate.</description>
       <category>PDF handoff</category>
     </item>
     <item>
@@ -527,7 +527,7 @@
       <link>https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/?via=kit-field-notes#chronstream-framing</link>
       <guid>https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/#chronstream-framing</guid>
       <pubDate>Tue, 08 Dec 2026 09:18:00 +0000</pubDate>
-      <description>Run two public OpenChronology v0.4 controls locally. An event split across lines fails on physical lines 2 and 3; a second header on line 2 passes the object framing check but violates the format’s stream order. An empty findings CSV does not certify the stream.</description>
+      <description>Run two public OpenChronology v0.4 controls locally. An event split across lines fails on physical lines 2 and 3; a second header on line 2 passes the object framing check but violates the format’s stream order. An empty findings CSV does not certify the stream. The linked tool also points to an acceptance pack with both fixtures and a worksheet for recording receiver results.</description>
       <category>Data export handoff</category>
     </item>
     <item>
@@ -3515,7 +3515,7 @@
       <title>Add captions to an HTML video with WebVTT</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html</link>
       <guid isPermaLink="true">https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html</guid>
-      <description>Open a numbered SRT locally, download a WebVTT track, and try the starter HTML. Troubleshoot CDN delivery, locate repeated cue IDs, find out-of-order cue starts while allowing overlaps, or check why an assigned region is ignored. No account or media upload required.</description>
+      <description>Compare three HTTP 200 responses: a working WebVTT track, a rejected HTML page, and renamed SRT that still fails when served as text/vtt. Convert an actual SRT locally or use the separate CDN exercise. No account or media upload required.</description>
       <category>Subtitle delivery</category>
     </item>
     <item>
