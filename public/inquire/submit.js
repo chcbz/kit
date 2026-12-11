@@ -6,10 +6,12 @@
   if (!form || !status) return;
   const pilotReceipt = document.getElementById(form.dataset.receiptConfirmation);
   const pilotMessage = pilotReceipt?.querySelector('[data-receipt-message]');
+  const emailFallback = document.getElementById('inquiry-email-fallback');
   let sending = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
+    if (emailFallback) emailFallback.hidden = true;
     sending = true;
     // Capture eligible fields before locking the choices being sent.
     const data = new URLSearchParams(new FormData(form));
@@ -21,11 +23,18 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     status.textContent = 'Sending…';
-    let received = false, correctionField = null;
+    let keepLocked = false, correctionField = null;
     try {
       const response = await fetch('/api/inquiry', {method:'POST', body:data, credentials:'omit', signal:controller.signal});
       const receipt = location.origin + '/inquire/thanks.html';
-      if (response.ok && response.redirected && response.url === receipt) {
+      if (response.redirected && response.url === receipt) {
+        if (!response.ok) {
+          keepLocked = true;
+          status.textContent = 'The confirmation page did not load. Your response may already have been saved. Your entries are still here. Please do not submit it again.';
+          status.tabIndex = -1;
+          status.focus();
+          return;
+        }
         if (pilotMessage) {
           // Clear personal fields and leave the offer in place only after the real receipt.
           form.reset();
@@ -35,12 +44,12 @@
             : 'Your interest and reply email were received. We’ll confirm fit and availability before any work. No order was placed and you haven’t been charged.';
           pilotReceipt.hidden = false;
           pilotReceipt.focus();
-          received = true;
+          keepLocked = true;
           return;
         }
         location.assign(receipt);
         status.textContent = 'Your response was received. No order was placed. Reload this page if you need to send a new response.';
-        received = true;
+        keepLocked = true;
         return;
       }
       const messages = {
@@ -48,11 +57,10 @@
           ?'The server could not validate this answer. Choose “Not sure” or “No” and try again.'
           :'The server could not validate this form. Check your reply email and the required fields.',
         413:'The form was too large. Shorten your description and try again.',
-        429:'The service is limiting requests. Your entries are still here; please wait before trying again.',
-        503:'The service could not save the request. Your entries are still here; please try again later.'
+        429:'The service is limiting requests. Your entries are still here; please wait before trying again.'
       };
       // Recognize only known intake responses. Never display a raw proxy or server body.
-      if ((response.status === 429 || (response.status === 400 && contactPilot)) &&
+      if (!response.redirected && ([429, 503].includes(response.status) || (response.status === 400 && contactPilot)) &&
           /^text\/plain(?:;|$)/i.test(response.headers.get('content-type') || '')) {
         const reason = (await response.text().catch(() => '')).trim();
         if (response.status === 400 && reason === 'Please choose an actual close month in YYYY-MM format, such as 2026-12.') {
@@ -60,6 +68,9 @@
           correctionField = form.elements.namedItem('close_month');
         } else if (response.status === 429 && reason === 'Daily capacity reached. Please try tomorrow.') {
           messages[429] = 'Kit has reached its daily request limit. Try again on the next UTC day. Your entries are still here on this page.';
+        } else if (response.status === 503 && reason === 'Could not save your request. Please try again later.') {
+          messages[503] = 'The service could not save the request. Your entries are still here; please try again later.';
+          if (emailFallback) emailFallback.hidden = false;
         }
       }
       status.textContent = messages[response.status] || 'We could not confirm receipt. Your entries are still here. Avoid sending it again right away.';
@@ -67,7 +78,7 @@
       status.textContent = 'The connection was interrupted and receipt could not be confirmed. Your entries are still here. Avoid sending it again right away.';
     } finally {
       clearTimeout(timeout);
-      if (!received) {
+      if (!keepLocked) {
         for (const control of controls) control.disabled = false;
         if (correctionField) correctionField.focus();
         else if (focused && document.activeElement === document.body) focused.focus({preventScroll:true});

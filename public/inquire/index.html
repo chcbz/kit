@@ -75,6 +75,11 @@
 <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
 <p>Don’t include client data, files or credentials. Our private inquiry inbox stores your email and brief for up to 30 days, solely to respond.</p>
 <label><input type="checkbox" name="consent" value="yes" required> You may email me about this request.</label><button type="submit" id="submit">Send inquiry</button><p id="send-status" role="status"></p></fieldset></form>
+<section id="inquiry-email-fallback" aria-labelledby="inquiry-email-fallback-title" hidden>
+  <h2 id="inquiry-email-fallback-title">Email instead if you can’t wait</h2>
+  <p><a href="mailto:cn00522321@gmail.com?subject=Kit%20inquiry%20%28form%20unavailable%29">Open a blank email draft</a>, or use <strong>cn00522321@gmail.com</strong> in webmail. Include the tool name and the result you need. The form never copies your entries into the email or sends it.</p>
+  <p>Do not include client data, files, credentials or payment. If you email, don’t retry the form for this same request.</p>
+</section>
 <p>Looking for the bookkeeping test? <a href="/receipt-gap-review/#interest">Respond to the US$29 Receipt Gap Review proposal</a>.</p>
 <p>Need a staging QA report instead? <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot">Review the US$75 one-path scope and open an email draft</a>. Do not use this form for that pilot or include credentials.</p>
 <script defer src="/print-size-check/collection-brief.js"></script><script>
@@ -330,4 +335,4 @@ function updateHint(){
  purpose.disabled=!purpose.value;
  if(!captionFit.hidden)showCaptionChoice();
 }
-s.addEventListener('change',updateHint);updateHint();document.getElementById('request-modes').hidden=false;</script><script defer src="/inquire/submit.js?v=validated-retry1"></script></html>
+s.addEventListener('change',updateHint);updateHint();document.getElementById('request-modes').hidden=false;</script><script defer src="/inquire/submit.js?v=confirmed-save-fallback1"></script></html>
