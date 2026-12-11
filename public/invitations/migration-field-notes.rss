@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A rerun can duplicate a redirect without changing its destination</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-import-second-pass</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-import-second-pass</guid>
+      <description>Compare two fictional exports. Both have the same two source paths and destinations, but the second file contains one additional copy of a redirect. Run the separate revised-file check before taking a clean path comparison as proof of an import.</description>
+      <category>Redirect import QA</category>
+    </item>
+    <item>
       <title>Sign off the approved result, not just the final HTTP status</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-approved-statuses</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-approved-statuses</guid>

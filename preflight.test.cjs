@@ -5,6 +5,20 @@ const {resolve}=require('node:path');
 const {check,sample,report,reviewScope,conflictSamples,isExample} = require('./public/redirect-desk/preflight.js');
 const run = s => check('Redirect from,Redirect to\n'+s);
 const flags = s => run(s).issues.map(r=>r.rule);
+test('repeat-import fixtures keep the path mapping but add one exact duplicate',()=>{
+  const dir=resolve(__dirname,'public/redirect-desk');
+  const first=readFileSync(resolve(dir,'redirect-import-first-pass.csv'),'utf8');
+  const appended=readFileSync(resolve(dir,'redirect-import-append-control.csv'),'utf8');
+  const {compare}=require('./public/redirect-desk/preflight.js');
+  assert.equal(appended,first+'/older-guide,/help/setup\n');
+  assert.deepEqual(compare(first,appended),{baseline:2,revision:2,rows:[]});
+  assert.deepEqual(check(first).issues,[]);
+  const {count,issues}=check(appended);
+  assert.equal(count,3);
+  assert.deepEqual(issues.map(({record,rule,detail})=>[record,rule,detail]),[
+    [4,'Duplicate pair','Same pair as record 2; keep only one.'],
+  ]);
+});
 test('downloadable conflict maps remain examples even outside the comparison page',()=>{
   for(const [i,side] of ['baseline','revision'].entries()){
     const csv=readFileSync(resolve(__dirname,'public/redirect-desk/example-conflict-'+side+'.csv'),'utf8');

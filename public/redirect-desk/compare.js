@@ -48,7 +48,9 @@
   }
   const normalize=text=>text.replace(/\r\n?/g,'\n').trim();
   const {conflictSamples}=RedirectQA;
-  const examples=[[RedirectQA.sample,RedirectQA.reviewedSample],conflictSamples].map(pair=>pair.map(normalize));
+  const firstImport='Redirect from,Redirect to\n/older-guide,/help/setup\n/old-faq,/help/faq';
+  const appendImport=firstImport+'\n/older-guide,/help/setup';
+  const examples=[[RedirectQA.sample,RedirectQA.reviewedSample],conflictSamples,[firstImport,appendImport]].map(pair=>pair.map(normalize));
   function isExamplePair(before,after){
     const a=normalize(before), b=normalize(after);
     return examples.some(([original,revised])=>(a===original&&b===revised)||(a===revised&&b===original));
