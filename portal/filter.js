@@ -40,6 +40,18 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash',
+   'Reproduce a CSV record swallowed by PHP’s backslash escape','复现 PHP CSV 反斜杠吞行（英文）',
+   [],q=>/\bfgetcsv\b/.test(q)?(/\b(?:backslash|escape)\b|反斜杠|转义/.test(q)&&/\b(?:row|rows|record|records|trailing|ends)\b|吞|少|下一行|末尾/.test(q)):
+    /\bphp\b/.test(q)&&/\bcsv\b/.test(q)&&/\bbackslash\b|反斜杠/.test(q)&&/\b(?:trailing|literal|row|rows|record|records|ends)\b|吞|少|下一行|末尾/.test(q)],
+  ['/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample',
+   'Plan a Moodle question-bank import spot check that covers rare configurations','抽查 Moodle 导入题库，覆盖少见题型和配置（英文）',
+   [],q=>/\bmoodle\b/.test(q)&&/\bquestion bank\b|题库/.test(q)&&
+    /\b(?:import\w*|migrat\w*)\b|导入|迁移/.test(q)&&/\b(?:spot check|sampl\w*|audit|qa|validat\w*)\b|抽查|抽检|核对|验收/.test(q)],
+  ['/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance',
+   'Check missing, short or duplicate commission receipts after import','核对导入后漏付、少付和重复的佣金回执（英文）',
+   [],q=>/\bcommissions?\b|佣金/.test(q)&&/\b(?:import\w*|csv)\b|导入/.test(q)&&
+    /\b(?:missing|short paid|underpaid|duplicate\w*)\b|少一笔|少付|漏付|漏一笔|重复/.test(q)],
   ['/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report',
    'Find Shopify’s monthly reconciliation report and check a deposit across months','查找 Shopify 月度对账报告、核对跨月到账（英文）',
    [],q=>/\bshopify\b/.test(q)&&(

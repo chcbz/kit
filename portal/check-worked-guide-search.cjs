@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','PHP CSV trailing backslash swallows next row','PHP CSV 反斜杠吞掉下一行','/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'],
+ ['commerce','Moodle question bank import spot check','Moodle 题库导入怎么抽查','/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample'],
+ ['commerce','commission import totals match but a receipt is missing','佣金导入总额一致却少一笔','/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'],
  ['commerce','Where is the Shopify monthly reconciliation report PDF?','Shopify 月度对账报告 PDF 在哪里','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
  ['commerce','Shopify payout sent in April but bank deposit arrived the next month','Shopify 上月打款下月到账怎么对账','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
  ['print','Can an A4 PDF at 600 dpi print at 36 by 48 inches?','A4 600 DPI 放大到 36×48 英寸海报','/print-size-check/metric-frame-guide.html#a4-to-36x48-poster'],
@@ -14,7 +17,7 @@ const fixtures=[
  ['commerce','CSV CRLF inside quoted fields becomes LF','CSV 引号内 CRLF 被转成 LF','/collections/commerce/spreadsheet-export-readback.html#csv-parser-acceptance-receipt'],
  ['commerce','bank CSV import missing a transaction','银行 CSV 导入少了一笔','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['commerce','bank CSV invalid date silently dropped','银行 CSV 无效日期被静默跳过','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
- ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
+ ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#served-vtt-check'],
  ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
  ['commerce','Shopify variant belongs to the wrong product','Shopify 变体归错商品怎么核对','/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review'],
  ['commerce','Supplier SKU has the wrong product handle','供应商 SKU 对应的商品 handle 错了','/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review'],
@@ -53,6 +56,11 @@ const fixtures=[
     await page.waitForURL(origin+target);
     assert.equal(await page.locator(new URL(origin+target).hash).count(),1);
    }
+  }
+  await page.goto(origin+'/');
+  for(const query of ['php csv','moodle question bank','commission import','mysql csv trailing backslash','moodle video captions','stripe payout csv missing deposit']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a:is([href$="#php-csv-trailing-backslash"],[href$="#question-bank-import-sample"],[href$="#commission-import-acceptance"])').count(),0,query);
   }
   console.log(fixtures.length+' worked guides: bilingual homepage/category matches, offline input, exact navigation and rejection of pasted external URLs.');
  }finally{await browser.close();}
