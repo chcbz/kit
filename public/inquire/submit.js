@@ -7,11 +7,18 @@
   const pilotReceipt = document.getElementById(form.dataset.receiptConfirmation);
   const pilotMessage = pilotReceipt?.querySelector('[data-receipt-message]');
   const emailFallback = document.getElementById('inquiry-email-fallback');
+  const brief = form.querySelector('textarea[name="note"]');
+  const shortBrief = 'Enter at least 3 characters in your message, not counting spaces at the beginning or end.';
   let sending = false;
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
     if (emailFallback) emailFallback.hidden = true;
+    if (brief && !brief.disabled && [...brief.value.trim()].length < 3) {
+      status.textContent = shortBrief;
+      brief.focus();
+      return;
+    }
     sending = true;
     // Capture eligible fields before locking the choices being sent.
     const data = new URLSearchParams(new FormData(form));
@@ -29,6 +36,8 @@
       const receipt = location.origin + '/inquire/thanks.html';
       if (response.redirected && response.url === receipt) {
         if (!response.ok) {
+          // The POST redirected to its expected receipt. The final GET's
+          // status is not evidence that the POST failed to save the response.
           keepLocked = true;
           status.textContent = 'The confirmation page did not load. Your response may already have been saved. Your entries are still here. Please do not submit it again.';
           status.tabIndex = -1;
@@ -60,12 +69,18 @@
         429:'The service is limiting requests. Your entries are still here; please wait before trying again.'
       };
       // Recognize only known intake responses. Never display a raw proxy or server body.
-      if (!response.redirected && ([429, 503].includes(response.status) || (response.status === 400 && contactPilot)) &&
+      if (!response.redirected && ([429, 503].includes(response.status) || (response.status === 400 && data.has('email'))) &&
           /^text\/plain(?:;|$)/i.test(response.headers.get('content-type') || '')) {
         const reason = (await response.text().catch(() => '')).trim();
         if (response.status === 400 && reason === 'Please choose an actual close month in YYYY-MM format, such as 2026-12.') {
           messages[400] = 'Choose the close month in YYYY-MM format.';
           correctionField = form.elements.namedItem('close_month');
+        } else if (response.status === 400 && reason === 'Please enter a reply email.') {
+          messages[400] = 'Check your reply email. Use a full domain, such as name@example.com.';
+          correctionField = form.elements.namedItem('email');
+        } else if (response.status === 400 && brief && reason === 'Please add a brief (3–800 characters) and agree to be contacted.') {
+          messages[400] = 'Enter a message of 3–800 characters and agree to be contacted.';
+          correctionField = brief;
         } else if (response.status === 429 && reason === 'Daily capacity reached. Please try tomorrow.') {
           messages[429] = 'Kit has reached its daily request limit. Try again on the next UTC day. Your entries are still here on this page.';
         } else if (response.status === 503 && reason === 'Could not save your request. Please try again later.') {
