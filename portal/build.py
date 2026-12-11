@@ -612,6 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html':'2026-12-10',
   'https://kit.chcbz.net/collections/commerce/stripe-charge-amount-handoff.html':'2026-12-10',
   'https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html':'2026-12-10',
+  'https://kit.chcbz.net/tools/camt053-pagination-sequence-review/':'2026-12-11',
  }
  for node in root:
   updated=editorial_updates.get(node.findtext(tag('loc')))
