@@ -538,6 +538,11 @@ test('numbered WebVTT guide and its control are excluded from real runs without 
   const source=section.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1].replaceAll('&gt;','>');
   const control=source.replace('\n1\n00:01.000','\n2\n00:01.000');
   assert.notEqual(source,control);
+  for(const [name,sample] of [['repeated',source],['renumbered',control]]){
+    const file=`joined-webvtt-${name}-cue-ids.vtt`;
+    assert.ok(section.includes(`href="${file}" download`));
+    assert.equal(fs.readFileSync(path.join(__dirname,'../../public/caption-preflight',file),'utf8'),sample+'\n');
+  }
   for(const sample of [source,control,'\uFEFF'+source.replaceAll('\n','\r\n')+'\r\n']){
     assert.equal(tool.isFictionalRun({source:sample}),true);
   }

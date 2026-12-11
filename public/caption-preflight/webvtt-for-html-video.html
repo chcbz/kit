@@ -141,7 +141,12 @@ Part A caption
 1
 00:01.000 --&gt; 00:02.000
 Part B caption</code></pre>
-      <p>Paste the assembled track into the <a href="/tools/webvtt-cue-identifier-uniqueness-review/">local cue ID checker</a>. The track has one header and ordered timings, but the checker reports the repeated ID on lines 3 and 7. Change only the second cue’s ID to <code>2</code> and rerun: there are no repeats. Before renumbering or removing IDs in real files, check whether the delivery specification, a player script, or styling refers to them. Separately verify timing and playback in the final destination.</p>
+      <p>Download either synthetic track, then use <strong>Open a UTF-8 WebVTT track from your device</strong> and <strong>Run</strong> in the <a href="/tools/webvtt-cue-identifier-uniqueness-review/">local cue ID checker</a>. Compare the two results:</p>
+      <ul>
+        <li><a href="joined-webvtt-repeated-cue-ids.vtt" download>Download the joined track with repeated IDs (1, 1)</a>: line 7 repeats the identifier first used at line 3.</li>
+        <li><a href="joined-webvtt-renumbered-cue-ids.vtt" download>Download the renumbered control (1, 2)</a>: zero repeated occurrences.</li>
+      </ul>
+      <p>Only the second identifier changes. The header, timings and caption text are identical. Before renumbering or removing IDs in real files, check whether the delivery specification, a player script, or styling refers to them. Separately verify timing and playback in the final destination.</p>
       <h4 id="tero-webvtt-renumbering">Renumber cue IDs in Tero Subtitler</h4>
       <p>If you already joined the file, <a href="https://github.com/URUWorks/TeroSubtitler/discussions/539#discussioncomment-20290367">Tero’s maintainer recommends reopening it in Tero</a>, enabling <strong>Write cue identifiers</strong> under <strong>Edit → Format properties → WebVTT</strong>, then saving it as WebVTT again. Tero ignores the incoming IDs and writes a new sequence from 1. If you join inside Tero, shift any section that starts at zero onto the video’s timeline before importing it. Skip the shift for sections already on that timeline.</p>
       <p>Keep the original if a script, style, or delivery spec relies on its IDs.</p>
