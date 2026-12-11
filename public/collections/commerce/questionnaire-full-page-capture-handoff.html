@@ -14,6 +14,7 @@
   <article>
     <header><p class="kicker">Web QA · screenshot delivery</p><h1>How to capture a multi-step questionnaire on desktop and mobile</h1>
       <p>A full-page screenshot shows one scrollable state. It can’t show questions that only appear after you select <strong>Next</strong>. Capture each agreed state separately, including the final confirmation when you are allowed to trigger it.</p>
+      <p>Testing whether a financial upload matches the right rows? <a href="#commission-import-acceptance">Try the fictional commission import acceptance case</a>.</p>
       <p>Need a second person to check a release? <a href="#one-path-qa-pilot">See the proposed US$75 one-path staging QA pilot</a>.</p>
     </header>
     <section><h2>1. Agree on the path and name the states before you start</h2>
@@ -47,6 +48,17 @@
       <p><a href="onboarding-retest-handoff.tsv" download>Download the retest worksheet with one fictional readback and three blank rows</a>. Copy the original observation ID; don’t overwrite the first tester’s result. Record the build, starting state and wait limit so the two observations can be compared.</p>
       <p>In the worksheet, the second tester reaches Review in 6 seconds, within the original 15-second limit. The original card did not name a build, so the tester cannot confirm that the builds match. Record <strong>Not reproduced in this run</strong>, not “fixed.” If the retry could not be attempted, record <strong>Not run</strong> with the blocker instead. Do not retry a submission that was outside the approved scope.</p>
       <p>Need an independent report like this for one upcoming release? <a href="#one-path-qa-pilot">Check whether the US$75 staging pilot fits your path</a>.</p>
+    </section>
+    <section id="commission-import-acceptance" aria-labelledby="commission-import-title">
+      <h2 id="commission-import-title">Commission import QA: matching totals can hide three exceptions</h2>
+      <p>Use these two fictional worksheets to define a single functional test: an <a href="fictional-commission-expected.csv" download>expected commission list</a> and an <a href="fictional-commission-received.csv" download>import readback</a>. They use normalized columns, not any insurer's or product's upload format. The expected total and the raw received total are both USD 330.00.</p>
+      <ul>
+        <li><strong>Matched:</strong> POL-01 is paid the expected USD 120.00.</li>
+        <li><strong>Short:</strong> POL-02 has USD 70.00 against USD 80.00 expected.</li>
+        <li><strong>Missing:</strong> POL-03 has no received row. Keep it missing; a blank receipt is not a posted zero.</li>
+        <li><strong>Duplicate to review:</strong> POL-04 repeats the same fictional receipt reference and amount. Preserve both source rows as evidence; do not count a second payment or silently discard it. After excluding the duplicate from the unique-receipt total, USD 260.00 remains.</li>
+      </ul>
+      <p>Join by carrier, policy, installment and currency; policy alone may repeat for legitimate installments. Check whether the selected destination reproduces these findings on an authorized test account, using fictional records. This checks one data-handling path only, not carrier rules, real payments or security. If you need screenshots for any failure you actually observed, <a href="#onboarding-observation-card">use the report and retest worksheet</a>.</p>
     </section>
     <section id="one-path-qa-pilot" aria-labelledby="one-path-qa-title">
       <h2 id="one-path-qa-title">One staging path, one independent QA report · US$75 pilot</h2>

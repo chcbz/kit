@@ -1,0 +1,5 @@
+carrier,policy_ref,installment,currency,expected_amount
+DEMO,POL-01,INST-01,USD,120.00
+DEMO,POL-02,INST-01,USD,80.00
+DEMO,POL-03,INST-01,USD,60.00
+DEMO,POL-04,INST-01,USD,70.00
