@@ -1,9 +1,9 @@
 'use strict';
 globalThis.KitPack=(()=>{
  const fail=m=>{throw Error(m);};
- const mm=(v,label,zero=false)=>{
+ const mm=(v,label,zero=false,unit='mm')=>{
   const m=/^(\d{1,6})(?:\.(\d{1,3}))?$/.exec(String(v));
-  if(!m)fail(label+': enter millimetres with up to three decimal places.');
+  if(!m)fail(label+': enter '+(unit==='px'?'pixels':'millimetres')+' with up to three decimal places.');
   const n=Number(m[1])*1000+Number((m[2]||'').padEnd(3,'0'));
   if(!zero&&n===0)fail(label+': size must be positive.');
   return n;
@@ -443,35 +443,44 @@ globalThis.KitPack=(()=>{
   desc:'Compare measured left and right blank margins against a supplied module width and required module counts. Does not read a barcode or certify scanning.',
   zhDesc:'按提供的模块宽度和指定模块数核对实测左右留白。不识别条码，不保证扫描或验收。',
   evidence:['https://github.com/woo-j/OkapiBarcode/issues/129','https://github.com/bwipp/postscriptbarcode/issues/245'],
-  fields:[['module','Measured narrow module width in mm','0.33','number'],
-   ['left','Measured left blank margin in mm','3.50','number'],['right','Measured right blank margin in mm','3.00','number'],
+  fields:[['unit','Measurement unit','mm','text'],['module','Measured narrow module width','0.33','number'],
+   ['left','Measured left blank margin','3.50','number'],['right','Measured right blank margin','3.00','number'],
    ['minLeft','Required left modules, from your specification','11','number'],['minRight','Required right modules, from your specification','7','number'],
-   ['uncertainty','Optional bound ± mm on each measured length','0','number']],
+   ['uncertainty','Optional ± bound on each measured length','0','number']],
+  resetDependentFields:{unit:['module','left','right','uncertainty']},
+  resetDependentMessage:'Lengths cleared; re-enter them in the selected unit. Module counts were kept.',
   quickDemos:{
-   ean13Symmetric:{module:'0.254',left:'2.286',right:'2.371',minLeft:'11',minRight:'7',uncertainty:'0'},
-   ean13Redistributed:{module:'0.254',left:'2.794',right:'1.863',minLeft:'11',minRight:'7',uncertainty:'0'}
+   ean13Symmetric:{unit:'px',module:'3',left:'27',right:'28',minLeft:'11',minRight:'7',uncertainty:'0'},
+   ean13Redistributed:{unit:'px',module:'3',left:'33',right:'22',minLeft:'11',minRight:'7',uncertainty:'0'}
   },
   isFictionalRun(values){
-   return Object.values(this.quickDemos).some(demo=>Object.entries(demo)
-    .every(([key,value])=>Number(values[key])===Number(value)));
+   if(Number(values.minLeft)!==11||Number(values.minRight)!==7||Number(values.uncertainty??'')!==0)return false;
+   const matches=triples=>triples.some(([module,left,right])=>
+    Number(values.module)===module&&Number(values.left)===left&&Number(values.right)===right);
+   if(values.unit==='px')return matches([[3,27,28],[3,33,22]]);
+   // Keep pasted copies of the previous nominal-300-dpi examples out of use totals.
+   return (values.unit??'mm')==='mm'&&matches([[0.254,2.286,2.371],[0.254,2.794,1.863]]);
   },
   normalizeExample(key,value){return key==='uncertainty'&&value===''?'0':value;},
-  run({module,left,right,minLeft,minRight,uncertainty}){
-   const width=mm(module,'Module width'),bound=mm(String(uncertainty??'').trim()||'0','Measurement bound',true);
+  run({unit='mm',module,left,right,minLeft,minRight,uncertainty}){
+   if(unit!=='mm'&&unit!=='px')fail('Choose millimetres or pixels.');
+   const length=(value,label,zero=false)=>mm(String(value).replace(/^\.(?=\d)/,'0.'),label,zero,unit);
+   const width=length(module,'Module width'),bound=length(String(uncertainty??'').trim()||'0','Measurement bound',true);
    if(bound>=width)fail('Measurement bound must be smaller than the measured module width.');
    const units=(raw,label)=>{
     if(!/^[1-9]\d?$/.test(String(raw)))fail(label+': use a whole number of modules, 1 to 99.');
     return Number(raw);
    };
    const compare=(label,raw,minimum)=>{
-    const measured=mm(raw,label+' blank margin',true),count=units(minimum,label+' minimum'),required=width*count;
-    if(!bound)return label+': '+fmt(measured)+' mm measured; '+fmt(required)+' mm required; '+(measured<required?fmt(required-measured)+' mm short':'meets supplied minimum');
+    const measured=length(raw,label+' blank margin',true),count=units(minimum,label+' minimum'),required=width*count;
+    if(!bound)return label+': '+fmt(measured)+' '+unit+' measured; '+fmt(required)+' '+unit+' required; '+(measured<required?fmt(required-measured)+' '+unit+' short':'meets supplied minimum');
     const low=Math.max(0,measured-bound),high=measured+bound;
     const min=(width-bound)*count,max=(width+bound)*count;
     const status=low>=max?'meets supplied minimum across bounds':high<min?'short across bounds':'inconclusive; remeasure before deciding';
-    return label+': '+fmt(low)+'–'+fmt(high)+' mm possible margin; '+fmt(min)+'–'+fmt(max)+' mm possible requirement; '+status;
+    return label+': '+fmt(low)+'–'+fmt(high)+' '+unit+' possible margin; '+fmt(min)+'–'+fmt(max)+' '+unit+' possible requirement; '+status;
    };
-   return [compare('Left',left,minLeft),compare('Right',right,minRight)].join('\n');
+   return [compare('Left',left,minLeft),compare('Right',right,minRight),
+    ...(unit==='px'?['Image proportions only; printed size and scanning were not verified.']:[])].join('\n');
   },expected:'Left: 3.5 mm measured; 3.63 mm required; 0.13 mm short\nRight: 3 mm measured; 2.31 mm required; meets supplied minimum'},
  {id:'saddle-stitch-creep-shift-table',title:'Saddle-stitched booklet creep shift table',zh:'骑马订小册子逐张爬移复核表',
   desc:'Break a bindery-approved total two-page spread creep value into approximate per-page shifts. Uses the Adobe outer/inner anchor convention; does not estimate creep from paper stock.',

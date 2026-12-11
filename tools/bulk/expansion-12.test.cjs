@@ -16,11 +16,35 @@ test('barcode quiet zones preserve side-specific limits and exact millimetres',(
 test('same-width bwip-js EAN-13 samples differ at the exact left minimum',()=>{
  const t=tools.get('linear-barcode-quiet-zone-proof');
  assert.equal(t.run(t.quickDemos.ean13Symmetric),
-  'Left: 2.286 mm measured; 2.794 mm required; 0.508 mm short\nRight: 2.371 mm measured; 1.778 mm required; meets supplied minimum');
+  'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
  assert.equal(t.run(t.quickDemos.ean13Redistributed),
-  'Left: 2.794 mm measured; 2.794 mm required; meets supplied minimum\nRight: 1.863 mm measured; 1.778 mm required; meets supplied minimum');
- assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'2.7940',uncertainty:''}),true);
- assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'2.700'}),false);
+  'Left: 33 px measured; 33 px required; meets supplied minimum\nRight: 22 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
+ assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'33.0',uncertainty:''}),true);
+ assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'32'}),false);
+ assert.equal(t.isFictionalRun({unit:'mm',module:'0.254',left:'2.7940',right:'1.863',minLeft:'11',minRight:'7',uncertainty:''}),true);
+});
+
+test('barcode lengths accept leading-dot decimals without changing exact comparisons',()=>{
+ const t=tools.get('linear-barcode-quiet-zone-proof');
+ const x={module:'.33',left:'.99',right:'.65',minLeft:'3',minRight:'2',uncertainty:'.001'};
+ for(const unit of ['mm','px']){
+  assert.equal(t.run({...x,unit}),t.run({...x,unit,module:'0.33',left:'0.99',right:'0.65',uncertainty:'0.001'}));
+  assert.match(t.run({...x,unit,uncertainty:''}),/^Left: .*meets supplied minimum\nRight: .*short/);
+ }
+ assert.throws(()=>t.run({...x,module:'.0001'}),/up to three decimal/);
+ assert.throws(()=>t.run({...x,module:'-.33'}),/up to three decimal/);
+ assert.throws(()=>t.run({...x,minLeft:'.3'}),/whole number/);
+});
+
+test('raster quiet zones use native pixels and do not infer physical size',()=>{
+ const t=tools.get('linear-barcode-quiet-zone-proof');
+ const bad={unit:'px',module:'3',left:'27',right:'28',minLeft:'11',minRight:'7',uncertainty:''};
+ assert.equal(t.run(bad),'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
+ assert.equal(t.isFictionalRun(bad),true);
+ assert.equal(t.isFictionalRun({...bad,left:'32'}),false);
+ assert.match(t.run({...bad,left:'33',right:'22'}),/^Left: 33 px measured; 33 px required; meets supplied minimum/);
+ assert.match(t.run({...bad,left:'33',right:'22',uncertainty:'0.5'}),/^Left: .*inconclusive/);
+ assert.throws(()=>t.run({...bad,unit:'pt'}),/Choose millimetres or pixels/);
 });
 
 test('creep respects both anchors and uses half the spread creep for each page',()=>{
