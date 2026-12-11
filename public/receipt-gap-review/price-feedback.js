@@ -74,4 +74,11 @@
   update();
   choice.form.hidden=false;
   document.getElementById('pilot-script-fallback').hidden=true;
+  const nativeRetry=document.getElementById('pilot-native-retry');
+  if(nativeRetry){
+    nativeRetry.hidden=false;
+    // Once sending has been attempted, a lost response does not prove that
+    // the server failed to store it. Don't offer a second submission path.
+    choice.form.addEventListener('submit',()=>{nativeRetry.hidden=true;});
+  }
 })();

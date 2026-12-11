@@ -12,11 +12,14 @@
   <nav aria-label="Site"><a href="/receipt-gap-review/#interest">← Return to the US$29 proposal</a></nav>
   <h1>Respond without JavaScript</h1>
   <p>This is an interest check, not an order. No payment or files are requested.</p>
+  <nav aria-label="Response options">
+    <p><a href="#pilot-contact-heading">Yes, I’d buy for a specific close</a> · <a href="#pilot-feedback-heading">Not sure or no — answer anonymously</a></p>
+  </nav>
   <p>Check what the price covers before replying: <a href="sample-exceptions.csv" download>sample internal exceptions CSV</a> · <a href="fictional-client-follow-up.txt" download>sample client draft</a>. The review does not create a receipt index from scans or change your ledger.</p>
   <p>Comparing a supplier statement with your accounts-payable ledger instead? <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html#balance-bridge">Use the free supplier balance and exception worksheet</a>. No response to this form is needed.</p>
   <section aria-labelledby="pilot-contact-heading">
-    <h2 id="pilot-contact-heading">Request a reply about the US$29 pilot</h2>
-    <p>For one close month, one bank account and one currency, with up to 100 data rows in each of two independent exports. A second report from the bank feed is not a receipt or invoice index.</p>
+    <h2 id="pilot-contact-heading" tabindex="-1">Request a reply about the US$29 pilot</h2>
+    <p>For one close month, one bank account and one currency, with up to 100 data rows in each of two independent exports. The month applies to bank payments; an earlier bill can still belong in the document index. A second report from the bank feed is not a receipt or invoice index.</p>
     <p><strong>Only one export, or not sure they fit?</strong> <a href="export-readiness-checklist.txt" download>Download the free readiness checklist</a>, <a href="./#bank-export-needed">see what the bank CSV needs</a>, or <a href="receipt-index-template.csv" download>get the blank document index</a>. If a bill appears to be missing, <a href="workflow-invite.html#paid-bill-filter">check what a filter can hide</a> before confirming below. You do not need to leave an email to use any of these.</p>
     <form method="post" action="/api/inquiry" class="pilot-form" aria-labelledby="pilot-contact-heading">
       <input type="hidden" name="tool" value="receipt-gap-review">
@@ -37,7 +40,8 @@
       <label>Month you would close (YYYY-MM)
         <input type="month" name="close_month" min="2000-01" max="2099-12" pattern="20[0-9]{2}-(0[1-9]|1[0-2])" placeholder="2026-12" required>
       </label>
-      <label>Reply email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <label>Reply email<input type="email" name="email" autocomplete="email" maxlength="254" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Use a full email domain, such as name@example.com." aria-describedby="pilot-native-email-hint" required></label>
+      <p id="pilot-native-email-hint" class="muted">Use a reply email with a full domain, such as name@example.com.</p>
       <p class="muted">We keep only these answers and your reply email for up to 30 days. Please don’t send statements, account numbers or client details.</p>
       <label><input type="checkbox" name="consent" value="yes" required> You may email me about this request.</label>
       <label hidden>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
@@ -45,7 +49,7 @@
     </form>
   </section>
   <section aria-labelledby="pilot-feedback-heading">
-    <h2 id="pilot-feedback-heading">Give anonymous price feedback</h2>
+    <h2 id="pilot-feedback-heading" tabindex="-1">Give anonymous price feedback</h2>
     <p>We keep only an anonymous count. There is no email, month or close information in this form.</p>
     <form method="post" action="/api/inquiry" class="pilot-form" aria-labelledby="pilot-feedback-heading">
       <input type="hidden" name="tool" value="receipt-gap-review">
