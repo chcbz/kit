@@ -171,7 +171,20 @@ test('SQLite name-based CSV review folds ASCII only and exports no original name
   assert.equal(t.reviewCsv(input),'csv_column,destination_position,first_csv_column,issue\r\n1,1,,ascii_case_destination_name\r\n2,,,no_destination_name\r\n3,2,,exact_destination_name\r\n4,3,,exact_destination_name\r\n5,4,,exact_destination_name\r\n6,1,1,duplicate_source_ascii_case\r\n6,1,,ascii_case_destination_name\r\n');
   assert.throws(()=>run(id,{columns:'["Private","PRIVATE"]'}),/Destination positions 1 and 2/);
   assert.throws(()=>run(id,{data:'"a"b,c'}),/Unexpected text/);
-  assert.throws(()=>run(id,{columns:'[""]'}),/Invalid destination columns/);
+  assert.throws(()=>run(id,{columns:'[]'}),/Invalid destination columns/);
+});
+test('SQLite destination check preserves whitespace-only identifiers without treating empty CSV fields as mappings',()=>{
+  const id='sqlite-csv-destination-column-review',t=tools.get(id);
+  const data='" ","  ","", QTY,QTY,"   "," "';
+  const names=[' ','','  ','qty'];
+  const expected='csv_column,destination_position,first_csv_column,issue\r\n1,1,,exact_destination_name\r\n2,3,,exact_destination_name\r\n3,,,blank_source_header\r\n4,,,no_destination_name\r\n5,4,,ascii_case_destination_name\r\n6,,,no_destination_name\r\n7,1,1,duplicate_source_exact\r\n7,1,,exact_destination_name\r\n';
+  for(const columns of [names,names.map((name,cid)=>({cid,name,hidden:0})).reverse()]){
+    const input={data,columns:JSON.stringify(columns)};
+    assert.equal(t.reviewCsv(input),expected);
+    assert.match(run(id,input),/Empty CSV headings are flagged for review even when the supplied destination has an empty name/);
+  }
+  assert.match(run(id,{data:'" "',columns:'[" "]'}),/exact name match \(destination position 1\)/);
+  assert.throws(()=>run(id,{data:'\r\nqty',columns:'[""]'}),/nonblank CSV header/);
 });
 test('SQLite name-based CSV file picker reads only a bounded UTF-8 header',async()=>{
   const t=tools.get('sqlite-csv-destination-column-review');

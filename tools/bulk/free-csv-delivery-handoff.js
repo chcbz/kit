@@ -1345,7 +1345,8 @@ const datasetteCase={data:'PK,pk,state,legacy_state',columns:JSON.stringify({ok:
     .map((name,cid)=>({cid,name,hidden:0})),truncated:false},null,2)};
 function sqliteTargetMetadata(columns){
   if(String(columns??'').length>160000)throw Error('Use a metadata capture of at most 160,000 characters.');
-  const validName=name=>str(name)&&name.length<=500&&name.trim().length>0&&!name.includes('\0');
+  // SQLite preserves quoted identifier whitespace; do not normalize schema names.
+  const validName=name=>str(name)&&name.length<=500&&!name.includes('\0');
   let source=json(columns,'destination columns'),envelope=false;
   if(source&&!Array.isArray(source)&&typeof source==='object'){
     if(source.ok!==true||source.truncated!==false||!Array.isArray(source.rows)||!source.rows.length||source.rows.length>2000)
@@ -1387,20 +1388,21 @@ function sqliteColumnMap({data,columns}){
   const raw=String(data??'');
   if(raw.length>65536||raw.includes('\0'))throw Error('Use one UTF-8 comma CSV header of at most 65,536 characters, without NUL.');
   const row=records(raw,',',true,true)[0];
-  if(!row||row.fields>2000||!row.cells.some(name=>name.trim()))
+  if(!row||row.fields>2000||!row.cells.some(name=>name.length))
     throw Error('Provide one nonblank CSV header with at most 2,000 columns.');
   const {names,excluded,dest,metadata}=sqliteTargetMetadata(columns);
   const first=new Map(),rows=[];
   row.cells.forEach((name,i)=>{
     const pos=i+1;
-    if(!name.trim()){rows.push([pos,'','','blank_source_header']);return;}
+    if(name===''){rows.push([pos,'','','blank_source_header']);return;}
     const key=sqliteFold(name),target=dest.get(key),prior=first.get(key);
     if(prior)rows.push([pos,target?.pos??'',prior.pos,prior.name===name?'duplicate_source_exact':'duplicate_source_ascii_case']);
     else first.set(key,{pos,name});
     rows.push([pos,target?.pos??'','',target?(target.name===name?'exact_destination_name':'ascii_case_destination_name'):
       excluded.has(key)?'excluded_destination_name':'no_destination_name']);
   });
-  return {source:row.fields,dest:names.length,excluded:excluded.size,metadata,rows};
+  return {source:row.fields,dest:names.length,excluded:excluded.size,metadata,rows,
+    blankWithEmptyDestination:(dest.has('')||excluded.has(''))&&row.cells.includes('')};
 }
 function headerRecord(bytes,truncated,encoding='utf-8',keepBom=false){
   const width=encoding==='utf-8'?1:2;
@@ -2419,13 +2421,14 @@ globalThis.KitPack=[
    },
    normalizeExample:(_key,value)=>String(value).replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').trimEnd(),
    run(input){
-     const {source,dest,excluded,metadata,rows}=sqliteColumnMap(input);
+     const {source,dest,excluded,metadata,rows,blankWithEmptyDestination}=sqliteColumnMap(input);
      const title={blank_source_header:'blank source heading',duplicate_source_exact:'exact duplicate of CSV column',
        duplicate_source_ascii_case:'ASCII-case duplicate of CSV column',no_destination_name:'no destination name',
        excluded_destination_name:'destination name exists but is excluded (hidden or generated)',
        exact_destination_name:'exact name match',ascii_case_destination_name:'ASCII-case name match'};
      return ['CSV columns: '+source+'; supplied destination columns: '+dest+'.',
        ...(metadata?['Metadata: '+excluded+' hidden or generated columns excluded. Positions count ordinary columns only, ordered by cid.']:[]),
+       ...(blankWithEmptyDestination?['Empty CSV headings are flagged for review even when the supplied destination has an empty name.']:[]),
        ...rows.slice(0,80).map(([pos,target,prior,issue])=>'CSV column '+pos+': '+title[issue]+(prior?' '+prior:'')+(target?' (destination position '+target+')':'')+'.'),
        ...(rows.length>80?['First 80 entries shown; download the full positions CSV.']:[]),
        'Name comparison only. Does not validate import order, types, defaults or table writes.'].join('\n');
