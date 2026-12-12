@@ -1,6 +1,26 @@
 'use strict';
 globalThis.KitPack=(()=>{
  const bail=m=>{throw Error(m);};
+ const wooPairsHeader='zone\tclass';
+ const wooPairs={wanted:wooPairsHeader+'\nUK\tbulky\nUK\t@none\nIE\tbulky\nIE\t@none',configured:wooPairsHeader+'\nUK\tbulky\nIE\t@none'};
+ const normalizeWooPairs=value=>String(value??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+ function wooClassPairs(value,field){
+  const name=field==='wanted'?'Required':'Configured',s=String(value??'').replace(/^\uFEFF/,'');
+  const rows=s.split(/\r\n?|\n/);
+  if(rows.at(-1)==='')rows.pop();
+  if(s.length>120000||rows.shift()!==wooPairsHeader||rows.length>2000)bail(name+': use the sample TSV header and at most 2,000 pairs.');
+  const map=new Map();
+  for(const [i,row] of rows.entries()){
+   if(row==='')continue;
+   const cells=row.split('\t');
+   if(cells.length!==2||cells.some(x=>!x||x!==x.trim()||x.length>100||/[\u0000-\u001f\u007f]/.test(x)))bail(name+' line '+(i+2)+': enter exactly two nonblank cells.');
+   const key=JSON.stringify(cells);
+   if(map.has(key))bail(name+' line '+(i+2)+': duplicate zone and class.');
+   map.set(key,cells);
+  }
+  if(field==='wanted'&&!map.size)bail(name+': provide at least one pair.');
+  return map;
+ }
  const pcbCsv=({findings})=>[
   'designator,issue,detail',
   ...findings.map(row=>row.map(value=>'"'+value.replace(/"/g,'""')+'"').join(','))
@@ -1451,27 +1471,18 @@ globalThis.KitPack=(()=>{
    desc:'Compare desired zone–class pairs to explicitly configured flat-rate class costs, including no-class products. Does not calculate checkout rates or consider fallback methods.',
    zhDesc:'按配送区域和商品运费类别核对明确设置的固定运费，含无类别商品。不计算结账运费，不计其他配送方式。',
    evidence:['https://github.com/ImaginateSolutions/custom-shipping-methods-for-woocommerce/issues/10','https://github.com/ImaginateSolutions/custom-shipping-methods-for-woocommerce/issues/14','https://woocommerce.com/document/product-shipping-classes/'],
-   fields:[['wanted','Required pairs (TSV): zone, class. Use @none for no-class products.','zone\tclass\nUK\tbulky\nUK\t@none\nIE\tbulky\nIE\t@none','area'],
-    ['configured','Pairs with a nonblank class cost (TSV): zone, class. Include explicitly configured zero.','zone\tclass\nUK\tbulky\nIE\t@none','area']],
+   fields:[['wanted','Required pairs (TSV): zone, class. Use @none for no-class products.',wooPairs.wanted,'area'],
+    ['configured','Pairs with a nonblank class cost (TSV): zone, class. Include explicitly configured zero.',wooPairs.configured,'area']],
+   holdFailedFileInputs:true,
+   failedFileLabels:{wanted:'required pairs',configured:'configured pairs'},
+   validateTsvFile(field,text){wooClassPairs(text,field);},
+   normalizeExample(_field,value){return normalizeWooPairs(value);},
+   preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
+   examplePeerFields:['wanted','configured'],
+   clearExamplePeersWhen(field,value){return Object.hasOwn(wooPairs,field)&&normalizeWooPairs(value)!==wooPairs[field];},
+   examplePeerNotice:'Untouched fictional pairs cleared from the other field. Supply the matching TSV to run.',
    run({wanted,configured}){
-    const read=(value,name,allowEmpty)=>{
-     const s=String(value??'').replace(/^\uFEFF/,'');
-     const rows=s.split(/\r\n?|\n/);
-     if(rows.at(-1)==='')rows.pop();
-     if(s.length>120000||rows.shift()!=='zone\tclass'||rows.length>2000)bail(name+': use the sample TSV header and at most 2,000 pairs.');
-     const map=new Map();
-     for(const [i,row] of rows.entries()){
-      if(row==='')continue;
-      const c=row.split('\t');
-      if(c.length!==2||c.some(x=>!x||x!==x.trim()||x.length>100||/[\u0000-\u001f\u007f]/.test(x)))bail(name+' line '+(i+2)+': enter exactly two nonblank cells.');
-      const key=JSON.stringify(c);
-      if(map.has(key))bail(name+' line '+(i+2)+': duplicate zone and class.');
-      map.set(key,c);
-     }
-     if(!allowEmpty&&!map.size)bail(name+': provide at least one pair.');
-     return map;
-    };
-    const needs=read(wanted,'Required',false),has=read(configured,'Configured',true);
+    const needs=wooClassPairs(wanted,'wanted'),has=wooClassPairs(configured,'configured');
     const gaps=[...needs].filter(([key])=>!has.has(key)).map(([,pair])=>pair.join(' / '));
     return ['Required pairs: '+needs.size,'Configured pairs supplied: '+has.size,'Pairs missing explicit class cost: '+gaps.length,...gaps].join('\n');
    },expected:'Required pairs: 4\nConfigured pairs supplied: 2\nPairs missing explicit class cost: 2\nUK / @none\nIE / bulky'},

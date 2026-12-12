@@ -2355,8 +2355,8 @@
     "field": "wanted",
     "sample": "zone\tclass\nUK\tbulky\nUK\t@none\nIE\tbulky\nIE\t@none",
     "steps": [
-      "Prepare the intended zone and class pairs from the shipping plan, then list the pairs with explicit class costs from the same rate setup.",
-      "Trace each missing pair back to the rate settings and confirm the intended cost with the shipping owner before changing the configuration."
+      "Download the fictional TSV files to see the two-column layout. Use one row per zone and class, including products with no class.",
+      "In the configured file, include explicit zero but omit blank cost settings. Run a separate comparison for each flat-rate method."
     ]
   },
   "web-manifest-shortcut-target-coverage": {

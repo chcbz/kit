@@ -612,6 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-12',
   'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-12',
   'https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/':'2026-12-12',
+  'https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/':'2026-12-12',
   'https://kit.chcbz.net/tools/atom-archive-previous-chain-review/':'2026-12-12',
   'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-05',
   'https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html':'2026-12-05',
