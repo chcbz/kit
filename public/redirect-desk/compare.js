@@ -192,4 +192,8 @@
   });
   if(location.search==='?example=reviewed')showExample(false);
   if(location.search==='?example=new-conflicts')showExample(true);
+  if(location.search==='?example=repeat-import'){
+    render(firstImport,appendImport,true);
+    if(location.hash==='#results')el('results').scrollIntoView();
+  }
 })();

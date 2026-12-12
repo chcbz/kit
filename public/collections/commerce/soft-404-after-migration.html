@@ -90,10 +90,10 @@
 <h3 id="redirect-import-second-pass">Reran the redirect import? Check duplicate rows separately from changed targets</h3>
 <p>A second import can add another copy of the same rule without changing where any URL points. A <a href="https://github.com/Turing-Council/pf-website/issues/66">public Payload migration task</a> asks for both a repeat-safe import and a check of old URL destinations. Those are separate acceptance checks. These CSVs model the exported data; they are not Payload exports or a test of its importer.</p>
 <ol>
-  <li>Download the <a href="/redirect-desk/redirect-import-first-pass.csv" download>fictional first export</a> and the <a href="/redirect-desk/redirect-import-append-control.csv" download>same export with one identical pair appended</a>.</li>
-  <li>Open the <a href="/redirect-desk/compare.html#input-title">local two-CSV comparison</a>. Select the first file as baseline and the appended file as revised, then choose <strong>Compare files</strong>. The result shows two paths in each file and no path or target differences.</li>
+  <li><a href="/redirect-desk/compare.html?example=repeat-import#results" target="_blank" rel="noopener noreferrer">Open the fictional repeat-import comparison</a> (new tab, no files to select). The result shows two paths in each file and no path or target differences.</li>
   <li>Choose <strong>Check this revised CSV</strong>. It reports three data records and one flagged record. In the findings CSV, record 4 repeats record 2, counting the header as record 1.</li>
 </ol>
+<p>Prefer to run the files yourself? Download the <a href="/redirect-desk/redirect-import-first-pass.csv" download>fictional first export</a> and the <a href="/redirect-desk/redirect-import-append-control.csv" download>same export with one identical pair appended</a>. Open the <a href="/redirect-desk/compare.html#input-title">local two-CSV comparison</a> and choose them as baseline and revised.</p>
 <p>For a rerun on your own staging setup, export from the destination system after each pass. The intended destinations should stay the same <em>and</em> the second import should not add duplicates. If the export collapses duplicates, verify stored rows or identifiers separately; a clean collapsed export cannot prove the import is repeat-safe. Test actual HTTP responses on staging as a separate step.</p>
 </section>
 <section id="wiki-folder-move-link-audit" aria-labelledby="wiki-folder-move-link-title">
