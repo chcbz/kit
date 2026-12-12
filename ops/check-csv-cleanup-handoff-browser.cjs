@@ -16,7 +16,14 @@ const tool=origin+'/tools/csv-identifier-roundtrip-review/#identifier-before';
    if(u.hostname==='metrics.chcbz.net')relay.push(u.href);
    return q.method()==='GET'&&u.origin===origin&&!u.pathname.startsWith('/api/')?r.continue():r.abort();
   });
-  await p.goto(guide);
+  const feed=await context.request.get(origin+'/invitations/field-notes.rss');
+  assert.equal(feed.status(),200);
+  const xml=await feed.text();
+  for(const field of ['link','guid']){
+   assert.equal(xml.split('<'+field+'>'+guide+'</'+field+'>').length,2,'expected one exact RSS '+field);
+  }
+  assert.equal((await p.goto(guide)).status(),200);
+  assert.equal(await p.locator('iframe[title="Tool analytics relay"]').count(),0);
   const section=p.getByRole('region',{name:/After CSV cleanup/});
   const fixtures=[];
   for(const [name,label] of [['original','Download the original CSV'],['approved','approved removal CSV'],['wrong-row','wrong removal CSV']]){
@@ -54,6 +61,6 @@ const tool=origin+'/tools/csv-identifier-roundtrip-review/#identifier-before';
    ]);
   }
   assert.deepEqual(relay,[]);
-  console.log('Three keyboard downloads; offline approved/wrong removal reports differ only at source lines 3 and 4. No tool analytics relay.');
+  console.log('Unique live RSS entry; three keyboard downloads; offline deletion reports differ at source lines 3 and 4. No tool analytics relay.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
