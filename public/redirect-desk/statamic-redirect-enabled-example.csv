@@ -1,0 +1,3 @@
+source,destination,enabled
+/retired-guide,/current-guide,
+/retired-manual,/current-manual,true

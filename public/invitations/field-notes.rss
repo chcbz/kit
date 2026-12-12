@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Statamic redirect CSV: translated headings and blank enabled cells</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles</guid>
+      <pubDate>Sat, 12 Dec 2026 10:43:00 +0000</pubDate>
+      <description>Three fictional CSVs separate required heading handles, an empty enabled cell, and an omitted optional column. The expectations are based on the cited SEO Pro controller, not a live import or a Shopify map review.</description>
+      <category>Redirect import QA</category>
+    </item>
+    <item>
       <title>Tabularis CSV: a literal suffix can collide with an automatic rename</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix</guid>
