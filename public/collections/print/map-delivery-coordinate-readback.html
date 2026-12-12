@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map handoff: check antimeridian bounds, tile keys, and raster alignment · Kit</title>
-<meta name="description" content="Reproduce a TileJSON layer zoom mismatch or a missing MapLibre gradient, then check saved map coordinates, tile keys, and raster alignment locally.">
+<meta name="description" content="Check WMTS tile matrix bounds, TileJSON zoom ranges, MapLibre layer declarations, and raster alignment with local worked examples.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Design and publishing tools","item":"https://kit.chcbz.net/collections/print/"},{"@type":"ListItem","position":3,"name":"Map delivery coordinate checks","item":"https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html"}]}</script>
 <meta property="og:type" content="article">
@@ -14,11 +14,13 @@
 <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
+<style>main pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <main>
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/print/">Design and publishing tools</a> › <span aria-current="page">Map delivery coordinate checks</span></nav>
   <p><a href="/invitations/">Browse more worked examples</a></p>
   <h1>Find which coordinate convention changed in a map delivery</h1>
   <p>Start with one point, ring, arc, pixel or tile. The local examples do not request maps or inspect a complete dataset.</p>
+  <p>Working on a rejected tile request? <a href="#wmts-grid-and-layer-limits">Separate WMTS grid bounds from the layer's limits</a>.</p>
   <h2 id="longitude-span">The rectangle got much wider around the antimeridian</h2>
   <p>GeoJSON bbox <code>[177,-20,-178,-16]</code> covers five degrees of longitude, not 355 degrees. <a href="/tools/geojson-antimeridian-bbox-readback/#example">Try a point in the five-degree box</a>. For a simple ring that does not cross the antimeridian, <a href="/tools/geojson-polygon-ring-winding-review/#example">check closure and winding separately</a>.</p>
   <h3 id="turf-wrapped-bbox-shortcut">Turf says both sides of a wrapped bbox are outside</h3>
@@ -89,6 +91,15 @@ node turf-wrapped-bbox-reproduction.cjs</code></pre>
   <p><code>11/327/791</code> is an XYZ address. MBTiles uses the TMS row <code>1256</code> at that zoom and column. <a href="/tools/mbtiles-xyz-tms-row-readback/#example">Try row readback without opening a database</a>. Do not change the longitude order in the geometry to compensate for a row-direction error.</p>
   <p>If you have a point but no tile address yet, <a href="/tools/web-mercator-xyz-point-tile-readback/#example">find its XYZ tile first</a>. If the tiling scheme and address are already known, compare <a href="/tools/geopackage-tile-matrix-span-tieout/#example">the advertised matrix extent</a> instead of flipping rows or changing the requested zoom.</p>
   <p id="geopackage-tolerance-boundary">For a tolerance boundary check, enter extent <code>0,0,1,1</code>, both matrix and tile dimensions <code>1,1</code>, pixel size <code>1.1,0.9</code>, and absolute tolerance <code>0.1</code>. Both axes pass: the signed deltas are <code>0.1</code> and <code>-0.1</code>. Change the X pixel size to <code>1.100000000000000001</code> and only X fails. The tool compares the decimals you enter in the same CRS units, before any export or database rounding. It does not open the database or verify the actual tile coverage.</p>
+  <h2 id="wmts-grid-and-layer-limits">WMTS TileOutOfRange: check the grid before flipping rows</h2>
+  <p>From the rejected request, copy the layer, matrix set, exact matrix identifier, <code>TileRow</code> and <code>TileCol</code>. In the saved <code>GetCapabilities</code> response, find the matching <code>TileMatrix</code> dimensions and that layer’s matching <code>TileMatrixLimits</code>. Do not match by a numeric zoom suffix alone: another matrix set can use that suffix with a different CRS, origin, tile size, or width and height.</p>
+  <p>In the <a href="/tools/wmts-tile-matrix-limits-readback/#example">local WMTS limits checker</a>, use the three example requests for an 8 × 8 matrix, with layer rows 2–4 and columns 1–5, inclusive:</p>
+  <ol>
+    <li><code>TileRow=4, TileCol=5</code> is inside both, on the layer's edge.</li>
+    <li><code>TileRow=5, TileCol=5</code> is inside the matrix but outside the layer.</li>
+    <li><code>TileRow=8, TileCol=5</code> is outside the full matrix, whose last row is 7.</li>
+  </ol>
+  <p>A row flip changes the row, never the column. If the request also fails the column check, switching XYZ/TMS cannot fix that failure. Compare the client's grid and the server's grid, including CRS, origin, resolution, and matrix dimensions, before changing the template. See the <a href="https://docs.ogc.org/is/17-083r4/17-083r4.html#toc20">OGC matrix limit model</a> and <a href="https://maplibre.org/maplibre-style-spec/sources/#scheme">MapLibre's definition of scheme</a>. The checker compares supplied numbers only: it does not translate between grids, request a tile, or prove the server has one.</p>
   <h2 id="wms-request-order">The same EPSG:4326 extent gives a different WMS image after upgrade</h2>
   <p>WMS 1.1.1 would send <code>-74.1,40.5,-73.7,40.9</code> for the example rectangle, while WMS 1.3.0 uses <code>40.5,-74.1,40.9,-73.7</code>. <a href="/tools/wms-epsg4326-bbox-axis-preview/#example">Compare the parameter order</a> before editing the dataset. The preview does not contact the WMS server.</p>
   <h2 id="raster-and-arcs">Distinguish a raster origin from encoded vector coordinates</h2>
