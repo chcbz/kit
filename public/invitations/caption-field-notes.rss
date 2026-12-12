@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>WebVTT: when speaker brackets and literal entity text disappear</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</guid>
+      <pubDate>Sat, 12 Dec 2026 08:05:00 +0000</pubDate>
+      <description><![CDATA[<p>Both fictional tracks contain one cue from 1 to 3 seconds, but the raw track drops the bracketed speaker text and decodes a literal entity spelling. Compare the <a href="https://kit.chcbz.net/caption-preflight/literal-speaker-entity-raw.vtt">raw track</a> and the <a href="https://kit.chcbz.net/caption-preflight/literal-speaker-entity-escaped.vtt">escaped control</a>. The escaped track should read <code>A &amp; B &lt;sales&gt;: Type &amp;amp; literally.</code> Check the decoded text as well as cue count and timing.</p>]]></description>
+      <category>File troubleshooting</category>
+    </item>
+    <item>
       <title>When a picture cut moves, do the SRT timestamps need to move?</title>
       <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#picture-cut-control</link>
       <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#picture-cut-control</guid>
