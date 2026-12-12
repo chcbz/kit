@@ -7,24 +7,29 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
-      <title>Read back a literal tab inside a quoted CSV cell</title>
+      <title>Check a literal tab in a quoted CSV cell with Python</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter</guid>
       <pubDate>Sat, 12 Dec 2026 06:44:37 +0000</pubDate>
       <dc:creator>Hugh Chen</dc:creator>
       <category>Python standard library</category>
       <category>CSV diagnostics</category>
-      <description>Two fictional files use different delimiters but must decode to identical cells, including the leading zeros, the literal tab, and the comma in the first note. Download a local Python checker and both fixtures to establish a reference before comparing a clipboard preview.</description>
+      <description><![CDATA[
+        <p>Read the comma CSV and tab-separated TSV with Python's <code>csv.reader</code>, setting <code>delimiter</code> explicitly and opening text with <code>newline=""</code>. Both must return the ID <code>0007</code> and the note <code>part\t5, rev 2</code>, where <code>\t</code> represents one literal tab.</p>
+        <p>Put the <a href="https://kit.chcbz.net/collections/commerce/csv-quoted-tab-control.csv">CSV</a> and <a href="https://kit.chcbz.net/collections/commerce/tsv-quoted-tab-control.tsv">TSV</a> next to the <a href="https://kit.chcbz.net/collections/commerce/quoted-tab-readback.py">standard-library checker</a> and run <code>python3 quoted-tab-readback.py</code>. Expect two PASS lines. Swap the inputs via <code>--csv</code> and <code>--tsv</code> for the negative control. No dependency installation or upload.</p>
+      ]]></description>
     </item>
     <item>
-      <title>Read an empty Parquet file’s row groups with DuckDB SQL</title>
+      <title>Check Parquet row groups with PyArrow and DuckDB in Python</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts</guid>
       <pubDate>Sat, 12 Dec 2026 05:28:00 +0000</pubDate>
       <dc:creator>Hugh Chen</dc:creator>
       <category>DuckDB</category>
       <category>Parquet</category>
-      <description>Two read-only DuckDB queries distinguish a zero-group footer from one empty group and avoid counting the same row group once per column chunk. Includes a downloadable Python control.</description>
+      <description><![CDATA[
+        <p>Two empty Parquet files can both return zero rows and still have different footers. The <a href="https://kit.chcbz.net/collections/commerce/parquet-empty-row-groups.py">Python comparison</a> creates both in a temporary directory, then compares PyArrow <code>ParquetFile(...).metadata</code> with DuckDB <code>parquet_file_metadata</code>. Tested with PyArrow 21.0.0 and DuckDB 1.4.3. Expect zero groups from the DuckDB-written file and one empty group from the PyArrow-written file.</p>
+      ]]></description>
     </item>
     <item>
       <title>Find the extra CSV field after a quoted newline</title>
