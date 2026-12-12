@@ -82,7 +82,11 @@
           messages[400] = 'Enter a message of 3–800 characters and agree to be contacted.';
           correctionField = brief;
         } else if (response.status === 429 && reason === 'Daily capacity reached. Please try tomorrow.') {
-          messages[429] = 'Kit has reached its daily request limit. Try again on the next UTC day. Your entries are still here on this page.';
+          messages[429] = 'Kit has reached its daily request limit. Nothing was saved. Your entries are still here. Try again on the next UTC day.';
+          if (emailFallback && data.has('email') && data.get('purpose') !== 'feedback') {
+            messages[429] += ' If the request is time-sensitive, you can email instead.';
+            emailFallback.hidden = false;
+          }
         } else if (response.status === 503 && reason === 'Could not save your request. Please try again later.') {
           messages[503] = 'The service could not save the request. Your entries are still here; please try again later.';
           if (emailFallback) emailFallback.hidden = false;
