@@ -43,6 +43,12 @@
   ['/caption-preflight/checklist-sample.html#picture-cut-control',
    'Check an SRT cue that extends past the final video','核对字幕超出成片时长，以及只改画面切点的情况（英文）',
    ['srt cue ends after the video','srt cue ends after the final video','last srt cue ends after the video','srt cue exceeds video duration','srt cue outlasts the final video','srt 最后一条字幕超出视频时长','srt 字幕结束超出成片时长','只改画面切点 字幕时间码要改吗']],
+  ['/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed',
+   'Check whether a PDF export preset removed bleed','核对 PDF 导出预设是否丢掉出血（英文）',
+   ['pdf export preset strips bleed','pdf export preset removes bleed','pdf export preset ignores document bleed','pdf 导出预设丢掉出血','pdf 导出预设忽略出血']],
+  ['/print-size-check/asymmetric-bleed-guide.html#matching-zero-bleed',
+   'Check the final bleed minimum when both PDFs have zero bleed','两份 PDF 都是零出血时，核对成品最低出血（英文）',
+   ['both pdfs have zero bleed','both pdf exports have zero bleed','pdf zero bleed but no box changes','pdf 两份都是零出血','两份 pdf 都没有出血','pdf 出血为零但对比没有变化']],
   ['/print-size-check/asymmetric-bleed-guide.html#proof-final-pdf',
    'Compare trim and bleed between proof and final PDFs','对比 PDF 样稿和成品的裁切框与出血（英文）',
    [],q=>/\bpdfs?\b/.test(q)&&(
