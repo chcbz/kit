@@ -5,6 +5,7 @@
 <title>Spreadsheet export handoff: check dates and identifiers before importing · Kit</title>
 <meta name="description" content="Trace skipped rows after CSV import, locate multiline records, and catch repeated headers, shifted Excel dates or lost leading zeros with downloadable examples.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Spreadsheet export handoff","item":"https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html"}]}</script>
 <meta property="og:type" content="article">
 <meta property="og:title" content="Spot export problems that a row count can miss">
@@ -356,6 +357,7 @@ b,plain,extra</code></pre>
       <li><a href="csv-field-count-after-multiline.py" download>Download the standalone Python comparison</a> and run <code>python3 csv-field-count-after-multiline.py</code>. It checks the width against the header, records the physical start and end, then removes only the extra field as a control. No file input, dependencies or writes.</li>
     </ol>
     <p>The <a href="https://github.com/gohanlee/open-dev-toolkit/issues/56">public test request</a> asks that the wrong-width row be reported at physical line 4. A <a href="https://github.com/data-majster/opendemand/issues/57">different import report</a> describes losing a valid row when its quoted note crosses a newline. This comparison distinguishes those failure modes; it does not exercise either importer.</p>
+    <p><a href="/invitations/python-field-notes.rss">Subscribe to runnable Python examples (RSS)</a>.</p>
   </section>
   <section aria-labelledby="csv-integer-composite-key">
     <h3 id="csv-integer-composite-key">Check whether casting just one component creates a composite-key collision</h3>

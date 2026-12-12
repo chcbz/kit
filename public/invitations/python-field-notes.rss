@@ -7,6 +7,19 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Find the extra CSV field after a quoted newline</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-wrong-field-count-after-multiline</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-wrong-field-count-after-multiline</guid>
+      <pubDate>Sat, 12 Dec 2026 04:31:16 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python standard library</category>
+      <category>CSV diagnostics</category>
+      <description><![CDATA[
+        <p>Python's strict CSV reader parses all three records, yet one row has more fields than the header. The valid quoted row spans physical lines 2–3; the extra field belongs to record 3 on physical line 4.</p>
+        <p><a href="https://kit.chcbz.net/collections/commerce/csv-field-count-after-multiline.py">Download the in-memory Python comparison</a>. It checks each record's start line, end line and width, then removes only the extra field as a control. No dependencies, uploads, or input files.</p>
+      ]]></description>
+    </item>
+    <item>
       <title>Read back existing TSV values after a pandas append</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-append-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-append-readback</guid>
