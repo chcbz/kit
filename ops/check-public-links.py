@@ -16,6 +16,8 @@ TOPIC_FEED_ENTRIES = {
                               'collections/commerce/soft-404-after-migration.html'),
     'caption-field-notes': ('caption-preflight/index.html', 'caption-preflight/checklist-sample.html'),
     'bookkeeping-field-notes': ('receipt-gap-review/index.html', 'receipt-gap-review/month-end-receipt-exercise.html'),
+    'python-field-notes': ('collections/commerce/csv-duplicate-header-case.html',
+                           'collections/commerce/spreadsheet-export-readback.html'),
 }
 ALTERNATE = {
     'mixed-case-example': 'supplier-case-order',

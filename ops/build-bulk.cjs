@@ -4466,6 +4466,9 @@ const unmeasuredOwnedGuideBookmarks=new Set([
   '/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash',
   '/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'
 ]);
+const unmeasuredOwnedToolBookmarks=new Set([
+  '/tools/parquet-row-group-count-tieout/#empty-row-groups',
+]);
 let ownedTaggedLinks=0,ownedBareLinks=0,ownedGuideLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
   const source=fs.readFileSync(path.join(ROOT,'public',file),'utf8');
@@ -4483,8 +4486,9 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
     ownedBareLinks++;
     if(checkedOwnedLocations.has(href))continue;
     checkedOwnedLocations.add(href);
-    if(ownedLandingMessage(href,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']]))
-      fail(file,'analytics does not admit the exact public bookmark: '+href);
+    const expected=unmeasuredOwnedToolBookmarks.has(href)?'[]':JSON.stringify([['kit-ga-v1',id,'page_view']]);
+    if(ownedLandingMessage(href,id)!==expected)
+      fail(file,'unexpected analytics behavior for the exact public bookmark: '+href);
   }
   for(const [,href,route] of source.matchAll(/(?:href="|<link>)(?:https:\/\/kit\.chcbz\.net)?((\/(?!\/)[a-z0-9/.-]+)#[a-z0-9-]+)(?=["<])/g)){
     const id=guideIdsByRoute.get(route);

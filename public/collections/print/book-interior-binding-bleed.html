@@ -29,6 +29,13 @@
 <li>Select Run. Page 2 should report that the viewing left edge is <em>outside</em> and has 0 pt of bleed; the right edge is <em>inside</em> and has 9 pt. The rotated third page has the expected bleed geometry. Page 4 has no declared TrimBox and BleedBox, so it remains unchecked.</li>
 </ol>
 <p>For a countercheck, choose <strong>Right</strong> as the first inside edge and run again: page 1 now fails. This proves that changing the first-edge choice changes the interpretation, not the PDF. Restore Left before comparing the example with your own report.</p></section>
+<section id="local-pdf"><h2>Check an actual PDF export</h2>
+<ol>
+<li><a href="/tools/pdf-bound-interior-bleed-preflight/">Open the checker without the example</a>, choose <strong>Enable PDF reader</strong>, and select the exported PDF. To rehearse, <a href="/collections/print/pdf-bound-interior-bleed-example.pdf" download>download the same four-page fictional interior PDF</a> (it contains no artwork).</li>
+<li>Choose <strong>Read page boxes</strong>. After switching from an example, any untouched sample settings are cleared. If you edited a setting while experimenting, the tool keeps it: confirm every field for the file you just opened.</li>
+<li>Choose the edge nearest the binding on the first physical page. Enter all four minimums from the printer and an inside maximum only if specified. For the fictional PDF only, enter <strong>Left</strong>, <code>0,3,3,3</code>, and <code>0</code> to match the result above. Choose <strong>Run</strong> and compare the page findings.</li>
+</ol></section>
+<section id="export-size-before-bleed"><h2>Before adjusting a bleed edge, check the exported page size</h2>
 <section id="export-size-before-bleed"><h2>Before adjusting a bleed edge, check the exported page size</h2>
 <p>To enter a bleed limit from an inch-based job ticket, add <code>in</code> to that edge’s value in the checker: <code>0.125 in</code> is exactly <code>3.175 mm</code> (9 PDF points). A number without a unit is millimetres. Enter each edge’s own limit; the exported page-size allowance below is not an inside-edge requirement.</p>
 <p>For a KDP paperback interior with bleed, the <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6">published page-size formula</a> adds 0.125 in to trim width and 0.25 in to trim height. A 6 × 9 in trim therefore calls for a 6.125 × 9.25 in exported page (441 × 666 pt). A 432 × 648 pt page is still 6 × 9 in; report the page-size difference before diagnosing the mirror direction. Use your printer’s own formula for other jobs.</p>

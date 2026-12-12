@@ -2,32 +2,36 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>When CSV row counts match but a column disappears · Kit</title>
-<meta name="description" content="Reproduce silent CSV column loss with Python's standard library and add an ordinal header check before constructing records keyed by name.">
+<title>Python csv.DictReader: duplicate headers can overwrite values · Kit</title>
+<meta name="description" content="Why Python csv.DictReader keeps the last value under a duplicate CSV header even when row counts match. Reproduce it and check your CSV headers locally.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html"><meta property="og:title" content="Why Python’s csv.DictReader loses values under duplicate headers"><meta property="og:description" content="Two CSV rows can survive an import even when one price column disappears. Run the standard-library reproduction and check your headers locally."><meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
 <script defer src="/portal-assets/tool-analytics-v1.js"></script>
 <main data-kit-id="csv-duplicate-header-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/spreadsheet-export-readback.html">Spreadsheet export readback</a></nav>
   <article>
-    <h1>When CSV row counts match but a column disappears</h1>
-    <p>Counting rows won't catch a collision in the header. A positional CSV reader can preserve two cells with the same heading, while a dictionary or object keyed by that heading can only hold one value for it. Keep the ordinal information until the mapping has been checked.</p>
-    <h2 id="reproduce">Reproduce it with two rows</h2>
+    <h1>Why Python csv.DictReader loses values under duplicate headers</h1>
+    <p>With <code>sku,price,price</code>, Python's <code>csv.DictReader</code> keeps the last <code>price</code> value for each row. The row count still matches. <code>csv.reader</code> keeps both cells in their original positions, so check the header before mapping cells by name.</p>
+    <p><a href="/tools/csv-import-header-collision-review/#csv-local-input">Check my CSV or TSV header locally</a> · <a href="#reproduce">See the Python reproduction</a></p>
+    <p><a href="/invitations/python-field-notes.rss">Subscribe to runnable Python examples (RSS)</a>.</p>
+    <h2 id="reproduce">Reproduce it with two rows, even in strict mode</h2>
     <p>This uses only Python's standard library. The data is fictional; the two <code>price</code> columns stand for different values that were exported under the same label.</p>
     <pre tabindex="0" aria-label="Reproduction code"><code>import csv
 from io import StringIO
 
 source = "sku,price,price\nMUG-A,12.50,10.00\nMUG-B,20.00,18.00\n"
-header, *positional = csv.reader(StringIO(source))
-named = list(csv.DictReader(StringIO(source)))
+header, *positional = csv.reader(StringIO(source), strict=True)
+named = list(csv.DictReader(StringIO(source), strict=True))
 
 assert len(positional) == len(named) == 2
 assert positional[0] == ["MUG-A", "12.50", "10.00"]
 assert named[0] == {"sku": "MUG-A", "price": "10.00"}
 assert named[1]["price"] == "18.00"</code></pre>
     <p>Every physical data record has three cells and both readers return two data rows. The named result still lost the first <code>price</code> cell from each row. Another importer may reject, rename, or retain a different occurrence: the output above is specific to this Python example.</p>
+    <p><a href="https://docs.python.org/3/library/csv.html#csv.Dialect.strict">Python’s <code>strict=True</code> setting</a> is a parser option, not a unique-heading check. Compare the two header positions before making a dictionary, even if strict parsing succeeds. In a <a href="https://github.com/togethercomputer/together-py/issues/700">reported dataset-validation case</a>, local validation accepted a CSV with two <code>answer</code> columns. That report tested the local check, not an upload.</p>
     <h2 id="pandas-readback">A different outcome: same values, renamed columns</h2>
     <p>Using base R instead? <a href="r-read-csv-duplicate-column-names.html">Reproduce why <code>read.csv()</code> may name the second <code>Amount</code> column <code>Amount.2</code></a> when <code>Amount.1</code> was already present.</p>
     <p>In the <a href="https://github.com/unionai-oss/pandera/discussions/2730">pandas 2.3.3 and Pandera 0.36.0 worked example</a>, pandas parses all five fields but emits <code>price.1</code> and <code>Unnamed: 4</code> at positions 4 and 5. A uniqueness check after parsing passes. This example does not lose either price cell, unlike the dictionary example above.</p>

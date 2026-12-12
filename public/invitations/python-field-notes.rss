@@ -103,14 +103,14 @@ print(from_csv(at_header(), delimiter=";").field_names)</code></pre>
       <dc:creator>Hugh Chen</dc:creator>
       <category>Python standard library</category>
       <description><![CDATA[
-        <p>The same CSV record can contain three cells in a positional read but only two keys in a named read. No record disappears.</p>
+        <p>The same CSV record can contain three cells in a positional read but only two keys in a named read, even with strict parsing enabled. No record disappears.</p>
         <pre><code>import csv
 from io import StringIO
 
 data = "sku,price,price\nMUG-A,12.50,10.00\n"
-print(list(csv.reader(StringIO(data)))[1])
-print(next(csv.DictReader(StringIO(data))))</code></pre>
-        <p>The positional result keeps both prices. The dictionary has one <code>price</code> key with <code>10.00</code>. Check for duplicate names before mapping by name, and compare both intended values in the destination.</p>
+print(list(csv.reader(StringIO(data), strict=True))[1])
+print(next(csv.DictReader(StringIO(data), strict=True)))</code></pre>
+        <p>The positional result keeps both prices. The dictionary has one <code>price</code> key with <code>10.00</code>. <a href="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#guard">Check the original heading before mapping by name</a>, then compare both intended values in the destination.</p>
       ]]></description>
     </item>
     <item>
