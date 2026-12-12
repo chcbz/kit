@@ -47,6 +47,15 @@ On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the s
 
 To check public search delivery without signing in, run `node ops/check-search-public-serve.cjs`. It compares a small set of live pages, robots.txt, and the sitemap across ordinary and search crawler User-Agent headers. This does not check actual crawler visits, indexing, or rankings.
 
+Before replacing the production sitemap, save a fresh copy of
+`https://kit.chcbz.net/sitemap.xml` outside the checkout and run
+`KIT_SITEMAP_BASELINE=/absolute/path/published.xml bash ops/build-site.sh` in
+an isolated staging checkout. The release check fails on lost URLs and
+missing or older editorial dates. For a sitemap-only candidate, run
+`python3.11 ops/check-sitemap-release.py /absolute/path/published.xml /absolute/path/candidate.xml`
+before copying it to production. A reviewed retirement may be listed explicitly
+with `--expect-removed <canonical-url>`; the option does not waive date checks.
+
 To regression-test the built directory search with Playwright and Chromium installed, serve the rebuilt site on loopback and run `KIT_GUIDE_ORIGIN=http://127.0.0.1:8080 node portal/check-worked-guide-search.cjs`. This exercises both languages, exact guide links, offline typing, and searches that must not match.
 
 ## Contributing

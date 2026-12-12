@@ -503,6 +503,9 @@ if manifest.exists() and not args.directories_only:
    ET.SubElement(ET.SubElement(root,tag('url')),tag('loc')).text=guide_url
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-10',
+  'https://kit.chcbz.net/collections/commerce/inventory-handoff.html':'2026-12-08',
+  'https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html':'2026-12-12',
   'https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/':'2026-12-12',
   'https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html':'2026-12-12',
@@ -588,7 +591,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/flac-streaminfo-md5-handoff-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/catalog-gtin-normalized-sharing-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/xml-namespace-expanded-name-readback/':'2026-12-07',
-  'https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html':'2026-12-07',
+  'https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html':'2026-12-10',
   'https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/csv-money-integer-scale-readback/':'2026-12-07',
   'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-12',
