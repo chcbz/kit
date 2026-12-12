@@ -1,0 +1,30 @@
+FILLABLE PDF — RECIPIENT-VIEWER KEYBOARD HANDOFF
+Keep this record locally. Use a blank copy and do not record field values.
+
+PDF revision or non-sensitive reference:
+Approved field list / design reference:
+Intended viewer, version and OS:
+Viewer, version and OS actually tested:
+Physical pages and focusable controls in scope:
+How focus entered the document (keyboard only):
+
+EXPECTED ORDER (from the approved source, not from the PDF under test)
+Add one line per stop: position | physical page | section | label or control
+
+OBSERVED ORDER
+Add one line per stop: position | physical page | section | actual label/control
+Note unexpected stops. Keep the real order; do not insert a placeholder stop.
+
+PASS BOUNDARY
+First stop:
+Last observed stop:
+Why the pass ended (exited / wrapped / stopped early / did not enter):
+
+RESULT
+Scope tested: complete within stated scope / partial / not tested
+Findings: position difference / unexpected stop / not reached / none observed
+Write the affected position, page or section, and how to repeat the observation:
+
+Retest reference (new PDF revision or a new viewer needs a separate record):
+This record is not a finding about a different viewer, PDF reading order,
+screen-reader behavior, or WCAG/PDF-UA conformance.

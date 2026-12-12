@@ -14,7 +14,7 @@
 <main>
   <nav aria-label="Related pages"><a href="/collections/print/">Print and PDF tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check the Tab order of a fillable PDF</h1>
-  <p>If Tab jumps to the wrong field in a fillable PDF, compare the intended order with the focus you actually see in the recipient’s PDF viewer. These two blank forms have the same layout and different tab settings. No accounts, uploads, or completed forms are required. <a href="#viewer-observation">See what Chromium did</a> or <a href="#tab-order-worksheet">get the blank worksheet</a>.</p>
+  <p>If Tab jumps to the wrong field in a fillable PDF, compare the intended order with the focus you actually see in the recipient’s PDF viewer. These two blank forms have the same layout and different tab settings. No accounts, uploads, or completed forms are required. <a href="#viewer-observation">See what Chromium did</a> or <a href="#recipient-viewer-handoff">record a recipient-viewer check</a>.</p>
   <h2>Download two forms with the same four fields</h2>
   <ul>
     <li><a href="fictional-pdf-tab-columns.pdf" download>Download the column-order PDF</a>. Its page requests column order.</li>
@@ -40,6 +40,12 @@
     <li>Compare against the approved sequence. Record differences by PDF page and stop number, and keep a different log for each viewer. Leave the training fields empty and don't save a filled copy.</li>
   </ol>
   <p id="tab-order-worksheet"><a href="pdf-form-tab-order-worksheet.csv" download>Download the Tab-order worksheet (CSV)</a>. It contains the four expected stops and empty observation columns. Fill it locally. Use the note column to distinguish a skipped field, unexpected stop, or different order.</p>
+  <section id="recipient-viewer-handoff">
+    <h2>Hand off a check in the recipient’s PDF viewer</h2>
+    <p><a href="pdf-form-keyboard-handoff.txt" download>Download the blank keyboard handoff record (TXT)</a>. Use one record per PDF revision and viewer. Unlike the practice CSV, it has no fixed number of stops.</p>
+    <p>Before touching the tested form, take the expected focus order from the approved design or a separate field list. For repeated labels, use the section and physical page to identify each stop. Start with the blank delivered file, and use the keyboard to enter the document. Record the first in-document stop and continue until focus leaves the form or returns to an already recorded stop. Include expected links and other focusable controls if they are in scope. A jump back before reaching all expected stops is a finding, not proof that those stops were absent from the PDF.</p>
+    <p>If you stop early, write <strong>partial</strong> and record where you stopped. If you only inspected page settings or used a different viewer, keep that as a separate note; leave the recipient-viewer result <strong>not tested</strong>. Use a new record for a retest after changes, and don’t include field values, signed files or personal details.</p>
+  </section>
   <h2>What this exercise does not verify</h2>
   <p>If the final export should no longer be editable, <a href="pdf-flatten-field-readback.html">check field removal and visible value retention separately</a>. A missing Tab stop in an exported copy is not proof that the filled value survived.</p>
   <p>Keyboard focus order is distinct from text extraction, reading order, page labels, and screen-reader output. This exercise does not inspect your PDF, repair tags or fields, or certify WCAG or PDF/UA compliance. See <a href="https://www.w3.org/WAI/WCAG22/Techniques/pdf/PDF3">W3C's PDF3 test procedure</a> and <a href="https://helpx.adobe.com/acrobat/using/creating-accessible-pdfs.html">Adobe's guidance for setting and testing tab order</a>. For a different task, <a href="pdf-text-extraction-proof.html">check the text extracted from a PDF</a>.</p>

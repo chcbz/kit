@@ -1,0 +1,4 @@
+source_page,clickable_element,old_link_target,approved_destination,link_after_edit,observed_final_destination,disposition
+https://shop.invalid/journal/rug-care,hero banner,https://shop.invalid/old-rug,https://shop.invalid/rugs/wool,https://shop.invalid/rugs/wool,https://shop.invalid/rugs/wool,verified
+https://shop.invalid/journal/rug-care,inline Shop wool rugs link,https://shop.invalid/old-rug,https://shop.invalid/rugs/wool,https://shop.invalid/rugs/wool,https://shop.invalid/,recheck wrong destination
+https://shop.invalid/journal/size-guide,sidebar banner,https://shop.invalid/retired-size-chart,,,,hold pending owner approval

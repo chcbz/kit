@@ -155,7 +155,25 @@ const origin = 'https://kit.chcbz.net';
     assert.equal(rows.length,7);
     assert.ok(rows.slice(1).every(row=>row.includes('.invalid')&&row.endsWith(',,')));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+    await open(origin+'/invitations/');
+    const pilots=page.getByRole('navigation',{name:'Proposed pilot samples'});
+    assert.deepEqual(await pilots.getByRole('link').allTextContents(),[
+      'Bookkeeping receipt-gap sample — US$29','Shopify redirect review sample — US$19',
+      'Print listing-size guide sample — US$15','Subtitle checklist sample — US$19','One-path staging QA report — US$75',
+    ]);
+    const openDownload=async (target,name,source)=>{
+      await open(origin+'/invitations/');
+      await page.locator('a[href="'+target+'"]').first().click();
+      await page.waitForURL(origin+target);
+      const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name,exact:true}).click()]);
+      assert.deepEqual(await fs.readFile(await download.path()),await fs.readFile(path.join(root,source)));
+    };
+    await openDownload('/redirect-desk/signoff-invite.html#editor-link-repair','Download a fictional before-and-after report (CSV)','redirect-desk/editor-link-repair-example.csv');
+    await openDownload('/collections/print/pdf-form-tab-order-check.html#recipient-viewer-handoff','Download the blank keyboard handoff record (TXT)','collections/print/pdf-form-keyboard-handoff.txt');
+    await open(origin+'/invitations/');
+    const [printWorksheet]=await Promise.all([page.waitForEvent('download'),page.locator('a[href="/tools/threemf-single-mesh-unit-envelope/print-handoff-record.txt"]').click()]);
+    assert.deepEqual(await fs.readFile(await printWorksheet.path()),await fs.readFile(path.join(root,'tools/threemf-single-mesh-unit-envelope/print-handoff-record.txt')));
     assert.deepEqual(missing,[]);
-    console.log('Ten staged paths passed at 360px, without reaching any external collector or analyzed URL.');
+    console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

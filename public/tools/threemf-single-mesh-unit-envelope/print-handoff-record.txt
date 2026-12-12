@@ -1,0 +1,29 @@
+3MF handoff evidence worksheet — Hugh Chen / Kit
+
+One record per delivered project revision and receiving printer profile.
+Use an agreed acceptance brief; do not approve a print from this sheet alone.
+Statuses: MATCH, DIFFERENCE, NOT CHECKED, OUTSIDE TOOL SCOPE.
+Record outstanding checks separately. Do not upload your completed worksheet.
+
+Package/revision reference:
+Receiving printer/profile and slicer version:
+Independent brief for X/Y/Z in mm; permitted difference per axis:
+
+1. Model dimensions — status:
+   Declared or default model unit:
+   Observed X/Y/Z in mm:
+   Axes outside tolerance:
+   Use Kit only for the supported single local build mesh.
+   Assemblies, transformed builds and required extensions need another reader.
+
+2. Receiver slicer rehearsal — status:
+   Reopens as delivered without repainting, remapping or repair:
+   Material/colour assignments, orientation, supports and profile:
+   Confirm preset and filament changes are expected, not automatic fixes.
+
+3. Physical test on this profile — status:
+   Printed sample and evidence reference:
+   Measured size, fit, visible colour boundaries and moving parts, if applicable:
+   A file match or slicer screenshot is not physical test evidence.
+
+Unresolved changes and next verification:
