@@ -2409,6 +2409,7 @@ function page(t,theme,category,bundle,runner){
 <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery">
 ${t.id==='linear-barcode-quiet-zone-proof'?'<script defer src="barcode-result-focus-v1.js"></script>':''}
 ${t.id==='catalog-capture-product-link-review'?'<script defer src="catalog-capture-result-focus-v1.js"></script>':''}
+${t.id==='pcb-placement-coordinate-readback'?'<script defer src="pcb-placement-result-focus-v1.js"></script>':''}
 ${t.id==='sqlite-csv-destination-column-review'?'<script defer src="sqlite-csv-destination-result-focus-v1.js"></script>':''}
 ${t.id==='csv-record-physical-line-locator'?'<script defer src="csv-line-locator-result-focus-v1.js"></script>':''}
 ${t.id==='srt-webvtt-export'?'<script defer src="srt-webvtt-result-focus-v1.js"></script>':''}
@@ -2988,6 +2989,8 @@ for(const [file,count,theme,category,zhCategory] of configs){
           'Coded raster: '+fields.width+' × '+fields.height+'\n'+
           'pasp hSpacing:vSpacing: '+fields.hspace+':'+fields.vspace+'\n'+t.run(fields)+'\n');
     }
+    if(t.id==='pcb-placement-coordinate-readback')
+      artifacts.set('tools/'+t.id+'/pcb-placement-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/pcb-placement-result-focus.js')));
     if(t.id==='catalog-capture-product-link-review'){
       artifacts.set('tools/'+t.id+'/catalog-capture-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/catalog-capture-result-focus.js')));
       artifacts.set('tools/'+t.id+'/blank-capture.csv','product_name,price,product_url\r\n');
