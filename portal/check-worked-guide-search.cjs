@@ -2,6 +2,9 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','hire someone to review an existing Shopify redirect CSV','找人审核现有 Shopify 跳转 CSV','/redirect-desk/sample-review.html#review-scope'],
+ ['commerce','quote for a Shopify redirect map review','Shopify 迁店跳转表审核报价','/redirect-desk/sample-review.html#review-scope'],
+ ['media','paid reusable SRT delivery checklist','可复用 SRT 交付清单报价','/caption-preflight/checklist-sample.html#checklist-pilot'],
  ['print','PDF to Excel same row count but missing files','PDF 转 Excel 漏文件','/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage'],
  ['print','match PDF filenames to Excel rows','PDF 导出到 Excel 文件名对不上','/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage'],
  ['commerce','Cloudflare Bulk Redirects CSV with no header','Cloudflare 批量重定向 CSV 不要表头','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],

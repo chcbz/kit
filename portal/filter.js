@@ -83,6 +83,19 @@
   ['/collections/commerce/variant-media-and-catalog-prices.html#supplier-sku-child-probe',
    'Test whether the importer reads the XML SKU child or attribute','核对导入器读取 XML SKU 子元素还是属性（英文）',
    ['xml sku child or attribute','supplier xml sku child vs attribute','xml sku 子元素还是属性','供应商 xml sku 子元素和属性同名']],
+  ['/redirect-desk/sample-review.html#review-scope',
+   'Ask about a US$19 review of an existing Shopify redirect map','咨询现有 Shopify 跳转表的 19 美元人工复核（英文）',
+   [],q=>/\bshopify\b/.test(q)&&/\bredirects?\b|跳转|重定向/.test(q)&&
+    /\b(?:csv|map)\b|跳转表|重定向表/.test(q)&&
+    /\b(?:review|audit|validate|validation)\b|审核|复核|验收/.test(q)&&
+    /\b(?:hire|paid|quote|fixed price|human review|manual review)\b|付费|报价|找人|人工/.test(q)&&
+    !/\b(?:free|cloudflare|crawl\w*|live urls?|create|build|generate)\b|免费|爬取|建表|生成/.test(q)],
+  ['/caption-preflight/checklist-sample.html#checklist-pilot',
+   'Ask about a US$19 reusable English SRT delivery checklist','咨询可复用英文 SRT 交付清单（19 美元，英文）',
+   [],q=>/\bsrt\b/.test(q)&&/\bchecklist\b|清单/.test(q)&&
+    /\b(?:reusable|recurr\w*|weekly|delivery brief|adapt\w*|our)\b|复用|每周|交付规范|定制/.test(q)&&
+    /\b(?:hire|paid|quote|fixed price)\b|付费|报价|找人/.test(q)&&
+    !/\b(?:free|translat\w*|transcri\w*|repair)\b|免费|翻译|转录|修复/.test(q)],
   ['/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot',
    'Ask about a US$75 QA report for one staging flow','咨询单条预发布流程的 75 美元 QA 报告（英文）',
    [],q=>/\b(?:staging|pre release|pre launch)\b|预发布|测试环境/.test(q)&&
