@@ -13,6 +13,9 @@ const fixtures=[
  ['commerce','Tabularis CSV duplicate column name after automatic rename','Tabularis CSV 导入自动改名后重复列','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
  ['commerce','CSV import generated suffix duplicates an existing column','CSV 导入自动加后缀导致列名重复','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
  ['commerce','CSV preview automatic rename causes duplicate headers','CSV 预览生成的后缀和现有表头冲突','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
+ ['commerce','Why does R read.csv import automatically rename duplicate column names?','R 语言导入 CSV 自动重命名重复列名','/collections/commerce/r-read-csv-duplicate-column-names.html#reproduce'],
+ ['commerce','read.csv turns Amount into Amount.2','read.csv 把第二个 Amount 改成 Amount.2','/collections/commerce/r-read-csv-duplicate-column-names.html#reproduce'],
+ ['commerce','base R read.csv check.names FALSE duplicate headers','R read.csv check.names FALSE 保留重复表头','/collections/commerce/r-read-csv-duplicate-column-names.html#reproduce'],
  ['commerce','empty Parquet file zero row groups','Parquet 没有行组还是有一个空行组','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['commerce','Read Parquet footer row counts with DuckDB','DuckDB 如何读取 Parquet 页脚行数','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['media','the last SRT cue ends after the video','SRT 最后一条字幕超出视频时长','/caption-preflight/checklist-sample.html#picture-cut-control'],
@@ -74,6 +77,8 @@ const fixtures=[
   });
   const selected=process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'
    ?fixtures.filter(([, , ,target])=>/#(?:served-format-not-url|served-vtt-check|cdn-captions|one-digit-webvtt-hour)$/.test(target))
+   :process.env.KIT_GUIDE_TEST_CASE==='base-r-header-repair'
+    ? fixtures.filter(([, , ,target])=>target.endsWith('r-read-csv-duplicate-column-names.html#reproduce'))
    :process.env.KIT_GUIDE_TEST_CASE==='tabularis-csv-suffix'
     ? fixtures.filter(([, , ,target])=>target.endsWith('#tabularis-csv-suffix')) : fixtures;
   for(const [category,en,zh,target] of selected)for(const [prefix,query] of [['',en],['/zh',zh]]) {
@@ -98,6 +103,23 @@ const fixtures=[
     await page.waitForURL(origin+target);
     assert.equal(await page.locator(new URL(origin+target).hash).count(),1);
    }
+  }
+  if(process.env.KIT_GUIDE_TEST_CASE==='base-r-header-repair'){
+   for(const prefix of ['', '/zh']){
+    await context.setOffline(false);
+    await page.goto(origin+prefix+'/collections/commerce/');
+    assert.equal(await page.locator('a.guide[href*="r-read-csv-duplicate-column-names.html"]').count(),1);
+    await context.setOffline(true);
+    const target=page.locator('#related-worked-guides a[href*="r-read-csv-duplicate-column-names.html"]');
+    await page.getByRole('searchbox').fill('read.csv duplicate headers');
+    assert.equal(await target.count(),1);
+    for(const query of ['read_csv duplicate headers','read.csv semicolon delimiter','duplicate CSV headers','Tabularis CSV duplicate column name','pandas read_csv duplicate columns','check.names FALSE','Amount.2','CSV 导入重复表头','R 语言 CSV 分隔符']){
+     await page.getByRole('searchbox').fill(query);
+     assert.equal(await target.count(),0,query);
+    }
+   }
+   console.log('Three R heading repair phrase pairs across both homepages and Commerce directories; read.csv/read_csv switch and eighteen exclusions.');
+   return;
   }
   await page.goto(origin+'/');
   for(const prefix of ['', '/zh']){
