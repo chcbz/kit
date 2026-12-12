@@ -39,6 +39,7 @@
 !/ops/build-wav-channel-id-slate.cjs
 !/ops/csv-header-runtime.cjs
 !/ops/check-csv-source-parity-browser.cjs
+!/ops/check-delivery-source-parity-browser.cjs
 !/ops/check-print-source-parity-browser.cjs
 !/ops/test_sitemap_release.py
 !/ops/check-gdal-world-file-sidecar.py

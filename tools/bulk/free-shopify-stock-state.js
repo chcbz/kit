@@ -204,6 +204,25 @@ const policySnapshotSample={data:{productVariants:{pageInfo:{hasNextPage:true},n
  {id:'gid://shopify/ProductVariant/102',inventoryPolicy:'CONTINUE',inventoryQuantity:0,inventoryItem:{tracked:true}},
  {id:'gid://shopify/ProductVariant/101',inventoryPolicy:'DENY',inventoryQuantity:3,inventoryItem:{tracked:true}}
 ]}}};
+const restoreIds=['gid://shopify/ProductVariant/91001','gid://shopify/ProductVariant/91002'];
+const restorePlan=restoreIds.map((id,i)=>({id,policy:i?'DENY':'CONTINUE'}));
+const restoreSnapshot=policies=>({data:{productVariants:{
+ pageInfo:{hasNextPage:false},nodes:restoreIds.map((id,i)=>({
+  id,inventoryPolicy:policies[i],inventoryQuantity:0,inventoryItem:{tracked:true}
+ }))
+}}});
+const policyRestoreFixtures=Object.fromEntries(Object.entries({
+ approved:restorePlan,
+ stuck:restoreSnapshot(['DENY','DENY']),
+ sibling:restoreSnapshot(['CONTINUE','CONTINUE']),
+ restored:restoreSnapshot(['CONTINUE','DENY'])
+}).map(([name,value])=>[name,JSON.stringify(value,null,2)]));
+const restoreFixtureSignature=raw=>{
+ if(typeof raw!=='string'||raw.length>4096)return '';
+ try{return JSON.stringify(JSON.parse(raw.replace(/^\uFEFF/,'')));}catch{return '';}
+};
+const restorePlanSignature=restoreFixtureSignature(policyRestoreFixtures.approved);
+const restoreCaptureSignatures=new Set(['stuck','sibling','restored'].map(name=>restoreFixtureSignature(policyRestoreFixtures[name])));
 function readPolicyJson(raw,label){
  if(typeof raw!=='string'||!raw.trim()||raw.length>160000)throw Error('Supply '+label+' JSON within 160,000 characters.');
  try{return JSON.parse(raw.replace(/^\uFEFF/,''));}catch{throw Error('Invalid '+label+' JSON.');}
@@ -326,6 +345,11 @@ globalThis.KitPack=[{
  zhDesc:'按变体 ID 将批准的拒绝缺货销售／继续销售设置与 Shopify 已保存响应对照，找出不符或未核实设置。不连接后台、不改库存、不测试结账。',
  fields:[['approved','Approved variant IDs and policies JSON',JSON.stringify(policyPlanSample,null,2),'area'],
   ['capture','One captured Shopify productVariants response JSON',JSON.stringify(policySnapshotSample,null,2),'area']],
+ policyRestoreFixtures,
+ acceptsJsonArray:true,
+ isFictionalRun({approved,capture}){
+  return restoreFixtureSignature(approved)===restorePlanSignature&&restoreCaptureSignatures.has(restoreFixtureSignature(capture));
+ },
  evidence:['https://shopify.dev/docs/api/admin-graphql/latest/enums/ProductVariantInventoryPolicy','https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant',
   'https://github.com/microsoft/BCApps/issues/10758','https://github.com/Shopify/hydrogen-v1/issues/2395'],
  offlineInvalid:{key:'capture',value:'{}'},

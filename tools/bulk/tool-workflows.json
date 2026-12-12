@@ -1,4 +1,12 @@
 {
+  "odoo-external-id-model-scope-review": {
+    "field": "registry",
+    "sample": "external_id\tmodel\n__export__.template_01\tproduct.template\n__export__.product_variant_01\tproduct.product\n__export__.ambiguous_01\tproduct.product\n__export__.ambiguous_01\tproduct.template",
+    "steps": [
+      "Keep every registry row for an exact qualified identifier, even if two rows list the same model. Removing duplicates can hide an ambiguous snapshot.",
+      "If a registry identifier is ambiguous, check the original rows in the target database before proceeding. Do not choose a match by model or suffix alone."
+    ]
+  },
   "stock-count-variance": {
     "field": "csv",
     "sample": "bin,sku,system,counted\nA1,CUP,10,8\nB1,CUP,4,4\nC1,PEN,5,6",
@@ -3483,8 +3491,8 @@
     "field": "flow",
     "sample": "vertical",
     "steps": [
-      "Record the main scroll direction and measure the viewport and non-excepted content on the cross axis in the same browser state.",
-      "If the measurement is not at the reference dimension or overflow is reported, recheck the affected layout before drawing conclusions."
+      "Record browser, zoom, direction, viewport and content extent for one state. Run the check separately for an open menu or dialog; 200% zoom alone does not establish 320 CSS px.",
+      "Try the fictional 320 px viewport and 348 px content sample: it reports 28 CSS px overflow. Change both to 390: no overflow is reported, but that is not the reference width. Check keyboard access separately."
     ]
   },
   "bank-csv-monthly-date-shift-review": {

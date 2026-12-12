@@ -1,0 +1,108 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const {chromium} = require(process.argv[2] || 'playwright');
+const root = path.resolve(process.argv[4] || 'public');
+const origin = 'https://kit.chcbz.net';
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.argv[3]});
+  try {
+    const ctx = await browser.newContext({viewport:{width:360,height:640}});
+    await ctx.addInitScript(() => {
+      Object.defineProperty(navigator,'doNotTrack',{value:'1'});
+      window.realRuns=0;
+      document.addEventListener('kit:real-tool-run',() => window.realRuns++,true);
+    });
+    const missing=[];
+    await ctx.route('**/*', async route => {
+      const u = new URL(route.request().url());
+      if(u.origin!==origin||route.request().method()!=='GET'||u.pathname.startsWith('/api/')) return route.abort();
+      const file = path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+      assert.ok(file.startsWith(root+path.sep));
+      try { await fs.access(file); }
+      catch { missing.push(u.pathname); return route.abort(); }
+      return route.fulfill({path:file});
+    });
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(6000);
+    const tool=slug => origin+'/tools/'+slug+'/';
+    const open=async url=>assert.equal((await page.goto(url)).status(),200);
+    const field=id=>page.locator('#'+id);
+    const run=()=>field('tool-run').press('Enter');
+    const output=()=>field('tool-output').inputValue();
+    const load=async (id,slug,name)=>{
+      const file=path.join(root,'tools',slug,name);
+      await page.locator('#'+id+':enabled').setInputFiles(file);
+      return JSON.stringify(JSON.parse(await fs.readFile(file,'utf8')));
+    };
+    const tile='tilejson-vector-layer-zoom-check';
+    await open(tool(tile));
+    const shortcut=page.getByRole('link',{name:'Open my TileJSON file',exact:true});
+    assert.ok((await shortcut.boundingBox()).y<640);
+    await shortcut.press('Enter');
+    await page.waitForURL(tool(tile)+'#tilejson-layer-file');
+    assert.equal(await field('f-capture').inputValue(),'');
+    await ctx.setOffline(true);
+    await load('tilejson-layer-file',tile,'fictional-layer-zoom-outside.json');
+    await field('tilejson-layer-status').filter({hasText:'Local structure loaded'}).waitFor();
+    await run();
+    const result=await output();
+    assert.match(result,/Findings: 1/);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'tool-result');
+    await page.getByRole('button',{name:'Compare the two built-in responses'}).press('Enter');
+    const compare=page.locator('#layer-zoom-compare [role=status]');
+    await compare.filter({hasText:'Findings: 0'}).waitFor();
+    assert.match(await compare.innerText(),/Findings: 1[\s\S]*Findings: 0/);
+    assert.equal(await output(),result);
+    await ctx.setOffline(false);
+    const shop='shopify-variant-inventory-policy-readback';
+    await open(tool(shop));
+    const guide=page.getByRole('link',{name:'Check policy restoration after unblocking a variant',exact:true});
+    assert.match(await guide.getAttribute('href'),/#inventory-policy-restore$/);
+    await ctx.setOffline(true);
+    async function policyInput(fieldName, fixture) {
+      const value=await load('json-'+fieldName,shop,'fictional-restore-'+fixture+'.json');
+      await page.waitForFunction(([id,wanted])=>{
+        try { return JSON.stringify(JSON.parse(document.querySelector(id).value))===wanted; }
+        catch { return false; }
+      },['#f-'+fieldName,value]);
+    }
+    await policyInput('approved','approved');
+    for(const [name,count] of [['stuck',1],['sibling',1],['restored',0]]){
+      await policyInput('capture',name);
+      await run();
+      assert.match(await output(),new RegExp('policy differences: '+count+'; unresolved: 0'));
+    }
+    assert.equal(await page.evaluate(()=>window.realRuns),0);
+    await ctx.setOffline(false);
+    const stripe='stripe-charge-captured-amount-review';
+    await open(tool(stripe));
+    await ctx.setOffline(true);
+    await load('stripe-capture-json',stripe,'fictional-charge-snapshots.json');
+    await field('tool-status').filter({hasText:'JSON loaded locally'}).waitFor();
+    await run();
+    assert.match(await output(),/partial: 2/);
+    await field('stripe-capture-json').setInputFiles({
+      name:'wrong.json',mimeType:'application/json',buffer:Buffer.from('{"object":"payment_intent"}'),
+    });
+    await field('tool-status').filter({hasText:'not PaymentIntent'}).waitFor();
+    assert.ok(await field('tool-result').isHidden());
+    await ctx.setOffline(false);
+    await open(tool('odoo-external-id-model-scope-review')+'#example');
+    assert.match(await field('maintenance-workflow').innerText(),/Keep every registry row/);
+    await run();
+    assert.match(await output(),/REGISTRY_ID_AMBIGUOUS/);
+    await open(tool('wcag-reflow-overflow-readback')+'#example');
+    assert.match(await field('maintenance-workflow').innerText(),/200% zoom alone/);
+    await run();
+    assert.match(await output(),/overflow: 28 CSS px/);
+    await field('f-viewport').fill('390');
+    await field('f-content').fill('390');
+    await run();
+    assert.match(await output(),/not at the reference dimension[\s\S]*No cross-axis overflow/);
+    assert.deepEqual(missing,[]);
+    console.log('Five staged tool paths passed at 360px, without reaching any external collector.');
+  } finally { await browser.close(); }
+})().catch(error=>{console.error(error);process.exitCode=1;});

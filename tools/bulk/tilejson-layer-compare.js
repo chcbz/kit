@@ -4,6 +4,16 @@
   const button=section?.querySelector('button'),result=section?.querySelector('[role=status]');
   const tool=globalThis.KitPack?.find(t=>t.id==='tilejson-vector-layer-zoom-check');
   if(!button||!result||!tool)return;
+  const main=section.closest('main');
+  const form=main.querySelector('#tool-form'),run=main.querySelector('#tool-run');
+  const report=main.querySelector('#tool-result'),output=main.querySelector('#tool-output');
+  report.setAttribute('aria-label','TileJSON zoom findings');
+  main.addEventListener('submit',event=>{
+    if(event.target!==form||!event.isTrusted||run.disabled||report.hidden||!output.value)return;
+    report.tabIndex=-1;
+    report.focus({preventScroll:true});
+    report.scrollIntoView({block:'start'});
+  });
   button.addEventListener('click',async()=>{
     button.disabled=true;
     result.textContent='Checking the two built-in responses…';
