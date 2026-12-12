@@ -20,6 +20,21 @@ Total               960   Total               960</pre>
 <p>Match on the agreed entry key, not on row order or hours alone. Keep repeated keys unresolved and distinguish a missing entry from a recorded zero. A partial pay period, unclear page extraction, or incompatible units is a reason to stop and check the inputs, not to guess.</p>
 <p>Comparing unrounded work logs against a billable-time report instead? <a href="/tools/billing-time-entry-rounding-scope/#rounding-example">Check whether entries were rounded separately or after grouping</a>, or <a href="/tools/billing-time-entry-rounding-scope/#solidtime-csv-example">open a fictional Solidtime Detailed Report CSV</a> unmodified. These compare two rounding calculations on the same entries, rather than matching records across two exports.</p>
 </section>
+<section aria-labelledby="minimum-versus-increment">
+<h2 id="minimum-versus-increment">A 10-minute minimum is not rounding up to 10-minute increments</h2>
+<p>Before comparing two billable totals, check whether the agreed rule charges a minimum for short entries or rounds <em>every</em> entry to a multiple. An <a href="https://github.com/atakumi-global/atak-int-airtime/issues/51">Airtime design review</a> also distinguishes storing the original duration from deriving a billable duration. This fictional example tests the arithmetic, not that application's behavior.</p>
+<table>
+<caption>Two unrounded entries, 5 and 11 minutes, on one invoice line</caption>
+<thead><tr><th scope="col">Rule</th><th scope="col">Calculation</th><th scope="col">Total</th></tr></thead>
+<tbody>
+<tr><th scope="row">10-minute minimum per entry</th><td>10 + 11</td><td>21 min</td></tr>
+<tr><th scope="row">Round each entry up to a multiple of 10</th><td>10 + 20</td><td>30 min</td></tr>
+<tr><th scope="row">Sum first, then round up to a multiple of 10</th><td>16 → 20</td><td>20 min</td></tr>
+</tbody>
+</table>
+<p>Compare the last two policies in the <a href="/tools/billing-time-entry-rounding-scope/#time-rounding-tsv">time rounding checker</a>. It does not apply a minimum-charge rule. For a minimum, check each entry against the agreed threshold and leave longer entries unchanged unless the contract separately specifies an increment. If both settings are used, confirm their order before billing.</p>
+<p><a href="time-rounding-minimum-vs-increment.py" download>Download the independent Python control</a> and run <code>python3 time-rounding-minimum-vs-increment.py</code>. It prints 21, 30 and 20 minutes, in that order. It uses fictional entries in memory and does not open a timesheet.</p>
+</section>
 <section aria-labelledby="rounding-boundary">
 <h2 id="rounding-boundary">An exact 90 minutes should not become 105</h2>
 <p>Check the rounding rule before comparing grouping. One <a href="https://github.com/solidtime-io/solidtime/issues/994">historical Solidtime report</a> showed an exact 90-minute entry growing by another 15 minutes. The project <a href="https://github.com/solidtime-io/solidtime/pull/998">merged a fix</a>. The fictional control below illustrates the arithmetic; it does not test a Solidtime release or tell you which policy to bill.</p>
