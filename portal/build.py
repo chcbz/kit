@@ -374,14 +374,15 @@ def page(lang,selected=None):
    ('/caption-preflight/#caption-input-heading','Check SRT timing','检查 SRT 时间轴'),
    ('/caption-preflight/utf8/#convert-title','Convert SRT to UTF-8','将 SRT 转为 UTF-8'),
    ('/tools/srt-webvtt-export/#webvtt-srt-file','Export WebVTT','导出 WebVTT'),
+   ('/tools/webvtt-cue-time-order-review/#tool-vtt-file','Check WebVTT timing','检查 WebVTT 时间轴'),
   )
   available=[(url,label_en,label_zh) for url,label_en,label_zh in quick_tasks
              if (OUT/url.split('#',1)[0].lstrip('/')/'index.html').is_file()]
   if available:
    links=' · '.join(f'<a href="{url.replace("#","?via=kit-media-directory#",1)}">{l(label_en,label_zh)}</a>'
                    for url,label_en,label_zh in available)
-   local_note=l('Open an SRT from your device. These checks and conversions run in your browser without uploading the subtitle file.',
-                '从设备打开 SRT 文件。以下检查和转换直接在浏览器中完成，无需上传字幕文件。')
+   local_note=l('Open an SRT or WebVTT file from your device. These checks and conversions run in your browser without uploading the subtitle file.',
+                '从设备打开 SRT 或 WebVTT 文件。以下检查和转换直接在浏览器中完成，无需上传字幕文件。')
    media_shortcuts=f'<nav id="media-subtitle-shortcuts" aria-label="{l("Subtitle shortcuts","字幕快捷入口")}"><p>{local_note}</p><p>{links}</p></nav>'
  topic_feeds={
   'caption':(('caption-field-notes','Caption Delivery','Follow SRT and WebVTT delivery examples (RSS)','订阅 SRT 与 WebVTT 交付示例（英文 RSS）'),),

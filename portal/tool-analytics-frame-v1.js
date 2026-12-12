@@ -259,7 +259,7 @@
     const scormDirectoryEntry=id==='scorm-zip-root-manifest-check'&&entry==='scorm_tools_directory';
     const kitReadmeEntry=entry==='kit_readme'&&['scorm-zip-root-manifest-check','wcag-text-contrast-size-threshold','apng-animation-control-frame-count-review'].includes(id);
     const webvttGuideEntry=['srt-webvtt-export','caption-preflight'].includes(id)&&entry==='kit_webvtt_guide';
-    const mediaDirectoryEntry=entry==='kit_media_directory'&&['caption-preflight','srt-utf8','srt-webvtt-export'].includes(id);
+    const mediaDirectoryEntry=entry==='kit_media_directory'&&['caption-preflight','srt-utf8','srt-webvtt-export','webvtt-cue-time-order-review'].includes(id);
     const checksumGuideEntry=id==='zip-delivery-case-collision-review'&&entry==='kit_checksum_guide';
     const srtAlignmentGuideEntry=id==='srt-ass-alignment-marker-review'&&entry==='kit_srt_upload_guide';
     const tilejsonZoomEntry=id==='tilejson-scheme-request-row-readback'&&entry==='kit_tilejson_zoom_check';

@@ -258,7 +258,7 @@
     'wcag-text-contrast-size-threshold':'#worked-example',
     'apng-animation-control-frame-count-review':'#maintenance-workflow',
   };
-  const mediaBookmarks = {'caption-preflight':'#caption-input-heading','srt-utf8':'#convert-title','srt-webvtt-export':'#webvtt-srt-file'};
+  const mediaBookmarks = {'caption-preflight':'#caption-input-heading','srt-utf8':'#convert-title','srt-webvtt-export':'#webvtt-srt-file','webvtt-cue-time-order-review':'#tool-vtt-file'};
   const printOffer = id === 'print-collection-offer';
   const entry = printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
     ? 'kit_print_results'
