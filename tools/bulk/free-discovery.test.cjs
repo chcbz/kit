@@ -2073,6 +2073,17 @@ test('OpenMage two-column example finds the missing row and excludes both public
   assert.equal(t.isFictionalRun({source:'[["private","base"]]',target:control.target}),false);
   assert.match(run(id,{...control,target:'[["child-blue-m","trade"]]'}),/Missing reference rows: 1, 2, 3\./);
 });
+test('PDF filename demo preserves exact names, reports both directions and skips demo usage',()=>{
+  const id='csvw-composite-foreign-key-coverage', t=tools.get(id);
+  const {pdfFilenameForward:forward,pdfFilenameReverse:reverse}=t.quickDemos;
+  assert.equal(forward.source,reverse.target);
+  assert.equal(forward.target,reverse.source);
+  assert.match(run(id,forward),/exactly one match: 1\.\nMissing reference rows: 2, 3\.\nAmbiguous reference rows: 1\./);
+  assert.match(run(id,reverse),/exactly one match: 3\.\nMissing reference rows: 3\.\nAmbiguous reference rows: none\./);
+  assert.equal(t.isFictionalRun(forward),true);
+  assert.equal(t.isFictionalRun({...reverse,source:JSON.stringify(JSON.parse(reverse.source).reverse(),null,2)}),true);
+  assert.equal(t.isFictionalRun({...forward,target:'[["policy-0007.pdf"]]'}),false);
+});
 test('RFC 7111 clamps out-of-range upper bounds without losing other components',()=>{
   const id='csv-fragment-selector-bounds-preview';
   assert.equal(run(id,{selector:'#row=2-9007199254740993;5-3;*;8'}),'Selection 1: rows 2–5.\nSelection 2: ignored (outside or inverse).\nSelection 3: rows 5–5.\nSelection 4: ignored (outside or inverse).');

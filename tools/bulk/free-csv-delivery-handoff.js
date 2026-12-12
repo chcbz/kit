@@ -1703,8 +1703,11 @@ const openMageDemos={
   openMageMissing:{width:'2',source:openMageApproved,target:openMageObserved},
   openMageControl:{width:'2',source:openMageApproved,target:openMageApproved}
 };
-const tupleSetSampleSignature=value=>JSON.stringify(keys(value,'sample keys',2).map(key).sort());
-const openMageSampleSignatures=new Set([openMageApproved,openMageObserved].map(tupleSetSampleSignature));
+const pdfFilenameExpected='[["policy-001.pdf"],["policy-002.pdf"],["policy-0007.pdf"],["policy-015.pdf"]]';
+const pdfFilenameDelivered='[["policy-001.pdf"],["policy-001.pdf"],["policy-7.pdf"],["policy-015.pdf"]]';
+const tupleSetSampleSignature=(value,width=2)=>JSON.stringify(keys(value,'sample keys',width).map(key).sort());
+const openMageSampleSignatures=new Set([openMageApproved,openMageObserved].map(value=>tupleSetSampleSignature(value)));
+const pdfFilenameSignatures=new Set([pdfFilenameExpected,pdfFilenameDelivered].map(value=>tupleSetSampleSignature(value,1)));
 const invoiceKeys='[["001","1"],["001","2"],["002","1"],["002","1"]]';
 const invoiceKeyCsv='invoice_id,line_id,amount\n001,1,12.00\n001,2,5.00\n002,1,9.00\n002,1,8.00';
 const conversationBillingCsv='conversation_id,vendor_billed,issue_addressed\ndemo-01,Y,N\ndemo-01,Y,N\ndemo-02,Y,N\ndemo-02,N,N\ndemo-03,,Y\ndemo-03,Y,Y';
@@ -3257,9 +3260,14 @@ globalThis.KitPack=[
    fields:[f('width','Columns per tuple','2'),
      f('source','Source tuples in a JSON array','[["west","001"],["east","001"],["north","001"],["west",null]]','area'),
      f('target','Referenced tuples in a JSON array','[["west","001"],["east","001"],["east","001"]]','area')],
-   quickDemos:openMageDemos,
-   isFictionalRun({source,target}){
-     try{return openMageSampleSignatures.has(tupleSetSampleSignature(source))&&openMageSampleSignatures.has(tupleSetSampleSignature(target));}
+   quickDemos:{...openMageDemos,
+     pdfFilenameForward:{width:'1',source:pdfFilenameExpected,target:pdfFilenameDelivered},
+     pdfFilenameReverse:{width:'1',source:pdfFilenameDelivered,target:pdfFilenameExpected}},
+   isFictionalRun({width,source,target}){
+     try{
+       const pdf=String(width).trim()==='1',size=pdf?1:2,known=pdf?pdfFilenameSignatures:openMageSampleSignatures;
+       return known.has(tupleSetSampleSignature(source,size))&&known.has(tupleSetSampleSignature(target,size));
+     }
      catch{return false;}
    },
    run({width,source,target}){
