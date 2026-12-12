@@ -39,6 +39,10 @@
   return score;
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
+ const subtitleWord=/\b(?:webvtt|vtt|captions?|subtitles?)\b|字幕/;
+ const cdnWord=/\b(?:cdn|cors|cross origin)\b|跨域/;
+ const webvttHour=q=>/\b(?:webvtt|vtt)\b/.test(q)&&
+   (/\b(?:one|single) digit hours?\b/.test(q)||/小时(?:只有一位|只有 1 位|一位数|是个位数|未补零)/.test(q));
  const guideMatches=[
   ['/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage',
    'Match PDF filenames to Excel rows and find missing or duplicate files','按文件名核对 PDF 转 Excel 的漏项和重复项（英文）',
@@ -184,8 +188,14 @@
    'Open a print dimensions CSV with semicolons and decimal commas','打开分号分隔、小数逗号的印刷尺寸表（英文）',
    ['print dimensions csv with semicolons','print size worksheet decimal comma','印刷尺寸表 分号 csv','印刷尺寸表用小数逗号']],
   ['/caption-preflight/webvtt-for-html-video.html#cdn-captions',
-   'Diagnose a WebVTT track that returns 200 but will not load','排查 WebVTT 返回 200 但字幕不显示（英文）',
-   ['webvtt returns 200','cdn subtitles not loading','vtt cors','跨域 vtt 字幕不显示','webvtt 返回 200 但字幕不显示','cdn 字幕加载失败']],
+   'Check CDN and cross-origin permissions for a caption track','排查 CDN 或跨域字幕加载（英文）',
+   [],q=>subtitleWord.test(q)&&cdnWord.test(q)],
+  ['/caption-preflight/webvtt-for-html-video.html#served-vtt-check',
+   'Compare three successful HTTP responses before assuming the caption track is valid','对照 HTTP 200 下有效字幕、HTML 和改后缀的 SRT（英文）',
+   [],q=>subtitleWord.test(q)&&!cdnWord.test(q)&&!webvttHour(q)&&/\b200\b/.test(q)],
+  ['/caption-preflight/webvtt-for-html-video.html#one-digit-webvtt-hour',
+   'Compare a single-digit WebVTT hour with its padded control','对照 WebVTT 小时只写一位和补零写法（英文）',
+   [],q=>!cdnWord.test(q)&&webvttHour(q)],
   ['/collections/commerce/variant-media-and-catalog-prices.html#supplier-variant-parent-review',
    'Check whether each supplier SKU is under the right Shopify product','核对供应商 SKU 是否归到正确的 Shopify 商品（英文）',
    ['shopify variant belongs to the wrong product','supplier sku has the wrong product handle','shopify variant assigned to wrong product','变体归错商品','sku 对应的商品 handle 错了']],
