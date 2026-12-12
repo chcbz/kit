@@ -28,7 +28,7 @@
     <header>
       <p class="kicker">For bookkeepers · Open invitation</p>
       <h1>Missing Receipt Request Template for Month-End Close</h1>
-      <p>Ask for the missing receipt, not the whole ledger. Use this message once you have a bank export and a separate receipt index. Ask one specific question per payment so the client knows what to send.</p>
+      <p>Already know which posted payment needs a receipt? Use the free message below to ask one specific question. You don’t need a separate receipt index to send a request for a known payment. If you are not yet sure the payment itself is in scope, <a href="#close-exception-route">check which problem you need to resolve first</a>.</p>
       <p id="blank-client-request"><a class="cta" href="client-receipt-request-template.txt" download>Download the blank client message (TXT)</a></p>
       <h2>What to write when a client receipt is missing</h2>
       <div id="single-receipt-request">
@@ -51,7 +51,7 @@
       <p><a href="sample-exceptions.csv" download>Download the fictional example</a> or <a href="receipt-review-worksheet.csv" download>try the blank worksheet</a>. Neither requires a login or an upload.</p>
       <p>To trace the example yourself, download its <a href="example-bank-payments.csv" download>three bank payments</a> and <a href="example-receipt-index.csv" download>four receipt entries</a>. The first columns refer to row numbers from larger fictional exports. Notice that receipt row 7 predates December and that rows 16 and 17 add to US$148.00. Neither a plausible date nor an exact sum proves what the payment covered.</p>
       <p><a href="fictional-client-follow-up.txt" download>Download the editable client follow-up (plain text)</a>. Both files use the same date, description and amount. Keep the source row numbers in your internal CSV, not in the message. Replace the fictional details and use your usual secure channel for any documents.</p>
-      <p>Already have both exports for a real close? <a href="./?via=kit-receipt-guide#interest">See the US$29 scope and answer without uploading your files</a>.</p>
+      <p>The free message is for a known payment. The separate US$29 review is for a batch: it needs a bank CSV and an independent receipt or invoice index. Already have both exports for a real close? <a href="./?via=kit-receipt-guide#interest">See the US$29 scope and answer without uploading your files</a>.</p>
     </section>
     <section id="close-exception-route" aria-labelledby="close-exception-route-title">
       <h2 id="close-exception-route-title">Which exception are you trying to resolve?</h2>
@@ -62,7 +62,7 @@
         <li><strong>“We have a confirmed outgoing payment but still need its document.”</strong> Use the <a href="#blank-client-request">free request template</a>. If you have the bank CSV and a separate receipt or invoice index and need an exceptions list plus client-ready questions, <a href="./?via=kit-receipt-guide#interest">check the optional US$29 manual handoff scope</a>. It covers one account, one month, one currency and up to 100 rows per export; no upload or payment is requested.</li>
       </ol>
       <p id="supplier-statement-boundary"><strong>Supplier statement versus accounts-payable ledger?</strong> That is a separate review, not part of the receipt worksheet or pilot below. Confirm the supplier account, currency, cutoff and sign convention first. Equal closing balances may still hide a missing credit note and a payment recorded at a different amount. Keep the statement and ledger row references separate; do not send a bank receipt request or net the differences away until the source entries are explained.</p>
-      <p>See the <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html#worked-case">supplier statement and AP ledger worked example</a> for the two input files, expected exceptions and a blank worksheet. The free example is not part of the receipt review pilot.</p>
+      <p>See the <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html#worked-case">supplier statement and AP ledger worked example</a> for the two input files, expected exceptions and a blank worksheet. If an item appears in only one export, <a href="/collections/commerce/supplier-statement-ap-exception-handoff.html#cutoff-evidence">check whether it posted after the AP cutoff</a> before treating it as unposted. These free examples are not part of the receipt review pilot.</p>
       <p><a href="month-end-exception-routing.txt" download>Download a blank internal handoff note (TXT)</a>. Keep it private; do not send it to Kit or attach source files to a receipt request.</p>
     </section>
     <section id="before-chasing" aria-labelledby="before-chasing-title">
@@ -157,7 +157,7 @@
       <p><a href="/tools/receipt-close-export-scope-check/#example">Find out-of-month payments and currency differences locally</a> before matching. Do not drop older documents just because their issue date predates the bank period.</p>
       <p>Before answering, <a href="./#one-item-check">try one unresolved item in your current workflow</a>. If the client can identify the payment, tell what to send or confirm, and see what’s still open after a partial reply, skip the pilot.</p>
       <p><a href="export-readiness-checklist.txt" download>Download the private export-readiness checklist (TXT)</a>. It helps you decide whether the scope fits before you answer. No client information is needed.</p>
-      <p><a href="/tools/receipt-pilot-csv-capacity-check/?via=kit-receipt-guide#receipt-capacity-inputs">Count the data records in both CSVs locally</a>. A quoted description wrapped across lines still counts as one record. You’ll still need to confirm that both exports cover the same close and come from different sources.</p>
+      <p><a href="/tools/receipt-pilot-csv-capacity-check/?via=kit-receipt-guide#receipt-capacity-inputs">Count the data records in both CSVs locally</a>. A quoted description wrapped across lines still counts as one record. Check that the bank export covers the payment month and that the separate document index includes relevant bills even if they were issued earlier; the two date ranges need not match.</p>
       <p><a class="cta" href="./?via=kit-receipt-guide#interest">Tell us whether you’d buy it for a real close</a></p>
       <p>This is an interest check, not checkout. No files, bank details or credentials are needed. Leave a reply email only if you would buy for a specific close and both exports are ready.</p>
     </section>
