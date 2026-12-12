@@ -2690,6 +2690,14 @@ test('Parquet row group tie-out retains exact counts beyond the JS safe integer'
   assert.match(run(id,{claimed:'9007199254740994',groups:'9007199254740993\n1\n0'}),/Sum: 9007199254740994.*\n.*\nCounts agree/);
   assert.throws(()=>run(id,{groups:'0\n-1'}),/Row group 2/);
 });
+test('Parquet tie-out distinguishes zero groups, one empty group, and missing inputs',()=>{
+  const id='parquet-row-group-count-tieout';
+  assert.equal(run(id,{claimed:'0',groups:' [] '}),'Row groups: 0.\nSum: 0.\nDeclared: 0.\nCounts agree.');
+  assert.equal(run(id,{claimed:'0',groups:'0'}),'Row groups: 1.\nSum: 0.\nDeclared: 0.\nCounts agree.');
+  assert.equal(run(id,{claimed:'1',groups:'[]'}),'Row groups: 0.\nSum: 0.\nDeclared: 1.\nGroup sum minus declared: -1.');
+  assert.throws(()=>run(id,{claimed:'0',groups:' \n '}),/only if metadata confirms zero row groups/);
+  assert.throws(()=>run(id,{claimed:'0',groups:'[0]'}),/Row group 1 must be an integer/);
+});
 test('Parquet fixed DECIMAL capacity checks sign bit and scale',()=>{
   const id='parquet-fixed-decimal-precision-fit';
   assert.match(run(id,{width:'1',precision:'2',scale:'2'}),/Maximum precision at 1 bytes: 2.*\n.*\nThe declaration fits/);

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Empty Parquet: zero row groups is not one empty group</title>
+      <link>https://kit.chcbz.net/tools/parquet-row-group-count-tieout/#empty-row-groups</link>
+      <guid>https://kit.chcbz.net/tools/parquet-row-group-count-tieout/#empty-row-groups</guid>
+      <pubDate>Sat, 12 Dec 2026 05:24:27 +0000</pubDate>
+      <description>Two readable fictional files both have zero rows. One has zero row groups; the other has one empty row group. Reproduce the distinction with DuckDB and PyArrow, then compare the reported counts locally. A blank export is not evidence of zero groups.</description>
+      <category>Data handoff</category>
+    </item>
+    <item>
       <title>Book interior bleed: same page boxes, different artwork</title>
       <link>https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html#same-boxes-different-artwork</link>
       <guid>https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html#same-boxes-different-artwork</guid>

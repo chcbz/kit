@@ -37,11 +37,13 @@ globalThis.KitPack=[
    desc:'Compare exported row-group num_rows values with the declared file-level num_rows. Paste one nonnegative integer per line. Does not decode files, count individual values, or inspect partitions.',
    zhDesc:'逐行填已导出的行组 num_rows，与文件元数据的 num_rows 核对。不解码文件、不数列值或查看分区。',
    evidence:['https://github.com/apache/parquet-format/blob/master/src/main/thrift/parquet.thrift'],
-   fields:[f('claimed','File metadata num_rows','200000'),f('groups','Row group counts, one per line','65536\n65536\n65536\n3389','area')],
+   fields:[f('claimed','File metadata num_rows','200000'),f('groups','Row group counts (one per line, or [] for no groups)','65536\n65536\n65536\n3389','area')],
    run({claimed,groups}){
      const total=integer(claimed,'Declared count'),s=String(groups??'');
-     if(!s.trim()||s.length>50000)throw Error('Paste at least one row group count within 50,000 characters.');
-     const rows=s.trim().split(/\r?\n/);
+     if(s.length>50000)throw Error('Use at most 50,000 characters.');
+     const values=s.trim();
+     if(!values)throw Error('Paste the row group counts, or enter [] only if metadata confirms zero row groups.');
+     const rows=values==='[]'?[]:values.split(/\r?\n/);
      if(rows.length>2000)throw Error('Review at most 2,000 row groups.');
      const sum=rows.reduce((v,x,i)=>v+integer(x,'Row group '+(i+1)),0n);
      return 'Row groups: '+rows.length+'.\nSum: '+sum+'.\nDeclared: '+total+'.\n'+

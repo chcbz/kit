@@ -601,6 +601,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/dispatch-receipt-cutoff-proof.html':'2026-12-07',
   'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-05',
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-08',
+  'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-12',
   'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-05',
   'https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html':'2026-12-05',
   'https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html':'2026-12-05',
