@@ -1,7 +1,26 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {catalogCaptureRuntime}=require('../../ops/csv-header-runtime.cjs');
 require('./exp-commerce.js');
-const t=KitPack.find(x=>x.id==='catalog-capture-product-link-review');
+const full=KitPack.find(x=>x.id==='catalog-capture-product-link-review');
+const scope={};
+// Inject only the generated script's global assignment; keep Node's value
+// prototypes so strict comparisons exercise the same assertions for both packs.
+new Function('globalThis',catalogCaptureRuntime(fs.readFileSync(require.resolve('./exp-commerce.js'),'utf8')))(scope);
+const [isolated]=scope.KitPack;
+const t=process.env.KIT_CATALOG_TEST_ISOLATED==='1'?isolated:full;
+test('single-tool runtime preserves worked examples, output and follow-up',()=>{
+ assert.equal(scope.KitPack.length,1);
+ assert.equal(JSON.stringify(isolated),JSON.stringify(full));
+ for(const input of [{src:full.fields[0][2],reference:full.referenceExample},full.medusaExample,
+   ...[full.regionalExample,full.wideExample,full.tabExample].map(src=>({src}))]){
+  for(const method of ['run','reviewCsv','isFictionalRun','findingPositionLists']){
+   const encode=value=>JSON.stringify(value,(_key,item)=>Object.prototype.toString.call(item)==='[object Map]'?[...item]:item);
+   assert.equal(encode(isolated[method](input)),encode(full[method](input)),method);
+  }
+ }
+});
 const codeRows=src=>t.reviewCsv({src}).trim().split('\r\n').slice(1);
 test('states the evidence scope, including when two inputs yielded no complete pairs',()=>{
  const header='product_name,price,product_url\n';
@@ -212,6 +231,17 @@ test('wide exports preserve physical rows and ignore only the extra columns',()=
  assert.deepEqual(t.findingPositions({src,reference}),[{key:'src',start:2,end:3},{key:'reference',start:2,end:2}]);
  assert.equal(t.isFictionalRun({src:t.wideExample+'\r\n'}),true);
  assert.match(t.run({src:t.wideExample}),/Findings: 0/);
+});
+test('delimiter detection honors the full logical header with a multiline extra column',()=>{
+ const link='https://private.invalid/item';
+ const reference='product_name,price,product_url\nItem,11,'+link;
+ for(const separator of [',',';','\t']){
+  const src='\ufeff\r\n'+['"PRIVATE\r\nnotes;\t,""draft"""','Product Link','Price','Product Name'].join(separator)+'\r\n'+
+    ['ignore',link,'12','Item'].join(separator);
+  assert.equal(t.reviewCsv({src,reference}).split('\r\n')[1],'4,2,,,price_differs');
+  assert.doesNotMatch(t.run({src,reference}),/PRIVATE|draft|private.invalid/);
+  assert.throws(()=>t.validateCsvFile('src',src+'\r\n"unfinished'),/line 5: malformed quoted CSV field/);
+ }
 });
 test('duplicate required aliases and shifted data fail without guessing',()=>{
  for(const header of ['product_name,price,Price,product_url','product_name,price,product_url,Product Link','Product Name;product_name;Price;Product Link'])

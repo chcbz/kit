@@ -1590,10 +1590,12 @@ function csvHeaderReview({data,delimiter,matching='exact'}){
   const layout=csvHeaderLayout(data,delimiter);
   if(!hasHeaderInput(layout.data,layout.sep))throw Error('Supply the actual first header record, not a blank line.');
   let header;
-  try{header=records(layout.data,layout.sep,true,true)[0];}
+  try{header=records(layout.data,layout.sep,true,true,0,false,140000,{trackSyntaxPosition:true})[0];}
   catch(error){
-    if(!layout.lineOffset)throw error;
-    throw Error(error.message.replace(/^Physical line (\d+):/,(_,line)=>'Physical line '+(Number(line)+layout.lineOffset)+':'));
+    if(layout.lineOffset)throw Error(error.message.replace(/^Physical line (\d+):/,(_,line)=>'Physical line '+(Number(line)+layout.lineOffset)+':'));
+    const hint=error.csvSyntaxPosition&&alternateHeaderSeparatorHint(layout);
+    if(hint)throw Error(error.message+' '+hint);
+    throw error;
   }
   if(!header||header.blankLine||(header.fields===1&&!header.cells[0].trim()&&!/^\ufeff?"/.test(layout.data)))
     throw Error('Supply the actual first header record, not a blank line.');
@@ -1630,17 +1632,19 @@ function csvHeaderReview({data,delimiter,matching='exact'}){
 }
 const importerHeaderMode=({delimiter,observedDelimiter})=>observedDelimiter&&observedDelimiter!=='source'?observedDelimiter:delimiter;
 function oneColumnSeparatorHint(data,mode,width){
-  if(width!==1)return '';
-  const layout=csvHeaderLayout(data,mode);
+  return width===1?alternateHeaderSeparatorHint(csvHeaderLayout(data,mode)):'';
+}
+function alternateHeaderSeparatorHint(layout){
   if(layout.lineOffset)return ''; // An explicit Excel declaration already fixes the separator.
   const candidates=[];
   for(const [label,separator] of [['Comma',','],['Semicolon',';'],['Tab','\t']]){
     if(separator===layout.sep)continue;
     // Strictly reparse only the header. Separators within quoted values are not evidence.
-    let count;
-    try{count=records(layout.data,separator,false,true)[0]?.fields;}
+    let header;
+    try{header=records(layout.data,separator,true,true)[0];}
     catch{continue;}
-    if(count>1&&count<=2000)candidates.push(label+' ('+count+' columns)');
+    if(header&&header.fields>1&&header.fields<=2000&&!header.cells.some(cell=>cell.includes('\u0000')))
+      candidates.push(label+' ('+header.fields+' columns)');
   }
   return candidates.length?'Other separators would parse this as '+candidates.join(' or ')+'. Confirm the export settings; if you change the separator, reopen any loaded file.':'';
 }

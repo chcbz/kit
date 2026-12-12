@@ -344,7 +344,7 @@ globalThis.KitPack=(()=>{
   }
   return {prior:prior.length,current:current.length,added,findings};
  }
- function boundedCsvRecords(raw,label,preserveDelimitedEmpty=false,delimiter=','){
+ function boundedCsvRecords(raw,label,preserveDelimitedEmpty=false,delimiter=',',firstOnly=false){
   const text=String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if(text.length>160000||text.includes('\u0000'))bail(label+': use a UTF-8 CSV of up to 160,000 characters.');
   const out=[];
@@ -364,7 +364,11 @@ globalThis.KitPack=(()=>{
      if(text[i+1]==='"'){cell+='"';i++;}else state='closed';
     }else{cell+=c;if(c==='\n')line++;}
    }else if(c===delimiter)push();
-   else if(c==='\n'){record();start=++line;}
+   else if(c==='\n'){
+    record();
+    if(firstOnly&&out.length)return out;
+    start=++line;
+   }
    else if(c==='"'){if(state!=='fresh')quoteError();state='quoted';}
    else{if(state==='closed')quoteError();cell+=c;state='bare';}
   }
@@ -879,11 +883,10 @@ globalThis.KitPack=(()=>{
   const text=String(raw??'');
   const aliases=[['product_name','product name'],['price'],['product_url','product link']];
   const columns=head=>aliases.map(names=>(head?.cells||[]).flatMap((v,i)=>names.includes(v.trim().toLowerCase())?[i]:[]));
-  // Inspect only the first nonblank header line; never infer a delimiter from amounts or URLs.
-  const first=text.length<=160000?text.replace(/^\uFEFF/,'').split(/\r\n?|\n/).find(line=>line.trim()):'';
+  // Inspect only the first logical record for each delimiter, including quoted
+  // line breaks in extra fields. Amounts and URLs must not pick the separator.
   const matches=[',',';','\t'].flatMap(d=>{
-   if(!first?.includes(d))return [];
-   try{return [{d,score:columns(boundedCsvRecords(first,label,true,d)[0]).filter(hits=>hits.length).length}];}
+   try{return [{d,score:columns(boundedCsvRecords(text,label,true,d,true)[0]).filter(hits=>hits.length).length}];}
    catch{return [];}
   });
   const formats=matches.filter(({score})=>score===aliases.length);

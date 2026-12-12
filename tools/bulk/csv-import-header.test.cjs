@@ -1,8 +1,22 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{gzipSync}=require('node:zlib');
+const {id,csvHeaderRuntime}=require('../../ops/csv-header-runtime.cjs');
 require('./free-csv-delivery-handoff.js');
-const tool=KitPack.find(x=>x.id==='csv-import-header-collision-review');
+const fullTool=KitPack.find(x=>x.id===id);
 const match=KitPack.find(x=>x.id==='postgres-copy-csv-header-match-review');
+const source=fs.readFileSync(path.join(__dirname,'free-csv-delivery-handoff.js'),'utf8');
+const isolated=csvHeaderRuntime(source);
+// Run the detailed header suite against the same artifact the browser receives.
+const localGlobal={};
+vm.runInThisContext('(globalThis)=>{'+isolated+'\n}')(localGlobal);
+const [tool]=localGlobal.KitPack;
+test('the standalone delivery excludes unrelated tools and preserves the full header definition',()=>{
+ assert.deepEqual(localGlobal.KitPack.map(t=>t.id),[id]);
+ assert.equal(JSON.stringify(tool),JSON.stringify(fullTool));
+ assert.equal(tool.run(tool.quickDemos.importer),fullTool.run(fullTool.quickDemos.importer));
+ assert.ok(gzipSync(isolated).length<gzipSync(source).length/8);
+});
 test('one-column parses suggest alternative separators without treating them as settings or findings',async()=>{
  const input={data:'hidden;hidden\r\n1;2',delimiter:'comma',observed:'alias\talias'};
  const header='column,first_column,issue\r\n';
@@ -20,6 +34,37 @@ test('one-column parses suggest alternative separators without treating them as 
  }
  assert.doesNotMatch(tool.run({data:'sep=,\nValue;Title',delimiter:'excel-comma'}),/separator check/);
  assert.equal(await tool.readCsvHeader(new Blob([input.data]),input),'hidden;hidden');
+});
+test('strict quote errors suggest alternate separators without accepting the header',async()=>{
+ const data='"Private";"Private"',line=/^Physical line 1: Unexpected text after a closing quote\./;
+ function hinted(error){
+   assert.match(error.message,line);
+   assert.match(error.message,/Semicolon \(2 columns\)/);
+   assert.doesNotMatch(error.message,/Private/);
+   return true;
+ }
+ const args={data,delimiter:'comma'};
+ assert.throws(()=>tool.run(args),hinted);
+ assert.throws(()=>tool.reviewCsv(args),hinted);
+ await assert.rejects(tool.readCsvHeader(new Blob([data+'\n1;2']),args),hinted);
+ const importer={...args,data:'Id,Name',observed:data,observedDelimiter:'tab'};
+ assert.throws(()=>tool.run(importer),hinted);
+ await assert.rejects(tool.readCsvHeader(new Blob([data]),importer,'observed'),hinted);
+ assert.match(tool.run({...args,delimiter:'semicolon'}),/Columns: 2; findings: 1/);
+ assert.match(tool.run({...importer,observedDelimiter:'semicolon'}),/Observed importer header: 2 columns/);
+ const quotedTab='"Private"\t"Private"';
+ assert.throws(()=>tool.run({...args,data:quotedTab}),/Tab \(2 columns\)/);
+ for(const [invalid,mode,expected] of [
+   ['"Private";"unfinished','comma',line],
+   ['"Private";"Private"\u0000','comma',line],
+   ['sep=,\n'+data,'excel-comma',/^Physical line 2: Unexpected text after a closing quote\./]
+ ]){
+   assert.throws(()=>tool.run({data:invalid,delimiter:mode}),error=>{
+     assert.match(error.message,expected);
+     assert.doesNotMatch(error.message,/Other separators|Private/);
+     return true;
+   });
+ }
 });
 test('explicit empty header cells are findings on both sides, even when labels agree',async()=>{
  const csv='column,first_column,issue\r\n';
@@ -80,6 +125,21 @@ test('actual importer header readback detects positional changes despite equal w
  assert.equal(tool.reviewCsv(args),'column,first_column,issue\r\n4,3,duplicate_exact_header\r\n5,,blank_header\r\n4,,observed_label_changed\r\n5,,observed_label_changed\r\n');
  assert.doesNotMatch(tool.run(args)+tool.reviewCsv(args),/Unnamed: 4|price\.1/);
  assert.equal(tool.run({...args,observed:''}),tool.expected);
+});
+test('importer readback identifies literal duplicates created by naive suffixing',()=>{
+ const data='Amount,Amount,Amount_2,Amount_3',observed='Amount,Amount_2,Amount_2,Amount_3';
+ const input={data,observed,delimiter:'comma',matching:'trim-ascii'};
+ const {text,positions}=tool.runWithLocalPositions(input);
+ assert.match(text,/Observed importer header has 1 repeated nonblank position/);
+ assert.match(text,/Importer column 3: exact duplicate of importer column 2/);
+ assert.doesNotMatch(text,/Amount/);
+ assert.equal(tool.reviewCsv(input),'column,first_column,issue\r\n2,1,duplicate_exact_header\r\n2,,observed_label_changed\r\n3,2,observed_duplicate_exact_header\r\n');
+ assert.deepEqual(positions.filter(p=>p.field==='observed').map(p=>p.label),['Importer column 2','Importer column 3']);
+ assert.doesNotMatch(tool.run({...input,observed:'Amount,Amount_4,Amount_2,Amount_3'}),/repeated nonblank/);
+ assert.doesNotMatch(tool.run({...input,observed:'Amount,amount_2,Amount_2,Amount_3'}),/repeated nonblank/);
+ assert.match(tool.run({...input,observed:data}),/0 changed or unmatched positions[\s\S]*Importer column 2: exact duplicate of importer column 1/);
+ assert.equal(tool.isFictionalRun(input),true);
+ assert.equal(tool.isFictionalRun({...input,observed:'Amount,Amount_9,Amount_2,Amount_3'}),false);
 });
 test('local field selections keep quotes, normalized line offsets and empty insertions',()=>{
  const data='\ufeff"💠;\r\nName";"💠;\rName";\r\nTRAILER',observed='"💠;\nName";alias;;EXTRA';
