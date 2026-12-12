@@ -76,7 +76,7 @@ const RedirectSignoff = (() => {
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectSignoff;
 if (typeof document !== 'undefined' && document.getElementById('choices')) {
   const el = id => document.getElementById(id);
-  const setReviewCounts = window.KitReviewCounts(el('review-counts'),{openInquiry:true});
+  const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('review-link')});
   const pageSize = 20;
   let rows = [], latest = 0, copyRevision = 0, fromFile = false, previewPage = 0, downloadName = '';
   function clearCopy() {
@@ -173,8 +173,9 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(checked.count, checked.issues);
     if (!example && affected) {
       const link = el('review-link');
-      link.href = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
-      link.textContent = pilotFits ? 'Ask about a US$19 review' : 'Ask for a custom quote';
+      const inquiryPath = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
+      link.href = el('review-blank-link').href = inquiryPath;
+      link.textContent = pilotFits ? 'Ask about a US$19 review with these counts' : 'Ask for a custom quote with these counts';
       el('review-limit-reason').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
         : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
       el('review-offer').hidden = false;
