@@ -4547,6 +4547,16 @@ const unmeasuredOwnedToolBookmarks=new Set([
   '/tools/woo-flat-rate-class-coverage/#maintenance-workflow',
 ]);
 const iiifProofId='iiif-image-output-limit-check';
+for(const [id,route,hash] of [
+  ['caption-preflight','/caption-preflight/','#caption-input-heading'],
+  ['srt-utf8','/caption-preflight/utf8/','#convert-title'],
+  ['srt-webvtt-export','/tools/srt-webvtt-export/','#webvtt-srt-file'],
+]){
+  const entry=route+'?via=kit-media-directory';
+  if(ownedLandingMessage(entry+hash,id)!==JSON.stringify([['kit-ga-v1',id,'page_view','kit_media_directory']])||
+     [entry+'#private-fixture',entry+'&case=private'+hash].some(href=>ownedLandingMessage(href,id)!=='[]'))
+    fail(id,'media directory analytics must accept only the exact public shortcut');
+}
 const iiifProofPath='/tools/'+iiifProofId+'/#client-service-limit-proof';
 if(ownedLandingMessage(iiifProofPath,iiifProofId)!==JSON.stringify([['kit-ga-v1',iiifProofId,'page_view']])||
    [iiifProofPath.replace('#','?case=private#'),iiifProofPath.replace('#','?via=kit-field-notes#'),

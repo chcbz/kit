@@ -170,8 +170,14 @@ def page(lang,selected=None):
  def link(x):return item_url(x)
  included=homepage_items() if selected is None else [x for x in items if x['theme']==selected]
  cards=[];filters=[];guides=[]
+ if selected=='route' and (OUT/'tools/csv-import-receipt-key-tieout/index.html').is_file():
+  guides.append(f'<a class="guide" href="/tools/csv-import-receipt-key-tieout/#worked-example"><small>CSV</small><span>{l("Find a missing row after a successful CSV import","复现 CSV 导入成功但导出少一行（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'tools/woo-flat-rate-class-coverage/index.html').is_file():
   guides.append(f'<a class="guide" href="/tools/woo-flat-rate-class-coverage/#maintenance-workflow"><small>WooCommerce</small><span>{l("Find missing flat-rate shipping class costs by zone","按配送区域查找漏配的 WooCommerce 固定运费（英文）")}</span><b aria-hidden="true">↗</b></a>')
+ if selected=='print' and (OUT/'print-size-check/metric-frame-guide.html').is_file():
+  guides.append(f'<a class="guide" href="/print-size-check/metric-frame-guide.html#a1-a2-photo-print"><small>A2</small><span>{l("Check A2 photo pixels, crop and bleed","核对 A2 照片像素、裁切和出血（英文）")}</span><b aria-hidden="true">↗</b></a>')
+  if 'id="gimp-poster-fit-proof"' in (OUT/'print-size-check/metric-frame-guide.html').read_text(encoding='utf-8'):
+   guides.append(f'<a class="guide" href="/print-size-check/metric-frame-guide.html#gimp-poster-fit-proof"><small>GIMP</small><span>{l("See what changing PPI, cropping and borders do to the file","实测改 PPI、裁切与留边如何改变文件（英文）")}</span><b aria-hidden="true">↗</b></a>')
  for i,x in enumerate(included,1):
   slug=html.escape(x['slug'],quote=True);name=html.escape(x['name'] if en else x.get('zhName',x['name']));cat,title,desc,g=map(html.escape,x[lang]);url=html.escape(link(x),quote=True);idx=f'{i:02}'
   icon=f'<span class="icon {x["theme"]}" aria-hidden="true"></span>'
@@ -251,7 +257,7 @@ def page(lang,selected=None):
   invoice_guide='/collections/commerce/stripe-invoice-line-pagination.html'+('#zh-note' if lang=='zh' else '')
   guides.append(f'<a class="guide" href="{invoice_guide}"><small>JSON</small><span>{l("Find overlapping Stripe invoice line pages","查找 Stripe 发票分页的重复行")}</span><b aria-hidden="true">↗</b></a>')
  if selected in (None,'caption') and (OUT/webvtt_guide.lstrip('/')).is_file():
-  guides.append(f'<a class="guide" href="{webvtt_guide}"><small>VTT</small><span>{l("Add captions to an HTML video","给网页视频添加 WebVTT 字幕（英文）")}</span><b aria-hidden="true">↗</b></a>')
+  guides.append(f'<a class="guide" href="{webvtt_guide}"><small>VTT</small><span>{l("Add or troubleshoot WebVTT captions in HTML video","添加或排查网页视频的 WebVTT 字幕（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='caption' and (OUT/delivery_manifest_guide.lstrip('/')).is_file():
   guides.append(f'<a class="guide" href="{delivery_manifest_guide}"><small>SHA</small><span>{l("Review two SHA-256 delivery manifests","复核两份 SHA-256 交付清单（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='caption' and (OUT/'collections/media/vod-package-and-color-handoff.html').is_file():
@@ -362,9 +368,33 @@ def page(lang,selected=None):
   _,desc_en,desc_zh=collections[selected]
   intro=l(f'{len(included)} free browser tools. {desc_en} No sign-up.',f'{len(included)} 个免费浏览器工具。{desc_zh}无需注册。')
  path=l(en_path,zh_path);other=l(zh_path,en_path)
- examples_follow=''
- if selected=='caption' and (OUT/'invitations/caption-field-notes.rss').is_file():
-  examples_follow=f'<p><a href="/invitations/caption-field-notes.rss">{l("Follow SRT and WebVTT delivery examples (RSS)","订阅 SRT 与 WebVTT 交付示例（英文 RSS）")}</a></p>'
+ media_shortcuts=''
+ if selected=='caption':
+  quick_tasks=(
+   ('/caption-preflight/#caption-input-heading','Check SRT timing','检查 SRT 时间轴'),
+   ('/caption-preflight/utf8/#convert-title','Convert SRT to UTF-8','将 SRT 转为 UTF-8'),
+   ('/tools/srt-webvtt-export/#webvtt-srt-file','Export WebVTT','导出 WebVTT'),
+  )
+  available=[(url,label_en,label_zh) for url,label_en,label_zh in quick_tasks
+             if (OUT/url.split('#',1)[0].lstrip('/')/'index.html').is_file()]
+  if available:
+   links=' · '.join(f'<a href="{url.replace("#","?via=kit-media-directory#",1)}">{l(label_en,label_zh)}</a>'
+                   for url,label_en,label_zh in available)
+   local_note=l('Open an SRT from your device. These checks and conversions run in your browser without uploading the subtitle file.',
+                '从设备打开 SRT 文件。以下检查和转换直接在浏览器中完成，无需上传字幕文件。')
+   media_shortcuts=f'<nav id="media-subtitle-shortcuts" aria-label="{l("Subtitle shortcuts","字幕快捷入口")}"><p>{local_note}</p><p>{links}</p></nav>'
+ topic_feeds={
+  'caption':(('caption-field-notes','Caption Delivery','Follow SRT and WebVTT delivery examples (RSS)','订阅 SRT 与 WebVTT 交付示例（英文 RSS）'),),
+  'route':(('migration-field-notes','Website Migration','Follow website migration examples (RSS)','订阅网站迁移示例（英文 RSS）'),
+           ('bookkeeping-field-notes','Bookkeeping','Follow bookkeeping handoff examples (RSS)','订阅记账交接示例（英文 RSS）')),
+ }
+ available_feeds=[(f'/invitations/{slug}.rss',title,english,chinese)
+                  for slug,title,english,chinese in topic_feeds.get(selected,())
+                  if (OUT/f'invitations/{slug}.rss').is_file()]
+ examples_follow=''.join(f'<p><a href="{href}">{l(english,chinese)}</a></p>'
+                         for href,_,english,chinese in available_feeds)
+ topic_feed_alternates=''.join(f'<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: {title}" href="https://kit.chcbz.net{href}">'
+                               for href,title,_,_ in available_feeds)
  collection_links=[]
  if selected:
   collection_links.append(f'<a href="{home}#tools">{l("All Kit tools","Kit 全部工具")}</a>')
@@ -394,9 +424,9 @@ def page(lang,selected=None):
  sharing=''.join(f'<meta property="og:{key}" content="{html.escape(value,quote=True)}">' for key,value in og.items())
  if has_share_card:
   sharing+='<meta name="twitter:card" content="summary_large_image">'
- return f'''<!doctype html><html lang="{l('en','zh-CN')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(intro,quote=True)}">{sharing}<link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="alternate" hreflang="en" href="https://kit.chcbz.net{en_path}"><link rel="alternate" hreflang="zh-CN" href="https://kit.chcbz.net{zh_path}"><link rel="alternate" hreflang="x-default" href="https://kit.chcbz.net{en_path}"><link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss"><link rel="stylesheet" href="/portal-assets/main.css?v={style_revision}"><script defer src="/portal-assets/filter.js?v={filter_revision}"></script>{analytics}</head><body><a href="#tools" class="skip">{l('Skip to tools','跳至工具')}</a>
+ return f'''<!doctype html><html lang="{l('en','zh-CN')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(intro,quote=True)}">{sharing}<link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="alternate" hreflang="en" href="https://kit.chcbz.net{en_path}"><link rel="alternate" hreflang="zh-CN" href="https://kit.chcbz.net{zh_path}"><link rel="alternate" hreflang="x-default" href="https://kit.chcbz.net{en_path}"><link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">{topic_feed_alternates}<link rel="stylesheet" href="/portal-assets/main.css?v={style_revision}"><script defer src="/portal-assets/filter.js?v={filter_revision}"></script>{analytics}</head><body><a href="#tools" class="skip">{l('Skip to tools','跳至工具')}</a>
 <header><div class="bar"><a class="brand" href="{home}" aria-label="Kit"><span class="mark" aria-hidden="true">K</span> Kit<span class="brandtag"> / CHCBZ</span></a><nav><a href="#tools">{l('Directory','工具目录')}</a><a href="#examples">{l('Examples','使用示例')}</a><a class="language" lang="{l('zh-CN','en')}" href="{other}">{l('中文','English')}</a></nav></div></header>
-<main{analytics_main}><section class="hero"><div><p class="eyebrow">CHCBZ &nbsp;/&nbsp; FIELD TOOLS</p><h1>{heading}</h1><p class="lead">{intro}</p><a class="herocta" href="#tools">{l('Browse the tools','浏览工具')} ↓</a></div><div class="drawing" aria-hidden="true"><div class="drawlabel">FIG. 01 — PREFLIGHT</div><svg viewBox="0 0 300 155" fill="none"><g stroke="#aac1a7" stroke-width="1.5" stroke-linejoin="round"><path d="m45 92 87-48 124 49-90 51z"/><path d="m45 75 87-48 124 49-90 51z" fill="#234d40"/><path d="m45 58 87-48 124 49-90 51z" fill="#396b53"/><path d="m62 57 71-39 105 42-72 40z" stroke-dasharray="3 4"/></g><path d="m111 56 25 15 46-25" stroke="#d0ef87" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="drawlabel right">CSV &nbsp; / &nbsp; IMG &nbsp; / &nbsp; SRT</div></div></section>
+<main{analytics_main}><section class="hero"><div><p class="eyebrow">CHCBZ &nbsp;/&nbsp; FIELD TOOLS</p><h1>{heading}</h1><p class="lead">{intro}</p>{media_shortcuts}<a class="herocta" href="#tools">{l('Browse the tools','浏览工具')} ↓</a></div><div class="drawing" aria-hidden="true"><div class="drawlabel">FIG. 01 — PREFLIGHT</div><svg viewBox="0 0 300 155" fill="none"><g stroke="#aac1a7" stroke-width="1.5" stroke-linejoin="round"><path d="m45 92 87-48 124 49-90 51z"/><path d="m45 75 87-48 124 49-90 51z" fill="#234d40"/><path d="m45 58 87-48 124 49-90 51z" fill="#396b53"/><path d="m62 57 71-39 105 42-72 40z" stroke-dasharray="3 4"/></g><path d="m111 56 25 15 46-25" stroke="#d0ef87" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="drawlabel right">CSV &nbsp; / &nbsp; IMG &nbsp; / &nbsp; SRT</div></div></section>
 <nav class="paths" aria-labelledby="paths-title"><h2 id="paths-title">{l('Start with a task','按当前任务开始')}</h2><ul>{''.join(path_cards)}</ul></nav>
 {collection_nav}
 <section id="tools"{other_search}><div class="sectionhead"><div><p class="kicker">01 &nbsp;/&nbsp; INDEX</p><h2>{l('Tool directory','工具目录')}</h2></div><label class="search" hidden><span aria-hidden="true">⌕</span><input type="search" aria-label="{l('Search tools','搜索工具')}" placeholder="{l('Search tools or file types…','搜索名称、用途或文件类型…')}"></label></div>{filter_controls}{other_results}<p id="directory-count" class="directory-count" hidden></p><div class="grid" id="directory-grid">{''.join(cards)}</div><div id="directory-pager" class="directory-pager" hidden><button type="button" id="directory-more" aria-controls="directory-grid">{l("Show more","显示更多")}</button><button type="button" id="directory-all" aria-controls="directory-grid">{l("Show all","显示全部")}</button></div><p id="status" class="sr" role="status"></p><div id="empty" hidden><span id="no-tools">{(l('No matches in this category.','当前分类没有找到匹配的工具。') if selected else l('No tools match your search.','没有找到符合条件的工具。'))}</span> <button type="button" id="reset">{l('Clear filters','清除筛选')}</button>{browse_all}</div></section>

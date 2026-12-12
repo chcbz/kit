@@ -173,6 +173,28 @@ const origin = 'https://kit.chcbz.net';
     await open(origin+'/invitations/');
     const [printWorksheet]=await Promise.all([page.waitForEvent('download'),page.locator('a[href="/tools/threemf-single-mesh-unit-envelope/print-handoff-record.txt"]').click()]);
     assert.deepEqual(await fs.readFile(await printWorksheet.path()),await fs.readFile(path.join(root,'tools/threemf-single-mesh-unit-envelope/print-handoff-record.txt')));
+    for(const language of ['','/zh']){
+      for(const [route,target] of [
+        ['/caption-preflight/','caption-input-heading'],
+        ['/caption-preflight/utf8/','convert-title'],
+        ['/tools/srt-webvtt-export/','webvtt-srt-file'],
+      ]){
+        await open(origin+language+'/collections/media/');
+        const href=route+'?via=kit-media-directory#'+target;
+        await field('media-subtitle-shortcuts').locator('a[href="'+href+'"]').click();
+        await page.waitForURL(origin+href);
+        await field(target).waitFor();
+      }
+      await open(origin+language+'/collections/commerce/');
+      for(const topic of ['migration','bookkeeping']){
+        assert.equal(await page.locator('link[rel="alternate"][type="application/rss+xml"][href="'+origin+'/invitations/'+topic+'-field-notes.rss"]').count(),1);
+        assert.ok(await page.locator('main a[href="/invitations/'+topic+'-field-notes.rss"]').isVisible());
+      }
+      assert.ok(await page.locator('a[href="/tools/csv-import-receipt-key-tieout/#worked-example"]').isVisible());
+      await open(origin+language+'/collections/print/');
+      for(const id of ['a1-a2-photo-print','gimp-poster-fit-proof'])
+        assert.ok(await page.locator('a[href="/print-size-check/metric-frame-guide.html#'+id+'"]').isVisible());
+    }
     assert.deepEqual(missing,[]);
     console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }

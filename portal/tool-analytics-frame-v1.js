@@ -257,13 +257,14 @@
     const scormDirectoryEntry=id==='scorm-zip-root-manifest-check'&&entry==='scorm_tools_directory';
     const kitReadmeEntry=entry==='kit_readme'&&['scorm-zip-root-manifest-check','wcag-text-contrast-size-threshold','apng-animation-control-frame-count-review'].includes(id);
     const webvttGuideEntry=['srt-webvtt-export','caption-preflight'].includes(id)&&entry==='kit_webvtt_guide';
+    const mediaDirectoryEntry=entry==='kit_media_directory'&&['caption-preflight','srt-utf8','srt-webvtt-export'].includes(id);
     const srtAlignmentGuideEntry=id==='srt-ass-alignment-marker-review'&&entry==='kit_srt_upload_guide';
     const tilejsonZoomEntry=id==='tilejson-scheme-request-row-readback'&&entry==='kit_tilejson_zoom_check';
     if(data.length===4&&id==='utf8-txt-hidden-character-locator'&&!txtLocatorEntry)return;
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !mediaDirectoryEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&

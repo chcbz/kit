@@ -256,9 +256,12 @@
     'wcag-text-contrast-size-threshold':'#worked-example',
     'apng-animation-control-frame-count-review':'#maintenance-workflow',
   };
+  const mediaBookmarks = {'caption-preflight':'#caption-input-heading','srt-utf8':'#convert-title','srt-webvtt-export':'#webvtt-srt-file'};
   const printOffer = id === 'print-collection-offer';
   const entry = printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
     ? 'kit_print_results'
+    : location.search === '?via=kit-media-directory' && Object.hasOwn(mediaBookmarks,id) && location.hash === mediaBookmarks[id]
+    ? 'kit_media_directory'
     : location.search === '?via=kit-readme' && Object.hasOwn(readmeBookmarks,id) && location.hash === readmeBookmarks[id]
     ? 'kit_readme'
     : id === 'pdf-proof-final-trim-bleed-review' &&
@@ -489,7 +492,7 @@
       (id === 'print-run-paper-mass' && location.hash === '#booklet-stock-example') ||
       (id === 'print-quote-crossover' && location.hash === '#minimum-copies-example'));
   if ((!redirectReview && !receiptPilot && !receiptGuide && !captureGuide && !pdfTextGuide && !catalogGuide && !promotedGuide && !iiifSearchGuide && !caption && !utf8 && !ids.includes(id)) || location.origin !== site ||
-      location.pathname !== route || !validLocation ||
+      location.pathname !== route || (!validLocation && entry !== 'kit_media_directory') ||
       navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') return;
   try {
     if (localStorage.getItem('kit-portal-analytics-v1') === 'deny') return;
