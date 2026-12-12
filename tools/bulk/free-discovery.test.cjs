@@ -3643,7 +3643,7 @@ test('IIIF output accepts saved v3 caps without using source dimensions or mixin
   assert.throws(()=>fromInfo(make({maxWidth:'1500'})),/safe JSON integer/);
   assert.throws(()=>fromInfo(make({maxHeight:2000})),/requires maxWidth/);
   assert.throws(()=>fromInfo(make({type:'ImageService2',maxWidth:1500})),/Expected type ImageService3/);
-  assert.throws(()=>fromInfo('https://private.invalid/info.json'),/Paste valid JSON/);
+  assert.throws(()=>fromInfo('https://private.invalid/info.json'),/Use valid JSON from one IIIF Image API 3 info\.json/);
 });
 test('IIIF area-only JSON and manual caps agree at and above the limit',()=>{
   const id='iiif-image-output-limit-check';
