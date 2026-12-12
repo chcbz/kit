@@ -41,6 +41,10 @@
  // Some delivery symptoms call for a worked guide, not a tool run.
  const subtitleWord=/\b(?:webvtt|vtt|captions?|subtitles?)\b|字幕/;
  const cdnWord=/\b(?:cdn|cors|cross origin)\b|跨域/;
+ const servedFormatMismatch=q=>
+   (/\b(?:type srt|srt (?:url|query|source|extension)|(?:url|query|source|extension) (?:says |is |ends in |uses )?srt)\b/.test(q)||
+    /(?:网址|链接|地址|后缀|参数|来源)\s*(?:标(?:成|为)?|写(?:成|的是)?|是|为)?\s*srt\b|\bsrt\s*(?:网址|链接|地址|后缀|参数|来源)/.test(q))&&
+   /\b(?:returns?|serves?|responds? with|response(?: body)? (?:is |contains )?|body is)\s+(?:200(?: ok)? )?(?:valid |actual |a )?(?:webvtt|text vtt)\b|(?:返回|响应(?:体)?(?:是|为)?|正文(?:是|为)?)\s*(?:200\s*)?(?:webvtt|text vtt)\b/.test(q);
  const webvttHour=q=>/\b(?:webvtt|vtt)\b/.test(q)&&
    (/\b(?:one|single) digit hours?\b/.test(q)||/小时(?:只有一位|只有 1 位|一位数|是个位数|未补零)/.test(q));
  const guideMatches=[
@@ -192,7 +196,10 @@
    [],q=>subtitleWord.test(q)&&cdnWord.test(q)],
   ['/caption-preflight/webvtt-for-html-video.html#served-vtt-check',
    'Compare three successful HTTP responses before assuming the caption track is valid','对照 HTTP 200 下有效字幕、HTML 和改后缀的 SRT（英文）',
-   [],q=>subtitleWord.test(q)&&!cdnWord.test(q)&&!webvttHour(q)&&/\b200\b/.test(q)],
+   [],q=>subtitleWord.test(q)&&!cdnWord.test(q)&&!webvttHour(q)&&!servedFormatMismatch(q)&&/\b200\b/.test(q)],
+  ['/caption-preflight/webvtt-for-html-video.html#served-format-not-url',
+   'Check the WebVTT response when the URL says SRT','网址标 SRT 时核对实际返回的 WebVTT（英文）',
+   [],q=>!cdnWord.test(q)&&!webvttHour(q)&&servedFormatMismatch(q)],
   ['/caption-preflight/webvtt-for-html-video.html#one-digit-webvtt-hour',
    'Compare a single-digit WebVTT hour with its padded control','对照 WebVTT 小时只写一位和补零写法（英文）',
    [],q=>!cdnWord.test(q)&&webvttHour(q)],

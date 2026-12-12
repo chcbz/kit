@@ -49,6 +49,8 @@ const fixtures=[
  ['commerce','bank CSV import missing a transaction','银行 CSV 导入少了一笔','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['commerce','bank CSV invalid date silently dropped','银行 CSV 无效日期被静默跳过','/collections/commerce/bank-csv-import-checklist.html#multiline-date-reject'],
  ['media','WebVTT returns 200 but captions are not showing','WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#served-vtt-check'],
+ ['media','type=srt returns WebVTT','网址标 SRT 却返回 WebVTT','/caption-preflight/webvtt-for-html-video.html#served-format-not-url'],
+ ['media','SRT URL returns 200 WebVTT','SRT 链接响应 200 WebVTT','/caption-preflight/webvtt-for-html-video.html#served-format-not-url'],
  ['media','CDN WebVTT returns 200 but captions are not showing','CDN WebVTT 返回 200 但字幕不显示','/caption-preflight/webvtt-for-html-video.html#cdn-captions'],
  ['media','WebVTT single-digit hour validation','WebVTT 小时只有一位但浏览器能播放','/caption-preflight/webvtt-for-html-video.html#one-digit-webvtt-hour'],
  ['commerce','OpenChronology test fixtures for a second header','OpenChronology 验收样例怎么跑','/collections/commerce/spreadsheet-export-readback.html#chronstream-acceptance'],
@@ -67,7 +69,10 @@ const fixtures=[
    const req=r.request(), url=new URL(req.url()); requests.push(url.href);
    return req.method()==='GET'&&url.origin===origin&&!url.pathname.startsWith('/api/')?r.continue():r.abort();
   });
-  for(const [category,en,zh,target] of fixtures)for(const [prefix,query] of [['',en],['/zh',zh]]) {
+  const selected=process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'
+   ?fixtures.filter(([, , ,target])=>/#(?:served-format-not-url|served-vtt-check|cdn-captions|one-digit-webvtt-hour)$/.test(target))
+   :fixtures;
+  for(const [category,en,zh,target] of selected)for(const [prefix,query] of [['',en],['/zh',zh]]) {
    for(const path of [prefix+'/',prefix+'/collections/'+category+'/']){
     await context.setOffline(false);
     assert.equal((await page.goto(origin+path)).status(),200);
@@ -89,6 +94,18 @@ const fixtures=[
     await page.waitForURL(origin+target);
     assert.equal(await page.locator(new URL(origin+target).hash).count(),1);
    }
+  }
+  await page.goto(origin+'/');
+  for(const prefix of ['', '/zh']){
+   await page.goto(origin+prefix+'/');
+   for(const query of ['SRT','WebVTT','convert SRT to WebVTT','SRT URL convert to WebVTT','SRT 字幕转 WebVTT','WebVTT CDN CORS','SRT URL returns SRT','type=srt']){
+    await page.getByRole('searchbox').fill(query);
+    assert.equal(await page.locator('#related-worked-guides a[href$="#served-format-not-url"]').count(),0,query);
+   }
+  }
+  if(process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'){
+   console.log(selected.length+' WebVTT guide pairs verified on English and Chinese homepage/category pages.');
+   return;
   }
   await page.goto(origin+'/');
   for(const query of ['free manual review of Shopify redirect CSV','quote to build a Shopify redirect map',
