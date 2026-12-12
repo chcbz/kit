@@ -2,6 +2,7 @@
 <style>*{box-sizing:border-box}body{max-width:650px;margin:3rem auto;padding:0 20px;background:#f5f6f0;color:#19392f;font:16px/1.5 system-ui}a{color:#195a43}input,select,textarea,button{font:inherit}input:not([type=checkbox]),select,textarea{display:block;width:100%;padding:8px;margin:4px 0 18px}button{display:block;margin:18px 0;padding:9px 16px;background:#195a43;color:#fff;border:0;border-radius:6px}.hp{display:none}</style>
 <a href="/">← Kit</a><h1 id="heading">Ask about a pilot</h1><p id="intro">Tell us the result you need. This is an inquiry, not an order or payment. We’ll agree on scope and price before any work begins.</p>
 <p id="offer-summary" aria-live="polite" hidden></p>
+<p id="inquiry-message-shortcut" hidden><a href="#inquiry-send-fields">Go to reply email and message</a></p>
 <p id="staging-pilot-route">Checking one staging flow? <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot" target="_blank" rel="noopener noreferrer">US$75 staging QA pilot (opens in a new tab)</a>. Ask by email for that pilot; this form stays open.</p>
 <nav aria-label="Inquiry type" id="request-modes" hidden><a id="pilot-mode" href="/inquire/">Ask about a paid pilot</a> · <a id="feedback-mode" href="/inquire/?purpose=feedback">Send product feedback</a><p>Choose before writing your message. The links open a fresh form and do not carry your entries.</p></nav>
 <section id="mode-draft-review" aria-labelledby="mode-draft-heading" hidden>
@@ -75,7 +76,7 @@
   <p id="print-fit-status" role="status"></p>
   <p><a id="print-fit-link" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"></a> (opens in a new tab and keeps this draft).</p>
 </fieldset>
-<fieldset id="inquiry-send-fields" aria-label="Inquiry message and reply details" style="padding:0;margin:0;border:0;min-width:0">
+<fieldset id="inquiry-send-fields" tabindex="-1" aria-label="Inquiry message and reply details" style="padding:0;margin:0;border:0;min-width:0">
 <label>Reply email<input required type="email" maxlength="254" name="email" autocomplete="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Use a full email domain, such as name@example.com." aria-describedby="inquiry-email-hint"></label>
 <p id="inquiry-email-hint">Use a reply email with a full domain, such as name@example.com.</p>
 <p id="scope-hint" aria-live="polite">A short description is enough; no client files needed.</p>
@@ -465,6 +466,8 @@ function updateHint(){
  if(!printFit.hidden)showPrintChoice();
  const outsidePilot=captionOutsidePilot()||printOutsidePilot(),sendFields=document.getElementById('inquiry-send-fields');
  sendFields.hidden=sendFields.disabled=outsidePilot;
+ document.getElementById('inquiry-message-shortcut').hidden=!s.value||outsidePilot;
+ document.getElementById('staging-pilot-route').hidden=feedback||Boolean(s.value);
  if(s.value!=='print-size-check'&&printBrief){
    if(note.value.startsWith(printBrief+'\n\n')){
      note.value=note.value.slice(printBrief.length+2);
