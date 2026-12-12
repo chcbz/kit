@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="pilot-form.css?v=exports-first1">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=receipt-bank-entry1"></script>
   <script defer src="price-feedback.js?v=answer-path3"></script>
-  <script defer src="/inquire/submit.js?v=receipt-outcome2"></script>
+  <script defer src="/inquire/submit.js?v=receipt-blank-email1"></script>
 </head>
 <body>
 <main data-kit-id="receipt-gap-review">
@@ -179,6 +179,11 @@
       <button class="cta" type="submit">Send my answer</button>
       <p id="send-status" role="status"></p>
     </form>
+    <section id="inquiry-email-fallback" aria-labelledby="pilot-email-fallback-title" hidden>
+      <h3 id="pilot-email-fallback-title">Ask by email instead if you can’t wait</h3>
+      <p><a href="mailto:cn00522321@gmail.com?subject=Receipt%20Gap%20Review%20pilot%20inquiry">Open a blank email draft</a>, or use <strong>cn00522321@gmail.com</strong> in webmail. Say you’re asking about the US$29 review. Your form answers are not copied.</p>
+      <p>Do not send exports, records, credentials or payment. If you email, don’t send the form again for the same close.</p>
+    </section>
     <p id="pilot-native-retry" class="muted" hidden>If a browser extension blocks the interactive form before an answer is sent, <a href="respond.html" target="_blank" rel="noopener noreferrer">open the plain form in a new tab</a>. It starts blank. If you already tried to send, wait for confirmation before switching to avoid a duplicate.</p>
     </div>
     <div id="pilot-answer-receipt" tabindex="-1" hidden>

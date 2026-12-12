@@ -10,6 +10,7 @@
   const brief = form.querySelector('textarea[name="note"]');
   const shortBrief = 'Enter at least 3 characters in your message, not counting spaces at the beginning or end.';
   let sending = false;
+  if (pilotMessage && emailFallback) form.addEventListener('change', () => { emailFallback.hidden = true; });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (sending) return;
@@ -24,6 +25,7 @@
     const data = new URLSearchParams(new FormData(form));
     const anonymousPilot = !!pilotMessage && data.get('form') === 'receipt-price-feedback-v1';
     const contactPilot = !!pilotMessage && data.get('form') === 'receipt-pilot-v1';
+    const canOfferEmail = !!emailFallback && (!pilotMessage || (contactPilot && data.has('email')));
     const controls = [...form.querySelectorAll('input:enabled,select:enabled,textarea:enabled,button:enabled')];
     const focused = controls.includes(document.activeElement) ? document.activeElement : null;
     for (const control of controls) control.disabled = true;
@@ -83,13 +85,16 @@
           correctionField = brief;
         } else if (response.status === 429 && reason === 'Daily capacity reached. Please try tomorrow.') {
           messages[429] = 'Kit has reached its daily request limit. Nothing was saved. Your entries are still here. Try again on the next UTC day.';
-          if (emailFallback && data.has('email') && data.get('purpose') !== 'feedback') {
+          if (canOfferEmail && data.has('email') && data.get('purpose') !== 'feedback') {
             messages[429] += ' If the request is time-sensitive, you can email instead.';
             emailFallback.hidden = false;
           }
         } else if (response.status === 503 && reason === 'Could not save your request. Please try again later.') {
           messages[503] = 'The service could not save the request. Your entries are still here; please try again later.';
-          if (emailFallback) emailFallback.hidden = false;
+          if (canOfferEmail) {
+            if (contactPilot) messages[503] += ' If the request is time-sensitive, you can email instead.';
+            emailFallback.hidden = false;
+          }
         }
       }
       status.textContent = messages[response.status] || 'We could not confirm receipt. Your entries are still here. Avoid sending it again right away.';

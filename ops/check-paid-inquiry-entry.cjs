@@ -48,7 +48,7 @@ const origin = 'https://kit.chcbz.net';
       const [tab] = await Promise.all([page.waitForEvent('popup'),sample.press('Enter')]);
       await tab.waitForURL(origin+suffix);
       assert.equal(await tab.evaluate(()=>window.opener),null);
-      assert.ok(await tab.locator('a[download][href="'+asset+'"]').isVisible());
+      assert.ok(await tab.locator('a[download][href="'+asset+'"]:visible').count());
       const response=await tab.request.get(new URL(asset,tab.url()).href);
       assert.ok(response.ok(),asset+' must be downloadable');
       await tab.close();
