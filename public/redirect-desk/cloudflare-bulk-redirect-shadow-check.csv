@@ -1,0 +1,5 @@
+source_url,approved_intent,approved_first_status,approved_location,check_body,observed_first_status,observed_location,observed_body,result
+https://site.invalid/guides/,retired parent,301,https://site.invalid/help/,no,,,,
+https://site.invalid/guides/current,retained child,200,,current guide content,,,,
+https://site.invalid/guides/archived,retired child with approved target,301,https://site.invalid/help/archived,no,,,,
+https://site.invalid/guides-preview/,retained similar path outside folder,200,,preview guide content,,,,
