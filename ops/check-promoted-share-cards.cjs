@@ -1,0 +1,64 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {chromium}=require(process.argv[2]||'playwright');
+const site='https://kit.chcbz.net',image=site+'/portal-assets/share-card.png';
+const origin=process.env.KIT_TEST_ORIGIN||site;
+const targets=[
+ ['/print-size-check/','website',''],
+ ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum'],
+ ['/caption-preflight/','website','','/caption-preflight/srt-check-worked-example.png'],
+ ['/redirect-desk/','website','#manual-review'],
+ ['/caption-preflight/srt-upload-troubleshooting.html','article','#srt-separator-parser-readback'],
+ ['/collections/commerce/catalog-capture-product-link.html','article','#position-only-followup'],
+ ['/collections/commerce/bank-csv-import-checklist.html','article','#non-ascii-payee-readback'],
+ ['/collections/media/srt-revision-handoff.html','article','#overlap-shortened'],
+ ['/collections/print/iiif-search-target-readback.html','article','#worked-example'],
+ ['/collections/commerce/variant-media-and-catalog-prices.html','article',''],
+ ['/collections/commerce/csv-blank-records-pandas.html','article','#pandas-append-readback'],
+ ['/redirect-desk/seopress-to-shopify.html','article','#source-host'],
+];
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const page=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'});
+  await page.route('**/*',route=>{
+   const r=route.request(),u=new URL(r.url());
+   if(u.origin===origin&&r.method()==='GET'&&!u.pathname.startsWith('/api/'))return route.continue();
+   return route.abort();
+  });
+  const titles=new Set(),descriptions=new Set();
+  const images=new Set();
+  for(const [path,type,hash,customImage] of targets){
+   const url=site+path;
+   const response=await page.goto(origin+path+'?via=share-preview-test'+hash);
+   assert.equal(response.status(),200,path);
+   assert.equal(page.url(),origin+path+'?via=share-preview-test'+hash);
+   if(hash)assert.equal(await page.locator(hash).count(),1,path);
+   const only=async(selector,attribute)=>{
+    assert.equal(await page.locator(selector).count(),1,path+' '+selector);
+    assert.equal(await page.locator('head '+selector).count(),1,path+' '+selector+' outside head');
+    return page.locator(selector).getAttribute(attribute);
+   };
+   const og=key=>only('meta[property="og:'+key+'"]','content');
+   assert.equal(await only('link[rel="canonical"]','href'),url);
+   const expectedImage=customImage?site+customImage:image;
+   images.add(new URL(expectedImage).pathname);
+   for(const [key,want] of Object.entries({url,type,image:expectedImage,'site_name':'Kit / CHCBZ','image:type':'image/png','image:width':'1200','image:height':'630'}))assert.equal(await og(key),want,path+' og:'+key);
+   assert.match(await og('image:alt'),customImage?/Caption Preflight/:/Kit/);
+   assert.equal(await only('meta[name="twitter:card"]','content'),'summary_large_image');
+   const title=await og('title'),description=await og('description');
+   assert.ok(title.length>12&&!titles.has(title),title);
+   assert.ok(description.length>50&&!descriptions.has(description),description);
+   titles.add(title);descriptions.add(description);
+  }
+  for(const pathname of images){
+   const r=await page.request.get(origin+pathname,{maxRedirects:0}),b=await r.body();
+   assert.equal(r.status(),200);
+   assert.match(r.headers()['content-type'],/^image\/png(?:;|$)/i);
+   assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+   assert.equal(b.subarray(12,16).toString('ascii'),'IHDR');
+   assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[1200,630]);
+  }
+  console.log(targets.length+' sharing cards, bare canonical URLs with a query present, promoted anchors and PNG dimensions verified; no external preview service contacted.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
