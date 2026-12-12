@@ -113,6 +113,12 @@ test('quick demos bring their own rounding settings and remain fictional',()=>{
  A.equal(t.run(t.quickDemos.threeEntries),t.expected);
  A.match(t.run(t.quickDemos.oneInvoiceLine),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);
  A.match(t.run(t.quickDemos.solidtimeReport),/Excluded 1 non-billable and 1 break/);
+ const task=t.quickDemos.solidtimeTaskReport;
+ A.equal(task.csvScope,'task');
+ A.match(t.run(task),/Raw: 86m 00s; each entry: 120m 00s; after grouping: 105m 00s/);
+ A.match(t.run({...task,csvScope:'project'}),/after grouping: 90m 00s/);
+ A.match(t.reviewCsv(task),/2,3,4200,5400,4500,900\r\n5,1,960,1800,1800,0\r\n$/);
+ A.ok(t.isFictionalRun({...task,entries:task.entries.replaceAll('\n','\r\n')+'\r\n'}));
  for(const example of Object.values(t.quickDemos))A.ok(t.isFictionalRun(example));
 });
 test('downloadable boundary control keeps an exact multiple and excludes fixture usage',()=>{

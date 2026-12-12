@@ -11,7 +11,7 @@
       <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</link>
       <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</guid>
       <pubDate>Sat, 12 Dec 2026 09:15:00 +0000</pubDate>
-      <description><![CDATA[<p>Four fictional entries totaling 86 minutes produce 120 minutes when rounded one by one, 105 minutes when rounded per task, or 90 minutes when rounded once per project. The <a href="https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/">local CSV checker</a> can now group the unrounded Detailed Report by client, project and Task, without spreadsheet reformatting. The check does not select the policy or edit an invoice.</p>]]></description>
+      <description><![CDATA[<p>Four fictional entries totaling 86 minutes produce 120 minutes when rounded one by one, 105 minutes when rounded per task, or 90 minutes when rounded once per project. The <a href="https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/#task-rounding-example">one-click example</a> runs the four rows locally or offers a downloadable copy. The checker groups the unrounded Detailed Report by client, project and Task, without spreadsheet reformatting. The check does not select the policy or edit an invoice.</p>]]></description>
       <category>Billing handoff</category>
     </item>
     <item>

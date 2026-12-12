@@ -13,6 +13,13 @@
   'Internal,,Example A,Demo client,Example user,2026-01-05 10:20:00,2026-01-05 10:40:00,0:20:00,0.3333333333,No,No,',
   'Coffee,,Example A,Demo client,Example user,2026-01-05 10:40:00,2026-01-05 10:45:00,0:05:00,0.0833333333,Yes,Yes,'
  ].join('\n');
+ const taskCsv=[
+  header,
+  'Plan,Build page,Example Site,Demo client,Example user,2026-01-05 09:00:00,2026-01-05 09:07:00,0:07:00,0.1166666667,Yes,No,',
+  'Draft,Build page,Example Site,Demo client,Example user,2026-01-05 10:00:00,2026-01-05 10:22:00,0:22:00,0.3666666667,Yes,No,',
+  'Review,Build page,Example Site,Demo client,Example user,2026-01-06 09:00:00,2026-01-06 09:41:00,0:41:00,0.6833333333,Yes,No,',
+  'Export,Package files,Example Site,Demo client,Example user,2026-01-06 10:00:00,2026-01-06 10:16:00,0:16:00,0.2666666667,Yes,No,'
+ ].join('\n');
  const mode={up:'Up',down:'Down',nearest:'Nearest (ties up)'};
  const norm=x=>{
   const text=String(x??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -130,16 +137,17 @@
   zhDesc:'本地用同一份未舍入工时清单，比较先逐条舍入和先分组汇总的差额；原表与账单不修改、不上传。',
   evidence:['https://github.com/solidtime-io/solidtime/discussions/1354','https://github.com/solidtime-io/solidtime/issues/861','https://github.com/kimai/kimai/discussions/6351','https://clockify.me/help/track-time-and-expenses/time-rounding'],
   fields:[['entries','Unrounded entries: Solidtime CSV or two-column TSV',demo,'area'],['minutes','Rounding step (whole minutes)','30','text'],['direction','Direction: up, down, or nearest','up','text'],['csvScope','Solidtime CSV grouping','day','text']],
-  csvDemo,taskDemo,
+  csvDemo,taskDemo,taskCsv,
   quickDemos:{
    threeEntries:{entries:demo,minutes:'30',direction:'up'},
    oneInvoiceLine:{entries:taskDemo,minutes:'15',direction:'up'},
-   solidtimeReport:{entries:csvDemo,minutes:'30',direction:'up'}
+   solidtimeReport:{entries:csvDemo,minutes:'30',direction:'up'},
+   solidtimeTaskReport:{entries:taskCsv,minutes:'15',direction:'up',csvScope:'task'}
   },
   maxInputChars:100000,
   discardPriorOnFile:true,
   validateTsvFile(_key,entries){inspect({entries,minutes:30,direction:'up'});},
-  isFictionalRun({entries}){return [demo,csvDemo,taskDemo,boundaryDemo].includes(norm(entries));},
+  isFictionalRun({entries}){return [demo,csvDemo,taskDemo,taskCsv,boundaryDemo].includes(norm(entries));},
   run,
   reviewCsv(input){
    const {rows,source}=inspect(input);
