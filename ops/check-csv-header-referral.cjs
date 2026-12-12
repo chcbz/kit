@@ -4,7 +4,8 @@ const path = require('node:path');
 const {chromium} = require(process.argv[2]);
 const origin = 'https://kit.chcbz.net';
 const entry = '/tools/csv-import-header-collision-review/';
-const helper = entry+'csv-header-review-navigation-v1.js';
+const navigationHelper = /^\/tools\/csv-import-header-collision-review\/csv-header-review-navigation-v[12]\.js$/;
+const runtimeAsset = /^\/portal-assets\/(tool\.css|csv-header-runner-[\da-f]{12}\.js|kit-(?:csv-header-runtime|free-csv-delivery-handoff)-[\da-f]{12}\.js)$/;
 const stage = process.argv[4];
 
 (async () => {
@@ -15,7 +16,7 @@ const stage = process.argv[4];
       await page.route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin !== origin || route.request().method() !== 'GET' ||
-          ![entry, helper].includes(url.pathname) && !/^\/portal-assets\/(tool\.css|csv-header-runner-[\da-f]+\.js|kit-free-csv-delivery-handoff-[\da-f]+\.js)$/.test(url.pathname)) return route.abort();
+          (url.pathname !== entry && !navigationHelper.test(url.pathname) && !runtimeAsset.test(url.pathname))) return route.abort();
         if (stage) return route.fulfill({
           path: path.join(stage, url.pathname, url.pathname === entry ? 'index.html' : ''),
           contentType: url.pathname === entry ? 'text/html' : url.pathname.endsWith('.css') ? 'text/css' : 'text/javascript',
