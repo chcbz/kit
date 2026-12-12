@@ -46,7 +46,11 @@
     </section>
     <section id="choose-csv" aria-labelledby="choose-csv-title">
       <h2 id="choose-csv-title">Which CSV should you check?</h2>
-      <p>Only have the map in a ticket or a text editor? <a href="check.html#paste-csv">Paste the CSV text into the checker</a>, including the two-column header. The file and paste routes apply the same checks; neither fetches the redirect targets.</p>
+      <p>Only have a few competing rows in a ticket? <a href="signoff/#run-title">Open the merchant sign-off tool</a>, expand <strong>Paste CSV text instead</strong>, and include the two-column header. Selecting a CSV and pasting the same text produce the same worksheet; neither fetches the redirect targets.</p>
+      <pre><code>Redirect from,Redirect to
+/old-rug,/products/rug
+/old-rug,/collections/rugs</code></pre>
+      <p>These fictional rows produce one merchant decision, with no target chosen for you. If you need a full findings report instead of a decision sheet, <a href="check.html#paste-csv">paste the whole map into the redirect checker</a>.</p>
       <ul>
         <li><strong>Reviewing a migration before import?</strong> Use the proposed two-column mapping with <code>Redirect from</code> and <code>Redirect to</code>. If the SEO team and merchant have competing proposals, keep both candidate rows for that old path until approval. Start with the <a href="check.html">full checker</a> if you need more than conflict grouping.</li>
         <li><strong>Auditing what is already configured?</strong> In Shopify admin, go to <strong>Content → Menus → URL redirects → Export</strong>. Choose the redirects and CSV type, then select <strong>Export URL redirects</strong>. Follow <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect#export-your-url-redirects">Shopify’s export instructions</a>. This export is a snapshot of configured redirects, not a record of proposals the merchant has not approved.</li>

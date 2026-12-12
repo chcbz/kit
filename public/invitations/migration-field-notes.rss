@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Make one Shopify redirect decision from two rows in a ticket</title>
+      <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#choose-csv</link>
+      <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#choose-csv</guid>
+      <pubDate>Sat, 12 Dec 2026 13:54:00 +0000</pubDate>
+      <description>Copy the two fictional proposals and their CSV header into the local sign-off tool. It produces one review row, keeps the original record positions, and leaves the approved destination blank for the merchant. No file upload, live redirect test, or Shopify import is involved.</description>
+      <category>Shopify migration</category>
+    </item>
+    <item>
       <title>Cloudflare cutover: test the page that should not redirect</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-redirect-shadow</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-redirect-shadow</guid>
