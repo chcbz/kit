@@ -17,6 +17,7 @@
       <description><![CDATA[
         <p>In pandas 2.3.3, reading the first TSV record as data can turn <code>NA</code> and <code>NULL</code> into the same missing value, and <code>001</code> and <code>1</code> into the same number. A duplicate test then reports columns 2 and 4 even though the labels were all different.</p>
         <p>Run the <a href="https://kit.chcbz.net/collections/commerce/pandas-literal-tsv-header-example.py">downloadable Python example</a> with pandas 2.3.3. Explicit string dtype and disabled default NA recognition preserve the labels in this example, so the three controls report no duplicates, column 2, and column 2 respectively. The script uses fictional text, not a PEtab dataset.</p>
+        <p>For the first two controls, download the <a href="https://kit.chcbz.net/collections/commerce/pandas-literal-unique-header.tsv">distinct labels</a> and <a href="https://kit.chcbz.net/collections/commerce/pandas-literal-repeated-header.tsv">repeated NA</a> TSVs. Open them one at a time in the <a href="https://kit.chcbz.net/tools/csv-import-header-collision-review/#csv-local-input">local header checker</a> with Tab selected. Expect zero duplicates, then one at column 2. The browser check reads literal labels; it does not run pandas or upload your file.</p>
       ]]></description>
     </item>
     <item>
