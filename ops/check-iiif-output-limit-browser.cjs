@@ -11,7 +11,7 @@ const url = site + route;
 (async()=>{
   const browser = await chromium.launch({executablePath:process.argv[3]});
   try{
-    const page = await browser.newPage({viewport:{width:360,height:640}});
+    const page = await browser.newPage({viewport:{width:360,height:640},serviceWorkers:'block'});
     const outbound = [];
     await page.route('**/*', async r=>{
       const address = new URL(r.request().url());
@@ -19,6 +19,7 @@ const url = site + route;
         outbound.push(address.origin);
         return r.abort();
       }
+      if(address.pathname.startsWith('/api/')||r.request().method()!=='GET')return r.abort();
       if(staging && (address.pathname === route || /^\/portal-assets\/kit-free-archive-[a-f0-9]+\.js$/.test(address.pathname))){
         const file = path.join(staging,address.pathname === route ? route.slice(1)+'index.html' : address.pathname.slice(1));
         return r.fulfill({body:fs.readFileSync(file),contentType:address.pathname === route ? 'text/html' : 'application/javascript'});
@@ -34,6 +35,10 @@ const url = site + route;
     await page.keyboard.press('Enter');
     await page.waitForURL('**/#f-width');
     assert.ok(await page.locator('#f-width').evaluate(input=>input === document.activeElement));
+    await page.getByRole('link',{name:'Open saved info.json',exact:true}).press('Enter');
+    await page.waitForURL('**/#iiif-limit-file');
+    const file=page.locator('#iiif-limit-file');
+    assert.ok(await file.evaluate(input=>input === document.activeElement));
     await page.context().setOffline(true);
     const fill=(key,value)=>page.locator('#f-'+key).fill(value);
     const output=page.locator('#tool-output'), run=page.locator('#tool-run');
@@ -41,9 +46,28 @@ const url = site + route;
       width:9000,height:9000,maxWidth:1500,maxArea:1500000});
     await fill('width','1000');
     await fill('height','1501');
-    await fill('info',metadata);
+    const open=text=>file.setInputFiles({name:'info.json',mimeType:'application/json',buffer:Buffer.from(text)});
+    const status=page.locator('#tool-status');
+    await open(metadata);
+    await status.getByText(/loaded locally/).waitFor();
+    assert.equal(await page.locator('#f-info').inputValue(),metadata);
     await run.click();
     assert.equal(await output.inputValue(),'Height (inferred maxHeight): 1501 exceeds 1500.\nArea: 1501000 exceeds 1500000.');
+    await open(JSON.stringify({type:'ImageService2'}));
+    await status.getByText(/Expected type ImageService3/).waitFor();
+    assert.ok(await output.isHidden());
+    await fill('height','1250');
+    await run.click();
+    assert.ok(await output.isHidden(),'Editing dimensions cannot authorize stale metadata');
+    await fill('height','1501');
+    await open(JSON.stringify({type:'ImageService3',maxWidth:"1500"}));
+    await status.getByText(/must be a positive safe JSON integer/).waitFor();
+    await open('{"type":"ImageService3","maxArea":1500000,"padding":"'+ 'x'.repeat(32000)+'"}');
+    await status.getByText(/32,000 characters/).waitFor();
+    await open(metadata);
+    await status.getByText(/loaded locally/).waitFor();
+    await run.click();
+    assert.match(await output.inputValue(),/1501 exceeds 1500/);
     await fill('maxArea','1500000');
     await run.click();
     assert.match(await page.locator('#tool-status').textContent(),/not both/);

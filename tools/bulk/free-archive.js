@@ -19,6 +19,19 @@ const int=(value,label)=>{
   return BigInt(raw);
 };
 const optional=(v,read,label)=>String(v??'').trim()?read(v,label):null;
+const iiifLimitReaders={maxWidth:dim,maxHeight:dim,maxArea:area};
+function iiifLimits(raw){
+  const body=String(raw??'').trim();
+  need(body.length<=32000,'Limit the saved info.json to 32,000 characters.');
+  let info;
+  try{info=JSON.parse(body);}catch{throw Error('Use valid JSON from one IIIF Image API 3 info.json.');}
+  need(info?.type==='ImageService3','Expected type ImageService3 in the saved Image API 3 info.json.');
+  return Object.entries(iiifLimitReaders).map(([key,parse])=>{
+    if(!Object.hasOwn(info,key))return null;
+    need(Number.isSafeInteger(info[key])&&info[key]>0,key+' must be a positive safe JSON integer; enter very large limits manually.');
+    return parse(info[key],key);
+  });
+}
 const divUp=(a,b)=>(a+b-1n)/b;
 const min=(a,b)=>a<b?a:b;
 const iiifTileSample=JSON.stringify({id:'https://example.invalid/iiif/sample',type:'ImageService3',
@@ -140,30 +153,25 @@ globalThis.KitPack=[
     },
     expected:'Payload bytes: 50 fewer than declared.\nPayload files: 1 fewer than declared.\nChecksum validation is still required.'},
   {id:'iiif-image-output-limit-check',title:'IIIF declared image output limit check',zh:'IIIF 图像服务输出上限复核',
-    desc:'Check proposed output pixels against IIIF Image API 3 maxWidth, maxHeight and maxArea. Paste a saved info.json or enter limits manually. The checker never contacts the image service.',
-    zhDesc:'将目标输出像素与 IIIF Image API 3 公布的尺寸及面积上限对照。可粘贴保存的 info.json 或手填，不请求图像服务。',
+    desc:'Check proposed output pixels against IIIF Image API 3 maxWidth, maxHeight and maxArea. Open or paste a saved info.json, or enter limits manually. The checker never contacts the image service.',
+    zhDesc:'将目标输出像素与 IIIF Image API 3 公布的尺寸及面积上限对照。可在本地打开或粘贴保存的 info.json，也可手填，不请求图像服务。',
     evidence:[base+'#52-technical-properties'],
     fields:[field('width','Output width (px)','1400'),field('height','Output height (px)','1250'),
       field('info','Paste saved Image API 3 info.json (optional)','', 'area'),
       field('maxWidth','Optional maxWidth (px)','1500'),field('maxHeight','Optional explicit maxHeight (px)',''),
       field('maxArea','Optional maxArea (px²)','1500000')],
+    holdFailedFileInputs:true,
+    failedFileLabels:{info:'saved info.json'},
+    jsonFileExamples:{info:JSON.stringify({id:'https://example.invalid/iiif/sample',type:'ImageService3',
+      '@context':'http://iiif.io/api/image/3/context.json',protocol:'http://iiif.io/api/image',profile:'level0',
+      width:9000,height:9000,maxWidth:1500,maxArea:1500000},null,2)},
+    validateJsonFile(_key,text){iiifLimits(text);},
     run(v){
       const w=dim(v.width,'Width'),h=dim(v.height,'Height');
-      const body=String(v.info??'').trim(), keys=['maxWidth','maxHeight','maxArea'];
-      let read=(key,parse)=>optional(v[key],parse,key);
-      if(body){
-        need(keys.every(key=>!String(v[key]??'').trim()),'Use saved info.json or manual limits, not both.');
-        need(body.length<=32000,'Limit the pasted info.json to 32,000 characters.');
-        let info;
-        try{info=JSON.parse(body);}catch{throw Error('Paste valid JSON from one IIIF Image API 3 info.json.');}
-        need(info?.type==='ImageService3','Expected type ImageService3 in the saved Image API 3 info.json.');
-        read=(key,parse)=>{
-          if(!Object.hasOwn(info,key))return null;
-          need(Number.isSafeInteger(info[key])&&info[key]>0,key+' must be a positive safe JSON integer; enter very large limits manually.');
-          return parse(info[key],key);
-        };
-      }
-      const mw=read('maxWidth',dim),mh=read('maxHeight',dim),ma=read('maxArea',area);
+      const body=String(v.info??'').trim();
+      if(body)need(Object.keys(iiifLimitReaders).every(key=>!String(v[key]??'').trim()),'Use saved info.json or manual limits, not both.');
+      const [mw,mh,ma]=body?iiifLimits(body):
+        Object.entries(iiifLimitReaders).map(([key,parse])=>optional(v[key],parse,key));
       need(!mh||mw,'IIIF requires maxWidth when maxHeight is supplied.');
       need(mw||ma,'Provide at least one declared limit; none is not evidence of support.');
       const specs=[[w,mw,'Width'],[h,mh||mw,mh?'Height':'Height (inferred maxHeight)'],[w*h,ma,'Area']];
