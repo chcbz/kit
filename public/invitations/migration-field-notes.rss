@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two Shopify redirect exports, one extra CSV header</title>
+      <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#repeated-csv-header</link>
+      <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#repeated-csv-header</guid>
+      <pubDate>Sat, 12 Dec 2026 15:00:31 +0000</pubDate>
+      <description>Download an invalid combined map and its corrected control. The first file stops at record 3 without a partial report. The second checks two records after only the redundant header is removed. Align mismatched columns before appending either export.</description>
+      <category>Shopify migration</category>
+    </item>
+    <item>
       <title>Four 301-to-200 responses, four different bookmark outcomes</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-section-bookmark</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-section-bookmark</guid>

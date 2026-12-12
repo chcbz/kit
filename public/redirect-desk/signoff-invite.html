@@ -57,6 +57,16 @@
       </ul>
       <p>Keep the original file. Don’t select a product export or re-import a merchant decision sheet. With no file, <a href="signoff/?example=two-targets">try the fictional conflict</a> or <a href="signoff/two-targets-example.csv" download>download the two-row fictional input CSV</a> and select it in the tool.</p>
     </section>
+    <section id="repeated-csv-header" aria-labelledby="repeated-csv-header-title">
+      <h2 id="repeated-csv-header-title">Fix a repeated header after combining Shopify redirect CSVs</h2>
+      <p>If each export keeps its heading, appending the second file can put <code>Redirect from,Redirect to</code> in the middle of the map. The checker stops at that record rather than counting the heading as a redirect or offering a review of an incomplete report.</p>
+      <ol>
+        <li><a href="combined-map-repeated-header-example.csv" download>Download the fictional combined CSV</a> and choose it in the <a href="check.html">redirect checker</a>. It reports <strong>Record 3 repeats the CSV header</strong>. Record numbers include the first header and count a quoted cell spanning several lines as part of one record.</li>
+        <li>Work on a copy. If both batches have the same columns in the same order, keep the first header and remove only the extra header record. If the column order differs, align columns before appending the data; deleting the header alone could swap a source and destination.</li>
+        <li><a href="combined-map-single-header-example.csv" download>Download the corrected fictional CSV</a> and reopen it. Expect two checked records and zero findings. Keep genuine repeated redirect pairs or competing destinations for separate review.</li>
+      </ol>
+      <p>These examples are for the local checker, not for import into a live store. A clean report is not permission to publish the rules; <a href="#one-row-import">verify one approved row</a> separately.</p>
+    </section>
     <section id="worksheet-check" aria-labelledby="worksheet-check-title">
       <h2 id="worksheet-check-title">Before import: compare the completed worksheet with the revised map</h2>
       <h3 id="close-the-example">Finish the one-row rug example</h3>

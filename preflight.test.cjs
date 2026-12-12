@@ -80,6 +80,17 @@ test('a combined map with a repeated header stops before reporting or paid revie
     /^Error: Record 3 repeats the CSV header\. Keep a single header as the first record, then reopen the combined map\. No partial report\.$/u);
   assert.deepEqual(run('/old-a,/pages/a\n/old-b,/pages/b'),{count:2,issues:[]});
 });
+test('published combined-map examples differ only by the redundant header record',()=>{
+  const base=resolve(__dirname,'public/redirect-desk');
+  const fixture=name=>readFileSync(resolve(base,'combined-map-'+name+'-example.csv'),'utf8');
+  const broken=fixture('repeated-header'), corrected=fixture('single-header');
+  const rows=broken.split('\n');
+  assert.equal(rows[2],rows[0]);
+  rows.splice(2,1);
+  assert.equal(rows.join('\n'),corrected);
+  assert.throws(()=>check(broken),/Record 3 repeats the CSV header/u);
+  assert.deepEqual(check(corrected),{count:2,issues:[]});
+});
 test('repeated headers match the entire logical record, with case, whitespace and BOM normalized',()=>{
   const header='\uFEFFRedirect to,Note,Redirect from\r\n';
   const data='"/a,b","two\nlines",/old\r\n\r\n';
