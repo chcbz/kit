@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Atom prev-archive: resolve the link against its XML base</title>
+      <link>https://kit.chcbz.net/tools/atom-archive-previous-chain-review/#archive-xml-base</link>
+      <guid>https://kit.chcbz.net/tools/atom-archive-previous-chain-review/#archive-xml-base</guid>
+      <pubDate>Sat, 12 Dec 2026 07:02:00 +0000</pubDate>
+      <description>One relative archive link resolves to two different locations depending on its effective XML base. Try a two-page fictional inventory and a one-line counterexample in the browser; neither run fetches a feed.</description>
+      <category>Feed publishing handoff</category>
+    </item>
+    <item>
       <title>IIIF output sizing: a maxArea limit is not a width limit</title>
       <link>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#maintenance-workflow</link>
       <guid>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#maintenance-workflow</guid>
