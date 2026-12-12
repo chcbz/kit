@@ -107,8 +107,8 @@
     <p><a href="#interest">Would this save you work on a real close? Review the US$29 pilot.</a></p>
   </section>
   <section id="interest" aria-labelledby="interest-title">
-    <h2 id="interest-title">Would you buy this for a real month-end close?</h2>
-    <p id="pilot-offer-scope"><strong>US$29 for one close month, one account and one currency.</strong> Two independent exports (bank CSV and receipt or invoice index), up to 100 rows each. This is an interest check, not an order: no files or payment.</p>
+    <h2 id="interest-title">Would you buy this?</h2>
+    <p id="pilot-offer-scope"><strong>US$29 for one close month, one account and one currency.</strong> Two independent exports: bank CSV and receipt or invoice index (100 rows each max). No order, files or payment.</p>
     <details id="pilot-deliverable-preview">
       <summary>See one payment in both deliverables before answering</summary>
       <p id="pilot-preview-example"><strong>For your records:</strong> Bank row 18 · Dec 4 · Harbor Office payment · US$84.10 · receipt rows 7 and 12 · Needs confirmation. Both document rows stay visible; neither is marked as a match.</p>
@@ -132,7 +132,7 @@
       </label>
       <p id="anonymous-price-note" class="muted" hidden>No email or close details needed. We only keep an anonymous count of this answer.</p>
       <fieldset id="pilot-contact" hidden disabled>
-      <legend>Check whether the pilot fits</legend>
+      <legend>Check your exports</legend>
       <label>Are both independent exports ready for this pilot?
         <select id="pilot-exports" name="exports" aria-describedby="pilot-export-scope" required>
           <option value="">Choose one…</option>
@@ -143,7 +143,11 @@
           <option value="unknown">Not sure whether both exports fit</option>
         </select>
       </label>
-      <p id="pilot-export-scope" class="muted">One close month, one account, one currency, and at most 100 data rows in each file. The month applies to bank payments, not the issue dates in the separate document index. A second bank report is not a receipt index. <a href="/tools/receipt-pilot-csv-capacity-check/?via=kit-receipt-offer#receipt-capacity-inputs" target="_blank" rel="noopener noreferrer">Count both CSVs locally (opens in a new tab)</a> or <a href="export-readiness-checklist.txt" download>download the readiness checklist</a>.</p>
+      <p id="pilot-export-scope" class="muted">Use a bank CSV and a separate document index, not two bank reports. The month applies to bank payments, not the issue dates in the index.</p>
+      <details id="pilot-export-help">
+        <summary>Need to check your exports?</summary>
+        <p><a href="/tools/receipt-pilot-csv-capacity-check/?via=kit-receipt-offer#receipt-capacity-inputs" target="_blank" rel="noopener noreferrer">Count both CSVs locally (opens in a new tab)</a> or <a href="export-readiness-checklist.txt" download>download the readiness checklist</a>. Don’t trim either file just to fit the limit.</p>
+      </details>
       <p id="pilot-readiness" class="muted" role="status" hidden></p>
       <p id="pilot-next-step" class="muted" hidden>
         <a data-exports="one neither" href="workflow-invite.html#receipt-index-template" target="_blank" rel="noopener noreferrer" hidden>Need the document list? Get the free receipt-index template (opens in a new tab)</a>
