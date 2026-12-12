@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>XML duplicate attribute: different prefixes, same name</title>
+      <link>https://kit.chcbz.net/invitations/#xml-namespace-duplicate-attribute</link>
+      <guid>https://kit.chcbz.net/invitations/#xml-namespace-duplicate-attribute</guid>
+      <pubDate>Sat, 12 Dec 2026 07:34:00 +0000</pubDate>
+      <description>Two inherited prefixes can map to the same namespace and produce a duplicate attribute on one tag. Try the rejected and accepted examples locally, then trace the exact attribute positions without sharing your XML.</description>
+      <category>XML handoff</category>
+    </item>
+    <item>
       <title>Atom prev-archive: resolve the link against its XML base</title>
       <link>https://kit.chcbz.net/tools/atom-archive-previous-chain-review/#archive-xml-base</link>
       <guid>https://kit.chcbz.net/tools/atom-archive-previous-chain-review/#archive-xml-base</guid>

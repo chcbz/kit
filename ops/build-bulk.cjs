@@ -4469,6 +4469,7 @@ function ownedLandingMessage(href,id){
 }
 // These first-party case links are navigable without adding new tracked bookmarks.
 const unmeasuredOwnedGuideBookmarks=new Set([
+  '/invitations/#xml-namespace-duplicate-attribute',
   '/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed',
   '/collections/commerce/bank-csv-import-checklist.html#historical-import-balance',
   '/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance',

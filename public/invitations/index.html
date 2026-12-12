@@ -34,6 +34,7 @@
           <a href="/print-size-check/crop-guide.html">Print sizing</a> ·
           <a href="/caption-preflight/checklist-sample.html#classroom">Subtitle delivery</a></p>
         <p><a href="#pilot-samples">See all examples and optional paid pilots</a> · <a href="#recent-handoff-feedback">Share what still takes manual work</a></p>
+        <p><a href="#xml-namespace-duplicate-attribute">XML parser says duplicate attribute but the prefixes differ</a></p>
       </nav>
     </header>
     <section id="receiver-readbacks" aria-labelledby="receiver-readbacks-title">
@@ -291,6 +292,16 @@
     <section aria-labelledby="xml-handoff-heading" id="xml-schema-handoff">
       <h2 id="xml-handoff-heading">XML handoffs: separate an encoding mismatch from a namespace or schema finding</h2>
       <p><a href="/tools/xml-encoding-prefix-declaration-review/#example">Compare a file’s first bytes with its encoding label</a>, <a href="/tools/xml-namespace-expanded-name-readback/#example">see whether an unprefixed attribute inherits a namespace</a>, or <a href="/tools/xsd-xsi-nil-nillable-review/#example">check the facts behind an xsi:nil finding</a>. No document is uploaded and schema locations are never fetched.</p>
+      <section id="xml-namespace-duplicate-attribute" aria-labelledby="xml-namespace-duplicate-title">
+        <h3 id="xml-namespace-duplicate-title">Fix a “duplicate attribute” error when the XML prefixes differ</h3>
+        <p>Check the namespace URI and local name together, not the spelling of the prefix. Here <code>a:id</code> and <code>b:id</code> both name <code>{urn:kit:sku}id</code>. Both bindings are declared on the parent but still apply to the child.</p>
+        <p><code>&lt;root xmlns:a="urn:kit:sku" xmlns:b="urn:kit:sku"&gt;<br>
+          &nbsp;&nbsp;&lt;item a:id="A1" b:id="B2"/&gt;<br>
+          &lt;/root&gt;</code></p>
+        <p>For the counterexample, use a default namespace and change only the first attribute to unprefixed <code>id</code>: <code>&lt;root xmlns="urn:kit:sku" xmlns:a="urn:kit:sku"&gt;&lt;item id="A1" a:id="B2"/&gt;&lt;/root&gt;</code>. The default namespace applies to the element, not to <code>id</code>; those two attributes are distinct.</p>
+        <p>Run <code>xmlwf -n example.xml</code> locally. Expat 2.5.0 reported <code>duplicate attribute</code> and exited 2 for the first example, and exited 0 without a diagnostic for the counterexample. On libxml2 2.9.7, <code>xmllint --noout</code> printed <code>Namespaced Attribute id in 'urn:kit:sku' redefined</code> for the first example despite exiting 0. If wrapping that version in a script, do not treat exit 0 alone as proof there was no namespace diagnostic.</p>
+        <p><a href="/tools/xml-duplicate-expanded-attribute-review/#example">Open the local one-tag attribute checker</a>. For the first pair enter <code>["a:id","b:id"]</code> and <code>{"a":"urn:kit:sku","b":"urn:kit:sku"}</code>. It locates both names without needing the attribute values or the document. After deciding which attribute the receiving schema actually expects, rerun your full parser. See the <a href="https://www.w3.org/TR/xml-names/#uniqAttrs">W3C attribute uniqueness rule</a>.</p>
+      </section>
     </section>
     <section aria-labelledby="csv-handoff-heading" id="csv-delivery-handoff">
       <h2 id="csv-handoff-heading">CSV imports: find the bad record before retrying an entire batch</h2>
