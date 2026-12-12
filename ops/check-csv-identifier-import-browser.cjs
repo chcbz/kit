@@ -9,6 +9,25 @@ const before='key,id\nredacted-test,0042',after='id,key\n42,redacted-test';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
  try{
+  if(!stage){
+   const guide=await browser.newPage({viewport:{width:320,height:568},javaScriptEnabled:false,serviceWorkers:'block'});
+   await guide.route('**/*',route=>{
+    const url=new URL(route.request().url());
+    return url.origin===host&&route.request().method()==='GET'&&!url.pathname.startsWith('/api/')
+     ?route.continue():route.abort();
+   });
+   for(const [source,anchor,label] of [
+    ['spreadsheet-export-readback.html','#csv-identifier-roundtrip','Compare the original and re-exported CSV files'],
+    ['csv-blank-records-pandas.html','#pandas-append-readback','Compare your saved before and after files']
+   ]){
+    await guide.goto(host+'/collections/commerce/'+source+anchor);
+    const link=guide.getByRole('link',{name:label,exact:true});
+    assert.equal(await link.getAttribute('href'),path);
+    await Promise.all([guide.waitForURL(host+path),link.press('Enter')]);
+    await guide.getByRole('link',{name:'Original file',exact:true}).waitFor();
+   }
+   await guide.close();
+  }
   const page=await browser.newPage({viewport:{width:360,height:640},serviceWorkers:'block'});
   await page.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
   await page.route('**/*',route=>{
@@ -91,6 +110,15 @@ const before='key,id\nredacted-test,0042',after='id,key\n42,redacted-test';
   assert.equal(await choices.isHidden(),true,'Replacing a file invalidates the picker');
   await run();
   assert.equal(await result.isHidden(),true,'Choosing headings cannot bypass a failed import');
+  await open('before','code\tkey\n0005\tfixture-tsv',/replace or edit the re-exported CSV/);
+  await open('after','key\tcode\nfixture-tsv\t5');
+  await page.locator('#f-delimiter').selectOption('tab');
+  await lookup();
+  await picker.getByLabel('Use as stable key').selectOption('key');
+  await code.selectOption('code');
+  await run();
+  assert.match(await output.inputValue(),/Leading zeros removed/);
+  assert.doesNotMatch(await output.inputValue(),/fixture-tsv|0005/);
   console.log('360px identifier comparison: sample/replacement regressions and offline exact-heading picker.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
