@@ -23,7 +23,7 @@
   <script defer src="../preflight.js?v=repeat-header1"></script>
   <script defer src="/kit-events.js?v=signoff-export1"></script>
   <script defer src="../review-scope.js?v=scope-reason1"></script>
-  <script defer src="signoff.js?v=paste-csv1"></script>
+  <script defer src="signoff.js?v=direct-input1"></script>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=signoff-entry3"></script>
 </head>
 <body>
@@ -33,14 +33,14 @@
     <p class="kicker">Redirect Desk companion · Free</p>
     <h1>Let the merchant choose the final URL.</h1>
     <p>Turn competing destinations in a Shopify redirect CSV into one review row per old path. The approved target stays blank for the merchant to fill in.</p>
-    <p><a class="cta" href="?example=two-targets">See the two-target example with no file</a> <a class="cta" href="#run-title">Use your own redirect CSV</a></p>
-    <p>Both are free. Open a file or paste CSV text. No Shopify login or upload.</p>
+    <p><a class="cta" id="start-file" href="#run-title">Choose a redirect CSV</a> <button id="start-paste" type="button" hidden>Paste redirect CSV text</button></p>
+    <p>No file yet? <a href="?example=two-targets">Try the fictional two-target example</a>. All options are free. No upload or Shopify login.</p>
     <p>Need to find loops or extra hops first? <a href="../check.html">Open the full redirect checker</a>.</p>
   </header>
   <section aria-labelledby="run-title">
     <h2 id="run-title">Make a sign-off sheet</h2>
     <p><label>Choose a Shopify redirect CSV <input id="source" type="file" accept=".csv,text/csv"></label></p>
-    <details>
+    <details id="signoff-paste">
       <summary>Paste CSV text instead</summary>
       <p id="signoff-paste-help">Paste a comma-separated CSV with its header, such as <code>Redirect from,Redirect to</code>. Use the full checker if your export uses a different separator.</p>
       <p><label for="signoff-pasted-map">Shopify redirect CSV text</label><br>

@@ -211,8 +211,22 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       if (version === latest) inputError(error);
     }
   });
+  el('start-file')?.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    el('source').focus();
+    el('source').click();
+  });
   const pasted = el('signoff-pasted-map'), pasteButton = el('signoff-check-pasted');
   if (pasted && pasteButton) {
+    const startPaste = el('start-paste'), pastePanel = el('signoff-paste');
+    if (startPaste && pastePanel) {
+      startPaste.hidden = false;
+      startPaste.addEventListener('click', () => {
+        pastePanel.open = true;
+        pasted.focus();
+      });
+    }
     const updatePaste = () => { pasteButton.disabled = !pasted.value.trim(); };
     pasted.addEventListener('input', () => {
       if (fromPaste) {
