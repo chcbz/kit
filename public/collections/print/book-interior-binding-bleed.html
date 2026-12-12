@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why is the outside bleed missing only on even pages? · Kit</title>
-<meta name="description" content="Check export dimensions and alternating outside bleed on a book interior PDF. Use a four-page proof and a blank CSV handoff sheet before exporting again.">
+<meta name="description" content="Check book interior page size and missing outside bleed. Compare two 6 × 9 in trim samples with identical page boxes but different artwork coverage.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Book interior PDF: find missing outside bleed on even pages">
@@ -31,6 +31,14 @@
 <p>For a KDP paperback interior with bleed, the <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6">published page-size formula</a> adds 0.125 in to trim width and 0.25 in to trim height. A 6 × 9 in trim therefore calls for a 6.125 × 9.25 in exported page (441 × 666 pt). A 432 × 648 pt page is still 6 × 9 in; report the page-size difference before diagnosing the mirror direction. Use your printer’s own formula for other jobs.</p>
 <p><a href="/tools/pdf-production-box-audit/#local-audit-pdf">Inspect the local PDF boxes</a> and record the exported page and any declared trim/bleed boxes separately. A 441 × 666 pt page only matches the example dimensions. It does not show which edge got the bleed or that artwork extends into it. Only use the alternating-edge report where the required boxes are explicitly declared; otherwise report that check as unavailable and inspect the file in your target proofing tool.</p>
 <p><a href="book-interior-export-handoff.csv" download>Download the blank export handoff sheet (CSV)</a>. Keep the source settings unchanged until you have written down what the final PDF actually contains. The sheet has no account, upload or customer data.</p></section>
+<section id="same-boxes-different-artwork"><h2>Why can a 6.125 × 9.25 in PDF still have missing artwork bleed?</h2>
+<p>These two fictional, single-page PDFs both have a 6 × 9 in trim and a 9 pt outside bleed on the viewing right. The page boxes and dimensions match exactly; only the width of the colored background differs.</p>
+<ul>
+<li><a href="fictional-book-band-extends-to-bleed.pdf" download>Download the background that extends to the outside bleed</a>: the blue reaches the exported right edge.</li>
+<li><a href="fictional-book-band-stops-at-trim.pdf" download>Download the background that stops at trim</a>: the rightmost 9 pt is white in the rendered page, even though the BleedBox includes it.</li>
+</ul>
+<p>Open each in the <a href="/tools/pdf-bound-interior-bleed-preflight/">local interior checker</a>, set the first inside edge to <strong>Left</strong>, enter <code>0, 0.125 in, 0.125 in, 0.125 in</code>, and leave the maximum blank. The geometry report is the same for both. Then open the PDFs in a viewer and compare their right edges. If the intended background should run to the outside edge, inspect it in the final export; changing the BleedBox alone cannot extend the artwork. These controls do not predict KDP acceptance or certify a print file.</p>
+</section>
 <section><h2>What to send back to the layout operator</h2>
 <p>Send the physical page number, inside or outside role, measured clearance and printer threshold. For a rotated PDF, provide both the viewing edge and the PDF-coordinate edge from the CSV. Ask the operator to re-export the affected pages with mirrored bleed, then repeat the check on the final file. Inspect artwork in a viewing or prepress tool separately; correct page boxes do not prove artwork reaches the bleed.</p>
 <p>For only one page, <a href="/tools/pdf-production-box-audit/#local-audit-pdf">inspect its three boxes and edge limits</a>. If a proof and a final PDF should agree, <a href="/tools/pdf-proof-final-trim-bleed-review/#example">compare their box geometry before and after export</a>. A separate wraparound cover is not an interior page: <a href="/tools/perfect-bind-cover-spine/#export-width-check">compare the cover’s full exported width against the binder spine and outer bleed</a>.</p>
