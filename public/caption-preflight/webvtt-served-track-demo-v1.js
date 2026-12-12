@@ -48,6 +48,32 @@
       }
     });
   }
+  const formatButton=document.getElementById('served-format-run');
+  const formatResults=document.getElementById('served-format-results');
+  if(formatButton&&formatResults){
+    formatButton.hidden=false;
+    formatButton.addEventListener('click',async()=>{
+      if(formatButton.getAttribute('aria-disabled')==='true')return;
+      formatButton.setAttribute('aria-disabled','true');
+      formatResults.textContent='Checking the fixed response…';
+      const url='/caption-preflight/captions-example.vtt?type=srt';
+      try{
+        const response=await fetch(url,{credentials:'omit'});
+        const type=(response.headers.get('Content-Type')||'').split(';')[0].trim();
+        const body=await response.text();
+        if(!response.ok||type.toLowerCase()!=='text/vtt'||!/^WEBVTT(?:[ \t][^\r\n]*)?(?:\r\n?|\n)/.test(body)){
+          formatResults.textContent='The sample response does not have the expected WebVTT status, type and header. Check it in the Network panel.';
+          return;
+        }
+        const track=await readTrack(url);
+        formatResults.textContent='URL query: type=srt. Response: '+response.status+' '+type+'; first line starts with WEBVTT. Browser track: '+track.state+'.';
+      }catch(_){
+        formatResults.textContent='Could not read the sample. Open the linked response to inspect it manually.';
+      }finally{
+        formatButton.removeAttribute('aria-disabled');
+      }
+    });
+  }
   const hoursButton=document.getElementById('hour-width-run');
   const hoursResults=document.getElementById('hour-width-results');
   if(!hoursButton||!hoursResults)return;

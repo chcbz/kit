@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-hour-width1"></script>
-  <script defer src="webvtt-served-track-demo-v1.js?v=hour-width1"></script>
+  <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Subtitles and media</a> › <span aria-current="page">WebVTT for HTML video</span></nav>
@@ -67,6 +67,14 @@ Welcome!</code></pre>
       <p>For your own numbered plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">open the converter</a>, choose <strong>Open SRT from your device</strong>, then select <strong>Run</strong> and download <code>captions.vtt</code>. You can also paste the caption text. Nothing is uploaded. If the source relies on positioning, colors or styling, export from the caption editor and review those details separately.</p>
       <p>Embedding just one continuous excerpt? <a href="/tools/clip-subtitle-extract/#worked-example">Try clipping the SRT before you convert it</a>. The exercise sorts two out-of-order cues after resetting the clip to time zero and preserves the two-language caption. Use the original timeline’s in and out points, not the exported clip’s zero-based counter.</p>
       <p>Extra blank separator lines and spaces or tabs at the ends of a timing line are ignored. If a timestamp is invalid, the error points to the cue block in file order, not the cue number printed in the file. Find that block in your editor, fix the timing, then run the conversion again. No partial WebVTT is offered after an error.</p>
+    </section>
+    <section id="served-format-not-url" aria-labelledby="served-format-not-url-title">
+      <h2 id="served-format-not-url-title">The URL says SRT, but the response is WebVTT</h2>
+      <p>A route may use <code>type=srt</code> for the source caption while returning WebVTT for playback. In <a href="https://github.com/gomeng-dev/stash-player-android/issues/13">one player report</a>, the client selected SubRip from the source label and skipped the delivered WebVTT cues. That is a report about that player, not a test of its fix.</p>
+      <p>Compare the <a href="captions-example.vtt?type=srt">fictional response with an SRT query label</a>. In DevTools, check the final response’s <code>Content-Type</code> and the first line of its body. This fixture returns <code>text/vtt</code> and starts with <code>WEBVTT</code>; use a WebVTT parser for that response. A plain SRT cue under those headers would still be a mismatch. When the endpoint contract and body disagree, report the mismatch instead of blindly treating the query string or MIME header as proof of format.</p>
+      <button id="served-format-run" type="button" hidden>Check the response labeled type=srt</button>
+      <p id="served-format-results" role="status"></p>
+      <p>This check uses a fixed response from Kit, not an address you supply. It does not play a video or validate every cue.</p>
     </section>
     <section id="literal-webvtt-punctuation" aria-labelledby="literal-webvtt-punctuation-title">
       <h2 id="literal-webvtt-punctuation-title">Keep literal &lt;, &gt;, &amp; and arrows in WebVTT captions</h2>
