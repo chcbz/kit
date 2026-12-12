@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
-const origin='https://kit.chcbz.net';
+const origin=process.env.KIT_GUIDE_ORIGIN||'https://kit.chcbz.net';
+assert.match(origin,/^(?:https:\/\/kit\.chcbz\.net|http:\/\/127\.0\.0\.1:[0-9]+)$/);
 const fixtures=[
  ['commerce','hire someone to review an existing Shopify redirect CSV','找人审核现有 Shopify 跳转 CSV','/redirect-desk/sample-review.html#review-scope'],
  ['commerce','quote for a Shopify redirect map review','Shopify 迁店跳转表审核报价','/redirect-desk/sample-review.html#review-scope'],
@@ -88,6 +89,12 @@ const fixtures=[
    }
   }
   await page.goto(origin+'/');
+  for(const query of ['free manual review of Shopify redirect CSV','quote to build a Shopify redirect map',
+    'paid review of Shopify and Cloudflare redirect CSV','免费 Shopify 跳转表审核报价',
+    'free reusable SRT delivery checklist','quote to translate and adapt our SRT checklist','找人定制 SRT 翻译清单']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a:is([href$="/sample-review.html#review-scope"],[href$="#checklist-pilot"])').count(),0,query);
+  }
   for(const query of ['PDF to Excel','convert PDF to Excel online','PDF missing font','Excel remove duplicate rows','PDF 转 Excel 在线转换','Excel 重复行']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#pdf-filename-row-coverage"]').count(),0,query);

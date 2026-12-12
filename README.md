@@ -47,6 +47,8 @@ On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the s
 
 To check public search delivery without signing in, run `node ops/check-search-public-serve.cjs`. It compares a small set of live pages, robots.txt, and the sitemap across ordinary and search crawler User-Agent headers. This does not check actual crawler visits, indexing, or rankings.
 
+To regression-test the built directory search with Playwright and Chromium installed, serve the rebuilt site on loopback and run `KIT_GUIDE_ORIGIN=http://127.0.0.1:8080 node portal/check-worked-guide-search.cjs`. This exercises both languages, exact guide links, offline typing, and searches that must not match.
+
 ## Contributing
 
 Use English for repository documentation and the default product copy, including tool titles, labels, help text, and examples. If a change affects a localized directory listing, keep the translation in sync. Keep existing tool URLs stable so bookmarked and shared links still work.

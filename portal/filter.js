@@ -212,7 +212,7 @@
   ['/collections/commerce/spreadsheet-export-readback.html#csv-redirected-output',
    'Separate extra CSV rows from a UTF-8 decoding failure','区分 CSV 多出空行和 UTF-8 解码失败（英文）',
    ['csv crcrlf','csv cr cr lf','windows csv extra blank rows','sqlite utils redirected output','windows 导出 csv 多出空行','csv 双回车','csv 重定向多出空行']],
- ].map(([url,en,zh,phrases])=>({url,label:isEnglish?en:zh,tasks:prepareTasks(phrases)}));
+ ].map(([url,en,zh,phrases,matchQuery])=>({url,label:isEnglish?en:zh,tasks:prepareTasks(phrases),matchQuery}));
  const related=document.createElement('section'),relatedTitle=document.createElement('h3'),relatedList=document.createElement('ul');
  related.id='related-worked-guides';
  relatedTitle.id='related-worked-guides-title';
@@ -221,11 +221,14 @@
  related.append(relatedTitle,relatedList);
  related.hidden=true;
  grid.before(related);
- let lastGuideQuery=null,guideCount=0;
- function showRelatedGuides(query){
-  if(query===lastGuideQuery)return guideCount;
+ let lastGuideQuery=null,lastGuideInput='',guideCount=0;
+ function showRelatedGuides(query,raw){
+  const textSearch=query&&!query.startsWith('/')&&query!=='!';
+  const guideInput=textSearch?normalize(raw.normalize('NFKC').replace(/(\d)\s*[x×]\s*(?=\d)/gi,'$1 x ')):'';
+  if(query===lastGuideQuery&&guideInput===lastGuideInput)return guideCount;
   lastGuideQuery=query;
-  const matched=query&&!query.startsWith('/')?guideMatches.filter(({tasks})=>taskScore(tasks,query,' '+query+' ')):[];
+  lastGuideInput=guideInput;
+  const matched=textSearch?guideMatches.filter(({tasks,matchQuery})=>matchQuery?matchQuery(guideInput):taskScore(tasks,query,' '+query+' ')):[];
   const links=matched.map(({url,label})=>{
    const li=document.createElement('li'),a=document.createElement('a');
    a.href=url;a.textContent=label;li.append(a);return li;
@@ -370,7 +373,7 @@
   searchOrder=Boolean(query);
   const n=currentCards.length,total=localMatches.length;
   const crossCategory=otherResults(query,terms,total);
-  const guidesFound=showRelatedGuides(query);
+  const guidesFound=composing?guideCount:showRelatedGuides(query,input.value);
   const count=isEnglish?'Showing '+n+' of '+total+' tools':'显示 '+n+' / '+total+' 个工具';
   if(paged){
    counter.hidden=total===0;
