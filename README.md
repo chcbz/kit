@@ -5,6 +5,7 @@
 ## Start with your own file
 
 - [Check a CSV or TSV for duplicate column names](https://kit.chcbz.net/tools/csv-import-header-collision-review/#csv-local-input). Inspect the first logical record before you import, including headers that wrap across lines.
+- [Locate a CSV import error in the original file](https://kit.chcbz.net/tools/csv-record-physical-line-locator/#line-locator-file). Map a record number or physical line to its full span, then export positions without cell values.
 - [Check an image for a target print size](https://kit.chcbz.net/print-size-check/#pixel-target). Compare its two dimensions to a print size and resolution; the pixel check is not a lab approval.
 - [Compare trim and bleed in two PDF proofs](https://kit.chcbz.net/tools/pdf-proof-final-trim-bleed-review/#local-proof-pdfs). Read one corresponding page from each file locally and compare the final page boxes against your printer's bleed requirement. This does not inspect artwork coverage.
 - [Check one SRT subtitle file](https://kit.chcbz.net/caption-preflight/#caption-input-heading). See timing and layout findings without uploading the file. The check does not compare cues against audio.
