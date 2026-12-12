@@ -135,6 +135,36 @@ function bboxParts(raw,n,label){
   if(parts.length!==n||parts.some(x=>/[\[\]]/.test(x)))throw Error(label+' needs '+n+' comma-separated values or a flat bracketed array of that length.');
   return parts.map(x=>decimal(x,label));
 }
+function bboxCorners(raw){
+  const values=bboxParts(raw,4,'Bounding box');
+  const [w,s]=lonLat(values.slice(0,2),'Southwest corner'),[e,n]=lonLat(values.slice(2),'Northeast corner');
+  if(s>n)throw Error('South latitude exceeds north latitude.');
+  return [w,s,e,n];
+}
+function declaredGeojsonBbox(raw){
+  const text=String(raw??'').trim();
+  if(text.length>160000)throw Error('Open or paste at most 160,000 characters of GeoJSON.');
+  let doc;
+  try{doc=JSON.parse(text);}catch{throw Error('Open or paste valid GeoJSON.');}
+  if(!doc||!['Feature','FeatureCollection','Point','MultiPoint','LineString','MultiLineString','Polygon','MultiPolygon','GeometryCollection'].includes(doc.type))
+    throw Error('Expected a GeoJSON Feature, FeatureCollection or geometry.');
+  if(!Object.hasOwn(doc,'bbox'))throw Error('No top-level bbox. Use a document with declared bounds or enter the four bounds manually.');
+  // Read the original number tokens; JSON.parse alone could round a too-precise coordinate.
+  let depth=0,previous='',box;
+  for(const token of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}\[\],:]|[^\s{}\[\],:"]+/gs)){
+    const value=token[0];
+    if(depth===1&&(previous==='{'||previous===',')&&value[0]==='"'&&JSON.parse(value)==='bbox'){
+      if(box!==undefined)throw Error('The top-level bbox appears more than once.');
+      const match=/^\s*:\s*(\[[^\[\]]*\])/.exec(text.slice(token.index+value.length));
+      if(!match)throw Error('The top-level bbox must be a flat array of four numbers.');
+      box=match[1];
+    }
+    if(value==='{'||value==='[')depth++;
+    if(value==='}'||value===']')depth--;
+    previous=value;
+  }
+  return bboxCorners(box);
+}
 const polygonLoadExample='{"bytes":269,"features":2,"polygonFeatures":1,"polygons":1,"rings":2,"positions":10,"skipped":1,"top":[[1,10,2]],"fictional":true}';
 function polygonLoadReceipt(raw){
   let data;try{data=JSON.parse(raw);}catch{throw Error('Choose a local GeoJSON file or run the example.');}
@@ -196,14 +226,24 @@ globalThis.KitPack=[
    reviewCsv({capture}){return 'feature_position,polygon_positions,rings\r\n'+polygonLoadReceipt(capture).top.map(row=>row.join(',')+'\r\n').join('');},
    expected:'Local file: 269 bytes (uncompressed).\nFeatures: 2; polygon features: 1; skipped non-polygon, null or collection geometry: 1.\nPolygon parts: 1; rings: 2; positions: 10.\nFeature 1: 10 positions across 2 rings.\nTop 10 polygon features at most. Ring closure positions count; winding, topology, transfer compression and browser rendering were not measured.'},
   {id:'geojson-antimeridian-bbox-readback',title:'GeoJSON antimeridian bbox point readback',zh:'GeoJSON 跨日期变更线边界框点位核对',
-   desc:'Read a two-dimensional GeoJSON bbox as west,south,east,north, including east less than west for antimeridian wrapping. Reports the longitude span and whether one longitude,latitude point fits, including boundaries. Not a polygon-containment check.',
+   desc:'Open a local GeoJSON file or enter its two-dimensional bbox to check one longitude,latitude point across the antimeridian. Reads declared bounds, not geometry; nothing is uploaded.',
    zhDesc:'按西南东北读取二维 GeoJSON bbox，东经小于西经按跨日期变更线，输出经度跨度及一个点是否落在框内。不判断多边形包含。',
    evidence:[geo+'#section-5.2'],
-   fields:[f('bbox','Bounding box [west,south,east,north] or comma-separated','[177,-20,-178,-16]'),f('point','Point [longitude,latitude] or comma-separated','[-179,-18]')],
-   run({bbox,point}){
-     const a=bboxParts(bbox,4,'Bounding box'), [w,s]=lonLat(a.slice(0,2),'Southwest corner'),[e,n]=lonLat(a.slice(2),'Northeast corner');
+   fields:[f('geojson','Saved GeoJSON with a declared bbox (optional)','', 'area'),
+     f('bbox','Bounding box [west,south,east,north] or comma-separated','[177,-20,-178,-16]'),f('point','Point [longitude,latitude] or comma-separated','[-179,-18]')],
+   jsonFileExamples:{geojson:'{"type":"Point","bbox":[-179,-18,-179,-18],"coordinates":[-179,-18]}'},
+   validateJsonFile(_field,text){declaredGeojsonBbox(text);},
+   holdFailedFileInputs:true,
+   failedFileLabels:{geojson:'GeoJSON'},
+   examplePeerFields:['bbox','point'],preserveEditedExamplePeers:true,
+   normalizeExample(_key,value){return String(value??'').trim();},
+   clearExamplePeersWhen(key,value){return key==='geojson'&&Boolean(value.trim());},
+   examplePeerNotice:'Untouched fictional bounds or point cleared. Enter your test point.',
+   run({geojson,bbox,point}){
+     const fromFile=String(geojson??'').trim();
+     if(fromFile&&String(bbox??'').trim())throw Error('Use saved GeoJSON or manually entered bounds, not both.');
+     const [w,s,e,n]=fromFile?declaredGeojsonBbox(fromFile):bboxCorners(bbox);
      const [x,y]=lonLat(bboxParts(point,2,'Point'),'Point');
-     if(s>n)throw Error('South latitude exceeds north latitude.');
      const wrap=e<w,test=x=>wrap?x>=w||x<=e:x>=w&&x<=e;
      const atMeridian=x===180n*unit||x===-180n*unit;
      const inside=(test(x)||(atMeridian&&test(-x)))&&y>=s&&y<=n;

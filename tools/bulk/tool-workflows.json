@@ -339,7 +339,7 @@
     "field": "bbox",
     "sample": "[177,-20,-178,-16]",
     "steps": [
-      "Copy the two-dimensional bounds and the test position from the same geographic dataset, retaining signed decimal degrees and their original order.",
+      "Open GeoJSON with declared bounds or enter the two-dimensional bounds by hand. Enter a test point in signed longitude and latitude order.",
       "Check that the reported span matches the intended extent; stop before treating an inside result as proof that the point lies inside a polygon."
     ]
   },
