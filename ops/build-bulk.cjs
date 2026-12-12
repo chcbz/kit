@@ -2412,6 +2412,7 @@ ${t.id==='csv-record-physical-line-locator'?'<script defer src="csv-line-locator
 ${t.id==='srt-webvtt-export'?'<script defer src="srt-webvtt-result-focus-v1.js"></script>':''}
 ${t.id==='billing-time-entry-rounding-scope'?'<script defer src="billing-rounding-result-focus-v1.js"></script>':''}
 ${pdfBound?'<script defer src="bound-interior-result-focus-v1.js"></script>':''}
+${t.id==='pdf-proof-final-trim-bleed-review'?'<script defer src="proof-result-focus-v1.js"></script>':''}
 <meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${structured}</script><script type="application/ld+json">${breadcrumb}</script>
 <link rel="stylesheet" href="/portal-assets/tool.css"><script defer src="/portal-assets/${bundle}"></script><script defer src="/portal-assets/${runnerUrl}"></script>${paperEdit?'<script defer src="paper-edit-export-v1.js"></script>':''}${availability?'<script defer src="availability-export-v3.js"></script>':''}${booklet?'<script defer src="booklet-proof-export-v1.js?v=side-plan1"></script>':''}${canonical?'<script defer src="canonical-handoff-export-v1.js"></script>':''}${binMove?'<script defer src="bin-move-export-v2.js"></script>':''}${receiving?'<script defer src="receiving-export-v5.js"></script>':''}${expiry?'<script defer src="lot-expiry-export-v2.js"></script>':''}${cmyk?'<script defer src="cmyk-export-v1.js"></script>':''}${t.id==='zip-delivery-case-collision-review'?'<script defer src="zip-delivery-result-focus-v1.js"></script>':''}</head>
 <body><main data-kit-id="${t.id}" data-export-format="${exportFormat}"${measured.has(t.id)?' data-ga4':''}>${srtImport}${measured.has(t.id)?'<script defer src="/portal-assets/tool-analytics-v1.js"></script>':''}<nav aria-label="Directory"><a href="/">← Kit directory</a> · <a href="/zh/" lang="zh-CN">中文目录</a></nav>
@@ -3967,6 +3968,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set(prefix+'pdf-box-worker-v5.js',worker);
       artifacts.set(prefix+'pdf-box-worker-v6.js',worker);
       artifacts.set(prefix+'pdf-box-picker-v2.js',fs.readFileSync(path.join(ROOT,'tools/bulk/pdf-proof-box-picker.js')));
+      artifacts.set(prefix+'proof-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/pdf-proof-result-focus.js')));
       artifacts.set(prefix+'pdf-lib-license.txt',fs.readFileSync(path.join(vendor,'LICENSE.md')));
     }
     if(t.id==='ocr-sidecar-page-coverage'){
