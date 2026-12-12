@@ -135,7 +135,27 @@ const origin = 'https://kit.chcbz.net';
     await field('f-values').fill('{"region":"uk"}');
     await run();
     assert.match(await field('tool-status').innerText(),/supplied value outside its enum/);
+    await open(tool('iiif-image-output-limit-check')+'#client-service-limit-proof');
+    assert.match(await field('client-service-limit-proof').innerText(),/checker reports declared service limits only/);
+    const [iiifDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'fictional area-only info.json',exact:true}).click()]);
+    assert.equal(iiifDownload.suggestedFilename(),'fictional-area-only-info.json');
+    await page.locator('#iiif-limit-file:enabled').setInputFiles(await iiifDownload.path());
+    await page.waitForFunction(()=>document.querySelector('#f-info').value.includes('1500000'));
+    for(const [w,h,expected] of [['1600','900',/Within the supplied declared limits/],['1450','1100',/Area: 1595000 exceeds 1500000/],['1500','1000',/Within the supplied declared limits/]]){
+      await field('f-width').fill(w);
+      await field('f-height').fill(h);
+      await run();
+      assert.match(await output(),expected);
+    }
+    await open(origin+'/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover');
+    assert.equal(await field('legacy-newsroom-cutover').count(),1);
+    const [worksheet]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name:'Download a six-case launch worksheet',exact:true}).click()]);
+    assert.equal(worksheet.suggestedFilename(),'legacy-newsroom-cutover-example.csv');
+    const rows=(await fs.readFile(await worksheet.path(),'utf8')).trimEnd().split(/\r?\n/);
+    assert.equal(rows.length,7);
+    assert.ok(rows.slice(1).every(row=>row.includes('.invalid')&&row.endsWith(',,')));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
     assert.deepEqual(missing,[]);
-    console.log('Eight staged tool paths passed at 360px, without reaching any external collector or analyzed URL.');
+    console.log('Ten staged paths passed at 360px, without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

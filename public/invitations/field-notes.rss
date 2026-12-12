@@ -15,12 +15,28 @@
       <category>CSV handoff</category>
     </item>
     <item>
+      <title>IIIF delivery: server area and client side limits can disagree</title>
+      <link>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#client-service-limit-proof</link>
+      <guid>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#client-service-limit-proof</guid>
+      <pubDate>Sat, 12 Dec 2026 11:25:46 +0000</pubDate>
+      <description>Download a fictional area-only info.json and compare three output sizes. One fits the service area but fails the client width policy; one reverses that outcome; one meets both. Check actual saved image dimensions separately.</description>
+      <category>IIIF handoff</category>
+    </item>
+    <item>
       <title>GIMP print proof: 300 PPI metadata does not add pixels</title>
       <link>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#gimp-poster-fit-proof</link>
       <guid>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#gimp-poster-fit-proof</guid>
       <pubDate>Sat, 12 Dec 2026 11:11:32 +0000</pubDate>
       <description>Three downloadable GIMP 3 PNG exports distinguish a print-resolution label from a centered crop and a white border. Reopen the small synthetic images to see which edits preserve the original edges.</description>
       <category>Print production</category>
+    </item>
+    <item>
+      <title>Newsroom migration: one redirect map, six different acceptance checks</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</guid>
+      <pubDate>Sat, 12 Dec 2026 10:51:49 +0000</pubDate>
+      <description>A six-case worksheet separates a standing page, a contact form, an archive article, a feed, a PDF, and an unknown route. All addresses are fictional and the observation fields are blank. A successful GET does not prove form delivery.</description>
+      <category>Migration QA</category>
     </item>
     <item>
       <title>Statamic redirect CSV: translated headings and blank enabled cells</title>
@@ -1293,7 +1309,7 @@
       <link>https://kit.chcbz.net/tools/threemf-single-mesh-unit-envelope/?via=kit-field-notes#unit-size-example</link>
       <guid isPermaLink="false">kit-threemf-single-mesh-unit-envelope-20261206</guid>
       <pubDate>Sun, 06 Dec 2026 09:16:00 GMT</pubDate>
-      <description>Read two synthetic 3MF blocks locally. Only the model unit changes: one is in inches, the other defaults to millimeters. Compare X, Y, and Z to an independent brief before opening a slicer.</description>
+      <description>Read two synthetic 3MF blocks locally. Only the model unit changes: one is in inches, the other defaults to millimeters. Compare X, Y, and Z to an independent brief before opening a slicer, and download the worksheet to distinguish file evidence from a receiver's slicer rehearsal and physical print.</description>
     </item>
     <item>
       <title>Does your H5P package include the version it requests?</title>
@@ -1967,7 +1983,7 @@
       <title>Find a vector layer whose zoom declaration extends beyond its tileset</title>
       <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#tilejson-layer-zoom</link>
       <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#tilejson-layer-zoom</guid>
-      <description>A fictional layer advertises tile zoom 14 in a tileset that stops at 12. Compare the responses, or try four layers at zoom 6. A matching downloadable style shows why an exclusive style maxzoom can hide a layer nevertheless. The checker also accepts a 2.0.0 vector_layers extension with both tileset zoom limits supplied. No tiles are requested.</description>
+      <description>A fictional layer advertises tile zoom 14 in a tileset that stops at 12. Compare the responses, or try four layers at tile zoom 6. Then use the matching style to check camera zoom 5.99 versus 6: the first style layer is excluded at its exact maximum while the second is not. The layer checker also reads 2.0.0, 2.1.0 and 2.2.0 responses with a vector_layers extension and both tileset zoom limits supplied. No tiles are requested.</description>
       <category>Map handoff</category>
       <pubDate>Sat, 05 Dec 2026 16:34:00 GMT</pubDate>
     </item>
@@ -2394,7 +2410,7 @@
       <title>Practice recording Tab order in a fillable PDF</title>
       <link>https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html</link>
       <guid isPermaLink="true">https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html</guid>
-      <description>Try two blank forms with different page Tab settings. Download four observed Chromium steps to see how to report a position difference without calling an untested field missing, or record a full pass locally in the blank worksheet.</description>
+      <description>Try two blank forms with different page Tab settings. Download four observed Chromium steps, or use the new blank handoff record to document the approved order, the recipient’s viewer and where your own keyboard pass stopped.</description>
       <category>PDF handoff</category>
     </item>
     <item>
@@ -3025,7 +3041,7 @@
       <title>Both MKV subtitle tracks survived. Did their flags?</title>
       <link>https://kit.chcbz.net/collections/media/mkv-subtitle-flags-handoff.html</link>
       <guid isPermaLink="true">https://kit.chcbz.net/collections/media/mkv-subtitle-flags-handoff.html</guid>
-      <description>Compare two downloadable fictional FFprobe reports against the same plan. One has a default/forced mismatch; the corrected readback has none. Export stream indices and fixed issue codes, then check playback separately.</description>
+      <description>Compare two fictional FFprobe readbacks for embedded track flag mismatches. For a separate Jellyfin subtitle, check detection, reported language and playback separately before changing filenames.</description>
       <category>Subtitle delivery</category>
     </item>
     <item>
@@ -3214,7 +3230,7 @@
       <title>Budget a 24-bit WAV by the bytes it stores</title>
       <link>https://kit.chcbz.net/collections/media/pcm-storage-width.html</link>
       <guid isPermaLink="true">https://kit.chcbz.net/collections/media/pcm-storage-width.html</guid>
-      <description>At 48 kHz, one stereo minute takes 17.28 MB if packed into three bytes per channel, or 23.04 MB if 24 valid bits are stored in four bytes per channel. Compare both in the local calculator. The estimate excludes WAV headers and metadata.</description>
+      <description>At 48 kHz, one stereo minute takes 17.28 MB if packed into three bytes per channel, or 23.04 MB if 24 valid bits are stored in four bytes per channel. The estimate excludes headers and metadata. Try the two downloadable RIFF controls to see why the same declared frame count can hide a missing final byte.</description>
       <category>Audio delivery</category>
     </item>
     <item>

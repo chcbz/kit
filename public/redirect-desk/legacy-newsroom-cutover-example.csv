@@ -1,0 +1,7 @@
+case,source_url,expected_first_status,approved_final_url,expected_final_status,verify_separately,observed_first_status,observed_final_url,observed_final_status,observed_check
+standing page,https://legacy-news.invalid/about,301,https://new-news.invalid/newsroom/about,200,Confirm this is the approved About page and not a generic section page.,,,,
+contact form,https://legacy-news.invalid/contact,301,https://new-news.invalid/contact/newsroom,200,Verify recipient routing with test data in an approved staging environment; a GET does not send the form.,,,,
+archived story,https://legacy-news.invalid/2016/04/river-report/,301,https://new-news.invalid/newsroom/river-report,200,Check the article identity and original published date rather than the import date.,,,,
+legacy feed,https://legacy-news.invalid/feed/,301,https://new-news.invalid/newsroom/feed.xml,200,Confirm valid feed XML containing the intended publication's items.,,,,
+legacy document,https://legacy-news.invalid/wp-content/uploads/guide.pdf,301,https://new-news.invalid/files/guide.pdf,200,Check content type and document identity instead of accepting an HTML fallback.,,,,
+unknown route,https://new-news.invalid/newsroom/not-a-real-page,404,https://new-news.invalid/newsroom/not-a-real-page,404,Request the new path directly; do not accept a redirect to the homepage.,,,,

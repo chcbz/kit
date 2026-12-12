@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Newsroom migration: one redirect map, six different acceptance checks</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</guid>
+      <pubDate>Sat, 12 Dec 2026 10:51:49 +0000</pubDate>
+      <description>A six-case worksheet separates a standing page, a contact form, an archive article, a feed, a PDF, and an unknown route. All addresses are fictional and the observation fields are blank. A successful GET does not prove form delivery.</description>
+      <category>Migration QA</category>
+    </item>
+    <item>
       <title>Statamic redirect CSV: translated headings and blank enabled cells</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles</guid>

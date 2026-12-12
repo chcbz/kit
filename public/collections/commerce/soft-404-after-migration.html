@@ -23,6 +23,14 @@
 <h1>Soft 404 after migration: the URL returns 200, but the page is missing</h1>
 <p>A migration report can say <strong>301 → 200</strong> even though the destination shows “Page not found.” Before signing off, check the content the visitor sees, not just the final status in your spreadsheet.</p>
 <p><a class="cta" href="/tools/soft-404-evidence-check/#soft-404-inputs">Compare your own captures</a> · <a href="/tools/soft-404-evidence-check/#example">Try the fictional example</a></p>
+<nav aria-label="Redirect import and launch checks">
+<p>Working from a redirect file? Jump to the matching check:</p>
+<ul>
+<li><a href="#statamic-redirect-csv-handles">Statamic CSV: translated headers or blank enabled cells</a></li>
+<li><a href="#cloudflare-bulk-redirect-csv">Cloudflare Bulk Redirects: upload CSV vs. launch worksheet</a></li>
+<li><a href="#redirect-inventory-acceptance">Verify that every approved old URL is in the handoff</a></li>
+</ul>
+</nav>
 </header>
 <section id="capture">
 <h2>1. Record the first response and the final document</h2>
@@ -104,6 +112,9 @@
 <p><strong>A suggested destination is not an approved destination.</strong> For example, an old <code>/policies/returns</code> URL might be mapped to <code>/pages/returns-portal</code> because the names are similar. The pair can have one source, one destination and no loop, yet send people to a form instead of the policy they came for. Have the content owner approve the intended policy page independently, or mark the target unresolved. Compare that independent list with the proposed map before import; after launch, open the old link and verify the content, not just the final status.</p>
 <p>Keep the list of approved simple URL pairs independent of both the baseline and revised maps. If both maps omit the same legacy PDF or page, a comparison of the two maps alone cannot find the omission. <a href="/redirect-desk/sample-review.html#independent-coverage">Try the free three-file example</a> to distinguish a missing path from a changed destination.</p>
 <p>Once the source and destination columns are filled, <a href="/redirect-desk/sample-review.html?via=kit-migration-inventory#review-scope">see the optional US$19 single-file review and sample deliverables</a> if you need a second person to sort the flags. It covers one prepared map up to 500 data records and 20 flagged records, not inventory collection, plugin conversion, the three-file comparison, or live URL testing.</p>
+<h4 id="legacy-newsroom-cutover">Newsroom migration: check pages, forms, feeds and documents separately</h4>
+<p>The public <a href="https://github.com/CenterCoopMedia/njpbs/issues/1443">NJ Spotlight standing-pages task</a> identifies 26 pages and two forms without assigned destinations; the <a href="https://github.com/CenterCoopMedia/njpbs/issues/1406">separate redirect task</a> also covers articles, feeds, media, and a direct 404 for an unknown path on the new host. Check the editorial inventory against the redirect map before testing responses. If a page has no approved destination, keep it open rather than mapping it to the section homepage.</p>
+<p><a href="/redirect-desk/legacy-newsroom-cutover-example.csv" download>Download a six-case launch worksheet</a>. For each moved path, record the first response and verify the intended destination and content; the worksheet uses 301 because the team’s later acceptance note specifies 301. A successful GET does not test form delivery. Check the form’s recipient routing separately using test data in approved staging before retiring the old form. Feed XML and a PDF need content checks of their own; neither should be passed on a generic HTML 200. All six rows are fictional, with observations blank. No checks were run against NJ Spotlight.</p>
 <h3 id="redirect-import-second-pass">Reran the redirect import? Check duplicate rows separately from changed targets</h3>
 <p>A second import can add another copy of the same rule without changing where any URL points. A <a href="https://github.com/Turing-Council/pf-website/issues/66">public Payload migration task</a> asks for both a repeat-safe import and a check of old URL destinations. Those are separate acceptance checks. These CSVs model the exported data; they are not Payload exports or a test of its importer.</p>
 <ol>
