@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Store migration: zero CSV mismatches can hide missing products</title>
+      <link>https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html?via=kit-field-notes#migration-coverage</link>
+      <guid>https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html#migration-coverage</guid>
+      <pubDate>Sat, 12 Dec 2026 10:22:00 +0000</pubDate>
+      <description>Two exports can agree on 80 products while 20 were never compared. Three fictional cases distinguish partial coverage, expected IDs missing from the destination export, and a measured zero. Use the downloadable checklist to record coverage and old-URL continuity separately.</description>
+      <category>Store migration QA</category>
+    </item>
+    <item>
       <title>WooCommerce flat rate: find missing shipping class costs by zone</title>
       <link>https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/#maintenance-workflow</link>
       <guid>https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/#maintenance-workflow</guid>

@@ -346,7 +346,7 @@
     ? (receiptFilterExample && (!location.search || entry !== null)) ||
       (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
     : captureGuide ? ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
-    : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup'].includes(location.hash)
+    : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup', '#migration-coverage'].includes(location.hash)
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
       (signoffLaunchExample && (location.search === '?example=launch-scope' || entry !== null))
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
