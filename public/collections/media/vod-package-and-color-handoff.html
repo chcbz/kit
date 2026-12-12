@@ -5,10 +5,13 @@
 <title>Check a VOD media playlist and video color tags separately | Kit</title>
 <meta name="description" content="Two offline delivery checks for finished video: compare HLS EXTINF with target duration, then use FFprobe to read the declared video color tags.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Media tools","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"Video delivery checks","item":"https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html"}]}</script>
 <link rel="stylesheet" href="/portal-assets/main.css">
 <main>
-  <nav aria-label="Related pages"><a href="/collections/media/">Media tools</a> · <a href="/invitations/">Worked examples</a></nav>
+  <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Media tools</a> › <span aria-current="page">Video delivery checks</span></nav>
+  <p><a href="/invitations/">Worked examples</a></p>
   <h1>Check package timing separately from video color tags</h1>
+  <nav aria-label="Jump to a video delivery question"><a href="#byte-ranges">HLS byte offsets</a> · <a href="#mp4-extended-uuid-header">MP4 UUID box size</a> · <a href="#subtitle-segment-coverage">Subtitle cues across segments</a></nav>
   <p>A valid-looking video report does not check the streaming playlist. A declared playlist duration does not tell you whether the picture is correctly tagged.</p>
   <h2>1. Read one finished HLS media playlist</h2>
   <p>Take the final variant playlist, not the master. In the fictional example the target is 4 s. One duration of 4.490 s rounds to 4 s, and 4.500 s rounds to 5 s under the tool’s half-up rule, so only the second is flagged.</p>
@@ -38,7 +41,7 @@
   <p>To inspect the boxes directly, download the metadata-only <a href="leading-gap.mp4" download>leading-gap MP4</a> and <a href="no-gap.mp4" download>no-gap MP4</a>. Run <code>mp4ff-info -l all:1 leading-gap.mp4</code> and <code>mp4ff-info -l all:1 no-gap.mp4</code> (checked with mp4ff v0.64.0). Compare track 7: <code>mdhd</code> is identical, <code>mvhd</code> and <code>tkhd</code> duration are 8000 vs 5000 movie ticks, and only the first file has the <code>mediaTime=-1</code> edit. These synthetic files contain no playable samples.</p>
   <h3 id="mp4-extended-uuid-header">An extended UUID box has a 32-byte header, not 16</h3>
   <p>In this fictional top-level box, the first size word is <code>1</code>, so the 64-bit size follows the box type. Because the type is <code>uuid</code>, another 16 bytes of user type follow that size. The declared 40 bytes include all 32 header bytes, leaving 8 declared payload bytes.</p>
-  <pre>00 00 00 01 75 75 69 64 00 00 00 00 00 00 00 28
+  <pre style="white-space:pre-wrap;overflow-wrap:anywhere">00 00 00 01 75 75 69 64 00 00 00 00 00 00 00 28
 00 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff</pre>
   <p>Paste those 32 bytes into the <a href="/tools/mp4-box-header-size-readback/">box header checker</a>, then enter <strong>40</strong> bytes remaining. The box fits. Keep the header and enter <strong>39</strong> for a copy missing the last payload byte: the declared payload is still 8 bytes, but the box extends 1 byte past the end. On a real file, count from the box start, not from the payload or the beginning of the file.</p>
   <p><a href="mp4-extended-uuid-control.py" download>Download the independent Python control</a> and run <code>python3 mp4-extended-uuid-control.py</code>. It uses only fictional in-memory bytes and opens no media. A fitting declaration is not proof of valid payload, successful decoding or playback.</p>

@@ -3,6 +3,9 @@ const assert = require('node:assert/strict');
 const {chromium} = require(process.argv[2] || 'playwright');
 const origin = 'https://kit.chcbz.net';
 const guides = [
+  ['commerce','catalog-capture-product-link','Commerce tools','Product capture CSV audit','#position-only-followup'],
+  ['print','book-interior-binding-bleed','Print tools','Book interior bleed','#same-boxes-different-artwork'],
+  ['media','vod-package-and-color-handoff','Media tools','Video delivery checks','#mp4-extended-uuid-header'],
   ['commerce','soft-404-after-migration','Commerce tools','Soft 404 after migration','#redirect-inventory-acceptance'],
   ['media','compare-sha256-delivery-manifests','Media delivery tools','Compare SHA-256 delivery manifests','#verify-one-file'],
   ['print','map-delivery-coordinate-readback','Design and publishing tools','Map delivery coordinate checks','#turf-wrapped-bbox-shortcut'],
@@ -41,6 +44,13 @@ const guides = [
       const categoryLink=nav.getByRole('link',{name:section,exact:true});
       const bounds=await nav.boundingBox();
       assert.ok(bounds.x>=0&&bounds.x+bounds.width<=320,url+' overflows its viewport');
+      const jump=page.locator('nav[aria-label^="Jump to"] a[href="'+anchor+'"]');
+      if(await jump.count()){
+        await page.goto(url);
+        await jump.press('Enter');
+        await page.waitForURL(url+anchor);
+        assert.equal(await page.locator(anchor).count(),1);
+      }
       await categoryLink.press('Enter');
       await page.waitForURL(categoryURL);
     }
