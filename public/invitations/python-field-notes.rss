@@ -121,6 +121,7 @@ data = "sku,price,price\nMUG-A,12.50,10.00\n"
 print(list(csv.reader(StringIO(data), strict=True))[1])
 print(next(csv.DictReader(StringIO(data), strict=True)))</code></pre>
         <p>The positional result keeps both prices. The dictionary has one <code>price</code> key with <code>10.00</code>. <a href="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#guard">Check the original heading before mapping by name</a>, then compare both intended values in the destination.</p>
+        <p>The guide includes a downloadable standard-library command for CSV, TSV, and semicolon headers. It checks the first logical record and reports positions without printing labels.</p>
       ]]></description>
     </item>
     <item>

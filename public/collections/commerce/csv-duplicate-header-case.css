@@ -1,1 +1,2 @@
 article pre{max-width:100%;overflow-x:auto;padding:.65rem;border:1px solid currentColor;border-radius:.35rem}
+article :not(pre)>code{overflow-wrap:anywhere}

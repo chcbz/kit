@@ -48,8 +48,8 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p><a href="/tools/csv-import-header-collision-review/#importer-readback">Compare the source and preview headings locally</a>. Paste <code>Date,Merchant,</code> as the source. If only two columns are visible, record <code>Date,Merchant</code> as the readback: expect a blank source column 3 and an unmatched third position. If the preview still shows three columns and the last is unnamed, keep the trailing comma in the readback: expect equal widths and a blank label on each side, not a missing column.</p>
     <p>Check a known amount separately: the header report does not read row values. On a copy, give the field a name confirmed by the data owner, then verify the amount in both the mapping preview and a fresh export from a test import before running the real file.</p>
     <h2 id="guard">Put the check before name-based mapping</h2>
-    <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream):
-    reader = csv.reader(stream, strict=True)
+    <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream, delimiter=","):
+    reader = csv.reader(stream, delimiter=delimiter, strict=True)
     header = next(reader, None)
     if not header:
         raise ValueError("Missing header")
@@ -68,6 +68,8 @@ assert named[1]["price"] == "18.00"</code></pre>
 # Raises: Header position issues: [(3, 2, 'repeated')]
 checked_header(StringIO(source))</code></pre>
     <p>For a real file, open the source with <code>encoding="utf-8-sig", newline=""</code> if it is known to be UTF-8 with an optional BOM. Configure the actual CSV separator; do not split the first physical line manually because a quoted name can contain a comma or a newline. This guard compares exact nonblank names. If the destination folds case or trims nonblank names, separately check collisions under those documented mapping rules.</p>
+    <p><a href="csv-exact-header-guard.py" download>Download the standard-library header guard (.py)</a>. Save it beside a copy of the input and run <code>python3 csv-exact-header-guard.py labels.tsv --separator tab</code>. Use <code>--separator comma</code> or <code>--separator semicolon</code> for those formats. For a disposable tab-separated example, enter <code>sku</code>, <code>price</code>, and <code>price</code> separated by two literal tabs on the first line. It exits 1 and reports “column 3: repeats column 2”. Change the last name to <code>sale_price</code> and it exits 0 with three unique headings.</p>
+    <p>The command prints positions, not names. It checks only the first logical record, does not infer the delimiter or verify later rows, and exits 2 if the header cannot be opened, decoded or parsed.</p>
     <h2 id="readback">Read back values, not just totals</h2>
     <ol>
       <li>Keep the source untouched. Confirm with the data owner what the two columns mean before giving them distinct names in a new export or mapping them by position.</li>
