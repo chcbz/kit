@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','Cloudflare Bulk Redirects CSV with no header','Cloudflare 批量重定向 CSV 不要表头','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
+ ['commerce','Cloudflare Bulk Redirects preserve query string discards target query','Cloudflare 批量重定向保留查询参数覆盖目标参数','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
  ['commerce','empty Parquet file zero row groups','Parquet 没有行组还是有一个空行组','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['commerce','Read Parquet footer row counts with DuckDB','DuckDB 如何读取 Parquet 页脚行数','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['media','the last SRT cue ends after the video','SRT 最后一条字幕超出视频时长','/caption-preflight/checklist-sample.html#picture-cut-control'],
@@ -81,6 +83,10 @@ const fixtures=[
    }
   }
   await page.goto(origin+'/');
+  for(const query of ['Cloudflare','Cloudflare Pages query language redirect','Shopify redirect CSV','bulk redirect csv','Cloudflare 批量重定向']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#cloudflare-bulk-redirect-csv"]').count(),0,query);
+  }
   for(const query of ['parquet','duckdb parquet','parquet row group pruning','DuckDB CSV footer row count','empty CSV row groups','Parquet 行组过滤优化']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#duckdb-parquet-footer-counts"]').count(),0,query);

@@ -240,6 +240,7 @@ def page(lang,selected=None):
  if selected=='route' and (OUT/soft404_guide.lstrip('/')).is_file():
   url=soft404_guide+('' if en else '#zh-note')
   guides.append(f'<a class="guide" href="{url}"><small>SEO</small><span>{l("Troubleshoot a soft 404 after moving a site","排查迁站后返回 200 的找不到页面")}</span><b aria-hidden="true">↗</b></a>')
+  guides.append(f'<a class="guide" href="{soft404_guide}#cloudflare-bulk-redirect-csv"><small>CSV</small><span>{l("Check a Cloudflare Bulk Redirects CSV before launch","上线前核对 Cloudflare 批量重定向 CSV（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'tools/redirect-utm-hop-check/index.html').is_file():
   guides.append(f'<a class="guide" href="/tools/redirect-utm-hop-check/#utm-hop-inputs"><small>UTM</small><span>{l("Find which redirect dropped a campaign tag","找出跳转链中丢失活动参数的那一跳")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/stripe-invoice-line-pagination.html').is_file():

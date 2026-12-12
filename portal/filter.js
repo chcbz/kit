@@ -57,6 +57,10 @@
   ['/collections/commerce/soft-404-after-migration.html#redirect-inventory-acceptance',
    'Find approved URLs missing from both redirect maps','找出两份跳转表都遗漏的已批准网址（英文）',
    ['approved urls missing from both redirect maps','urls are missing from both redirect maps','url missing from both redirect maps','redirect missing from both exports','两份跳转表都漏了同一个网址','两份重定向表同时漏掉网址']],
+  ['/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv',
+   'Check a Cloudflare Bulk Redirects CSV and its expected destinations','核对 Cloudflare 批量重定向 CSV 与预期落点（英文）',
+   [],q=>/\bcloudflare\b/.test(q)&&/\bbulk redirects?\b|批量(?:重定向|跳转)/.test(q)&&
+     /\bcsv\b|\bheaders?\b|表头|\b(?:preserve query string|target query)\b|查询参数/.test(q)],
   ['/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference',
    'Review two supplier credits that share one reference','核对共用一个参考号的两笔供应商贷项（英文）',
    ['two supplier credits share the same reference','two credit notes share the same reference','两笔供应商贷项共用一个参考号','两张贷项单参考号相同']],
