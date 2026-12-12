@@ -775,6 +775,14 @@ test('Feed checks distinguish missing elements, a missing archive target, and a 
   assert.throws(()=>runJson('rss-skip-window-utc-readback',{instant:'2026-02-29T01:00:00Z',days:[],hours:[]}),/Invalid UTC/);
   const start='https://example.test/feed',next='https://example.test/archive';
   assert.match(runJson('atom-archive-previous-chain-review',{start,pages:[{url:start,previous:'/archive'}]}),/not in inventory/);
+  const atomStart='https://news.example/current/index.atom', atomPast='https://news.example/past/nov.atom';
+  const atomPages=[{url:atomStart,previous:'nov.atom'},{url:atomPast,previous:null}];
+  const runAtom=pages=>runJson('atom-archive-previous-chain-review',{start:atomStart,pages});
+  assert.equal(runAtom(atomPages),'URL not in inventory after 1 supplied page(s): https://news.example/current/nov.atom');
+  const based={...atomPages[0],base:'https://news.example/past/'};
+  assert.match(runAtom([based,atomPages[1]]),/has 2 supplied page\(s\) and stops/);
+  assert.equal(runAtom([based,{...atomPages[1],previous:atomStart+'#entry'}]),'Archive loop after 2 supplied page(s): '+atomStart);
+  assert.throws(()=>runAtom([{...based,base:'/past/'},atomPages[1]]),/Invalid URL/);
   assert.match(runJson('json-feed-pagination-next-url-loop',{start,pages:[{url:start,next_url:next},{url:next,next_url:start+'#entry'}]}),/Loop after 2/);
   assert.match(runJson('json-feed-pagination-next-url-loop',{start,pages:[{url:start,feed:{next_url:next,items:[]}}]}),/Missing supplied page/);
   assert.match(runJson('json-feed-pagination-next-url-loop',{start,pages:[{url:start,feed:{next_url:next}},{url:next,feed:{items:[]}}]}),/stops after 2/);
