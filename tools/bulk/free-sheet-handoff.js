@@ -389,7 +389,8 @@ globalThis.KitPack=[
         'Completeness check: review required — expected '+expected+' object lines; do not use the parsed count as the complete export.':
         'Completeness check: matches the supplied count; this does not verify record identity or billing.']),
        ...issues.map(([n,code])=>'Line '+n+': '+(code==='not_object'?'JSON value is not an object.':'not one complete JSON value.')),
-       ...(expected!==null&&tail?['The final nonblank record is not valid JSON. Re-export it; a missing final newline alone does not make an object invalid.']:[])].filter(Boolean).join('\n');
+       ...(expected!==null&&tail?['The final nonblank record is not valid JSON. Re-export it; a missing final newline alone does not make an object invalid.']:[]),
+       ...(!issues.length?['No framing findings. This does not validate header order, schema, defaults or references.']:[])].filter(Boolean).join('\n');
    },
    reviewCsv(input){
      const {objects,issues,expected,tail}=ndjsonFramingAudit(input);

@@ -5719,6 +5719,14 @@
       "Resolve missing or unsupported dimensions before handoff, then inspect the page visually in the intended reading systems."
     ]
   },
+  "openapi-server-variable-substitution-review": {
+    "field": "values",
+    "sample": "{\"region\":\"us\"}",
+    "steps": [
+      "Copy the template and variable definitions from the same server entry, then enter an empty JSON object for overrides when testing defaults.",
+      "If an enum is present, check that both the declared default and chosen value belong to it; stop and correct the definition before using the result."
+    ]
+  },
   "docx-table-repeating-header-readback": {
     "field": "capture",
     "sample": "{\"flags\":\"101\",\"fictional\":true}",
