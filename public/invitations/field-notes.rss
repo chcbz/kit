@@ -1152,7 +1152,7 @@
       <title>Both WAVs say six channels, but which speakers are declared?</title>
       <link>https://kit.chcbz.net/tools/wav-extensible-speaker-mask-readback/#rear-side-example</link>
       <guid>https://kit.chcbz.net/tools/wav-extensible-speaker-mask-readback/</guid>
-      <description>Compare fictional back and side 5.1 files with identical samples. The header can identify a delivery-order mismatch, but it cannot verify the sound or playback mapping.</description>
+      <description>Compare fictional back and side 5.1 files with identical samples. Then &lt;a href="https://kit.chcbz.net/collections/media/pcm-storage-width.html#channel-id-slate"&gt;download two three-second tone slates&lt;/a&gt; and check the last two speaker positions in the actual receiver. A WAV header alone cannot confirm playback mapping.</description>
       <category>Audio handoff</category>
     </item>
     <item>

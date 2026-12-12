@@ -3,13 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check default and forced subtitle flags after a Matroska export | Kit</title>
-<meta name="description" content="Review the final MKV subtitle dispositions against a delivery brief. Try locally with an FFprobe JSON readback and a fictional two-track example.">
+<meta name="description" content="Check default and forced flags in the final MKV with FFprobe. If a separate subtitle appears but is not selected in Jellyfin, check its reported language and test playback separately.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/media/mkv-subtitle-flags-handoff.html">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <main>
   <nav aria-label="Related pages"><a href="/collections/media/">Media delivery tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check subtitle flags after a Matroska export</h1>
   <p>A remux can preserve both subtitle tracks while changing which one is marked default or forced. Check the flags in the actual file you are delivering, then test playback separately.</p>
+  <p>Is the subtitle in a separate SRT or VTT file? <a href="#external-subtitle-language">Check the language reported by the receiving player</a>. The MKV flag check below cannot see external tracks.</p>
   <h2>Read back the final file</h2>
   <p>Run FFprobe locally, with your final file name in place of <code>export.mkv</code>. The command writes its JSON report to the terminal. Copy the report or save it as UTF-8 JSON for the tool's local picker.</p>
   <p><code>ffprobe -v error -select_streams s -show_entries stream=index:<wbr>stream_disposition=<wbr>default,forced -of json "export.mkv"</code></p>
@@ -20,5 +21,22 @@
   <p>Flags alone cannot tell whether the track contains only forced dialogue, whether wording is correct, or what a viewer with specific language settings will see. See the <a href="https://www.matroska.org/technical/notes.html">Matroska track flag notes</a>. This check never modifies the media or uploads its report.</p>
   <h2 id="embedded-selection">Use two different cues to test track switching</h2>
   <p>The <a href="https://github.com/NucleusFramework/Nucleus/issues/998#issuecomment-7455900005">Nucleus fixture recipe</a> puts two different cues in the same 0.500–2.500 second window. First <a href="/tools/mkv-subtitle-disposition-review/#embedded-mkv-fixture">compare the fixture’s flags locally</a>. Separately, explicitly select each track in the player at 1 second and verify the expected cue is visible and the other is not. At 3 seconds neither cue should be visible. Use the player’s reported track ID for selection, not FFprobe’s absolute index. The fixture’s metadata was verified; playback on the Android and Linux backends was not.</p>
+  <section aria-labelledby="external-subtitle-language">
+    <h2 id="external-subtitle-language">Jellyfin lists the external subtitle but does not select it</h2>
+    <p>Check the language reported for that track, not just the suffix or the label in the menu. Keep the same video, audio track, language preference and subtitle mode for both runs. Use <a href="https://jellyfin.org/docs/general/server/media/movies/#external-subtitles-and-audio-tracks">the documented external-track naming conventions</a> to check the file name, then compare what the receiver actually exposes.</p>
+    <ol>
+      <li><strong>Is it detected?</strong> See whether the track appears in the player or its playback information. Record whether it is external and the reported language. If the receiver lists no track, investigate detection before default selection.</li>
+      <li><strong>Is it selected automatically?</strong> Start a fresh playback without manually selecting a track. Compare the reported default subtitle stream with the target track. For a library-filter problem, record the filter value and result separately; that is not a playback test.</li>
+      <li><strong>Does it render?</strong> Select the target track manually and play through a known cue. A cue that renders manually does not prove automatic selection works.</li>
+    </ol>
+    <details>
+      <summary>Compare two reports before proposing a rename</summary>
+      <ul>
+        <li><a href="https://github.com/lostb1t/Gelato/issues/371">Gelato #371</a>: one Dutch external track was reported as <code>nl</code>, and <code>DefaultSubtitleStreamIndex</code> was null with Dutch + Smart. The reporter’s <code>.nld.vtt</code> control was selected. <a href="https://github.com/lostb1t/Gelato/pull/374">The merged fix</a> changes the language exposed by the plugin without renaming the files. Check whether the installed build includes that change.</li>
+        <li><a href="https://github.com/jellyfin/jellyfin/issues/18544">Jellyfin #18544</a>: the reporter tried both <code>.el.srt</code> and <code>.gre.srt</code>. Both exposed a full language name, and the matching library filter returned no results. This is a different symptom; a three-letter suffix did not fix that report.</li>
+      </ul>
+      <p>These are upstream observations, not playback tests run by Kit. For a handoff, send the server and plugin versions, language setting, reported code and which of the three checks failed. Do not send the full request, media paths or authentication headers.</p>
+    </details>
+  </section>
 </main>
 </html>

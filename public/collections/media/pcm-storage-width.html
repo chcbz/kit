@@ -32,9 +32,37 @@
         <h2>Check the export before quoting a transfer size</h2>
         <p>Confirm storage width from the export settings or inspect a representative file locally. For interleaved PCM, divide the WAV block alignment (bytes per frame) by its channel count: stereo block alignment 6 means 3 bytes per channel; 8 means 4. Width alone does not identify sample type or bit precision.</p>
         <p id="speaker-order">Check speaker order separately from storage. <a href="/tools/wav-extensible-speaker-mask-readback/#rear-side-example">Compare two six-channel WAV files with different speaker masks</a>. The last two positions change from back to side, although sample bytes and channel count are identical. Use a channel-identification slate to check the actual signal route; the header cannot hear it.</p>
+        <p><strong>Check the encoded output separately.</strong> In the <a href="https://github.com/FreewareAdvancedAudio/faac/discussions/165#discussioncomment-20190935">FAAC maintainer’s explanation</a>, FAAC encodes these back and side layouts by position and writes AAC channel configuration 6 for both. It does not remap by the WAV mask. The WAV header check therefore cannot tell you which speakers play the decoded output. For this handoff, check the encoder’s intended input order, then play a channel-identification slate through the actual receiving decoder.</p>
         <p id="eight-channel-count">A public file shows why a matching count is a separate gate. On the <a href="https://mmsp.ece.mcgill.ca/Documents/AudioFormats/WAVE/Samples.html">McGill WAVE samples page</a>, the listed <code>6_Channel_ID.wav</code> and <code>8_Channel_ID.wav</code> each store mask <code>0x0000003f</code>, which names six speakers. The eight-channel file therefore cannot establish a complete eight-speaker layout from that mask. This is a header observation on those downloads, not a playback or encoder test.</p>
         <p id="bwf-time-reference">If the handoff is Broadcast WAV, <a href="/tools/bwf-bext-time-reference-handoff/#bwf-clock-example">check the original and delivered <code>bext</code> sample clocks</a>. One hour is 172,800,000 samples at 48 kHz but 158,760,000 at 44.1 kHz. The old count can survive a conversion while shifting the declared start by over five minutes. After checking the headers, confirm placement in the recipient’s actual editor. This check does not read iXML or XMP.</p>
         <p>Check the final file size before a strict upload limit. This calculation does not inspect files or estimate compressed formats. For a subsecond clip, <a href="/tools/pcm-payload-size/#worked-example">try the 44.1 kHz half-frame example</a> to see how the estimate rounds to whole frames.</p>
+      </section>
+      <section id="channel-id-slate">
+        <h2>Check which speaker actually plays each tone</h2>
+        <p>Download the <a href="fictional-back-channel-id.wav" download>back-surround slate (1.73 MB)</a> and the <a href="fictional-side-channel-id.wav" download>side-surround slate (1.73 MB)</a>. Both are three-second, six-channel, 48 kHz PCM WAVs. The audio samples match exactly; only the declared speaker mask changes.</p>
+        <p>Start at a low volume. Play each file in the receiving setup with its normal decoder and routing. Note which physical speaker sounds in each half-second window and compare it with the declaration. If available, use the decoder’s per-channel meters to distinguish a routing change from bass management or downmixing. Stereo headphones are not a six-speaker check.</p>
+        <table>
+          <caption>Expected output if the receiver follows the WAV declaration</caption>
+          <thead><tr><th scope="col">Window (s)</th><th scope="col">Back slate</th><th scope="col">Side slate</th></tr></thead>
+          <tbody>
+            <tr><td>0.0–0.5</td><td>Front left</td><td>Front left</td></tr>
+            <tr><td>0.5–1.0</td><td>Front right</td><td>Front right</td></tr>
+            <tr><td>1.0–1.5</td><td>Front center</td><td>Front center</td></tr>
+            <tr><td>1.5–2.0</td><td>LFE (60 Hz)</td><td>LFE (60 Hz)</td></tr>
+            <tr><td>2.0–2.5</td><td>Back left</td><td>Side left</td></tr>
+            <tr><td>2.5–3.0</td><td>Back right</td><td>Side right</td></tr>
+          </tbody>
+        </table>
+        <p>To test a lossy handoff, run the two slates through your actual export and playback chain, then record what happens in the last two windows. This exercise supplies the source files and expected WAV positions; it does not certify what any encoder, player or room will do.</p>
+      </section>
+      <section id="riff-data-start-and-end">
+        <h2>Read the data location and the final byte separately</h2>
+        <p>A WAV need not start its audio at byte 44. In this worked pair, an odd three-byte <code>JUNK</code> chunk has one alignment byte. The chunk walker finds the <code>data</code> header at zero-based offset 48 and the audio payload at offset 56.</p>
+        <ul>
+          <li><a href="/tools/wav-riff-data-extent-review/fictional-complete.wav" download>Complete synthetic WAV</a>: 62 physical bytes; all 6 declared payload bytes are present. That is one complete 24-bit stereo frame.</li>
+          <li><a href="/tools/wav-riff-data-extent-review/fictional-truncated.wav" download>Same WAV missing its final byte</a>: the header still declares 6 payload bytes and a RIFF end at offset 62, but the file ends at offset 61. Only 5 payload bytes are present.</li>
+        </ul>
+        <p>Open each download in the <a href="/tools/wav-riff-data-extent-review/">local WAV RIFF and data length check</a>. A reader can return the same declared frame count for both, so check bytes actually read before accepting the copy. Try a structural check before reading <a href="/tools/wav-pcm-header-consistency/">plain integer PCM header arithmetic</a>; neither check verifies playback, signal quality or speaker routing.</p>
       </section>
     </article>
     <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
