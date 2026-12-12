@@ -26,6 +26,7 @@
       <section aria-labelledby="reproduce">
         <h2 id="reproduce">Reproduce it in base R</h2>
         <p>This fictional CSV has one record and needs no packages. The assertions were tested in R 4.6.0 using webR.</p>
+        <p><a href="r-read-csv-duplicate-column-names.R" download>Download the base R example</a> and run <code>Rscript r-read-csv-duplicate-column-names.R</code> from its folder. The script uses only the fictional CSV embedded below; it reads no input file and writes nothing.</p>
         <pre tabindex="0" aria-label="Runnable base R example"><code id="r-reproduction">csv &lt;- "sku,Amount,Amount,Amount.1\nA-01,10,25,5\n"
 repaired &lt;- read.csv(text = csv)
 literal &lt;- read.csv(text = csv, check.names = FALSE)

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a clean SRT can still miss a one-frame sync limit</title>
+      <link>https://kit.chcbz.net/caption-preflight/worked-example.html#caption-qa-vs-audio-sync</link>
+      <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#caption-qa-vs-audio-sync</guid>
+      <pubDate>Sat, 12 Dec 2026 12:03:22 +0000</pubDate>
+      <description>Use the same clean two-cue SRT with two fictional audio-start observations. At 25 fps, a cue that starts 40 ms late is exactly at an inclusive one-frame limit; 41 ms fails. Download the timing table and compare the two checks. This does not play or analyze audio.</description>
+      <category>Delivery sign-off</category>
+    </item>
+    <item>
       <title>WebVTT: when speaker brackets and literal entity text disappear</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</guid>
