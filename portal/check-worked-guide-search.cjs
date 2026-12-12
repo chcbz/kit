@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['print','PDF to Excel same row count but missing files','PDF 转 Excel 漏文件','/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage'],
+ ['print','match PDF filenames to Excel rows','PDF 导出到 Excel 文件名对不上','/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage'],
  ['commerce','Cloudflare Bulk Redirects CSV with no header','Cloudflare 批量重定向 CSV 不要表头','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
  ['commerce','Cloudflare Bulk Redirects preserve query string discards target query','Cloudflare 批量重定向保留查询参数覆盖目标参数','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
  ['commerce','empty Parquet file zero row groups','Parquet 没有行组还是有一个空行组','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
@@ -83,6 +85,10 @@ const fixtures=[
    }
   }
   await page.goto(origin+'/');
+  for(const query of ['PDF to Excel','convert PDF to Excel online','PDF missing font','Excel remove duplicate rows','PDF 转 Excel 在线转换','Excel 重复行']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#pdf-filename-row-coverage"]').count(),0,query);
+  }
   for(const query of ['Cloudflare','Cloudflare Pages query language redirect','Shopify redirect CSV','bulk redirect csv','Cloudflare 批量重定向']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#cloudflare-bulk-redirect-csv"]').count(),0,query);

@@ -40,6 +40,12 @@
  }
  // Some delivery symptoms call for a worked guide, not a tool run.
  const guideMatches=[
+  ['/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage',
+   'Match PDF filenames to Excel rows and find missing or duplicate files','按文件名核对 PDF 转 Excel 的漏项和重复项（英文）',
+   [],q=>/\bpdfs?\b/.test(q)&&(/\b(?:excel|xlsx|spreadsheets?)\b/.test(q)||/表格/.test(q))&&
+     (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
+      /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
+      /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
   ['/caption-preflight/checklist-sample.html#picture-cut-control',
    'Check an SRT cue that extends past the final video','核对字幕超出成片时长，以及只改画面切点的情况（英文）',
    ['srt cue ends after the video','srt cue ends after the final video','last srt cue ends after the video','srt cue exceeds video duration','srt cue outlasts the final video','srt 最后一条字幕超出视频时长','srt 字幕结束超出成片时长','只改画面切点 字幕时间码要改吗']],

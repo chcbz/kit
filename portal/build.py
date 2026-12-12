@@ -297,6 +297,7 @@ def page(lang,selected=None):
   guides.append(f'<a class="guide" href="/collections/print/font-and-spot-plate-handoff.html"><small>PDF</small><span>{l("Read back PDF fonts and spot plate names","复核成品 PDF 字体与专色版名称（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'collections/print/pdf-text-extraction-proof.html').is_file():
   guides.append(f'<a class="guide" href="/collections/print/pdf-text-extraction-proof.html"><small>TXT</small><span>{l("Proof PDF-to-text output with three sample PDFs","用三份样例复核 PDF 转 TXT（英文）")}</span><b aria-hidden="true">↗</b></a>')
+  guides.append(f'<a class="guide" href="/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage"><small>CSV</small><span>{l("Find missing and duplicate PDF filenames in an Excel handoff","按文件名核对 PDF 转 Excel 的漏项和重复项（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'collections/print/pptx-slide-size-and-notes-preview.html').is_file():
   route='/collections/print/pptx-slide-size-and-notes-preview.html'+('' if en else '#zh')
   guides.append(f'<a class="guide" href="{route}"><small>PPTX</small><span>{l("Compare two 16:9 PowerPoint exports and check speaker notes separately","对照两个 16:9 的 PPTX，并单独复核讲者备注")}</span><b aria-hidden="true">↗</b></a>')
@@ -528,7 +529,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/tools/refund-unit-ceiling/':'2026-12-07',
  'https://kit.chcbz.net/tools/woo-csv-variation-parent-preflight/':'2026-12-07',
  'https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html':'2026-12-07',
-  'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-11',
+  'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-12',
   'https://kit.chcbz.net/caption-preflight/':'2026-12-11',
   'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-11',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html':'2026-12-07',
