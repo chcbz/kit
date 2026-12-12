@@ -2409,6 +2409,7 @@ function page(t,theme,category,bundle,runner){
 ${t.id==='linear-barcode-quiet-zone-proof'?'<script defer src="barcode-result-focus-v1.js"></script>':''}
 ${t.id==='sqlite-csv-destination-column-review'?'<script defer src="sqlite-csv-destination-result-focus-v1.js"></script>':''}
 ${t.id==='csv-record-physical-line-locator'?'<script defer src="csv-line-locator-result-focus-v1.js"></script>':''}
+${t.id==='srt-webvtt-export'?'<script defer src="srt-webvtt-result-focus-v1.js"></script>':''}
 ${t.id==='billing-time-entry-rounding-scope'?'<script defer src="billing-rounding-result-focus-v1.js"></script>':''}
 ${pdfBound?'<script defer src="bound-interior-result-focus-v1.js"></script>':''}
 <meta name="twitter:card" content="summary_large_image"><script type="application/ld+json">${structured}</script><script type="application/ld+json">${breadcrumb}</script>
@@ -4115,6 +4116,8 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set('tools/'+t.id+'/sqlite-csv-destination-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/sqlite-csv-destination-result-focus.js')));
     if(t.id==='csv-record-physical-line-locator')
       artifacts.set('tools/'+t.id+'/csv-line-locator-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/csv-line-locator-result-focus.js')));
+    if(t.id==='srt-webvtt-export')
+      artifacts.set('tools/'+t.id+'/srt-webvtt-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/srt-webvtt-result-focus.js')));
     if(t.id==='zip-delivery-case-collision-review'){
       const zip=require('./epub-opf-fixture.cjs').zipMembers;
       artifacts.set('tools/'+t.id+'/zip-delivery-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/zip-delivery-result-focus.js')));
