@@ -10,6 +10,9 @@ const fixtures=[
  ['print','match PDF filenames to Excel rows','PDF 导出到 Excel 文件名对不上','/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage'],
  ['commerce','Cloudflare Bulk Redirects CSV with no header','Cloudflare 批量重定向 CSV 不要表头','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
  ['commerce','Cloudflare Bulk Redirects preserve query string discards target query','Cloudflare 批量重定向保留查询参数覆盖目标参数','/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv'],
+ ['commerce','Tabularis CSV duplicate column name after automatic rename','Tabularis CSV 导入自动改名后重复列','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
+ ['commerce','CSV import generated suffix duplicates an existing column','CSV 导入自动加后缀导致列名重复','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
+ ['commerce','CSV preview automatic rename causes duplicate headers','CSV 预览生成的后缀和现有表头冲突','/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix'],
  ['commerce','empty Parquet file zero row groups','Parquet 没有行组还是有一个空行组','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['commerce','Read Parquet footer row counts with DuckDB','DuckDB 如何读取 Parquet 页脚行数','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['media','the last SRT cue ends after the video','SRT 最后一条字幕超出视频时长','/caption-preflight/checklist-sample.html#picture-cut-control'],
@@ -71,7 +74,8 @@ const fixtures=[
   });
   const selected=process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'
    ?fixtures.filter(([, , ,target])=>/#(?:served-format-not-url|served-vtt-check|cdn-captions|one-digit-webvtt-hour)$/.test(target))
-   :fixtures;
+   :process.env.KIT_GUIDE_TEST_CASE==='tabularis-csv-suffix'
+    ? fixtures.filter(([, , ,target])=>target.endsWith('#tabularis-csv-suffix')) : fixtures;
   for(const [category,en,zh,target] of selected)for(const [prefix,query] of [['',en],['/zh',zh]]) {
    for(const path of [prefix+'/',prefix+'/collections/'+category+'/']){
     await context.setOffline(false);
@@ -108,6 +112,14 @@ const fixtures=[
    return;
   }
   await page.goto(origin+'/');
+  for(const query of ['CSV','duplicate CSV header','Tabularis XLSX duplicate column name','CSV import duplicate rows','SQLite SELECT duplicate columns','CSV 导入重复行','CSV 原表头重复']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#tabularis-csv-suffix"]').count(),0,query);
+  }
+  if(process.env.KIT_GUIDE_TEST_CASE==='tabularis-csv-suffix'){
+   console.log(selected.length+' Tabularis CSV guide pairs and unrelated-query controls passed.');
+   return;
+  }
   for(const query of ['free manual review of Shopify redirect CSV','quote to build a Shopify redirect map',
     'paid review of Shopify and Cloudflare redirect CSV','免费 Shopify 跳转表审核报价',
     'free reusable SRT delivery checklist','quote to translate and adapt our SRT checklist','找人定制 SRT 翻译清单']){

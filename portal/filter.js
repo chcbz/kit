@@ -75,6 +75,13 @@
    'Check a Cloudflare Bulk Redirects CSV and its expected destinations','核对 Cloudflare 批量重定向 CSV 与预期落点（英文）',
    [],q=>/\bcloudflare\b/.test(q)&&/\bbulk redirects?\b|批量(?:重定向|跳转)/.test(q)&&
      /\bcsv\b|\bheaders?\b|表头|\b(?:preserve query string|target query)\b|查询参数/.test(q)],
+  ['/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix',
+   'Find the duplicate heading created by a CSV import rename','定位 CSV 导入自动改名后产生的重复列名（英文）',
+   [],q=>/\bcsv\b/.test(q)&&(
+     (/\btabularis\b/.test(q)&&/\bduplicate (?:column names?|headers?)\b|重复列|列名重复/.test(q))||
+     (/\b(?:import\w*|preview)\b|导入|预览/.test(q)&&
+      /\b(?:automatic(?:ally)? renam\w*|auto renam\w*|generated suffix\w*|existing suffix\w*)\b|自动(?:改名|重命名|加后缀)|生成(?:的)?后缀/.test(q)&&
+      /\b(?:duplicate\w*|collis\w*)\b|重复|冲突/.test(q)&&/\b(?:columns?|headers?|headings?)\b|列名|表头|重复列/.test(q)))],
   ['/collections/commerce/supplier-statement-ap-exception-handoff.html#ambiguous-credit-reference',
    'Review two supplier credits that share one reference','核对共用一个参考号的两笔供应商贷项（英文）',
    ['two supplier credits share the same reference','two credit notes share the same reference','两笔供应商贷项共用一个参考号','两张贷项单参考号相同']],
