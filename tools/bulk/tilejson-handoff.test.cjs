@@ -29,6 +29,19 @@ test('omitted, explicitly null and invalid metadata remain distinct',async()=>{
 const layerTool=KitPack.find(t=>t.id==='tilejson-vector-layer-zoom-check');
 const layerFile=text=>layerTool.readLocal(new Blob([text]));
 const layers=async patch=>JSON.parse(await layerFile(JSON.stringify({tilejson:'3.0.0',...patch})));
+test('checked TileJSON ranges cannot silently use the last repeated member',async()=>{
+  for(const [raw,diagnostic] of [
+    ['{"tilejson":"3.0.0","maxzoom":4,"maxzoom":12,"vector_layers":[{"maxzoom":10}]}',/tileset repeats maxzoom/],
+    ['{"tilejson":"3.0.0","vector_layers":[{},null,{"id":"private","maxzoom":20,"maxzo\\u006fm":8}]}',/Layer position 3 repeats maxzoom/],
+    ['{"tilejson":"2.0.0","tilejson":"3.0.0","vector_layers":[{}]}',/tileset repeats tilejson/],
+    ['{"tilejson":"3.0.0","vector_layers":[{"minzoom":10}],"vector_layers":[{}]}',/tileset repeats vector_layers/],
+  ]){
+    await assert.rejects(layerFile(raw),error=>diagnostic.test(error.message)&&!/private/.test(error.message));
+  }
+  await assert.rejects(local('{"tilejson":"3.0.0","center":[0,0,8],"center":[0,0,4]}'),/tileset repeats center/);
+  const clean=await layerFile('{"tilejson":"3.0.0","maxzoom":12,"unknown":{"maxzoom":1,"maxzoom":0},"vector_layers":[{"maxzoom":10,"fields":{"maxzoom":"number","maxzoom":"string"}},{"maxzoom":10,"id":"{[,]}"}]}');
+  assert.deepEqual(JSON.parse(clean).issues,[]);
+});
 test('actionable wrong-input diagnostics never repeat supplied addresses or markup',async()=>{
   for(const [text,diagnostic] of [
     ['  https://private.example/metadata?key=secret',/not the response body.*does not fetch URLs/],

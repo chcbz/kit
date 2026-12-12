@@ -21,6 +21,45 @@ const inRange=(n,low,high)=>Number.isFinite(n)&&n>=low&&n<=high;
 const zoom=n=>Number.isInteger(n)&&inRange(n,0,30);
 const lon=x=>inRange(x,-180,180),lat=y=>inRange(y,-90,90);
 const legacyLayerVersions=new Set(['2.0.0','2.1.0','2.2.0']);
+const viewMembers=new Set(['tilejson','minzoom','maxzoom','bounds','center']);
+const layerRootMembers=new Set(['tilejson','minzoom','maxzoom','vector_layers']);
+const layerMembers=new Set(['minzoom','maxzoom']);
+function rejectDuplicateTilejsonMembers(text,layerCheck){
+  // JSON.parse has already validated grammar, but collapses duplicate names.
+  // Scan the original tokens so escaped names and each direct layer are handled.
+  const stack=[];
+  let previous='';
+  for(let i=0;i<text.length;i++){
+    const char=text[i],parent=stack.at(-1);
+    if(char==='"'){
+      const start=i;
+      for(i++;text[i]!=='"';i++)if(text[i]==='\\')i++;
+      if(parent?.seen&&(previous==='{'||previous===',')){
+        const name=JSON.parse(text.slice(start,i+1));
+        parent.name=name;
+        if(parent.fields.has(name)){
+          if(parent.seen.has(name)){
+            const scope=parent.position?'Layer position '+parent.position:'The tileset';
+            throw Error(scope+' repeats '+name+'. Keep one declaration and reopen or reread the JSON. No partial report.');
+          }
+          parent.seen.add(name);
+        }
+      }
+    }else if(char==='{'||char==='['){
+      let frame=null;
+      if(!stack.length&&char==='{'){
+        frame={fields:layerCheck?layerRootMembers:viewMembers,seen:new Set(),root:true};
+      }else if(layerCheck&&parent?.root&&parent.name==='vector_layers'&&char==='['){
+        frame={layerList:true,position:1};
+      }else if(parent?.layerList&&char==='{'){
+        frame={fields:layerMembers,seen:new Set(),position:parent.position};
+      }
+      stack.push(frame);
+    }else if(char==='}'||char===']')stack.pop();
+    else if(char===','&&parent?.layerList)parent.position++;
+    if(char!==' '&&char!=='\r'&&char!=='\n'&&char!=='\t')previous=char;
+  }
+}
 function document(text,allowLegacyLayerExtension=false){
   let src;try{src=JSON.parse(text);}catch{
     if(allowLegacyLayerExtension){
@@ -32,6 +71,7 @@ function document(text,allowLegacyLayerExtension=false){
   }
   if(allowLegacyLayerExtension&&src?.version===8&&typeof src.sources==='object'&&src.sources!==null&&!Object.hasOwn(src,'tilejson'))
     throw Error('This looks like a MapLibre or Mapbox style. Open the vector source URL from the style, then save or paste that response body instead of the style JSON.');
+  if(src&&!Array.isArray(src)&&typeof src==='object')rejectDuplicateTilejsonMembers(text,allowLegacyLayerExtension);
   if(!src||Array.isArray(src)||typeof src!=='object'||(src.tilejson!=='3.0.0'&&!(allowLegacyLayerExtension&&legacyLayerVersions.has(src.tilejson))))
     throw Error(allowLegacyLayerExtension?'Expected TileJSON 3.0.0 or a 2.0.0, 2.1.0 or 2.2.0 response containing the vector_layers extension, not a style or archive.':'Expected a single TileJSON 3.0.0 document, not a style, an archive or an older TileJSON version.');
   return src;
