@@ -16,6 +16,14 @@ async function prepare(context,blocked){
   const blocked=[],context=await browser.newContext({viewport}),page=await context.newPage();
   page.setDefaultTimeout(5000);
   await prepare(context,blocked);
+  await context.addInitScript(()=>{
+   const original=Object.getOwnPropertyDescriptor(HTMLAnchorElement.prototype,'pathname');
+   window.kitToolPathReads=0;
+   Object.defineProperty(HTMLAnchorElement.prototype,'pathname',{...original,get(){
+    if(this.classList.contains('go'))window.kitToolPathReads++;
+    return original.get.call(this);
+   }});
+  });
   const q=page.getByRole('searchbox'),rendered=page.locator('.grid [data-tool]:visible');
   const allCards=page.locator('.grid [data-tool]'), count=page.locator('#directory-count');
   const more=page.locator('#directory-more'),showAll=page.locator('#directory-all'),pager=page.locator('#directory-pager');
@@ -24,6 +32,18 @@ async function prepare(context,blocked){
    await page.goto(origin+path);
    await more.waitFor();
    const slugs=await allCards.evaluateAll(cards=>cards.map(card=>card.dataset.tool));
+   const pathReads=()=>page.evaluate(()=>window.kitToolPathReads);
+   const lastTool=allCards.last().locator('h3 a.go'),toolUrl=await lastTool.getAttribute('href');
+   assert.equal(await pathReads(),0,'initial browsing does not resolve tool URLs');
+   await q.fill(await lastTool.textContent());
+   assert.equal(await pathReads(),0,'name search does not resolve tool URLs');
+   await q.fill(origin+toolUrl+'?example=1#sample');
+   assert.equal(await rendered.first().locator('h3 a.go').getAttribute('href'),toolUrl);
+   assert.equal(await pathReads(),slugs.length,'first URL search resolves each link at most once');
+   await q.fill(toolUrl);
+   assert.equal(await rendered.first().locator('h3 a.go').getAttribute('href'),toolUrl);
+   assert.equal(await pathReads(),slugs.length,'later URL searches reuse cached paths');
+   await q.clear();
    assert.equal(await allCards.evaluateAll(cards=>cards.every(card=>{
     const tool=card.querySelector('h3 a.go'),links=[...card.querySelectorAll('a[href]')];
     const example=card.querySelector('a.try-example');

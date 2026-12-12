@@ -203,7 +203,9 @@
  const checkOther=document.querySelector('#check-other-categories');
  let otherIndex=null,indexLoading=false,indexUnavailable=false,lookupTimer=null,expandedQuery=null;
  let otherLimit=initialOtherLimit,otherRenderQuery=null,otherRendered=0;
- const searchable=cards.map((node,index)=>({node,index,category:node.dataset.category,path:pathKey(node.querySelector('h3 a').pathname)}));
+ const searchable=cards.map((node,index)=>({node,index,category:node.dataset.category}));
+ // URL lookup is opt-in. Browsing or typing a name should not resolve every link.
+ const toolPath=item=>item.path??=pathKey(item.node.querySelector('h3 a').pathname);
  function prepareItem(item){
   if(item.names)return item;
   const {node}=item;
@@ -296,10 +298,10 @@
   const pathSearch=query.startsWith('/'),textSearch=query&&!pathSearch&&query!=='!';
   for(const item of searchable){
    if(textSearch)prepareItem(item);
-   const {node,text,category,path}=item;
+   const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
    const task=textSearch?taskScore(item.tasks,query,wordQuery):0;
-   const matches=!query||(pathSearch?path===query:textSearch&&(task||terms.every(t=>text.includes(t))));
+   const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
    if(outsideCategory&&matches)otherMatches++;
    if(!outsideCategory&&matches)localMatches.push(textSearch?{node,index:item.index,score:relevance(item,query,terms,task)}:item);
   }
