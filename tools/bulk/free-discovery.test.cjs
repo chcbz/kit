@@ -3597,6 +3597,21 @@ test('IIIF respects an inferred height and independent maxArea',()=>{
   assert.match(run(id,{width:'1',height:'1501',maxWidth:'',maxArea:'1501'}),/^Within/);
   assert.throws(()=>run(id,{maxWidth:'',maxHeight:'1'}),/requires maxWidth/);
 });
+test('IIIF output accepts saved v3 caps without using source dimensions or mixing limits',()=>{
+  const id='iiif-image-output-limit-check';
+  const fromInfo=(info,extra={})=>run(id,{width:'1000',height:'1501',maxWidth:'',maxHeight:'',maxArea:'',info,...extra});
+  const make=limits=>JSON.stringify({id:'https://private.invalid/image',type:'ImageService3',width:9000,height:9000,...limits});
+  assert.equal(fromInfo(make({maxWidth:1500,maxArea:1500000})),
+    'Height (inferred maxHeight): 1501 exceeds 1500.\nArea: 1501000 exceeds 1500000.');
+  assert.match(fromInfo(make({maxWidth:1500,maxHeight:1600,maxArea:1501000})),/^Within/);
+  assert.throws(()=>fromInfo(make({})),/at least one declared limit/);
+  assert.throws(()=>fromInfo(make({maxWidth:1500}),{maxArea:'2000'}),/not both/);
+  assert.throws(()=>fromInfo(make({maxArea:9007199254740992})),/safe JSON integer/);
+  assert.throws(()=>fromInfo(make({maxWidth:'1500'})),/safe JSON integer/);
+  assert.throws(()=>fromInfo(make({maxHeight:2000})),/requires maxWidth/);
+  assert.throws(()=>fromInfo(make({type:'ImageService2',maxWidth:1500})),/Expected type ImageService3/);
+  assert.throws(()=>fromInfo('https://private.invalid/info.json'),/Paste valid JSON/);
+});
 test('IIIF tile grid handles rectangular tiles and odd edge pixels',()=>{
   const id='iiif-edge-tile-region-readback';
   assert.equal(run(id,{width:'2501',height:'2001',th:'250',row:'4'}),'Source region x,y,w,h: 2048,2000,453,1\nTile output at the scale factor: 227 × 1 px.');

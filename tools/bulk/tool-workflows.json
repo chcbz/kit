@@ -2539,8 +2539,8 @@
     "field": "width",
     "sample": "1400",
     "steps": [
-      "Enter the intended output dimensions and copy any declared limits from the same image service response.",
-      "If any dimension or area exceeds a limit, revise the proposed output; otherwise verify actual service support separately."
+      "Enter the intended output dimensions. Paste one saved Image API 3 info.json response, or leave it blank and copy the limits by hand. Do not paste a URL.",
+      "If maxHeight is absent, maxWidth also caps height. A result within the declared limits does not verify live service support, available scaling methods, or the source image ratio."
     ]
   },
   "postgres-copy-csv-default-marker-review": {
