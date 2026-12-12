@@ -360,6 +360,9 @@ const evalintOverwide=[...evalintRows,['c','candidate','1','Final\nline','extra'
 const evalintValid=[...evalintRows,['c','candidate','1','Final']].map(evalintLine).join('\n');
 const wgerCsv='day,exercise,sets,reps,notes\nA,Squat,3,oops,"Top set, then\nback-off"\nB,Row,3,8,"Keep ROM"';
 const wgerExample={data:wgerCsv,where:'line=3',column:'4',delimiter:'comma'};
+const quotedTabControls=[',','\t'].map(separator=>[
+  ['id','note'],['0007','"part\t5, rev 2"'],['0042','"plain"']
+].map(row=>row.join(separator)).join('\n'));
 const routineLabels={width_mismatch:'field count differs from header; no fields checked',required_count_blank:'required count is blank',
  count_not_positive_integer:'count must be a positive ASCII whole number'};
 function routineReview({data,delimiter}){
@@ -2766,7 +2769,7 @@ globalThis.KitPack=[
    fields:[f('data','CSV excerpt with original separators and quotes',evalintOverwide,'area'),f('where','Lookup: line=N or record=N','line=9'),f('column','Field number within that record (1-based)','5'),f('delimiter','Field separator','semicolon')],
    fixture:evalintOverwide,repairedFixture:evalintValid,wgerExample,
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,evalintOverwide,evalintValid,wgerCsv),
+   isFictionalRun:({data})=>csvSampleMatch(data,evalintOverwide,evalintValid,wgerCsv,...quotedTabControls),
    run(input){
      const {row,record,field}=locateField(input);
      if(!row)return 'No source record matches this position.';
