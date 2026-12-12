@@ -2408,6 +2408,7 @@ function page(t,theme,category,bundle,runner){
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery">
 ${t.id==='linear-barcode-quiet-zone-proof'?'<script defer src="barcode-result-focus-v1.js"></script>':''}
+${t.id==='catalog-capture-product-link-review'?'<script defer src="catalog-capture-result-focus-v1.js"></script>':''}
 ${t.id==='sqlite-csv-destination-column-review'?'<script defer src="sqlite-csv-destination-result-focus-v1.js"></script>':''}
 ${t.id==='csv-record-physical-line-locator'?'<script defer src="csv-line-locator-result-focus-v1.js"></script>':''}
 ${t.id==='srt-webvtt-export'?'<script defer src="srt-webvtt-result-focus-v1.js"></script>':''}
@@ -2987,6 +2988,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
           'pasp hSpacing:vSpacing: '+fields.hspace+':'+fields.vspace+'\n'+t.run(fields)+'\n');
     }
     if(t.id==='catalog-capture-product-link-review'){
+      artifacts.set('tools/'+t.id+'/catalog-capture-result-focus-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/catalog-capture-result-focus.js')));
       artifacts.set('tools/'+t.id+'/blank-capture.csv','product_name,price,product_url\r\n');
       artifacts.set('tools/'+t.id+'/fictional-capture.csv',t.fields[0][2].replace(/\n/g,'\r\n')+'\r\n');
       artifacts.set('tools/'+t.id+'/fictional-reference.csv',t.referenceExample.replace(/\n/g,'\r\n')+'\r\n');
@@ -4476,6 +4478,7 @@ const unmeasuredOwnedGuideBookmarks=new Set([
   '/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'
 ]);
 const unmeasuredOwnedToolBookmarks=new Set([
+  '/tools/atom-archive-previous-chain-review/#archive-xml-base',
   '/tools/iiif-image-output-limit-check/#maintenance-workflow',
   '/tools/parquet-row-group-count-tieout/#empty-row-groups',
 ]);
