@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PDF export presets: the trim stayed the same, but the bleed disappeared</title>
+      <link>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed</link>
+      <guid>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed</guid>
+      <pubDate>Sat, 12 Dec 2026 06:02:07 +0000</pubDate>
+      <description>Compare two synthetic PDFs with identical artwork and trim. One declares 9 pt of bleed per edge and the other declares none. A quick local box comparison catches the geometry change; it does not certify that artwork reaches the bleed.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Empty Parquet: zero row groups is not one empty group</title>
       <link>https://kit.chcbz.net/tools/parquet-row-group-count-tieout/#empty-row-groups</link>
       <guid>https://kit.chcbz.net/tools/parquet-row-group-count-tieout/#empty-row-groups</guid>
