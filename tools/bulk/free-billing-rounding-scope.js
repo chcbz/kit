@@ -53,7 +53,7 @@
   let breakCount=0,nonbillable=0;
   const entries=[];
   for(const {cells,line} of records){
-   const [description,,project,client,,start,end,duration,,billable,isBreak]=cells;
+   const [description,task,project,client,,start,end,duration,,billable,isBreak]=cells;
    if(cells.length!==12||!['Yes','No'].includes(billable)||!['Yes','No'].includes(isBreak))
     throw Error('Invalid column count or Billable/Break flag at CSV line '+line+'.');
    if(isBreak==='Yes'){breakCount++;continue;}
@@ -63,14 +63,18 @@
     throw Error('CSV line '+line+' needs a project name, a complete start/end and unrounded Duration H:MM:SS.');
    if(scope==='description'&&!description.trim())
     throw Error('CSV line '+line+' has a blank Description. Choose another grouping or assign approved billing groups in TSV.');
+   if(scope==='task'&&!task.trim())
+    throw Error('CSV line '+line+' has a blank Task. Choose another grouping or assign approved billing groups in TSV.');
    const seconds=+clock[1]*3600 + +clock[2]*60 + +clock[3];
    if(seconds>31622400)throw Error('Duration exceeds the supported limit at CSV line '+line+'.');
-   const key=scope==='description'?[client,project,description]:scope==='project'?[client,project]:[client,project,date];
+   const key=scope==='description'?[client,project,description]:scope==='task'?[client,project,task]:scope==='project'?[client,project]:[client,project,date];
    entries.push({key:JSON.stringify(key),seconds,line});
   }
   if(!entries.length)throw Error('No billable non-break entries found in the report.');
   return {entries,source:scope==='description'
    ?'Solidtime Detailed Report: grouped by exact client, project and description across dates in this file.'
+   :scope==='task'
+   ?'Solidtime Detailed Report: grouped by exact client, project and task across dates in this file.'
    :scope==='project'
    ?'Solidtime Detailed Report: grouped by exact client and project across dates in this file.'
    :'Solidtime Detailed Report: grouped by exact client, project and printed start date.',breakCount,nonbillable};
@@ -79,7 +83,7 @@
   if(!s||s.length>100000||s.includes('\0'))throw Error('Use UTF-8 text with at most 100,000 characters.');
   const lines=s.split('\n');
   if(lines[0]!=='billing_group\tduration_seconds'){
-   if(!['day','project','description'].includes(scope))throw Error('Choose a Solidtime CSV grouping.');
+   if(!['day','project','description','task'].includes(scope))throw Error('Choose a Solidtime CSV grouping.');
    return importCsv(s,scope);
   }
   if(lines.length<2||lines.length>1001)throw Error('Use the two-column TSV template with 1–1,000 data rows.');

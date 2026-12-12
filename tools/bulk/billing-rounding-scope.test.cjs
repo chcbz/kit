@@ -87,6 +87,23 @@ test('description grouping spans the selected file without collapsing different 
  A.match(t.run({...blank,csvScope:'day'}),/Groups: 1/);
  A.match(t.run({...blank,entries:[header,row('   ').replace(',Yes,No,',',No,No,'),row('valid')].join('\n')}),/Excluded 1 non-billable/);
 });
+test('native task grouping joins different descriptions across days but separates exact tasks, clients and projects',()=>{
+ const head=t.csvDemo.split('\n')[0];
+ const row=(description,task,day='05',project='Private project',client='Private client',billable='Yes')=>
+  `${description},${task},${project},${client},User,2026-01-${day} 09:00:00,2026-01-${day} 09:10:00,0:10:00,0.1667,${billable},No,`;
+ const entries=[head,row('Draft','Private task'),row('Review','Private task','06'),row('Review','private task'),
+  row('Review','Private task '),row('Review','Private task','05','Other project'),
+  row('Review','Private task','05','Private project','Other client'),row('Review','','05','Private project','Private client','No')].join('\n');
+ const input={...demo,entries,csvScope:'task'};
+ A.match(t.run(input),/Groups: 5; differing: 1/);
+ A.match(t.reviewCsv(input),/^first_csv_line[^\r]+\r\n2,2,1200,3600,1800,1800\r\n4,1,600,1800,1800,0\r\n/);
+ A.doesNotMatch(t.run(input)+t.reviewCsv(input),/Private task|Private project|Private client|Draft|Review|2026-01/i);
+ const unassigned={...input,entries:[head,row('Draft','   ')].join('\n')};
+ A.throws(()=>t.run(unassigned),/CSV line 2 has a blank Task/);
+ A.throws(()=>t.reviewCsv(unassigned),/blank Task/);
+ A.match(t.run({...unassigned,csvScope:'day'}),/Groups: 1/);
+ A.equal(t.reviewCsv({...demo,csvScope:'task'}),t.reviewCsv(demo));
+});
 test('independent invoice-line example rounds 70 to 75 rather than 90 at a 15-minute step',()=>{
  const input={...demo,entries:t.taskDemo,minutes:'15'};
  A.match(t.run(input),/Raw: 70m 00s; each entry: 90m 00s; after grouping: 75m 00s/);

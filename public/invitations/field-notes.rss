@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Solidtime CSV: round task totals, not each timer entry</title>
+      <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</link>
+      <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</guid>
+      <pubDate>Sat, 12 Dec 2026 09:15:00 +0000</pubDate>
+      <description><![CDATA[<p>Four fictional entries totaling 86 minutes produce 120 minutes when rounded one by one, 105 minutes when rounded per task, or 90 minutes when rounded once per project. The <a href="https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/">local CSV checker</a> can now group the unrounded Detailed Report by client, project and Task, without spreadsheet reformatting. The check does not select the policy or edit an invoice.</p>]]></description>
+      <category>Billing handoff</category>
+    </item>
+    <item>
       <title>WebVTT: when speaker brackets and literal entity text disappear</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity</guid>
