@@ -1439,8 +1439,8 @@ globalThis.KitPack=[
    run:spineLayout,
    expected:'Package layout: pre-paginated (declared).\nSupplied items: 3; reflowable: 1; pre-paginated: 1; unresolved: 1.\nItem 1: reflowable (overrides package)\nItem 2: pre-paginated (inherits package)\nItem 3: unresolved (multiple layout overrides)'},
   {id:'epub-package-identifier-reference-readback',title:'EPUB primary identifier reference readback',zh:'EPUB 主标识引用核对',
-   desc:'Compare the EPUB package unique-identifier IDREF with supplied dc:identifier element IDs. Paste one exact metadata ID per line, not ISBN values. Reports absent or repeated targets without reading XML or checking ISBN registration.',
-   zhDesc:'核对包文档 unique-identifier 引用与 dc:identifier 元素 ID：一行一个 ID，不填 ISBN 值。不解析 XML 或检查书号注册。',
+   desc:'Open an extracted EPUB OPF locally or paste identifier IDs to find an absent or repeated primary identifier target. Checks the package reference, not ISBN registration or the rest of the book.',
+   zhDesc:'本地打开提取的 EPUB OPF，或粘贴 ID，核对主标识引用目标是否缺失或重复。不查书号注册，也不验证全书。',
    evidence:[spec+'#attrdef-package-unique-identifier',spec+'#sec-opf-dcidentifier'],
    fields:[f('ref','Package unique-identifier value','pub-id'),f('ids','Exactly the dc:identifier element IDs','vendor-id\npublication-id','area')],
    run({ref,ids}){

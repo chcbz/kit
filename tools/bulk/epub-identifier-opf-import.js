@@ -1,0 +1,55 @@
+'use strict';
+(() => {
+  const el=id=>document.getElementById(id);
+  const picker=el('identifier-opf-file'),status=el('identifier-opf-status'),run=el('tool-run');
+  const ref=el('f-ref'),ids=el('f-ids');
+  if(!picker||!status||!run||run.disabled||!ref||!ids)return;
+  const opf='http://www.idpf.org/2007/opf',dc='http://purl.org/dc/elements/1.1/';
+  const elements=(node,ns,name)=>Array.from(node.children).filter(x=>x.namespaceURI===ns&&x.localName===name);
+  const token=s=>s&&s.length<=160&&!/\s/.test(s);
+  let version=0;
+  const reset=()=>{version++;run.disabled=false;status.textContent='';};
+  for(const field of [ref,ids])field.addEventListener('input',event=>{if(event.isTrusted)reset();});
+  picker.closest('main').addEventListener('kit:example-loaded',reset);
+  picker.addEventListener('change',async()=>{
+    const file=picker.files?.[0];
+    if(!file)return;
+    picker.value='';
+    const current=++version;
+    ref.value=ids.value='';
+    ref.dispatchEvent(new Event('input',{bubbles:true}));
+    run.disabled=true;
+    status.textContent='Reading the OPF locally…';
+    try{
+      if(!file.size||file.size>524288)throw Error('Choose a nonempty UTF-8 OPF up to 512 KiB.');
+      const bytes=await file.arrayBuffer();
+      if(current!==version)return;
+      let xml;
+      try{xml=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+      catch{throw Error('Re-export the OPF as UTF-8.');}
+      const encoding=xml.match(/^\s*<\?xml\s[^?]*?\bencoding\s*=\s*(['"])([^'"]+)\1/i)?.[2];
+      if(encoding&&!/^utf-8$/i.test(encoding))throw Error('Use an OPF with a UTF-8 XML declaration.');
+      if(/<!DOCTYPE/i.test(xml))throw Error('DOCTYPE is not supported. No external content was opened.');
+      const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
+      if(!root||root.localName==='parsererror'||['http://www.mozilla.org/newlayout/xml/parsererror.xml','http://www.w3.org/1999/xhtml']
+        .some(ns=>doc.getElementsByTagNameNS(ns,'parsererror').length))
+        throw Error('The OPF is not well-formed XML.');
+      if(root.namespaceURI!==opf||root.localName!=='package'||!['2.0','3.0'].includes(root.getAttribute('version')))
+        throw Error('Choose an extracted EPUB 2 or 3 OPF, not a full EPUB archive.');
+      const metadata=elements(root,opf,'metadata');
+      if(metadata.length!==1)throw Error('Expected one top-level OPF metadata element.');
+      const key=root.getAttribute('unique-identifier');
+      if(!token(key))throw Error('The package unique-identifier is missing or is not one ID.');
+      const list=elements(metadata[0],dc,'identifier').filter(x=>x.hasAttribute('id')).map(x=>x.getAttribute('id'));
+      if(!list.length)throw Error('No dc:identifier in metadata declares an ID for this reference.');
+      if(list.length>1200||!list.every(token)||list.join('\n').length>60000)
+        throw Error('The identifier ID list exceeds the supported size or contains an invalid ID.');
+      ref.value=key;ids.value=list.join('\n');
+      run.disabled=false;
+      status.textContent='OPF identifiers loaded locally. Select Run. Report lines refer to the extracted ID list, not XML line numbers.';
+    }catch(error){
+      if(current===version)status.textContent=error.message+' Choose another OPF or enter the IDs manually.';
+    }
+  });
+  picker.disabled=false;
+})();

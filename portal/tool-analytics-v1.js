@@ -228,8 +228,10 @@
     'browser-print-box-guide':['/print-size-check/asymmetric-bleed-guide.html','#browser-print-crop-marks','#unchanged-below-minimum','#bound-page','#proof-final-pdf','#all-page-review','#explicit-trim-not-fallback','#ink','#same-size-trim-origin','#dieline-versus-bleed','#wraparound-label-trim'],
     'dispatch-receipt-cutoff-guide':['/collections/commerce/dispatch-receipt-cutoff-proof.html','#worked-example','#handoff','#billing-units','#zh'],
   };
-  const promotedGuide = Object.hasOwn(promotedGuideRoutes,id);
-  const [promotedGuideRoute,...promotedGuideBookmarks] = promotedGuide ? promotedGuideRoutes[id] : [];
+  const captionSample = id === 'caption-checklist-sample';
+  const promotedGuide = captionSample || Object.hasOwn(promotedGuideRoutes,id);
+  const [promotedGuideRoute,...promotedGuideBookmarks] = captionSample ? ['/caption-preflight/checklist-sample.html'] :
+    promotedGuide ? promotedGuideRoutes[id] : [];
   function captureGuideEntry(){
     if(location.search === '?via=kit-field-notes') return 'field_notes_rss';
     if(location.search === '?via=kit-invitations') return 'kit_invitations';
@@ -260,6 +262,8 @@
   const printOffer = id === 'print-collection-offer';
   const entry = printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
     ? 'kit_print_results'
+    : captionSample && location.search === '?via=kit-caption-results' && location.hash === '#checklist-pilot'
+    ? 'kit_caption_results'
     : location.search === '?via=kit-media-directory' && Object.hasOwn(mediaBookmarks,id) && location.hash === mediaBookmarks[id]
     ? 'kit_media_directory'
     : location.search === '?via=kit-readme' && Object.hasOwn(readmeBookmarks,id) && location.hash === readmeBookmarks[id]
@@ -353,6 +357,7 @@
       (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
     : captureGuide ? ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup', '#migration-coverage'].includes(location.hash)
+    : captionSample ? entry === 'kit_caption_results'
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
       (signoffLaunchExample && (location.search === '?example=launch-scope' || entry !== null))
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)

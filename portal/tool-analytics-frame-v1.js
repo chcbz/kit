@@ -212,6 +212,8 @@
     const [, id, event, entry] = data;
     const printOffer=id==='print-collection-offer';
     if(printOffer&&(event!=='page_view'||entry!=='kit_print_results'))return;
+    const captionSample=id==='caption-checklist-sample';
+    if(captionSample&&(event!=='page_view'||entry!=='kit_caption_results'))return;
     const receiptPilot=id==='receipt-gap-review',receiptGuide=id==='receipt-gap-workflow';
     const receiptPreflight=id==='receipt-pilot-csv-capacity-check'||id==='bank-confirmed-ledger-split-check';
     const redirectReview=id==='redirect-review-example';
@@ -237,7 +239,7 @@
       'browser-print-box-guide':'/print-size-check/asymmetric-bleed-guide.html',
       'dispatch-receipt-cutoff-guide':'/collections/commerce/dispatch-receipt-cutoff-proof.html',
     };
-    const promotedGuide=Object.hasOwn(promotedGuideRoutes,id);
+    const promotedGuide=captionSample||Object.hasOwn(promotedGuideRoutes,id);
     const iiifSearchGuide=id==='iiif-search-target-guide';
     if ((!redirectReview&&!receiptPilot&&!receiptGuide&&!captureGuide&&!pdfTextGuide&&!catalogGuide&&!promotedGuide&&!iiifSearchGuide&&!ids.includes(id)&&!['caption-preflight','srt-utf8'].includes(id)) ||
         (event!=='page_view' && !(captureGuide&&['kit_pilot_draft_click','kit_pilot_sample_click'].includes(event)) &&
@@ -265,7 +267,7 @@
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&
@@ -279,7 +281,7 @@
          !(['redirect-utm-hop-check','shopify-redirect-launch-evidence-review'].includes(id) && entry === 'kit_redirect_guide') &&
          !(id === 'paypal-capture-net-fee-readback' && entry === 'kit_paypal_guide') &&
          !(['pdf-bound-interior-bleed-preflight','tiff-scan-page-orientation-readback','pdf-extracted-snippet-spacing-review'].includes(id) && entry === 'kit_print_guide')))) return;
-    const promotedGuideRoute=promotedGuideRoutes[id];
+    const promotedGuideRoute=captionSample?'/caption-preflight/checklist-sample.html':promotedGuideRoutes[id];
     const route = site + (promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : id === 'caption-preflight' ? '/caption-preflight/' : id === 'srt-utf8' ? '/caption-preflight/utf8/' : id === 'redirect-signoff' ? '/redirect-desk/signoff/' : id === 'redirect-check' ? '/redirect-desk/check.html' : id === 'redirect-compare' ? '/redirect-desk/compare.html' : id === 'print-size-check' ? '/print-size-check/' : '/tools/' + id + '/');
     if (!bound) {
       if (event !== 'page_view') return;

@@ -277,6 +277,27 @@ const origin = 'https://kit.chcbz.net';
       assert.ok(reported.includes(expectedRatio.toFixed(6)+':1'));
       assert.match(reported,meetsMinimum?/Meets/:/Below/);
     }
+    await open(origin+'/collections/print/epub-container-and-isbn-handoff.html#package-metadata');
+    await page.getByRole('link',{name:'Open the extracted OPF locally',exact:true}).click();
+    await page.waitForURL(tool('epub-package-identifier-reference-readback')+'#opf-identifier-input');
+    const opf=await downloaded('Download the fictional missing-reference OPF');
+    const opfPicker=page.locator('#identifier-opf-file:enabled');
+    await opfPicker.setInputFiles({...opf,mimeType:'application/oebps-package+xml'});
+    await field('identifier-opf-status').filter({hasText:'OPF identifiers loaded locally'}).waitFor();
+    assert.equal(await field('f-ids').inputValue(),'vendor-id\npublication-id');
+    await run();
+    assert.match(await output(),/No supplied dc:identifier ID matches/);
+    await opfPicker.setInputFiles({name:'invalid.opf',mimeType:'application/xml',buffer:Buffer.from('<package>')});
+    await field('identifier-opf-status').filter({hasText:'not well-formed XML'}).waitFor();
+    assert.equal(await field('f-ref').inputValue(),'');
+    assert.ok(await field('tool-result').isHidden());
+    assert.ok(await field('tool-run').isDisabled());
+    await open(origin+'/collections/commerce/pcb-bom-and-placement-handoff.html#pcb-ready-to-check');
+    const bom=await downloaded('Download the blank BOM intent TSV');
+    assert.deepEqual(bom.buffer,await fs.readFile(path.join(root,'tools/pcb-bom-placement-designator-check/input-bom.tsv')));
+    await page.getByRole('link',{name:'open the position and rotation comparator',exact:true}).click();
+    await page.waitForURL(tool('pcb-placement-coordinate-readback')+'#input-heading');
+    await field('input-heading').waitFor();
     assert.deepEqual(missing,[]);
     console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }

@@ -10,6 +10,13 @@
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check what gets fitted before checking where it goes</h1>
   <p>Running a named assembly variant? <a href="#kicad-variant-pos-readback">Check the KiCad 10 position export for both extra DNP and missing fitted parts</a>.</p>
+  <section aria-labelledby="pcb-ready-to-check">
+    <h2 id="pcb-ready-to-check">Already have the assembly files?</h2>
+    <ul>
+      <li><strong>BOM + one placement export:</strong> <a href="/tools/pcb-bom-placement-designator-check/input-bom.tsv" download>Download the blank BOM intent TSV</a>, then <a href="/tools/pcb-bom-placement-designator-check/#input-heading">open the FIT/DNP reference checker</a>. Use your native KiCad placement CSV as the second input.</li>
+      <li><strong>Two placement exports:</strong> <a href="/tools/pcb-placement-coordinate-readback/#input-heading">open the position and rotation comparator</a>. Use an approved baseline and a later export with the same origin and coordinate conventions.</li>
+    </ul>
+  </section>
   <h2>1. Confirm the exact references for this build</h2>
   <p>Copy BOM designators and approved FIT or DNP intent into the first TSV, then open the native KiCad placement CSV or ASCII POS directly or supply a one-column TSV. Use the same board revision, assembly option and single-board scope. <a href="/tools/pcb-bom-placement-designator-check/#example">Try the fictional BOM/CPL mismatch</a> or <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-placement.csv" download>download the native placement sample</a>. One DNP is in the placement list, one fitted part is missing, and a test point has no BOM row. This check does not read positions or edit files.</p>
   <h3 id="kicad-ascii-pos-readback">Reproduce the check with an original KiCad ASCII .pos file</h3>
@@ -75,6 +82,9 @@ C1&#9;FIT</code></pre>
   <h2>Before you send the fabrication files</h2>
   <p>For the separate board fabrication handoff, <a href="/tools/gerber-job-zip-layer-readback/#example">compare the Gerber Job copper declarations with the ZIP directory</a>. Use the job extracted from the same release. An exact filename match does not verify the layer contents or replace a fabrication review.</p>
   <p>Try the <a href="/tools/gerber-job-zip-layer-readback/fictional-wrapped-layers.zip" download>fictional ZIP with a fabrication folder</a> in the <a href="/tools/gerber-job-zip-layer-readback/#one-zip">one-file picker</a>. It reads only the single embedded job and directory, then resolves the layer names relative to the job. The sample produces zero name and declaration findings; it contains no manufacturable layers. Use the separate inputs if the archive has multiple jobs.</p>
+  <h3 id="drill-gerber-origin">The ZIP checks out, but the drilled holes are offset</h3>
+  <p>Check the exported geometry separately. Open the Gerber copper layers and the Excellon drill file from the same board revision in <a href="https://docs.kicad.org/10.0/en/gerbview/gerbview.html">KiCad’s GerbView</a>. Compare several recognizable through-hole pad centers across the board. A consistent shift is a reason to check whether the <a href="https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#plotting_options">Gerber plot</a> and <a href="https://docs.kicad.org/10.0/en/pcbnew/pcbnew.html#drill-files">drill export</a> used different coordinate origins; it is not proof of the cause. If the offsets differ across the board, recheck the revision, orientation and file interpretation before changing the origin.</p>
+  <p>Regenerate both outputs from the same board with the same origin, then reopen the new pair and verify the overlay before release. Don’t shift a file by hand just to make one hole line up. The ZIP checker verifies names and layer declarations, not drill coordinates, copper geometry or fabrication readiness.</p>
   <ol>
     <li>Write down the board revision, assembly option, origin and angle convention for both exports. If either convention is unknown, verify it in the export settings or with your assembler before comparing the numbers.</li>
     <li>Use the blank TSV downloads on each tool page for the review copies. If you see an unexpected reference, check whether it is an assembly item, test point or fiducial before changing the BOM.</li>
