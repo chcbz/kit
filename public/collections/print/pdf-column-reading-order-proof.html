@@ -55,6 +55,7 @@
     </section>
     <section aria-labelledby="table-continuation">
       <h2 id="table-continuation">When a PDF table prints its column names on page 1 only</h2>
+      <p><a href="pdf-column-order-proof/fictional-table-continuation.pdf" download>Download the two-page fictional source PDF</a>. Page 1 prints the headings; page 2 starts with <code>D-102</code> and has no new header. Read the source PDF before opening the delivered CSV. One zone value on page 2 is intentionally withheld; the approved CSV below is a full control, not evidence for that withheld source value.</p>
       <p>Do not ask the extractor to infer a new header on every page. If page 2 starts with a data row, visually confirm it is a continuation of the same table, then use the approved column labels from page 1. If a new heading appears or the table changes shape, stop and check the boundary rather than reusing the labels automatically.</p>
       <p>Run two checks on that first continuation row: is its ID present on the right physical page, and is a value you can verify on the PDF still under the right named column? The checks catch different failures.</p>
       <ol>

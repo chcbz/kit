@@ -359,7 +359,7 @@
       <link>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#table-continuation</link>
       <guid>https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html#table-continuation</guid>
       <pubDate>Tue, 08 Dec 2026 15:44:58 +0000</pubDate>
-      <description>On page 2 of a fictional PDF table readback, both row IDs can match even when a later lookup returns the wrong value. Download the controls, blank review sheet and completed scorecard to report matching, mismatched and not-verified lookup values separately from row coverage.</description>
+      <description>Download the two-page source PDF, CSV controls and scorecard. Page 2 has no printed header: both row IDs match, a later CSV lookup returns the wrong value, and another source value is withheld. Report these separately from row coverage.</description>
       <category>PDF table extraction acceptance</category>
     </item>
     <item>
