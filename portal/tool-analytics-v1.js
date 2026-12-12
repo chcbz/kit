@@ -338,7 +338,8 @@
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
   const validLocation = printOffer ? entry === 'kit_print_results' : redirectReview
-    ? (!location.search || entry !== null) && ['', '#review-scope','#new-conflicts'].includes(location.hash)
+    ? (!location.search && location.hash === '#review-delivery-preview') ||
+      ((!location.search || entry !== null) && ['', '#review-scope','#new-conflicts'].includes(location.hash))
     : receiptPilot
     ? (!location.search || entry !== null) && ['', '#interest','#choose-review','#inputs','#export-coverage','#export-readiness','#one-item-check','#deliverables','#example'].includes(location.hash)
     : receiptGuide
