@@ -4,6 +4,14 @@ require('./free-csv-delivery-handoff.js');
 const t=KitPack.find(x=>x.id==='csv-identifier-roundtrip-review');
 const d=Object.fromEntries(t.fields.map(([k,,v])=>[k,v]));
 const head='before_record,before_start_line,before_end_line,after_record,after_start_line,after_end_line,issue\r\n';
+test('suggests only exact single-line headings unique in both exports',()=>{
+  const before='\ufeff"ref;key";" code ";A;repeat;repeat;other;"";"two\nlines"\r\nignored;bad';
+  const after='" code ";"ref;key";a;repeat;other;other;"";"two\nlines"';
+  assert.deepEqual(t.sharedHeadings({before,after,delimiter:'semicolon'}),['ref;key',' code ']);
+  assert.deepEqual(t.sharedHeadings({before:'id\tkey',after:'key\tid',delimiter:'tab'}),['id','key']);
+  assert.throws(()=>t.sharedHeadings({before:'key,id',after:'key,"id',delimiter:'comma'}),/not closed/);
+  assert.throws(()=>t.sharedHeadings({before:'key,id',after:'key,id\0',delimiter:'comma'}),/UTF-8/);
+});
 test('published dbt seed example distinguishes default inference from explicit text',()=>{
   const {dbtSeedInferred,dbtSeedTyped}=t.quickDemos;
   assert.match(t.run(dbtSeedInferred),/Findings: 4/);

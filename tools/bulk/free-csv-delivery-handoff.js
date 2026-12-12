@@ -489,6 +489,19 @@ function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false
   }
   return {paired,ordered:[...findings,...ordered]};
 }
+function sharedIdentifierHeadings({before,after,delimiter}){
+  const separator=dialect(delimiter);
+  function counts(text){
+    if(String(text??'').includes('\0'))throw Error('Use UTF-8 text, not a workbook or binary file.');
+    const [header]=records(text,separator,true,true);
+    if(!header||header.blankLine)throw Error('Start both exports with a header record.');
+    const names=new Map();
+    for(const name of header.cells)names.set(name,(names.get(name)||0)+1);
+    return names;
+  }
+  const left=counts(before),right=counts(after);
+  return [...left].filter(([name,n])=>n===1&&right.get(name)===1&&name.trim()&&!/[\r\n]/.test(name)).map(([name])=>name);
+}
 function identifierRoundtrip(input){
   const {paired,ordered}=pairCsvExports(input,input.code),findings=[];
   if(!ordered.length)throw Error('Neither CSV contains data records. Re-export the rows as well as the headers before comparing identifiers.');
@@ -2589,6 +2602,7 @@ globalThis.KitPack=[
    preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
    examplePeerNotice:'The other fictional CSV was cleared. Open or paste the matching export before running.',
    holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
+   sharedHeadings:sharedIdentifierHeadings,
    run:identifierReport,
    reviewCsv(input){
      const columns=row=>row?[row.record,row.start,row.end]:['','',''];
