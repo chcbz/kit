@@ -604,6 +604,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-08',
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-12',
   'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-12',
+  'https://kit.chcbz.net/tools/atom-archive-previous-chain-review/':'2026-12-12',
   'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-05',
   'https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html':'2026-12-05',
   'https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html':'2026-12-05',
@@ -617,5 +618,6 @@ if manifest.exists() and not args.directories_only:
   if updated:
    stamp=node.find(tag('lastmod'))
    if stamp is None: stamp=ET.SubElement(node,tag('lastmod'))
-   stamp.text=updated
+   # Static editorial pages may already carry a newer dated revision.
+   stamp.text=max(stamp.text or '',updated)
  save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(root,encoding='unicode')+'\n')
