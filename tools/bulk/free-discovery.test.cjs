@@ -3612,6 +3612,17 @@ test('IIIF output accepts saved v3 caps without using source dimensions or mixin
   assert.throws(()=>fromInfo(make({type:'ImageService2',maxWidth:1500})),/Expected type ImageService3/);
   assert.throws(()=>fromInfo('https://private.invalid/info.json'),/Paste valid JSON/);
 });
+test('IIIF area-only JSON and manual caps agree at and above the limit',()=>{
+  const id='iiif-image-output-limit-check';
+  for(const [width,expected] of [
+    ['1500','Within the supplied declared limits. Actual service support was not verified.'],
+    ['1501','Area: 1501000 exceeds 1500000.']
+  ]){
+    const request={width,height:'1000',maxWidth:'',maxHeight:'',maxArea:''};
+    assert.equal(run(id,{...request,maxArea:'1500000'}),expected);
+    assert.equal(run(id,{...request,info:'{"type":"ImageService3","width":3000,"height":2000,"maxArea":1500000}'}),expected);
+  }
+});
 test('IIIF tile grid handles rectangular tiles and odd edge pixels',()=>{
   const id='iiif-edge-tile-region-readback';
   assert.equal(run(id,{width:'2501',height:'2001',th:'250',row:'4'}),'Source region x,y,w,h: 2048,2000,453,1\nTile output at the scale factor: 227 × 1 px.');

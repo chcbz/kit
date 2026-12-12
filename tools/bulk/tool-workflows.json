@@ -2539,8 +2539,9 @@
     "field": "width",
     "sample": "1400",
     "steps": [
-      "Enter the intended output dimensions. Paste one saved Image API 3 info.json response, or leave it blank and copy the limits by hand. Do not paste a URL.",
-      "If maxHeight is absent, maxWidth also caps height. A result within the declared limits does not verify live service support, available scaling methods, or the source image ratio."
+      "Enter the requested output width and height, not the source width and height from info.json. Paste the contents of one saved Image API 3 info.json (not its URL), or enter the caps by hand. Use only one input method.",
+      "If info.json declares only maxArea, compare output width × height with that cap. For example, 1,500 × 1,000 px meets a maxArea of 1,500,000 px²; 1,501 × 1,000 px exceeds it. No width or height cap is inferred from maxArea.",
+      "If maxHeight is absent but maxWidth is present, maxWidth also caps height. Meeting the declared caps does not verify live service support, available scaling methods, or the source image ratio."
     ]
   },
   "postgres-copy-csv-default-marker-review": {
