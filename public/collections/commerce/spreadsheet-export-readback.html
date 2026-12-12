@@ -391,6 +391,7 @@ HAVING COUNT(*) &gt; 1;</code></pre>
   <section aria-labelledby="duckdb-parquet-footer-counts">
     <h2 id="duckdb-parquet-footer-counts">DuckDB: read the row count and row groups from a Parquet footer</h2>
     <p>When a Parquet export is empty, <code>COUNT(*) = 0</code> doesn’t tell you whether its footer declares zero row groups or one empty row group. Use these two read-only queries against one local file, replacing <code>export.parquet</code> in both.</p>
+    <p><a href="duckdb-parquet-footer-counts.sql" download>Download both queries as one DuckDB SQL file</a>. Edit the path once at the top and run <code>duckdb -c '.read duckdb-parquet-footer-counts.sql'</code> from the directory containing the script. Use one local file, not a wildcard.</p>
     <pre id="parquet-footer-summary"><code>SELECT num_rows, num_row_groups
 FROM parquet_file_metadata('export.parquet');</code></pre>
     <pre id="parquet-footer-groups"><code>SELECT row_group_id, row_group_num_rows
