@@ -49,6 +49,12 @@
    (/\b(?:one|single) digit hours?\b/.test(q)||/小时(?:只有一位|只有 1 位|一位数|是个位数|未补零)/.test(q));
  const baseRHeaderRepair=(q,baseRSyntax)=>(baseRSyntax||(/\br\b|\br\s*语言/.test(q)&&/\bcsv\b/.test(q)))&&
    /\b(?:duplicate|repeated) (?:column names?|columns?|headers?|headings?)\b|\bamount 2\b|重复(?:列名?|表头)|(?:列名|表头)重复/.test(q);
+ const papaHeaderCollision=q=>/\b(?:papaparse|papa parse)\b/.test(q)&&
+   /\b(?:transformheader|transform header|renamedheaders|renamed headers|headers?|columns?|suffix\w*|headings?)\b|表头|列名|后缀/.test(q)&&
+   /\b(?:duplicat\w*|repeated|collis\w*|overwrit\w*|drop\w*|lose|loses|losing|lost)\b|重复|冲突|覆盖|丢失/.test(q);
+ const redirectBookmark=q=>/\b(?:30[1278]|redirect\w*|location header)\b|重定向|跳转/.test(q)&&
+   /\b(?:fragments?|bookmarks?|hash(?:es)?|anchors?)\b|片段|锚点|书签/.test(q)&&
+   /\b(?:lose|loses|losing|lost|inherit\w*|strip\w*|drop\w*|replac\w*|clear\w*|empty|missing|preserv\w*|keep\w*|disappear\w*)\b|丢|保留|替换|清空|继承|缺失/.test(q);
  const guideMatches=[
   ['/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage',
    'Match PDF filenames to Excel rows and find missing or duplicate files','按文件名核对 PDF 转 Excel 的漏项和重复项（英文）',
@@ -73,6 +79,9 @@
   ['/collections/commerce/soft-404-after-migration.html#redirect-inventory-acceptance',
    'Find approved URLs missing from both redirect maps','找出两份跳转表都遗漏的已批准网址（英文）',
    ['approved urls missing from both redirect maps','urls are missing from both redirect maps','url missing from both redirect maps','redirect missing from both exports','两份跳转表都漏了同一个网址','两份重定向表同时漏掉网址']],
+  ['/collections/commerce/soft-404-after-migration.html#redirect-section-bookmark',
+   'Verify whether a redirect preserves or loses a bookmarked section','核对重定向后是否保留原页面锚点（英文）',
+   [],redirectBookmark],
   ['/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv',
    'Check a Cloudflare Bulk Redirects CSV and its expected destinations','核对 Cloudflare 批量重定向 CSV 与预期落点（英文）',
    [],q=>/\bcloudflare\b/.test(q)&&/\bbulk redirects?\b|批量(?:重定向|跳转)/.test(q)&&
@@ -80,9 +89,12 @@
   ['/collections/commerce/r-read-csv-duplicate-column-names.html#reproduce',
    'Reproduce how base R read.csv renames duplicate CSV headings','复现 R read.csv 如何重命名 CSV 重复列名（英文）',
    [],baseRHeaderRepair],
+  ['/collections/commerce/csv-duplicate-header-case.html#papaparse-transform-header-suffix',
+   'Reproduce a Papa Parse header suffix that overwrites a value','复现 Papa Parse 表头改名后覆盖原列值（英文）',
+   [],papaHeaderCollision],
   ['/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix',
    'Find the duplicate heading created by a CSV import rename','定位 CSV 导入自动改名后产生的重复列名（英文）',
-   [],(q,baseRSyntax)=>!baseRHeaderRepair(q,baseRSyntax)&&/\bcsv\b/.test(q)&&(
+   [],(q,baseRSyntax)=>!baseRHeaderRepair(q,baseRSyntax)&&!papaHeaderCollision(q)&&/\bcsv\b/.test(q)&&(
      (/\btabularis\b/.test(q)&&/\bduplicate (?:column names?|headers?)\b|重复列|列名重复/.test(q))||
      (/\b(?:import\w*|preview)\b|导入|预览/.test(q)&&
       /\b(?:automatic(?:ally)? renam\w*|auto renam\w*|generated suffix\w*|existing suffix\w*)\b|自动(?:改名|重命名|加后缀)|生成(?:的)?后缀/.test(q)&&

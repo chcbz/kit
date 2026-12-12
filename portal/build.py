@@ -206,6 +206,14 @@ def page(lang,selected=None):
  if selected=='route' and (OUT/shopify_write_guide.lstrip('/')).is_file():
   guide_url=shopify_write_guide+('#zh-note' if lang=='zh' else '')
   guides.append(f'<a class="guide" href="{guide_url}"><small>API</small><span>{l("Investigate a Shopify inventory old-value mismatch","排查 Shopify 库存旧值不符")}</span><b aria-hidden="true">↗</b></a>')
+ if selected=='route':
+  for url,anchor,kind,en_title,zh_title in (
+   ('/collections/commerce/csv-duplicate-header-case.html','papaparse-transform-header-suffix','CSV','Reproduce a Papa Parse header suffix that overwrites a value','复现 Papa Parse 表头改名后覆盖原列值（英文）'),
+   (soft404_guide,'redirect-section-bookmark','HTTP','Verify whether a redirect preserves or loses a bookmarked section','核对重定向后是否保留原页面锚点（英文）'),
+  ):
+   source=OUT/url.lstrip('/')
+   if source.is_file() and f'id="{anchor}"' in source.read_text(encoding='utf-8'):
+    guides.append(f'<a class="guide" href="{url}#{anchor}"><small>{kind}</small><span>{l(en_title,zh_title)}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'collections/commerce/stripe-charge-amount-handoff.html').is_file():
   stripe_guide='/collections/commerce/stripe-charge-amount-handoff.html'+('#zh-note' if lang=='zh' else '')
   guides.append(f'<a class="guide" href="{stripe_guide}"><small>CSV</small><span>{l("Share Stripe amount findings without sharing prices","用脱敏 CSV 交接 Stripe 金额异常")}</span><b aria-hidden="true">↗</b></a>')
