@@ -78,6 +78,8 @@ Welcome!</code></pre>
         <li><a href="literal-punctuation-double-escaped.vtt" download>Escaped twice</a>: the cue loads but entity spellings such as <code>&amp;lt;</code> appear in the caption.</li>
       </ul>
       <p>Use this rule when exporting <em>plain text</em>, not as a blanket replacement across an existing WebVTT file: authored cue tags such as <code>&lt;i&gt;</code> and the timing syntax serve a purpose. If your source is plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">convert your own file locally</a>; this converter treats styling markup in the source as literal text. See the <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-text">cue-text specification</a>.</p>
+      <h3 id="literal-speaker-and-entity">Test a visible speaker name and an entity typed literally</h3>
+      <p>Try the <a href="literal-speaker-entity-raw.vtt" download>raw track</a> and the <a href="literal-speaker-entity-escaped.vtt" download>escaped control</a>. Both have one cue from 1 to 3 seconds. The escaped control reads <code>A &amp; B &lt;sales&gt;: Type &amp;amp; literally.</code> in the player. The raw track drops the bracketed speaker text and changes the entity spelling to an ampersand. When the input is plain text, an existing-looking entity is still literal text: write <code>&amp;amp;amp;</code> in the file to display <code>&amp;amp;</code>. Assert the decoded cue text, not only the cue count.</p>
     </section>
     <section id="format-word-in-dialogue">
       <h2>When a caption contains the word “WEBVTT”</h2>
