@@ -557,7 +557,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-12',
   'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-11',
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-11',
-  'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-08',
+  'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-12',
   'https://kit.chcbz.net/redirect-desk/':'2026-12-07',
   'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-10',
   'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-10',

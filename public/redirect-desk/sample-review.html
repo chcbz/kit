@@ -59,6 +59,13 @@
   <li><strong>Only have a list of old or broken URLs?</strong> Choose a destination for each URL before asking for a file review. For Shopify, <a href="signoff-invite.html#one-row-import">try one approved pair before preparing the batch</a>.</li>
   <li><strong>Already imported, but an old URL still fails or goes to the wrong page?</strong> <a href="signoff-invite.html#live-check">Check the live result on the original hostname</a>. A clean CSV cannot explain what the storefront actually served.</li>
 </ul>
+<div id="review-delivery-preview">
+<h3>Preview the two deliverables without downloading</h3>
+<p><strong>US$19 manual file review:</strong> <a href="#review-scope">Check the limits and inquiry options</a>. The browser checker is free, and the review does not change the map or test live URLs.</p>
+<p><strong>Client note:</strong> “Hold import. Two decisions need the merchant; nothing is approved.” For example, the merchant must decide which sale page stays live before anyone removes a rule from the loop.</p>
+<p><strong>Reviewer CSV:</strong> the same map has rows 8–9 pointing <code>/old-mug</code> to <code>/products/mug</code>. The migration lead is assigned to keep row 8, remove the identical row 9 from a working copy, and rerun the free checker to confirm that exactly one pair remains. The suggestion is not applied to the file.</p>
+<p>These are excerpts from the fictional packet below. The note is for the decision-maker; the CSV keeps source rows, owners and follow-up checks together.</p>
+</div>
 <p><a href="reviewer-handoff-sample.csv" download>Download the fictional reviewer handoff (CSV)</a>. It groups the six flags into four decisions with source records, an owner and a verification step for each. The reviewer suggests actions; the file does not record merchant approval or confirmed storefront checks. Unlike the merchant decision sheet above, it also assigns the file cleanup and verification work. Do not import it into Shopify.</p>
 <p><a href="reviewer-summary-sample.txt" download>Download the fictional reviewer summary (TXT)</a>. This is the short note you can forward for a decision without forwarding the entire map. It shows the two questions for the merchant and the two tasks for the migration lead. The accompanying CSV is the detailed review record.</p>
 <p><strong>Count affected records, not findings:</strong> one CSV record can trigger several findings but is counted only once against the 20-record limit. The 500-record limit is for all data records, including those without findings; the header is not a data record. A map with 500 records and 20 flagged fits the count limits. A map with 501 records and 6 flagged, or 100 records and 21 flagged, needs a separate quote.</p>
