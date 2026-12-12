@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/KVaBzOQgxianwAyHkW576hGV1yTwcLHhhbW5ARDSAs='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bwspzMnjKJ/RKojLZZBSHYMLT1n4n/fcq7KtQ/e9PNA='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops before import. Download a findings CSV. No file upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -43,7 +43,7 @@
 <div id="offer" hidden><p class="fine" id="offer-scope"></p>
 <p>Need a second pair of eyes? A human review turns the findings into a short list of fixes and decisions for the store owner. It does not test or change the live store.</p>
 <p><a id="offerLink" href="/inquire/?tool=redirect-desk" aria-describedby="offer-privacy"></a></p>
-<p class="fine" id="offer-privacy">Opening the inquiry carries over only two editable record counts. It sends nothing. Please do not send client files or store URLs.</p>
+<p class="fine" id="offer-privacy">Opening the inquiry carries over two editable counts and the scope result in this browser. It sends nothing. Please do not send client files or store URLs.</p>
 <details><summary>Preview the delivery or copy your counts</summary>
 <p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet (opens in a new tab)</a>. Your findings stay in this tab.</p>
 <div id="review-counts" hidden></div></details></div>
@@ -69,7 +69,7 @@
 <p>This checks the file, not the storefront. It flags some <a href="signoff-invite.html#shopify-source-limits">documented source restrictions</a>; it cannot confirm a 404, store-specific import acceptance, or whether a destination exists. A clean report is not a launch sign-off. The findings CSV is for review, not re-import. <a href="signoff-invite.html#live-check">Use the separate worksheet to record live results.</a></p></details>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=conflict-fixtures1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=3"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=conflict-fixtures1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -102,7 +102,7 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   const errors = issues.filter(r => r.level === 'Error').length;
   const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(count, issues);
   el('offer').hidden = !canOffer || affected === 0;
-  if (canOffer) setReviewCounts(count, affected);
+  if (canOffer) setReviewCounts(count, affected, !pilotFits, incomplete > 0);
   el('signoff-next').hidden = decisions.length === 0;
   el('offerLink').textContent = pilotFits ? 'Ask about a $19 review of the flagged records'
     : incomplete ? 'Ask for a custom quote' : 'Ask for a custom quote: this map exceeds the $19 pilot limits';

@@ -163,7 +163,7 @@
     let checked;
     try{checked=RedirectQA.check(active.after);}
     catch(error){notice.textContent='Could not check the revised file: '+error.message;return;}
-    const {count,issues}=checked,{affected,pilotFits,reasons}=RedirectQA.reviewScope(count,issues);
+    const {count,issues}=checked,{affected,incomplete,pilotFits,reasons}=RedirectQA.reviewScope(count,issues);
     const records=n=>n===1?' record':' records';
     notice.textContent=(fictional?'Fictional revised map: ':'Revised map: ')+
       count+records(count)+'; '+affected+' flagged'+records(affected)+'. '+
@@ -178,7 +178,7 @@
       :'Outside the US$19 pilot: '+reasons.join('; ')+'.';
     scopeLink.textContent=pilotFits?'Ask about a $19 review of this revised file':'Ask for a custom quote for this revised file';
     scopeLink.href='/inquire/?tool=redirect-desk'+(pilotFits?'':'&purpose=custom-quote');
-    setScopeCounts(count,affected);
+    setScopeCounts(count,affected,!pilotFits,incomplete>0);
   });
   el('revision-preflight-save').addEventListener('click',()=>{
     if(active&&!active.reversed)download(revisionFindings,'revised-redirect-findings.csv',RedirectQA.report);

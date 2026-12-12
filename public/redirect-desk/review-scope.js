@@ -25,8 +25,8 @@ window.KitReviewCounts = function(root, {openInquiry=false,inquiryLink=null} = {
   let version = 0;
   let current = null;
   function remember(){
-    const [count,affected]=current;
-    sessionStorage.setItem('kit-redirect-inquiry-counts-v1',JSON.stringify({count,affected,time:Date.now()}));
+    const [count,affected,,incomplete]=current;
+    sessionStorage.setItem('kit-redirect-inquiry-counts-v1',JSON.stringify({count,affected,incomplete,time:Date.now()}));
   }
   if(inquiryLink)inquiryLink.addEventListener('click',event=>{
     if(!current||root.hidden||event.defaultPrevented||event.button!==0||
@@ -61,12 +61,12 @@ window.KitReviewCounts = function(root, {openInquiry=false,inquiryLink=null} = {
       status.textContent = 'Clipboard unavailable. Copy the selected counts manually. Nothing was sent.';
     }
   });
-  const update = (count, affected, customQuote = count>500 || affected>20) => {
+  const update = (count, affected, customQuote = count>500 || affected>20, incomplete = false) => {
     version++;
     status.textContent = '';
     const show = Number.isSafeInteger(count) && Number.isSafeInteger(affected)
       && affected > 0 && count >= affected;
-    current = show ? [count, affected, customQuote] : null;
+    current = show ? [count, affected, customQuote, incomplete === true] : null;
     const records = n => n === 1 ? ' record' : ' records';
     field.value = show ? count + ' CSV' + records(count) + '; ' + affected + ' flagged' + records(affected) + '.' : '';
     root.hidden = !show;

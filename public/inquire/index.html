@@ -130,13 +130,13 @@ const customQuote=v==='redirect-desk' && params.get('purpose')==='custom-quote';
 let manualQuote=null, manualCounts='';
 const countSummary=(count,affected)=>`${count} CSV ${count===1?'record':'records'}; ${affected} flagged ${affected===1?'record':'records'}.`;
 const note=document.querySelector('textarea[name="note"]'), countsNotice=document.getElementById('local-counts-note');
-let localCounts='', checkedQuoteReason='', appliedRedirectCounts=null;
+let localCounts='', checkedQuoteReason='', checkedOverLimit=false, appliedRedirectCounts=null;
 let printBrief='', reviewedPrintDraft=null;
 try {
  const key='kit-redirect-inquiry-counts-v1', raw=sessionStorage.getItem(key);
  if(raw){
    sessionStorage.removeItem(key);
-   const {count,affected,time}=JSON.parse(raw)||{};
+   const {count,affected,incomplete,time}=JSON.parse(raw)||{};
    if(v==='redirect-desk'&&!feedback&&Number.isSafeInteger(count)&&count<=10000&&
       Number.isSafeInteger(affected)&&affected>0&&affected<=count&&Number.isFinite(time)&&
       time<=Date.now()&&Date.now()-time<=120000&&(customQuote||!(count>500||affected>20))&&!note.value){
@@ -144,7 +144,8 @@ try {
      appliedRedirectCounts=[count,affected];
      // On this route the checker uses a custom quote for either count limits
      // or incomplete records; no row details need to leave the checker.
-     checkedQuoteReason=customQuote?(count>500||affected>20?'counts':'incomplete'):'';
+     checkedOverLimit=count>500||affected>20;
+     checkedQuoteReason=customQuote?(incomplete===true||(!checkedOverLimit&&incomplete===undefined)?'incomplete':checkedOverLimit?'counts':''):'';
      note.value=localCounts+'\n\n';countsNotice.hidden=false;
    }
  }
@@ -480,7 +481,7 @@ function updateHint(){
    else editedDraftTools.add('redirect-desk');
    countsNotice.hidden=true;localCounts='';
  }
- if(s.value!=='redirect-desk')checkedQuoteReason='';
+ if(s.value!=='redirect-desk'){checkedQuoteReason='';checkedOverLimit=false;}
  showPrintDraftState();
  showCrossToolDraftState();
  const large=s.value==='redirect-desk' && (manualQuote??customQuote);
@@ -508,7 +509,7 @@ function updateHint(){
  note.placeholder=!feedback && s.value==='print-size-check'
    ?'Example: 6 artworks, mostly 3600 × 4800 px. Buyers ask about 12 × 16 in and 30 × 40 cm.' : '';
  const quoteSummary=checkedQuoteReason==='incomplete'
-   ?'Custom quote: the checker found an incomplete CSV. To see if it can fit the US$19 pilot, correct the CSV and rerun the free checker before starting a new inquiry.'
+   ?'Custom quote: the checker found an incomplete CSV.'+(checkedOverLimit?' The original check also exceeded the US$19 count limits.':'')+' To see if the corrected CSV fits the pilot, rerun the free checker and start a new inquiry.'
    :checkedQuoteReason==='counts'&&appliedRedirectCounts?.[0]<=500&&appliedRedirectCounts?.[1]<=20
      ?'Custom quote: the updated counts fit the US$19 pilot, but they don’t verify the CSV. Rerun the free checker on the corrected file and start a new inquiry to use the pilot.'
    :checkedQuoteReason==='counts'||(!customQuote&&manualQuote)

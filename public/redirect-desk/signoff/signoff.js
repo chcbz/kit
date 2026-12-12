@@ -170,7 +170,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     renderPreview();
     el('output').hidden = rows.length === 0;
     el('example-next').hidden = !example || rows.length === 0;
-    const {affected, pilotFits, reasons} = RedirectQA.reviewScope(checked.count, checked.issues);
+    const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(checked.count, checked.issues);
     if (!example && affected) {
       const link = el('review-link');
       link.href = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
@@ -178,7 +178,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       el('review-limit-reason').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
         : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
       el('review-offer').hidden = false;
-      setReviewCounts(checked.count, affected, !pilotFits);
+      setReviewCounts(checked.count, affected, !pilotFits, incomplete > 0);
     }
   }
   el('source').addEventListener('change', async event => {
