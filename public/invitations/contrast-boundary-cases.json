@@ -1,0 +1,11 @@
+{
+  "fixtureVersion": 1,
+  "criterion": "WCAG 2.2 SC 1.4.3 (AA)",
+  "scope": "Opaque sRGB colors and regular text at a supplied CSS pixel size. This is not a rendered component or a conformance verdict.",
+  "referenceRatioTolerance": 0.00000001,
+  "cases": [
+    {"id":"white-16","foreground":"#ffffff","background":"#777777","sizeCssPx":16,"fontWeight":400,"expectedRatio":4.478089454,"minimumRatio":4.5,"meetsMinimum":false},
+    {"id":"black-16","foreground":"#000000","background":"#777777","sizeCssPx":16,"fontWeight":400,"expectedRatio":4.68949989,"minimumRatio":4.5,"meetsMinimum":true},
+    {"id":"white-24","foreground":"#ffffff","background":"#777777","sizeCssPx":24,"fontWeight":400,"expectedRatio":4.478089454,"minimumRatio":3,"meetsMinimum":true}
+  ]
+}

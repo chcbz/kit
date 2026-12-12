@@ -13,6 +13,15 @@ test('nearest ties round up with integer seconds; down can give a negative delta
  A.match(t.reviewCsv(tie),/2,3,60,120,60,60/);
  A.match(t.reviewCsv({...tie,direction:'down'}),/2,3,60,0,60,-60/);
 });
+test('a zero net must not hide offsetting per-group differences',()=>{
+ const x=data(['Alpha\t30','Alpha\t30','Beta\t29','Beta\t29'],{minutes:'1',direction:'nearest'});
+ const report=t.run(x);
+ A.match(report,/Groups: 2; differing: 2/);
+ A.match(report,/Each entry minus after grouping: 0m 00s/);
+ A.match(report,/Offsets across groups: 1 higher by a total of \+1m 00s; 1 lower by a total of −1m 00s/);
+ A.match(t.reviewCsv(x),/2,2,60,120,60,60\r\n4,2,58,0,60,-60/);
+ A.doesNotMatch(report+t.reviewCsv(x),/Alpha|Beta/);
+});
 test('case-separated groups, repeated group, and zero do not vanish',()=>{
  const x=data(['Private\t0','private\t120','Private\t10'],{minutes:'1'});
  A.match(t.reviewCsv(x),/2,2,10,60,60,0\r\n3,1,120,120,120,0/);
@@ -120,6 +129,24 @@ test('quick demos bring their own rounding settings and remain fictional',()=>{
  A.match(t.reviewCsv(task),/2,3,4200,5400,4500,900\r\n5,1,960,1800,1800,0\r\n$/);
  A.ok(t.isFictionalRun({...task,entries:task.entries.replaceAll('\n','\r\n')+'\r\n'}));
  for(const example of Object.values(t.quickDemos))A.ok(t.isFictionalRun(example));
+});
+test('long reports surface a late difference without changing CSV source order',()=>{
+ const controls=Array.from({length:80},(_,i)=>'control'+i+'\t60');
+ const input=data([...controls,'late\t10','late\t10'],{minutes:'1'});
+ const report=t.run(input);
+ A.match(report,/Groups: 81; differing: 1/);
+ A.match(report.split('\n')[5],/Group starting on line 82: 2 entries;.*delta \+1m 00s/);
+ A.match(report,/Showing 1 of 1 differing groups and 79 of 80 unchanged groups/);
+ const csv=t.reviewCsv(input).trimEnd().split('\r\n');
+ A.match(csv[1],/^2,1,/);
+ A.match(csv.at(-1),/^82,2,20,120,60,60$/);
+});
+test('counts differences omitted from the limited preview',()=>{
+ const rows=Array.from({length:81},(_,i)=>['g'+i+'\t10','g'+i+'\t10']).flat();
+ const input=data(rows,{minutes:'1'});
+ A.match(t.run(input),/Showing 80 of 81 differing groups and 0 of 0 unchanged groups/);
+ A.equal(t.run(input).match(/^Group starting on line/gm).length,80);
+ A.equal(t.reviewCsv(input).trimEnd().split('\r\n').length,82);
 });
 test('downloadable boundary control keeps an exact multiple and excludes fixture usage',()=>{
  const entries=fs.readFileSync(require('node:path').join(__dirname,

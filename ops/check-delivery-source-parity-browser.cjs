@@ -237,6 +237,46 @@ const origin = 'https://kit.chcbz.net';
     await field('f-delimiter').selectOption('semicolon');
     await run();
     assert.match(await output(),/Columns: 2; findings: 1/);
+    const mapGuide='/collections/print/map-delivery-coordinate-readback.html#maplibre-style-zoom-boundary';
+    await open(tool(tile));
+    assert.equal(await page.getByRole('link',{name:/Check the MapLibre style zoom boundary/}).getAttribute('href'),mapGuide);
+    await open(origin+mapGuide);
+    const styleJson=await downloaded('download the matching MapLibre style comparison');
+    const tileJson=await downloaded('matching four-layer TileJSON');
+    await page.getByRole('link',{name:'local style checker',exact:true}).click();
+    await page.waitForURL(tool('map-style-vector-source-layer-check'));
+    for(const [key,fixture] of [['style',styleJson],['metadata',tileJson]]){
+      await page.locator('#style-handoff-'+key+':enabled').setInputFiles({...fixture,mimeType:'application/json'});
+      await field('tool-status').filter({hasText:'JSON loaded locally'}).waitFor();
+    }
+    await field('f-source').fill('example');
+    await field('f-cameraZoom').fill('5.99');
+    await run();
+    assert.match(await output(),/Not excluded by declared style zoom bounds: 2 \(1, 2\)/);
+    await field('f-cameraZoom').fill('6');
+    await run();
+    assert.match(await output(),/At or above declared style maxzoom: 1 \(1\)\.\nNot excluded by declared style zoom bounds: 1 \(2\)/);
+    const timeGuide='/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-offsets';
+    await open(origin+timeGuide);
+    const offsets=await downloaded('Download the four-row TSV');
+    await field('rounding-offsets').locator('xpath=following-sibling::p[1]').getByRole('link',{name:'time rounding checker',exact:true}).click();
+    await page.waitForURL(tool('billing-time-entry-rounding-scope'));
+    await page.locator('#time-rounding-tsv:enabled').setInputFiles({...offsets,mimeType:'text/tab-separated-values'});
+    await field('tool-status').filter({hasText:/opened locally|loaded locally/i}).waitFor();
+    await field('f-minutes').fill('1');
+    await field('f-direction').selectOption('nearest');
+    await run();
+    assert.match(await output(),/Each entry minus after grouping: 0m 00s[\s\S]*1 higher by a total of \+1m 00s; 1 lower by a total of −1m 00s/);
+    assert.equal(await page.getByRole('link',{name:/See why a zero net/}).getAttribute('href'),timeGuide);
+    await open(tool('wcag-text-contrast-size-threshold'));
+    const contrast=JSON.parse((await downloaded('Download three component-test cases (JSON)')).buffer);
+    for(const [i,label] of ['Run white text at 16px','Run black text at 16px','Run white text at 24px'].entries()){
+      await page.getByRole('button',{name:label,exact:true}).click();
+      const {meetsMinimum,expectedRatio}=contrast.cases[i];
+      const reported=await output();
+      assert.ok(reported.includes(expectedRatio.toFixed(6)+':1'));
+      assert.match(reported,meetsMinimum?/Meets/:/Below/);
+    }
     assert.deepEqual(missing,[]);
     console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }

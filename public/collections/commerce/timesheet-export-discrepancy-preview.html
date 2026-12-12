@@ -44,6 +44,8 @@ Total               960   Total               960</pre>
 3               90m 00s    90m 00s
 4               90m 01s   105m 00s</pre>
 <p>The per-entry and per-group results should agree on all three lines. If your separate billing export shifts the exact boundary, first verify the unrounded durations, the units, the configured increment, and whether the report already applied another rule. Do not add a second rounding pass to an already rounded export.</p>
+<h3 id="rounding-offsets">A zero net can hide differences in both directions</h3>
+<p><a href="fictional-billing-rounding-offsets.tsv" download>Download the four-row TSV</a> and open it in the <a href="/tools/billing-time-entry-rounding-scope/">time rounding checker</a>. Set <strong>1 minute</strong> and choose <strong>Nearest (ties up)</strong>. Per-entry rounding adds one minute compared with grouped rounding in the first group and subtracts one in the second. The total agrees, but both groups differ. If groups represent separate invoice lines, review those lines rather than signing off on the total alone.</p>
 </section>
 <section aria-labelledby="decimal-export-readback">
 <h2 id="decimal-export-readback">Three 20-minute entries can become 0.99 hours</h2>

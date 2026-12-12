@@ -3,6 +3,7 @@
  const demo='billing_group\tduration_seconds\nA\t600\nA\t600\nA\t600\nB\t1800';
  const taskDemo='billing_group\tduration_seconds\nA\t420\nA\t1320\nA\t2460';
  const boundaryDemo='billing_group\tduration_seconds\nbelow\t5399\nexact\t5400\nabove\t5401';
+ const offsetDemo='billing_group\tduration_seconds\nAlpha\t30\nAlpha\t30\nBeta\t29\nBeta\t29';
  const header='Description,Task,Project,Client,User,Start,End,Duration,Duration (decimal),Billable,Break,Tags';
  const csvDemo=[
   header,
@@ -122,12 +123,22 @@
  const delta=n=>(n<0?'−':n>0?'+':'')+duration(Math.abs(n));
  function run(input){
   const {rows,source,nonbillable,breakCount}=inspect(input),total=key=>rows.reduce((s,r)=>s+r[key],0);
+  const differing=rows.filter(row=>row.delta!==0);
+  const higher=differing.filter(row=>row.delta>0),lower=differing.filter(row=>row.delta<0);
+  const unchanged=rows.length-differing.length;
+  const limited=rows.length>80;
+  const preview=limited?[...differing,...rows.filter(row=>row.delta===0)].slice(0,80):rows;
   const out=[mode[String(input.direction).trim()]+' to '+Number(input.minutes)+' minutes.',
-   'Groups: '+rows.length+'; differing: '+rows.filter(x=>x.delta!==0).length+'.',
+   'Groups: '+rows.length+'; differing: '+differing.length+'.',
    'Raw: '+duration(total('raw'))+'; each entry: '+duration(total('per'))+'; after grouping: '+duration(total('after'))+'.',
    'Each entry minus after grouping: '+delta(total('delta'))+'.'];
-  for(const r of rows.slice(0,80))out.push('Group starting on line '+r.line+': '+r.n+' entries; raw '+duration(r.raw)+'; each entry '+duration(r.per)+'; after grouping '+duration(r.after)+'; delta '+delta(r.delta)+'.');
-  if(rows.length>80)out.push('Only the first 80 groups are displayed; all are included in the totals and CSV.');
+  if(higher.length&&lower.length){
+   const sum=list=>list.reduce((seconds,row)=>seconds+row.delta,0);
+   out.push('Offsets across groups: '+higher.length+' higher by a total of '+delta(sum(higher))+
+    '; '+lower.length+' lower by a total of '+delta(sum(lower))+'. Review both directions even if the net difference is zero.');
+  }
+  if(limited)out.push('Showing '+Math.min(differing.length,80)+' of '+differing.length+' differing groups and '+Math.max(80-differing.length,0)+' of '+unchanged+' unchanged groups. Totals and CSV include every group; the CSV is in source order.');
+  for(const r of preview)out.push('Group starting on line '+r.line+': '+r.n+' entries; raw '+duration(r.raw)+'; each entry '+duration(r.per)+'; after grouping '+duration(r.after)+'; delta '+delta(r.delta)+'.');
   if(source)out.push(source+' Excluded '+nonbillable+' non-billable and '+breakCount+' break record(s).');
   return [...out,'Use unrounded, billable durations and your agreed groups. No policy, rates, taxes, rounding of timestamps or invoice amounts were inferred.'].join('\n');
  }
@@ -147,7 +158,7 @@
   maxInputChars:100000,
   discardPriorOnFile:true,
   validateTsvFile(_key,entries){inspect({entries,minutes:30,direction:'up'});},
-  isFictionalRun({entries}){return [demo,csvDemo,taskDemo,taskCsv,boundaryDemo].includes(norm(entries));},
+  isFictionalRun({entries}){return [demo,csvDemo,taskDemo,taskCsv,boundaryDemo,offsetDemo].includes(norm(entries));},
   run,
   reviewCsv(input){
    const {rows,source}=inspect(input);
