@@ -162,6 +162,11 @@
   ['/collections/commerce/timesheet-export-discrepancy-preview.html#minimum-versus-increment',
    'Compare minimum billable minutes with rounding to an increment','比较最低计费分钟数与工时按步长取整（英文）',
    ['minimum billable minutes','minimum billable time versus rounding','minimum billing increment vs rounding','minimum charge vs time rounding','minimum time charge vs rounding','per entry minimum vs rounding','最低计费分钟','最低计费时间和取整','最低计费时长和工时取整','最少计费分钟与舍入']],
+  ['/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts',
+   'Read Parquet footer row counts and row groups with DuckDB SQL','用 DuckDB SQL 读取 Parquet 页脚总行数和行组（英文）',
+   [],q=>/\bparquet\b/.test(q)&&(
+     (/\b(?:row groups?|num row groups)\b|行组/.test(q)&&/\b(?:empty|zero|no row groups?)\b|空行组|零行组|没有行组/.test(q))||
+     (/\bduckdb\b/.test(q)&&/\bfooter\b|页脚|文件尾/.test(q)&&/\b(?:rows?|counts?|num rows)\b|行数|行组/.test(q)))],
   ['/caption-preflight/checklist-sample.html#shorts-portrait-sidecar',
    'Hand off a portrait MP4 with a separate SRT','交付竖屏 MP4 和单独的 SRT 字幕（英文）',
    ['portrait mp4 plus editable srt','portrait mp4 and separate srt','native 1080 x 1920 mp4 plus srt','竖屏 mp4 和独立 srt','竖屏 mp4 加外挂 srt']],

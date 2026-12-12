@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
 const origin='https://kit.chcbz.net';
 const fixtures=[
+ ['commerce','empty Parquet file zero row groups','Parquet 没有行组还是有一个空行组','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
+ ['commerce','Read Parquet footer row counts with DuckDB','DuckDB 如何读取 Parquet 页脚行数','/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts'],
  ['media','the last SRT cue ends after the video','SRT 最后一条字幕超出视频时长','/caption-preflight/checklist-sample.html#picture-cut-control'],
  ['print','compare trim and bleed between proof and final PDF','PDF 样稿和成品的裁切框出血对比','/print-size-check/asymmetric-bleed-guide.html#proof-final-pdf'],
  ['commerce','hire someone for a staging onboarding QA report','找人做预发布注册流程的验收报告','/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot'],
@@ -74,6 +76,10 @@ const fixtures=[
    }
   }
   await page.goto(origin+'/');
+  for(const query of ['parquet','duckdb parquet','parquet row group pruning','DuckDB CSV footer row count','empty CSV row groups','Parquet 行组过滤优化']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a[href$="#duckdb-parquet-footer-counts"]').count(),0,query);
+  }
   for(const query of ['php csv','moodle question bank','commission import','mysql csv trailing backslash','moodle video captions','stripe payout csv missing deposit']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a:is([href$="#php-csv-trailing-backslash"],[href$="#question-bank-import-sample"],[href$="#commission-import-acceptance"])').count(),0,query);
