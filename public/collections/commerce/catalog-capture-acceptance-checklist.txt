@@ -27,6 +27,19 @@ Before forwarding
     Complete one-to-one name-and-price pairs reviewed: __
     A capture-only result or no complete pair does not establish agreement,
     even if some finding counts are zero.
+[ ] For migration coverage, record the scope and the independent inventory
+    evidence (including expected IDs, not just a count): __
+    Reference coverage: [ ] confirmed for this scope  [ ] partial/unknown
+    Known omissions or unverified pages/groups: __
+    Expected IDs missing from the supplied destination export: __
+    Compared IDs / fields and observed differences: __
+    If reference coverage is partial or unknown, mark catalog parity
+    not measured and report any observed differences only for the subset.
+    If the complete reference establishes missing destination IDs, record
+    those separately; zero field differences does not cancel missing IDs.
+[ ] Record old-URL continuity separately (old URL, expected destination,
+    observed final URL and status, or not checked): __
+    A working redirect alone is not evidence of product or variant parity.
 [ ] Check price differences against the original evidence and capture scope.
 [ ] Resolve repeated links without assuming they refer to the same variant.
 [ ] Describe unpaired rows as missing from a supplied file, not as delisted.
