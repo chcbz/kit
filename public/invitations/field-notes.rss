@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>WooCommerce flat rate: find missing shipping class costs by zone</title>
+      <link>https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/#maintenance-workflow</link>
+      <guid>https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/#maintenance-workflow</guid>
+      <pubDate>Sat, 12 Dec 2026 09:59:00 +0000</pubDate>
+      <description><![CDATA[<p>Compare <a href="https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/fictional-required-pairs.tsv">four required zone–class pairs</a> with <a href="https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/fictional-configured-pairs.tsv">two explicitly configured pairs</a>. The fictional gaps are UK / <code>@none</code> (products without a shipping class) and IE / bulky. When preparing your own sheet, count an explicitly saved zero as configured, not a blank. The check runs locally for one flat-rate method at a time; it does not calculate checkout rates.</p>]]></description>
+      <category>Store shipping handoff</category>
+    </item>
+    <item>
       <title>Solidtime CSV: round task totals, not each timer entry</title>
       <link>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</link>
       <guid>https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html#rounding-day-or-invoice-line</guid>

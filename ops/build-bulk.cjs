@@ -4508,6 +4508,7 @@ const unmeasuredOwnedToolBookmarks=new Set([
   '/tools/atom-archive-previous-chain-review/#archive-xml-base',
   '/tools/iiif-image-output-limit-check/#maintenance-workflow',
   '/tools/parquet-row-group-count-tieout/#empty-row-groups',
+  '/tools/woo-flat-rate-class-coverage/#maintenance-workflow',
 ]);
 let ownedTaggedLinks=0,ownedBareLinks=0,ownedGuideLinks=0;
 for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_invitations'],['invitations/field-notes.rss','kit-field-notes','field_notes_rss']]){
