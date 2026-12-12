@@ -25,6 +25,7 @@ function designMap(bytes){
 }
 const point=s=>/^[+-]?(?:\d{1,8}(?:\.\d{0,20})?|\.\d{1,20})(?:e[+-]?\d{1,2})?$/i.test(s)&&Math.abs(Number(s))<=1e7?Number(s):NaN;
 const stable=n=>Number(n.toFixed(7));
+const pointsPerUnit=unit=>unit==='mm'?72/25.4:unit==='in'?72:1;
 const dimensions=v=>Array.isArray(v)&&v.length===2&&v.every(n=>Number.isFinite(n)&&n>0&&n<=2e7);
 function readSpread(bytes){
   const {element,xml}=root(bytes);
@@ -44,10 +45,10 @@ function readSpread(bytes){
 function measurement(value,label,zero=false){
   const m=/^(\d{1,8}(?:\.\d{1,7})?|\.\d{1,7})(?:[ \t]*(pt|mm|in))?$/i.exec(String(value??'').trim());
   const unit=m?.[2]?.toLowerCase()||'pt';
-  const valueInPoints=m&&Number(m[1])*(unit==='mm'?72/25.4:unit==='in'?72:1);
+  const valueInPoints=m&&Number(m[1])*pointsPerUnit(unit);
   if(!m||valueInPoints>1e7||(!zero&&valueInPoints===0))
     throw Error(label+' needs '+(zero?'a nonnegative':'a positive')+' number, optionally followed by pt, mm or in (decimal point, up to seven decimal places, at most 10 million pt).');
-  return stable(valueInPoints);
+  return {pt:stable(valueInPoints),unit};
 }
 function compare({capture,width,height,tolerance}){
   let data;
@@ -55,7 +56,8 @@ function compare({capture,width,height,tolerance}){
   if(!data||!['document','spread'].includes(data.source)||!Array.isArray(data.spreads)||!data.spreads.length||data.spreads.length>100||
     !data.spreads.every(s=>Array.isArray(s)&&s.length>0&&s.length<=250&&s.every(dimensions)))
     throw Error('Open an IDML document or one extracted Spread XML, or load the example.');
-  const w=measurement(width,'Approved width'),h=measurement(height,'Approved height'),t=measurement(tolerance,'Tolerance',true);
+  const {pt:w,unit:wu}=measurement(width,'Approved width'),{pt:h,unit:hu}=measurement(height,'Approved height'),
+    {pt:t}=measurement(tolerance,'Tolerance',true);
   let pages=0;
   const mismatches=[];
   data.spreads.forEach((spread,i)=>spread.forEach(([x,y],j)=>{
@@ -64,8 +66,9 @@ function compare({capture,width,height,tolerance}){
    if(dx||dy)mismatches.push([pages,i+1,j+1,dx&&dy?'width_and_height':dx?'width':'height',x,y]);
   }));
   if(pages>1000)throw Error('Use a document with no more than 1,000 pages.');
-  return {source:data.source,w,h,t,pages,spreads:data.spreads.length,mismatches};
+  return {source:data.source,w,h,wu,hu,t,pages,spreads:data.spreads.length,mismatches};
 }
+const displayDimension=(points,unit)=>stable(points/pointsPerUnit(unit))+' '+unit;
 globalThis.KitPack=[{
  id,title:'InDesign IDML document page size check',zh:'InDesign IDML 逐页尺寸核对',
  desc:'Open an IDML or one document Spread XML and compare each page with the approved size in points, millimeters or inches. Find mixed formats before handoff.',
@@ -93,9 +96,12 @@ globalThis.KitPack=[{
  isFictionalRun({capture}){try{return JSON.parse(capture)?.fictional===true;}catch{return false;}},
  run(input){
   const r=compare(input),summary='Approved: '+r.w+' × '+r.h+' pt; per-dimension tolerance: '+r.t+' pt.';
-  return [summary,'Scope: '+(r.source==='document'?'IDML document spreads in designmap order':'one extracted spread; not the whole document')+'.',
+  const alternate=r.wu!=='pt'||r.hu!=='pt',selected=(x,y)=>displayDimension(x,r.wu)+' × '+displayDimension(y,r.hu);
+  return [summary,...(alternate?['Approved dimensions (selected units, approximate): '+selected(r.w,r.h)+'.']:[]),
+    'Scope: '+(r.source==='document'?'IDML document spreads in designmap order':'one extracted spread; not the whole document')+'.',
     'Spreads: '+r.spreads+'; pages checked: '+r.pages+'; outside tolerance: '+r.mismatches.length+'.',
-    ...r.mismatches.slice(0,80).map(([page,spread,local,issue,x,y])=>'Page '+page+' (spread '+spread+', page '+local+'): '+x+' × '+y+' pt; '+issue.replaceAll('_',' ')+' differs.'),
+    ...r.mismatches.slice(0,80).map(([page,spread,local,issue,x,y])=>'Page '+page+' (spread '+spread+', page '+local+'): '+x+' × '+y+' pt; '+issue.replaceAll('_',' ')+' differs.'
+      +(alternate?' Selected units (approx.): '+selected(x,y)+'.':'')),
     ...(r.mismatches.length>80?['Showing 80 findings; download the CSV for all positions.']:[]),
     'Declared geometry only. Parent pages, margins, transforms, bleed and rendered output were not checked.'].join('\n');
  },
