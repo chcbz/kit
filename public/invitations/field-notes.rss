@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Tabularis CSV: a literal suffix can collide with an automatic rename</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#tabularis-csv-suffix</guid>
+      <pubDate>Sat, 12 Dec 2026 10:28:00 +0000</pubDate>
+      <description>Three tiny CSVs show why counting columns or checking only the raw heading can miss a duplicate in the import preview. The pinned CSV parser and disposable SQLite tests cover a literal suffix first, a normalization collision, and a successful control.</description>
+      <category>CSV import QA</category>
+    </item>
+    <item>
       <title>Store migration: zero CSV mismatches can hide missing products</title>
       <link>https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html?via=kit-field-notes#migration-coverage</link>
       <guid>https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html#migration-coverage</guid>
