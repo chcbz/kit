@@ -7,6 +7,19 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Preserve literal TSV headings when checking duplicates with pandas</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pandas-literal-tsv-header</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pandas-literal-tsv-header</guid>
+      <pubDate>Sat, 12 Dec 2026 08:58:30 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>pandas</category>
+      <category>TSV diagnostics</category>
+      <description><![CDATA[
+        <p>In pandas 2.3.3, reading the first TSV record as data can turn <code>NA</code> and <code>NULL</code> into the same missing value, and <code>001</code> and <code>1</code> into the same number. A duplicate test then reports columns 2 and 4 even though the labels were all different.</p>
+        <p>Run the <a href="https://kit.chcbz.net/collections/commerce/pandas-literal-tsv-header-example.py">downloadable Python example</a> with pandas 2.3.3. Explicit string dtype and disabled default NA recognition preserve the labels in this example, so the three controls report no duplicates, column 2, and column 2 respectively. The script uses fictional text, not a PEtab dataset.</p>
+      ]]></description>
+    </item>
+    <item>
       <title>Check a literal tab in a quoted CSV cell with Python</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter</guid>

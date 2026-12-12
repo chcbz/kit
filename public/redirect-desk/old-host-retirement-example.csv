@@ -1,0 +1,5 @@
+source_url,approved_destination_url,observed_first_status_or_behavior,observed_final_url,result,checked_at_utc,next_action
+https://old-shop.example/rug,https://new-shop.example/products/rug,301 then final 200,https://new-shop.example/products/rug,PASS,2026-12-12T08:00:00Z,Fictional: recheck after retiring the old application
+https://www.old-shop.example/rug,https://new-shop.example/products/rug,TLS handshake failed,,FAIL,2026-12-12T08:00:00Z,Fictional: fix HTTPS on the old www host and retest
+https://old-shop.example/lighting,https://new-shop.example/collections/lighting,301 then final 200,https://new-shop.example/,FAIL,2026-12-12T08:00:00Z,Fictional: repair the rule that sends the old path to the homepage
+https://old-shop.example/help,https://new-shop.example/pages/help,200 without redirect,https://old-shop.example/help,FAIL,2026-12-12T08:00:00Z,Fictional: route the old help URL to its replacement

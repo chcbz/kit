@@ -7,6 +7,17 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Retire old hosting without breaking redirects from the old domain</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#old-domain-still-in-google</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#old-domain-still-in-google</guid>
+      <pubDate>Sat, 12 Dec 2026 08:58:30 +0000</pubDate>
+      <description><![CDATA[
+        <p>Search results can lag behind a migration. Shutdown depends instead on whether the old URLs still reach their approved destinations without the old application.</p>
+        <p>In the <a href="https://kit.chcbz.net/redirect-desk/old-host-retirement-example.csv">four-row fictional worksheet</a>, one original URL passes, one fails TLS before any redirect, one redirects to the wrong destination, and one still serves the old page directly. Record host variants separately; a passing apex URL does not prove that a published www URL works.</p>
+      ]]></description>
+      <category>Cutover QA</category>
+    </item>
+    <item>
       <title>Cloudflare Bulk Redirects: review the CSV and the query behavior separately</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv</guid>
