@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>IIIF output sizing: a maxArea limit is not a width limit</title>
+      <link>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#maintenance-workflow</link>
+      <guid>https://kit.chcbz.net/tools/iiif-image-output-limit-check/#maintenance-workflow</guid>
+      <pubDate>Sat, 12 Dec 2026 06:12:08 +0000</pubDate>
+      <description>Paste the fictional Image API 3 metadata {"type":"ImageService3","width":3000,"height":2000,"maxArea":1500000} or enter the same area limit manually. For 1,000 px output height, 1,500 px wide meets that cap and 1,501 px wide exceeds it. This checks declared limits, not whether an image server will honor the request.</description>
+      <category>IIIF handoff</category>
+    </item>
+    <item>
       <title>PDF export presets: the trim stayed the same, but the bleed disappeared</title>
       <link>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed</link>
       <guid>https://kit.chcbz.net/print-size-check/asymmetric-bleed-guide.html#export-preset-zero-bleed</guid>
