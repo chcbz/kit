@@ -48,3 +48,13 @@ test('WebVTT reports block position, not the printed cue number, without partial
   message:'Cue block 2: Use HH:MM:SS,mmm. No WebVTT was created.'
  });
 });
+
+test('the last caption line keeps its original trailing text with CRLF and blank separators',()=>{
+ const src='\uFEFF1\r\n00:00:00,000 --> 00:00:01,000\r\n  Café & tea  \t\u00a0\r\n \t\r\n';
+ assert.equal(webvtt.run({src}),'WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n  Café &amp; tea  \t\u00a0');
+});
+
+test('pasted null characters fail with a block-specific explanation',()=>{
+ assert.throws(()=>webvtt.run({src:cue+'\n\n47\n00:00:02,000 --> 00:00:03,000\nBefore\0after'}),
+  {message:'Cue block 2: Caption contains a null character. No WebVTT was created.'});
+});

@@ -6,17 +6,21 @@
  const format=picker.dataset.timedTextFormat==='LRC'?'LRC':'SRT';
  const limit=source.maxLength;
  const replaceFirst=picker.hasAttribute('data-replace-source');
+ const holdDraft=picker.hasAttribute('data-hold-srt-draft');
  let current=0;
  const invalidate=()=>{current++;};
  form.addEventListener('input',event=>{if(event.target!==picker)invalidate();});
- form.addEventListener('submit',()=>{if(!replaceFirst||!run.disabled)invalidate();},true);
- el('tool-example').addEventListener('click',invalidate);
+ form.addEventListener('submit',()=>{if((!replaceFirst&&!holdDraft)||!run.disabled)invalidate();},true);
+ if(holdDraft){
+  // The runner clears the disabled state when the source is edited or an example loads.
+  picker.closest('main').addEventListener('kit:example-loaded',invalidate);
+ }else el('tool-example').addEventListener('click',invalidate);
  picker.addEventListener('change',async()=>{
   const file=picker.files?.[0];
   if(!file)return;
   picker.value='';
-  if(replaceFirst){
-   source.value='';
+  if(replaceFirst||holdDraft){
+   if(replaceFirst)source.value='';
    source.dispatchEvent(new Event('input',{bubbles:true}));
    run.disabled=true;
   }
@@ -39,7 +43,7 @@
    source.dispatchEvent(new Event('input',{bubbles:true}));
    status.textContent=format+' opened locally. '+picker.dataset.srtFile;
   }catch(error){
-   if(request===current)status.textContent=(error instanceof DOMException?'Could not read this file.':error.message)+(replaceFirst?' No file was loaded.':' Existing caption text was kept.');
+   if(request===current)status.textContent=(error instanceof DOMException?'Could not read this file.':error.message)+(replaceFirst?' No file was loaded.':holdDraft?' No WebVTT was created. To run again, open another SRT or edit the kept caption text.':' Existing caption text was kept.');
   }finally{
    if(replaceFirst&&request===current)run.disabled=false;
   }

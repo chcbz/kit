@@ -10,7 +10,13 @@ const int=(x,min=0,max=1e12)=>{const v=num(x,min,max);if(!Number.isSafeInteger(v
 const pad=(v,w=2)=>String(v).padStart(w,'0');
 const clock=(v,d=',')=>{v=Math.round(v);if(v<0||v>=360000000)bad('Time must be within 00–99 hours'); return pad(Math.floor(v/3600000))+':'+pad(Math.floor(v/60000)%60)+':'+pad(Math.floor(v/1000)%60)+d+pad(v%1000,3)};
 const ms=s=>{const m=/^(\d{2}):([0-5]\d):([0-5]\d)[,.](\d{3})$/.exec(s);if(!m)bad('Use HH:MM:SS,mmm');return ((+m[1]*60 + +m[2])*60 + +m[3])*1000 + +m[4]};
-const cues=(x,locate=false)=>req(x).replace(/\r\n?/g,'\n').split(locate?/\n(?:[ \t]*\n)+/:/\n[ \t]*\n/).map((b,i)=>{
+function webvttSource(x){
+  const lines=String(x??'').replace(/\r\n?/g,'\n').trimStart().split('\n');
+  while(lines.length&&/^[ \t]*$/.test(lines.at(-1)))lines.pop();
+  if(!lines.length)bad('Value required');
+  return lines.join('\n');
+}
+const cues=(x,locate=false)=>(locate?webvttSource(x):req(x).replace(/\r\n?/g,'\n')).split(locate?/\n(?:[ \t]*\n)+/:/\n[ \t]*\n/).map((b,i)=>{
   try{
     const lines=b.split('\n');
     if(!/^\d+$/.test(lines.shift()))bad('Expected numbered SRT block');
@@ -19,6 +25,7 @@ const cues=(x,locate=false)=>req(x).replace(/\r\n?/g,'\n').split(locate?/\n(?:[ 
     if(parts.length!==2||!lines.length)bad('Expected time range and caption');
     const s=ms(parts[0]),e=ms(parts[1]);
     if(s>=e)bad('Cue duration must be positive');
+    if(locate&&lines.some(line=>line.includes('\0')))bad('Caption contains a null character');
     return {s,e,t:lines.join('\n')};
   }catch(error){
     if(!locate)throw error;
