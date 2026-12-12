@@ -25,6 +25,7 @@ const origin = 'https://kit.chcbz.net';
     });
     const staging = page.locator('#staging-pilot-route');
     const shortcut = page.getByRole('link', {name: 'Go to reply email and message'});
+    const sample = page.locator('#delivery-preview');
     const selectedTool = page.locator('#inquiry-tool');
     const email = page.locator('input[name=email]');
     const note = page.locator('textarea[name=note]');
@@ -32,6 +33,31 @@ const origin = 'https://kit.chcbz.net';
     await page.goto(origin+'/inquire/');
     assert.ok(await staging.isVisible());
     assert.ok(await shortcut.isHidden());
+    assert.ok(await sample.isHidden());
+    for(const [tool,suffix,asset] of [
+      ['redirect-desk','/redirect-desk/sample-review.html#review-delivery-preview','reviewer-summary-sample.txt'],
+      ['caption-preflight','/caption-preflight/checklist-sample.html#checklist-pilot','reusable-checklist-preview.txt'],
+      ['print-size-check','/print-size-check/collection-guide-sample.html#listing','collection-listing-example.txt']
+    ]){
+      await page.goto(origin+'/inquire/?tool='+tool);
+      const box = await sample.boundingBox();
+      assert.ok(box && box.y>=0 && box.y+box.height<=568,tool+' preview in first viewport: '+JSON.stringify(box));
+      assert.equal(await sample.getAttribute('href'),suffix);
+      await note.fill('Fictional draft; do not copy into the next tab.');
+      await email.fill('preview@example.invalid');
+      const [tab] = await Promise.all([page.waitForEvent('popup'),sample.press('Enter')]);
+      await tab.waitForURL(origin+suffix);
+      assert.equal(await tab.evaluate(()=>window.opener),null);
+      assert.ok(await tab.locator('a[download][href="'+asset+'"]').isVisible());
+      const response=await tab.request.get(new URL(asset,tab.url()).href);
+      assert.ok(response.ok(),asset+' must be downloadable');
+      await tab.close();
+      assert.equal(await note.inputValue(),'Fictional draft; do not copy into the next tab.');
+      assert.equal(await email.inputValue(),'preview@example.invalid');
+      assert.equal(captured.length,0);
+    }
+    await page.goto(origin+'/inquire/?tool=redirect-desk&purpose=feedback');
+    assert.ok(await sample.isHidden());
     for (const [tool, entry, label, summary, purpose] of [
       ['redirect-desk', '/redirect-desk/sample-review.html#review-scope', 'Ask about the US$19 review', /500 records/, ''],
       ['caption-preflight', '/caption-preflight/checklist-sample.html#checklist-pilot', 'Ask about the US$19 checklist pilot →', /English-language SRT/, ''],
@@ -70,6 +96,6 @@ const origin = 'https://kit.chcbz.net';
       assert.equal(data.get('note'), 'Fictional scope only; no attachments.');
       assert.equal(data.has('caption-price') || data.has('redirect-count'), false);
     }
-    console.log('320px: both USD19 offer paths and redirect custom quote passed; real POSTs blocked, mocked receipts confirmed.');
+    console.log('320px: three first-screen delivery previews, preserved drafts, both USD19 offer paths and redirect custom quote passed; no real inquiry was sent.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

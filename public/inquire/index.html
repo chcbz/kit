@@ -3,6 +3,7 @@
 <a href="/">← Kit</a><h1 id="heading">Ask about a pilot</h1><p id="intro">Tell us the result you need. This is an inquiry, not an order or payment. We’ll agree on scope and price before any work begins.</p>
 <p id="offer-summary" aria-live="polite" hidden></p>
 <p id="inquiry-message-shortcut" hidden><a href="#inquiry-send-fields">Go to reply email and message</a></p>
+<p id="preview-row" hidden><a id="delivery-preview" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Preview a fictional delivery</a> (opens in a new tab; keeps this form open).</p>
 <p id="staging-pilot-route">Checking one staging flow? <a href="/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot" target="_blank" rel="noopener noreferrer">US$75 staging QA pilot (opens in a new tab)</a>. Ask by email for that pilot; this form stays open.</p>
 <nav aria-label="Inquiry type" id="request-modes" hidden><a id="pilot-mode" href="/inquire/">Ask about a paid pilot</a> · <a id="feedback-mode" href="/inquire/?purpose=feedback">Send product feedback</a><p>Choose before writing your message. The links open a fresh form and do not carry your entries.</p></nav>
 <section id="mode-draft-review" aria-labelledby="mode-draft-heading" hidden>
@@ -16,9 +17,9 @@
   <details open>
     <summary>Proposed pilots and free alternatives</summary>
     <ul>
-      <li><strong>Redirect Desk, US$19:</strong> review one existing CSV, up to 500 records and 20 flagged records. <a href="/redirect-desk/sample-review.html#review-scope">See the fictional deliverables and limits</a>.</li>
+      <li><strong>Redirect Desk, US$19:</strong> review one existing CSV, up to 500 records and 20 flagged records. <a href="/redirect-desk/sample-review.html#review-delivery-preview">See the fictional redirect review packet</a>.</li>
       <li><strong>Print Size Check, US$15:</strong> one English buyer-facing guide for up to 10 artworks. <a href="/print-size-check/collection-guide-sample.html#scope">See what the proposed guide covers</a>.</li>
-      <li><strong>Caption Preflight, US$19:</strong> one reusable checklist from one English-language SRT brief. It does not check rendered video. For a finished video with an editable SRT, <a href="/caption-preflight/checklist-sample.html#shorts-portrait-sidecar">use the free two-file handoff</a>.</li>
+      <li><strong>Caption Preflight, US$19:</strong> one reusable checklist from one English-language SRT brief. <a href="/caption-preflight/checklist-sample.html#checklist-pilot">See the fictional checklist</a>. It does not check rendered video. For a finished video with an editable SRT, <a href="/caption-preflight/checklist-sample.html#shorts-portrait-sidecar">use the free two-file handoff</a>.</li>
     </ul>
   </details>
   <fieldset style="min-width:0">
@@ -30,7 +31,7 @@
     <p id="native-quote-help">For a prepared map with more than 500 data records or more than 20 flagged records, select Redirect Desk above and include both counts in your message. Do not include the map or URLs.</p>
   </fieldset>
 </noscript>
-<p id="preview-row" hidden><a id="delivery-preview" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Preview a fictional delivery</a> (opens in a new tab; keeps this form open).</p><input id="purpose" type="hidden" name="purpose" disabled>
+<input id="purpose" type="hidden" name="purpose" disabled>
 <fieldset id="redirect-fit" hidden style="min-width:0">
   <legend>Does your redirect CSV fit the US$19 pilot?</legend>
   <p id="redirect-fit-help">Optional. Enter counts from one CSV, excluding its header. No URLs or files needed. <a href="/redirect-desk/check.html#input-title" target="_blank" rel="noopener noreferrer">Check the map for free</a> (opens in a new tab and keeps this draft).</p>
@@ -192,8 +193,8 @@ const offers={
  'caption-preflight':'Proposed US$19: one reusable QA checklist based on one English-language SRT delivery spec. No caption editing or finished-video certification.'
 };
 const previews={
- 'redirect-desk':['/redirect-desk/sample-review.html#review-scope','Preview a fictional redirect review packet'],
- 'print-size-check':['/print-size-check/collection-guide-sample.html','Preview a buyer-ready print size guide'],
+ 'redirect-desk':['/redirect-desk/sample-review.html#review-delivery-preview','Preview a fictional redirect review packet'],
+ 'print-size-check':['/print-size-check/collection-guide-sample.html#listing','Preview a buyer-ready print size guide'],
  'caption-preflight':['/caption-preflight/checklist-sample.html#checklist-pilot','Preview a subtitle delivery checklist']
 };
 const redirectFit=document.getElementById('redirect-fit'),redirectCount=document.getElementById('redirect-count'),
