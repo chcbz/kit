@@ -313,7 +313,7 @@
   }
   if(retry)retry.hidden=!canRetry;
  }
- function otherResults(query,terms,shown){
+ function otherResults(query,terms,shown,guidesFound){
   if(!other)return 0;
   other.hidden=true;
   otherMore.hidden=true;
@@ -322,7 +322,9 @@
   }
   if(lookupTimer!==null){clearTimeout(lookupTimer);lookupTimer=null;}
   const pathSearch=query.startsWith('/');
-  const offer=Boolean(checkOther&&query&&!pathSearch&&shown&&query!==expandedQuery);
+  // A worked guide already answers the query. Let the visitor decide whether
+  // to download the other-category index, just as with local tool results.
+  const offer=Boolean(checkOther&&query&&!pathSearch&&(shown||guidesFound)&&query!==expandedQuery);
   if(checkOther)checkOther.hidden=!offer;
   if(offer||!query||query==='!'||(shown&&(pathSearch||!checkOther))){showRemoteState('');return 0;}
   if(indexUnavailable){showRemoteState(isEnglish?'Could not check other categories.':'无法检查其他分类。',true);return 0;}
@@ -389,8 +391,8 @@
   }
   searchOrder=Boolean(query);
   const n=currentCards.length,total=localMatches.length;
-  const crossCategory=otherResults(query,terms,total);
   const guidesFound=composing?guideCount:showRelatedGuides(query,input.value);
+  const crossCategory=otherResults(query,terms,total,guidesFound);
   const count=isEnglish?'Showing '+n+' of '+total+' tools':'显示 '+n+' / '+total+' 个工具';
   if(paged){
    counter.hidden=total===0;
