@@ -1,5 +1,20 @@
 'use strict';
 const $=id=>document.getElementById(id);
+const maxArtworkBytes=25*1024*1024;
+async function readArtworkBlob(file){
+  const invalid=()=>Error('Choose a JPEG, PNG or WebP up to 25 MiB, or enter its dimensions.');
+  if(!file.size||file.size>maxArtworkBytes)throw invalid();
+  // File.type can be empty or assigned from the filename. Inspect only the prefix;
+  // the browser must still decode the image successfully before we use its pixels.
+  const head=new Uint8Array(await file.slice(0,12).arrayBuffer());
+  const starts=(at,signature)=>signature.every((byte,i)=>head[at+i]===byte);
+  let type;
+  if(starts(0,[0xff,0xd8,0xff]))type='image/jpeg';
+  else if(starts(0,[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))type='image/png';
+  else if(starts(0,[0x52,0x49,0x46,0x46])&&starts(8,[0x57,0x45,0x42,0x50]))type='image/webp';
+  else throw invalid();
+  return file.slice(0,file.size,type);
+}
 const targetForm=$('target-pixels-form');
 const targetHandoff=$('target-handoff'),targetNoteStatus=$('target-handoff-status');
 let targetNote='';
@@ -74,9 +89,9 @@ targetFile.addEventListener('change',async()=>{
   targetStatus.textContent='Reading dimensions locally…';
   let url;
   try{
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||!file.size||file.size>25*1024*1024)
-      throw Error('Choose a JPEG, PNG or WebP up to 25 MiB, or enter its dimensions.');
-    const img=new Image();url=URL.createObjectURL(file);
+    const artwork=await readArtworkBlob(file);
+    if(current!==targetRead)return;
+    const img=new Image();url=URL.createObjectURL(artwork);
     await new Promise((resolve,reject)=>{
       img.onload=resolve;
       img.onerror=()=>reject(Error('Could not read that image. Enter its pixel dimensions instead.'));
@@ -435,8 +450,9 @@ $('file').onchange=async e=>{
   const focusFromArtwork=()=>trusted&&(document.activeElement===document.body||
     $('artwork').contains(document.activeElement));
   try {
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>25*1024*1024)throw Error('Choose a JPEG, PNG or WebP up to 25 MiB, or enter its dimensions.');
-    const img=new Image();url=URL.createObjectURL(file);
+    const artwork=await readArtworkBlob(file);
+    if(id!==ticket)return;
+    const img=new Image();url=URL.createObjectURL(artwork);
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Could not read that image. Enter its pixel dimensions instead.'));img.src=url;});
     if(id!==ticket)return;
     discardSampleOpening();sampleSize=null;render(img.naturalWidth,img.naturalHeight,'Your artwork');
