@@ -13,10 +13,10 @@ const base='https://kit.chcbz.net/caption-preflight/';
   p.setDefaultTimeout(11000);
   await p.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
   const tracks=[],blocked=[];
+  p.on('request',q=>{if(q.resourceType()==='texttrack')tracks.push(q.url());});
   await p.route('**/*',r=>{
    const q=r.request(),u=new URL(q.url());
    if(q.method()==='GET'&&u.origin===new URL(base).origin&&!u.pathname.startsWith('/api/')){
-    if(q.resourceType()==='texttrack')tracks.push(q.url());
     return r.continue();
    }
    blocked.push([q.method(),u.origin]);return r.abort();
@@ -27,7 +27,7 @@ const base='https://kit.chcbz.net/caption-preflight/';
    await plain.route('**/*',r=>new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
    assert.equal((await plain.goto(guide)).status(),200);
    const triage=plain.getByRole('region',{name:'WebVTT captions not showing? Find the first failing step'});
-   for(const [name,hash] of [['Compare with a minimal native player','#classroom-starter'],['Try three 200 responses side by side','#served-vtt-check'],['check cross-origin permissions','#cdn-captions']]){
+   for(const [name,hash] of [['Compare with a minimal native player','#classroom-starter'],['Compare a disabled track with the same track enabled for reading','#disabled-text-track'],['Try three 200 responses side by side','#served-vtt-check'],['check cross-origin permissions','#cdn-captions']]){
     await triage.getByRole('link',{name,exact:true}).click();
     assert.equal(plain.url(),guide+hash);
     assert.equal(await plain.locator(hash).count(),1);
@@ -37,6 +37,33 @@ const base='https://kit.chcbz.net/caption-preflight/';
    assert.equal(await plain.locator('link[type="application/rss+xml"][href$="/caption-field-notes.rss"]').count(),1);
   }finally{await plain.close();}
   await p.goto(guide);
+  const modeLink=p.getByRole('link',{name:'Compare a disabled track with the same track enabled for reading'});
+  await modeLink.focus();
+  await p.keyboard.press('Enter');
+  assert.equal(p.url(),guide+'#disabled-text-track');
+  const mode=p.locator('#track-mode-check'), modeResult=p.locator('#track-mode-result');
+  const good=base+'captions-example.vtt';
+  for(const status of [200,404,200]){
+   const before=tracks.length;
+   await mode.focus();
+   await p.keyboard.press('Enter');
+   await modeResult.filter({hasText:'Disabled mode: not loaded; cue list unavailable.'}).waitFor();
+   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.equal(tracks.length,before,'the disabled control must not fetch a track');
+   assert.deepEqual(await p.locator('#track-mode-fixture track').evaluate(e=>[e.track.mode,e.readyState,e.track.cues]),['disabled',0,null]);
+   if(status===404)await p.route(good,r=>r.fulfill({status,contentType:'text/vtt',body:'Missing'}),{times:1});
+   const [response]=await Promise.all([
+    p.waitForResponse(r=>r.url()===good&&r.request().resourceType()==='texttrack'),
+    p.keyboard.press('Enter'),
+   ]);
+   assert.equal(response.status(),status);
+   await modeResult.filter({hasText:status===200?/Hidden mode: loaded 1 cue.*does not show captions/:/Hidden mode: the track request or parse failed/}).waitFor();
+   assert.equal(tracks.length,before+1);
+   assert.equal(await p.locator('#track-mode-fixture > *').count(),0);
+   assert.equal(await mode.textContent(),'Attach the disabled sample');
+   assert.equal(await mode.evaluate(e=>document.activeElement===e),true);
+  }
+  tracks.length=0;
   await p.getByRole('link',{name:'Compare a working WebVTT response',exact:true}).click();
   assert.equal(p.url(),guide+'#served-vtt-check');
   assert.deepEqual(tracks,[]);
@@ -83,6 +110,8 @@ const base='https://kit.chcbz.net/caption-preflight/';
   assert.equal(new URL(p.url()).hash,'#written-line-budget');
   await handoff.getByRole('link',{name:/check the original SRT locally/}).click();
   assert.equal(p.url(),base+'?via=kit-webvtt-guide#caption-input-heading');
+  await p.waitForLoadState('load');
+  await p.waitForFunction(()=>typeof document.querySelector('#file')?.onchange==='function');
   await p.locator('#file').setInputFiles({name:'fictional-handoff.srt',mimeType:'text/plain',
    buffer:Buffer.from('1\n00:00:01,000 --> 00:00:03,000\nFictional handoff.\n')});
   await p.locator('#summary').filter({hasText:/^1 cues checked/}).waitFor();
@@ -97,6 +126,6 @@ const base='https://kit.chcbz.net/caption-preflight/';
   assert.equal(await p.locator('input[type=email]').inputValue(),'');
   assert.equal(await p.locator('textarea').inputValue(),'');
   assert.ok(blocked.every(([method])=>method==='GET'));
-  console.log('Live 360px Chromium: native tracks, mislabeled query and body mismatch, free SRT input and blank US$19 inquiry verified; no submission.');
+  console.log('Live 360px Chromium: disabled/hidden request control, load failure and retry, native tracks, format mismatch, free SRT input and blank US$19 inquiry verified; no submission.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

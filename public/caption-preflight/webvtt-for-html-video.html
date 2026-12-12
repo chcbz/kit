@@ -19,6 +19,7 @@
   <meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-hour-width1"></script>
   <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
+  <script defer src="webvtt-track-mode-v1.js"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Subtitles and media</a> › <span aria-current="page">WebVTT for HTML video</span></nav>
@@ -34,10 +35,18 @@
     <section aria-labelledby="missing-captions-title">
       <h2 id="missing-captions-title">WebVTT captions not showing? Find the first failing step</h2>
       <ol>
-        <li><strong>No track request:</strong> open DevTools → Network before reloading, then turn captions on in the video controls. A disabled text track may not be fetched yet. If the request is still absent, inspect the rendered <code>&lt;video&gt;</code> for its <code>&lt;track&gt;</code> child and resolved <code>src</code>. <a href="#classroom-starter">Compare with a minimal native player</a>.</li>
+        <li><strong>No track request:</strong> open DevTools → Network before reloading, then turn captions on in the video controls. <a href="#disabled-text-track">Compare a disabled track with the same track enabled for reading</a>. If the request is still absent, inspect the rendered <code>&lt;video&gt;</code> for its <code>&lt;track&gt;</code> child and resolved <code>src</code>. <a href="#classroom-starter">Compare with a minimal native player</a>.</li>
         <li><strong>Request seen, but no captions:</strong> check the final status, response type and body. HTTP 200 can still be your site’s HTML fallback or an SRT file renamed to <code>.vtt</code>. <a href="#served-vtt-check">Try three 200 responses side by side</a>. If the same file works on the page origin but not on the CDN, <a href="#cdn-captions">check cross-origin permissions</a>.</li>
         <li><strong>Track loads, but the video is blank at this moment:</strong> select the correct track and seek into a cue’s time window. In Kit’s sample, “Welcome!” is active from 1 second until 3 seconds; a time outside that interval is not a loading failure. Test the actual video and track together before changing timestamps.</li>
       </ol>
+    </section>
+    <section id="disabled-text-track" aria-labelledby="disabled-text-track-title">
+      <h2 id="disabled-text-track-title">A disabled WebVTT track may not make a request yet</h2>
+      <p>Attach the sample without selecting it by default, then switch the same track to <code>hidden</code>. In Chromium, the disabled sample has no readable cue list and makes no track request. In hidden mode it loads the one cue but does not paint it on a video. If a request fails after the switch, investigate the response instead.</p>
+      <button id="track-mode-check" type="button" hidden>Attach the disabled sample</button>
+      <p id="track-mode-result" role="status"></p>
+      <div id="track-mode-fixture" hidden aria-hidden="true"></div>
+      <p>On your page, check whether the captions menu selected the intended track. <code>disabled</code> means inactive; <code>hidden</code> lets scripts read cues without displaying them; <code>showing</code> is the mode for native display. Even a loaded, selected track shows nothing if playback is outside a cue. Use the <a href="#classroom-starter">minimal native player</a> to verify on-screen captions; this sample has no video or audio.</p>
     </section>
     <section id="caption-handoff" aria-labelledby="caption-handoff-title">
       <h2 id="caption-handoff-title">After the track loads, check the format you deliver</h2>
