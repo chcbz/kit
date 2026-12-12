@@ -204,6 +204,39 @@ const origin = 'https://kit.chcbz.net';
     await repairPage.locator('#repair').waitFor();
     await repairPage.close();
     assert.ok(await field('tool-result').isVisible());
+    await open(origin+'/collections/commerce/bank-csv-import-checklist.html');
+    await page.getByRole('link',{name:'Try the three-row impossible-date example'}).click();
+    await page.waitForURL(tool('csv-bank-date-order-preflight')+'#impossible-date-evidence');
+    for(const key of ['statementDateControl','statementDateInvalid']){
+      await page.locator('[data-kit-demo="'+key+'"]').click();
+      assert.match(await output(),/DD\/MM only 0; MM\/DD only 1; meaning changes if swapped 1/);
+      const [findings]=await Promise.all([page.waitForEvent('download'),field('tool-review-csv').click()]);
+      assert.equal((await fs.readFile(await findings.path(),'utf8')).includes('invalid_calendar_date'),key==='statementDateInvalid');
+    }
+    await open(origin+'/collections/commerce/csv-duplicate-header-case.html#sqlite-generated-column-position');
+    const downloaded=async name=>{
+      const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('link',{name,exact:true}).click()]);
+      return {name:d.suggestedFilename(),buffer:await fs.readFile(await d.path())};
+    };
+    const header=await downloaded('four-column CSV header');
+    const meta=await downloaded('SQLite metadata capture');
+    await page.getByRole('link',{name:'local destination checker',exact:true}).click();
+    await page.waitForURL(tool('sqlite-csv-destination-column-review')+'#import-header-file');
+    await page.locator('#import-header-file:enabled').setInputFiles({...header,mimeType:'text/csv'});
+    await field('tool-status').filter({hasText:'CSV loaded locally'}).waitFor();
+    await page.locator('#sqlite-metadata-file:enabled').setInputFiles({...meta,mimeType:'application/json'});
+    await field('tool-status').filter({hasText:'JSON loaded locally'}).waitFor();
+    await run();
+    assert.match(await output(),/2 hidden or generated columns excluded[\s\S]*CSV column 4: exact name match \(destination position 2\)/);
+    await open(origin+'/collections/commerce/csv-duplicate-header-case.html#quoted-header-wrong-separator');
+    await page.getByRole('link',{name:'Open my header with the export’s separator',exact:true}).click();
+    await page.waitForURL(tool('csv-import-header-collision-review')+'#csv-local-input');
+    await field('f-data').fill('"sku";"sku"');
+    await run();
+    assert.match(await field('tool-status').innerText(),/Semicolon \(2 columns\)/);
+    await field('f-delimiter').selectOption('semicolon');
+    await run();
+    assert.match(await output(),/Columns: 2; findings: 1/);
     assert.deepEqual(missing,[]);
     console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }

@@ -3153,7 +3153,7 @@ test('OpenChronology fixtures separate physical framing from header order',()=>{
   const t=tools.get('bigquery-ndjson-physical-record-review');
   const {splitEvent,secondHeader}=t.quickDemos;
   assert.equal(t.run(splitEvent),'Complete object lines: 1.\nLine 2: not one complete JSON value.\nLine 3: not one complete JSON value.');
-  assert.equal(t.run(secondHeader),'Complete object lines: 2.');
+  assert.equal(t.run(secondHeader),'Complete object lines: 2.\nNo framing findings. This does not validate header order, schema, defaults or references.');
   assert.equal(t.reviewCsv(secondHeader),'physical_line,issue_code\r\n');
   for(const example of [splitEvent,secondHeader])for(const eol of ['\n','\r\n','\r']){
     const reloaded={...example,json:example.json.replace(/\n/g,eol)+eol};

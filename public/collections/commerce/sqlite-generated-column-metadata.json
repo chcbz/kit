@@ -1,0 +1,6 @@
+[
+  {"cid":0,"name":"label","hidden":0},
+  {"cid":1,"name":"doubled","hidden":3},
+  {"cid":2,"name":"tripled","hidden":2},
+  {"cid":3,"name":"qty","hidden":0}
+]
