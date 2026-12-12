@@ -170,6 +170,8 @@ def page(lang,selected=None):
  def link(x):return item_url(x)
  included=homepage_items() if selected is None else [x for x in items if x['theme']==selected]
  cards=[];filters=[];guides=[]
+ if selected=='route' and (OUT/'tools/woo-flat-rate-class-coverage/index.html').is_file():
+  guides.append(f'<a class="guide" href="/tools/woo-flat-rate-class-coverage/#maintenance-workflow"><small>WooCommerce</small><span>{l("Find missing flat-rate shipping class costs by zone","按配送区域查找漏配的 WooCommerce 固定运费（英文）")}</span><b aria-hidden="true">↗</b></a>')
  for i,x in enumerate(included,1):
   slug=html.escape(x['slug'],quote=True);name=html.escape(x['name'] if en else x.get('zhName',x['name']));cat,title,desc,g=map(html.escape,x[lang]);url=html.escape(link(x),quote=True);idx=f'{i:02}'
   icon=f'<span class="icon {x["theme"]}" aria-hidden="true"></span>'
