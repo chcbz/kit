@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Cloudflare cutover: test the page that should not redirect</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-redirect-shadow</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-redirect-shadow</guid>
+      <pubDate>Sat, 12 Dec 2026 13:33:00 +0000</pubDate>
+      <description>A parent redirect can look right and still take a page that should stay live with it. Download a four-request worksheet for a retired parent, a retained child, an approved retired child, and a similarly named path outside the folder. All URLs and expected outcomes are fictional. The worksheet is for launch QA, not Cloudflare import.</description>
+      <category>Cutover QA</category>
+    </item>
+    <item>
       <title>Newsroom migration: one redirect map, six different acceptance checks</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#legacy-newsroom-cutover</guid>
