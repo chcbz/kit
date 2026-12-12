@@ -353,7 +353,7 @@ a,"first
 second"
 b,plain,extra</code></pre>
     <ol>
-      <li>Open the <a href="/tools/csv-record-physical-line-locator/?via=kit-csv-guide#line-locator-file">local CSV record locator</a>, paste the sample and choose Comma. Run <code>record=2,record=3,line=3,line=4</code>. Lines 3 and 4 belong to different records. The line map reports observed field counts, not a header-schema verdict.</li>
+      <li>Open the <a href="/tools/csv-record-physical-line-locator/#line-locator-file">local CSV record locator</a>, paste the sample and choose Comma. Run <code>record=2,record=3,line=3,line=4</code>. Lines 3 and 4 belong to different records. The line map reports observed field counts, not a header-schema verdict.</li>
       <li><a href="csv-field-count-after-multiline.py" download>Download the standalone Python comparison</a> and run <code>python3 csv-field-count-after-multiline.py</code>. It checks the width against the header, records the physical start and end, then removes only the extra field as a control. No file input, dependencies or writes.</li>
     </ol>
     <p>The <a href="https://github.com/gohanlee/open-dev-toolkit/issues/56">public test request</a> asks that the wrong-width row be reported at physical line 4. A <a href="https://github.com/data-majster/opendemand/issues/57">different import report</a> describes losing a valid row when its quoted note crosses a newline. This comparison distinguishes those failure modes; it does not exercise either importer.</p>
