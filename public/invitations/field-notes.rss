@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Book interior bleed: same page boxes, different artwork</title>
+      <link>https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html#same-boxes-different-artwork</link>
+      <guid>https://kit.chcbz.net/collections/print/book-interior-binding-bleed.html#same-boxes-different-artwork</guid>
+      <pubDate>Sat, 12 Dec 2026 04:58:00 +0000</pubDate>
+      <description>Download two fictional 6 × 9 in trim PDFs. Both have the same 9 pt outside bleed in their page boxes, but only one has artwork across that strip. The local geometry reports agree; the rendered pages differ. No platform approval is implied.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Release QA: two desktop stalls, two mobile-emulation passes</title>
       <link>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot</link>
       <guid>https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html#one-path-qa-pilot</guid>
