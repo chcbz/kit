@@ -23,7 +23,7 @@
   <script defer src="../preflight.js?v=scope-reason1"></script>
   <script defer src="/kit-events.js?v=signoff-export1"></script>
   <script defer src="../review-scope.js?v=scope-reason1"></script>
-  <script defer src="signoff.js?v=inquiry-direct1"></script>
+  <script defer src="signoff.js?v=paste-csv1"></script>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=signoff-entry3"></script>
 </head>
 <body>
@@ -34,17 +34,24 @@
     <h1>Let the merchant choose the final URL.</h1>
     <p>Turn competing destinations in a Shopify redirect CSV into one review row per old path. The approved target stays blank for the merchant to fill in.</p>
     <p><a class="cta" href="?example=two-targets">See the two-target example with no file</a> <a class="cta" href="#run-title">Use your own redirect CSV</a></p>
-    <p>Both are free. No Shopify login or upload: “Choose file” opens the CSV on this device.</p>
+    <p>Both are free. Open a file or paste CSV text. No Shopify login or upload.</p>
     <p>Need to find loops or extra hops first? <a href="../check.html">Open the full redirect checker</a>.</p>
   </header>
   <section aria-labelledby="run-title">
     <h2 id="run-title">Make a sign-off sheet</h2>
     <p><label>Choose a Shopify redirect CSV <input id="source" type="file" accept=".csv,text/csv"></label></p>
+    <details>
+      <summary>Paste CSV text instead</summary>
+      <p id="signoff-paste-help">Paste a comma-separated CSV with its header, such as <code>Redirect from,Redirect to</code>. Use the full checker if your export uses a different separator.</p>
+      <p><label for="signoff-pasted-map">Shopify redirect CSV text</label><br>
+      <textarea id="signoff-pasted-map" aria-describedby="signoff-paste-help" rows="5" style="width:100%;max-width:100%" autocomplete="off" spellcheck="false"></textarea></p>
+      <button type="button" id="signoff-check-pasted" disabled>Check pasted CSV</button>
+    </details>
     <p><a href="../signoff-invite.html#choose-csv">Which CSV should I use?</a></p>
     <button type="button" id="example">Try the example</button>
     <a id="sample-link" href="?example=two-targets">Open a shareable example</a>
     <p class="muted">UTF-8, up to 2 MiB and 10,000 records. Only your browser reads the file. <a href="/privacy.html">Anonymous counts</a> do not include file details or redirect paths.</p>
-    <p id="status" role="status"></p>
+    <p id="status" role="status" tabindex="-1"></p>
     <p id="delimiter-help" hidden><a href="../check.html#csv-format-help">See how to re-export a comma-delimited UTF-8 CSV</a>. The file is not passed between pages.</p>
     <div id="full-check-followup" hidden>
       <p id="other-findings"></p>

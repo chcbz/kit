@@ -78,7 +78,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
   const el = id => document.getElementById(id);
   const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('review-link')});
   const pageSize = 20;
-  let rows = [], latest = 0, copyRevision = 0, fromFile = false, previewPage = 0, downloadName = '';
+  let rows = [], latest = 0, copyRevision = 0, realInput = false, fromPaste = false, previewPage = 0, downloadName = '';
   function clearCopy() {
     copyRevision++;
     el('copy-status').textContent = '';
@@ -87,7 +87,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
   }
   function clear() {
     rows = [];
-    fromFile = false;
+    realInput = fromPaste = false;
     downloadName = '';
     el('output').hidden = true;
     el('example-next').hidden = true;
@@ -146,6 +146,16 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
   }
   el('preview-prev').addEventListener('click', () => turnPreview(-1));
   el('preview-next').addEventListener('click', () => turnPreview(1));
+  function inputError(error) {
+    el('status').textContent = error.message;
+    el('delimiter-help').hidden = !['REDIRECT_SEMICOLON_HEADER','REDIRECT_TAB_HEADER'].includes(error.code);
+  }
+  function recordInput(example, trusted) {
+    realInput = !example;
+    if (!realInput || !trusted) return;
+    window.kitUsed?.('redirect-signoff');
+    document.querySelector('main[data-kit-id="redirect-signoff"]')?.dispatchEvent(new Event('kit:real-tool-run'));
+  }
   function run(text, example = false, sourceName = '') {
     clear();
     const checked = RedirectQA.check(text);
@@ -196,18 +206,40 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       catch { throw Error('Save the CSV as UTF-8 and try again.'); }
       const example = RedirectQA.isExample(decoded, RedirectSignoff.sample);
       run(decoded, example, file.name);
-      fromFile = !example;
-      if(fromFile){
-        window.kitUsed?.('redirect-signoff');
-        if(userSelected)document.querySelector('main[data-kit-id="redirect-signoff"]')?.dispatchEvent(new Event('kit:real-tool-run'));
-      }
+      recordInput(example, userSelected);
     } catch (error) {
-      if (version === latest) {
-        el('status').textContent = error.message;
-        el('delimiter-help').hidden = !['REDIRECT_SEMICOLON_HEADER','REDIRECT_TAB_HEADER'].includes(error.code);
-      }
+      if (version === latest) inputError(error);
     }
   });
+  const pasted = el('signoff-pasted-map'), pasteButton = el('signoff-check-pasted');
+  if (pasted && pasteButton) {
+    const updatePaste = () => { pasteButton.disabled = !pasted.value.trim(); };
+    pasted.addEventListener('input', () => {
+      if (fromPaste) {
+        clear();
+        el('status').textContent = 'CSV text changed. Run the check again for this version.';
+      }
+      updatePaste();
+    });
+    window.addEventListener('pageshow', updatePaste);
+    updatePaste();
+    pasteButton.addEventListener('click', event => {
+      const text = pasted.value;
+      if (!text.trim()) return;
+      ++latest;
+      clear();
+      el('source').value = '';
+      try {
+        if (text.length > 2 * 1024 * 1024 || new Blob([text]).size > 2 * 1024 * 1024)
+          throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
+        const example = RedirectQA.isExample(text, RedirectSignoff.sample);
+        run(text, example);
+        recordInput(example, event.isTrusted);
+      } catch (error) { inputError(error); }
+      fromPaste = true;
+      (rows.length ? el('preview-title') : el('status')).focus();
+    });
+  }
   function runExample() {
     latest++;
     el('source').value = '';
@@ -227,7 +259,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     if (!rows.length) return;
     downloadCsv(RedirectSignoff.exportCsv(rows), downloadName);
     el('download-handoff').hidden = false;
-    if(fromFile)window.kitSignoffExport?.();
+    if(realInput)window.kitSignoffExport?.();
   });
   el('download-source-records')?.addEventListener('click', () => {
     if (!rows.length) return;
@@ -235,7 +267,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
   });
   el('copy').addEventListener('click', async () => {
     if (!rows.length) return;
-    const version = ++copyRevision, draft = RedirectSignoff.draftQuestions(rows, previewPage * pageSize, !fromFile);
+    const version = ++copyRevision, draft = RedirectSignoff.draftQuestions(rows, previewPage * pageSize, !realInput);
     try {
       await navigator.clipboard.writeText(draft);
       if (version !== copyRevision) return;
