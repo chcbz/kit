@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Read an empty Parquet file’s row groups with DuckDB SQL</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts</guid>
+      <pubDate>Sat, 12 Dec 2026 05:28:00 +0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>DuckDB</category>
+      <category>Parquet</category>
+      <description>Two read-only DuckDB queries distinguish a zero-group footer from one empty group and avoid counting the same row group once per column chunk. Includes a downloadable Python control.</description>
+    </item>
+    <item>
       <title>Find the extra CSV field after a quoted newline</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-wrong-field-count-after-multiline</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-wrong-field-count-after-multiline</guid>

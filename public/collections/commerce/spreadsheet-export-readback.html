@@ -24,6 +24,7 @@
   <p>Working with bank data? Start with the <a href="/collections/commerce/bank-csv-import-checklist.html">bank CSV import reconciliation checklist</a> to pick the relevant check before or after import.</p>
   <p>Did the import report success but some records seem missing? <a href="#frappe-books-import-readback">See what to verify after a CSV import</a>, then compare submitted keys, per-row receipts and an independent saved export using the fictional exercise below.</p>
   <p>Need to report one importer error without sending the export? <a href="#csv-position-only-handoff">Share the CSV line position without cell values or filenames</a>.</p>
+  <p>Working with Parquet instead? <a href="#duckdb-parquet-footer-counts">Read the file’s row count and row groups with DuckDB SQL</a>.</p>
   <nav aria-label="Jump to a CSV symptom">
     <h2>Find the check that matches your CSV symptom</h2>
     <ul>
@@ -386,6 +387,19 @@ HAVING COUNT(*) &gt; 1;</code></pre>
     <p>Download the <a href="fictional-supplier-key-scope.csv" download>four-row supplier control</a> and open it in the <a href="/tools/csvw-composite-primary-key-duplicates/#local-invoice-keys">local composite-key checker</a>. Choose comma CSV, enter <code>company_code</code> and <code>supplier_id</code> on separate lines under Key column headings, then enter <code>master_status</code> as an optional comparison column and select Run.</p>
     <p>Only physical lines 2 and 5 should form a duplicate group. They disagree on the selected status. The review CSV reports their line coordinates and reason code, not supplier names or identifiers. A second run using only <code>supplier_id</code> as the key incorrectly puts the other company’s record into the same group for this receiving schema.</p>
     <p>Check the approved key and field types first. This exercise does not validate SAP rules, identify the legal supplier, decide which status is correct, or merge records. A separate cross-company entity review may be needed even when the company-scoped key is unique.</p>
+  </section>
+  <section aria-labelledby="duckdb-parquet-footer-counts">
+    <h2 id="duckdb-parquet-footer-counts">DuckDB: read the row count and row groups from a Parquet footer</h2>
+    <p>When a Parquet export is empty, <code>COUNT(*) = 0</code> doesn’t tell you whether its footer declares zero row groups or one empty row group. Use these two read-only queries against one local file, replacing <code>export.parquet</code> in both.</p>
+    <pre id="parquet-footer-summary"><code>SELECT num_rows, num_row_groups
+FROM parquet_file_metadata('export.parquet');</code></pre>
+    <pre id="parquet-footer-groups"><code>SELECT row_group_id, row_group_num_rows
+FROM parquet_metadata('export.parquet')
+GROUP BY row_group_id, row_group_num_rows
+ORDER BY row_group_id;</code></pre>
+    <p><code>parquet_metadata</code> reports column chunks: a group with two column chunks can show the same row count twice. The second query keeps one copy of each group/count pair. If a group ID still appears with conflicting counts, stop and review the metadata instead of summing both.</p>
+    <p>Only enter <code>[]</code> in the <a href="/tools/parquet-row-group-count-tieout/#f-groups">local Parquet count checker</a> if the first query explicitly reports zero row groups. If it reports one group and the second query returns group <code>0</code> with <code>0</code> rows, enter <code>0</code>. If the queries fail or disagree on the group count, leave the result unverified; don’t turn missing data into zero.</p>
+    <p><a href="parquet-empty-row-groups.py" download>Download the DuckDB and PyArrow sample</a> to reproduce both shapes. These queries read metadata for one file and do not certify file readability, partition completeness, or dataset totals.</p>
   </section>
   <h3 id="duckdb-headerless-column-aliases">DuckDB: check generated names after combining headerless files</h3>
   <p>Got zero rows instead of a table to inspect? <a href="/tools/duckdb-csv-bom-quoted-prefix-review/#example">Check the original CSV for the reported BOM and quoted-first-field pattern</a>. Keep the source untouched, compare the row count on your installed version, and do not treat a successful import command alone as proof that the rows arrived.</p>
