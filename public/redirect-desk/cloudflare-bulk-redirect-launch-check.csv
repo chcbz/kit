@@ -1,0 +1,5 @@
+source_url,approved_first_status,approved_location,observed_first_status,observed_location,result
+https://old-courses.invalid/guides/start,301,https://new-site.invalid/guides/getting-started?ref=legacy,,,
+https://old-courses.invalid/guides/start?ref=member,301,https://new-site.invalid/guides/getting-started?ref=legacy,,,
+https://old-events.invalid/guides/start,301,https://new-site.invalid/events/getting-started,,,
+https://old-events.invalid/guides/start?ref=member,301,https://new-site.invalid/events/getting-started?ref=member,,,

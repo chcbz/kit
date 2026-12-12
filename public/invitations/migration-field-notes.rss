@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Cloudflare Bulk Redirects: review the CSV and the query behavior separately</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv</guid>
+      <pubDate>Sat, 12 Dec 2026 07:16:05 +0000</pubDate>
+      <description>Two old hosts use the same path but have different approved destinations. Compare a headerless Cloudflare dashboard fixture with a labeled four-probe worksheet, including the case where preserving the request query discards a fixed target query. No deployment or live checks were run.</description>
+      <category>Redirect import QA</category>
+    </item>
+    <item>
       <title>A rerun can duplicate a redirect without changing its destination</title>
       <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-import-second-pass</link>
       <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-import-second-pass</guid>
