@@ -19,6 +19,7 @@
 </dl>
 <p>First confirm the saved response corresponds to the same request, scale and unrotated tile. Read decoded image dimensions, not the CSS box or a screenshot. A size mismatch does not identify its cause; a match does not check pixel content, crop placement, or other tiles.</p>
 <p><a href="/tools/iiif-edge-tile-region-readback/#worked-example">Reproduce the expected output locally</a> · <a href="https://iiif.io/api/image/3.0/implementation/#3-tile-region-parameter-calculation">IIIF implementation notes</a></p>
+<p><strong>Separate check: declared service caps.</strong> <a href="/tools/iiif-image-output-limit-check/">Check a saved IIIF info.json against the expected output size</a>. Enter 226 × 288 px in this example, not the 452 × 576 px source region or the observed 512 × 512 px file. This compares the requested output with declared <code>maxWidth</code>, <code>maxHeight</code> and <code>maxArea</code>. It does not fetch the service or verify the file that came back.</p>
 <p>If search results fail before the image loads, <a href="iiif-search-target-readback.html#worked-example">check the search target shape separately</a>. Tile dimensions do not explain whole-canvas or time-target parsing.</p>
 </section>
 <section aria-labelledby="feedback"><h2 id="feedback">Would you buy this check separately from migration?</h2>

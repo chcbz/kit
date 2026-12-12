@@ -22,6 +22,7 @@
   <h2 id="longitude-span">The rectangle got much wider around the antimeridian</h2>
   <p>GeoJSON bbox <code>[177,-20,-178,-16]</code> covers five degrees of longitude, not 355 degrees. <a href="/tools/geojson-antimeridian-bbox-readback/#example">Try a point in the five-degree box</a>. For a simple ring that does not cross the antimeridian, <a href="/tools/geojson-polygon-ring-winding-review/#example">check closure and winding separately</a>.</p>
   <h3 id="turf-wrapped-bbox-shortcut">Turf says both sides of a wrapped bbox are outside</h3>
+  <p><a href="/tools/geojson-antimeridian-bbox-readback/">Check an existing GeoJSON file and point</a>. Open the saved file, leave the manual bounds blank, and enter the point as longitude, latitude. Use a file with a declared top-level two-dimensional <code>bbox</code>. If the bbox is absent, obtain the intended bounds from the producer instead of assuming a nested feature's bbox covers the whole file.</p>
   <p>On <code>@turf/boolean-point-in-polygon@7.5.1</code> with Node 22, we reproduced <a href="https://github.com/Turfjs/turf/issues/3216">Turf #3216</a>: adding the RFC 7946 bbox <code>[170,-10,-170,10]</code> to an already split MultiPolygon changes the predicate without changing any coordinates. Run the same query with and without <code>bbox</code> on a copy; keep the original file intact.</p>
   <pre><code>const rect = (w, e) =&gt; [[[w,-10],[e,-10],[e,10],[w,10],[w,-10]]];
 const geometry = {type:'MultiPolygon', coordinates:[rect(170,180),rect(-180,-170)]};
