@@ -29,7 +29,14 @@ ALTERNATE = {
 NON_SEARCH_PAGE = (
     'inquire/index.html', 'inquire/thanks.html',
     'portal-assets/tool-analytics-frame-v1.html', 'receipt-gap-review/respond.html',
+    'receipt-gap-review/month-end-receipt-worksheet.html',
 )
+RECEIPT_EXERCISE = 'receipt-gap-review/month-end-receipt-exercise.html'
+RECEIPT_WORKSHEET = 'receipt-gap-review/month-end-receipt-worksheet.html'
+RECEIPT_STUDENT_FILES = {
+    'receipt-exercise-worksheet-letter.pdf', 'receipt-exercise-worksheet-a4.pdf',
+    'example-bank-payments.csv', 'example-receipt-index.csv', 'reply-review-worksheet.csv',
+}
 
 
 class Page(HTMLParser):
@@ -52,10 +59,12 @@ class Page(HTMLParser):
         self.inline_scripts = []
         self.inline_script = None
         self.noindex = False
+        self.active_content = False
         self.feed(source)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        self.active_content |= tag in {'script', 'iframe', 'object', 'embed', 'img', 'form'}
         if self.in_head and tag not in {'html', 'head', 'base', 'title', 'meta', 'link', 'style', 'script', 'noscript', 'template'}:
             self.in_head = False
         if self.in_head and tag == 'title':
@@ -168,6 +177,15 @@ def main(root):
     for rel in NON_SEARCH_PAGE:
         if rel not in pages or not pages[rel].noindex:
             failures.add((rel, 0, '', 'expected a non-search utility page with meta noindex'))
+    instructor = pages.get(RECEIPT_EXERCISE)
+    worksheet = pages.get(RECEIPT_WORKSHEET)
+    worksheet_url = HOST + '/' + RECEIPT_WORKSHEET
+    if not instructor or not any(urljoin(HOST + '/' + RECEIPT_EXERCISE, href) == worksheet_url
+                                 for _, href in instructor.links):
+        failures.add((RECEIPT_EXERCISE, 0, worksheet_url, 'missing the public learner worksheet link'))
+    if worksheet and (worksheet.active_content or 'answer-key' in worksheet.ids
+                      or Counter(href for _, href in worksheet.links) != Counter(RECEIPT_STUDENT_FILES)):
+        failures.add((RECEIPT_WORKSHEET, 0, '', 'learner worksheet must expose only its five files, no answers or active content'))
     graph = {page: set() for page in pages}
     sources = [(rel, page.links) for rel, page in pages.items()]
     feeds = sorted((root / 'invitations').glob('*.rss'))

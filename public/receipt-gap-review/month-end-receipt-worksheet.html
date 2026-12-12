@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Month-end receipt review: learner worksheet</title>
+  <meta name="description" content="A free, printable practice exercise for bookkeepers: compare three fictional bank payments with four receipts and carry forward the unresolved amounts.">
+  <link rel="canonical" href="https://kit.chcbz.net/receipt-gap-review/month-end-receipt-worksheet.html">
+  <meta name="robots" content="noindex">
+  <style>
+    body{margin:0;background:#f5f6f8;color:#172234;font:1rem/1.5 system-ui,sans-serif}
+    main{box-sizing:border-box;width:min(100%,54rem);margin:auto;padding:1rem 1.25rem 2rem;background:#fff}
+    h1,h2,h3{line-height:1.2}
+    h1{font-size:clamp(1.65rem,5vw,2rem)}
+    h2{font-size:1.45rem}
+    h3{font-size:1rem;margin-bottom:.5rem}
+    table{width:100%;border-collapse:collapse;font-size:.93rem}
+    th,td{text-align:left;border-bottom:1px solid #c3cbd7;padding:.3rem .4rem;vertical-align:top}
+    th:last-child,td:last-child{text-align:right}
+    caption{text-align:left;padding:.4rem 0;font-weight:bold}
+    a{color:#133b80;text-underline-offset:.15em}
+    .answer{margin-top:2rem;border-top:1px solid #c3cbd7}
+    .print-note{font-size:.9rem}
+    @media(max-width:380px){main{padding-inline:.65rem}th,td{padding-inline:.18rem;overflow-wrap:anywhere}}
+    @media print{
+      @page{margin:14mm}
+      body,main{margin:0;padding:0;width:auto;background:#fff;color:#000;font-size:10.5pt;line-height:1.3}
+      .screen-only{display:none}
+      .answer{break-before:page;margin:0;border:0}
+      table,li{break-inside:avoid}
+      h1,h2,h3{break-after:avoid}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <article aria-labelledby="exercise-title">
+    <h1 id="exercise-title">Which receipts are still open at month end?</h1>
+    <p>A 10-minute exercise for bookkeepers. The records below are fictional. Amounts are in USD. Row numbers refer to the source exports, not to positions in these shorter tables.</p>
+    <p class="print-note">Prepared by Hugh Chen, Kit maintainer.</p>
+    <p class="screen-only print-note">Worksheet only. Review the two exports and use the blank spreadsheet below to record your decisions.</p>
+    <p class="screen-only">Hand out the worksheet without the answers: <a href="receipt-exercise-worksheet-letter.pdf" download>Worksheet PDF (US Letter)</a> · <a href="receipt-exercise-worksheet-a4.pdf" download>Worksheet PDF (A4)</a>.</p>
+    <table>
+      <caption>Bank payments</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">Date</th><th scope="col">Description</th><th scope="col">Debit</th></tr></thead>
+      <tbody>
+        <tr><td>18</td><td>Dec 4</td><td>Harbor Office</td><td>84.10</td></tr>
+        <tr><td>21</td><td>Dec 9</td><td>Pier Transit</td><td>34.80</td></tr>
+        <tr><td>27</td><td>Dec 14</td><td>Seabrook Parts</td><td>148.00</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption>Receipt index</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">Date</th><th scope="col">Vendor</th><th scope="col">Total</th></tr></thead>
+      <tbody>
+        <tr><td>7</td><td>Nov 28</td><td>Harbor Office</td><td>84.10</td></tr>
+        <tr><td>12</td><td>Dec 3</td><td>Harbor Office</td><td>84.10</td></tr>
+        <tr><td>16</td><td>Dec 10</td><td>Seabrook Parts</td><td>59.00</td></tr>
+        <tr><td>17</td><td>Dec 11</td><td>Seabrook Parts</td><td>89.00</td></tr>
+      </tbody>
+    </table>
+    <h2>Write the handoff</h2>
+    <ol>
+      <li>For each bank row, list candidate receipt rows, if any, and write one question you would ask the client. Do not mark a match based only on dates or amounts.</li>
+      <li>The client then sends evidence linking receipt 12 to payment 18 and covering US$59.00 of payment 27 with receipt 16. No other documents are supplied. Record supported and still-open amounts by bank row.</li>
+      <li>Verify that the supported amount plus the open amount equals the original debit on each row. Which two questions still need answers?</li>
+    </ol>
+    <p class="screen-only">Spreadsheet practice: <a href="example-bank-payments.csv" download>bank payments CSV</a> · <a href="example-receipt-index.csv" download>receipt index CSV</a> · <a href="reply-review-worksheet.csv" download>blank answer worksheet</a>.</p>
+  </article>
+</main>
+</body>
+</html>

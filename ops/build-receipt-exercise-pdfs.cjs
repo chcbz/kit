@@ -26,6 +26,7 @@ const folder=path.join(__dirname,'../public/receipt-gap-review');
         document.title=title;
       },{omit,title});
       assert.equal(await page.locator(omit).count(),0);
+      assert.equal(await page.getByText('Prepared by Hugh Chen, Kit maintainer.',{exact:true}).count(),1);
       await page.addStyleTag({content:'@media print{.answer{break-before:auto}}'});
       for(const format of ['Letter','A4']){
         const bytes=await page.pdf({format,preferCSSPageSize:true,tagged:true});
