@@ -1,5 +1,11 @@
 'use strict';
+(() => {
 const el=id=>document.getElementById(id);
+const startup=el('caption-startup-status');
+if(typeof CaptionPreflight==='undefined'){
+  if(startup)startup.textContent='The local checker could not load. Reload the page to try again.';
+  return;
+}
 let last=null, current=null, turn=0;
 let findingPage=0;
 let blockPreviewTrigger;
@@ -113,7 +119,6 @@ for(const field of limitInputs)field.oninput=()=>{
   el('limits-status').textContent=startingLimits;
   if(last)run(last.source,last.label,false,last.fileEncoding);
 };
-el('reset-limits').disabled=false;
 el('reset-limits').onclick=()=>{
   cancelProfile();
   for(const field of limitInputs)if(field.type==='checkbox')field.checked=field.defaultChecked;else field.value=field.defaultValue;
@@ -186,8 +191,14 @@ el('copy-handoff').onclick=async()=>{
     el('copy-status').textContent='Clipboard unavailable. Copy the selected text manually.';
   }
 };
-if(location.search==='?example=qa-handoff')el('demo').click();
+if(location.search==='?example=qa-handoff')run(CaptionPreflight.sample,'Example results');
 const briefExample=new URLSearchParams(location.search).get('example');
+if(location.search==='?example=srt-overlap' || location.search==='?example=srt-touching'){
+  const touching=briefExample==='srt-touching';
+  run(touching?CaptionPreflight.touchingSample:CaptionPreflight.overlapSample,
+    touching?'Fictional SRT — cues touch without overlap':'Fictional SRT — 250 ms overlap');
+}
+if(location.search==='?example=srt-nested-overlap')run(CaptionPreflight.nestedOverlapSample,'Fictional SRT — overlap with an earlier cue');
 if(briefExample==='repeated-block')run(CaptionPreflight.repeatedBlockSample,'Fictional repeated cue number — find block 2');
 if(briefExample==='delivery-encoding'){
   el('chars').value=30;el('speed').value=16;el('gap').value=150;
@@ -210,15 +221,12 @@ if(briefExample==='line-count' || briefExample==='line-count-recheck'){
   if(briefExample==='line-count')run(CaptionPreflight.lineCountSample,'Fictional lines-per-cue example');
   else run(CaptionPreflight.lineCountRevised,'Revised fictional cue — written lines only');
 }
-if(location.search==='?example=srt-overlap' || location.search==='?example=srt-touching'){
-  const touching=briefExample==='srt-touching';
-  run(touching?CaptionPreflight.touchingSample:CaptionPreflight.overlapSample,
-    touching?'Fictional SRT — cues touch without overlap':'Fictional SRT — 250 ms overlap');
-}
-if(location.search==='?example=srt-nested-overlap')run(CaptionPreflight.nestedOverlapSample,'Fictional SRT — overlap with an earlier cue');
 if(briefExample==='japanese-line' || briefExample==='japanese-wrap'){
   el('chars').value=30;el('speed').value=18;el('max-lines').value=2;
   const wrapped=briefExample==='japanese-wrap';
   run(wrapped?CaptionPreflight.japaneseWrapped:CaptionPreflight.japaneseLine,
     wrapped?'Wrapped Japanese sample — same timestamps':'Unwrapped Japanese sample — synthetic SRT');
 }
+for(const id of ['file','demo','clear-input','run','load-limits','save-limits','reset-limits'])el(id).disabled=false;
+if(startup)startup.textContent='Ready to check an SRT on this device.';
+})();

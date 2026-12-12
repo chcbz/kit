@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why an inactive WebVTT track may make no request</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#disabled-text-track</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#disabled-text-track</guid>
+      <pubDate>Sat, 12 Dec 2026 12:33:52 +0000</pubDate>
+      <description>Attach a fictional WebVTT track while it is disabled, then switch that same track to hidden mode. Chromium makes no text-track request in the first step and reads one cue in the second. This separates a track that has not been activated from a failed request. It does not play video or certify caption visibility.</description>
+      <category>File troubleshooting</category>
+    </item>
+    <item>
       <title>Why a clean SRT can still miss a one-frame sync limit</title>
       <link>https://kit.chcbz.net/caption-preflight/worked-example.html#caption-qa-vs-audio-sync</link>
       <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#caption-qa-vs-audio-sync</guid>
