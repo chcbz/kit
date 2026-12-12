@@ -28,6 +28,7 @@
   <nav aria-label="Jump to a CSV symptom">
     <h2>Find the check that matches your CSV symptom</h2>
     <ul>
+      <li><a href="#csv-cleanup-removed-row">Check which row was removed during cleanup</a></li>
       <li><a href="#csv-locale-before-type-inference">Dates, decimal amounts or leading zeros change in the preview</a></li>
       <li><a href="#php-csv-trailing-backslash">PHP reads two CSV rows as one after a trailing backslash</a></li>
       <li><a href="#csv-repeated-header-row">Column names reappear among the data rows</a></li>
@@ -113,6 +114,16 @@
   <p><strong>Have your own exports?</strong> <a href="/tools/csv-identifier-roundtrip-review/">Compare the original and re-exported CSV files</a>. Keep the original as saved, before opening and resaving it in a spreadsheet. Open both files and choose their separator, then select <strong>Find shared headings</strong>. Choose a stable key that is unchanged and unique in both exports, and a different column for the digit identifier you want to check. A shared heading is not proof of a stable key. Both files stay in your browser.</p>
   <p><a href="/tools/csv-identifier-roundtrip-review/?via=kit-csv-guide#example">Open the fictional before and after CSVs</a>. Both have three rows. A separate unchanged row key pairs them even though the column and record order changed. The code <code>0007</code> becomes <code>7</code> (before physical lines 2–3, after line 4), <code>000</code> becomes <code>0</code>, and <code>0015</code> survives. A repeated key is reported rather than paired. The review CSV contains both file positions and fixed reasons, not the identifiers; keep both originals for review.</p>
   <p id="csv-export-new-duplicate">Try the <a href="/tools/csv-identifier-roundtrip-review/fictional-collision-before.csv" download>before CSV</a> and <a href="/tools/csv-identifier-roundtrip-review/fictional-collision-after.csv" download>after CSV</a> with headings <code>row_key</code> and <code>code</code>. Both exports still have three records, but <code>0007</code> changes to <code>7</code> and now shares that string with the row already coded <code>7</code>. Expect one new group and flagged positions for both rows, including the one whose code did not change. Previously repeated identifiers do not make a new group by themselves. This checks matched rows only; it does not certify uniqueness for an entire database.</p>
+  <section aria-labelledby="csv-cleanup-removed-row">
+    <h3 id="csv-cleanup-removed-row">After CSV cleanup: check which row was removed, not just how many</h3>
+    <p>Suppose the data owner approved removing only <code>A2</code>, a duplicate of <code>A1</code> in a fictional export. Both cleaned copies have three records instead of four. One removed <code>A2</code>; the other dropped the unrelated <code>B1</code> and kept the duplicate. A row-count check accepts both.</p>
+    <p><a href="csv-cleanup-original.csv" download>Download the original CSV</a> · <a href="csv-cleanup-approved.csv" download>approved removal CSV</a> · <a href="csv-cleanup-wrong-row.csv" download>wrong removal CSV</a>.</p>
+    <ol>
+      <li>Keep the original unchanged and keep the approved removal list separate. In the <a href="/tools/csv-identifier-roundtrip-review/#identifier-before">local before/after checker</a>, open the original and one cleaned copy, select <strong>Find shared headings</strong>, and choose <code>row_key</code> as the stable key and <code>code</code> as the digit identifier.</li>
+      <li>Select <strong>Run</strong>. Both comparisons report three matched keys and one <code>only_before</code> finding in the downloaded CSV. The approved copy points to original line <strong>3</strong>; the wrong copy points to original line <strong>4</strong>. Match that line to the separately approved key in the original.</li>
+      <li>Confirm any other intended field changes separately. Similar names or shared codes are not sufficient grounds for merging records. This check does not decide which row should be removed or compare every field; it reports key coverage and the selected digit identifier.</li>
+    </ol>
+  </section>
   <section aria-labelledby="dbt-seed-identifier-readback">
     <h3 id="dbt-seed-identifier-readback">dbt seed: why a varchar declaration can still lose leading zeros</h3>
     <p>In dbt Core 1.10.15 with dbt-duckdb 1.10.0 and DuckDB 1.4.4, column <code>data_type: varchar</code> alone did not control how the seed was stored. In <a href="https://github.com/dbt-labs/dbt/discussions/17434#discussioncomment-20282686">the two-seed test</a>, both loads reported three rows. The metadata-only seed stored <code>7, 7, 12</code> as integers; configuring the seed's <code>column_types</code> preserved <code>0007, 7, 0012</code> as text.</p>
