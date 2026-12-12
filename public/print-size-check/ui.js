@@ -333,7 +333,11 @@ function render(w,h,source,sample=false) {
   selector.replaceChildren();
   data.forEach((row,i)=>selector.add(new Option(row.label,i)));
   if(pending)selector.add(new Option('Custom opening (unapplied edit)',data.length));
-  selector.value=Number(selected)<selector.options.length?selected:'2';cropPreview();
+  if(opening?.selectOnFirstReport&&!pending){
+    opening.selectOnFirstReport=false;
+    selector.value=String(data.length-1);
+  }else selector.value=Number(selected)<selector.options.length?selected:'2';
+  cropPreview();
   $('opening-draft-status').textContent=pending?'Custom opening omitted from the size guide until the edit is applied. Preset frames are still available.':'';
   $('opening-clear').hidden=!opening;
   $('framer-note').hidden=!opening;
@@ -537,4 +541,10 @@ if(location.search==='?example=a4-poster'){
   $('minimum').value='150';
   render(4961,7016,'Sample: A4 raster on a 36 × 48 inch poster',true);
   $('crop-size').value=String(previewRows.length-1);cropPreview();
+}
+if(location.search==='?size=poster-36x48'){
+  opening={width:36,height:48,unit:'in',selectOnFirstReport:true};
+  $('opening-width').value=36;$('opening-height').value=48;$('opening-unit').value='in';
+  $('minimum').value='150';
+  $('poster-target-entry').hidden=false;
 }

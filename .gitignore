@@ -35,6 +35,8 @@
 !/ops/check-srt-webvtt-result-focus.cjs
 !/ops/check-caption-startup-browser.cjs
 !/ops/check-csv-cleanup-handoff-browser.cjs
+!/ops/gimp-poster-fit-proof.py
+!/ops/check-print-source-parity-browser.cjs
 !/ops/test_sitemap_release.py
 !/ops/check-gdal-world-file-sidecar.py
 !/ops/*-fixture.cjs
