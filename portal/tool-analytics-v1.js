@@ -556,6 +556,12 @@
       record('kit_guide_sample_click');
     });
     if(captureGuide){
+      let pilotSampleClicked = false;
+      page.querySelector('#staging-pilot-report-sample')?.addEventListener('click',event=>{
+        if(!event.isTrusted||pilotSampleClicked)return;
+        pilotSampleClicked=true;
+        record('kit_pilot_sample_click');
+      });
       let draftClicked = false;
       page.querySelector('#one-path-qa-pilot a[href^="mailto:"]')?.addEventListener('click',event=>{
         if(!event.isTrusted||draftClicked)return;
@@ -566,6 +572,6 @@
   }else if(!receiptGuide&&!catalogGuide&&!promotedGuide){
     page.addEventListener('kit:real-tool-run', () => record('kit_tool_run'));
   }
-  frame.src = relay + '/kit/tool-analytics-frame-v1.html' + (captureGuide ? '?v=qa-draft1' : '');
+  frame.src = relay + '/kit/tool-analytics-frame-v1.html' + (captureGuide ? '?v=qa-sample1' : '');
   page.append(frame);
 })();
