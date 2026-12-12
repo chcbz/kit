@@ -29,6 +29,7 @@
       <li><a href="#csv-locale-before-type-inference">Dates, decimal amounts or leading zeros change in the preview</a></li>
       <li><a href="#php-csv-trailing-backslash">PHP reads two CSV rows as one after a trailing backslash</a></li>
       <li><a href="#csv-repeated-header-row">Column names reappear among the data rows</a></li>
+      <li><a href="#csv-wrong-field-count-after-multiline">Wrong field count after a quoted newline</a></li>
     </ul>
   </nav>
   <section aria-labelledby="frappe-books-import-readback">
@@ -342,6 +343,19 @@ print(explicit.field_names, explicit.rows)</code></pre>
     <p>Then <a href="/tools/csv-field-source-span-locator/?via=kit-csv-guide#example">locate field 5</a>. It starts on line 9, column 7 and ends before column 12. Field 4 crosses the line break, including its quotes. The tool does not decide whether to remove a field or rewrite the CSV. Note the numbering units before copying a column into your editor.</p>
     <p>Origin: a <a href="https://github.com/CAOShurong/evalint/issues/24#issuecomment-7441899191">synthetic reproduction in EvalInt’s public feedback issue</a>. The importer was correct to reject the extra field; this is a way to interpret its physical line diagnostic.</p>
     <p>Broken quotation is different from an extra field. Open the <a href="/tools/csv-record-physical-line-locator/fictional-closing-quote-error.csv" download>fictional malformed CSV</a> in the <a href="/tools/csv-record-physical-line-locator/#line-locator-file">record locator</a>, choose Comma, then run it. The parser stops at the character after the closing quote on line 3; the record began on line 2. The two buttons point to those lines without editing the file. An unclosed quoted field points back to where it opened, even if the parser did not see the problem until the end of the file. Neither case produces a record map.</p>
+  </section>
+  <section aria-labelledby="csv-wrong-field-count-after-multiline">
+    <h3 id="csv-wrong-field-count-after-multiline">Wrong number of CSV fields after a quoted newline: record 3 starts on line 4</h3>
+    <p>A CSV parser can read every record successfully even when a row has more fields than the header. In this fictional file, source record 2 is valid and spans physical lines 2–3. Fix or report record 3 on line 4, which has three fields rather than two. Do not split the quoted note or “correct” line 3 just to match the record number.</p>
+    <pre><code>id,note
+a,"first
+second"
+b,plain,extra</code></pre>
+    <ol>
+      <li>Open the <a href="/tools/csv-record-physical-line-locator/?via=kit-csv-guide#line-locator-file">local CSV record locator</a>, paste the sample and choose Comma. Run <code>record=2,record=3,line=3,line=4</code>. Lines 3 and 4 belong to different records. The line map reports observed field counts, not a header-schema verdict.</li>
+      <li><a href="csv-field-count-after-multiline.py" download>Download the standalone Python comparison</a> and run <code>python3 csv-field-count-after-multiline.py</code>. It checks the width against the header, records the physical start and end, then removes only the extra field as a control. No file input, dependencies or writes.</li>
+    </ol>
+    <p>The <a href="https://github.com/gohanlee/open-dev-toolkit/issues/56">public test request</a> asks that the wrong-width row be reported at physical line 4. A <a href="https://github.com/data-majster/opendemand/issues/57">different import report</a> describes losing a valid row when its quoted note crosses a newline. This comparison distinguishes those failure modes; it does not exercise either importer.</p>
   </section>
   <section aria-labelledby="csv-integer-composite-key">
     <h3 id="csv-integer-composite-key">Check whether casting just one component creates a composite-key collision</h3>
