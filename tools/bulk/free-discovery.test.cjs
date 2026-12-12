@@ -17,6 +17,20 @@ for(const t of tools.values()){
   const native=nativeXmlChecks[t.id];
   test(t.id+' example',native?{skip:'Native DOMParser exercised in '+native}:{},()=>assert.equal(run(t.id),t.expected));
 }
+test('CSV receipt banner is unverified without per-row evidence',()=>{
+  const t=tools.get('csv-import-receipt-key-tieout');
+  const input={submitted:'record_key\nprivate-01\nprivate-02',receipt:'record_key\tstatus',saved:'record_key\nprivate-01'};
+  const header='submitted_line,receipt_line,saved_line,issue_code\r\n';
+  for(const claimed of ['0','2']){
+    const snapshot={...input,claimed};
+    assert.match(t.run(snapshot),new RegExp('Banner applied: '+claimed+'\\. Not verified: no per-row receipt records'));
+    assert.match(t.run(snapshot),/Submitted line 2: NO_RECEIPT \(key present in saved result; action unknown\)\.\nSubmitted line 3: NO_RECEIPT\./);
+    assert.doesNotMatch(t.run(snapshot),/Counts (?:agree|differ)|private-/);
+    assert.equal(t.reviewCsv(snapshot),header+',,,banner_count_unverified\r\n2,,2,no_receipt\r\n3,,,no_receipt\r\n');
+  }
+  assert.equal(t.reviewCsv(input),header+'2,,2,no_receipt\r\n3,,,no_receipt\r\n');
+  assert.match(t.reviewCsv({...input,claimed:'2',receipt:input.receipt+'\nprivate-01\tcreated'}),/banner_count_mismatch/);
+});
 test('CSV Save receipt example keeps present-but-skipped separate from applied',()=>{
   const t=tools.get('csv-import-receipt-key-tieout');
   const input={claimed:'1'};

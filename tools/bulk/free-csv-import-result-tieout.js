@@ -53,8 +53,12 @@ function audit(input){
  }
  for(const [key,r] of receipt)if(!submitted.has(key)){extraReceipt++;findings.push(['',r.line,'','outside_submitted_keys']);out.push('Receipt line '+r.line+': OUTSIDE_SUBMITTED_KEYS.');}
  for(const [key,p] of saved)if(!submitted.has(key)){extraSaved++;findings.push(['','',p.line,'outside_submitted_keys']);out.push('Saved line '+p.line+': OUTSIDE_SUBMITTED_KEYS.');}
- if(raw!==''&&Number(raw)!==matchedApplied)findings.unshift(['','','','banner_count_mismatch']);
+ if(raw!==''){
+  if(!receipt.size)findings.unshift(['','','','banner_count_unverified']);
+  else if(Number(raw)!==matchedApplied)findings.unshift(['','','','banner_count_mismatch']);
+ }
  const banner=raw===''?'Banner count not supplied.':
+  !receipt.size?`Banner applied: ${raw}. Not verified: no per-row receipt records were supplied.`:
   `Banner applied: ${raw}; receipt applied for submitted keys: ${matchedApplied}.`+
    (Number(raw)===matchedApplied?' Counts agree; that alone does not prove persistence.':' Counts differ; confirm scope and meaning.');
  const text=[`Submitted keys: ${submitted.size}; applied and present: ${presentApplied}; applied but not seen: ${missingApplied}; non-applied receipts: ${nonApplied}; no receipt: ${noReceipt}.`,
