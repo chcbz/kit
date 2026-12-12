@@ -276,6 +276,8 @@
     : location.search === '?via=kit-webvtt-guide' &&
       ((id === 'srt-webvtt-export' && ['', '#example'].includes(location.hash)) ||
        (id === 'caption-preflight' && location.hash === '#caption-input-heading')) ? 'kit_webvtt_guide'
+    : id === 'zip-delivery-case-collision-review' && location.search === '?via=kit-checksum-guide' &&
+      ['', '#report-archive-case', '#expected-archive-paths'].includes(location.hash) ? 'kit_checksum_guide'
     : id === 'print-size-check' && location.search === '?example=pixel-minimum&via=kit-print-guide' && location.hash === '#pixel-target' ? 'kit_print_guide'
     : id === 'print-size-check' && /^\?example=(frame-fit|frame-crop|mat-opening)&via=designer-news$/.test(location.search) && location.hash === '#result' ? 'kit_designer_news'
     : id === 'srt-ass-alignment-marker-review' && location.search === '?via=kit-srt-upload-guide' && !location.hash ? 'kit_srt_upload_guide'

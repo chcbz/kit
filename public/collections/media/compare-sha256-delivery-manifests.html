@@ -20,6 +20,7 @@
         <p class="kicker">Media delivery · Worked example</p>
         <h1>Compare the sender’s and receiver’s SHA-256 manifests</h1>
         <p>Use this when each side already has a checksum list and you need to know which paths to review. If you have just one list and the delivered files, <a href="#verify-one-file">hash a received file locally and compare it with the expected value</a>.</p>
+        <p>Still have the original archive? <a href="/tools/zip-delivery-case-collision-review/?via=kit-checksum-guide">Open the ZIP filename checker</a> to check for conflicting names before extraction. It does not compare hashes.</p>
         <p><a href="/tools/delivery-hash-compare/#worked-example">Open the fictional delivery and select Run</a>. Kit compares the text in your browser; it does not upload either list.</p>
       </header>
       <section id="verify-one-file" aria-labelledby="verify-one-file-title">
@@ -37,7 +38,8 @@
       <section>
         <h2>Use the same starting folder and path spelling</h2>
         <p>Pair lists taken from corresponding folder roots. For example, <code>./exports/picture.mov</code> and <code>exports/picture.mov</code> are different paths to this tool, even if the operating system resolves them to the same file. An unexpected pair of missing and extra entries can be a root, spelling, case or rename issue.</p>
-        <p>Still have the original ZIP? <a href="/tools/zip-delivery-case-collision-review/#report-archive-case">Check its stored filenames for case collisions before extracting it</a>. An extractor on a case-insensitive destination may not preserve both <code>Report.csv</code> and <code>report.csv</code> as separate files. The ZIP check reads entry names locally; it does not extract, hash or verify the bytes inside.</p>
+        <p>Still have the original ZIP? <a href="/tools/zip-delivery-case-collision-review/?via=kit-checksum-guide#report-archive-case">Check its stored filenames for case collisions before extracting it</a>. An extractor on a case-insensitive destination may not preserve both <code>Report.csv</code> and <code>report.csv</code> as separate files. The ZIP check reads entry names locally; it does not extract, hash or verify the bytes inside.</p>
+        <p>No collision found, but an expected file is still absent? <a href="/tools/zip-delivery-case-collision-review/?via=kit-checksum-guide#expected-archive-paths">Compare the archive with an independent delivery checklist</a>. Use the exact path from the sender’s checklist rather than building the checklist from the ZIP. No collision does not mean every expected member is present; verify file bytes separately using the expected hashes.</p>
         <p>Each UTF-8 line needs a full 64-digit hexadecimal SHA-256 hash, then two spaces (text mode) or a space and <code>*</code> (binary mode), then the path. Blank lines are ignored but still count toward row numbers. BSD tagged output, GNU escaped filename lines and duplicate paths are not accepted. If an export uses those formats, regenerate compatible lists for ordinary paths rather than stripping characters or changing names in a spreadsheet.</p>
         <p>Compare only the currently loaded lists. If a replacement file fails to open, its side is cleared; reopen a valid UTF-8 manifest or paste the correct text before running again. The other side is kept.</p>
       </section>
@@ -57,6 +59,24 @@
         <h2 id="path-review-title">Check the paths before asking for a resend</h2>
         <p>In the fictional exercise, copy the sender list into the receiver field and add <code>./</code> before <code>mix-checklist.txt</code> on that side alone. The summary still shows one missing path and one extra path. The review note links the two physical rows because they share a listed checksum that appears only once in each manifest.</p>
         <p>Check the folder roots or ask whether the path was renamed. The note does not establish that a file moved, that the exported lists are complete, or that the bytes on disk match. Shared checksums with multiple possible files do not produce a one-to-one hint.</p>
+      </section>
+      <section id="zip-directory-case" aria-labelledby="zip-directory-case-title">
+        <h2 id="zip-directory-case-title">Different filenames can still belong to colliding folders</h2>
+        <p>Open the <a href="/tools/zip-delivery-case-collision-review/?via=kit-checksum-guide#report-archive-case">ZIP filename checker</a>, expand <strong>Paste or inspect delivery names</strong>, and paste these two fictional paths with the other fields empty:</p>
+        <pre><code>Docs/A.txt
+docs/B.txt</code></pre>
+        <p>No complete file path repeats. The checker nevertheless flags lines 2 and 1 because the implied parent directories have the same comparison key. A case-insensitive destination may combine the folder trees, not necessarily overwrite either file. Use one agreed directory spelling and check references to both files. This is not an extraction or checksum test.</p>
+        <h3>Download four ZIP fixtures with expected findings</h3>
+        <p>Keep the destination and expected-path fields empty. Open each ZIP with the local delivery picker, or list its stored member names with <code>unzip -Z1</code>. None of these tests requires extracting files.</p>
+        <ul>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-report-folder-alias.zip" download>Parent-directory alias</a> — <code>Docs/A.txt</code> and <code>docs/B.txt</code>; expect <code>folded_directory_path</code>, archive lines 2 and 1.</li>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-report-folder-control.zip" download>Parent-directory control</a> — both files use <code>Docs/</code>; expect zero findings.</li>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-report-conflict.zip" download>Full-path alias</a> — <code>orders/day.csv</code> and <code>orders/Day.csv</code>; expect <code>folded_file_path</code>, archive lines 2 and 1.</li>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-report-control.zip" download>Full-path control</a> — the second name is <code>orders/day-alt.csv</code>; expect zero findings.</li>
+        </ul>
+        <p><a href="zip-filename-portability-fixtures.sha256" download>Download the SHA-256 manifest for all four ZIPs</a>. In a directory containing the downloads under their original names, run <code>sha256sum -c zip-filename-portability-fixtures.sha256</code> to confirm you have the same archive bytes. A matching hash does not mean the archive has no filename findings.</p>
+        <p>The payload bytes are unchanged within each pair. These small synthetic fixtures distinguish two filename portability cases; they do not certify an extractor, destination filesystem or archival package.</p>
+        <p>The <a href="https://github.com/AtlasOfLivingAustralia/ux-ui/issues/603">Atlas of Living Australia’s directory-case report</a> documents missing content across Linux and case-insensitive macOS processing. The two paths above are fictional and do not reproduce its deployment.</p>
       </section>
       <section id="checksum-copy-counts" aria-labelledby="checksum-copy-counts-title">
         <h2 id="checksum-copy-counts-title">Equal file counts can hide a missing copy</h2>
@@ -110,6 +130,7 @@
       </section>
       <section id="object-and-archive-readback" aria-labelledby="object-and-archive-title">
         <h2 id="object-and-archive-title">Check the transport and archive fields separately from the digest</h2>
+        <p><a href="#zip-directory-case">Download the four ZIP filename portability fixtures and compare the expected findings</a>.</p>
         <p>A 70,000,000,000-byte object would need more than 10,000 parts at 5 MiB each. <a href="/tools/s3-multipart-uniform-part-plan/#example">Try the size plan</a> and, if completing with additional checksums, <a href="/tools/s3-checksummed-part-number-review/#example">compare part numbers in their proposed completion order</a>. Neither check sends a request to storage.</p>
         <p>A single gzip member whose payload expands to 4 GiB plus eight bytes legitimately stores <code>08 00 00 00</code> in its ISIZE field. <a href="/tools/gzip-member-isize-readback/#example">Try the size wrap example</a>; compare CRC and actual decompression separately. If the problem is a path or timestamp instead, <a href="/tools/ustar-path-field-split-review/#example">check the ustar field split</a> or <a href="/tools/zip-dos-modified-time-readback/#example">decode the ZIP legacy time words</a> without inventing a timezone.</p>
         <p id="ustar-equal-bytes"><a href="/tools/ustar-path-field-split-review/#equal-byte-paths">Compare two UTF-8 paths of exactly 256 bytes</a>. The path that splits at 155/100 fits; the one that splits at 154/101 does not, because the delimiter byte separates fixed fields. GNU tar 1.30 wrote only the first in ustar mode. A successful archive in another mode does not establish plain ustar compatibility.</p>

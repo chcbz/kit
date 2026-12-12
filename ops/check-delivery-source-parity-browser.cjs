@@ -195,6 +195,15 @@ const origin = 'https://kit.chcbz.net';
       for(const id of ['a1-a2-photo-print','gimp-poster-fit-proof'])
         assert.ok(await page.locator('a[href="/print-size-check/metric-frame-guide.html#'+id+'"]').isVisible());
     }
+    await open(tool('soft-404-evidence-check')+'#example');
+    await run();
+    const repair=field('tool-result').getByRole('link',{name:/Decide whether to redirect/});
+    assert.ok(await repair.isVisible());
+    const [repairPage]=await Promise.all([page.waitForEvent('popup'),repair.click()]);
+    await repairPage.waitForURL(origin+'/collections/commerce/soft-404-after-migration.html#repair');
+    await repairPage.locator('#repair').waitFor();
+    await repairPage.close();
+    assert.ok(await field('tool-result').isVisible());
     assert.deepEqual(missing,[]);
     console.log('Staged tool paths, pilot navigation, and invitation downloads passed at 360px without reaching any external collector or analyzed URL.');
   } finally { await browser.close(); }
