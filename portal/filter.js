@@ -104,6 +104,16 @@
    'Reproduce a CSV record swallowed by PHP’s backslash escape','复现 PHP CSV 反斜杠吞行（英文）',
    [],q=>/\bfgetcsv\b/.test(q)?(/\b(?:backslash|escape)\b|反斜杠|转义/.test(q)&&/\b(?:row|rows|record|records|trailing|ends)\b|吞|少|下一行|末尾/.test(q)):
     /\bphp\b/.test(q)&&/\bcsv\b/.test(q)&&/\bbackslash\b|反斜杠/.test(q)&&/\b(?:trailing|literal|row|rows|record|records|ends)\b|吞|少|下一行|末尾/.test(q)],
+  ['/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter',
+   'Compare CSV and TSV when a quoted tab splits an import preview','对照 CSV 与 TSV，检查引号内的制表符导致错列（英文）',
+   [],q=>/\bcsv\b/.test(q)&&(
+    /\b(?:quoted tabs?|tabs? inside (?:a |the )?quoted (?:field|cell|note))\b/.test(q)&&
+    /\b(?:clipboard|paste\w*|preview\w*|delimit\w*|split\w*|misread\w*|tsv)\b/.test(q)||
+    /引号.{0,10}(?:制表符|\btab\b)/.test(q)&&/错列|分隔|拆列|剪贴板|粘贴|\btsv\b/.test(q))],
+  ['/tools/idml-document-page-size-review/#read-idml-page-bounds',
+   'Read page width and height from IDML without opening InDesign','不用打开 InDesign，读取 IDML 页面的宽度与高度（英文）',
+   [],q=>/\bidml\b/.test(q)&&/\b(?:page (?:bounds|size|dimensions)|geometricbounds)\b|页面尺寸|页尺寸|页面宽高/.test(q)&&
+    /\bwithout (?:opening |using )?indesign\b|\b(?:by hand|designmap)\b|(?:不用|无需|不打开).{0,12}indesign|手算/.test(q)],
   ['/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview',
    'Check quoted empty CSV records that disappear in a preview','核对 CSV 预览中消失的引号空记录（英文）',
    [],q=>/\bcsv\b/.test(q)&&/\b(?:opencode|preview\w*)\b|预览/.test(q)&&

@@ -20,6 +20,9 @@ const fixtures=[
  ['commerce','PHP CSV trailing backslash swallows next row','PHP CSV 反斜杠吞掉下一行','/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash'],
  ['commerce','OpenCode CSV preview skips quoted empty single-column records','CSV 单列预览漏掉双引号空值','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'],
  ['commerce','CSV preview drops quoted empty fields','CSV 预览时引号包裹的空字段被跳过','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-empty-preview'],
+ ['commerce','CSV with a quoted tab is misread as TSV','CSV 引号内的制表符被当分隔符','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter'],
+ ['commerce','CSV clipboard preview splits tabs inside a quoted note','CSV 粘贴后引号内的制表符导致错列','/collections/commerce/spreadsheet-export-readback.html#csv-quoted-tab-delimiter'],
+ ['print','Read IDML page dimensions without opening InDesign','不用 InDesign 读取 IDML 页面尺寸','/tools/idml-document-page-size-review/#read-idml-page-bounds'],
  ['commerce','Moodle question bank import spot check','Moodle 题库导入怎么抽查','/collections/commerce/questionnaire-full-page-capture-handoff.html#question-bank-import-sample'],
  ['commerce','commission import totals match but a receipt is missing','佣金导入总额一致却少一笔','/collections/commerce/questionnaire-full-page-capture-handoff.html#commission-import-acceptance'],
  ['commerce','Where is the Shopify monthly reconciliation report PDF?','Shopify 月度对账报告 PDF 在哪里','/collections/commerce/shopify-sales-payout-bank-check.html#monthly-reconciliation-report'],
@@ -89,6 +92,10 @@ const fixtures=[
   for(const query of ['CSV preview','CSV quoted empty','CSV preview skips physically blank lines','PostgreSQL COPY CSV quoted empty string NULL marker','CSV 预览少了空白行','bank CSV import missing a transaction']){
    await page.getByRole('searchbox').fill(query);
    assert.equal(await page.locator('#related-worked-guides a[href$="#csv-quoted-empty-preview"]').count(),0,query);
+  }
+  for(const query of ['CSV needs a tab delimiter','TSV tab inside quoted field','CSV preview drops quoted empty fields','CSV 引号里有空行','IDML page size check','export INDD to IDML without opening InDesign']){
+   await page.getByRole('searchbox').fill(query);
+   assert.equal(await page.locator('#related-worked-guides a:is([href$="#csv-quoted-tab-delimiter"],[href$="#read-idml-page-bounds"])').count(),0,query);
   }
   for(const query of ['SRT','SRT missing blank line between cues','SRT whitespace separator','WebVTT blank line inside a cue','SRT timing shifted after editing','SRT 字幕缺少分隔空行','SRT 字幕条目之间有空行','CSV 引号内多了空行']){
    await page.getByRole('searchbox').fill(query);
