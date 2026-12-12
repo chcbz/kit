@@ -30,6 +30,7 @@
 <li><a href="#cloudflare-bulk-redirect-csv">Cloudflare Bulk Redirects: upload CSV vs. launch worksheet</a></li>
 <li><a href="#cloudflare-redirect-shadow">Cloudflare subpath redirects: keep an active child page live</a></li>
 <li><a href="#redirect-inventory-acceptance">Verify that every approved old URL is in the handoff</a></li>
+<li><a href="#redirect-section-bookmark">Verify where a bookmarked section actually lands</a></li>
 </ul>
 </nav>
 </header>
@@ -38,6 +39,19 @@
 <p>On a site you are authorized to test, open the Network panel, enable Preserve log and load the old path. Record the first status, the last document’s URL and its GET status. Inspect the final document and not a script, an image, or the HEAD response. If Google reported the issue, use the same URL in <a href="https://support.google.com/webmasters/answer/9012289">Search Console URL Inspection</a> and distinguish the live test from Google's earlier crawl.</p>
 <p>Capture the final suspect page, a known nonexistent path under the same route family, and a known working page. Keep the locale, login state and capture method the same. If a JavaScript app renders content after load, compare the rendered main text from all three instead of comparing one rendered page with two raw app shells.</p>
 <p>If your saved page yields more than 10,000 characters of extracted text, the checker keeps the existing field and does not silently shorten the new capture. Paste comparable sections that include the specific error or expected content. Avoid comparing only a shared introduction or app shell.</p>
+</section>
+<section id="redirect-section-bookmark" aria-labelledby="redirect-section-bookmark-title">
+<h2 id="redirect-section-bookmark-title">A successful redirect can still lose the bookmarked section</h2>
+<p>For a visitor opening <code>/old#shipping</code>, the server receives <code>/old</code>, not <code>#shipping</code>. With a 3xx <code>Location</code> that has no fragment, the browser can carry <code>#shipping</code> to the destination. An explicit fragment replaces it. The final page can still return 200 when the inherited ID no longer exists. See <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.2">RFC 9110, Location</a>.</p>
+<p><a href="redirect-fragment-readback.cjs" download>Download the loopback-only fixture</a>. Run <code>node redirect-fragment-readback.cjs</code> (Node.js 18 or later) and open the four printed example links in a browser; stop with Ctrl+C. No account, live store or external URL is used.</p>
+<p>All four final documents return 200:</p>
+<dl>
+<dt><code>/inherit#shipping</code></dt><dd>The response says <code>Location: /help</code>. The browser inherits <code>#shipping</code> and finds that section.</dd>
+<dt><code>/replace#shipping</code></dt><dd><code>Location: /help#delivery</code> replaces <code>#shipping</code> with <code>#delivery</code>.</dd>
+<dt><code>/clear#shipping</code></dt><dd><code>Location: /help#</code> supplies an explicitly empty fragment. No section is targeted.</dd>
+<dt><code>/inherit#packing</code></dt><dd><code>Location: /help</code> preserves <code>#packing</code>, but the new page has no matching ID.</dd>
+</dl>
+<p>Before signing off a migration, open a real old bookmark in a browser on a site you’re authorized to test. Record both the actual final URL and whether it targets the intended section. A status checker cannot confirm which section the visitor reached. If only some old fragments changed, do not force the same replacement anchor on every visit without checking which bookmarks the rule affects.</p>
 </section>
 <section id="fictional">
 <h2>2. Try the three files without crawling a real store</h2>

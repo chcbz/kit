@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Four 301-to-200 responses, four different bookmark outcomes</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-section-bookmark</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#redirect-section-bookmark</guid>
+      <pubDate>Sat, 12 Dec 2026 14:18:07 +0000</pubDate>
+      <description>A localhost-only browser exercise separates inherited, replaced, explicitly cleared and missing section bookmarks. All final pages return 200. Compare the final fragment and the actual target before signing off a migration.</description>
+      <category>Cutover QA</category>
+    </item>
+    <item>
       <title>Make one Shopify redirect decision from two rows in a ticket</title>
       <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#choose-csv</link>
       <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#choose-csv</guid>
