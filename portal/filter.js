@@ -132,6 +132,15 @@
   ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-variant-pos-readback',
    'Check FIT and DNP references in a KiCad variant position export','核对 KiCad 变体贴装文件里的应装和不装位号（英文）',
    ['kicad variant pos still includes dnp','kicad variant position export missing fitted parts','kicad 变体贴装仍有不装元件','kicad 变体 pos 漏了应装元件']],
+  ['/print-size-check/collection-guide-sample.html#scope',
+   'Ask about a US$15 buyer-facing print size guide for up to 10 artworks','咨询 15 美元买家印刷尺寸说明（最多 10 件已有作品，英文）',
+   [],q=>!/\b(?:free|diy|template|widget|install|resize|design)\b|免费|自己|模板|插件|改尺寸|设计/.test(q)&&
+     /\b(?:hire|paid|quote|fixed price)\b|找人|付费|报价/.test(q)&&
+     /\b(?:wall art|artworks?)\b|挂画|画作|作品/.test(q)&&
+     /\b(?:buyer facing (?:print )?size guide|listing print size guide)\b|买家印刷尺寸说明|商品页印刷尺寸说明/.test(q)],
+  ['/print-size-check/collection-guide-sample.html#choose-guide-format',
+   'Download a free buyer print-size note for your listing','下载免费商品页买家印刷尺寸说明模板（英文）',
+   ['free buyer print size note for wall art','free wall art listing buyer size guide template','免费挂画买家印刷尺寸说明模板','免费商品页买家印刷尺寸说明']],
   ['/print-size-check/collection-guide-sample.html#worksheet-brief',
    'Open a print dimensions CSV with semicolons and decimal commas','打开分号分隔、小数逗号的印刷尺寸表（英文）',
    ['print dimensions csv with semicolons','print size worksheet decimal comma','印刷尺寸表 分号 csv','印刷尺寸表用小数逗号']],
