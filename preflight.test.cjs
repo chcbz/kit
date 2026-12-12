@@ -75,6 +75,25 @@ test('dot segments, including encoded dots, require review rather than clean or 
 test('embedded newlines do not shift record numbering, blank lines still count',()=>{
   assert.deepEqual(run('"/one\ntwo",/a\n\n/x,/x').issues.map(r=>r.record),[4,2]);
 });
+test('a combined map with a repeated header stops before reporting or paid review',()=>{
+  assert.throws(()=>run('/old-a,/pages/a\nRedirect from,Redirect to\n/old-b,/pages/b'),
+    /^Error: Record 3 repeats the CSV header\. Keep a single header as the first record, then reopen the combined map\. No partial report\.$/u);
+  assert.deepEqual(run('/old-a,/pages/a\n/old-b,/pages/b'),{count:2,issues:[]});
+});
+test('repeated headers match the entire logical record, with case, whitespace and BOM normalized',()=>{
+  const header='\uFEFFRedirect to,Note,Redirect from\r\n';
+  const data='"/a,b","two\nlines",/old\r\n\r\n';
+  assert.throws(()=>check(header+data+'"\uFEFF Redirect TO ","NOTE"," redirect FROM "'),/Record 4 repeats the CSV header/u);
+  assert.deepEqual(check(header+data+'/target,Note,/another').issues,[]);
+  assert.equal(check(header+data+'Redirect to,different note,Redirect from').count,2);
+});
+test('comparison rejects a repeated header on either side with the correct label',()=>{
+  const {compare}=require('./public/redirect-desk/preflight.js');
+  const clean='Redirect from,Redirect to\n/a,/b';
+  const broken=clean+'\nRedirect from,Redirect to';
+  assert.throws(()=>compare(broken,clean),/Baseline: Record 3 repeats the CSV header/u);
+  assert.throws(()=>compare(clean,broken),/Revised map: Record 3 repeats the CSV header/u);
+});
 test('malformed CSV, missing or ambiguous headers, no rows, or oversized file',()=>{
   for(const s of ['a,b\n/x,/y','Redirect from,Redirect from,Redirect to','Redirect from,Redirect to','Redirect from,Redirect to\n"/x,/y','a'.repeat(2097153)]) assert.throws(()=>check(s));
 });

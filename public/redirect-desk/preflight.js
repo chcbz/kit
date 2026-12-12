@@ -155,7 +155,12 @@ const RedirectQA = (() => {
         throw Error('Expected one “Redirect from” and one “Redirect to” column in the first record.');
       return i;
     };
-    return {header,body,a:at('redirect from'),b:at('redirect to')};
+    const a=at('redirect from'),b=at('redirect to');
+    const repeated=body.findIndex(cells=>
+      cells.length===cols.length && cells.every((cell,i)=>cell.trim().toLowerCase()===cols[i]));
+    if (repeated!==-1)
+      throw Error('Record '+(repeated+2)+' repeats the CSV header. Keep a single header as the first record, then reopen the combined map. No partial report.');
+    return {header,body,a,b};
   }
   function check(input) {
     const {header,body,a,b}=readMap(input);
