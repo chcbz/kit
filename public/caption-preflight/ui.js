@@ -342,5 +342,10 @@ if(briefExample==='japanese-line' || briefExample==='japanese-wrap'){
 }
 for(const id of ['file','demo','clear-input','run','load-limits','save-limits','reset-limits'])el(id).disabled=false;
 showActiveRules();
+function openSavedLimits(){
+  if(location.hash==='#reusable-limits')el('reusable-limits').open=true;
+}
+openSavedLimits();
+window.addEventListener('hashchange',openSavedLimits);
 if(startup)startup.textContent='Ready to check an SRT on this device.';
 })();

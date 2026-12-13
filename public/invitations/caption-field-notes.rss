@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why did the same SRT drop from three findings to two?</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#reuse-limits</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#reuse-limits</guid>
+      <pubDate>Sun, 13 Dec 2026 17:06:41 GMT</pubDate>
+      <description>Try a two-cue SRT with the supplied limits file. Raise the reading-speed cap from 16 to 24 characters per second, then restore the brief. Compare the changed rules before treating a lower finding count as an edit.</description>
+      <category>SRT delivery</category>
+    </item>
+    <item>
       <title>Does the caption disappear when you turn off the track?</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#classroom-starter</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#classroom-starter</guid>
