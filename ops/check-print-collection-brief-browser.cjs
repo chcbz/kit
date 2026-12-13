@@ -26,6 +26,21 @@ const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sa
    assert.ok(box&&box.y>=0&&box.y+box.height<=568,'worksheet action outside mobile first screen');
   }
   assert.equal(await mobilePicker.isEnabled(),true);
+  await p.locator('#collection-paste-panel summary').click();
+  const paste=p.locator('#collection-paste'),check=p.locator('#collection-check-paste');
+  const header=(await (await p.request.get(site+'/print-size-check/collection-dimensions-template.csv')).text()).split(/\r?\n/)[0].replaceAll(',','\t');
+  assert.equal(await p.locator('#collection-header').inputValue(),header);
+  await paste.fill(header+'\nPrivate label\t2400\t3000\t20,32\t25,4\tcm');
+  await check.click();
+  assert.match(await p.locator('#collection-fit-rows').innerText(),/Selection line 2: exact aspect ratio; filling the print reaches/);
+  assert.doesNotMatch(await p.locator('#collection-brief-text').inputValue(),/Private/);
+  assert.equal(await p.locator('#collection-brief-continue').isEnabled(),true);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await paste.fill('wrong');
+  assert.equal(await p.locator('#collection-brief-continue').isDisabled(),true);
+  assert.equal(await p.locator('#collection-fit-download').isDisabled(),true);
+  await check.click();
+  assert.match(await p.locator('#collection-brief-status').innerText(),/headers/);
   await noCsv.focus();
   await p.keyboard.press('Enter');
   await p.waitForURL(site+target);

@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Digital Wall Art Print Size Guide: Seller Example and CSV | Kit</title>
-  <meta name="description" content="See how a wall art listing maps frame sizes to buyer downloads. Check up to 50 artworks locally for free; the optional US$15 guide covers up to 10.">
+  <meta name="description" content="Paste dimensions from Excel or Google Sheets, or open a CSV. Check crop and 300 PPI for up to 50 wall art prints locally. See a sample buyer size guide.">
   <link rel="canonical" href="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Kit / CHCBZ">
   <meta property="og:url" content="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <meta property="og:title" content="Digital Wall Art Print Size Guide: Seller Example and CSV | Kit">
-  <meta property="og:description" content="See how a wall art listing maps frame sizes to buyer downloads. Check up to 50 artworks locally for free; the optional US$15 guide covers up to 10.">
+  <meta property="og:description" content="Paste dimensions from Excel or Google Sheets, or open a CSV. Check crop and 300 PPI for up to 50 wall art prints locally. See a sample buyer size guide.">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -18,8 +18,8 @@
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools and worked examples">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="collection-brief.js?v=print-report-1"></script>
-  <script defer src="collection-brief-ui.js?v=print-report-2"></script>
+  <script defer src="collection-brief.js?v=print-sheet-1"></script>
+  <script defer src="collection-brief-ui.js?v=print-sheet-1"></script>
 </head>
 <body><main data-kit-id="print-collection-offer">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=print-worksheet1"></script>
@@ -27,7 +27,7 @@
   <header>
     <p class="kicker">Fictional delivery sample · Digital wall art</p>
     <h1>A print size guide you can put on a listing.</h1>
-    <p>Check <a href="#worksheet-brief">up to 50 artworks from a dimensions CSV</a> for free and download the results. The optional <strong>US$15 manual pilot</strong> turns dimensions for up to ten artworks into one English guide for your buyers. Here’s what the finished text looks like.</p>
+    <p>Check <a href="#worksheet-brief">up to 50 artworks from a spreadsheet or CSV</a> for free and download the results. The optional <strong>US$15 manual pilot</strong> turns dimensions for up to ten artworks into one English guide for your buyers. Here’s what the finished text looks like.</p>
     <p>Use it for artwork you already have. The pilot does not create or resize files, build packaging, or certify them as print-ready.</p>
     <p><a class="cta" href="#scope">Check fit and ask about the US$15 guide</a> · <a href="#choose-guide-format">Already know which files fit? Use the free note</a></p>
   </header>
@@ -86,6 +86,15 @@
       <p>Starting from scratch? <a id="collection-start-template" href="collection-dimensions-template.csv" download>Download the editable CSV template</a>. Replace the fictional rows with your own file dimensions.</p>
       <p><label for="collection-worksheet">Open dimensions worksheet CSV</label><br><input type="file" id="collection-worksheet" accept=".csv,text/csv" disabled></p>
       <p>No worksheet? <a id="collection-blank-inquiry" href="/inquire/?tool=print-size-check">Ask about the US$15 guide without a CSV</a> (up to 10 artworks, no payment to inquire).</p>
+      <details id="collection-paste-panel" hidden>
+        <summary>Paste from Excel or Google Sheets instead</summary>
+        <p>Copy all six columns including the template header. Keep the last three cells blank if you have no target size. Line 1 is the header in your pasted selection.</p>
+        <label for="collection-header">Need the header? Select and copy this row into cell A1.</label>
+        <textarea readonly id="collection-header" rows="2" wrap="off" style="display:block;width:100%;box-sizing:border-box">Artwork label&#9;Pixel width&#9;Pixel height&#9;Requested print width&#9;Requested print height&#9;Print unit (in or cm)</textarea>
+        <label for="collection-paste">Worksheet rows (tab-separated or CSV)</label>
+        <textarea id="collection-paste" rows="5" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" style="display:block;width:100%;box-sizing:border-box"></textarea>
+        <button type="button" id="collection-check-paste" disabled>Check pasted rows locally</button>
+      </details>
       <noscript><p>The local CSV check needs JavaScript. You can still open the blank inquiry or use the worksheet offline.</p></noscript>
       <details>
         <summary>CSV format and what the checker measures</summary>
@@ -97,7 +106,7 @@
         <h4>Private preview: ratio and 300 PPI when filling</h4>
         <p id="collection-fit-totals"></p>
         <button id="collection-fit-download" type="button" disabled>Download size checks (CSV)</button>
-        <p>Match results by the starting line in your original CSV. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
+        <p>Match results by the starting line in your CSV or pasted selection. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
         <ul id="collection-fit-rows"></ul>
         <p>The list above shows only rows with a requested size. This is not a print proof and does not check the lab’s own target, bleed or actual sharpness. No rows, exact requested sizes or findings are carried into the inquiry.</p>
       </div>

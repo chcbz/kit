@@ -10,9 +10,10 @@
   if(!text||text.length>16000||text.includes('\0'))throw Error('Use a UTF-8 worksheet no larger than 16,000 characters.');
   // The exact worksheet header chooses the delimiter; commas in data never do.
   const firstLine=text.slice(0,text.indexOf('\n')<0?text.length:text.indexOf('\n'));
-  const leadingLine=firstLine.split(';');
+  const separator=firstLine.includes('\t')?'\t':';';
+  const leadingLine=firstLine.split(separator);
   const delimiter=leadingLine.length===header.length&&header.every((label,i)=>
-   leadingLine[i]===label||leadingLine[i]==='"'+label+'"')?';':',';
+   leadingLine[i]===label||leadingLine[i]==='"'+label+'"')?separator:',';
   const rows=[];let row=[],cell='',state=0,start=1,line=1;
   const field=()=>{row.push(cell);cell='';state=0;};
   const record=()=>{field();if(row.some(s=>s.trim()))rows.push({row,line:start});row=[];};
@@ -37,7 +38,7 @@
    throw error;
   }
   const w=[],h=[],seen=new Set(),units=new Set(),preview=[],lines=[];
-  const decimalSize=s=>delimiter===';'?s.replace(',','.'):s;
+  const decimalSize=s=>delimiter!==','?s.replace(',','.'):s;
   const printSize=s=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(s)&&Number(s)>0;
   const thousandths=s=>{const [whole,fraction='']=s.split('.');return Number(whole)*1000+Number(fraction.padEnd(3,'0'));};
   for(const {row:r,line:n} of body){

@@ -19,26 +19,48 @@
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  });
  file.disabled=false;
- file.addEventListener('change',async event=>{
-  const now=++current,pick=file.files?.[0];data=null;button.disabled=true;
+ const paste=document.getElementById('collection-paste'),check=document.getElementById('collection-check-paste');
+ function reset(){
+  ++current;data=null;button.disabled=true;
   preview.hidden=true;rows.replaceChildren();report='';
   if(download)download.disabled=true;
   if(totals)totals.textContent='';
   textBox.value='';review.hidden=true;fallback.hidden=true;overLimit.hidden=true;
+  status.textContent='';
+ }
+ if(paste&&check){
+  document.getElementById('collection-paste-panel').hidden=false;
+  paste.addEventListener('input',()=>{
+   reset();file.value='';check.disabled=!paste.value.trim();
+  });
+  check.addEventListener('click',event=>{
+   reset();file.value='';run(event,null,paste.value);
+  });
+ }
+ file.addEventListener('change',event=>{
+  reset();
+  if(paste&&check){paste.value='';check.disabled=true;}
+  const pick=file.files?.[0];
   if(!pick){status.textContent='No worksheet selected.';return;}
+  run(event,pick);
+ });
+ async function run(event,pick,text){
+  const now=current;
   status.textContent='Reading the worksheet locally…';
   try{
-   if(pick.size>64003)throw Error('Use a small UTF-8 dimensions worksheet.');
-   const bytes=await pick.arrayBuffer();
-   if(now!==current)return;
-   const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   if(pick){
+    if(pick.size>64003)throw Error('Use a small UTF-8 dimensions worksheet.');
+    const bytes=await pick.arrayBuffer();
+    if(now!==current)return;
+    text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+   }
    const parsed=api.summarize(text);
    const {count,data:brief,exampleRows,preview:findings}=parsed;
    const summary=brief?api.format(brief):count+' artworks checked locally. The US$15 pilot covers up to 10 artworks; this worksheet can’t be carried into an inquiry.';
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
    for(const {line,sameShape,fillAt300} of findings){
     const row=document.createElement('li');
-    row.textContent='CSV line '+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
+    row.textContent=(pick?'CSV line ':'Selection line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
     rows.append(row);
    }
@@ -60,7 +82,7 @@
    status.textContent=e.message;
    overLimit.hidden=e.code!=='COLLECTION_LIMIT';
   }}
- });
+ }
  button.addEventListener('click',()=>{
   if(!data)return;
   try{

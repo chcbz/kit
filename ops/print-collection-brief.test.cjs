@@ -66,3 +66,11 @@ test('report uses physical starting lines and fixed flags even with missing size
  assert.equal(api.reportCsv(parsed),'csv_start_line,aspect_ratio,fill_300_ppi\r\n2,exact,meets\r\n5,no_size,not_checked\r\n6,crop_or_borders,below\r\n');
  assert.throws(()=>api.reportCsv({...parsed,lines:['=private']}),/Invalid CSV line/);
 });
+test('spreadsheet clipboard preserves decimal commas, row offsets and private names',()=>{
+ const tsv=head.replaceAll(',','\t');
+ const parsed=api.summarize(tsv+'\r\n"Private, A\nB"\t2400\t3000\t20,32\t25,4\tcm\r\nOther\t3000\t4000\t\t\t');
+ assert.deepEqual(parsed.lines,[2,4]);
+ assert.deepEqual(parsed.preview,[{line:2,sameShape:true,fillAt300:true}]);
+ assert.doesNotMatch(JSON.stringify(parsed)+api.reportCsv(parsed),/Private|Other/);
+ assert.throws(()=>api.summarize(tsv+'\nA\t2400\t3000\t10\tin'),/Line 2/);
+});
