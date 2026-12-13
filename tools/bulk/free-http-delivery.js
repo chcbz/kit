@@ -660,12 +660,57 @@ function auditHreflang({urls}){
  return ['Pages: '+pages.size+'; missing self: '+selfMissing+'; missing return: '+noReturn+'; return/target label review: '+wrongLabel+'; not verified: '+unverified+'; conflicting labels: '+conflicting+'.',
   ...findings,'Saved annotations only. Page numbers follow first appearance. Does not fetch targets or verify indexing.'].join('\n');
 }
+async function readHreflangBatch(files,stale=()=>false){
+ const limit=2097152;
+ if(!files.length||files.length>20||files.some(f=>!f.size)||files.reduce((n,f)=>n+f.size,0)>limit)
+  throw Error('Choose 1–20 nonempty sitemap files totaling at most 2 MiB.');
+ const seen=new Set(),rows=[hreflangHeader];
+ let remaining=limit;
+ for(const [i,file] of files.entries()){
+  const bytes=await file.arrayBuffer();
+  if(stale())return '';
+  const magic=new Uint8Array(bytes,0,Math.min(bytes.byteLength,2));
+  let stream=new Blob([bytes]).stream();
+  if(magic[0]===31&&magic[1]===139){
+   if(!globalThis.DecompressionStream)throw Error('Decompress gzip locally before opening these files.');
+   stream=stream.pipeThrough(new DecompressionStream('gzip'));
+  }
+  const reader=stream.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+  let xml='';
+  try{
+   for(;;){
+    const {done,value}=await reader.read();
+    if(stale())return '';
+    if(done)break;
+    remaining-=value.byteLength;
+    if(remaining<0)throw Error();
+    xml+=decoder.decode(value,{stream:true});
+   }
+   xml+=decoder.decode();
+  }catch{
+   throw Error(remaining<0?'Combined XML exceeds 2 MiB after decompression.':'File '+(i+1)+': check UTF-8 encoding and gzip integrity.');
+  }finally{void reader.cancel().catch(()=>{});}
+  try{appendHreflangUrlset(xml,rows,seen);}
+  catch(error){throw Error('File '+(i+1)+': '+error.message);}
+ }
+ return checkedHreflangRows(rows);
+}
+function checkedHreflangRows(rows){
+ const result=rows.join('\n');
+ auditHreflang({urls:result});
+ return result;
+}
 function readHreflangUrlset(xml){
+ const rows=[hreflangHeader];
+ appendHreflangUrlset(xml,rows,new Set());
+ return checkedHreflangRows(rows);
+}
+function appendHreflangUrlset(xml,rows,seen){
  if(/<!DOCTYPE|<!ENTITY/i.test(xml))throw Error('Use standard sitemap XML without a document type or custom entities.');
  const doc=new DOMParser().parseFromString(xml,'application/xml'),root=doc.documentElement;
  const ns='http://www.sitemaps.org/schemas/sitemap/0.9',xhtml='http://www.w3.org/1999/xhtml';
  if(root?.localName!=='urlset'||root.namespaceURI!==ns)throw Error('Open one well-formed sitemap urlset file, not a sitemap index.');
- const rows=[hreflangHeader],seen=new Set();
+ const before=seen.size;
  for(const entry of root.children){
   if(entry.namespaceURI!==ns)continue;
   if(entry.localName!=='url')throw Error('Unexpected sitemap element in the urlset.');
@@ -685,9 +730,7 @@ function readHreflangUrlset(xml){
   if(!links)rows.push(url+'\t\t');
   if(rows.length>2001)throw Error('Use a set of related pages with up to 2,000 declaration rows.');
  }
- const result=rows.join('\n');
- auditHreflang({urls:result});
- return result;
+ if(seen.size===before)throw Error('Supply at least one page in each sitemap.');
 }
 const sitemapIndexSample={
  index:'https://shop.example/sitemaps/index.xml',
@@ -981,7 +1024,8 @@ globalThis.KitPack=[
    zhDesc:'打开多语言 sitemap，区分 hreflang 缺少双向回链、缺少自引用与目标不在当前核对范围。不请求网页。',
    evidence:['https://developers.google.com/search/docs/specialty/international/localized-versions','https://github.com/GSA/px-benefit-finder/issues/1032','https://github.com/wagtail/guide/issues/525'],
    fields:[['urls','Saved annotation TSV: page_url, hreflang, alternate_url',hreflangSample,'area']],
-   readSitemapUrlset:readHreflangUrlset,
+   // The picker accepts 2 MiB XML; auditHreflang separately bounds the extracted TSV.
+   readSitemapUrlset:readHreflangUrlset,readSitemapBatch:readHreflangBatch,maxInputChars:524288,holdFailedFileInputs:true,
    run:auditHreflang,
    expected:'Pages: 2; missing self: 0; missing return: 1; return/target label review: 0; not verified: 1; conflicting labels: 0.\nPage 1 → page 2: no return link in the supplied annotations.\nPage 1: alternate not present in this capture; return not verified.\nSaved annotations only. Page numbers follow first appearance. Does not fetch targets or verify indexing.'},
   {id:'sitemap-index-child-placement-check',title:'Sitemap Index Child Placement and Nested Index Check',zh:'站点地图索引：子文件目录与嵌套核对',
