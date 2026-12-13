@@ -4,7 +4,7 @@ const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net';
 const cases=[
  ['commerce','tools/excel-date-system-serial-readback',['convert Excel date serial from 1900 to 1904','Excel keep same date different serial'],['Excel 1900 转 1904 序号','Excel 保持日期不变 转换序列号']],
  ['commerce','tools/csv-saved-mapping-header-review',['CSV two columns mapped to the same target','saved CSV mapping ambiguous source column'],['CSV 多列映射到同一目标','CSV 保存的映射 表头重复']],
- ['print','tools/geojson-antimeridian-bbox-readback',['split GeoJSON bbox at the antimeridian','split dateline bounding box for API search'],['GeoJSON 跨日界线 拆分边界框','bbox 跨日期变更线 拆成两个范围']],
+ ['print','tools/geojson-antimeridian-bbox-readback',['GeoJSON bbox scientific notation','GeoJSON bounding box exponent notation','split GeoJSON bbox at the antimeridian','split dateline bounding box for API search'],['GeoJSON 边界框 科学计数法','GeoJSON bbox 指数表示','GeoJSON 跨日界线 拆分边界框','bbox 跨日期变更线 拆成两个范围']],
  ['commerce','tools/csv-identifier-roundtrip-review',['Excel scientific notation CSV','CSV scientific notation IDs','Excel changed my long ID','Excel 15 digit limit'],['Excel 长编号变成科学计数法','Excel 超过15位变成0','CSV 科学计数法']],
  ['commerce','tools/json-binary64-integer-precision-review',['JSON.parse changes large numbers','JSON.parse rounds long IDs','JSON integer precision loss','JSON.parse 9007199254740993'],['JSON.parse 大整数精度丢失','JSON 长整型丢失精度','JSON 长数字被舍入']],
  ['print','tools/pdf-production-box-audit',['PDF bleed 3mm','Is 8.5 pt enough for 3 mm of PDF bleed','pdfinfo BleedBox in millimetres'],['PDF 出血 3毫米','PDF 8.5pt 出血够不够','pdfinfo 出血框 毫米']],
@@ -53,6 +53,7 @@ const cases=[
     ['Excel hardware serial number',cases[0][1]],
     ['CSV duplicate header',cases[1][1]],
     ['GeoJSON split line at antimeridian',cases[2][1]],
+    ['SVG bounding box scientific notation',cases[2][1]],
     ['JSON decimal precision loss',cases[4][1]],
     ['JSON schema integer rounding',cases[4][1]],
     ['JSON.parse syntax error',cases[4][1]],

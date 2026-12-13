@@ -12,6 +12,7 @@
 
 ## Try a worked example
 
+- [Test whether a point lies on a GeoJSON bbox edge](https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/). Compare latitudes `1e-7` and `101e-9` without rounding. This checks declared bounds, not polygon containment.
 - [Review a Shopify redirect CSV before migration](https://kit.chcbz.net/redirect-desk/sample-review.html#review-scope). Start with a fictional nine-row map, see the difference between a file finding and a merchant decision, then choose the free local checker or see what the optional manual review covers. Neither checks live HTTP responses.
 - [Share a CSV importer error without sharing the data](https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff). Use the unchanged fictional CSV to trace original line 2404 to the record spanning lines 2403–2405, then share the position without cell values or filenames.
 - [Reproduce a dropped CSV row in PHP 8.4](https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash). Run the same in-memory CSV through two explicit escape settings and compare the record count and exact fields. No input files or dependencies beyond PHP.

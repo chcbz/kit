@@ -47,6 +47,16 @@ const cases = [
           await quick.press('Enter');
           assert.equal(await page.evaluate(()=>document.activeElement.id),'geojson-bbox-file');
           await page.context().setOffline(true);
+          await page.evaluate(()=>{
+            window.demoRuns=0;
+            document.addEventListener('kit:real-tool-run',()=>window.demoRuns++,true);
+          });
+          for(const [key,match] of [['bboxEdge',/inside or on the boundary/],['bboxOutside',/outside the box/]]){
+            await page.locator('[data-kit-demo="'+key+'"]').press('Enter');
+            assert.match(await page.inputValue('#tool-output'),match);
+          }
+          assert.equal(await page.evaluate(()=>window.demoRuns),0);
+          await page.click('#tool-clear-example');
           await page.locator('#f-bbox').fill('[177,-20,-178,-16]');
           for (const [point, inside] of cases) {
             await page.locator('#f-point').fill(point);
@@ -67,7 +77,16 @@ const cases = [
           const output=page.locator('#tool-output');
           assert.match(await output.inputValue(),/Longitude span: 5°.*\n.*inside/);
           assert.doesNotMatch(await output.inputValue(),/fictional-marker/);
+          const tiny='{"type":"FeatureCollection","features":[],"bbox":[177,-1e-7,-178,1e-7]}';
+          await open(tiny);
+          await page.waitForFunction(raw=>document.querySelector('#f-geojson').value===raw,tiny);
+          for(const [lat,match] of [['1E-7',/inside or on the boundary/],['101e-9',/outside the box/]]){
+            await page.locator('#f-point').fill('179,'+lat);
+            await page.locator('#tool-run').press('Enter');
+            assert.match(await output.inputValue(),match);
+          }
           for(const [text,message] of [
+            [tiny.replace('1e-7','1e-10'),/9 fractional digits/],
             [geo.replace(',"bbox":[177,-20,-178,-16]',''),/No top-level bbox/],
             [geo.replace(',"bbox":[177',' ,"b\\u0062ox":[177,-20,-178,-16],"bbox":[177'),/appears more than once/],
             [geo.replace('[177,-20,-178,-16]','[177,-20,0,-178,-16,20]'),/four|4 comma-separated/],

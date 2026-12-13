@@ -97,6 +97,9 @@
   if(/\bcsv\b/.test(q)&&/\b(?:mappings?|mapped)\b|映射/.test(q)&&
      /\b(?:same (?:target|destination)|repeated target|ambiguous|missing (?:source|target)|duplicate (?:headers?|headings?|target))\b|同一目标|目标重复|表头重复|重复表头|缺少源列/.test(q))
    return 'tools/csv-saved-mapping-header-review';
+  if(/\bgeojson\b/.test(q)&&/\b(?:bbox|bounding box)\b|边界框/.test(q)&&
+     /\b(?:scientific notation|exponent(?:ial)? notation)\b|科学计数法|指数表示/.test(q))
+   return 'tools/geojson-antimeridian-bbox-readback';
   if(/\b(?:bbox|bounding box)\b|边界框/.test(q)&&
      /\b(?:antimeridian|date ?line)\b|日界线|日期变更线/.test(q)&&
      /\b(?:split|splitting|divide)\b|拆分|拆成|分割/.test(q))

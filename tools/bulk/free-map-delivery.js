@@ -128,12 +128,27 @@ function lonLat(a,label){
   if(a[0]<-180n*unit||a[0]>180n*unit||a[1]<-90n*unit||a[1]>90n*unit)throw Error(label+' has longitude or latitude outside the supported geographic range.');
   return a;
 }
+// Keep the original coordinate token: JSON.parse may round across an edge.
+function bboxNumber(raw,label){
+  const s=raw.trim();
+  const m=s.length<=64&&/^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d{1,3}))?$/.exec(s);
+  if(!m)throw Error(label+' needs decimal coordinates (up to 64 characters and 3 exponent digits).');
+  const fraction=m[3]||'';
+  const digits=(m[2]+fraction).replace(/^0+/,'');
+  if(!digits)return 0n;
+  const scale=9+Number(m[4]||0)-fraction.length;
+  if(scale<0&&(-scale>=digits.length||/[^0]/.test(digits.slice(scale))))
+    throw Error(label+' needs at most 9 fractional digits after expansion. No rounding was applied.');
+  if(digits.length+scale>12)throw Error(label+' has a coordinate outside the supported geographic range.');
+  const exact=scale<0?digits.slice(0,scale):digits+'0'.repeat(scale);
+  return (m[1]?-1n:1n)*BigInt(exact);
+}
 function bboxParts(raw,n,label){
   const s=String(raw??'').trim();
   const array=s.startsWith('[')&&s.endsWith(']');
   const parts=(array?s.slice(1,-1):s).split(',');
   if(parts.length!==n||parts.some(x=>/[\[\]]/.test(x)))throw Error(label+' needs '+n+' comma-separated values or a flat bracketed array of that length.');
-  return parts.map(x=>decimal(x,label));
+  return parts.map(x=>bboxNumber(x,label));
 }
 function bboxCorners(raw){
   const values=bboxParts(raw,4,'Bounding box');
@@ -235,6 +250,13 @@ globalThis.KitPack=[
    validateJsonFile(_field,text){declaredGeojsonBbox(text);},
    holdFailedFileInputs:true,
    failedFileLabels:{geojson:'GeoJSON'},
+   quickDemos:{
+     bboxEdge:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,1e-7]'},
+     bboxOutside:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,101e-9]'}
+   },
+   isFictionalRun({geojson,bbox,point}){
+     return !geojson&&Object.values(this.quickDemos).some(d=>bbox===d.bbox&&point===d.point);
+   },
    examplePeerFields:['bbox','point'],preserveEditedExamplePeers:true,
    normalizeExample(_key,value){return String(value??'').trim();},
    clearExamplePeersWhen(key,value){return key==='geojson'&&Boolean(value.trim());},

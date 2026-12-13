@@ -3224,6 +3224,20 @@ test('GeoJSON antimeridian bbox includes both ±180 representations but not its 
   assert.throws(()=>run(id,{bbox:'[177,-20,-178,-16',point:'[-179,-18]'}),/flat bracketed array/);
   assert.throws(()=>run(id,{bbox:'177,-16,-178,-20'}),/South latitude exceeds/);
 });
+test('GeoJSON bbox exponent coordinates compare exactly at a one-nanodegree boundary',()=>{
+  const tool=tools.get('geojson-antimeridian-bbox-readback');
+  const geojson='{"type":"FeatureCollection","features":[],"bbox":[1.77E+2,-1e-7,-178,1e-7]}';
+  tool.validateJsonFile('geojson',geojson);
+  const result=tool.run({geojson,point:'[1.79e2,1000e-10]'});
+  assert.equal(result,tool.run({bbox:'177,-0.0000001,-178,0.0000001',point:'179,0.000000100000'}));
+  assert.match(result,/inside or on the boundary/);
+  assert.match(tool.run({geojson,point:'179,101e-9'}),/outside the box/);
+  assert.match(tool.run({geojson,point:'-0e-999,0'}),/outside the box/);
+  for(const token of ['1e-10','1.00000000000000001e-7','1e-999','179.99999999999999999'])
+    assert.throws(()=>tool.validateJsonFile('geojson',geojson.replace('1e-7',token)),/9 fractional digits/);
+  for(const token of ['1e999','1e9999','1e','+1e2','1.e2','NaN','1'.repeat(65),'180000000001e-9'])
+    assert.throws(()=>tool.run({geojson,point:token+',0'}));
+});
 test('GeoJSON ring closure and winding remain distinct and wrapped rings are not guessed',()=>{
   const id='geojson-polygon-ring-winding-review';
   assert.match(run(id,{kind:'hole'}),/Matches the hole/);
