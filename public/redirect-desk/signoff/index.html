@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
-  <title>Redirect Sign-off Sheet · Kit</title>
-  <meta name="description" content="Group competing Shopify redirect targets into a short merchant approval sheet. Process a CSV locally, without store access.">
+  <title>Shopify Redirect CSV: Conflicting Targets &amp; Merchant Sign-off · Kit</title>
+  <meta name="description" content="Two destinations for the same Shopify redirect? Group conflicting CSV rows by old path and download a free merchant approval sheet. No upload or store access.">
   <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/signoff/">
 <link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce and migration","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Redirect Desk","item":"https://kit.chcbz.net/redirect-desk/"},{"@type":"ListItem","position":4,"name":"Redirect Sign-off Sheet","item":"https://kit.chcbz.net/redirect-desk/signoff/"}]}</script>
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kit.chcbz.net/redirect-desk/signoff/">
-  <meta property="og:title" content="Redirect Sign-off Sheet · Kit">
+  <meta property="og:title" content="Shopify Redirect CSV: Conflicting Targets &amp; Merchant Sign-off · Kit">
   <meta property="og:description" content="Two destinations for the same Shopify redirect? Group them into one decision for the merchant. Free and local; no upload.">
   <meta property="og:image" content="https://kit.chcbz.net/redirect-desk/signoff/share.png">
   <meta property="og:image:width" content="1270">
@@ -25,16 +25,29 @@
   <script defer src="../review-scope.js?v=scope-reason1"></script>
   <script defer src="signoff.js?v=direct-input1"></script>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=signoff-entry3"></script>
+  <style>
+    #start-paste{font:inherit;border:1px solid #195a43;color:#195a43;background:white;border-radius:.45rem;padding:.6rem 1rem;cursor:pointer}
+    header p:has(#start-file){display:flex;flex-wrap:wrap;gap:.6rem}
+    #one-old-path code{overflow-wrap:anywhere}
+    @media(max-width:540px){
+      main{padding-top:.5rem}
+      header{margin-top:.8rem;padding-top:.65rem}
+      header p{margin:.6rem 0}
+      header .kicker{margin-top:0}
+      header h1{font-size:1.85rem;margin-bottom:.6rem}
+      #start-file,#start-paste{box-sizing:border-box;width:100%;text-align:center}
+    }
+  </style>
 </head>
 <body>
 <main data-kit-id="redirect-signoff" data-ga4>
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/commerce/">Commerce and migration</a></li><li><a href="/redirect-desk/">Redirect Desk</a></li><li aria-current="page">Redirect Sign-off Sheet</li></ol></nav>
   <header>
     <p class="kicker">Redirect Desk companion · Free</p>
-    <h1>Let the merchant choose the final URL.</h1>
-    <p>Turn competing destinations in a Shopify redirect CSV into one review row per old path. The approved target stays blank for the merchant to fill in.</p>
+    <h1>Shopify redirect conflicts</h1>
+    <p>Two destinations for one old URL? Download a CSV with one decision per path. The merchant fills in the approved target.</p>
     <p><a class="cta" id="start-file" href="#run-title">Choose a redirect CSV</a> <button id="start-paste" type="button" hidden>Paste redirect CSV text</button></p>
-    <p>No file yet? <a href="?example=two-targets">Try the fictional two-target example</a>. All options are free. No upload or Shopify login.</p>
+    <p><a href="?example=two-targets">Try a fictional conflict</a> · No upload or Shopify login.</p>
     <p>Need to find loops or extra hops first? <a href="../check.html">Open the full redirect checker</a>.</p>
   </header>
   <section aria-labelledby="run-title">
@@ -99,6 +112,13 @@
     </div>
     <div id="review-counts" hidden></div>
     <p>This is a review sheet, <strong>not a Shopify import file</strong>. It only groups conflicting targets for literal store-relative source paths. It does not resolve loops, test live links, decide which destination is right, or modify the store.</p>
+  </section>
+  <section id="one-old-path" aria-labelledby="conflict-example">
+    <h2 id="conflict-example">Two Shopify redirects from the same URL: which row should you keep?</h2>
+    <p>In this <a href="two-targets-example.csv" download>fictional redirect CSV</a>, records 2 and 3 both start at <code>/old-rug</code>. One leads to <code>/products/rug</code>, the other to <code>/collections/rugs</code>. Removing duplicates by old URL alone would silently choose a destination based on row order.</p>
+    <p>The worksheet keeps both options in one row. Ask the merchant: “Is the original rug still for sale, or should customers see the whole collection?” A blank <strong>Approved target</strong> means the decision is pending.</p>
+    <p>Here the merchant confirms the product is still sold and chooses <code>/products/rug</code>. Compare the <a href="two-targets-approved-example.csv" download>completed approval sheet</a> with the <a href="two-targets-revised-example.csv" download>revised two-column map</a>. Only the map is in import format.</p>
+    <p>Check the same approval against the <a href="../verify-signoff.html?example=rug-original" target="_blank" rel="noopener noreferrer">original conflict</a> and the <a href="../verify-signoff.html?example=rug-revised" target="_blank" rel="noopener noreferrer">revised map</a> (new tabs). A match confirms the file decision, not a working live redirect.</p>
   </section>
   <section aria-labelledby="optional-review-title" id="optional-review">
     <h2 id="optional-review-title">Optional: get a second pair of eyes</h2>
