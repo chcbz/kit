@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-P/YpCMvZBedYaRe1bH1ZDUgFx8myYphdEdHcyJlz+Cc='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+8xZ2558g3C0NxI+VgkK3lyhK4aEyy6W87DymOW6Tl8='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -20,7 +20,8 @@
 <style>#paste-csv textarea{display:block;width:100%;min-height:8rem;margin:.35rem 0 .65rem;padding:.5rem;font:1rem/1.4 ui-monospace,monospace;color:inherit}#paste-csv label{display:block;margin-top:.55rem;font-weight:600}#paste-csv button:disabled{opacity:.55;cursor:default}</style>
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Website Migration" href="https://kit.chcbz.net/invitations/migration-field-notes.rss">
 <script defer src="/portal-assets/tool-analytics-v1.js?v=query-split1"></script>
-<style>#finding-tools select{display:block;width:100%;max-width:28rem;font:inherit;padding:.55rem;color:inherit;background:white;border:1px solid #87968e;border-radius:6px}#finding-tools button{margin:0 .35rem .5rem 0;font-size:.88rem}#finding-tools button:disabled{opacity:.45;cursor:default}#finding-range{margin:.5rem 0}</style>
+<style>#by-record{font:inherit;width:9em;max-width:100%;padding:.55rem;border:1px solid #87968e;border-radius:6px}
+#finding-tools select{display:block;width:100%;max-width:28rem;font:inherit;padding:.55rem;color:inherit;background:white;border:1px solid #87968e;border-radius:6px}#finding-tools button{margin:0 .35rem .5rem 0;font-size:.88rem}#finding-tools button:disabled{opacity:.45;cursor:default}#finding-range{margin:.5rem 0}</style>
 <style>
 #notice{scroll-margin-block:1rem;overflow-wrap:anywhere}
 #notice:focus{outline:2px solid #84321a;outline-offset:3px}
@@ -89,6 +90,10 @@
 <div id="finding-tools" hidden>
 <div id="rule-picker"><label for="by-rule">Show findings by type</label>
 <select id="by-rule" aria-controls="rows"></select></div>
+<label for="by-record">Find a CSV record</label>
+<input id="by-record" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4" aria-describedby="record-help" aria-controls="rows">
+<button type="button" id="reset-filters" hidden>Clear filters</button>
+<p class="fine" id="record-help">Use the Record number in the findings CSV, not the line number in a text editor. The header is record 1. Blank records count; a line break inside quotes does not.</p>
 <p id="finding-range" role="status" tabindex="-1"></p>
 <div id="finding-pagination"><button type="button" id="prev-page" aria-controls="rows">Previous</button><button type="button" id="next-page" aria-controls="rows">Next</button></div>
 <p class="fine">Filters only change the table. The findings CSV includes every page and type. Merchant decisions and review limits still use the full map.</p>
@@ -119,7 +124,7 @@
 <p>Use a UTF-8 comma CSV, up to 2 MiB and 10,000 data records. Exit 1 means there are findings, including manual reviews. The <a href="example-map.csv" download>original map</a> has four errors and two review findings. The <a href="example-reviewed-map.csv" download>reviewed map</a> has none (exit 0). Exit 2 means the check could not run; do not treat it as a clean map. Neither method tests live redirects or proves that every old page is covered.</p>
 </section>
 <details id="trace-redirect-loops"><summary>How do I find a redirect loop in a Shopify CSV?</summary>
-<p>Filter by <strong>Redirect loop</strong>. In this example, record 4 sends <code>/uk-sale</code> to <code>/sale</code>, then record 5 sends it straight back. The trace reads <strong>4 → 5 → 4</strong>. If the merchant confirms that <code>/sale</code> should serve the page, remove the rule sending it away and verify the live response separately.</p>
+<p>Filter by <strong>Redirect loop</strong>. Enter <strong>4</strong> in <strong>Find a CSV record</strong> to isolate the first rule. Clear filters to see the full report. In this example, record 4 sends <code>/uk-sale</code> to <code>/sale</code>, then record 5 sends it straight back. The trace reads <strong>4 → 5 → 4</strong>. If the merchant confirms that <code>/sale</code> should serve the page, remove the rule sending it away and verify the live response separately.</p>
 <p><strong>Another hop</strong> can lead into the loop without being part of it. Follow the entry record before editing that upstream rule. Record numbers include the header and blank records. A quoted line break does not start a new record. For duplicate pairs the trace uses the first record; for long loops it shows only the first eight hops.</p>
 <p><a href="?example=map-findings#finding-tools" target="_blank" rel="noopener">See just the loop in the sample map (new tab)</a> or <a href="example-map.csv" download>download the fictional CSV</a>. This checks the literal paths in the file, not live browser redirects.</p></details>
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
@@ -153,6 +158,7 @@ function reset() {
   retryFile.hidden=true;
   retryFile.onclick=null;
   el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
+  el('by-record').value=''; el('reset-filters').hidden=true;
   pageStart=0; visibleIssues=[]; el('cap').textContent='';
   queryTests=[]; el('query-panel').hidden=true; el('query-summary').textContent='';
   shared=[]; el('shared-panel').hidden=true; el('shared-items').replaceChildren();
@@ -191,11 +197,28 @@ function renderPage(){
     row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
   }
 }
-el('by-rule').onchange=()=>{
-  const rule=el('by-rule').value;
-  visibleIssues=rule?current.filter(item=>item.rule===rule):current;
+function filterFindings(){
+  const rule=el('by-rule').value, query=el('by-record').value.trim();
+  const invalid=query!==''&&(!/^[0-9]{1,5}$/.test(query)||Number(query)<2||Number(query)>10001);
+  el('by-record').setAttribute('aria-invalid',String(invalid));
+  el('reset-filters').hidden=!rule&&!el('by-record').value;
+  const matches=invalid?[]:query?current.filter(item=>item.record===Number(query)):current;
+  visibleIssues=rule?matches.filter(item=>item.rule===rule):matches;
   pageStart=0;
   renderPage();
+  el('list').hidden=!visibleIssues.length;
+  if(invalid)el('finding-range').textContent='Enter a record number from 2 to 10001. The header is record 1.';
+  else if(query&&!visibleIssues.length)el('finding-range').textContent=matches.length
+    ?'This record has findings under other types. Choose All findings.'
+    :'No findings for this record. It may be blank or outside the map.';
+}
+el('by-rule').onchange=filterFindings;
+el('by-record').oninput=filterFindings;
+el('reset-filters').onclick=()=>{
+  el('by-rule').value='';
+  el('by-record').value='';
+  filterFindings();
+  el('by-record').focus();
 };
 for(const [id,step] of [['prev-page',-1],['next-page',1]]){
   el(id).onclick=()=>{
@@ -240,10 +263,9 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   el('by-rule').replaceChildren(new Option('All findings ('+issues.length+')',''));
   for(const [rule,n] of counts) el('by-rule').add(new Option(rule+' ('+n+')',rule));
   el('rule-picker').hidden=counts.size<2;
-  el('finding-tools').hidden=counts.size<2 && issues.length<=pageSize;
-  visibleIssues=issues;
-  pageStart=0;
-  renderPage();
+  el('finding-tools').hidden=!issues.length;
+  el('by-record').value='';
+  filterFindings();
   el('list').hidden = el('download').hidden = !issues.length;
   el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : '';
   el('result').hidden = false;
