@@ -30,6 +30,7 @@ const cases=[
  ['commerce','tools/csv-multiline-field-roundtrip-review',['CSV parser fixtures','CSV import test files','CSV BOM test cases','CSV test data quoted newlines'],['CSV 解析器测试用例','CSV 导入测试文件','CSV 换行测试数据'],'/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures'],
  ['commerce','tools/csv-multiline-field-roundtrip-review',['compare CSV to pipe delimited export','CSV multiline notes lost on export','TSV export lost line breaks'],['CSV 导出多行备注换行丢失','CSV 转竖线分隔文件核对'],'/tools/csv-multiline-field-roundtrip-review/#mixed-separators'],
  ['commerce','tools/zip-delivery-case-collision-review',['ZIP Windows reserved names','ZIP NUL.txt','ZIP COM1 folder','Windows ZIP invalid filename characters'],['ZIP Windows 保留文件名','压缩包 解压 文件名非法','ZIP 保留设备名'],'/tools/zip-delivery-case-collision-review/#windows-zip-names'],
+ ['commerce','tools/duckdb-csv-bom-quoted-prefix-review',['DuckDB read_csv zero rows','DuckDB CSV BOM','DuckDB CSV ignore_errors empty result','DuckDB read_csv returns 0 rows'],['DuckDB 导入 CSV 零行','DuckDB CSV 返回0行','DuckDB CSV 丢行','DuckDB CSV BOM 引号'],'/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom'],
  ['media','caption-preflight',['SRT zero duration','SRT end time before start time','negative duration subtitles','SRT start and end are the same','reversed SRT timestamps'],['字幕零时长','SRT 结束时间早于开始时间','字幕起止时间相同','字幕时长为0'],'/caption-preflight/?example=duration-errors#results'],
  ['media','caption-preflight',['ffprobe SRT duration','SRT cue exceeds video duration','subtitles extend past end of video'],['字幕超过视频时长','ffprobe 字幕时长','字幕超出成片结尾'],'/caption-preflight/checklist-sample.html#ffprobe-srt-duration'],
  ['media','caption-preflight',['SRT 7000 vs 7001 ms','SRT cue too long in seconds'],['字幕 7000 和 7001 毫秒','字幕单条秒数超限'],'/caption-preflight/?example=long-cue#results'],
@@ -95,6 +96,10 @@ const cases=[
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);
+   }
+   for(const other of ['DuckDB Parquet zero rows','DuckDB CSV footer row count','DuckDB JSON ignore_errors','Excel CSV BOM','DuckDB CSV 10 行','CSV 导入零行']){
+    await input.fill(other);
+    assert.equal(await p.locator('#related-worked-guides a[href$="#duckdb-csv-bom"]').count(),0,other);
    }
    for(const other of ['ffprobe audio duration','SRT zero byte file','reverse subtitles order','字幕倒序排列','video duration','SRT maximum video duration','字幕文件为0字节']){
     await input.fill(other);

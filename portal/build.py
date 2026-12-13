@@ -697,7 +697,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-13',
   'https://kit.chcbz.net/tools/csv-logical-record-width-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/duckdb-csv-generated-column-alias-review/':'2026-12-07',
-  'https://kit.chcbz.net/tools/duckdb-csv-bom-quoted-prefix-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/duckdb-csv-bom-quoted-prefix-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/pdf-rotated-page-userunit-size/':'2026-12-07',
   'https://kit.chcbz.net/tools/ocr-sidecar-page-coverage/':'2026-12-07',
   'https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/':'2026-12-07',

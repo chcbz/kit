@@ -113,6 +113,10 @@
   (/\b(?:pipe delimited export|(?:export|multiline notes?) (?:lost|loses) (?:line breaks?|on export))\b|多行备注换行丢失|转竖线分隔文件核对/.test(q));
  const windowsZip=q=>q.length<=180&&/\bzip\b|压缩包/.test(q)&&
   /\b(?:windows reserved (?:file ?)?names?|reserved device names?|nul txt|com1 folder|invalid filename characters?)\b|保留(?:文件|设备)名|文件名非法/.test(q);
+ const duckCsvLoss=q=>q.length<=200&&/\bduckdb\b/.test(q)&&
+  !/\b(?:parquet|jsonl?|arrow|sqlite)\b|行组/.test(q)&&
+  /\b(?:csv|bom|read csv)\b/.test(q)&&
+  (/\b(?:(?:zero|no|0|missing|lost) rows?|ignore errors|bom|empty result)\b|零行|没有数据|丢行|空结果|导入为空|(?:^|\s|返回|导入)0\s*行/.test(q));
  const timedText=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q);
  const invalidCue=q=>timedText(q)&&
   /\b(?:(?:zero|0|negative|nonpositive) (?:cue )?(?:duration|length)|end(?: time)? (?:is )?(?:before|earlier than) (?:the )?start|start and end (?:times? )?(?:are )?(?:the )?same|reversed (?:srt )?timestamps?)\b|零时长|时长为?\s*0(?:秒|$)|负时长|结束(?:时间)?早于开始|起止时间相同/.test(q);
@@ -125,6 +129,7 @@
   !/\b(?:video|film|clip)\b|视频|成片/.test(q)&&
   /\b(?:max(?:imum)? (?:cue |subtitle )?duration|stays? on screen too long|longer than \d+ seconds?)\b|显示时间过长|最长(?:显示)?时长|字幕超过\s*\d+\s*秒/.test(q);
  function taskPath(q){
+  if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
   if(cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
@@ -178,6 +183,8 @@
   return '';
  }
  const guideMatches=[
+  ['/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom',
+   'Reproduce a DuckDB CSV import returning zero rows with a UTF-8 BOM','复现带 BOM 的 CSV 在 DuckDB 导入后返回零行（英文）',[],duckCsvLoss],
   ['/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures',
    'Download CSV parser fixtures and expected rows','下载 CSV 导入测试文件和预期行数据（英文）',[],importFixtures],
   ['/tools/csv-multiline-field-roundtrip-review/#mixed-separators',
