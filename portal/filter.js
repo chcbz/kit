@@ -100,6 +100,10 @@
    /\b(?:pixels?|px|(?:\d{2,4})?(?:dpi|ppi)|248[01])\b|像素/.test(q)&&
    !/\b(?:bleed|pdf|crop marks|poster)\b|出血|裁切线/.test(q);
  }
+ const redirectCounts=q=>q.length<=240&&/\bredirects?\b|重定向|跳转/.test(q)&&
+  /\b(?:csv|shopify)\b|跳转表|重定向表/.test(q)&&
+  /\b(?:ci|cli|continuous integration|without logging urls|counts only|json counts|exit codes?)\b|持续集成|命令行|仅输出统计|不记录网址/.test(q)&&
+  !/\b(?:live|http status|utm|nginx|cloudflare|tsv|semicolon)\b|在线检测|分号/.test(q);
  function redirectSheet(q){
   return q.length<=240&&/\bshopify\b/.test(q)&&/\bredirects?\b|重定向|跳转/.test(q)&&
    !/\b(?:conflicts?|conflicting|approval|compare|sign off|shared|one destination|two targets?)\b|冲突|签核|对比|同一目标|多个目标/.test(q)&&
@@ -162,7 +166,7 @@
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
   if(cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
-  if(redirectSheet(q))return 'redirect-desk';
+  if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
   if(!q||q.length>360)return '';
@@ -231,6 +235,7 @@
    'Run a 7-second subtitle limit against 7,000 and 7,001 ms cues','试用 7 秒上限检查 7,000 和 7,001 毫秒的字幕（英文）',[],cueBoundary],
   ['/caption-preflight/#maximum-duration',
    'Check maximum subtitle duration: 7,000 vs 7,001 ms','核对字幕最长显示时长：7,000 与 7,001 毫秒（英文）',[],cueCeiling],
+  ['/redirect-desk/check.html#local-redirect-summary','Check a redirect CSV in CI without logging URLs','在持续集成中检查重定向表，不记录网址（英文）',[],redirectCounts],
   ['/redirect-desk/check.html#paste-csv','Check Shopify redirect loops from Excel or Google Sheets','粘贴 Excel 或 Google 表格，检查 Shopify 跳转循环（英文）',[],redirectSheet],
   ['/redirect-desk/signoff/#run-title',
    'Paste spreadsheet rows and flag competing Shopify redirect targets','粘贴表格，找出 Shopify 同一旧网址的多个跳转目标（英文）',[],redirectChoices],

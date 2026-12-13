@@ -26,6 +26,7 @@ const cases=[
  ['media','caption-preflight',['SRT broken emoji','subtitle line break splits emoji','SRT split grapheme','SRT combining mark on next line','Japanese subtitles split emoji'],['SRT 表情符号被拆开','字幕 emoji 换行','字幕组合字符断行','SRT 字素拆分']],
  ['commerce','tools/csv-logical-record-width-review',['Python csv.writer bare CR','CSV export unquoted newline','CSV lineterminator carriage return','CSV export extra rows from newlines'],['CSV 导出回车符','CSV 写入换行符未加引号','CSV 导出换行多出一行']],
  ['print','print-size-check',['A4 2480 or 2481','A4 at 300 dpi','how many pixels for A3','US Letter 300ppi'],['A4需要多少像素','A4 2480还是2481','A3 横版 300dpi']],
+ ['commerce','redirect-desk',['Shopify redirect CSV in CI','redirect CSV counts only','Shopify redirects without logging URLs','redirect CSV CLI exit codes'],['持续集成检查跳转表','重定向表仅输出统计','Shopify 跳转 命令行'],'/redirect-desk/check.html#local-redirect-summary'],
  ['commerce','redirect-desk',['check Shopify redirect loops from Excel','Shopify redirects Google Sheets chain','Shopify redirect semicolon CSV','Shopify TSV redirect cycle'],['从表格粘贴 Shopify 跳转查循环','Shopify 分号 CSV 重定向','Excel Shopify 跳转链'],'/redirect-desk/check.html#paste-csv'],
  ['commerce','redirect-desk/signoff',['paste Shopify redirects from Excel','Shopify redirects Google Sheets','same redirect source two destinations','Shopify redirect conflicting targets'],['Excel 粘贴 Shopify 重定向','同一个旧网址 两个跳转目标','Shopify 重定向目标冲突']],
  ['commerce','tools/csv-multiline-field-roundtrip-review',['CSV parser fixtures','CSV import test files','CSV BOM test cases','CSV test data quoted newlines'],['CSV 解析器测试用例','CSV 导入测试文件','CSV 换行测试数据'],'/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures'],
@@ -130,6 +131,10 @@ const cases=[
     await input.fill(other);
     for(const hash of ['csv-parser-fixtures','mixed-separators','windows-zip-names','maximum-duration'])
      assert(await p.locator('#related-worked-guides a[href$="#'+hash+'"]').isHidden(),other);
+   }
+   for(const other of ['CI CSV exports','Shopify redirect prices','nginx redirect CLI CSV','live redirect CSV HTTP status CI','Shopify 分号跳转表 命令行']){
+    await input.fill(other);
+    assert(await p.locator('#related-worked-guides a[href$="#local-redirect-summary"]').isHidden(),other);
    }
    for(const other of ['Shopify Excel prices','Shopify redirects Excel many to one','Shopify redirect loop spreadsheet','Shopify 表格 多个旧网址跳转到同一目标']){
     await input.fill(other);
