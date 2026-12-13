@@ -104,6 +104,17 @@
 <p id="shorts-portrait-sidecar">Does the brief require a <strong>native 1080 × 1920 MP4 plus an editable SRT</strong>? <a href="/collections/media/portrait-mp4-orientation-handoff.html#delivery">Record the final MP4’s stored size and reported rotation</a> separately from the SRT file check. A 1920 × 1080 file with a 90° rotation may look vertical but does not meet a native-raster requirement.</p>
 <p>If the brief also asks for text burned into the MP4, turn selectable and automatic captions off for that playback check. Then test the separate SRT as its own track with the final cut. Don’t give the sidecar a pass just because the captions already visible in the MP4 look right.</p>
 <p><a href="./?example=delivery-shortened#results">Recheck the revised SRT against a shorter fictional cut</a>. The final export ends at 11.900 s, but cue 2 ends at 12.100 s, so the report flags a 200 ms overrun. Use the exact duration of the final export at zero, not its timeline starting timecode or the rounded time shown by some players. Check playback separately before changing the cue.</p>
+<h3 id="trim-srt-last-cue">Why is the last subtitle too short after trimming a clip?</h3>
+<p>Trimming can cut the time a caption stays on screen without removing any of its words. Try the same two fictional cues with two different out points. Both files start at zero, and neither has a cue past the end of its clip.</p>
+<ol>
+<li>Download the <a href="checklist-sample.srt" download>original SRT</a>. In <a href="/tools/clip-subtitle-extract/">Trim an SRT File to a Video Clip</a>, open that file and enter <strong>8.5</strong> for Clip in. Use each Clip out below in turn. These are seconds on the original timeline, not clip lengths.</li>
+<li>In <a href="./#caption-limits-heading">Caption Preflight</a>, start with 42 characters per line, 20 CPS and no gap check. Set <strong>Minimum cue duration</strong> to <strong>500 ms</strong>. Check each downloaded SRT separately. These limits are for this exercise, not a platform rule.</li>
+</ol>
+<ul>
+<li><strong>Clip out 11.80 s</strong> — <a href="fictional-clip-out-11800.srt" download>3.30-second SRT</a>. “Check Bay 4.” runs from 2.820 to 3.300 seconds. Its 12 characters get only 480 ms: 25 CPS. Cue 2 triggers both the duration and reading-speed checks.</li>
+<li><strong>Clip out 11.92 s</strong> — <a href="fictional-clip-out-11920.srt" download>3.42-second SRT</a>. The same line now has 600 ms: exactly 20 CPS. Neither check flags it.</li>
+</ul>
+<p>The extra 120 ms belongs to a different video cut. If the shorter cut is locked, do not extend the subtitle past the picture. Review the wording or timing with the editor and play the approved pair again. For a montage with internal cuts, a single in/out range will not preserve sync.</p>
 <h3 id="ffprobe-srt-duration">Compare the last SRT cue with an ffprobe duration</h3>
 <p>For a zero-based export, use the delivery length agreed with your editor. If that is the container duration, this <a href="https://ffmpeg.org/ffprobe.html#Main-options">ffprobe command</a> reads it locally. Replace <code>final.mp4</code> with your file name.</p>
 <p><code style="overflow-wrap:anywhere">ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "final.mp4"</code></p>
