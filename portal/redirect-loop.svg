@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="DejaVu Sans, sans-serif">
+<title>Redirect Desk: Shopify CSV loop example</title>
+<rect width="1200" height="630" fill="#f7f5eb"/>
+<g fill="#123d39" font-weight="bold">
+<text x="74" y="91" font-size="36">Kit / Redirect Desk</text>
+<text x="1125" y="90" text-anchor="end" font-size="28" fill="#196554">SHOPIFY MIGRATION</text>
+<text x="70" y="211" font-size="78" letter-spacing="-3">Spot the redirect loop</text>
+<rect x="74" y="276" width="345" height="161" rx="20"/>
+<rect x="780" y="276" width="345" height="161" rx="20"/>
+<g text-anchor="middle">
+<g font-family="DejaVu Sans Mono,monospace" fill="white" font-size="51">
+<text x="246" y="374">/uk-sale</text><text x="952" y="374">/sale</text>
+</g>
+<g font-size="27"><text x="600" y="285">Record 4</text><text x="600" y="442">Record 5</text></g>
+</g>
+<path d="M465 315H725l-20 -19M725 315l-20 19M735 398H475l20 -19M475 398l20 19" fill="none" stroke="#c55323" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 503H1125" stroke="#ced7ce" stroke-width="3"/>
+<text x="74" y="571" font-size="32" font-weight="normal">Check your CSV in your browser. No upload.</text>
+<text x="1125" y="570" font-size="27" text-anchor="end">kit.chcbz.net</text>
+</g></svg>
