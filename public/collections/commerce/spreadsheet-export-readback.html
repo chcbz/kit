@@ -535,6 +535,21 @@ ORDER BY row_group_id;</code></pre>
     <p>Only enter <code>[]</code> in the <a href="/tools/parquet-row-group-count-tieout/#f-groups">local Parquet count checker</a> if the first query explicitly reports zero row groups. If it reports one group and the second query returns group <code>0</code> with <code>0</code> rows, enter <code>0</code>. If the queries fail or disagree on the group count, leave the result unverified; don’t turn missing data into zero.</p>
     <p><a href="parquet-empty-row-groups.py" download>Download the DuckDB and PyArrow sample</a> to reproduce both shapes. These queries read metadata for one file and do not certify file readability, partition completeness, or dataset totals.</p>
   </section>
+  <h3 id="python-quoted-csv-bom">Why does Python csv.reader return only the header or “unexpected end of data”?</h3>
+  <p>If a UTF-8 export starts with a quoted field, check the bytes <em>before</em> the first quote. In this example the header is <code>"a,",b</code>. The first name includes a comma. The file also has two data rows, <code>1,2</code> and <code>3,4</code>.</p>
+  <p>Compare the <a href="duckdb-quoted-bom.csv" download>18-byte CSV</a> with the <a href="duckdb-quoted-plain.csv" download>15-byte control</a>. Only the leading signature <code>EF BB BF</code> differs. <a href="/tools/duckdb-csv-bom-quoted-prefix-review/#duckdb-bom-csv">Check the prefix locally</a> on the original file. Pasting text can lose the signature.</p>
+  <ul>
+    <li><strong>With BOM, decoded as <code>utf-8</code>:</strong> the first character is U+FEFF, not the opening quote. Python treats the comma inside the intended name as a separator. The next quote opens a new field that never closes. The default reader returns one record, with the data lines inside the second field. Using that record as the header leaves zero rows.</li>
+    <li><strong>Same bytes, <code>strict=True</code>:</strong> the reader raises <code>csv.Error: unexpected end of data</code>. Strict mode exposes the problem here; it does not repair the header.</li>
+    <li><strong>Decoded as <code>utf-8-sig</code>:</strong> both files yield <code>['a,', 'b']</code> followed by two intact records in both modes. The file without a BOM also works with plain UTF-8.</li>
+  </ul>
+  <p>For a known UTF-8 CSV that may have an initial signature, decode before parsing. Stripping U+FEFF from an already parsed column name cannot recover lost record boundaries.</p>
+  <pre tabindex="0" aria-label="Read a known UTF-8 CSV with or without a signature"><code>import csv
+with open("duckdb-quoted-bom.csv", encoding="utf-8-sig", newline="") as f:
+    reader = csv.reader(f, strict=True)
+    print(next(reader))
+    print(sum(1 for row in reader))  # 2 data records</code></pre>
+  <p><a href="python-quoted-bom.py" download>Download the eight-case Python comparison</a> and run <code>python3 python-quoted-bom.py</code>. It recreates both files in memory using only the standard library. Results above were reproduced with Python 3.11. Other malformed quoting can cause the same error. See the <a href="https://docs.python.org/3/library/codecs.html#module-encodings.utf_8_sig">Python codec notes</a> and the <a href="#duckdb-csv-bom">separate DuckDB experiment</a>.</p>
   <h3 id="duckdb-csv-bom">Why can DuckDB read_csv return zero rows with ignore_errors?</h3>
   <p>Try the <a href="duckdb-quoted-plain.csv" download>15-byte plain CSV</a> and the <a href="duckdb-quoted-bom.csv" download>same CSV with a UTF-8 BOM</a>. Both start their header with <code>"a,",b</code> after any BOM. The comma inside the quotes belongs to the first column name. Both files have two data rows: <code>1,2</code> and <code>3,4</code>.</p>
   <p>With the DuckDB Python package installed, <a href="duckdb-csv-bom.py" download>download the comparison script</a> and run <code>python duckdb-csv-bom.py</code>. It creates both fixtures in a temporary directory. Every run uses <code>delim=',', header=false, skip=1, ignore_errors=true</code>. Only the quote and escape options change.</p>
