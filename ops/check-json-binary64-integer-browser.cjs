@@ -39,6 +39,15 @@ const url=host+'/tools/json-binary64-integer-precision-review/',excel=host+'/too
     const file=page.locator('#integer-review-file:enabled'),status=page.locator('#tool-status'),doc=page.locator('#f-doc');
     const pick=async value=>{await file.setInputFiles(value);await status.getByText(/loaded locally/).waitFor();};
     await ctx.setOffline(true);
+    const quick=page.locator('#tool-quick-example');
+    assert.ok((await quick.boundingBox()).y<640);
+    await quick.click();
+    assert.match(await out.inputValue(),/Findings: 2/);
+    assert.deepEqual(await events(),[]);
+    const section=page.locator('#json-parse-id-collision');
+    assert.match(await section.innerText(),/exact but unsafe/);
+    assert.equal(await page.evaluate(()=>JSON.parse('9007199254740993')===JSON.parse('9007199254740992')),true);
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'tool-result');
     await pick(demo);await run.click();
     assert.match(await out.inputValue(),/Findings: 2\.[\s\S]*represented exactly[\s\S]*changes integer value/);
     const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-review-csv').click()]);
