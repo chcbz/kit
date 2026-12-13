@@ -78,3 +78,17 @@ test('scientific notation hints use exact decimal strings and preserve private r
     assert.equal(t.reviewCsv(input).trim(),head+'2,2,2,2,2,2,identifier_changed');
   }
 });
+
+test('all nine explicit separator pairs use the same parsing for suggestions, matches and private downloads',()=>{
+  const modes={comma:',',semicolon:';',tab:'\t'};
+  for(const [delimiter,a] of Object.entries(modes))for(const [afterDelimiter,b] of Object.entries(modes)){
+    const input={delimiter,afterDelimiter,key:'row',code:'code',
+      before:'row'+a+'code'+a+'note\n"a,;\tx"'+a+'0005'+a+'"two\nlines"\nb'+a+'8'+a+'ok',
+      after:'code'+b+'row\n8'+b+'b\n5'+b+'"a,;\tx"'};
+    assert.deepEqual(t.sharedHeadings(input),['row','code']);
+    assert.match(t.run(input),/Leading zeros removed/);
+    assert.equal(t.reviewCsv(input),head+'2,2,3,3,3,3,leading_zero_loss\r\n');
+    if(delimiter===afterDelimiter)assert.equal(t.reviewCsv({...input,afterDelimiter:'same'}),t.reviewCsv(input));
+  }
+  for(const method of ['sharedHeadings','run','reviewCsv'])assert.throws(()=>t[method]({...d,afterDelimiter:'auto'}),/Choose comma/);
+});

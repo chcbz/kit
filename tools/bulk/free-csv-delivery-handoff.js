@@ -506,13 +506,16 @@ function identifierChangeHint(original,saved){
 const identifierIssues={leading_zero_loss:'Leading zeros removed',identifier_changed:'Other identifier change',identifier_blank_after:'Identifier blank after export',non_digit_identifier_before:'Original identifier is not digit-only',invalid_key:'Stable key is blank or multiline',ambiguous_key:'Stable key is not unique across the two files',only_before:'Key occurs only before export',only_after:'Key occurs only after export',new_identifier_collision:'Different original identifiers now share one value'};
 const digitIdentifier=value=>value.length>0&&!/[^0-9]/.test(value);
 const unpadIdentifier=value=>value.replace(/^0+(?=\d)/,'');
-function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false){
+function identifierAfterSeparator({delimiter,afterDelimiter='same'}){
+  return dialect(afterDelimiter==='same'?delimiter:afterDelimiter);
+}
+function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false,afterSeparator){
   if(!String(key??'').trim()||!String(column??'').trim()||key===column||/[\r\n]/.test(key+column))throw Error('Choose two different, nonblank single-line headers.');
   const separator=dialect(delimiter),findings=[];
   const add=(issue,a,b)=>findings.push({issue,a,b,group:0});
-  function collect(text,side){
+  function collect(text,side,sep){
     if(String(text??'').includes('\0'))throw Error(side+': use UTF-8 delimited text, not a workbook or binary file.');
-    const rows=records(text,separator,true,false,0,preserveBreaks),h=rows.shift();
+    const rows=records(text,sep,true,false,0,preserveBreaks),h=rows.shift();
     if(!h||h.blankLine)throw Error(side+': the first record must be the header.');
     const positions=[key,column].map(name=>h.cells.flatMap((value,i)=>value===name?[i]:[]));
     if(positions.some(matches=>matches.length!==1))throw Error(side+': each selected header must occur exactly once.');
@@ -530,7 +533,7 @@ function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false
     });
     return m;
   }
-  const old=collect(before,'Before'),next=collect(after,'After');
+  const old=collect(before,'Before',separator),next=collect(after,'After',afterSeparator??separator);
   let paired=0;
   const ordered=[];
   for(const name of new Set([...old.keys(),...next.keys()])){
@@ -545,9 +548,8 @@ function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false
   }
   return {paired,ordered:[...findings,...ordered]};
 }
-function sharedIdentifierHeadings({before,after,delimiter}){
-  const separator=dialect(delimiter);
-  function counts(text){
+function sharedIdentifierHeadings(input){
+  function counts(text,separator){
     if(String(text??'').includes('\0'))throw Error('Use UTF-8 text, not a workbook or binary file.');
     const [header]=records(text,separator,true,true);
     if(!header||header.blankLine)throw Error('Start both exports with a header record.');
@@ -555,11 +557,11 @@ function sharedIdentifierHeadings({before,after,delimiter}){
     for(const name of header.cells)names.set(name,(names.get(name)||0)+1);
     return names;
   }
-  const left=counts(before),right=counts(after);
+  const left=counts(input.before,dialect(input.delimiter)),right=counts(input.after,identifierAfterSeparator(input));
   return [...left].filter(([name,n])=>n===1&&right.get(name)===1&&name.trim()&&!/[\r\n]/.test(name)).map(([name])=>name);
 }
 function identifierRoundtrip(input){
-  const {paired,ordered}=pairCsvExports(input,input.code),findings=[];
+  const {paired,ordered}=pairCsvExports(input,input.code,false,identifierAfterSeparator(input)),findings=[];
   if(!ordered.length)throw Error('Neither CSV contains data records. Re-export the rows as well as the headers before comparing identifiers.');
   let unchanged=0;
   const byAfterIdentifier=new Map(),add=(issue,a,b,group=0)=>findings.push({issue,a,b,group});
@@ -2670,7 +2672,7 @@ globalThis.KitPack=[
    evidence:[rfc+'#section-2','https://github.com/portolan-sdi/portolan-cli/issues/1184','https://github.com/storytold/gridcraft/issues/5065'],
    fields:[f('before','Original CSV text',identifierBefore,'area'),f('after','Re-exported CSV text',identifierAfter,'area'),
      f('key','Exact heading of the separate stable key','row_key'),f('code','Exact heading of the digit identifier to check','code'),
-     f('delimiter','Field separator','comma')],
+     f('delimiter','Original file separator','comma'),f('afterDelimiter','Re-exported file separator','same')],
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    collisionFixtures:[identifierCollisionBefore,identifierCollisionAfter],
    quickDemos:{scientificIdentifiers:{before:notationBefore,after:notationAfter,key:'row_key',code:'code',delimiter:'comma'},dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},

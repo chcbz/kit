@@ -5,7 +5,7 @@
   const tool=globalThis.KitPack?.find(({id})=>id==='csv-identifier-roundtrip-review');
   if(!box||!tool?.sharedHeadings)return;
   const input=name=>page.querySelector('#f-'+name);
-  const fields=['before','after','delimiter'].map(input);
+  const fields=['before','after','delimiter','afterDelimiter'].map(input);
   const status=box.querySelector('[role=status]'), choices=box.querySelector('[data-heading-choices]');
   const selects=[...choices.querySelectorAll('select')];
   const read=()=>Object.fromEntries(fields.map(field=>[field.dataset.field,field.value]));
