@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Capture a multi-step questionnaire on desktop and mobile · Kit</title>
-  <meta name="description" content="Plan a two-device questionnaire capture, take a full-page screenshot of each agreed state, and check the files before handing them off. Includes a three-state example index.">
+  <meta name="description" content="Capture each step of a questionnaire on desktop and mobile. Download a sample index and check screenshot filenames for missing or duplicate steps locally.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html">
   <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html"><meta property="og:title" content="How to capture a multi-step questionnaire on desktop and mobile"><meta property="og:description" content="Use a three-state example to plan, capture and check full-page screenshots on two devices."><meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Questionnaire capture handoff","item":"https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html"}]}</script>
@@ -16,6 +16,7 @@
   <article>
     <header><p class="kicker">Web QA · screenshot delivery</p><h1>How to capture a multi-step questionnaire on desktop and mobile</h1>
       <p>A full-page screenshot shows one scrollable state. It can’t show questions that only appear after you select <strong>Next</strong>. Capture each agreed state separately, including the final confirmation when you are allowed to trigger it.</p>
+      <p>Already have the files? <a href="#check-screenshot-filenames">Check for missing and duplicate screenshots</a> without uploading them.</p>
       <p>Testing whether a financial upload matches the right rows? <a href="#commission-import-acceptance">Try the fictional commission import acceptance case</a>.</p>
       <p>Reviewing imported questions? <a href="#question-bank-import-sample">Plan a ten-question spot check that includes rare settings</a>.</p>
       <p>Need a second person to check a release? <a href="#one-path-qa-pilot">See the proposed US$75 one-path staging QA pilot</a>.</p>
@@ -29,7 +30,9 @@
       <p><strong>Phone:</strong> Repeat the same path on the requested physical device if the scope calls for one. Use the system or browser scrolling-capture option if it supports that page, and save one PNG or PDF per state: <code>mobile-001.png</code>, <code>mobile-002.png</code>, and so on. If only manual stitching works, overlap adjacent views and check that no text or options were lost at the seams. Desktop emulation is an alternative only when agreed; label it as emulated.</p>
       <p>Reference: <a href="https://developer.chrome.com/docs/devtools/command-menu">Chrome DevTools Command Menu</a> and <a href="https://playwright.dev/docs/screenshots#full-page-screenshots">Playwright’s definition of a full-page screenshot</a>.</p>
     </section>
-    <section><h2>3. Check the index, then inspect the images</h2>
+    <section id="check-screenshot-filenames"><h2>3. Check for missing and duplicate screenshots</h2>
+      <p><a href="/tools/questionnaire-screenshot-coverage-check/#example">Open the eight-file example and select Run</a>. For three expected states per device, the desktop set is complete. Mobile is missing step 2 and repeats step 3. Line 7 is a fourth mobile step outside the plan, and line 8 is <code>notes.txt</code>, not a capture.</p>
+      <p><a href="/tools/questionnaire-screenshot-coverage-check/">Check your own screenshot filenames</a>. Enter the number of states per device, then select both sets of files together or paste their names one per line. Use the files you actually captured, not the planned names in the TSV. Only filenames are checked, locally.</p>
       <p>Sort the filenames by device and compare them with the original index. Mark a missing number, a number listed twice, or a number beyond the agreed final state. For example, if the mobile set contains <code>mobile-001.png</code>, <code>mobile-003.png</code> and <code>mobile-003.pdf</code>, state 002 is missing and state 003 has two versions. Keep only the intended version, and check whether state 002 can be captured without changing the scope.</p>
       <p>Open the actual deliverables separately. Verify questions and options are legible, stitching did not duplicate or cut rows, and confirmation is genuine. Record device/browser, scope and any missing or blocked states in the handoff. Share only authorized screenshots and crop or redact test account identifiers before sending.</p>
     </section>

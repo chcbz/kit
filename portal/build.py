@@ -688,7 +688,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/fix-srt-drift.html':'2026-12-06',
   'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-13',
-  'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-11',
+  'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-13',
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-13',
   'https://kit.chcbz.net/tools/bank-csv-amount-direction-preflight/':'2026-12-13',
   'https://kit.chcbz.net/tools/catalog-product-page-capture-check/':'2026-12-13',
