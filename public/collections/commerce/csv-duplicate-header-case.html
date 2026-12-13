@@ -54,6 +54,7 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p>Check a known amount separately: the header report does not read row values. On a copy, give the field a name confirmed by the data owner, then verify the amount in both the mapping preview and a fresh export from a test import before running the real file.</p>
     <h2 id="guard">Put the check before name-based mapping</h2>
     <p><a href="csv-exact-header-guard.py" download>Download CSV Header Guard (.py)</a> · <a href="https://github.com/chcbz/kit/blob/main/public/collections/commerce/csv-exact-header-guard.py">Inspect the source on GitHub</a></p>
+    <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.0.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
     <p>Save the script beside your UTF-8 file and run <code>python3 csv-exact-header-guard.py export.csv</code>. For <code>sku,price,price</code> it exits 1: column 3 repeats column 2. No packages or uploads required. <a href="#pipe-delimited-header">Seeing only one column? Check the delimiter.</a></p>
     <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream, delimiter=","):
     reader = csv.reader(stream, delimiter=delimiter, strict=True)
