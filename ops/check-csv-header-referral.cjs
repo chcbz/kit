@@ -4,7 +4,7 @@ const path = require('node:path');
 const {chromium} = require(process.argv[2]);
 const origin = 'https://kit.chcbz.net';
 const entry = '/tools/csv-import-header-collision-review/';
-const navigationHelper = /^\/tools\/csv-import-header-collision-review\/csv-header-review-navigation-v[12]\.js$/;
+const navigationHelper = /^\/tools\/csv-import-header-collision-review\/(?:csv-header-review-navigation-v[12]\.js|csv-header-entry\.css)$/;
 const runtimeAsset = /^\/portal-assets\/(tool\.css|csv-header-runner-[\da-f]{12}\.js|kit-(?:csv-header-runtime|free-csv-delivery-handoff)-[\da-f]{12}\.js)$/;
 const stage = process.argv[4];
 
@@ -29,6 +29,9 @@ const stage = process.argv[4];
         const box = await page.locator(selector).boundingBox();
         assert.ok(box && box.y >= 0 && box.y+box.height <= 568, selector+' clipped at '+width+'px: '+JSON.stringify(box));
       };
+      await onScreen('#f-delimiter');
+      await onScreen('#import-header-file');
+      assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       const status = text => page.waitForFunction(x => document.querySelector('#tool-status').textContent.includes(x), text);
       const file = page.locator('#import-header-file');
       const quickRun = page.locator('#csv-header-run-current');

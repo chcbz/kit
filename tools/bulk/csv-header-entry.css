@@ -1,0 +1,25 @@
+/* Keep the separator and local picker together, including at a 320px viewport. */
+main{padding-top:1rem}
+header .kicker{display:none}
+header h1{font-size:clamp(1.65rem,5vw,2.65rem);margin:.55em 0 .3em}
+header p{margin:.45rem 0}
+header .tool-quick-start{display:flex;flex-wrap:wrap;gap:.35rem}
+header .tool-quick-start a{font-size:.92rem;padding:.4rem .55rem;min-height:42px;display:inline-flex;align-items:center}
+header .tool-quick-start + .tool-quick-start a{border:0;padding:.25rem 0;text-decoration:underline;text-underline-offset:.18em}
+header .tool-quick-start + .tool-quick-start{gap:.3rem 1rem}
+#input-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#csv-local-input{margin:0 0 .55rem;scroll-margin-top:1rem}
+#f-delimiter{font:inherit;width:100%;min-height:42px;padding:.35rem;border:1px solid #95aa9d;border-radius:5px;background:white;color:inherit}
+#csv-header-run-current{margin:0}
+#separator-help{margin:1rem 0}
+@media(max-width:480px){
+ main{padding:12px 12px 2rem}
+ header .tool-quick-start + .tool-quick-start{justify-content:space-between;gap:.15rem}
+ header .tool-quick-start + .tool-quick-start a{font-size:.83rem;background:transparent}
+ header h1{letter-spacing:-.03em}
+ label[for="import-header-file"]{font-size:.94rem}
+ .board{padding:12px;margin:.65rem 0}
+ .board label{margin:.5rem 0 .2rem}
+ #import-header-file{font-size:.9rem}
+ #import-header-file+p{margin:.55rem 0}
+}
