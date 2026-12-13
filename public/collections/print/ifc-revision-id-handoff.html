@@ -2,8 +2,8 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IFC revision handoff: check unchanged elements for GlobalId drift · Kit</title>
-<meta name="description" content="Compare two fictional IFC element inventories against independently established authoring keys. Separate regenerated GlobalIds, duplicate IDs and unmatched rows.">
+<title>IFC GlobalId changes and duplicates: an IfcOpenShell CSV example · Kit</title>
+<meta name="description" content="Use Python and IfcOpenShell to export two IFC element inventories to CSV. See why comparing GlobalId sets misses a duplicate, then check the rows locally.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
 <link rel="stylesheet" href="/portal-assets/pilot.css">
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
@@ -18,7 +18,7 @@
 <nav aria-label="Site"><a href="/collections/print/">Print and drawing tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
 <article>
 <header><p class="kicker">Worked example · BIM delivery</p><h1>Did unchanged IFC elements keep their GlobalIds?</h1>
-<p>When an unchanged element gets a new identifier, a receiver comparing only identifiers can report a deletion plus an addition. Use an independent key from your authoring-side revision register to check that claim. Do not use the GlobalId or a STEP line number as that independent key.</p></header>
+<p>When an unchanged element gets a new identifier, a receiver comparing only identifiers can report a deletion plus an addition. Use an independent key from your authoring-side revision register to check that claim. Do not use the GlobalId or a STEP line number as that independent key.</p><p><a href="#ifcopenshell-csv">Generate both CSVs with Python and IfcOpenShell</a> or use the downloads below.</p></header>
 <section id="examples">
 <h2>Compare a pair of six-key inventories</h2>
 <p><a href="/tools/ifc-revision-globalid-inventory-review/#example">Run the inventory comparison locally</a>. It uses the same fictional rows and can download the same position-only report. For a live review, supply both inventories; do not compare a live extract against the fictional example.</p>
@@ -35,8 +35,56 @@
 <p>Export a small, fixed set of elements twice from the same unedited model. Record the authoring build, export profile, selection and independent key source for both exports. If a key or GlobalId fails the control, flag that evidence before asking a receiver to review the actual revision. Do not substitute STEP line numbers or a visual resemblance for a verified key. If the control passes, repeat the check against the actual delivered revisions; passing a control does not certify the full exports.</p>
 <p><a href="/tools/ifc-revision-globalid-inventory-review/?via=kit-ifc-handoff#ifc-before-file">Open both CSV inventories locally</a>, or <a href="/tools/ifc-revision-globalid-inventory-review/#example">try the fictional case</a> without project files.</p>
 </section>
+<section id="ifcopenshell-csv">
+<h2>Export IFC elements to CSV with IfcOpenShell: why a set misses a duplicate</h2>
+<p>The second export has two doors with the same GlobalId. A set comparison sees the ID ending in 4 in both files and drops it from the difference. Counting occurrences instead reveals a second use. That changes which rows the reviewer must hold, even though the original door kept its ID.</p>
+<p>In an empty folder with Python 3.11 and <a href="https://pypi.org/project/ifcopenshell/0.9.0.post1/">IfcOpenShell 0.9.0.post1</a>, save this as <code>compare_ids.py</code> and run <code>python compare_ids.py</code>. It creates two minimal IFC4 test populations in memory, writes and rereads STEP text, then creates <code>before.csv</code> and <code>after.csv</code> without overwriting existing files. These are deliberately incomplete test objects, not valid building deliveries. Only this local Python example reads STEP; the web tool takes CSV.</p>
+<pre tabindex="0" aria-label="Python example"><code id="ifc-csv-python">import csv
+from collections import Counter
+import ifcopenshell as ios
+
+# Fictional register: independently checked, not inferred from IDs.
+unchanged = {"A", "B", "D"}
+before = [("A", "Wall", 1), ("B", "Slab", 2),
+          ("C", "Wall", 3), ("D", "Door", 4)]
+after = [("B", "Slab", 5), ("A", "Wall", 1),
+         ("D", "Door", 4), ("E", "Door", 4),
+         ("F", "Wall", 6)]
+
+def model(rows):
+    f = ios.file(schema="IFC4")
+    for key, kind, n in rows:
+        f.create_entity("Ifc" + kind, Tag=key, GlobalId=f"{n:022d}")
+    return ios.file.from_string(f.to_string())
+
+def inventory(f, filename):
+    elements = f.by_type("IfcElement")
+    tags = [e.Tag for e in elements]
+    if not all(tags) or len(tags) != len(set(tags)):
+        raise ValueError("Missing or repeated register key")
+    counts = Counter(e.GlobalId for e in elements)
+    with open(filename, "x", newline="", encoding="utf-8") as out:
+        w = csv.writer(out)
+        w.writerow(["authoring_key", "ifc_entity", "global_id",
+                    "expected_revision_state"])
+        for e in sorted(elements, key=lambda e: e.Tag):
+            state = "unchanged" if e.Tag in unchanged else "unconfirmed"
+            w.writerow([e.Tag, e.is_a(), e.GlobalId, state])
+    return counts
+
+old = inventory(model(before), "before.csv")
+new = inventory(model(after), "after.csv")
+print(len(set(new) - set(old)))       # 2 new distinct IDs
+print(sum((new - old).values()))      # 3 additional occurrences
+print([k for k, n in new.items() if n &gt; 1])  # ID ending in 4
+</code></pre>
+<p><strong>Expected:</strong> 2 new distinct IDs (5 and 6), but 3 additional occurrences (4, 5 and 6). These are ID counts, not three new elements. The two doors are after rows 3 and 4. The slab is row 2 in both CSVs after sorting by key, even though its creation order changed.</p>
+<p><a href="/tools/ifc-revision-globalid-inventory-review/?via=kit-ifc-handoff#ifc-before-file">Load the generated CSV pair in the inventory checker</a> and select Run. Expect one stable pair and five findings. Compare your download with the <a href="ifc-id-findings.csv" download>position-only answer</a>.</p>
+<p><strong>For your own export:</strong> <a href="https://docs.ifcopenshell.org/autoapi/ifcopenshell/file/index.html">by_type</a> includes subclasses by default. Restrict both exports to the agreed element scope. In this exercise only, Tag carries the independent authoring key. A unique Tag in one export does not establish that it persists across revisions. Replace that mapping and the fictional unchanged list with reviewed register data; if no trusted mapping exists, stop rather than guess. Treat exported cells as text.</p>
+<p><a href="/invitations/python-field-notes.rss">Subscribe to Python Field Notes</a></p>
+</section>
 <section id="zh-note" lang="zh-CN"><h2>中文摘要：先按原生记录配对，再核对 IFC 标识</h2>
-<p>样例中 A 保留标识，B 是未改动但换号；D、E 在后版共用一个 GlobalId，必须先排除歧义。C、F 只出现在一版，不能直接判为删除或新增。真实项目请使用经核实的原生台账键，不能用待核对的 GlobalId 本身配对。页面只提供练习和空表，不读模型。</p></section>
+<p>样例中 A 保留标识，B 是未改动但换号；D、E 在后版共用一个 GlobalId，必须先排除歧义。C、F 只出现在一版，不能直接判为删除或新增。真实项目请使用经核实的原生台账键，不能用待核对的 GlobalId 本身配对。浏览器只读 CSV。上方 Python 示例用 IfcOpenShell 在本地生成两版清单，对比集合与计数结果。</p></section>
 <p>Further reading: <a href="https://github.com/chopinregis/CreaBIM/issues/173">a real save/export identity report</a> and <a href="https://github.com/IfcOpenShell/IfcOpenShell/issues/2563">a separate duplicate-ID report after splitting an element</a>. Neither is a validation of a particular receiver.</p>
 </article>
 <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>

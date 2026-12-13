@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>IfcOpenShell: a GlobalId set hides a second door</title>
+      <link>https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html#ifcopenshell-csv</link>
+      <guid>https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html#ifcopenshell-csv</guid>
+      <pubDate>Sun, 13 Dec 2026 23:36:57 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>IFC</category>
+      <description>Export two fictional IFC4 populations to CSV with Python. A set difference finds two new IDs; Counter finds three additional occurrences. Trace the duplicated ID to two doors, then compare the CSVs by an independent register key.</description>
+    </item>
+    <item>
       <title>CSV headers: allow reordering without accepting unexpected columns</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#required-csv-headers</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#required-csv-headers</guid>
