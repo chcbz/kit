@@ -181,7 +181,7 @@ const RedirectQA = (() => {
   function check(input, options) {
     const {header,body,a,b}=readMap(input);
     const issues = [], groups = new Map(), excluded = new Set();
-    const queryGroups = new Map();
+    const queryGroups = new Map(), queryTests = [];
     let count = 0;
     const add = (r, level, rule, detail) => {
       const issue = { ...r, level, rule, detail };
@@ -240,6 +240,12 @@ const RedirectQA = (() => {
         for (const target of bare.keys()) targets.add(target);
       }
       if (sources.size < 2 || targets.size < 2) continue;
+      if(options?.queryTests){
+        // Include bare controls and repeated rows, without changing findings or graph scope.
+        const requests = bare ? rows.concat([...bare.values()].flat()) : rows.slice();
+        requests.sort((a,b)=>a.record-b.record);
+        queryTests.push({path, requests});
+      }
       const first = bare ? bare.values().next().value[0].record : rows[0].record;
       for (const row of rows) {
         row.rule = 'Query removal would merge routes';
@@ -321,7 +327,9 @@ const RedirectQA = (() => {
       }
     }
     issues.sort((x, y) => (x.level === 'Review') - (y.level === 'Review') || x.record - y.record);
-    if(!options?.sharedTargets)return { count, issues };
+    const result = {count, issues};
+    if(options?.queryTests)result.queryTests=queryTests;
+    if(!options?.sharedTargets)return result;
     // Count distinct direct sources in the existing eligible graph, not CSV rows
     // or resolved chain endings. This context does not change issue or offer counts.
     const byTarget=new Map();
@@ -332,7 +340,13 @@ const RedirectQA = (() => {
     }
     const shared=[...byTarget.values()].filter(list=>list.length>1)
       .sort((a,b)=>b.length-a.length||a[0].record-b[0].record);
-    return { count, issues, shared };
+    return {...result, shared};
+  }
+  function queryTestReport(groups){
+    return asCsv([['Path without query','Source record','Request type','Original request','Proposed destination',
+      'Observed final URL','Final HTTP status','Expected page content confirmed?','Decision or notes'],
+      ...groups.flatMap(({path,requests})=>requests.map(r=>[
+        path,r.record,r.from===path?'Bare control':'With query',r.from,r.to,'','','','']))]);
   }
   function sharedReport(shared){
     return asCsv([['Shared target','Distinct sources','Source record','Old path','Reason to consolidate'],
@@ -438,7 +452,7 @@ const RedirectQA = (() => {
     if(incomplete) reasons.push(incomplete+' incomplete '+(incomplete===1?'record':'records')+' (both URL cells and matching column counts are required)');
     return {affected, incomplete, pilotFits: reasons.length===0, reasons};
   }
-  return { check, sample, sharedSample, sharedReport, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
+  return { check, queryTestReport, sample, sharedSample, sharedReport, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
     records, collectTargets, asCsv, comparableSource: source=>local(source)&&!dotSegment(source) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectQA;

@@ -19,7 +19,7 @@ const site='https://kit.chcbz.net',path='/redirect-desk/check.html';
     const u=new URL(r.request().url());
     if(offline){requests.push(u.pathname);return r.abort();}
     if(u.origin!==site||u.pathname.startsWith('/api/')||r.request().method()!=='GET')return r.abort();
-    if(process.argv[4]&&[path,'/redirect-desk/signoff/signoff.js'].includes(u.pathname))
+    if(process.argv[4]&&[path,'/redirect-desk/preflight.js','/redirect-desk/signoff/signoff.js'].includes(u.pathname))
       return r.fulfill({path:process.argv[4]+'/public'+u.pathname});
     return r.continue();
   });
@@ -59,6 +59,22 @@ const site='https://kit.chcbz.net',path='/redirect-desk/check.html';
   assert.match(await p.innerText('#summary'),/Fictional example/);
   assert.ok(await p.isHidden('#offer'));
   assert.equal(await runs(),2);
+  const tests=p.locator('#query-download');
+  assert(await tests.isHidden());
+  await fmt.selectOption('csv');
+  await text.fill('Redirect from,Redirect to\n/index.php?p=about,/pages/about\n/index.php?p=contact,/pages/contact\n/index.php,/pages/home');
+  await run();
+  assert.match(await p.innerText('#query-summary'),/Paths at risk: 1. Records to test: 3/);
+  const [file]=await Promise.all([p.waitForEvent('download'),tests.press('Enter')]);
+  assert.equal(file.suggestedFilename(),'redirect-query-tests.csv');
+  assert.match(fs.readFileSync(await file.path(),'utf8'),/"4","Bare control","\/index.php","\/pages\/home"/);
+  assert.equal(await runs(),2);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await text.fill('Redirect from,Redirect to\n/a,/b');
+  assert(await tests.isHidden());
+  assert.equal(await p.innerText('#query-summary'),'');
+  await run();
+  assert(await tests.isHidden());
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   console.log('320px offline: pasted tabs, semicolon cycle, exact URL punctuation, sign-off export, invalidation and demo exclusions passed.');
  }finally{await browser.close()}

@@ -217,3 +217,16 @@ test('shared targets are review context, not errors or additional paid findings'
   assert.deepEqual(result.shared.map(list=>list.map(x=>x.record)),[[4,5,7],[2,3]]);
   assert.deepEqual(check('Redirect from,Redirect to\n/a,/b\n/b,/c',opts).shared,[]);
 });
+
+test('query launch worksheet includes bare controls without changing the findings',()=>{
+  const {querySplitSample,queryTestReport,records}=require('./public/redirect-desk/preflight.js');
+  const {queryTests,...base}=check(querySplitSample,{sharedTargets:true,queryTests:true});
+  assert.deepEqual(base,check(querySplitSample,{sharedTargets:true}));
+  const rows=records(queryTestReport(queryTests));
+  assert.equal(rows.length,4);
+  assert.deepEqual(rows[3],['/index.php','4','Bare control','/index.php','/pages/home','','','','']);
+  const mixed='Redirect from,Redirect to\n/a,/1\n/b?q=1,/x\n/a?x,=1+2\n/b?q=2,/y\n/a,/1\n/c?q,/z\n/c,/z';
+  const groups=check(mixed,{queryTests:true}).queryTests;
+  assert.deepEqual(groups.map(g=>g.requests.map(r=>r.record)),[[3,5],[2,4,6]]);
+  assert.match(queryTestReport(groups),/"'=1\+2"/);
+});

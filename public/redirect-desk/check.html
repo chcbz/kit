@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3a5m2hTLHn9Xs9m3TOcXQE27xE4i6rifViHoWbgW5t4='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B5+8DS29B8CF5YJr36t94qf8q63gWr+XJs//xVCzc4w='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -62,6 +62,13 @@
 </section>
 <section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
+<div id="query-panel" hidden>
+<h3>Test each original request</h3>
+<p id="query-summary"></p>
+<p>Removing the query would merge routes. Test each URL on the intended store and record the final URL, HTTP status and page content. A 200 alone does not prove the right page loaded.</p>
+<button type="button" id="query-download">Download query test CSV</button>
+<p class="fine">Includes full query strings and any matching bare paths in your map. Keep private: parameters may contain personal data or tokens. Manual worksheet only, not a Shopify import. No live requests are made.</p>
+</div>
 <div id="shared-panel" hidden>
 <h3>Shared destinations · review separately</h3>
 <p id="shared-summary"></p><ul id="shared-items" style="overflow-wrap:anywhere"></ul>
@@ -114,7 +121,7 @@
 </section>
 <details id="query-split"><summary>Can I remove query strings from old redirect URLs?</summary>
 <p>Not if the query selects the page. Both <code>/index.php?p=about</code> and <code>/index.php?p=contact</code> become <code>/index.php</code> when stripped. A single path rule cannot express these two destinations.</p>
-<p><a href="?example=query-split#result" target="_blank" rel="noopener">Run the three-row query example in a new tab</a> or <a href="fictional-query-split.csv" download>download its CSV</a>. Expect two review findings under <strong>Query removal would merge routes</strong>. Record 4 is the bare path. Each original URL stays intact in the findings CSV; remove sensitive values before sharing it.</p>
+<p><a href="?example=query-split#result" target="_blank" rel="noopener">Run the three-row query example in a new tab</a> or <a href="fictional-query-split.csv" download>download its CSV</a>. Expect two review findings under <strong>Query removal would merge routes</strong>. Record 4 is the bare path. Download the query test CSV to get all three requests, including record 4 as a control. Each original URL stays intact in the findings CSV; remove sensitive values before sharing it.</p>
 <p>This compares literal paths before the first question mark, not decoded parameters or live routing. It does not add query sources to the graph or the merchant conflict worksheet. Keep query-specific requests in a separate <a href="/collections/commerce/soft-404-after-migration.html#wordpress-redirect-query-locale">launch test for destinations and page content</a>. A redirect ending in HTTP 200 can still show the wrong page.</p></details>
 <details><summary>What this check can and cannot tell you</summary>
 <p>Local paths match exactly, including case, trailing slashes and percent encoding. Absolute destinations, queries and fragments need manual review. Segments like <code>/../</code> or <code>/%2e/</code> are also flagged because browsers can remove them; the checker does not rewrite those paths. <a href="?example=dot-segments#result">See the dot-segment example</a>. Duplicate pairs are checked separately from conflicting destinations. Record 1 is the header.</p>
@@ -122,11 +129,11 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=shared-paths1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=query-tests1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
-let current = [], shared = [], decisions = [], turn = 0, fromFile = false, fromPaste = false, worksheetFilename = '';
+let queryTests = [], current = [], shared = [], decisions = [], turn = 0, fromFile = false, fromPaste = false, worksheetFilename = '';
 const oneRowExample='Redirect from,Redirect to\n/old-rug,/products/rug';
 const dotExample='Redirect from,Redirect to\n/archive/../rug,/collections/rugs\n/old-rug,/products/%2e%2e/old-rug';
 const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
@@ -134,6 +141,7 @@ const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
 function reset() {
   el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
   pageStart=0; visibleIssues=[]; el('cap').textContent='';
+  queryTests=[]; el('query-panel').hidden=true; el('query-summary').textContent='';
   shared=[]; el('shared-panel').hidden=true; el('shared-items').replaceChildren();
   turn++; current = []; decisions = []; fromFile = false; fromPaste = false; worksheetFilename = ''; el('result').hidden = true; el('signoff-next').hidden = true; el('offer').hidden = true;
   setReviewCounts();
@@ -184,7 +192,10 @@ for(const [id,step] of [['prev-page',-1],['next-page',1]]){
   };
 }
 function show(input, name, canOffer = false, sourceFilename = name) {
-  const {count, issues, shared:groups} = RedirectQA.check(input,{sharedTargets:true});
+  const {count, issues, shared:groups, queryTests:tests} = RedirectQA.check(input,{sharedTargets:true,queryTests:true});
+  queryTests=tests;
+  el('query-panel').hidden=!tests.length;
+  el('query-summary').textContent='Paths at risk: '+tests.length+'. Records to test: '+tests.reduce((n,g)=>n+g.requests.length,0)+'.';
   shared=groups;
   el('shared-panel').hidden=!groups.length;
   el('shared-summary').textContent='Shared targets: '+groups.length+'. '+(groups.length>8?'Showing the eight largest. ':'')+'The CSV includes every grouped source.';
@@ -273,6 +284,9 @@ function downloadCsv(csv, filename) {
   const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+el('query-download').onclick=()=>{
+  if(queryTests.length)downloadCsv(RedirectQA.queryTestReport(queryTests),'redirect-query-tests.csv');
+};
 el('shared-download').onclick=()=>{
   if(shared.length)downloadCsv(RedirectQA.sharedReport(shared),'shared-destinations-review.csv');
 };
