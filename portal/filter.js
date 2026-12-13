@@ -100,7 +100,15 @@
    /\b(?:pixels?|px|(?:\d{2,4})?(?:dpi|ppi)|248[01])\b|像素/.test(q)&&
    !/\b(?:bleed|pdf|crop marks|poster)\b|出血|裁切线/.test(q);
  }
+ function redirectChoices(q){
+  if(!q||q.length>360||!(/\bredirects?\b|重定向|跳转/.test(q)))return false;
+  if(/\b(?:one (?:target|destination)|many to one|shared target|fallback|chain|loop)\b|同一目标|多个旧网址|循环/.test(q))return false;
+  return (/\bshopify\b/.test(q)&&/\b(?:google sheets|excel|tsv|spreadsheet|conflicting targets?)\b|表格|目标冲突/.test(q))||
+   (/\b(?:same|one) (?:redirect )?(?:source|path|url)\b|同一(?:个)?旧网址/.test(q)&&
+    /\b(?:two|multiple) (?:destinations?|targets?)\b|(?:两个|多个)跳转目标/.test(q));
+ }
  function taskPath(q){
+  if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
   if(!q||q.length>360)return '';
   if((/\b(?:glb|gltf)\b/.test(q)&&/\b(?:extensionsrequired|required extensions?)\b|必需扩展|必选扩展/.test(q))||
@@ -150,6 +158,8 @@
   return '';
  }
  const guideMatches=[
+  ['/redirect-desk/signoff/#run-title',
+   'Paste spreadsheet rows and flag competing Shopify redirect targets','粘贴表格，找出 Shopify 同一旧网址的多个跳转目标（英文）',[],redirectChoices],
   ['/print-size-check/#pixel-target',
    'Calculate minimum pixels for a paper size and PPI','按纸张尺寸和 PPI 计算最低像素要求（英文）',[],paperPixels],
   ['/redirect-desk/check.html#shared-help',
