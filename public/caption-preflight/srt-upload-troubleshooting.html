@@ -80,7 +80,13 @@ Second subtitle line.</code></pre>
     <p><a href="utf8/?example=windows-874#convert-title">Preview a Windows-874 copy of the test track</a>. Compare cue 2 with <span lang="th">ทดสอบภาษาไทย</span>. If the text is wrong here, verify the source encoding. If the UTF-8 copy reads correctly in your editor but shows boxes on the TV, check the player version and fonts.</p>
     <p>One documented example: <a href="https://github.com/Native-Webos/vplayer/releases/tag/v0.2.1">Pylon 0.2.1 added Thai fonts</a>. An <a href="https://github.com/Native-Webos/vplayer/issues/7#issuecomment-7663377098">LG C2 user confirmed the boxes disappeared</a> after updating. That result applies to this player and device, not every TV.</p>
     <p>Delivering a separate styled ASS track rather than SRT? <a href="/tools/ass-style-font-family-handoff/#font-family-example">Compare the ASS base styles with the delivered font family list</a> before testing playback. A family-name match alone says nothing about how a font is loaded or which glyphs it contains.</p>
-    <p><a href="fictional-glyph-probe.srt" download>Download the fictional ASCII-and-Thai test track</a> and try it with a video at least six seconds long. Compare the original file on the target device, then try a known font with Thai support if the player lets you choose one. This probe does not identify the player’s decoder or promise that changing its font will fix the issue.</p>
+    <h4 id="thai-srt-pair">Compare UTF-8 and Windows-874 on the same TV</h4>
+    <p>Download both fictional tracks: <a href="fictional-glyph-probe.srt" download>UTF-8 SRT</a> and <a href="fictional-glyph-probe-windows-874.srt" download>Windows-874 SRT</a>. Only the encoding differs. Play each separately with the same video (at least six seconds long), font and player version. Select the matching encoding for each track if possible.</p>
+    <ul>
+      <li>At 1–3 seconds both should read <code>ASCII TEST 123</code>. If neither appears, check the selected subtitle track and playback timing first.</li>
+      <li>At 4–6 seconds both should read <span lang="th">ทดสอบภาษาไทย</span>. If just one copy is garbled, check how that encoding is decoded before changing fonts.</li>
+      <li>If both copies show boxes only on the TV, try a player update or a font with Thai support. This comparison alone cannot identify the decoder or prove a font is missing.</li>
+    </ul>
   </section>
   <section id="plays-out-of-sync" aria-labelledby="sync-heading">
     <h2 id="sync-heading">The file plays, but the subtitles are out of sync</h2>
