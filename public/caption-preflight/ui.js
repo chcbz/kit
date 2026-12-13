@@ -49,11 +49,23 @@ function clear(){current=null;el('results').hidden=true;el('error').textContent=
   el('separator-help').hidden=true;
   el('webvtt-help').hidden=true;
   el('copy-status').textContent='';el('handoff-fallback').hidden=true;el('handoff-text').value='';}
+function matchingRows(rows,rule){
+  if(!rule)return rows;
+  if(rule==='gap-positive')return rows.filter(row=>row.gapMs>0);
+  if(rule==='gap-touching')return rows.filter(row=>row.gapMs===0);
+  return rows.filter(row=>row.rule===rule);
+}
 function setupFindings(rows){
   const counts=new Map();
   for(const {rule} of rows)counts.set(rule,(counts.get(rule)||0)+1);
   const options=[new Option('All findings ('+rows.length+')','')];
   for(const [rule,count] of counts)options.push(new Option(rule+' ('+count+')',rule));
+  const gaps=counts.get('Short cue gap')||0;
+  const touching=gaps?matchingRows(rows,'gap-touching').length:0;
+  if(touching && gaps>touching){
+    options.push(new Option('Positive gaps only ('+(gaps-touching)+')','gap-positive'),
+      new Option('Touching only: 0 ms ('+touching+')','gap-touching'));
+  }
   const first=rows.find(row=>row.rule==='Time overlap');
   if(first && el('overlap-jump')){
     el('overlap-first').textContent='First overlap: block '+first.block+' at '+first.at+'. '+first.note;
@@ -61,14 +73,14 @@ function setupFindings(rows){
     el('overlap-jump').hidden=false;
   }
   el('finding-filter').replaceChildren(...options);
-  el('finding-controls').hidden=counts.size<2;
+  el('finding-controls').hidden=options.length<3;
   renderFindings();
 }
 function renderFindings(){
   if(!current)return;
   hideBlockPreview();
   const {rows}=current, rule=el('finding-filter').value;
-  const filtered=rule?rows.filter(row=>row.rule===rule):rows;
+  const filtered=matchingRows(rows,rule);
   const start=findingPage*findingsPerPage, slice=filtered.slice(start,start+findingsPerPage);
   const frag=document.createDocumentFragment();
   for(const v of slice){
@@ -202,7 +214,7 @@ el('download').onclick=()=>{if(current)downloadReport(current,'caption-preflight
 el('download-filtered').onclick=()=>{
   const rule=el('finding-filter').value;
   if(!current||!rule)return;
-  const rows=current.rows.filter(row=>row.rule===rule);
+  const rows=matchingRows(current.rows,rule);
   if(rows.length)downloadReport({...current,rows},'caption-preflight-selected-findings.csv');
 };
 el('copy-handoff').onclick=async()=>{

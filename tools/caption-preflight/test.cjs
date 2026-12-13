@@ -144,7 +144,7 @@ test('delivery brief reproduces a 120 ms gap only below the selected minimum',()
  a.deepEqual(rules(q.check(fixture,30,16,'',120)),['Long line','Fast reading']);
  const r=q.check(fixture,30,16,'',150);
  a.deepEqual(rules(r),['Long line','Fast reading','Short cue gap']);
- a.deepEqual(r.rows[2],{block:2,id:'2',at:'00:00:11,320',rule:'Short cue gap',note:'120 ms after block 1 (cue 1); minimum 150 ms.'});
+ a.deepEqual(r.rows[2],{block:2,id:'2',at:'00:00:11,320',rule:'Short cue gap',gapMs:120,note:'120 ms after block 1 (cue 1); minimum 150 ms.'});
  a.match(q.handoff(r),/Minimum gap: 150 ms/);
  a.match(q.report(r),/"min_gap_ms"/);
  a.match(q.report(r),/"150","0"\r\n/);

@@ -185,7 +185,7 @@ const CaptionPreflight = (() => {
       if(latest){
         const gap=cue.start-latest.end;
         if(gap<0) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',note:'Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.'});
-        else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
+        else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',gapMs:gap,note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
       }
       if(!latest || cue.end>latest.end) latest=cue;
     }

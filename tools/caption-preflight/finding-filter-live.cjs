@@ -53,6 +53,20 @@ const src=[...Array.from({length:85},(_,i)=>cue(i+1,4*i,4*i+3,'a'.repeat(50))),
     assert.equal(await filter.isHidden(),true);
     assert.equal(await selected.isHidden(),true);
     assert.match(await p.locator('#cap').textContent(),/No findings/);
+    const mixed=[cue(1,0,1,'One'),cue(2,1,2,'Two'),cue(3,2.04,3,'Three')].join('\n\n');
+    await p.locator('#gap').fill('41');
+    await p.locator('#paste').fill(mixed);
+    await p.locator('#run').click();
+    const both=checker.check(mixed,42,20,'',41);
+    assert.deepEqual(both.rows.map(r=>r.gapMs),[0,40]);
+    assert.equal(await filter.isVisible(),true);
+    for(const [choice,rows] of [['gap-positive',[both.rows[1]]],['gap-touching',[both.rows[0]]],['Short cue gap',both.rows]]){
+      await filter.selectOption(choice);
+      assert.deepEqual(await p.locator('#rows td:last-child').allTextContents(),rows.map(r=>r.note));
+      const [csv]=await Promise.all([p.waitForEvent('download'),selected.click()]);
+      assert.equal(await readFile(await csv.path(),'utf8'),checker.report({...both,rows}));
+    }
+    await p.locator('#gap').fill('0');
     const multi=cue(9,0,20,Array.from({length:6},(_,i)=>String(i)+'p'.repeat(42+i)).join('\n'));
     await p.context().setOffline(true);
     await p.locator('#paste').fill(multi);
