@@ -15,6 +15,7 @@
 
 ## Try a worked example
 
+- [Check XLIFF 2.0 inline codes](https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/#native-data-reference-example). A matching placeholder ID can still point to `{tax}` instead of `{subtotal}`. The control changes the reference but keeps the same text. Only the first segment is flagged. With Playwright and Chromium installed, run [the local checks](ops/check-xliff-inline-browser.cjs) using `node ops/check-xliff-inline-browser.cjs --local`.
 - [Test whether a point lies on a GeoJSON bbox edge](https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/). Compare latitudes `1e-7` and `101e-9` without rounding. This checks declared bounds, not polygon containment.
 - [Resolve competing targets for one Shopify URL](https://kit.chcbz.net/redirect-desk/signoff/#run-title). Copy the header and rows from Excel or Google Sheets, choose **Spreadsheet cells (tabs)**, and download one question per conflicting path. The decision sheet is not an import file.
 - [Find many old URLs pointing to one Shopify destination](https://kit.chcbz.net/redirect-desk/check.html#shared-help). Compare a homepage fallback with a product consolidation. Download a worksheet for recording the reason for each move, not for importing redirects.
