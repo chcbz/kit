@@ -39,6 +39,8 @@ const CaptionPreflight = (() => {
   const stackedSample = nestedOverlapSample.replace('00:00:02,500','00:00:04,000');
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
   const knownSamples = new Set([
+    '1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit「👩\u200d\n💻」です。',
+    '1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit\n「👩\u200d💻」です。',
     '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
     separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
@@ -91,6 +93,15 @@ const CaptionPreflight = (() => {
   function ms(v) {
     const m = timeRE.exec(v);
     return m ? ((Number(m[1])*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4]) : NaN;
+  }
+  // Check adjacent written lines only, never combine separate timed cues.
+  const graphemes=typeof Intl!=='undefined' && typeof Intl.Segmenter==='function'
+    ?new Intl.Segmenter('en',{granularity:'grapheme'}):null;
+  function splitCluster(left,right){
+    if(!graphemes||!left||!right||/\s$/u.test(left)||/^\s/u.test(right))return false;
+    if(!/\u200d$/u.test(left)&&!/^([\u200d\u{1F1E6}-\u{1F1FF}]|\p{Mark}|\p{Emoji_Modifier})/u.test(right))return false;
+    const parts=graphemes.segment(left+right);
+    return typeof parts.containing==='function' && parts.containing(left.length)?.index<left.length;
   }
   const limits = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   function validateRuleNumbers(chars,speed,minGap,maxLines,minDuration) {
@@ -167,7 +178,13 @@ const CaptionPreflight = (() => {
       else cues.push(cue);
       if(end>start && end-start<minDuration) flag('Cue duration too short',(end-start)+' ms on screen; minimum '+minDuration+' ms.');
       if(videoEndMs && end>videoEndMs) flag('Cue ends after video','Cue ends at '+times[2]+', '+(end-videoEndMs)+' ms after the entered video end.');
-      const lengths=lines.map(l=> Array.from(l.replace(/<\/?(?:i|b|u)>/gi,'').trim()).length);
+      const visible=lines.map(l=>l.replace(/<\/?(?:i|b|u)>/gi,''));
+      const lengths=visible.map(l=>Array.from(l.trim()).length);
+      const breaks=[];
+      for(let i=1;i<visible.length;i++)if(splitCluster(visible[i-1],visible[i]))breaks.push(i);
+      if(breaks.length)flag('Split character','Check the break after cue text '+(breaks.length===1?'line ':'lines ')+
+        breaks.slice(0,5).join(', ')+(breaks.length>5?' and '+(breaks.length-5)+' more':'')+
+        '. Joining adjacent lines forms a single grapheme across the break. Move the break outside it.');
       const total=lengths.reduce((a,n)=>a+n,0);
       if(!total) flag('Empty cue','No countable subtitle text.');
       const over=[];let overCount=0;
