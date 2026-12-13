@@ -4854,6 +4854,7 @@ if(JSON.stringify(podcastGuideIds)!==JSON.stringify(JSON.parse(entryRegistration
 const csvGuideLinks=csvGuidePaths.flatMap(file=>Array.from(fs.readFileSync(path.join(ROOT,'public',file),'utf8')
   .matchAll(/\/tools\/([a-z0-9-]+)\/\?via=kit-csv-guide(?=[#"<\s])/g),([,id])=>id)).sort();
 const csvGuideAlternates=[
+  [1,'csv-logical-record-width-review','quoted-delimiter'],
   [0,'csv-import-header-collision-review','worked-example'],
   [0,'csv-import-header-collision-review','importer-readback'],
   [0,'csv-import-header-collision-review','word-run-headings'],
