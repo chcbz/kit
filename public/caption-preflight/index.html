@@ -35,6 +35,17 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
  #source-actions button,#source-actions .filelabel{padding:.58em .45em;font-size:.94rem;min-height:44px}
  #source-actions #clear-input{padding-inline:.5em}
 }
+#portrait-preview{border-block:1px solid #b3c3b9;padding-block:.9em}
+#portrait-preview summary{font-weight:650}
+.portrait-layout{display:grid;grid-template-columns:minmax(0,225px) minmax(0,1fr);align-items:center;gap:1.25rem}
+#portrait-frame{width:min(100%,225px);aspect-ratio:9/16;position:relative;overflow:hidden;border-radius:12px;background:linear-gradient(155deg,#54796e,#102922);margin:auto;container-type:inline-size}
+#portrait-caption{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;font:650 14px/1.3 system-ui,sans-serif;font-size:6.2cqw;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;background:#101516;color:white;border-radius:4px;padding:.25em .45em}
+#portrait-side,#portrait-bottom{position:absolute;bottom:0;right:0;background:repeating-linear-gradient(-45deg,#ffb36b66 0 3px,#ffb36b20 3px 9px)}
+#portrait-side{top:0;border-left:1px dashed #ffc182}
+#portrait-bottom{left:0;border-top:1px dashed #ffc182}
+.portrait-controls input[type=range]{display:block;width:100%;margin:.3em 0 .65em;accent-color:#19583f}
+#portrait-verdict{font-weight:650}
+@media(max-width:600px){.portrait-layout{grid-template-columns:minmax(0,1fr);gap:.65rem}#portrait-frame{width:min(100%,180px)}}
 </style><script defer src="/portal-assets/tool-analytics-v1.js?v=srt-demos2"></script></head><body><main data-kit-id="caption-preflight">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/media/">Subtitles and media</a></li><li aria-current="page">Caption Preflight</li></ol></nav>
 <p class="kicker">CAPTION PREFLIGHT</p><h1>SRT checker</h1>
@@ -49,6 +60,22 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <p id="encoding-help" hidden>Know the original file uses Windows-1252, Windows-1256 or Windows-874? <a href="utf8/#convert-title">Make a UTF-8 copy locally</a>, then check the copy here. You will select the file again; none of the input is sent with this link.</p><p id="separator-help" hidden><a href="/tools/srt-missing-cue-separator-review/">Check the original file for missing blank cue separators</a>. Select it again there; this link does not carry your input.</p></section>
 <section class="box" id="results" hidden><div class="sectionhead"><h2 id="title">Results</h2><button id="download">Download QA CSV</button></div><p role="status" id="summary"></p><div id="example-next" hidden><div class="controls"><button type="button" class="primary" id="own-file" aria-describedby="example-rules">Check my file</button><button type="button" id="own-paste" aria-controls="srt-paste" aria-describedby="example-rules">Paste my SRT</button></div><p class="fine"><span id="example-rules"></span> <a href="#caption-limits-heading">Review limits</a></p></div><div id="overlap-jump" hidden><p id="overlap-first"></p><button type="button" id="inspect-overlap" aria-controls="grid">Review overlaps</button> <a href="worked-example.html#fix-srt-overlap" target="_blank" rel="noopener noreferrer">How to fix an SRT overlap</a></div><p class="fine" id="encoding"></p>
 <p class="fine">Run this check free for each file. For a recurring English SRT brief, <a href="checklist-sample.html?via=kit-caption-results#checklist-pilot" target="_blank" rel="noopener noreferrer">preview the reusable checklist</a> (optional US$19 pilot). The sample opens in a new tab without your subtitle or results.</p>
+<details id="portrait-preview">
+ <summary>Preview one SRT cue in a 9:16 frame</summary>
+ <p class="fine">Check a caption against space reserved for controls. The striped areas are adjustable examples, not platform safe zones. Preview only: no video is opened and nothing in your file changes.</p>
+ <div class="portrait-layout">
+  <div id="portrait-frame"><span id="portrait-caption" dir="auto"></span><div id="portrait-side"></div><div id="portrait-bottom"></div></div>
+  <div class="portrait-controls">
+   <div class="controls"><label>Block <input id="portrait-index" type="number" min="1" step="1" value="1" inputmode="numeric"></label><span id="portrait-count"></span></div>
+   <p class="fine" id="portrait-time"></p>
+   <label>Lift from bottom · <span aria-hidden="true"></span><input type="range" min="0" max="80" value="12" id="portrait-lift"></label>
+   <label>Reserve bottom · <span aria-hidden="true"></span><input type="range" min="0" max="45" value="20" id="portrait-foot"></label>
+   <label>Reserve right · <span aria-hidden="true"></span><input type="range" min="0" max="35" value="15" id="portrait-rail"></label>
+   <p role="status" id="portrait-verdict"></p>
+  </div>
+ </div>
+ <p class="fine">One block at a time, in file order. The caption box uses a sample font, wraps to fit and ignores basic SRT styling. It cannot show simultaneous cues, faces or the actual app interface. <a href="checklist-sample.html#burned-in-shorts">Check the final export on the destination device</a>.</p>
+</details>
 <div id="finding-controls" hidden><div class="controls"><label for="finding-filter">Show findings of type</label> <select id="finding-filter"></select> <button id="download-filtered" type="button" hidden>Download selected type (CSV)</button></div></div>
 <section id="block-preview" hidden aria-labelledby="block-preview-title">
   <h3 id="block-preview-title" tabindex="-1">Local SRT block</h3>
@@ -101,4 +128,4 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <details><summary>Counting rules and limits</summary><p>Counts Unicode code points, including spaces and punctuation inside a line. Ignores outer whitespace, line breaks and plain SRT &lt;i&gt;, &lt;b&gt; and &lt;u&gt; tags. Other markup is counted literally. A long-line finding lists the first five over-limit lines in that cue and tells you how many more there are. If a minimum gap is set, compares each valid cue’s start with the latest preceding end in time order. Exact gaps pass; overlaps are reported separately, without a second gap flag. Frame-based rules and shot changes are not checked. No audio, video, translation, grapheme-specific rules or editorial checks are applied. The CSV omits subtitle text.</p></details>
 <section class="box"><h2>Have a house style sheet?</h2><p>Proposed pilot: US$19 for one reusable QA checklist based on a single English-language SRT delivery spec. Ask about scope before sending anything confidential. No automatic purchase or subtitle correction.</p><p><a href="checklist-sample.html">See a fictional client checklist, with automatic and manual checks separated →</a></p><a href="/inquire/?tool=caption-preflight">Ask about the checklist pilot →</a></section>
 <p><a href="/invitations/caption-field-notes.rss">Follow SRT and WebVTT examples (RSS)</a>. No signup.</p>
-</main><script src="checker.js?v=profiledelta1"></script><script src="ui.js?v=profileentry1"></script></body></html>
+</main><script src="checker.js?v=profiledelta1"></script><script src="ui.js?v=portrait1"></script></body></html>

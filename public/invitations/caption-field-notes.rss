@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Will a caption sit under the controls in a vertical video?</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#burned-in-shorts</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#burned-in-shorts</guid>
+      <pubDate>Sun, 13 Dec 2026 17:43:34 GMT</pubDate>
+      <description>Try the 9:16 preview on block 2 of a short SRT. Move the caption from 12% to 25% above the lower edge with a 20% bottom strip. The text now clears the strip, but the 250 ms overlap remains. These are rehearsal settings, not platform specifications. Check the final picture on a device.</description>
+      <category>SRT delivery</category>
+    </item>
+    <item>
       <title>Trim an SRT by start time and duration instead of calculating the end</title>
       <link>https://kit.chcbz.net/tools/clip-subtitle-extract/#worked-example</link>
       <guid>https://kit.chcbz.net/tools/clip-subtitle-extract/#worked-example</guid>

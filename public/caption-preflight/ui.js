@@ -30,6 +30,59 @@ function showActiveRules(){
 function cancelProfile(){
   ++profileTurn;profileStatus.textContent='';
 }
+const portrait=el('portrait-preview'),blockNo=el('portrait-index');
+function measurePortrait(){
+  const caption=el('portrait-caption'),frame=el('portrait-frame');
+  if(!portrait.open||!current||!caption.textContent)return;
+  const pct=id=>el('portrait-'+id).value+'%';
+  caption.style.bottom=pct('lift');
+  const bottom=el('portrait-bottom'),side=el('portrait-side');
+  bottom.style.height=pct('foot');side.style.width=pct('rail');
+  bottom.hidden=pct('foot')==='0%';side.hidden=pct('rail')==='0%';
+  const rect=caption.getBoundingClientRect(),edges=[];
+  if(rect.top<frame.getBoundingClientRect().top-0.1)edges.push('above the frame');
+  if(!bottom.hidden&&rect.bottom>bottom.getBoundingClientRect().top+0.1)edges.push('in the bottom strip');
+  if(!side.hidden&&rect.right>side.getBoundingClientRect().left+0.1)edges.push('in the right strip');
+  el('portrait-verdict').textContent=edges.length?'Caption box extends '+edges.join(' and ')+'.':'Caption box clears the marked areas in this mockup.';
+}
+function resetPortrait(){
+  el('portrait-caption').textContent='';
+  el('portrait-verdict').textContent='';
+  el('portrait-time').textContent='';
+  el('portrait-count').textContent='';
+}
+function showPortrait(){
+  resetPortrait();
+  if(!portrait.open||!current||!last)return;
+  blockNo.max=current.count;
+  el('portrait-count').textContent='of '+current.count;
+  const block=CaptionPreflight.inspectBlockSpan(last.source,blockNo.valueAsNumber);
+  if(!block){el('portrait-verdict').textContent='Choose a block from 1 to '+current.count+'.';return;}
+  const [,time,...lines]=block.text.split('\n');
+  el('portrait-time').textContent=time;
+  const text=lines.join('\n').replace(/<\/?(?:i|b|u)>/gi,'');
+  if(!text.trim()||text.length>2000){
+    el('portrait-verdict').textContent='Preview requires visible text up to 2,000 characters.';return;
+  }
+  el('portrait-caption').textContent=text;
+  measurePortrait();
+}
+if(portrait){
+  portrait.ontoggle=showPortrait;
+  blockNo.oninput=showPortrait;
+  for(const field of portrait.querySelectorAll('input[type=range]')){
+    field.oninput=()=>{
+      field.previousElementSibling.textContent=field.value+'%';
+      field.setAttribute('aria-valuetext',field.value+' percent');
+      measurePortrait();
+    };
+    field.oninput();
+  }
+  if(typeof ResizeObserver==='function'){
+    const observer=new ResizeObserver(measurePortrait);
+    observer.observe(el('portrait-frame'));observer.observe(el('portrait-caption'));
+  }
+}
 function hideBlockPreview(returnFocus=false){
   const trigger=blockPreviewTrigger;
   blockPreviewTrigger=undefined;
@@ -39,7 +92,9 @@ function hideBlockPreview(returnFocus=false){
   if(returnFocus&&trigger?.isConnected)trigger.focus();
 }
 el('block-preview-close').onclick=()=>hideBlockPreview(true);
-function clear(){current=null;el('results').hidden=true;el('error').textContent='';el('rows').replaceChildren();
+function clear(){current=null;
+  if(portrait){portrait.open=false;blockNo.value='1';resetPortrait();}
+  el('results').hidden=true;el('error').textContent='';el('rows').replaceChildren();
   if(el('overlap-jump')){el('overlap-jump').hidden=true;el('overlap-first').textContent='';}
   hideBlockPreview();el('block-preview-help').hidden=true;
   el('title').textContent='Results';el('grid').hidden=true;
