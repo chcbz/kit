@@ -76,6 +76,14 @@
  // single ambiguous word like "serial", "target" or "gap".
  function taskPath(q){
   if(!q||q.length>360)return '';
+  if((/\b(?:glb|gltf)\b/.test(q)&&/\b(?:extensionsrequired|required extensions?)\b|必需扩展|必选扩展/.test(q))||
+     (/\b(?:khr draco mesh compression|(?:ext|khr) meshopt compression|khr texture basisu)\b/.test(q)&&
+      /\b(?:unsupported|not supported|required)\b|不支持|必需/.test(q)))
+   return 'tools/gltf-required-extension-receiver-check';
+  if(/\breadr name repair unique\b/.test(q)||
+     (/\b(?:readr|power query)\b/.test(q)&&
+      /\b(?:duplicate|renamed) (?:column names?|headers?)\b|重复(?:列名|表头)|(?:列名|表头)(?:重复|自动改名)/.test(q)))
+   return 'tools/csv-import-header-collision-review';
   if(/\b(?:no dracoloader instance provided|set(?:meshoptdecoder|ktx2loader) must be called)\b/.test(q)||
      (/\b(?:glb|gltf|gltfloader)\b/.test(q)&&/\b(?:dracoloader|meshoptdecoder|ktx2loader)\b/.test(q)&&/报错|缺少|没有设置|未配置/.test(q))||
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))

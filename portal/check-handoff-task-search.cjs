@@ -13,8 +13,12 @@ const cases=[
    'THREE.GLTFLoader: No DRACOLoader instance provided.',
    'THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files',
    'THREE.GLTFLoader: setKTX2Loader must be called before loading KTX2 textures',
+   'GLB extensionsRequired vs extensionsUsed','glTF unsupported required extension','KHR_draco_mesh_compression required but not supported',
    'KHR_meshopt_compression vs EXT_meshopt_compression'
- ],['GLB 缺少 DRACOLoader','GLTFLoader 没有设置 MeshoptDecoder','GLB KTX2Loader 报错']]
+ ],['GLB 缺少 DRACOLoader','GLTFLoader 没有设置 MeshoptDecoder','GLB KTX2Loader 报错','GLB 不支持必需扩展','glTF 必需扩展和可选扩展']],
+ ['commerce','tools/csv-import-header-collision-review',[
+   'readr duplicate column names','readr name_repair unique','Power Query duplicate column names','Power Query renamed headers'
+ ],['readr 列名重复','Power Query 重复列名','Power Query 表头自动改名']]
 ];
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
@@ -59,6 +63,9 @@ const cases=[
     ['JSON.parse syntax error',cases[4][1]],
     ['CSV integer precision loss',cases[4][1]],
     ['video flickering during export',cases[6][1]],
+    ['Power Query duplicate rows',cases[8][1]],
+    ['readr duplicate values',cases[8][1]],
+    ['GLB required texture size',cases[7][1]],
     ['KTX2 textures size',cases[7][1]],
     ['MeshoptDecoder npm version',cases[7][1]]
    ]){
