@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Why R read.csv renames duplicate column names · Kit</title>
-  <meta name="description" content="Reproduce why base R turns a duplicate Amount header into Amount.2 when Amount.1 already exists. Compare names by position before using the imported data.">
+  <meta name="description" content="Reproduce why base R turns a duplicate Amount header into Amount.2 when Amount.1 already exists. Compare readr name repair and copy just the headings for review.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/r-read-csv-duplicate-column-names.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Kit">
@@ -20,7 +20,7 @@
     <article>
       <header>
         <h1>Why R read.csv renames duplicate column names</h1>
-        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time></p>
+        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time> · Updated <time datetime="2026-12-13">December 13, 2026</time></p>
         <p>If a CSV contains <code>Amount,Amount,Amount.1</code>, base R can import those three columns as <code>Amount,Amount.2,Amount.1</code>. The suffix is not a column number. Both original amounts survive the import, but a lookup by name can still choose the wrong column for your report.</p>
       </header>
       <section aria-labelledby="reproduce">
@@ -50,6 +50,31 @@ stopifnot(
   identical(repaired[["Amount.2"]], 25L)
 )</code></pre>
         <p>The default <code>check.names = TRUE</code> asks R to make syntactically valid, unique names. In this fixture the original <code>Amount.1</code> already uses that suffix, so the other <code>Amount</code> gets <code>.2</code>. With <code>check.names = FALSE</code>, R preserves the duplicate names, but <code>literal[["Amount"]]</code> retrieves the first one, not both.</p>
+      </section>
+      <section aria-labelledby="readr">
+        <h2 id="readr">Why does readr rename both columns?</h2>
+        <p>Try a two-column control: <code>x,x</code>. Base R keeps the first <code>x</code> and changes the second to <code>x.1</code>. With its default <code>name_repair = "unique"</code>, <a href="https://readr.tidyverse.org/reference/read_delim.html#examples">readr’s documented example</a> returns <code>x...1</code> and <code>x...2</code>. In that example the numbers refer to positions. A rule that looks for a remaining column called <code>x</code> will miss both.</p>
+        <pre><code id="reader-comparison">tiny &lt;- "x,x\n1,2\n3,4"
+names(read.csv(text = tiny))
+# "x" "x.1"
+
+# Requires the readr package:
+names(readr::read_csv(I(tiny), show_col_types = FALSE))
+# "x...1" "x...2"</code></pre>
+        <p>One duplicate does not necessarily mean one changed name. Comparing against the original, expect one changed position in base R and two in readr. Neither result implies a dropped value.</p>
+      </section>
+      <section aria-labelledby="header-only">
+        <h2 id="header-only">Copy just the imported header from R</h2>
+        <p>Console output from <code>names()</code> includes print markers and spaces. Instead, pass the data frame you actually imported to this helper. It prints one quoted CSV record, not your rows. A comma inside a label stays inside its field, and embedded quotes are doubled.</p>
+        <pre><code id="header-code">print_header &lt;- function(df) {
+  stopifnot(is.data.frame(df), ncol(df) &gt; 0L, !anyNA(names(df)))
+  write.table(t(names(df)), sep = ",", quote = TRUE,
+              row.names = FALSE, col.names = FALSE,
+              qmethod = "double")
+}
+print_header(repaired)
+# "sku","Amount","Amount.2","Amount.1"</code></pre>
+        <p>Copy only the output, without the comment marker. Keep the original CSV header as the source and paste the printed line into the <a href="/tools/csv-import-header-collision-review/#importer-readback">observed importer header</a>. Choose comma for the importer even if the source uses a different separator. Labels can be sensitive; keep the comparison local. If labels contain line breaks, copy the complete quoted record.</p>
       </section>
       <section aria-labelledby="acceptance">
         <h2 id="acceptance">Verify the mapping before you use it</h2>
