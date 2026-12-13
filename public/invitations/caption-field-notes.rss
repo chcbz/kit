@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two WebVTT cues have the same ID. Which one does the browser return?</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches</guid>
+      <pubDate>Sun, 13 Dec 2026 19:12:06 GMT</pubDate>
+      <description>Load the joined sample: both captions appear in the track, but getCueById("1") returns Part A only. Download the offline HTML check to compare the native lookup with every matching position in your own browser’s cue list. Positions are not source line numbers.</description>
+      <category>WebVTT</category>
+    </item>
+    <item>
       <title>How many characters fit in a 600 ms subtitle at 16 CPS?</title>
       <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#cps-character-budget</link>
       <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#cps-character-budget</guid>

@@ -157,10 +157,18 @@ globalThis.KitPack=[
        const p=raw.split(',');
        if(p.length!==2)throw Error('Coded size expects width,height.');
        const a=unsigned(p[0],'Coded width',1n,U32),b=unsigned(p[1],'Coded height',1n,U32);
-       note='\nDeclared dimensions '+(w===a*65536n&&h===b*65536n?'match':'differ from')+' the supplied coded size.';
+       const delta=(field,size)=>{
+         const diff=field-size*65536n;
+         const magnitude=diff<0n?-diff:diff;
+         // Format the fractional part separately: a uint32 coded size can lose low bits as a float.
+         const fraction=value(magnitude%65536n).slice(1);
+         return (diff<0n?'-':diff>0n?'+':'')+String(magnitude/65536n)+fraction;
+       };
+       note='\nDeclared dimensions '+(w===a*65536n&&h===b*65536n?'match':'differ from')+' the supplied coded size.'+
+         '\nDeclared minus coded: width '+delta(w,a)+', height '+delta(h,b)+'.';
      }
      return 'Declared tkhd dimensions: '+value(w)+' × '+value(h)+'.'+note;
-   },expected:'Declared tkhd dimensions: 1920.5 × 1080.\nDeclared dimensions differ from the supplied coded size.'},
+   },expected:'Declared tkhd dimensions: 1920.5 × 1080.\nDeclared dimensions differ from the supplied coded size.\nDeclared minus coded: width +0.5, height 0.'},
   {id:'mp4-pasp-display-aspect-preview',title:'MP4 pasp pixel and display aspect preview',zh:'MP4 pasp 像素与画面宽高比核对',
    desc:'Use the pasp hSpacing:vSpacing pair with the coded raster dimensions to compute the unrotated display ratio. Returns reduced whole-number ratios. Does not apply cropping, clean aperture, track matrices or player behavior.',
    zhDesc:'结合 pasp 的 hSpacing:vSpacing 与编码像素尺寸，输出未旋转画面及像素的约分宽高比。不考虑裁切、干净孔径、轨道矩阵或播放软件行为。',

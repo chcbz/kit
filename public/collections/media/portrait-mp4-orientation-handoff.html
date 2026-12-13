@@ -30,6 +30,9 @@
 </ul>
 <p>These are stream excerpts from synthetic exports, not video files or certification results. Your ffprobe build may print additional sections. A missing rotation field means this readback did not report it; it does not prove the absence of every transform. For nonsquare pixels, inspect the <a href="/tools/anamorphic-display-ratio/#example">sample-aspect-ratio calculation</a> separately. Mirroring, clean aperture, cropping, non-quarter-turn rotation and complex matrices are out of scope.</p>
 </section>
+<section aria-labelledby="track-size"><h2 id="track-size">Why does the MP4 track say 1920.5 when the video is 1920 pixels wide?</h2>
+<p>The track header (<code>tkhd</code>) can declare a fractional size before rotation. This is a separate check from the two stream samples above. The ffprobe excerpts do not contain the eight header bytes.</p>
+<p>Open the <a href="/tools/mp4-tkhd-display-dimension-readback/#example">track width and height example</a>. The width bytes <code>07 80 80 00</code> represent 1920 plus 32768/65536. Against a coded size of 1920 × 1080 the report shows <strong>width +0.5, height 0</strong>. Change the third byte from <code>80</code> to <code>00</code> and run again: both differences are zero. Neither result tells you whether a player rotates the picture.</p></section>
 <section aria-labelledby="delivery"><h2 id="delivery">Record the two facts separately</h2>
 <ol><li>Write down the stored raster and the reported rotation for the exact MP4 you will deliver.</li>
 <li>If the client requires a native 1080 × 1920 raster, do not mark a 1920 × 1080 raster as passing just because your phone displays it vertically. For a display-only requirement, confirm the destination renders the intended orientation.</li>
