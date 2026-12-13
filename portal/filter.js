@@ -76,6 +76,10 @@
  // single ambiguous word like "serial", "target" or "gap".
  function taskPath(q){
   if(!q||q.length>360)return '';
+  if(/\b(?:no dracoloader instance provided|set(?:meshoptdecoder|ktx2loader) must be called)\b/.test(q)||
+     (/\b(?:glb|gltf|gltfloader)\b/.test(q)&&/\b(?:dracoloader|meshoptdecoder|ktx2loader)\b/.test(q)&&/报错|缺少|没有设置|未配置/.test(q))||
+     (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
+   return 'tools/gltf-required-extension-receiver-check';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
   if(/\b(?:pdf|pdfinfo)\b/.test(q)&&/\bbleed(?:box)?\b|出血/.test(q)&&

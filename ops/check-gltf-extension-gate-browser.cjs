@@ -5,7 +5,7 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
  try{
-  const c=await b.newContext({viewport:{width:320,height:568}}),p=await c.newPage();
+  const c=await b.newContext({viewport:{width:320,height:568},extraHTTPHeaders:{DNT:'1'},serviceWorkers:'block'}),p=await c.newPage();
   p.setDefaultTimeout(9000);
   const load=async (url,name)=>{
    const r=await c.request.get(url,{timeout:7500});A.equal(r.status(),200);
@@ -17,7 +17,7 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
   ]);
   A.deepEqual(JSON.parse(ext.buffer).extensionsRequired,['KHR_mesh_quantization','EXT_meshopt_compression']);
   A.deepEqual(JSON.parse(khr.buffer).extensionsRequired,['KHR_mesh_quantization','KHR_meshopt_compression']);
-  await c.route('**/*',r=>r.request().url().startsWith('https://kit.chcbz.net/')?r.continue():r.abort());
+  await c.route('**/*',r=>(r.request().url().startsWith(base)||/^https:\/\/kit\.chcbz\.net\/portal-assets\/(?:tool\.css|kit-free-gltf-extension-gate-[a-f0-9]+\.js|tool-runner\.js)(?:\?|$)/.test(r.request().url()))?r.continue():r.abort());
   await p.goto(base+'#meshopt-names');
   const file=p.locator('#glb-extension-file:enabled'),status=p.locator('#glb-extension-status'),out=p.locator('#tool-output');
   await file.waitFor();
@@ -32,6 +32,12 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
    A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
   }
   A.equal(await p.evaluate(()=>window.runs),0);
+  const help=p.locator('#three-loader');
+  await help.locator('summary').click();
+  A.equal(await help.locator('a[href*="GLTFLoader.js#L"]').count(),3);
+  for(const key of ['setDRACOLoader','MeshoptDecoder','setKTX2Loader'])A.ok((await help.innerText()).includes(key));
+  A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await help.locator('summary').click();
   const compare=async (f,allow)=>{
    await file.setInputFiles(f);await status.filter({hasText:/declarations loaded/}).waitFor();
    await p.locator('#f-support').fill(allow);
