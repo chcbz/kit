@@ -17,6 +17,7 @@ const cases=[
    'GLB extensionsRequired vs extensionsUsed','glTF unsupported required extension','KHR_draco_mesh_compression required but not supported',
    'KHR_meshopt_compression vs EXT_meshopt_compression'
  ],['GLB 缺少 DRACOLoader','GLTFLoader 没有设置 MeshoptDecoder','GLB KTX2Loader 报错','GLB 不支持必需扩展','glTF 必需扩展和可选扩展']],
+ ['commerce','tools/csv-record-physical-line-locator',['PSV line number','pipe-delimited file line 4','pipe separated quoted newline'],['PSV 记录号','竖线分隔文件行号','竖杠分隔 引号内换行'],'/tools/csv-record-physical-line-locator/#psv-line-numbers'],
  ['commerce','tools/csv-import-header-collision-review',['.psv','pipe delimited file one column','pipe-separated duplicate headers'],['PSV 重复列名','竖线分隔的表头只有一列'],'/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header'],
  ['commerce','tools/csv-import-header-collision-review',[
    'readr duplicate column names','readr name_repair unique','Power Query duplicate column names','Power Query renamed headers'

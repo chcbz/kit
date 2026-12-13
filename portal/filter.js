@@ -129,7 +129,9 @@
   /\b(?:csv|bom|read csv)\b/.test(q)&&
   (/\b(?:(?:zero|no|0|missing|lost) rows?|ignore errors|bom|empty result)\b|零行|没有数据|丢行|空结果|导入为空|(?:^|\s|返回|导入)0\s*行/.test(q));
  const timedText=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q);
- const pipeHeader=q=>q==='psv'||q.length<=180&&/\b(?:psv|pipe (?:delimited|separated))\b|竖线分隔|竖杠分隔/.test(q)&&
+ const pipeFile=q=>q.length<=180&&/\b(?:psv|pipe (?:delimited|separated))\b|竖线分隔|竖杠分隔/.test(q);
+ const pipePosition=q=>pipeFile(q)&&/\b(?:line (?:numbers?|\d+)|record (?:numbers?|\d+)|physical lines?|quoted newlines?)\b|行号|记录号|物理行|引号内换行/.test(q);
+ const pipeHeader=q=>q==='psv'||pipeFile(q)&&
   /\b(?:headers?|column names?|duplicate columns?|one column|single column)\b|表头|列名|只有一列/.test(q);
  const cueLookup=q=>q.length<=180&&/\b(?:getcuebyid|get cue by id)\b/.test(q);
  const portraitCue=q=>q.length<=180&&/\b(?:srt|captions?|subtitles?)\b|字幕/.test(q)&&
@@ -172,6 +174,7 @@
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
+  if(pipePosition(q))return 'tools/csv-record-physical-line-locator';
   if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
   if(cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
   if(portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
@@ -439,6 +442,8 @@
   ['/collections/commerce/bank-csv-import-checklist.html#bank-account-vs-local-currency',
    'Separate the posted account amount from the original local amount','区分银行 CSV 的账户入账金额与原交易币种金额（英文）',
    [],q=>/\bbank(?: statement)? csv\b|银行 ?csv/.test(q)&&/\b(?:local|foreign) (?:amount|currency)\b|本地金额|原币金额|外币金额/.test(q)&&/\b(?:account|statement|posted) (?:amount|currency)\b|账户金额|入账金额|账单金额/.test(q)],
+  ['/tools/csv-record-physical-line-locator/#psv-line-numbers',
+   'Trace line 4 in a pipe-delimited file with a quoted newline','定位竖线分隔文件中跨行的记录（英文）',[],pipePosition],
   ['/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header',
    'Why a pipe-delimited header looks like one column','竖线分隔的表头为何只读出一列（英文）',[],pipeHeader],
   ['/caption-preflight/webvtt-for-html-video.html#get-cue-by-id',
