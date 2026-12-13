@@ -12,6 +12,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <main>
   <h1>WebVTT native cue text smoke test</h1>
   <p>Compare exact text and, optionally, start and end times exposed by this browser’s native caption parser. No video, account, uploads or network requests. Check whether cues are visible and in sync with the actual audio separately in the destination player.</p>
+  <h2>Why does getCueById miss the second caption?</h2>
+  <p>Both tracks contain two cues. Compare ID 1 before and after changing only the second ID from 1 to 2. Positions start at 1 in the browser’s cue list.</p>
+  <button type="button" id="id-demo" disabled>Compare repeated and distinct IDs</button>
   <h2>Fictional control</h2>
   <p>Both examples have the same two timestamps and expect the same text: <code>Gate A --&gt; Gate B</code> and <code>Follow the signs.</code> Only how the arrow is written in the first cue differs.</p>
   <button type="button" id="raw" disabled>Test raw example</button>
@@ -38,7 +41,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script>
 'use strict';
 const node=id=>document.getElementById(id);
-const controls=['raw','escaped','shifted','speakers','regions','file','cue-id','lookup','expected','compare'].map(node);
+const controls=['id-demo','raw','escaped','shifted','speakers','regions','file','cue-id','lookup','expected','compare'].map(node);
 const result=node('result');
 const disable=flag=>controls.forEach(control=>{control.disabled=flag;});
 const demo=['Gate A --> Gate B','Follow the signs.'], max=1024*1024;
@@ -161,7 +164,18 @@ for(const id of ['file','cue-id','expected'])node(id).oninput=()=>{
 node('lookup').onclick=()=>check(async()=>{
   const file=selectedFile(),id=node('cue-id').value;
   if(!id)throw new InputError('Enter a nonempty cue ID. Cues without an ID are not searched.');
-  return withNativeTrack(await decodeFile(file),cues=>{
+  return lookup(await decodeFile(file),id);
+});
+node('id-demo').onclick=()=>check(async()=>{
+  const sample=second=>'WEBVTT\n\n1\n00:00.000 --> 00:01.000\nPart A caption\n\n'+second+'\n00:01.000 --> 00:02.000\nPart B caption\n';
+  const reports=[];
+  for(const [second,id] of [['1','1'],['2','1'],['2','2']]){
+    reports.push('IDs 1 and '+second+' — lookup "'+id+'"\n'+await lookup(sample(second),id));
+  }
+  return reports.join('\n\n');
+});
+function lookup(source,id){
+  return withNativeTrack(source,cues=>{
     if(!cues||!cues.length)throw new InputError('No native cues loaded. Check the track format.');
     if(typeof cues.getCueById!=='function')throw new InputError('This browser does not expose getCueById.');
     const hit=cues.getCueById(id);
@@ -179,7 +193,7 @@ node('lookup').onclick=()=>check(async()=>{
       ...(count?[(count>50?'First 50 matching positions: ':'Matching positions: ')+positions.join(', ')+'.']:[])
     ].join('\n');
   });
-});
+}
 node('compare').onclick=()=>run(async()=>{
   const file=selectedFile(),assertion=node('expected').value;
   if(!assertion||assertion.length>max)throw new InputError('Supply a JSON array of expected cue strings, up to 1 MiB of characters.');

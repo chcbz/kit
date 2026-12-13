@@ -42,6 +42,11 @@ const base='https://kit.chcbz.net/caption-preflight/';
    assert.equal(response.status(),200);fixtures.push(await response.body());
   }
   offline=true;await p.context().setOffline(true);await p.goto(pathToFileURL(local).href);
+  await p.click('#id-demo');
+  await p.waitForSelector('#id-demo:enabled');
+  const demo=await p.textContent('#result');
+  assert.match(demo,/IDs 1 and 1 — lookup "1"[\s\S]*Matching positions: 1, 2\./);
+  assert.match(demo,/IDs 1 and 2 — lookup "2"[\s\S]*returned cue position 2\./);
   const inspect=async(buffer,id)=>{
    await p.setInputFiles('#file',{name:'PRIVATE.vtt',mimeType:'text/vtt',buffer});
    assert.match(await p.textContent('#result'),/Inputs changed/);

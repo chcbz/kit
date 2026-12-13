@@ -1,0 +1,26 @@
+WebVTT lab | Native browser checks
+
+Extract the ZIP, open index.html in a desktop browser and select
+"Compare repeated and distinct IDs". No server, network or video needed.
+
+Does a successful text comparison mean you can look up every cue by ID?
+
+1. Under Your track, open repeated.vtt. Enter 1 in Cue ID and select
+   "Find matching cues". Look for two positions but only one returned cue.
+2. Change Cue ID to 2 and repeat. Expect no match.
+3. Open distinct.vtt. Keep ID 2. Expect position 2.
+4. Compare each file using the same expected JSON and "Compare my file":
+[{"text":"Part A caption","startMs":0,"endMs":1000},{"text":"Part B caption","startMs":1000,"endMs":2000}]
+
+Both text and timing checks should match. The identifiers are the only
+difference. For a negative timing control, try the built-in late cue.
+
+Your own files: UTF-8 WebVTT up to 1 MiB. Positions refer to loaded cues,
+not source lines. Malformed cues can be skipped. Check script and style
+references before changing IDs. This is not a conformance or playback test.
+
+Online explanation and source checks:
+https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#get-cue-by-id
+
+Report differences with the browser version and a fictional sample only:
+https://github.com/chcbz/kit/issues
