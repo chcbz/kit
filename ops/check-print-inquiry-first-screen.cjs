@@ -41,7 +41,7 @@ const sample = '/print-size-check/collection-guide-sample.html';
           assert.match(await summary.innerText(), /US\$15.*10 artworks/);
           const {y,height} = await summary.boundingBox();
           assert.ok(y >= 0 && y + height <= 568, 'full scope is visible on arrival without scrolling');
-          assert.ok(y < (await page.locator('#staging-pilot-route').boundingBox()).y);
+          assert.equal(await page.locator('#staging-pilot-route').evaluate(el=>el.hidden),true,'staging QA must not compete with the selected print offer');
         }
         if (javaScriptEnabled) {
           for (const [choice, path] of [['size-only','/print-size-check/'],['over-limit',sample+'#worksheet-brief']]) {
