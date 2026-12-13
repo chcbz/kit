@@ -208,6 +208,7 @@ def page(lang,selected=None):
   guides.append(f'<a class="guide" href="{guide_url}"><small>API</small><span>{l("Investigate a Shopify inventory old-value mismatch","排查 Shopify 库存旧值不符")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route':
   for url,anchor,kind,en_title,zh_title in (
+   ('/collections/commerce/pwa-open-with-handoff.html','declaration','PWA','Diagnose a PWA missing from Open with','排查已安装的 PWA 为何未出现在打开方式中（英文）'),
    ('/collections/commerce/csv-duplicate-header-case.html','papaparse-transform-header-suffix','CSV','Reproduce a Papa Parse header suffix that overwrites a value','复现 Papa Parse 表头改名后覆盖原列值（英文）'),
    (soft404_guide,'redirect-section-bookmark','HTTP','Verify whether a redirect preserves or loses a bookmarked section','核对重定向后是否保留原页面锚点（英文）'),
   ):
