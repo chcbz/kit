@@ -316,14 +316,16 @@ const RedirectQA = (() => {
         for (let i=0; i<=Math.min(size,8); i++) trace.push(records[(offset+i)%size]);
         const detail = size+'-hop loop. Records: '+trace.join(' → ')+(size>8?' → …':'')+
           '. Confirm which page should stay live before changing the loop.';
-        add(r, 'Error', 'Redirect loop', detail);
+        const finding=add(r, 'Error', 'Redirect loop', detail);
+        if(options?.loopNavigation)finding.nextLoopRecord=trace[1];
       }
       else if (groups.has(r.to) || excluded.has(r.to)) {
         const end = ending(src), path = forReport(end.path);
         const detail = end.type === 'loop' ? 'CSV chain enters a loop at ' + path + ' (record ' + edges.get(end.path).record + '). Resolve the loop before shortening it.'
           : end.type === 'unresolved' ? 'CSV chain stops at ' + path + ' because its next destination cannot be resolved. Check its records before shortening it.'
           : 'CSV chain ends at ' + path + ' after ' + end.hops + ' hops. Verify this destination on the store before shortening it.';
-        add(r,'Review','Another hop',detail);
+        const finding=add(r,'Review','Another hop',detail);
+        if(options?.loopNavigation&&end.type==='loop')finding.nextLoopRecord=edges.get(end.path).record;
       }
     }
     issues.sort((x, y) => (x.level === 'Review') - (y.level === 'Review') || x.record - y.record);

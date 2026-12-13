@@ -19,7 +19,7 @@ const url='https://kit.chcbz.net/redirect-desk/check.html';
    return r.continue();
   });
   await p.goto(url+'#trace-redirect-loops');
-  assert(await p.isVisible('#trace-redirect-loops a[download]'));
+  await p.waitForSelector('#trace-redirect-loops a[download]');
   const loop=await p.locator('#trace-redirect-loops a[target]').getAttribute('href');
   await p.goto(url+loop);
   assert.equal(await p.inputValue('#by-rule'),'Redirect loop');
@@ -54,6 +54,18 @@ const url='https://kit.chcbz.net/redirect-desk/check.html';
    await p.click('#check-pasted');
    await p.waitForSelector('#result');
   }
+  await run(['Redirect from,Redirect to','/in,/start','/start,/b','/b,/c',...source.slice(1),'/c,/b']);
+  await p.selectOption('#by-rule','Another hop');
+  await p.fill('#by-record','2');
+  await p.getByRole('button',{name:'Go to loop entry: record 4'}).click();
+  assert.equal(await p.inputValue('#by-rule'),'');
+  for(const [from,to] of [[4,106],[106,4]]){
+   assert.equal(await p.inputValue('#by-record'),String(from));
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'finding-range');
+   await p.getByRole('button',{name:'Next in loop: record '+to}).click();
+  }
+  assert.equal(await p.inputValue('#by-record'),'4');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await run([...source,'/bag,/a','/bag,/b']);
   const download=async id=>{
    const [file]=await Promise.all([p.waitForEvent('download'),p.click('#'+id)]);

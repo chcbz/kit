@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4edonxiEi8UimnjOkKOiZYS1r1fPS6zbkIwZ782vRJw='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aRriNkKPX1Ab8cSf5axvJQBc2oCsObh5VK9vn+mGQT0='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -125,7 +125,7 @@
 </section>
 <details id="trace-redirect-loops"><summary>How do I find a redirect loop in a Shopify CSV?</summary>
 <p>Filter by <strong>Redirect loop</strong>. Enter <strong>4</strong> in <strong>Find a CSV record</strong> to isolate the first rule. Clear filters to see the full report. In this example, record 4 sends <code>/uk-sale</code> to <code>/sale</code>, then record 5 sends it straight back. The trace reads <strong>4 → 5 → 4</strong>. If the merchant confirms that <code>/sale</code> should serve the page, remove the rule sending it away and verify the live response separately.</p>
-<p><strong>Another hop</strong> can lead into the loop without being part of it. Follow the entry record before editing that upstream rule. Record numbers include the header and blank records. A quoted line break does not start a new record. For duplicate pairs the trace uses the first record; for long loops it shows only the first eight hops.</p>
+<p><strong>Another hop</strong> can lead into the loop without being part of it. Select <strong>Go to loop entry</strong> to jump to the first affected rule, then <strong>Next in loop</strong> to follow each record, even across result pages. The buttons replace your filters without changing the CSV or visiting the URLs. Record numbers include the header and blank records. A quoted line break does not start a new record. For duplicate pairs the trace uses the first record; for long loops it shows only the first eight hops.</p>
 <p><a href="?example=map-findings#finding-tools" target="_blank" rel="noopener">See just the loop in the sample map (new tab)</a> or <a href="example-map.csv" download>download the fictional CSV</a>. This checks the literal paths in the file, not live browser redirects.</p></details>
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
@@ -144,7 +144,7 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=counts1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=loopnav1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -194,6 +194,17 @@ function renderPage(){
     const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
     finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
     paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
+    if(r.nextLoopRecord){
+      const jump=node('button',(r.rule==='Another hop'?'Go to loop entry: ':'Next in loop: ')+'record '+r.nextLoopRecord);
+      jump.type='button';
+      jump.onclick=()=>{
+        el('by-rule').value='';
+        el('by-record').value=String(r.nextLoopRecord);
+        filterFindings();
+        el('finding-range').focus();
+      };
+      finding.append(jump);
+    }
     row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
   }
 }
@@ -229,7 +240,7 @@ for(const [id,step] of [['prev-page',-1],['next-page',1]]){
   };
 }
 function show(input, name, canOffer = false, sourceFilename = name) {
-  const {count, issues, shared:groups, queryTests:tests} = RedirectQA.check(input,{sharedTargets:true,queryTests:true});
+  const {count, issues, shared:groups, queryTests:tests} = RedirectQA.check(input,{sharedTargets:true,queryTests:true,loopNavigation:true});
   queryTests=tests;
   el('query-panel').hidden=!tests.length;
   el('query-summary').textContent='Paths at risk: '+tests.length+'. Records to test: '+tests.reduce((n,g)=>n+g.requests.length,0)+'.';
