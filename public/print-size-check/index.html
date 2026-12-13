@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photo Print Size Calculator: Pixels to Inches at Your PPI · Kit</title><meta name="description" content="How big can you print a photo? Enter pixel dimensions or choose a local image to compare print sizes, effective PPI, cropping and borders. No upload."><link rel="stylesheet" href="style.css"><link rel="canonical" href="https://kit.chcbz.net/print-size-check/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/print-size-check/">
 <meta property="og:title" content="How large can this photo print? · Kit"><meta property="og:description" content="Compare effective PPI, crop and borders for standard print sizes or your own frame. Open a photo locally or enter its pixel dimensions.">
-<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://kit.chcbz.net/print-size-check/square-frame-fit.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kit Print Size Check: a square 3000 px artwork fills an 8 × 10 inch frame at 300 PPI or fits with borders at 375 PPI."><meta name="twitter:card" content="summary_large_image">
 <style>
 @media (max-width:550px){
   main[data-kit-id="print-size-check"]>header{padding-block:12px}
@@ -51,6 +51,9 @@ main[data-kit-id="print-size-check"]>.hero{padding-block:16px 2px}
 <details id="frame-pixel-minimum"><summary>How many pixels do I need for an 8 × 10 print?</summary>
 <p>For a borderless 8 × 10 inch photo at 300 PPI, multiply each side by 300. You need at least <strong>2400 × 3000 pixels</strong> in portrait or 3000 × 2400 in landscape. At 240 PPI the portrait minimum is 1920 × 2400 pixels.</p>
 <p>For example, a 2280 × 3000 photo is 120 pixels short on the width at 300 PPI. It fills the frame at 285 PPI, or fits at 300 PPI with a 0.2 inch border on each side. Select a frame in your report to see which side falls short. These figures exclude bleed.</p><p><a href="?example=frame-shortfall#crop-preview-title" target="_blank" rel="noopener noreferrer">Compare the 8 × 10 crop and borders</a> in a new tab using fictional dimensions.</p></details>
+<details><summary>Will a square image fit an 8 × 10 inch frame?</summary>
+<p>A 3,000 × 3,000 pixel image fills a portrait 8 × 10 at 300 PPI if you crop 300 pixels from both the left and right. To keep the full image, print it at 8 × 8 inches (375 PPI), leaving one inch above and below. These figures assume a centered image.</p>
+<a href="square-frame-fit.png" download><img src="square-frame-fit.png" width="1200" height="630" loading="lazy" style="max-width:100%;height:auto" alt="The same square illustration cropped at the sides versus centered with top and bottom borders.">Download the crop and border comparison (PNG)</a></details>
 <p id="artwork-ppi-tip" class="muted">Use the lab’s <em>image</em> PPI requirement, not its printer DPI. <a href="metric-frame-guide.html#higher-image-ppi">Compare 360 and 720 PPI</a> or <a href="metric-frame-guide.html#gimp-poster-fit-proof" target="_blank" rel="noopener noreferrer">see why changing a file’s PPI label does not add pixels (new tab)</a>.</p>
 <p id="sample-entry-note" class="muted">If you’ve started a check, the sample opens in another tab.</p>
 <p>Already know the finished print size? <a href="#pixel-target">Find the minimum width and height in pixels</a>.</p></section>
