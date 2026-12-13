@@ -196,6 +196,12 @@ Part B caption</code></pre>
       <button type="button" id="cue-lookup-check" hidden>Compare both tracks in this browser</button>
       <div id="cue-lookup-result" role="status" aria-atomic="true"></div>
       <p>This compares two fictional tracks in hidden mode, not video playback. For your own file, <a href="/tools/webvtt-cue-identifier-uniqueness-review/">find the lines with repeated cue IDs</a> before changing references.</p>
+      <h4 id="find-all-cue-matches">How do I find every WebVTT cue with the same ID?</h4>
+      <p><a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline cue ID check (HTML)</a>. Open it locally, choose the repeated-ID track above and enter <code>1</code> under <strong>Look up a cue ID</strong>. Select <strong>Find matching cues</strong>. Expect positions 1 and 2, but only position 1 from <code>getCueById</code>. Try the same lookup in the renumbered track: only position 1 matches. No expected JSON or video is needed.</p>
+      <p>In your own code, wait for the track to load in hidden or showing mode. Read <code>cues</code>, not <code>activeCues</code>, to include captions outside the current playback time:</p>
+      <pre><code>const cues = trackElement.track.cues;
+const matches = Array.from(cues).filter(cue =&gt; cue.id === "1");</code></pre>
+      <p>The offline report lists up to 50 positions and the full match count, without printing the ID or caption text. A skipped or malformed cue may not appear in the browser list. Use the source check above to locate identifiers in the original file.</p>
       <h4 id="tero-webvtt-renumbering">Renumber cue IDs in Tero Subtitler</h4>
       <p>If you already joined the file, <a href="https://github.com/URUWorks/TeroSubtitler/discussions/539#discussioncomment-20290367">Tero’s maintainer recommends reopening it in Tero</a>, enabling <strong>Write cue identifiers</strong> under <strong>Edit → Format properties → WebVTT</strong>, then saving it as WebVTT again. Tero ignores the incoming IDs and writes a new sequence from 1. If you join inside Tero, shift any section that starts at zero onto the video’s timeline before importing it. Skip the shift for sections already on that timeline.</p>
       <p>Keep the original if a script, style, or delivery spec relies on its IDs.</p>

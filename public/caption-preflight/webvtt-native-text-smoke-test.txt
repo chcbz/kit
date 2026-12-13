@@ -24,6 +24,11 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
   <h2>Your track</h2>
   <p>Open a UTF-8 WebVTT file and enter the expected plain text as a JSON array of strings in the order the browser exposes them. Use <code>\n</code> for a line break. To check exact times too, use an array of objects instead, such as <code>[{"text":"First caption","startMs":0,"endMs":1000}]</code>. Use whole milliseconds from 0 to seven days. Do not mix strings and objects. The report shows cue positions and which field differs, not the words or timestamps.</p>
   <p><label for="file">Local WebVTT file</label><br><input type="file" id="file" accept=".vtt,text/vtt" disabled></p>
+  <h3>Look up a cue ID</h3>
+  <p>Enter the exact identifier, including case and spaces. No expected JSON is needed. Positions refer to the cues this browser loaded, not source lines or every cue in the file.</p>
+  <label for="cue-id">Cue ID</label> <input id="cue-id" type="text" autocomplete="off" spellcheck="false" disabled>
+  <button type="button" id="lookup" disabled>Find matching cues</button>
+  <h3>Compare cue text or timing</h3>
   <p><label for="expected">Expected text or timed cues (JSON)</label><br><textarea id="expected" placeholder='["First caption","Second caption"]' spellcheck="false" autocomplete="off" disabled></textarea></p>
   <button type="button" id="compare" disabled>Compare my file</button>
   <h2>Result</h2>
@@ -33,13 +38,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script>
 'use strict';
 const node=id=>document.getElementById(id);
-const controls=['raw','escaped','shifted','speakers','regions','file','expected','compare'].map(node);
+const controls=['raw','escaped','shifted','speakers','regions','file','cue-id','lookup','expected','compare'].map(node);
 const result=node('result');
 const disable=flag=>controls.forEach(control=>{control.disabled=flag;});
 const demo=['Gate A --> Gate B','Follow the signs.'], max=1024*1024;
 const maxMs=7*24*60*60*1000;
 class InputError extends Error {}
-async function nativeCues(source,readCue){
+async function withNativeTrack(source,readList){
   const src=URL.createObjectURL(new Blob([source],{type:'text/vtt;charset=utf-8'}));
   const video=document.createElement('video'), track=document.createElement('track');
   video.hidden=true;
@@ -57,13 +62,14 @@ async function nativeCues(source,readCue){
     document.body.append(video);
     track.track.mode='hidden';
     await loaded;
-    return Array.from(track.track.cues||[],readCue);
+    return readList(track.track.cues);
   }finally{
     clearTimeout(timer);
     video.remove();
     URL.revokeObjectURL(src);
   }
 }
+const nativeCues=(source,readCue)=>withNativeTrack(source,cues=>Array.from(cues||[],readCue));
 function summarize(actual,expected){
   let count=0;
   const positions=[];
@@ -137,21 +143,54 @@ node('speakers').onclick=()=>run(()=>[
     {text:'Speaker B: Right.',startMs:60000,endMs:60080},
     {text:'Speaker A: Next item.',startMs:60120,endMs:61100}]
 ]);
-node('compare').onclick=()=>run(async()=>{
-  const file=node('file').files[0], assertion=node('expected').value;
+function selectedFile(){
+  const file=node('file').files[0];
   if(!file||!file.size||file.size>max)throw new InputError('Choose a nonempty UTF-8 WebVTT file up to 1 MiB.');
+  return file;
+}
+async function decodeFile(file){
+  let source;
+  try{source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
+  catch{throw new InputError('The file could not be read as UTF-8.');}
+  if(!/^WEBVTT(?:[ \t][^\r\n]*)?(?:\r\n|\r|\n|$)/.test(source))throw new InputError('The file does not start with a WebVTT header.');
+  return source;
+}
+for(const id of ['file','cue-id','expected'])node(id).oninput=()=>{
+  result.textContent='Inputs changed. Run a check to see the new result.';
+};
+node('lookup').onclick=()=>check(async()=>{
+  const file=selectedFile(),id=node('cue-id').value;
+  if(!id)throw new InputError('Enter a nonempty cue ID. Cues without an ID are not searched.');
+  return withNativeTrack(await decodeFile(file),cues=>{
+    if(!cues||!cues.length)throw new InputError('No native cues loaded. Check the track format.');
+    if(typeof cues.getCueById!=='function')throw new InputError('This browser does not expose getCueById.');
+    const hit=cues.getCueById(id);
+    let count=0,returned=0;
+    const positions=[];
+    for(let i=0;i<cues.length;i++){
+      const cue=cues[i];
+      if(cue===hit)returned=i+1;
+      if(cue.id!==id)continue;
+      count++;
+      if(count<=50)positions.push(i+1);
+    }
+    return ['Native cues: '+cues.length+'; matching IDs: '+count+'.',
+      'getCueById returned '+(returned?'cue position '+returned:hit?'an unrecognized cue':'null')+'.',
+      ...(count?[(count>50?'First 50 matching positions: ':'Matching positions: ')+positions.join(', ')+'.']:[])
+    ].join('\n');
+  });
+});
+node('compare').onclick=()=>run(async()=>{
+  const file=selectedFile(),assertion=node('expected').value;
   if(!assertion||assertion.length>max)throw new InputError('Supply a JSON array of expected cue strings, up to 1 MiB of characters.');
-  let expected,source;
+  let expected;
   try{expected=JSON.parse(assertion);}catch{throw new InputError('Expected text is not valid JSON.');}
   const time=x=>Number.isSafeInteger(x)&&x>=0&&x<=maxMs;
   const cue=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===3&&
     typeof x.text==='string'&&time(x.startMs)&&time(x.endMs)&&x.endMs>x.startMs;
   if(!Array.isArray(expected)||!expected.length||!(expected.every(x=>typeof x==='string')||expected.every(cue)))
     throw new InputError('Use a nonempty JSON array of strings, or objects with text, startMs and endMs. Times must be whole milliseconds and the end must be after the start.');
-  try{source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
-  catch{throw new InputError('The file could not be read as UTF-8.');}
-  if(!/^WEBVTT(?:[ \t][^\r\n]*)?(?:\r\n|\r|\n|$)/.test(source))throw new InputError('The file does not start with a WebVTT header.');
-  return [source,expected];
+  return [await decodeFile(file),expected];
 });
 disable(false);
 </script>
