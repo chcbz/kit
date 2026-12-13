@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Digital Wall Art Print Size Guide: Seller Example and CSV | Kit</title>
-  <meta name="description" content="Paste dimensions from Excel or Google Sheets, or open a CSV. Check up to 50 artworks locally for free; the optional US$15 buyer guide covers up to 10.">
+  <meta name="description" content="Compare crop pixels and border widths for up to 50 artworks free. Paste Excel or Google Sheets dimensions or open a CSV. Optional US$15 guide for up to 10 works.">
   <link rel="canonical" href="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Kit / CHCBZ">
   <meta property="og:url" content="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <meta property="og:title" content="Digital Wall Art Print Size Guide: Seller Example and CSV | Kit">
-  <meta property="og:description" content="Paste dimensions from Excel or Google Sheets, or open a CSV. Check up to 50 artworks locally for free; the optional US$15 buyer guide covers up to 10.">
+  <meta property="og:description" content="Compare crop pixels and border widths for up to 50 artworks free. Paste Excel or Google Sheets dimensions or open a CSV. Optional US$15 guide for up to 10 works.">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -18,8 +18,8 @@
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools and worked examples">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="collection-brief.js?v=print-sheet-1"></script>
-  <script defer src="collection-brief-ui.js?v=print-sheet-1"></script>
+  <script defer src="collection-brief.js?v=print-sheet-2"></script>
+  <script defer src="collection-brief-ui.js?v=print-sheet-2"></script>
 </head>
 <body><main data-kit-id="print-collection-offer">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=print-worksheet1"></script>
@@ -46,6 +46,25 @@
   </section>
   <section id="listing-handoff" aria-labelledby="listing-handoff-title">
     <h2 id="listing-handoff-title">Before you publish: match the guide to the download</h2>
+    <figure id="square-to-8x10" style="margin:1rem 0">
+      <h3>How much of a square photo gets cropped at 8 × 10?</h3>
+      <svg viewBox="0 0 320 156" width="100%" style="max-width:480px" role="img" aria-label="Fill keeps the middle 80% of the square’s width. Fit keeps the entire square with equal space above and below.">
+        <g fill="#19392f" text-anchor="middle" font-size="14" font-weight="700">
+          <text x="80" y="18">Fill · 300 PPI</text><text x="240" y="18">Fit · 375 PPI</text>
+        </g>
+        <rect x="20" y="30" width="120" height="120" fill="#f5c59a"/>
+        <rect x="192" y="30" width="96" height="120" fill="white" stroke="#19392f"/>
+        <g fill="#b3dbc8" stroke="#19392f">
+          <rect x="32" y="30" width="96" height="120"/>
+          <rect x="192" y="42" width="96" height="96"/>
+        </g>
+        <g stroke="#195a43" stroke-width="2" fill="none">
+          <circle cx="80" cy="90" r="55"/><circle cx="240" cy="90" r="44"/>
+        </g>
+      </svg>
+      <figcaption>For a centered 3,000 × 3,000 px file, <strong>fill</strong> cuts 300 px from the left and 300 px from the right (orange). <strong>Fit</strong> keeps all the pixels and leaves 1 in of white space at both top and bottom. Both meet 300 PPI. Only one keeps the whole picture.</figcaption>
+      <p><a href="#worksheet-brief">Compare crop and border amounts for your own files</a> without uploading images.</p>
+    </figure>
     <p>For each size in the listing, point to the exact file the buyer will receive. In this sample, 8 × 12 in belongs to <code>Fern.jpg</code>, not <code>Orbit.jpg</code>. Keep the crop-or-border choice beside the affected size rather than in a separate note.</p>
     <p>If you sell on Etsy, <a href="https://help.etsy.com/hc/en-us/articles/115015628347-How-to-Manage-Your-Digital-Listings">Etsy’s digital listing guide</a> says an instant-download listing can contain up to five files, at most 20 MB each, and digital items cannot have listing variations. Buyers see the uploaded file names, which can’t be edited after upload.</p>
     <p><strong>Count files, not advertised sizes:</strong> in this fictional example, 4 × 6 in and 8 × 12 in can use the same Fern file. The two listed Jetty sizes can also use one file. This guide describes three buyer downloads, not one upload per print size. If you already made a different crop for a size, list that exact file rather than promising the original fits it.</p>
@@ -106,7 +125,7 @@
         <h4>Private preview: ratio and 300 PPI when filling</h4>
         <p id="collection-fit-totals"></p>
         <button id="collection-fit-download" type="button" disabled>Download size checks (CSV)</button>
-        <p>Match results by the starting line in your CSV or pasted selection. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
+        <p>Open a mismatched row to compare approximate centered crops and borders before bleed. Match results by the starting line in your CSV or pasted selection. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
         <ul id="collection-fit-rows"></ul>
         <p>The list above shows only rows with a requested size. This is not a print proof and does not check the lab’s own target, bleed or actual sharpness. No rows, exact requested sizes or findings are carried into the inquiry.</p>
       </div>

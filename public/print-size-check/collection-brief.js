@@ -5,7 +5,7 @@
  const previewLimit=50,pilotLimit=10;
  const exampleLabels=new Set(['Fern (example)','Jetty (example)','Orbit (example)']);
  const validPixel=n=>Number.isInteger(n)&&n>=1&&n<=1000000;
- function summarize(raw) {
+ function summarize(raw,includeMargins=false) {
   const text=String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
   if(!text||text.length>16000||text.includes('\0'))throw Error('Use a UTF-8 worksheet no larger than 16,000 characters.');
   // The exact worksheet header chooses the delimiter; commas in data never do.
@@ -52,8 +52,17 @@
      const width=thousandths(sizeX),height=thousandths(sizeY),inch=unit==='cm'?2540:1000;
      // Both dimensions must reach the image PPI target when filling the rectangle.
      // Integer comparisons also avoid treating a nearly matching aspect ratio as exact.
-     preview.push({line:n,sameShape:+px*height===+py*width,
-      fillAt300:+px*inch>=width*300&&+py*inch>=height*300});
+     const across=+px*height,down=+py*width;
+     const finding={line:n,sameShape:across===down,
+      fillAt300:+px*inch>=width*300&&+py*inch>=height*300};
+     if(includeMargins&&!finding.sameShape){
+      // With centered placement the lost fraction on one axis becomes
+      // the blank fraction on the opposite axis when switching to fit.
+      const wide=across>down;
+      const half=Math.abs(across-down)/(2*Math.max(across,down));
+      finding.margins={wide,trimPx:half*(wide?+px:+py),border:half*(wide?height:width)/1000,unit};
+     }
+     preview.push(finding);
     }
     lines.push(n);seen.add(label);w.push(+px);h.push(+py);
   }

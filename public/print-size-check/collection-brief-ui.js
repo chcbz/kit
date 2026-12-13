@@ -54,14 +54,30 @@
     if(now!==current)return;
     text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
    }
-   const parsed=api.summarize(text);
+   const parsed=api.summarize(text,true);
    const {count,data:brief,exampleRows,preview:findings}=parsed;
    const summary=brief?api.format(brief):count+' artworks checked locally. The US$15 pilot covers up to 10 artworks; this worksheet can’t be carried into an inquiry.';
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
-   for(const {line,sameShape,fillAt300} of findings){
+   for(const {line,sameShape,fillAt300,margins} of findings){
     const row=document.createElement('li');
     row.textContent=(pick?'CSV line ':'Selection line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
+    if(margins){
+     const {wide,trimPx,border,unit}=margins;
+     const amount=n=>n<0.001?'less than 0.001':'about '+(+n.toFixed(3));
+     const details=document.createElement('details'),title=document.createElement('summary');
+     title.textContent='Compare centered crop and borders (line '+line+')';
+     details.append(title);
+     const sides='left and right',ends='top and bottom';
+     for(const message of [
+      'Fill: trim '+amount(trimPx)+' px from each edge ('+(wide?sides:ends)+').',
+      'Fit: leave '+amount(border)+' '+unit+' on each side ('+(wide?ends:sides)+').'
+     ]){
+      const note=document.createElement('div');
+      note.textContent=message;details.append(note);
+     }
+     row.append(details);
+    }
     rows.append(row);
    }
    if(findings.length&&download&&totals){

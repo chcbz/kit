@@ -129,6 +129,11 @@ const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sa
   assert.equal(await brief.isHidden(),true);
   assert.match(await preview.innerText(),/CSV line 2: exact aspect ratio; filling the print reaches 300 PPI/);
   assert.match(await preview.innerText(),/CSV line 4: crop to fill, or fit with borders; filling the print reaches 300 PPI/);
+  const compare=preview.locator('details');
+  assert.equal(await compare.count(),1);
+  await compare.locator('summary').click();
+  assert.ok((await compare.innerText()).includes('300 px from each edge (left and right)'));
+  assert.ok((await compare.innerText()).includes('1 in on each side (top and bottom)'));
   const reportButton=p.locator('#collection-fit-download');
   async function report(){
    const [d]=await Promise.all([p.waitForEvent('download'),reportButton.click()]);
