@@ -98,3 +98,24 @@ test('first differing part of a file alias explains the comparison without publi
   assert.doesNotMatch(tool.reviewCsv(input),/First difference/);
   assert.doesNotMatch(tool.run({entries:'x\nx\nDocs/a\ndocs/b'}),/First difference/);
 });
+
+test('Windows device names warn on supported components, independently of exact agreement',async()=>{
+ const paths=['private/NuL.tar.gz','COM1/a.txt','LPT³/','ok/a?b','AUX.csv','prn','con'];
+ const entries=await tool.readZipNames(new Blob([zipMembers(paths.map(name=>[name,'',0]))]));
+ const input={entries,target:'backup/CoM¹.log',expectedPaths:paths[0]};
+ const text=tool.run(input),csv=tool.reviewCsv(input);
+ assert.match(text,/present exactly once: 1 of 1/);
+ assert.match(text,/archive line 1 path part 2: reserved Windows device name/);
+ assert.match(text,/archive line 2 path part 1: reserved Windows device name/);
+ assert.match(text,/destination line 1 path part 2: reserved Windows device name/);
+ assert.match(csv,/archive,4,,,windows_reserved_character/);
+ assert.equal(csv.match(/windows_device_name/g).length,7);
+ assert.doesNotMatch(text+csv,/private|backup|tar.gz|COM1|AUX.csv/i);
+});
+test('Windows checks leave near matches clear and still report collisions',()=>{
+ assert.match(tool.run({entries:'COM10.log\nLPT0\n.nul\nauxiliary.txt\nCOM4x\nreports/CON-1\nLPT⁴'}),/Findings: 0/);
+ const input={entries:'NUL.txt\nnul.TXT'};
+ assert.match(tool.reviewCsv(input),/folded_file_path/);
+ assert.match(tool.run(input),/Findings: 3/);
+ for(const c of '<>"|?*')assert.match(tool.reviewCsv({entries:'a'+c+'b'}),/windows_reserved_character/);
+});

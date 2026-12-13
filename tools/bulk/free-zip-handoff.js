@@ -307,7 +307,12 @@ const pathCaseFixtures=[pathCaseSample,pathCaseClear,...Object.values({...report
 const caseText=raw=>String(raw??'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const pathKey=s=>s.normalize('NFC').replace(/[A-Z]/g,c=>c.toLowerCase());
 const validCaseParts=(name,parts)=>name.length<=1024&&parts.length<=40&&parts.every(p=>p&&p!=='.'&&p!=='..'&&!/[\\:\u0000-\u001f\u007f]/.test(p)&&!p.endsWith('.')&&!p.endsWith(' '));
-const zipCaseLabels={same_file_path:'archive file path repeats exactly',folded_file_path:'distinct archive filenames match under the selected name comparison',
+// Windows device names stay reserved before an extension, even on parent folders.
+const winPartChecks={
+ windows_device_name:part=>/^(?:con|prn|aux|nul|(?:com|lpt)[1-9¹²³])(?:\.|$)/i.test(part),
+ windows_reserved_character:part=>/[<>"|?*]/.test(part)
+};
+const zipCaseLabels={windows_device_name:'reserved Windows device name',windows_reserved_character:'reserved Windows filename character',same_file_path:'archive file path repeats exactly',folded_file_path:'distinct archive filenames match under the selected name comparison',
  folded_directory_path:'distinct archive directory names match under the selected comparison; folder trees may combine',
  file_directory_path:'a file and a directory, including an implied parent, use the same comparison key',
  existing_same_path:'destination already has this exact file path',existing_folded_path:'destination has a differently spelled file at the same comparison key',
@@ -337,6 +342,10 @@ function zipCaseAudit({entries,target,expectedPaths}){
    const dir=name.endsWith('/'),parts=(dir?name.slice(0,-1):name).split('/');
    if(!validCaseParts(name,parts)){
     issues.push([side,i+1,'',0,'unsupported_path']);continue;
+   }
+   for(const [code,matches] of Object.entries(winPartChecks)){
+    const part=parts.findIndex(matches);
+    if(part>=0)issues.push([side,i+1,'',0,code,part+1]);
    }
    let path='';
    for(const [j,part] of parts.entries()){
@@ -428,7 +437,7 @@ globalThis.KitPack=[
         ? 'Expected paths present exactly once: '+coverage.once+' of '+coverage.total+' valid unique file paths.'
         : 'No supported expected file paths were checked. List exact file paths, not directories.']:[]),
       !hasArchiveFiles&&!issues.length?'No directory-name findings.':'Findings: '+issues.length+'.',
-      ...issues.slice(0,80).map(([side,n,peer,p,code])=>side+' line '+n+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'+
+      ...issues.slice(0,80).map(([side,n,peer,p,code,part])=>side+' line '+n+(part?' path part '+part:'')+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'+
         (['folded_file_path','existing_folded_path','expected_alias_only'].includes(code)?firstAliasDifference(rows[side][n-1],rows[peer][p-1]):'')),
       ...(issues.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
       'Comparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'].join('\n');
