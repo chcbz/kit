@@ -495,7 +495,7 @@
       (id === 'epub-opf-navigation-declaration-review' && ['#opf-nav-input','#navigation-zip-example'].includes(location.hash)) ||
       (id === 'epub-chapter-local-fragment-review' && location.hash === '#mdzip-html-exercise') ||
       (id === 'epub-toc-fragment-target-review' && location.hash === '#stale-fragment-example') ||
-      (id === 'epub-toc-spine-coverage-review' && location.hash === '#expected-toc-destinations') ||
+      (id === 'epub-toc-spine-coverage-review' && ['#epub-toc-coverage-file','#tool-run','#expected-toc-destinations'].includes(location.hash)) ||
       (id === 'toml-inline-table-version-layout-review' && ['#formatter-layout-example','#parser-readback'].includes(location.hash)) ||
       (id === 'pdf-form-handoff-missing-comment-review' && location.hash === '#form-comment-example') ||
       (id === 'bug-report-evidence-handoff-review' && ['#bug-evidence-example','#screenshot-only-example'].includes(location.hash)) ||
@@ -529,6 +529,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'epub-toc-spine-coverage-review',
     'json-pointer-exact-value-readback',
     'bank-csv-transaction-id-overlap-check','zip-delivery-case-collision-review',
     'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback',
