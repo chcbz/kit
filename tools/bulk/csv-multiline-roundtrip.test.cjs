@@ -56,3 +56,26 @@ test('reject malformed CSV and ambiguous selected headings; report beyond previe
  assert.match(tool.run({...d,before,after}),/First 50 shown/);
  assert.equal(rows({before,after}).length,51);
 });
+
+test('all 16 × 16 combinations of separators, record endings and BOM preserve a quoted multiline value',()=>{
+ const cells=[['row_key','notes'],['a','dock; "gate" | east,\ncall\tahead'],['b','single']];
+ const inputs=[];
+ for(const [dialect,sep] of Object.entries({comma:',',semicolon:';',tab:'\t',pipe:'|'})){
+  for(const eol of ['\n','\r\n'])for(const bom of ['','\ufeff']){
+   const encode=table=>bom+table.map(r=>r.map(c=>'"'+c.replaceAll('"','""')+'"').join(sep)).join(eol)+eol;
+   inputs.push({dialect,original:encode(cells),reordered:encode([cells[0],cells[2],cells[1]].map(r=>r.slice().reverse()))});
+  }
+ }
+ for(const x of inputs)for(const y of inputs){
+  const input={...d,delimiter:x.dialect,afterDelimiter:y.dialect,before:x.original,after:y.reordered,lineEndings:'exact'};
+  assert.match(tool.run(input),/pairs: 2; pairs with a multiline field on either side: 1; preserved: 1\.\nFindings: 0\./);
+  assert.deepEqual(rows({...input,after:y.reordered.replace('\ncall',' call')}),['2,2,3,3,3,3,line_breaks_removed']);
+ }
+});
+test('mixed separator example is excluded from usage and requires the correct second separator',()=>{
+ const input={...d,...tool.quickDemos.mixedSeparators};
+ assert.equal(tool.isFictionalRun(input),true);
+ assert.deepEqual(rows(input),[]);
+ assert.throws(()=>tool.run({...input,afterDelimiter:'same'}));
+ assert.throws(()=>tool.run({...input,afterDelimiter:'unknown'}));
+});

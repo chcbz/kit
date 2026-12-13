@@ -511,9 +511,9 @@ const unpadIdentifier=value=>value.replace(/^0+(?=\d)/,'');
 function identifierAfterSeparator({delimiter,afterDelimiter='same'}){
   return dialect(afterDelimiter==='same'?delimiter:afterDelimiter);
 }
-function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false,afterSeparator){
+function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false,afterSeparator,beforeSeparator){
   if(!String(key??'').trim()||!String(column??'').trim()||key===column||/[\r\n]/.test(key+column))throw Error('Choose two different, nonblank single-line headers.');
-  const separator=dialect(delimiter),findings=[];
+  const separator=beforeSeparator??dialect(delimiter),findings=[];
   const add=(issue,a,b)=>findings.push({issue,a,b,group:0});
   function collect(text,side,sep){
     if(String(text??'').includes('\0'))throw Error(side+': use UTF-8 delimited text, not a workbook or binary file.');
@@ -604,7 +604,10 @@ const multilineExactBefore='row_key,notes\r\na,"موعد, ""east""\ncall ahead"\
 const multilineExactAfter='notes,row_key\n"موعد, ""east""\r\ncall ahead",a\n';
 const multilineExactControl='notes,row_key\n"موعد, ""east""\ncall ahead",a\n';
 const multilineExactBareCR=multilineExactControl.replace('\ncall ahead','\rcall ahead');
-const multilineIssues={...identifierIssues,line_breaks_removed:'All embedded line breaks removed',
+const multilineSemi='row_key;notes\r\na;"dock; east | ""gate""\ncall ahead"\r\nb;single\r\n';
+ const multilinePipe='notes|row_key\nsingle|b\n"dock; east | ""gate""\ncall ahead"|a\n';
+ const multilineSeparator=value=>value==='pipe'?'|':dialect(value);
+ const multilineIssues={...identifierIssues,line_breaks_removed:'All embedded line breaks removed',
   line_breaks_added:'Embedded line breaks added to a single-line field',
   break_encoding_changed:'Embedded line-ending spelling changed (same text and layout)',
   break_layout_changed:'Embedded line breaks changed (other characters unchanged)',
@@ -612,7 +615,9 @@ const multilineIssues={...identifierIssues,line_breaks_removed:'All embedded lin
 function multilineRoundtrip(input){
   const exact=input.lineEndings==='exact';
   const normalize=s=>s.replace(/\r\n?/g,'\n');
-  const {paired,ordered}=pairCsvExports(input,input.notes,exact),findings=[];
+  const before=multilineSeparator(input.delimiter);
+   const after=multilineSeparator((input.afterDelimiter??'same')==='same'?input.delimiter:input.afterDelimiter);
+   const {paired,ordered}=pairCsvExports(input,input.notes,exact,after,before),findings=[];
   let checked=0,preserved=0;
   for(const item of ordered){
     if(item.issue){findings.push(item);continue;}
@@ -2720,17 +2725,18 @@ globalThis.KitPack=[
    evidence:[rfc+'#section-2','https://github.com/370180CatherineTate/csvlens-py/issues/4','https://github.com/openJiuwen-ai/sciencediscovery/issues/650'],
    fields:[f('before','Original delimited text',multilineBefore,'area'),f('after','Re-exported delimited text',multilineAfter,'area'),
      f('key','Exact heading of the separate stable key','row_key'),f('notes','Exact heading of the multiline column to check','notes'),
-     f('delimiter','Field separator','comma'),f('lineEndings','Embedded line endings','equivalent')],
+     f('delimiter','Original field separator','comma'),f('afterDelimiter','Re-exported field separator','same'),f('lineEndings','Embedded line endings','equivalent')],
    rawCsvFields:['before','after'],requiresRawCsv:({lineEndings})=>lineEndings==='exact',
    rawCsvQuickDemos:true,quickDemos:{
-     exactChanged:{before:multilineExactBefore,after:multilineExactAfter,lineEndings:'exact'},
+     mixedSeparators:{before:multilineSemi,after:multilinePipe,delimiter:'semicolon',afterDelimiter:'pipe',lineEndings:'exact'},
+      exactChanged:{before:multilineExactBefore,after:multilineExactAfter,lineEndings:'exact'},
      exactPreserved:{before:multilineExactBefore,after:multilineExactControl,lineEndings:'exact'},
      exactBareCR:{before:multilineExactBefore,after:multilineExactBareCR,lineEndings:'exact'}},
    holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
-   exactFixtures:{'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl,'bare-cr-after':multilineExactBareCR},
+   exactFixtures:{'semicolon-before':multilineSemi,'pipe-after':multilinePipe,'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl,'bare-cr-after':multilineExactBareCR},
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
-   isFictionalRun:({before,after})=>[multilineBefore,multilineExactBefore].some(s=>csvSampleMatch(before,s.replace(/\r\n?/g,'\n').replace(/\n$/,'')))||
-     [multilineAfter,multilineExactAfter,multilineExactControl,multilineExactBareCR].some(s=>csvSampleMatch(after,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))),
+   isFictionalRun:({before,after})=>[multilineBefore,multilineExactBefore,multilineSemi].some(s=>csvSampleMatch(before,s.replace(/\r\n?/g,'\n').replace(/\n$/,'')))||
+     [multilineAfter,multilinePipe,multilineExactAfter,multilineExactControl,multilineExactBareCR].some(s=>csvSampleMatch(after,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))),
    run:multilineReport,
    reviewCsv(input){
      const columns=row=>row?[row.record,row.start,row.end]:['','',''];
