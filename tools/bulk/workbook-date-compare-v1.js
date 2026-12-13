@@ -28,7 +28,7 @@
     if(baseline&&next){
       const direction=Number(next.code==='explicit-1904')-Number(baseline.code==='explicit-1904');
       comparison='Current: '+next.description+'. '+(direction?
-        'Date system changed. For serial 40729 the current date is 1,462 days '+(direction>0?'later (2015-07-06).':'earlier (2011-07-05).'):
+        'Date system changed. Cells were not checked. If both files store 40729, the current date is 1,462 days '+(direction>0?'later (2015-07-06).':'earlier (2011-07-05).'):
         baseline.code===next.code?'Same date system and declaration state.':'Same 1900 date system, different declaration state.');
     }
     get('date-difference').textContent=comparison;

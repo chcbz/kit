@@ -23,6 +23,11 @@ const path='/tools/xlsx-workbook-date-system-readback/',url='https://kit.chcbz.n
    return d.path();
   };
   const before=await download('fictional-date1904.xlsx'),after=await download('fictional-date-default.xlsx');
+  const converted=process.argv[4]?process.argv[4]+'/public'+path+'fictional-date1904-adjusted.xlsx':await download('fictional-date1904-adjusted.xlsx');
+  await p.evaluate(()=>{
+   window.actualRuns=0;
+   document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.actualRuns++);
+  });
   offline=true;
   const read=async file=>{
    await p.setInputFiles('#workbook-date-file',file);
@@ -36,6 +41,9 @@ const path='/tools/xlsx-workbook-date-system-readback/',url='https://kit.chcbz.n
   assert.match(await comparison(),/1,462 days earlier/);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.click('#pin-date-system');
+  await read(converted);
+  assert.match(await comparison(),/Cells were not checked.*If both files store 40729.*1,462 days later/);
+  assert.equal(await p.evaluate(()=>window.actualRuns),0);
   await p.click('[data-kit-demo="epoch1900"]');
   assert.match(await comparison(),/Same 1900 date system, different/);
   await p.click('[data-kit-demo="epoch1904"]');
