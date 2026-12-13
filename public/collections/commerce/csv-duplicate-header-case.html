@@ -9,7 +9,7 @@
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
-<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-header-guide3"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-header-order1"></script>
 <main data-kit-id="csv-duplicate-header-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/spreadsheet-export-readback.html">Spreadsheet export readback</a></nav>
   <article>
@@ -76,7 +76,7 @@ checked_header(StringIO(source))</code></pre>
     <p><a href="csv-exact-header-guard.py" download>Download the standard-library header guard (.py)</a>. Save it beside a copy of the input and run <code>python3 csv-exact-header-guard.py labels.tsv --separator tab</code>. Use <code>--separator comma</code> or <code>--separator semicolon</code> for those formats. For a disposable tab-separated example, enter <code>sku</code>, <code>price</code>, and <code>price</code> separated by two literal tabs on the first line. It exits 1 and reports “column 3: repeats column 2”. Change the last name to <code>sale_price</code> and it exits 0 with three unique headings.</p>
     <p>The command prints positions, not names. It checks only the first logical record, does not infer the delimiter or verify later rows, and exits 2 if the header cannot be opened, decoded or parsed.</p>
     <h3 id="required-csv-headers">How to check for missing CSV columns when the order changes</h3>
-    <p>Keep a header-only template of the names you need. For example, put <code>sku,price</code> in <code>required.csv</code>. The export <code>price,currency,sku</code> passes because both names are present. A positional import would still need a separate order check.</p>
+    <p>Keep a header-only template of the names you need. For example, put <code>sku,price</code> in <code>required.csv</code>. The export <code>price,currency,sku</code> passes because both names are present. For a positional import, <a href="#ordered-csv-headers">require the exact order instead</a>.</p>
     <p><a href="csv-exact-header-guard.py" download>Download the Python CSV checker with template support</a> and save it beside the two files. No packages or uploads are needed.</p>
     <pre tabindex="0" aria-label="Check a CSV against required headings"><code>python3 csv-exact-header-guard.py export.csv --required-from required.csv</code></pre>
     <ul>
@@ -85,6 +85,33 @@ checked_header(StringIO(source))</code></pre>
       <li><code>sku,Price</code> fails because names are compared exactly, including case and spaces.</li>
     </ul>
     <p>Both files must use the same separator. Add <code>--separator tab</code> for two TSV files. The checker rejects blank or repeated headings on either side before comparing names. It reads the first logical record of each file, not the data rows. For a visual check of a repeated field, <a href="/tools/csv-import-header-collision-review/#csv-local-input">inspect the export header in your browser</a>.</p>
+    <h3 id="ordered-csv-headers">Check CSV column order before a positional import in Python</h3>
+    <p>Can a file pass the required-column check and still put a price into the SKU field? Yes. A set comparison ignores order. For a loader that reads by position, compare the lists returned by <code>csv.reader</code> after checking for duplicate and blank headings.</p>
+    <p>Save the <a href="csv-exact-header-guard.py" download>Python checker</a>, the <a href="sqlite-import-target-order.csv" download>expected header (SKU first)</a> and the <a href="sqlite-import-reversed-header.csv" download>fictional export (price first)</a> in one directory. Run these alternatives separately:</p>
+    <pre tabindex="0" aria-label="Compare required names with exact column order"><code>python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --required-from sqlite-import-target-order.csv
+python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --ordered-from sqlite-import-target-order.csv</code></pre>
+    <p>The first command exits 0: both headings exist. The second exits 1: position 1 differs. Extra columns also fail the ordered check. The error gives the first differing position and both widths, not field names or values. Use the actual destination order as the template, not a header copied from the incoming file.</p>
+    <p>Stop the import on any nonzero exit. This compares headers only; it does not validate row widths, transform a file or connect to a database. <a href="#sqlite-shell-order">See how SQLite stores the same row with and without a staging table</a>.</p>
+    <details><summary>Reproduce the swapped fields with Python and SQLite in memory</summary>
+      <p>Run this in the directory containing the fictional price-first CSV. The two inserts use the same values. Only the second names the columns in file order. This demonstration uses Python parameter binding, not the SQLite shell.</p>
+      <pre tabindex="0"><code id="python-positional-control">import csv
+import sqlite3
+
+with open(&quot;sqlite-import-reversed-header.csv&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    header, row = list(csv.reader(f, strict=True))
+expected = [&quot;sku&quot;, &quot;retail_price&quot;]
+assert header == [&quot;retail_price&quot;, &quot;sku&quot;]
+assert set(header) == set(expected) and header != expected
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE items (sku TEXT, retail_price TEXT)&quot;)
+db.execute(&quot;INSERT INTO items VALUES (?, ?)&quot;, row)
+db.execute(&quot;INSERT INTO items (retail_price, sku) VALUES (?, ?)&quot;, row)
+saved = db.execute(&quot;SELECT sku, retail_price FROM items ORDER BY rowid&quot;).fetchall()
+db.close()
+assert saved == [(&quot;12.50&quot;, &quot;MUG-A&quot;), (&quot;MUG-A&quot;, &quot;12.50&quot;)]
+print(saved)</code></pre>
+      <p>Readback: <code>[("12.50", "MUG-A"), ("MUG-A", "12.50")]</code>. Both writes succeeded. Only the second kept the SKU in the first field.</p>
+    </details>
     <h2 id="readback">Read back values, not just totals</h2>
     <ol>
       <li>Keep the source untouched. Confirm with the data owner what the two columns mean before giving them distinct names in a new export or mapping them by position.</li>
@@ -163,7 +190,7 @@ SELECT cid, name, hidden FROM pragma_table_xinfo('demo') ORDER BY cid;</code></p
     <p>Reproduce only in a disposable database. The CSV is a header-only test, not a data file to import. The comparison never writes to SQLite.</p>
     <h3 id="sqlite-shell-order">Two valid headers can still swap values in the SQLite shell</h3>
     <p>The CSV header <code>retail_price,sku</code> contains both expected names, but the existing table expects <code>sku,retail_price</code>. In the <a href="https://sqlite.org/cli.html#importing_csv_files">SQLite shell</a>, <code>--skip 1</code> skips the header; it does not turn it into a mapping. Both fixture columns are <code>TEXT</code> so no conversion or constraint masks the swap.</p>
-    <p>Save the <a href="sqlite-import-reversed-header.csv" download>two-line fictional CSV</a> and the <a href="sqlite-import-positional-fixture.sql" download>SQLite shell fixture</a> in the same directory. From that directory, run the following command in a shell with a recent <code>sqlite3</code>. The fixture runs against an in-memory database and doesn't touch existing data.</p>
+    <p>Save the <a href="sqlite-import-reversed-header.csv" download>two-line fictional CSV</a> and the <a href="sqlite-import-positional-fixture.sql" download>SQLite shell fixture</a> in the same directory. From that directory, run the following command in a shell where <code>.help import</code> lists <code>--skip</code>. If the shell only accepts a file and table, use the <a href="#ordered-csv-headers">Python comparison above</a> instead. The fixture runs against an in-memory database and doesn't touch existing data.</p>
     <pre><code>sqlite3 -init sqlite-import-positional-fixture.sql :memory: .quit</code></pre>
     <pre><code>route,sku,retail_price
 direct,12.50,MUG-A

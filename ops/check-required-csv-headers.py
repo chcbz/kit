@@ -26,3 +26,30 @@ with tempfile.TemporaryDirectory() as directory:
         out=r.stdout+r.stderr
         assert r.returncode==status and fragment in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
         print('PASS',name)
+
+    script=Path(__file__).resolve().parents[1]/'public/collections/commerce/csv-exact-header-guard.py'
+    for name,labels,template,sep,status,fragment in [
+        ('ordered pass','sku,price','sku,price','comma',0,'Exact template order matched'),
+        ('reversed','price,sku','sku,price','comma',1,'position 1'),
+        ('extra tail','sku,price,SECRET','sku,price','comma',1,'position 3 (input: 3 columns; template: 2'),
+        ('short tail','sku','sku,price','comma',1,'position 2 (input: 1 columns; template: 2'),
+        ('case','sku,PRICE','sku,price','comma',1,'position 2'),
+        ('whitespace','sku; price','sku;price','semicolon',1,'position 2'),
+        ('quoted BOM','\ufeff"sku\tcode"\t"price\nlist"\n1\t2','"sku\tcode"\t"price\nlist"','tab',0,'Exact template order matched'),
+        ('bad ordered input','SECRET,SECRET','sku,price','comma',1,'repeats column 1'),
+        ('bad ordered template','sku,price','sku,','comma',1,'Template header rejected'),
+    ]:
+        src.write_text(labels)
+        ref.write_text(template)
+        cmd=[sys.executable,str(script),str(src),'--ordered-from',str(ref),'--separator',sep]
+        r=subprocess.run(cmd,capture_output=True,text=True)
+        out=r.stdout+r.stderr
+        assert r.returncode==status and fragment in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
+        print('PASS',name)
+    assert subprocess.run(cmd+['--required-from',str(ref)],capture_output=True).returncode==2
+    print('PASS mutually exclusive modes')
+    for option,expected in [('--required-from',0),('--ordered-from',1)]:
+        r=subprocess.run([sys.executable,script,'sqlite-import-reversed-header.csv',option,'sqlite-import-target-order.csv'],
+                         cwd=script.parent,capture_output=True,text=True)
+        assert r.returncode==expected,(option,r)
+        print('PASS public fixture',option)

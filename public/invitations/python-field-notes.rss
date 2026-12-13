@@ -7,6 +7,37 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a Python set comparison misses a swapped SKU and price</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers</guid>
+      <pubDate>Sun, 13 Dec 2026 03:28:51 -0000</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>SQLite</category>
+      <description><![CDATA[
+        <p>A supplier sends <code>retail_price,sku</code>. The table expects <code>sku,retail_price</code>. Both labels exist exactly once. Does that make a positional insert safe?</p>
+        <p>Save the <a href="https://kit.chcbz.net/collections/commerce/sqlite-import-reversed-header.csv">two-line fictional CSV</a> in your working directory and run this with Python 3. It writes only to an in-memory database.</p>
+        <pre><code>import csv
+import sqlite3
+
+with open(&quot;sqlite-import-reversed-header.csv&quot;, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+    header, row = list(csv.reader(f, strict=True))
+expected = [&quot;sku&quot;, &quot;retail_price&quot;]
+assert header == [&quot;retail_price&quot;, &quot;sku&quot;]
+assert set(header) == set(expected) and header != expected
+db = sqlite3.connect(&quot;:memory:&quot;)
+db.execute(&quot;CREATE TABLE items (sku TEXT, retail_price TEXT)&quot;)
+db.execute(&quot;INSERT INTO items VALUES (?, ?)&quot;, row)
+db.execute(&quot;INSERT INTO items (retail_price, sku) VALUES (?, ?)&quot;, row)
+saved = db.execute(&quot;SELECT sku, retail_price FROM items ORDER BY rowid&quot;).fetchall()
+db.close()
+assert saved == [(&quot;12.50&quot;, &quot;MUG-A&quot;), (&quot;MUG-A&quot;, &quot;12.50&quot;)]
+print(saved)</code></pre>
+        <p>Both writes succeeded. The first saved 12.50 as the SKU. The second names the destination columns in file order. Compare ordered lists before binding by position; compare required names only when a loader actually maps by name.</p>
+        <p>Try the <a href="https://kit.chcbz.net/collections/commerce/csv-exact-header-guard.py">header checker</a> with <a href="https://kit.chcbz.net/collections/commerce/sqlite-import-target-order.csv">the expected order</a>. Using <code>--required-from</code> passes this file; <code>--ordered-from</code> rejects position 1. Neither mode validates data rows.</p>
+      ]]></description>
+    </item>
+    <item>
       <title>Preserve literal TSV headings when checking duplicates with pandas</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pandas-literal-tsv-header</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pandas-literal-tsv-header</guid>

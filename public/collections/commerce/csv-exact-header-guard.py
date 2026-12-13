@@ -28,17 +28,28 @@ def main():
     parser.add_argument("file", help="UTF-8 input, optionally with a BOM")
     separators = {"comma": ",", "tab": "\t", "semicolon": ";"}
     parser.add_argument("--separator", choices=separators, default="comma")
-    parser.add_argument("--required-from", metavar="FILE",
+    templates = parser.add_mutually_exclusive_group()
+    templates.add_argument("--required-from", metavar="FILE",
                         help="require every first-record heading in this UTF-8 template (same separator); order and extra columns are allowed")
+    templates.add_argument("--ordered-from", metavar="FILE",
+                           help="require exactly the same headings in the same order as this UTF-8 template")
     args = parser.parse_args()
+    template = args.ordered_from if args.ordered_from is not None else args.required_from
     role = "input"
     try:
         with open(args.file, encoding="utf-8-sig", newline="") as stream:
             header, _ = checked_header(stream, separators[args.separator])
-        if args.required_from is not None:
+        if template is not None:
             role = "template"
-            with open(args.required_from, encoding="utf-8-sig", newline="") as stream:
+            with open(template, encoding="utf-8-sig", newline="") as stream:
                 required, _ = checked_header(stream, separators[args.separator])
+            if args.ordered_from is not None and header != required:
+                common = min(len(header), len(required))
+                first = next((i for i in range(common) if header[i] != required[i]), common)
+                print(f"Header rejected: first mismatch at position {first + 1} "
+                      f"(input: {len(header)} columns; template: {len(required)} columns).",
+                      file=sys.stderr)
+                return 1
             available = set(header)
             missing = [str(i) for i, label in enumerate(required, 1) if label not in available]
             if missing:
@@ -57,6 +68,8 @@ def main():
     print(f"Header OK: {len(header)} nonblank, unique headings.")
     if args.required_from is not None:
         print(f"All {len(required)} required headings present (exact names, any order).")
+    elif args.ordered_from is not None:
+        print("Exact template order matched; no extra or missing headings.")
     return 0
 
 
