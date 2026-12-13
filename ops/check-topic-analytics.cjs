@@ -1,0 +1,57 @@
+'use strict';
+// Check topic feed destinations without any GA collection. Test only canonical public guides.
+const assert=require('node:assert/strict'),path=require('node:path');
+const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
+const anchors={
+ '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved','historical-import-balance'],
+ '/collections/commerce/csv-duplicate-header-case.html':['blank-amount-preview','pandas-literal-tsv-header'],
+ '/collections/commerce/spreadsheet-export-readback.html':['csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order'],
+ '/caption-preflight/webvtt-for-html-video.html':['disabled-text-track','literal-speaker-and-entity','literal-webvtt-punctuation','zero-duration']
+};
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+ const ctx=await browser.newContext({serviceWorkers:'block',viewport:{width:360,height:640}});
+ await ctx.route('**/*',r=>{
+  const u=new URL(r.request().url());
+  if(u.origin==='https://www.googletagmanager.com'&&u.pathname==='/gtag/js')
+   return r.fulfill({contentType:'application/javascript',body:'/* no collection */'});
+  if(r.request().method()!=='GET'||![origin,relay].includes(u.origin)||u.pathname.startsWith('/api/'))return r.abort();
+  if(process.argv[4]&&u.origin===origin&&u.pathname==='/portal-assets/tool-analytics-v1.js')
+   return r.fulfill({path:path.join(process.argv[4],'portal/tool-analytics-v1.js')});
+  return r.continue();
+ });
+ const p=await ctx.newPage();p.setDefaultTimeout(8000);
+ await p.addInitScript(()=>{
+  if(window.top===window&&location.search==='?deny-test')localStorage.setItem('kit-portal-analytics-v1','deny');
+ });
+ let n=0;
+ for(const [route,keys] of Object.entries(anchors)){
+  const base=origin+route;
+  for(const key of keys){
+   assert.equal((await p.goto(base+'#'+key)).status(),200);
+   assert.equal(await p.locator('#'+key).count(),1);
+   const id=await p.locator('main').getAttribute('data-kit-id');
+   const frame=await (await p.locator('.kit-analytics-frame').elementHandle()).contentFrame();
+   await frame.waitForFunction(()=>window.dataLayer?.some(a=>a[0]==='event'),null,{polling:50});
+   const events=await frame.evaluate(()=>window.dataLayer.filter(a=>a[0]==='event').map(a=>[a[1],a[2].page_location,a[2].page_title,a[2].page_referrer,a[2].kit_entry]));
+   assert.deepEqual(events,[['page_view',base,id,'',undefined]]);
+   n++;
+   await p.goto('about:blank'); // Force a new document even for adjacent bookmarks.
+  }
+  for(const suffix of ['#'+keys[0]+'-other','?note=private#'+keys[0]]){
+   await p.goto(base+suffix);
+   assert.equal(await p.locator('.kit-analytics-frame').count(),0);
+  }
+ }
+ for(const key of ['picture-cut-control','shorts-portrait-sidecar','frame-gap']){
+  await p.goto(origin+'/caption-preflight/checklist-sample.html#'+key);
+  assert.equal(await p.locator('.kit-analytics-frame').count(),0);
+  await p.goto('about:blank');
+ }
+ await p.goto(origin+Object.keys(anchors)[0]+'?deny-test');
+ await p.goto(origin+Object.keys(anchors)[0]+'#amount-direction-fixture');
+ assert.equal(await p.locator('.kit-analytics-frame').count(),0);
+ console.log(n+' guide links, false matches, restricted samples and opt-out checked. Collection stubbed.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

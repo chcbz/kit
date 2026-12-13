@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Bank CSV: should a debit already have a minus sign?</title>
+      <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#amount-direction-fixture</link>
+      <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#amount-direction-fixture</guid>
+      <pubDate>Sun, 13 Dec 2026 10:16:00 +0000</pubDate>
+      <description>A fictional purchase of 42.33 and a deposit of 1,200.00 give a net inflow of 1,157.67. Adding both magnitudes instead gives 1,242.33. Why is the difference twice the purchase? Download the two CSVs, which differ by one minus sign. Apply the Debit label to the unsigned file, verify the signed file without negating it again, then deliberately try the wrong setting. The checker withholds the net and points to the purchase on lines 2–3. In your own export, confirm the account and direction convention first.</description>
+      <category>Bank CSV amount direction</category>
+    </item>
+    <item>
       <title>Bank CSV: the import reports success, but a saved transaction is missing</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#import-banner-vs-saved</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#import-banner-vs-saved</guid>
