@@ -4739,10 +4739,6 @@ for(const [file,tag,label] of [['invitations/index.html','kit-invitations','kit_
     if(!id||checkedOwnedLocations.has(href))continue;
     checkedOwnedLocations.add(href);
     ownedGuideLinks++;
-    if(id==='print-collection-offer'){
-      if(ownedLandingMessage(href,id)!=='[]')fail(file,'untagged print offer bookmark emitted analytics: '+href);
-      continue;
-    }
     const expected=unmeasuredOwnedGuideBookmarks.has(href)?'[]':JSON.stringify([['kit-ga-v1',id,'page_view']]);
     if(ownedLandingMessage(href,id)!==expected)
       fail(file,'analytics does not admit the exact public guide bookmark: '+href);
@@ -4755,7 +4751,7 @@ const printOfferUrl='/print-size-check/collection-guide-sample.html?via=kit-prin
 if(ownedLandingMessage(printOfferUrl,'print-collection-offer')!==JSON.stringify([['kit-ga-v1','print-collection-offer','page_view','kit_print_results']])||
    ownedLandingMessage(printOfferUrl.replace('#scope','#worksheet-brief'),'print-collection-offer')!=='[]'||
    ownedLandingMessage(printOfferUrl.replace('#scope','&case=private#scope'),'print-collection-offer')!=='[]')
-  fail('print collection offer','only the exact tagged results handoff may emit analytics');
+  fail('print collection offer','only the exact tagged results handoff may use the results label');
 const readme=fs.readFileSync(path.join(ROOT,'README.md'),'utf8');
 const readmeLinks=[...readme.matchAll(/\]\(https:\/\/kit\.chcbz\.net(\/tools\/([a-z0-9-]+)\/\?via=kit-readme[^)\s]*)\)/g)];
 const readmeIds=new Set(readmeLinks.map(([, ,id])=>id));

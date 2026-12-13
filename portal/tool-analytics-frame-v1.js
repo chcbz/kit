@@ -221,7 +221,7 @@
         !Array.isArray(data) || (data.length !== 3 && data.length !== 4) || data[0] !== 'kit-ga-v1') return;
     const [, id, event, entry] = data;
     const printOffer=id==='print-collection-offer';
-    if(printOffer&&(event!=='page_view'||entry!=='kit_print_results'))return;
+    if(printOffer&&data.length===4&&(event!=='page_view'||entry!=='kit_print_results'))return;
     const captionSample=id==='caption-checklist-sample';
     if(captionSample&&(event!=='page_view'||entry!=='kit_caption_results'))return;
     const receiptPilot=id==='receipt-gap-review',receiptGuide=id==='receipt-gap-workflow';
@@ -261,7 +261,7 @@
     const iiifSearchGuide=id==='iiif-search-target-guide';
     if ((!redirectReview&&!receiptPilot&&!receiptGuide&&!captureGuide&&!pdfTextGuide&&!catalogGuide&&!promotedGuide&&!iiifSearchGuide&&!ids.includes(id)&&!['caption-preflight','srt-utf8'].includes(id)) ||
         (event!=='page_view' && !(captureGuide&&['kit_pilot_draft_click','kit_pilot_sample_click'].includes(event)) &&
-          event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||promotedGuide)?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
+          event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||(promotedGuide&&!printOffer))?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
         typeof event!=='string') return;
     const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope','kit_bank_import_guide'].includes(entry))||
       (receiptPreflight&&['kit_receipt_guide','kit_receipt_offer'].includes(entry))||

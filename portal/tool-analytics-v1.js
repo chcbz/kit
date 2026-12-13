@@ -205,7 +205,7 @@
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
     'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
-      'print-collection-offer':['/print-size-check/collection-guide-sample.html'],
+      'print-collection-offer':['/print-size-check/collection-guide-sample.html','#scope','#listing','#listing-handoff','#worksheet-template','#worksheet-brief','#choose-guide-format','#delivery-readback','#buyer-download','#listing-ratio-label'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
       '#manifest-install-screenshots','#maskable-png-foreground','#music-phrase-two-tempos',
@@ -362,7 +362,7 @@
     'csv-identifier-roundtrip-review':['#pandas-append-identifiers','#identifier-scientific-notation'],
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
-  const validLocation = printOffer ? entry === 'kit_print_results' : redirectReview
+  const validLocation = printOffer ? entry === 'kit_print_results' || (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) : redirectReview
     ? (!location.search && location.hash === '#review-delivery-preview') ||
       ((!location.search || entry !== null) && ['', '#review-scope','#new-conflicts'].includes(location.hash))
     : receiptPilot
@@ -623,7 +623,7 @@
         record('kit_pilot_draft_click');
       });
     }
-  }else if(!receiptGuide&&!catalogGuide&&!promotedGuide){
+  }else if(!receiptGuide&&!catalogGuide&&(!promotedGuide||(printOffer&&!entry))){
     page.addEventListener('kit:real-tool-run', () => record('kit_tool_run'));
   }
   frame.src = relay + '/kit/tool-analytics-frame-v1.html' + (captureGuide ? '?v=qa-sample1' : '');

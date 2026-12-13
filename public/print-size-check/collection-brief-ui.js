@@ -19,7 +19,7 @@
   setTimeout(()=>URL.revokeObjectURL(url),30000);
  });
  file.disabled=false;
- file.addEventListener('change',async()=>{
+ file.addEventListener('change',async event=>{
   const now=++current,pick=file.files?.[0];data=null;button.disabled=true;
   preview.hidden=true;rows.replaceChildren();report='';
   if(download)download.disabled=true;
@@ -53,6 +53,9 @@
    if(brief&&!exampleRows){
     data=brief;textBox.value=summary;review.hidden=false;button.disabled=false;
    }
+   // The relay receives a fixed event only; never carry the CSV or summary.
+   if(event.isTrusted&&findings.length&&!exampleRows)
+    file.closest('main')?.dispatchEvent(new Event('kit:real-tool-run'));
   }catch(e){if(now===current){
    status.textContent=e.message;
    overLimit.hidden=e.code!=='COLLECTION_LIMIT';
