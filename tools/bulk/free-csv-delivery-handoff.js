@@ -144,8 +144,30 @@ function widthAlternatives(data,delimiter){
   return '\nEach record has one field with the selected separator.\n'+hints.join('\n')+
     '\nConfirm the separator with the exporter.\nSelect it and run again to update the exceptions CSV.';
 }
+const quotedHeading='"plan; region\ncode",visits,orders\nA,12,3\nB,16,4';
+const quotedMemo='code,memo\n7,"pack; seal;\nlabel; weigh;\nscan; ship;"\n8,done';
 function widthReview({data,delimiter,wanted}){
-  const rows=records(data,dialect(delimiter));
+  const selected=dialect(delimiter);
+  let rows;
+  try{
+    rows=records(data,selected,false,false,0,false,140000,{trackSyntaxPosition:true});
+  }catch(error){
+    // Keep the chosen dialect authoritative. A failed parse never becomes an export.
+    if(!error.csvSyntaxPosition)throw error;
+    const hints=[];
+    for(const mode of ['comma','semicolon','tab']){
+      const separator=dialect(mode);
+      if(separator===selected||!String(data).includes(separator))continue;
+      let other;
+      try{other=records(data,separator);}catch{continue;}
+      const width=other[0]?.fields;
+      if(other.length<2||width<2||other.some(r=>r.fields!==width))continue;
+      if(String(wanted??'').trim()&&Number(wanted)!==width)continue;
+      hints.push(mode[0].toUpperCase()+mode.slice(1)+' gives '+width+' fields in each of '+other.length+' logical records.');
+    }
+    if(hints.length===1)error.message+=' '+hints[0]+' Confirm the separator with the exporter, then select it and run again.';
+    throw error;
+  }
   const expected=String(wanted??'').trim()?uint(wanted,'Expected fields',1,100000):rows[0].fields;
   const findings=rows.flatMap(({start,end,fields},i)=>fields===expected?[]:[{record:i+1,start,end,fields}]);
   return {total:rows.length,expected,findings,allSingle:rows.every(row=>row.fields===1)};
@@ -2800,10 +2822,12 @@ globalThis.KitPack=[
      if(text.length>140000)throw Error('Use at most 140,000 characters.');
    },
    quickDemos:{
+     quotedHeading:{data:quotedHeading,delimiter:'comma',wanted:'3'},
+     quotedMemo:{data:quotedMemo,delimiter:'comma',wanted:'2'},
      widthComma:{data:oneColumnExercise,delimiter:'comma',wanted:''},
      widthSemicolon:{data:oneColumnExercise,delimiter:'semicolon',wanted:''}
    },
-   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
+   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,quotedHeading,quotedMemo,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
    run(input){
      const {total,expected,findings,allSingle}=widthReview(input);
      const hint=allSingle?widthAlternatives(String(input.data),input.delimiter):'';
