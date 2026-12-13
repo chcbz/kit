@@ -3142,6 +3142,13 @@ test('Excel date serials preserve the compatibility anomaly without claiming a G
   assert.match(run(id,{serial:'0',system:'1904'}),/^1904 system: 1904-01-01/);
   assert.match(run(id,{serial:'2957003',system:'1904'}),/^1904 system: 9999-12-31/);
   assert.throws(()=>run(id,{serial:'59.5'}),/whole number/);
+  for(const serial of ['0','60'])assert.match(run(id,{serial}),/No conversion/);
+  for(const serial of ['1','59','61','1461'])assert.match(run(id,{serial}),/No nonnegative 1904 serial/);
+  assert.match(run(id,{serial:'2957004',system:'1904'}),/No conversion/);
+  for(const [first,second,date] of [[1462,0,'1904-01-01'],[1521,59,'1904-02-29'],[40729,39267,'2011-07-05'],[2958465,2957003,'9999-12-31']]){
+    assert.ok(run(id,{serial:String(first)}).endsWith('To keep '+date+' in the 1904 system, use serial '+second+'.'));
+    assert.ok(run(id,{system:'1904',serial:String(second)}).endsWith('To keep '+date+' in the 1900 system, use serial '+first+'.'));
+  }
 });
 test('Excel row splits reserve recurring headers and are not a workaround for columns',()=>{
   const id='excel-export-sheet-capacity-split';

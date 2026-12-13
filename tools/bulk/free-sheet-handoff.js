@@ -287,9 +287,16 @@ globalThis.KitPack=[
        return new Date(epoch+(n-(which==='1900'&&n>60?1:0))*msDay).toISOString().slice(0,10);
      }
      const other=s==='1900'?'1904':'1900';
-     return s+' system: '+resolve(s)+'.\nSame serial in '+other+' system: '+resolve(other)+'.';
+     const original=resolve(s);
+     const comparison=s+' system: '+original+'.\nSame serial in '+other+' system: '+resolve(other)+'.';
+     if(s==='1900'&&(n===0||n===60)||s==='1904'&&n>2957003)
+       return comparison+'\nNo conversion: the source serial has no supported Gregorian date.';
+     if(s==='1900'&&n<1462)
+       return comparison+'\nNo nonnegative 1904 serial: the source date precedes 1904-01-01.';
+     const target=s==='1900'?n-1462:n+1462;
+     return comparison+'\nTo keep '+original+' in the '+other+' system, use serial '+target+'.';
    },
-   expected:'1900 system: 2011-07-05.\nSame serial in 1904 system: 2015-07-06.'},
+   expected:'1900 system: 2011-07-05.\nSame serial in 1904 system: 2015-07-06.\nTo keep 2011-07-05 in the 1904 system, use serial 39267.'},
   {id:'xlsx-import-epoch-shift-review',title:'Excel import date shift check: exactly 1,462 days?',zh:'Excel 导入日期偏移核对：相差 1462 天？',
    desc:'Compare aligned calendar dates before and after a spreadsheet import. Flag the exact 1,462-day Excel epoch signature separately from other shifts. Date pairs stay local.',
    zhDesc:'按行比对 Excel 导入前后的对应日历日期，区分恰好相差 1462 天与其他差异；数据不上传，不自动改日期。',
