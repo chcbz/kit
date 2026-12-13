@@ -56,6 +56,13 @@
    /\b(?:fragments?|bookmarks?|hash(?:es)?|anchors?)\b|片段|锚点|书签/.test(q)&&
    /\b(?:lose|loses|losing|lost|inherit\w*|strip\w*|drop\w*|replac\w*|clear\w*|empty|missing|preserv\w*|keep\w*|disappear\w*)\b|丢|保留|替换|清空|继承|缺失/.test(q);
  // Match only bounded diagnostic patterns. No typed text enters a link or request.
+ const goCsvWidth=q=>q.length<=240&&(
+  /\brecord on line [1-9]\d{0,6} wrong number of fields$/.test(q)||
+  /\b(?:go|golang|encoding) csv\b/.test(q)&&/\bwrong number of fields\b|(?:字段数|列数)(?:不一致|不匹配|错误)/.test(q));
+ const offlineCueLookup=q=>q.length<=180&&(/\bwebvtt lab\b/.test(q)||
+  /\b(?:webvtt|vtt)\b/.test(q)&&/\boffline\b|离线/.test(q)&&/\b(?:cue ids?|getcuebyid)\b|字幕编号/.test(q));
+ const srtByteIssue=q=>q.length<=240&&/\bsrt\b/.test(q)&&
+  /\b(?:cannot decode as utf ?8|invalid (?:utf ?8 )?byte|invalid utf ?8|incomplete utf ?8 sequence)\b|非法字节|无法解码 ?utf ?8/.test(q);
  const fastCsvPosition=q=>q.length<=360&&(
   /\brecord \d{1,7} has \d{1,7} fields? but first record had \d{1,7} fields?\b/.test(q)||
   /\bfastcsv\b/.test(q)&&/\b(?:record number|line number|starting line|skipemptylines)\b|行号|记录号/.test(q));
@@ -81,7 +88,7 @@
    /\b(?:359 (?:to )?1|across (?:zero|0)|wrap around|wraparound|shortest (?:turn|angle)|rotation tolerance)\b|跨零|跨过零|359 ?到 ?1|旋转容差/.test(q);
  function importSymptom(q){
   if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
-  if(fastCsvPosition(q))return 'csv-record-physical-line-locator';
+  if(goCsvWidth(q)||fastCsvPosition(q))return 'csv-record-physical-line-locator';
   if(!q||q.length>360)return '';
   if(/\bexpected \d{1,7} fields? in line \d{1,7} saw \d{1,7}\b/.test(q))
    return 'csv-record-physical-line-locator';
@@ -182,7 +189,8 @@
   if(mixedIdml(q))return 'tools/idml-document-page-size-review';
   if(pipePosition(q))return 'tools/csv-record-physical-line-locator';
   if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
-  if(cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
+  if(srtByteIssue(q))return 'caption-preflight/utf8';
+  if(offlineCueLookup(q)||cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
   if(readingBudget(q)||portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
@@ -275,12 +283,18 @@
   ['/collections/commerce/csv-duplicate-header-case.html#sqlite-metadata',
    'Copy column names from SQLite or Datasette as JSON','从 SQLite 或 Datasette 导出列名 JSON（英文）',
    [],q=>sqliteImportTask(q)==='metadata'],
+  ['/tools/csv-record-physical-line-locator/#go-csv-field-count',
+   'Locate a Go CSV field-count error in the source file','定位 Go CSV 字段数报错的原始行（英文）',[],goCsvWidth],
+  ['/caption-preflight/utf8/#invalid-byte',
+   'Find the line and byte offset of an SRT decoding failure','定位 SRT 解码错误的行号与字节偏移（英文）',[],srtByteIssue],
+  ['/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches',
+   'Run WebVTT Lab offline and find every matching cue ID','用 WebVTT Lab 离线查找所有同编号字幕（英文）',[],offlineCueLookup],
   ['/collections/commerce/csv-blank-records-pandas.html#fastcsv-line-numbers',
    'Reproduce a FastCSV field-count error in Java','用 Java 复现 FastCSV 字段数报错（英文）',
    [],fastCsvPosition],
   ['/collections/commerce/csv-blank-records-pandas.html#source-field-counts',
    'Compare reported CSV line numbers with the original records','核对 CSV 报错行号和原始记录（英文）',
-   [],q=>!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
+   [],q=>!goCsvWidth(q)&&!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
   ['/collections/commerce/csv-blank-records-pandas.html#missing-final-field',
    'Check the separator and distinguish a missing field from an empty one','核对分隔符，区分缺列与空字段（英文）',
    [],q=>importSymptom(q)==='csv-logical-record-width-review'],
@@ -457,7 +471,7 @@
   ['/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header',
    'Why a pipe-delimited header looks like one column','竖线分隔的表头为何只读出一列（英文）',[],pipeHeader],
   ['/caption-preflight/webvtt-for-html-video.html#get-cue-by-id',
-   'Compare getCueById on repeated and unique WebVTT IDs','对比 WebVTT 重复编号和唯一编号的 getCueById 结果（英文）',[],cueLookup],
+   'Compare getCueById on repeated and unique WebVTT IDs','对比 WebVTT 重复编号和唯一编号的 getCueById 结果（英文）',[],q=>!offlineCueLookup(q)&&cueLookup(q)],
   ['/caption-preflight/webvtt-for-html-video.html#separate-numbered-webvtt-exports',
    'Check for repeated cue IDs after joining numbered WebVTT exports','核对合并 WebVTT 后重复的字幕编号（英文）',
    [],q=>/\bwebvtt\b/.test(q)&&/\b(?:join(?:ing|ed)?|merg(?:e|ing|ed)|combin(?:e|ing|ed))\b|合并|拼接/.test(q)&&

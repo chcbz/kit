@@ -384,7 +384,7 @@
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
         '?example=line-count', '?example=line-count-recheck'].includes(location.search)
     : utf8
-    ? (!location.search && location.hash === '#thai-srt') || ['', '#convert-title', '#why-utf8'].includes(location.hash) &&
+    ? (!location.search && ['#thai-srt','#invalid-byte'].includes(location.hash)) || ['', '#convert-title', '#why-utf8'].includes(location.hash) &&
       ['', '?example=utf16', '?example=utf8-bom', '?example=renamed-vtt', '?example=renamed-ass',
         '?example=bad-timecode', '?example=replacement', '?example=windows-1252',
         '?example=windows-1256', '?example=windows-874', '?example=gb18030', '?example=late-accent', '?example=windows-1252&via=subtle'].includes(location.search)
