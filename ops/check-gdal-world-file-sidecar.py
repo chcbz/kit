@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Run from the checkout: uv run --no-project --python 3.11 --with rasterio==1.4.3 python ops/check-gdal-world-file-sidecar.py"""
+import argparse
+from zipfile import ZipFile, ZipInfo
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,7 +15,30 @@ import rasterio
 from rasterio.errors import NotGeoreferencedWarning
 
 
+README = """Synthetic raster handoff test (no CRS)
+Extract everything into a fresh directory. Keep each sidecar next to its raster.
+Run from the extracted directory with GDAL 3.9.3 or compare your own build:
+
+gdalinfo -json corner/grid.png
+gdalinfo -json center/grid.png
+gdalinfo -json grid.tif
+gdalinfo -json -oo GEOREF_SOURCES=INTERNAL grid.tif
+gdalinfo -json -oo GEOREF_SOURCES=WORLDFILE grid.tif
+
+Compare geoTransform with expected.json. The PNG bytes match. The second
+world file deliberately moves the upper-left corner to the first pixel's
+center on the control grid. All four outer corners shift by (+6.5, -4).
+Corner order: upper left, upper right, lower left, lower right.
+The TIFF has conflicting sources: default matched INTERNAL in our run.
+Grid units are not necessarily metres. No CRS is supplied.
+https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#half-pixel-handoff
+"""
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--zip", type=Path, help="Create a new fixture archive without overwriting files")
+    args = parser.parse_args()
     fixtures = Path(__file__).resolve().parents[1] / "public/collections/print"
     a, d, b, e, c, f = map(float, (fixtures / "fictional-rotated-grid.tfw").read_text().splitlines())
     pixels = np.arange(6, dtype="uint8").reshape(2, 3)
@@ -73,9 +98,21 @@ def main():
                 assert np.array_equal(dataset.read(1), pixels)
                 assert dataset.crs is None
             geotiff[label] = actual
-    print(json.dumps({"rasterio": rasterio.__version__, "gdal": rasterio.__gdal_version__,
-                      **records, "shift_minus_control": deltas, "geotiff": geotiff,
-                      "crs": None}, indent=2))
+        result = json.dumps({"rasterio": rasterio.__version__, "gdal": rasterio.__gdal_version__,
+                             **records, "shift_minus_control": deltas, "geotiff": geotiff,
+                             "crs": None}, indent=2)
+        if args.zip:
+            entries = {"README.txt": README.encode(), "expected.json": (result + "\n").encode()}
+            for name in ("corner/grid.png", "corner/grid.pgw", "center/grid.png",
+                         "center/grid.pgw", "grid.tif", "grid.tfw"):
+                entries[name] = (base / name).read_bytes()
+            with ZipFile(args.zip, "x") as archive:
+                for name, data in entries.items():
+                    info = ZipInfo(name)
+                    info.create_system = 3
+                    info.external_attr = 0o100644 << 16
+                    archive.writestr(info, data)
+    print(result)
 
 
 if __name__ == "__main__":
