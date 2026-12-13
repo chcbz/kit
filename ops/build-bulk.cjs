@@ -2498,7 +2498,12 @@ print(len(ids))</code></pre>
     ?fieldMarkup.replace(/(<textarea id="f-[^>]*?) maxlength="(?:50000|65536|140000|160000)"/g,'$1')
     :fieldMarkup.replace(/(<textarea id="f-[^>]*?) maxlength="(\d+)"/g,'$1 data-kit-text-limit="$2"');
   // A native cap can turn a manifest count of 10000 into a false match for 1000.
-  const fields=textareas.replace(/(<input id="f-[^>]*? data-field="[^"]+"[^>]*?) maxlength="(\d+)"/g,'$1 data-kit-text-limit="$2"');
+  const fields=textareas.replace(/(<input id="f-[^>]*? data-field="[^"]+"[^>]*?) maxlength="(\d+)"/g,'$1 data-kit-text-limit="$2"')
+    // Clearing example data should restore the initial format, not a select
+    // with selectedIndex=-1. Preserve intentional blank and explicit choices.
+    .replace(/(<select id="f-[^"]+" data-field="[^"]+"[^>]*)(><option value="([^"]+)"[\s\S]*?<\/select>)/g,
+      (all,tag,options,first)=>/data-clear-value=/.test(tag)||/<option[^>]*\sselected\b/.test(options)
+        ?all:tag+' data-clear-value="'+first+'"'+options);
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'${measured.has(t.id)?"; frame-src https://metrics.chcbz.net":''}${pdfIntent||pdfBoxes||pdfScan||t.id==='pdf-page-trim-origin-outliers'||t.id==='pdf-proof-final-trim-bleed-review'||t.id==='pdf-page-label-catalog-readback'?"; worker-src 'self'":''}">
 <title>${lrc?'LRC to SRT Converter':title} · Kit</title><meta name="description" content="${e(t.desc)}"><link rel="canonical" href="${url}">

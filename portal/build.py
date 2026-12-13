@@ -614,6 +614,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-12',
   'https://kit.chcbz.net/caption-preflight/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-13',
+  'https://kit.chcbz.net/tools/csv-negative-apostrophe-roundtrip-review/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-student.html':'2026-12-13',
   'https://kit.chcbz.net/invitations/npm-package-file-handoff.html':'2026-12-06',
