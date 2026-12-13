@@ -138,6 +138,37 @@
     <h3 id="dbt-seed-identifier-readback">dbt seed: why a varchar declaration can still lose leading zeros</h3>
     <p>In dbt Core 1.10.15 with dbt-duckdb 1.10.0 and DuckDB 1.4.4, column <code>data_type: varchar</code> alone did not control how the seed was stored. In <a href="https://github.com/dbt-labs/dbt/discussions/17434#discussioncomment-20282686">the two-seed test</a>, both loads reported three rows. The metadata-only seed stored <code>7, 7, 12</code> as integers; configuring the seed's <code>column_types</code> preserved <code>0007, 7, 0012</code> as text.</p>
     <p><strong>Try it without dbt:</strong> <a href="/tools/csv-identifier-roundtrip-review/?via=kit-csv-guide#dbt-seed-readback">Compare the saved exports in the browser</a>. The integer export produces two lost prefixes and one new shared-code group; the text export clears the findings. The stable <code>row_key</code> pairs rows even if the export order changes.</p>
+    <h4 id="dbt-ids-title">How did 0007 and 7 become the same ID?</h4>
+    <p id="dbt-ids-summary">In this 20-second silent comparison, the rows change order. Two identifiers lose leading zeros and two rows share one value. Storing the codes as text preserves all three.</p>
+    <video controls playsinline preload="none" width="315" height="560" style="display:block;max-width:100%;height:auto" src="dbt-ids.webm" poster="dbt-ids.jpg" aria-labelledby="dbt-ids-title" aria-describedby="dbt-ids-summary"></video>
+    <p><a href="dbt-ids.webm" download>Download the silent video (WebM)</a></p>
+    <details id="dbt-id-python"><summary>Compare the reordered CSVs with Python, without dbt</summary>
+    <p>Three rows in and three rows out can hide a collision. Match by <code>row_key</code>, not row order. In the integer export, row_a changes from 0007 to 7 and row_c from 0012 to 12. Now row_a and row_b share 7. Compare these fictional files, not your live database.</p>
+    <p>Save all three files in one directory: <a href="/tools/csv-identifier-roundtrip-review/fictional-dbt-seed.csv" download>original CSV</a>, <a href="/tools/csv-identifier-roundtrip-review/fictional-dbt-inferred.csv" download>integer export CSV</a>, <a href="/tools/csv-identifier-roundtrip-review/fictional-dbt-typed.csv" download>text export CSV</a>. Run this Python 3.8+ example there. Keep the codes as strings.</p>
+    <pre><code>import csv
+
+def load(kind):
+    name = f&quot;fictional-dbt-{kind}.csv&quot;
+    with open(name, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+        rows = list(csv.DictReader(f))
+    pairs = {r[&quot;row_key&quot;]: r[&quot;code&quot;] for r in rows}
+    if not pairs or &quot;&quot; in pairs or len(pairs) != len(rows):
+        raise ValueError(&quot;Need nonempty, unique row keys&quot;)
+    return pairs
+
+seed = load(&quot;seed&quot;)
+for kind in (&quot;inferred&quot;, &quot;typed&quot;):
+    saved = load(kind)
+    if saved.keys() != seed.keys():
+        raise ValueError(&quot;Different row keys&quot;)
+    changed = [k for k in seed if seed[k] != saved[k]]
+    groups = {}
+    for key, code in saved.items():
+        groups.setdefault(code, set()).add(seed[key])
+    merged = sum(len(values) &gt; 1 for values in groups.values())
+    print(kind, changed, merged)</code></pre>
+    <p>Expected: <code>inferred ['row_a', 'row_c'] 1</code> and <code>typed [] 0</code>. The last number counts distinct exported codes that combine different original codes, not affected rows. This checks the supplied files, not the database types.</p>
+    </details>
     <details>
       <summary>Reproduce the two loads in a disposable local dbt project</summary>
       <p>Download <a href="/tools/csv-identifier-roundtrip-review/fictional-dbt-seed.csv" download>the same three-row seed CSV</a>. In a new local DuckDB-backed dbt project, save identical copies in <code>seeds/metadata_only.csv</code> and <code>seeds/storage_config.csv</code>. Save this as <code>seeds/seed.yml</code>:</p>

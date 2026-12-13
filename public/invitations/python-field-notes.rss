@@ -7,6 +7,41 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>How to catch a CSV identifier collision after a dbt seed export</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#dbt-seed-identifier-readback</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#dbt-seed-identifier-readback</guid>
+      <pubDate>Sun, 13 Dec 2026 10:52:21 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description><![CDATA[<p>Three rows in and three rows out can hide a collision. Match by <code>row_key</code>, not row order. In the integer export, row_a changes from 0007 to 7 and row_c from 0012 to 12. Now row_a and row_b share 7. Compare these fictional files, not your live database.</p>
+    <p>Save all three files in one directory: <a href="https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/fictional-dbt-seed.csv" download>original CSV</a>, <a href="https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/fictional-dbt-inferred.csv" download>integer export CSV</a>, <a href="https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/fictional-dbt-typed.csv" download>text export CSV</a>. Run this Python 3.8+ example there. Keep the codes as strings.</p>
+    <pre><code>import csv
+
+def load(kind):
+    name = f&quot;fictional-dbt-{kind}.csv&quot;
+    with open(name, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+        rows = list(csv.DictReader(f))
+    pairs = {r[&quot;row_key&quot;]: r[&quot;code&quot;] for r in rows}
+    if not pairs or &quot;&quot; in pairs or len(pairs) != len(rows):
+        raise ValueError(&quot;Need nonempty, unique row keys&quot;)
+    return pairs
+
+seed = load(&quot;seed&quot;)
+for kind in (&quot;inferred&quot;, &quot;typed&quot;):
+    saved = load(kind)
+    if saved.keys() != seed.keys():
+        raise ValueError(&quot;Different row keys&quot;)
+    changed = [k for k in seed if seed[k] != saved[k]]
+    groups = {}
+    for key, code in saved.items():
+        groups.setdefault(code, set()).add(seed[key])
+    merged = sum(len(values) &gt; 1 for values in groups.values())
+    print(kind, changed, merged)</code></pre>
+    <p>Expected: <code>inferred ['row_a', 'row_c'] 1</code> and <code>typed [] 0</code>. The last number counts distinct exported codes that combine different original codes, not affected rows. This checks the supplied files, not the database types.</p>]]></description>
+      <enclosure url="https://kit.chcbz.net/collections/commerce/dbt-ids.webm" length="185591" type="video/webm"/>
+    </item>
+    <item>
       <title>Why a Python set comparison misses a swapped SKU and price</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers</guid>
