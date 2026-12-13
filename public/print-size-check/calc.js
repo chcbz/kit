@@ -144,7 +144,7 @@ const PrintMath=(()=>{
    };
    const opening=customFrame?frame.label.slice('Custom opening: '.length):size(frame.width,frame.height);
    return [
-     'For a '+opening+(customFrame?' visible opening':' print')+' (width × height) from this '+w+' × '+h+' px file:',
+     'Requested size: '+opening+(customFrame?' visible opening':' print')+' (width × height) from this '+w+' × '+h+' px file:',
      'Fill edge to edge: '+resolution(frame.ppi)+'. '+centeredCrop(w,h,frame)+'.',
      fillRequirement(w,h,min,frame),
      'Keep the whole image: artwork about '+size(fit.width,fit.height)+', centered. '+borders(frame,fit)+'. '+resolution(fit.ppi)+' for the artwork itself.',

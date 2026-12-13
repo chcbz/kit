@@ -3,7 +3,7 @@ const {buyerFrameReply}=require('../../public/print-size-check/calc.js');
 test('selected-frame reply spells out both resolutions, crop and fit without listing unrelated sizes',()=>{
  const f=(w,h)=>buyerFrameReply(w,h,300,report(w,h).find(r=>r.label==='8 × 10 in'));
  const portrait=f(3600,4800);
- a.match(portrait,/8 × 10 in print \(width × height\)/);
+ a.match(portrait,/^Requested size: 8 × 10 in print \(width × height\)/);
  a.match(portrait,/450 PPI.*150 source px from the top and bottom/);
  a.match(portrait,/7\.5 × 10 in.*0\.25 in on each side.*480 PPI/);
  a.match(f(4800,3600),/10 × 8 in print.*\n.*left and right/);
