@@ -480,9 +480,11 @@ const pandasAppendDefault='key\tcode\tnote\nA\t1\t\nB\t002\tnew';
 const pandasAppendText='key\tcode\tnote\nA\t001\tNA\nB\t002\tnew';
 const notationBefore='row_key,code\na,00012300\nb,9007199254740993\nc,1234567890123456';
 const notationAfter='row_key,code\nc,1234567890123450\nb,9.007199254740992E+15\na,1.23E+4';
+const wasmIdBefore='row_key,id\nA,001234\nB,123456789012345678';
+const wasmIdAfter='row_key,id\nB,123456789012345000\nA,1234';
 const identifierSampleField=(key,text)=>key==='before'
-  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore,notationBefore)
-  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText,notationAfter);
+  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore,notationBefore,wasmIdBefore)
+  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText,notationAfter,wasmIdAfter);
 function identifierChangeHint(original,saved){
   const wanted=unpadIdentifier(original);
   const match=/^\+?(\d+)(?:\.(\d+))?[eE]([+-]?)(\d+)$/.exec(saved);
