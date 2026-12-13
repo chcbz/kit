@@ -5,7 +5,7 @@
 const id='csv-import-header-collision-review';
 const catalogCaptureId='catalog-capture-product-link-review';
 
-function projectRuntime(source,toolId,nextId,ranges){
+function projectRuntime(source,toolId,nextId,ranges,startMarker="  {id:'"+toolId+"',"){
   function startOf(prefix){
     const marker='\n'+prefix,index=source.indexOf(marker);
     if(index<0||source.indexOf(marker,index+1)>=0)
@@ -18,7 +18,7 @@ function projectRuntime(source,toolId,nextId,ranges){
     return source.slice(a,b);
   }
   const endMarker=typeof nextId==='string'?"  {id:'"+nextId+"',":nextId.marker;
-  const definition=between("  {id:'"+toolId+"',",endMarker)
+  const definition=between(startMarker,endMarker)
     .trim().replace(/,$/,'');
   return "(() => {\n'use strict';\n"+ranges.map(([first,last])=>between(first,last)).join('')+
     'globalThis.KitPack = [\n'+definition+'\n];\n})();\n';
@@ -80,4 +80,13 @@ const roundtripRuntimes={
   ])],
 };
 
-module.exports={roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};
+const sqliteId='sqlite-csv-destination-column-review';
+function sqliteRuntime(source){
+  return projectRuntime(source,sqliteId,{marker:'  {id:savedMapId,'},[
+    ['const f=','function uint('],
+    ['function json(','const mixedSeparators='],
+    ['const sqliteMapId=','function csvwHeaderFindings('],
+  ],'  {id:sqliteMapId,');
+}
+
+module.exports={sqliteId,sqliteRuntime,roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};
