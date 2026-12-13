@@ -2547,12 +2547,20 @@ globalThis.KitPack=[
      const complete=source===dest&&rows.length===source&&rows.every(([,target])=>target!=='');
      const moved=complete?rows.filter(([pos,target])=>pos!==target):[];
      const first=moved[0];
+     const order=Array(dest).fill(0);
+     for(const [pos,target] of rows)if(target)order[target-1]=pos;
+     const gaps=[];
+     order.forEach((pos,i)=>{if(!pos)gaps.push(i+1);});
+     const summary=gaps.length?['Unmatched destination positions ('+gaps.length+'): '+gaps.join(', ')+'. Check defaults and write requirements separately.']:
+       first?['CSV positions in supplied destination order: '+order.join(', ')+'. Review this order for every data row, not just the header. Confirm the actual write order first.']:[];
+
      const title={blank_source_header:'blank source heading',duplicate_source_exact:'exact duplicate of CSV column',
        duplicate_source_ascii_case:'ASCII-case duplicate of CSV column',no_destination_name:'no destination name',
        excluded_destination_name:'destination name exists but is excluded (hidden or generated)',
        exact_destination_name:'exact name match',ascii_case_destination_name:'ASCII-case name match'};
      return ['CSV columns: '+source+'; supplied destination columns: '+dest+'.',
        ...(first?['Order warning: all names match, but '+moved.length+' positions differ. CSV column '+first[0]+' maps by name to destination '+first[1]+'. A positional import can put values in the wrong fields.']:[]),
+       ...summary,
        ...(metadata?['Metadata: '+excluded+' hidden or generated columns excluded. Positions count ordinary columns only, ordered by cid.']:[]),
        ...(blankWithEmptyDestination?['Empty CSV headings are flagged for review even when the supplied destination has an empty name.']:[]),
        ...rows.slice(0,80).map(([pos,target,prior,issue])=>'CSV column '+pos+': '+title[issue]+(prior?' '+prior:'')+(target?' (destination position '+target+')':'')+'.'),
@@ -2561,7 +2569,7 @@ globalThis.KitPack=[
    },
    reviewCsv(input){return ['csv_column,destination_position,first_csv_column,issue',
      ...sqliteColumnMap(input).rows.map(row=>row.join(','))].join('\r\n')+'\r\n';},
-   expected:'CSV columns: 6; supplied destination columns: 4.\nCSV column 1: ASCII-case name match (destination position 1).\nCSV column 2: ASCII-case duplicate of CSV column 1 (destination position 1).\nCSV column 2: exact name match (destination position 1).\nCSV column 3: no destination name.\nCSV column 4: exact name match (destination position 3).\nCSV column 5: exact name match (destination position 4).\nCSV column 6: blank source heading.\nName comparison only. Does not validate import order, types, defaults or table writes.'},
+   expected:'CSV columns: 6; supplied destination columns: 4.\nUnmatched destination positions (1): 2. Check defaults and write requirements separately.\nCSV column 1: ASCII-case name match (destination position 1).\nCSV column 2: ASCII-case duplicate of CSV column 1 (destination position 1).\nCSV column 2: exact name match (destination position 1).\nCSV column 3: no destination name.\nCSV column 4: exact name match (destination position 3).\nCSV column 5: exact name match (destination position 4).\nCSV column 6: blank source heading.\nName comparison only. Does not validate import order, types, defaults or table writes.'},
   {id:savedMapId,title:'Saved CSV mapping preflight',zh:'CSV 旧映射与当前表头核对',
    desc:'Before reusing a saved CSV mapping, find ambiguous or missing source headings and removed destination fields. Local, positions-only report.',
    zhDesc:'复用 CSV 旧导入映射前，查当前表头中缺失或重复的来源列，以及已删除的目标字段。只在本地处理，报告不含列名。',

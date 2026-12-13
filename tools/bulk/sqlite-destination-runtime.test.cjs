@@ -33,3 +33,18 @@ test('SQLite reads only the first logical record and rejects a truncated one',as
   assert.equal(await tool.readCsvHeader(new Blob([header+'\r\n1,2'])),header);
   await assert.rejects(tool.readCsvHeader(new Blob(['x'.repeat(65537)])),/64 KiB/);
 });
+test('SQLite reports the inverse permutation, not source-to-target positions',()=>{
+  const columns='["one","two","three"]';
+  const result=tool.run({data:'THREE,one,two',columns});
+  assert.match(result,/CSV positions in supplied destination order: 2, 3, 1\./);
+  assert.doesNotMatch(result,/THREE|one|two/);
+  for(const data of ['one,two,three','one,ONE,three','one,,three','one,two,other','three,one,two,one']){
+    assert.doesNotMatch(tool.run({data,columns}),/CSV positions in supplied destination order/);
+  }
+  assert.match(tool.run({data:'two',columns}),/Unmatched destination positions \(2\): 1, 3\./);
+});
+test('SQLite destination gaps count ordinary columns only, including beyond the preview',()=>{
+  const columns=JSON.stringify(Array.from({length:84},(_,cid)=>({cid,name:'x'+cid,hidden:cid===1?2:0})).reverse());
+  const data=Array.from({length:82},(_,i)=>'x'+(i===0?0:i+1)).join(',');
+  assert.match(tool.run({data,columns}),/Unmatched destination positions \(1\): 83\./);
+});
