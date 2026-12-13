@@ -1892,8 +1892,9 @@ function crmSnapshot(text,side){
   }
   return {byAddress,byFolded,bad,ordered};
 }
-function crmChecks({existing,incoming}){
-  const a=crmSnapshot(existing,'Existing'),b=crmSnapshot(incoming,'Incoming'),findings=[];
+function crmChecks({existing,incoming,scope='both'}){
+  if(!['both','batch'].includes(scope))throw Error('Choose a comparison scope.');
+  const a=crmSnapshot(scope==='batch'?'Email':existing,'Existing'),b=crmSnapshot(incoming,'Incoming'),findings=[];
   const add=(side,line,issue,other='',count='')=>findings.push([side,line,issue,other,count]);
   if(!b.ordered.length&&!b.bad.length)throw Error('Incoming: add at least one data record.');
   for(const {line,issue} of a.bad)add('existing',line,issue);
@@ -2379,10 +2380,12 @@ globalThis.KitPack=[
    desc:'Compare a contact CSV with an existing CRM export. Find repeated emails inside the batch, existing matches and case-only lookalikes before import. No upload or merge.',
    zhDesc:'本地对照待导入联系人 CSV 与 CRM 导出，识别批内重复、已存在的邮箱及仅大小写不同的候选。不上传或合并联系人。',
    evidence:['https://huggingface.co/datasets/FreshCrawl/capterra-b2b-software-reviews/viewer/default/train?row=22552','https://knowledge.hubspot.com/import-and-export/set-up-your-import-file'],
-   fields:[f('existing','Existing CRM export CSV',importExisting,'area'),f('incoming','Incoming contact CSV',importIncoming,'area')],
+   fields:[f('scope','Comparison scope','both'),f('existing','Existing CRM export CSV',importExisting,'area'),f('incoming','Incoming contact CSV',importIncoming,'area')],
    validateCsvFile:(key,text)=>crmSnapshot(text,key==='existing'?'Existing':'Incoming'),
    normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
-   clearExamplePeersWhen:(key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd()!==(key==='existing'?importExisting:importIncoming),
+   examplePeerFields:['existing','incoming'],
+   isFictionalRun:({scope,incoming})=>scope==='batch'&&csvSampleMatch(incoming,importIncoming),
+   clearExamplePeersWhen:(key,input)=>key!=='scope'&&String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd()!==(key==='existing'?importExisting:importIncoming),
    clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
    run(input){
      const {valid,findings}=crmChecks(input);
@@ -2390,12 +2393,12 @@ globalThis.KitPack=[
        repeated_in_batch:'repeated in incoming batch',case_only_in_batch:'mailbox spelling differs only in case within the batch',
        present_in_existing:'email already present in existing export',multiple_existing_matches:'more than one match in existing export',
        case_only_existing:'mailbox spelling differs only in case from existing export'};
-     return ['Comparable incoming records: '+valid+'; findings: '+findings.length+'.',
+     return [...(input.scope==='batch'?['Incoming file only. Destination CRM contacts were not checked.']:[]),'Comparable incoming records: '+valid+'; findings: '+findings.length+'.',
        ...findings.slice(0,100).map(([side,line,issue,other,count])=>
          (side==='incoming'?'Incoming':'Existing')+' line '+line+': '+label[issue]+(other?' (first comparison line '+other+'; '+count+(count===1?' record':' records')+' in group)':'')+'.'),
        ...(findings.length>100?['First 100 findings shown; download the CSV for all findings.']:[])].join('\n');
    },
-   reviewCsv(input){return ['source,csv_line,finding,comparison_first_line,comparison_group_size',...crmChecks(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+   reviewCsv(input){return [(input.scope==='batch'?'batch_only_source':'source')+',csv_line,finding,comparison_first_line,comparison_group_size',...crmChecks(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
    expected:'Comparable incoming records: 4; findings: 5.\nIncoming line 5: no email to check.\nIncoming line 2: email already present in existing export (first comparison line 2; 1 record in group).\nIncoming line 3: repeated in incoming batch (first comparison line 2; 2 records in group).\nIncoming line 3: email already present in existing export (first comparison line 2; 1 record in group).\nIncoming line 4: mailbox spelling differs only in case from existing export (first comparison line 3; 1 record in group).'},
   {id:'csv-import-header-collision-review',title:'CSV import duplicate header check',zh:'CSV 导入前重复表头核对',
    desc:'Find duplicate and blank CSV source headers. Compare the actual importer output by position and catch names still repeated after import. Inspect the first logical record locally; export positions without names.',

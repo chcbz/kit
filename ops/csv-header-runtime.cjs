@@ -64,7 +64,11 @@ const pairedCommon=[
   ['const identifierIssues=','const digitIdentifier='],
   ['function pairCsvExports(','function sharedIdentifierHeadings('],
 ];
+const crm='crm-contact-import-email-overlap-check';
 const roundtripRuntimes={
+  [crm]:['crm-email',source=>projectRuntime(source,crm,'csv-import-header-collision-review',[
+    ...csvCommon,['const importExisting=','const idExisting='],
+  ])],
   [identifier]:['csv-id',source=>projectRuntime(source,identifier,negative,[
     ...csvCommon,['const identifierBefore=','const multilineBefore='],
   ])],

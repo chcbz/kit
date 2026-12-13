@@ -26,3 +26,16 @@ test('CRM checker accepts a header-only baseline and refuses ambiguous or malfor
   assert.throws(()=>tool.validateCsvFile('incoming','email,note\nx@y.test,"never closed'),/Physical line 2: Quoted field is not closed/);
   assert.throws(()=>tool.validateCsvFile('incoming','email,note\nx@y.test'),/Incoming CSV line 2: record width differs/);
 });
+
+test('explicit incoming-only scope ignores a saved destination but cannot silently replace comparison',()=>{
+  const incoming='Email\nart@example.test\nart@EXAMPLE.test';
+  const existing='Email\nart@example.test';
+  const batch={scope:'batch',incoming};
+  assert.match(tool.run(batch),/Destination CRM contacts were not checked/);
+  assert.deepEqual(rows({...batch,existing}),['batch_only_'+header,'incoming,3,repeated_in_batch,2,2']);
+  assert.match(tool.run({existing,incoming}),/findings: 3/);
+  assert.throws(()=>tool.run({incoming}));
+  assert.throws(()=>tool.run({existing,incoming,scope:'other'}));
+  assert.equal(tool.isFictionalRun({...batch,incoming:tool.fields.find(f=>f[0]==='incoming')[2]}),true);
+  assert.equal(tool.isFictionalRun(batch),false);
+});
