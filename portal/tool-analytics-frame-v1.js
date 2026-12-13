@@ -271,8 +271,9 @@
     if(data.length===4&&id==='utf8-txt-hidden-character-locator'&&!txtLocatorEntry)return;
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
+    const khronosEntry=entry==='khronos_origin'&&id==='gltf-required-extension-receiver-check';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&

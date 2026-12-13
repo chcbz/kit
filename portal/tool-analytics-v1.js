@@ -204,7 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
-    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#source-field-counts','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
+    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
@@ -405,7 +405,7 @@
       (id === 'csv-bank-date-order-preflight' && location.hash === '#impossible-date-evidence') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-logical-record-width-review' && location.hash === '#compare-separators' && (!location.search || entry === 'kit_csv_guide')) ||
-      (id === 'csv-record-physical-line-locator' && ['#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
+      (id === 'csv-record-physical-line-locator' && ['#pandas-parser-error','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
       (id === 'flac-vorbis-comment-block-review' && ['#flac-comment-examples','#flac-comment-file'].includes(location.hash)) ||
@@ -457,7 +457,7 @@
       (id === 'exportify-playlist-track-count-compare' && location.hash === '#playlist-count-example') ||
       (id === 'webvtt-export-cue-preservation-review' && location.hash === '#cue-placement-example') ||
       (id === 'gltf-external-resource-path-review' && location.hash === '#sidecar-path-example') ||
-      (id === 'gltf-required-extension-receiver-check' && location.hash === '#meshopt-names') ||
+      (id === 'gltf-required-extension-receiver-check' && ['#meshopt-names','#three-loader'].includes(location.hash)) ||
       (id === 'printed-qr-url-receipt-coverage-check' && location.hash === '#printed-scan-example') ||
       (id === 'wav-extensible-speaker-mask-readback' && location.hash === '#rear-side-example') ||
       (id === 'git-lfs-release-artifact-readback' && location.hash === '#source-tarball-member') ||
@@ -530,7 +530,10 @@
   let observedEntry = entry;
   if (!observedEntry && !location.search && githubLandings.includes(id)) {
     try {
-      if (new URL(document.referrer).origin === 'https://github.com') observedEntry = 'github_origin';
+      const ref = new URL(document.referrer);
+      if (ref.protocol === 'https:' && ref.origin === 'https://github.com') observedEntry = 'github_origin';
+      else if (id === 'gltf-required-extension-receiver-check' && ref.protocol === 'https:' &&
+               ref.origin === 'https://ecosystem.khronos.org') observedEntry = 'khronos_origin';
     } catch (_) { /* Empty/stripped referrer is unclassified. */ }
   }
 
