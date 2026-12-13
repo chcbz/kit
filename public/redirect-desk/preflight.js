@@ -41,7 +41,8 @@ const RedirectQA = (() => {
   ]);
   const sampleText = input => input.replace(/^\uFEFF/u,'').replace(/\r\n/gu,'\n').replace(/\n+$/u,'');
   const querySplitSample = 'Redirect from,Redirect to\n/index.php?p=about,/pages/about\n/index.php?p=contact,/pages/contact\n/index.php,/pages/home\n';
-  const publicExamples = [querySplitSample, sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
+  const combinedMapSample = 'Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-rug,/products/rug';
+  const publicExamples = [combinedMapSample, querySplitSample, sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
   function isExample(input, extra) {
     if(input.length > 2048)return false;
     const text=sampleText(input);
@@ -157,10 +158,18 @@ const RedirectQA = (() => {
       return i;
     };
     const a=at('redirect from'),b=at('redirect to');
-    const repeated=body.findIndex(cells=>
-      cells.length===cols.length && cells.every((cell,i)=>cell.trim().toLowerCase()===cols[i]));
-    if (repeated!==-1)
-      throw Error('Record '+(repeated+2)+' repeats the CSV header. Keep a single header as the first record, then reopen the combined map. No partial report.');
+    // Match the full set of column names, including repeated optional names.
+    // Do not interpret the next batch using the first batch's column order.
+    const sorted=[...cols].sort();
+    for(const [i,cells] of body.entries()){
+      if(cells.length!==cols.length)continue;
+      const names=cells.map(cell=>cell.trim().toLowerCase());
+      if(!names.includes('redirect from')||!names.includes('redirect to'))continue;
+      if(names.every((name,j)=>name===cols[j]))
+        throw Error('Record '+(i+2)+' repeats the CSV header. Keep a single header as the first record, then reopen the combined map. No partial report.');
+      if(names.sort().every((name,j)=>name===sorted[j]))
+        throw Error('Record '+(i+2)+' repeats the CSV header in a different column order. Align the following batch with the first header before combining. Do not just delete this header. No partial report.');
+    }
     return {header,body,a,b};
   }
   function check(input) {

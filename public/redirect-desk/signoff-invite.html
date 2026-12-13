@@ -65,6 +65,13 @@
         <li>Work on a copy. If both batches have the same columns in the same order, keep the first header and remove only the extra header record. If the column order differs, align columns before appending the data; deleting the header alone could swap a source and destination.</li>
         <li><a href="combined-map-single-header-example.csv" download>Download the corrected fictional CSV</a> and reopen it. Expect two checked records and zero findings. Keep genuine repeated redirect pairs or competing destinations for separate review.</li>
       </ol>
+      <h3>What if the second file lists Redirect to first?</h3>
+      <p>Try this fictional map in the <a href="check.html#paste-csv">paste checker</a>. Record 3 has the same headings in a different order. Deleting it alone would send visitors from the new product page back to the old URL.</p>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>Redirect from,Redirect to
+/old-lamp,/products/lamp
+Redirect to,Redirect from
+/products/rug,/old-rug</code></pre>
+      <p>In a copy of the second batch, move each column with its data. Its row should read <code>/old-rug,/products/rug</code> under the first header. Then combine the batches with just one header. This check looks for the same complete set of headings. If a header is already missing, check the original exports to confirm direction.</p>
       <p>These examples are for the local checker, not for import into a live store. A clean report is not permission to publish the rules; <a href="#one-row-import">verify one approved row</a> separately.</p>
     </section>
     <section id="worksheet-check" aria-labelledby="worksheet-check-title">

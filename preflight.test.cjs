@@ -91,6 +91,9 @@ test('published combined-map examples differ only by the redundant header record
   assert.equal(rows.join('\n'),corrected);
   assert.throws(()=>check(broken),/Record 3 repeats the CSV header/u);
   assert.deepEqual(check(corrected),{count:2,issues:[]});
+  assert.ok(isExample(corrected));
+  assert.ok(isExample('\uFEFF'+corrected.replace(/\n/g,'\r\n')));
+  assert.ok(!isExample(corrected.replace('old-rug','new-rug')));
 });
 test('repeated headers match the entire logical record, with case, whitespace and BOM normalized',()=>{
   const header='\uFEFFRedirect to,Note,Redirect from\r\n';
@@ -167,4 +170,17 @@ test('large loops have bounded traces and do not convert ambiguous targets into 
   assert.ok(issues.every(r=>r.detail.length<230));
   assert.match(issues.at(-1).detail,/10000-hop loop\. Records: 10001 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → …/);
   assert.ok(!flags('/a,/b\n/b,/a\n/b,/c').includes('Redirect loop'));
+});
+
+test('appended headers in a different order stop checks and comparison before reversed redirects escape',()=>{
+  const {compare}=require('./public/redirect-desk/preflight.js');
+  const first='Redirect from,Redirect to\n/old-lamp,/products/lamp';
+  const broken=first+'\nRedirect to,Redirect from\n/products/rug,/old-rug';
+  assert.throws(()=>check(broken),/Record 3 repeats the CSV header in a different column order.*No partial report/);
+  assert.throws(()=>compare(first,broken),/Revised map: Record 3 repeats the CSV header in a different column order/);
+  assert.throws(()=>compare(broken,first),/Baseline: Record 3 repeats the CSV header in a different column order/);
+  const extra='Note,Redirect from,Note,Redirect to\r\n"one\ntwo",/old,,/new\r\n\r\n';
+  assert.throws(()=>check(extra+'"\uFEFF REDIRECT TO ",Note,Redirect from,note'),/Record 4 repeats the CSV header in a different column order/);
+  assert.equal(check(extra+'Redirect to,Note,Redirect from,other').count,2);
+  assert.deepEqual(check('Redirect to,Redirect from\n/products/rug,/old-rug'),{count:1,issues:[]});
 });
