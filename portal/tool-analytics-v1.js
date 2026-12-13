@@ -487,6 +487,8 @@
       (id === 'pdf-form-handoff-missing-comment-review' && location.hash === '#form-comment-example') ||
       (id === 'bug-report-evidence-handoff-review' && ['#bug-evidence-example','#screenshot-only-example'].includes(location.hash)) ||
       (id === 'pandoc-citation-id-library-review' && location.hash === '#citation-key-example') ||
+      (id === 'sqlite-csv-destination-column-review' && location.hash === '#sqlite-import-order') ||
+      (id === 'linear-barcode-quiet-zone-proof' && location.hash === '#ean13-same-width') ||
       (id === 'google-noindex-header-meta-check' && location.hash === '#noindex-inputs') ||
       (id === 'canonical-header-html-conflict-check' && location.hash === '#canonical-inputs') ||
       (id === 'sitemap-redirect-canonical-capture-check' && ['#sitemap-audit-inputs','#migration-canonical-example'].includes(location.hash)) ||

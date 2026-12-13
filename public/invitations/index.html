@@ -27,6 +27,15 @@
       <p class="kicker">Kit Field Notes · Worked examples</p>
       <h1>Check what actually survived the handoff</h1>
       <p>Reproduce a CSV import error, check a bank deposit against two possible ledger matches, or see why a browser can play an invalid caption file. Start with fictional files and expected results; no sign-up required.</p>
+      <div role="search" id="find-examples" hidden style="overflow-wrap:anywhere">
+        <label for="example-query"><strong>Find a worked example</strong></label>
+        <input type="search" id="example-query" autocomplete="off" maxlength="100" spellcheck="false"
+          placeholder="Try SQLite, barcode or SRT overlap" aria-controls="example-hits"
+          style="display:block;width:100%;box-sizing:border-box;font:inherit;padding:.5rem;border:1px solid #476d59;border-radius:.4rem">
+        <output for="example-query" aria-live="polite"></output>
+        <ul id="example-hits"></ul>
+      </div>
+      <script defer src="find-examples-v1.js"></script>
       <nav aria-label="Start with a symptom">
         <ul>
           <li><a href="#xml-namespace-duplicate-attribute">XML parser says duplicate attribute but the prefixes differ</a></li>
@@ -335,6 +344,7 @@
       <p><a href="/tools/csv-saved-mapping-header-review/?via=kit-invitations#bagisto-example">Try the three-column Bagisto exercise</a>, then open a destination sample CSV to check your own saved mapping without retyping the field list. The tool checks headings, not the shop.</p>
       <p><a href="/tools/csv-mapping-preset-fit-review/?via=kit-invitations#example">Compare several saved import presets</a> to see which are blocked and what to fix. The fictional file fits two presets, so no preset is selected automatically.</p>
       <p><a href="/collections/commerce/csv-duplicate-header-case.html#preset-review-handoff">Pass just the preset fit and blocker positions to the import owner</a>, using a plain-text handoff note that doesn't include any field names or row contents.</p>
+      <p><a href="/tools/sqlite-csv-destination-column-review/#sqlite-import-order">SQLite CSV: the price landed in the SKU column</a>. Try a reversed header. All names match, but both positions differ. Compare a direct SQLite import with staging before copying the columns by name.</p>
       <p><a href="/collections/commerce/csv-duplicate-header-case.html#reproduce">Reproduce the duplicate-heading loss even with Python’s strict CSV parsing</a>, or <a href="/tools/csv-import-header-collision-review/?via=kit-invitations#worked-example">try two collisions that exact matching misses</a> when an importer trims edge spaces and ignores ASCII case.</p>
       <p><a href="/collections/commerce/csv-duplicate-header-case.html#generated-heading">Check the heading the importer fills in for a blank</a>: the CSV can have no repeated heading on disk yet still lose a cell during import preview.</p>
       <p>When a Python import has fewer rows, <a href="/collections/commerce/csv-blank-records-pandas.html">reproduce the two pandas counts on a nine-line fixture</a> or <a href="/tools/csv-blank-record-count-review/?via=kit-invitations#example">distinguish literal blank lines from empty fields locally</a>.</p>
@@ -593,6 +603,7 @@
     </section>
     <section aria-labelledby="font-plate-handoff">
       <h2 id="font-plate-handoff">Print teams: read back fonts and spot plates</h2>
+      <p><a href="/tools/linear-barcode-quiet-zone-proof/#ean13-same-width">EAN-13 barcode: fix a short quiet zone without resizing</a>. Compare two 340 px exports. With the supplied margins, shifting the symbol 6 px right fixes the short left margin without scaling the bars. Recheck the final proof.</p>
       <p><a href="/collections/print/font-and-spot-plate-handoff.html">Try the two final PDF handoff examples</a>. A font subset is not a missing font, and an unexpected spot name is not proof of the approved plate.</p>
       <p><a href="/collections/print/font-and-spot-plate-handoff.html#packaging-sku-plates">Check cut and crease names per packaging SKU</a>. A separation found on one SKU cannot clear a missing observation on another. Share line numbers and issue codes without including plate or SKU names.</p>
       <p>Proofing event badges? <a href="/collections/print/font-and-spot-plate-handoff.html#badge-visible-name">Compare two fictional badges that extract the same name but render it differently</a>.</p>

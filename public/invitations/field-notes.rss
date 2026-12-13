@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>SQLite CSV: the price landed in the SKU column</title>
+      <link>https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/#sqlite-import-order</link>
+      <guid>https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/#sqlite-import-order</guid>
+      <pubDate>Sun, 13 Dec 2026 06:44:00 GMT</pubDate>
+      <description>Try a reversed header. All names match, but both positions differ. Compare a direct SQLite import with staging before copying the columns by name.</description>
+      <category>CSV imports</category>
+    </item>
+    <item>
+      <title>EAN-13 barcode: fix a short quiet zone without resizing</title>
+      <link>https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/#ean13-same-width</link>
+      <guid>https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/#ean13-same-width</guid>
+      <pubDate>Sun, 13 Dec 2026 06:44:00 GMT</pubDate>
+      <description>Compare two 340 px exports. With the supplied margins, shifting the symbol 6 px right fixes the short left margin without scaling the bars. Recheck the final proof.</description>
+      <category>Print production</category>
+    </item>
+    <item>
       <title>Split a 5° GeoJSON search box without turning it into a 355° search</title>
       <link>https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/#split-bbox</link>
       <guid>https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/#split-bbox</guid>
