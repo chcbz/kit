@@ -23,6 +23,7 @@ const targetSamplePlan={w:20,h:30,unit:'cm',ppi:300,width:2362,height:3543};
 const sheetSamples=new Map([
   ['a1-photo',{w:594,h:841,unit:'mm',ppi:240,width:4000,height:6000}],
   ['a2-photo',{w:420,h:594,unit:'mm',ppi:240,width:4000,height:6000}],
+  ['a2-poster-150',{w:420,h:594,unit:'mm',ppi:150,width:2480,height:3508}],
   ['a2-photo-300',{w:420,h:594,unit:'mm',ppi:300,width:4000,height:6000}],
   ['a2-cut-control',{w:420,h:594,unit:'mm',ppi:300,width:5000,height:7050}],
   ['a2-bleed-shortfall',{w:426,h:600,unit:'mm',ppi:300,width:5000,height:7050}],

@@ -223,7 +223,7 @@
     'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#import-banner-vs-saved','#amount-direction-fixture','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
-    'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
+    'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a1-a2-300-ppi','#a2-poster-150','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
     'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#get-cue-by-id','#find-all-cue-matches','#disabled-text-track','#separate-numbered-webvtt-exports','#literal-webvtt-punctuation','#zero-duration','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue',
       '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#literal-browser-test','#classroom-starter','#inline-timestamp-before-remux'],
     'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt','#reversed-srt-time','#srt-blank-looking-separator','#thai-font-test'],
@@ -402,7 +402,8 @@
       (location.search === '?example=frame-shortfall' && location.hash === '#crop-preview-title') || ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
       ['', '?example=inch-cm', '?example=metric-border', '?example=frame-crop', '?example=frame-fit',
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
-      location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide') ||
+      location.hash === '#pixel-target' && (['?example=pixel-minimum','?example=a1-photo','?example=a2-photo',
+        '?example=a2-photo-300','?example=a2-poster-150','?example=a2-cut-control','?example=a2-bleed-shortfall'].includes(location.search) || entry === 'kit_print_guide') ||
       (location.hash === '#artwork' && location.search === '?size=poster-36x48') ||
       entry === 'kit_designer_news'
     : (!location.search || entry !== null) && (!location.hash || ['#example','#worked-example'].includes(location.hash) ||
