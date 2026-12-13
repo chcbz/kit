@@ -54,7 +54,7 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p>Check a known amount separately: the header report does not read row values. On a copy, give the field a name confirmed by the data owner, then verify the amount in both the mapping preview and a fresh export from a test import before running the real file.</p>
     <h2 id="guard">Put the check before name-based mapping</h2>
     <p><a href="csv-exact-header-guard.py" download>Download CSV Header Guard (.py)</a> · <a href="https://github.com/chcbz/kit/blob/main/public/collections/commerce/csv-exact-header-guard.py">Inspect the source on GitHub</a></p>
-    <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.0.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
+    <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.1.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
     <p>Save the script beside your UTF-8 file and run <code>python3 csv-exact-header-guard.py export.csv</code>. For <code>sku,price,price</code> it exits 1: column 3 repeats column 2. No packages or uploads required. <a href="#pipe-delimited-header">Seeing only one column? Check the delimiter.</a></p>
     <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream, delimiter=","):
     reader = csv.reader(stream, delimiter=delimiter, strict=True)
@@ -97,6 +97,15 @@ python3 csv-exact-header-guard.py prices.psv --expect-columns 3 --separator pipe
       <li><code>sku,Price</code> fails because names are compared exactly, including case and spaces.</li>
     </ul>
     <p>Both files must use the same separator. Add <code>--separator tab</code> for two TSV files. The checker rejects blank or repeated headings on either side before comparing names. It reads the first logical record of each file, not the data rows. For a visual check of a repeated field, <a href="/tools/csv-import-header-collision-review/#csv-local-input">inspect the export header in your browser</a>.</p>
+    <h4>How do I reject extra CSV columns but allow a different order?</h4>
+    <p>For an importer that matches by name, download the <a href="csv-exact-header-guard.py" download>current Python script</a> or extract the version 1.1 ZIP. Use a trusted template with <code>sku,price</code> as its first row. The script reads the expected names from that file, so you do not have to maintain a separate column count.</p>
+    <pre tabindex="0" aria-label="Reject unexpected fields but allow reordering"><code>python3 csv-exact-header-guard.py export.csv --exact-names-from required.csv</code></pre>
+    <ul>
+      <li><code>price,sku</code> passes. Both names are present, and neither is repeated.</li>
+      <li><code>price,currency,sku</code> fails at input position 2. Use <code>--required-from</code> only if extra fields are acceptable.</li>
+      <li><code>currency,sku</code> has the right width but the wrong names. One error reports both the missing field at template position 2 and the unexpected field at input position 1, without printing the names.</li>
+    </ul>
+    <p>A match does not reorder the data. If the importer reads by position, use the ordered check below.</p>
     <h3 id="ordered-csv-headers">Check CSV column order before a positional import in Python</h3>
     <p>Can a file pass the required-column check and still put a price into the SKU field? Yes. A set comparison ignores order. For a loader that reads by position, compare the lists returned by <code>csv.reader</code> after checking for duplicate and blank headings.</p>
     <p>Save the <a href="csv-exact-header-guard.py" download>Python checker</a>, the <a href="sqlite-import-target-order.csv" download>expected header (SKU first)</a> and the <a href="sqlite-import-reversed-header.csv" download>fictional export (price first)</a> in one directory. Run these alternatives separately:</p>

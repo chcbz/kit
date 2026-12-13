@@ -51,7 +51,7 @@ Two columns called `price` can silently collapse into one dictionary key. CSV He
 
 [![CSV Header Guard rejects sku,price,price at column 3 (exit 1). With sale_price as the last heading, the same command passes (exit 0).](docs/csv-header-guard.png)](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#guard)
 
-**[Try the offline SQLite exercise (ZIP)](https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.0.0)**. Extract the named ZIP, open the csv-header-guard folder and run `python3 csv-header-guard-lab.py`. See the same fictional price land in two different columns, without installing packages or touching a database file.
+**[Try the offline SQLite exercise (ZIP)](https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.1.0)**. Extract the named ZIP, open the csv-header-guard folder and run `python3 csv-header-guard-lab.py`. See the same fictional price land in two different columns, without installing packages or touching a database file.
 
 [Download the Python script](https://kit.chcbz.net/collections/commerce/csv-exact-header-guard.py) or use the [source in this repository](public/collections/commerce/csv-exact-header-guard.py). No site build, database or external package is required. From the repository root, run these examples separately:
 
@@ -64,7 +64,7 @@ python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --ordered-fr
 The first command **passes** (exit 0): both required names are present. The second **rejects** the same file (exit 1): the price comes before the SKU. [Reproduce the swapped values in SQLite](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers).
 
 - Without a template the guard rejects blank and duplicate headings. Names are case-sensitive; spaces are significant.
-- Use `--required-from` for a name-based mapping that allows extra columns. Use `--ordered-from` for an exact positional match. Both files must use the same separator: comma by default, or specify `--separator tab`, `--separator semicolon` or `--separator pipe`.
+- Use `--required-from` for a name-based mapping that allows extra columns. Use `--exact-names-from` to allow reordering but reject extra and missing columns (version 1.1 or later). Use `--ordered-from` for an exact positional match. Both files must use the same separator: comma by default, or specify `--separator tab`, `--separator semicolon` or `--separator pipe`.
 - If you know the input width, add `--expect-columns 3` for a three-column header. [See how an incorrect separator can hide a duplicate](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header).
 - Only the first logical record is checked (UTF-8, optional BOM, quoted newlines allowed). Diagnostics identify positions instead of printing column names. Exit 2 means an invocation, file access, decoding or parsing error. Stop the import on either nonzero exit. A pass does not validate data rows.
 

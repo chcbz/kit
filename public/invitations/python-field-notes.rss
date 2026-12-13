@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>CSV headers: allow reordering without accepting unexpected columns</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#required-csv-headers</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#required-csv-headers</guid>
+      <pubDate>Sun, 13 Dec 2026 23:04:21 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>A template expects sku,price. The export currency,sku has the right width but replaces one field. Compare required names, exact names and exact order in Python. See both mismatches without logging customer headings.</description>
+    </item>
+    <item>
       <title>Python csv.reader: three records, but only one column</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator</guid>
