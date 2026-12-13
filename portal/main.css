@@ -15,3 +15,23 @@ nav.paths{display:block;margin:0 0 36px}.paths h2{font-size:1.35rem}.paths ul{di
 .card .icon.route{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9h8a6 6 0 0 1 6 6v11m-5-5 5 5 5-5M25 9h5'/%3E%3C/svg%3E")}
 .card .icon.print{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='6' width='21' height='23' rx='1'/%3E%3Cpath d='m10 23 5-6 4 4 3-3 3 4'/%3E%3Ccircle cx='13' cy='12' r='1.5'/%3E%3C/svg%3E")}
 .card .icon.caption{--card-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7h25v18H16l-6 5v-5H5zM10 14h6m3 0h6m-15 5h12'/%3E%3C/svg%3E")}
+
+/* Put searchable controls before the task lists. Keep all anchors in static HTML. */
+.directory-start{margin-top:1.4rem}
+.sectionhead:has(.search input:not(:placeholder-shown))~.directory-start,
+.filters:has(button:not([data-filter="all"])[aria-pressed="true"])~.directory-start{display:none}
+#media-subtitle-shortcuts{display:block;margin-bottom:1.5rem}
+#media-subtitle-shortcuts a{text-decoration:underline;text-underline-offset:3px}
+.search:focus-within{outline:3px solid #b65721;outline-offset:2px}
+.search input:focus-visible{outline:none}
+@media(max-width:760px){
+ .hero{margin:16px 0 20px;padding:18px}
+ .hero h1{font-size:clamp(1.85rem,7vw,2.2rem);margin:9px 0}
+ .herocta{margin-top:12px}
+ .sectionhead{gap:9px}
+ .sectionhead .kicker{display:none}
+ .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0;gap:6px}
+ .filters button{font-size:.875rem;line-height:1.25;min-height:44px;border-radius:10px;padding:6px 7px}
+}
+.search>span[aria-hidden]{position:relative;display:block;flex:none;width:14px;height:14px;margin:0 6px 3px 0;font-size:0;border:2px solid var(--sub);border-radius:50%}
+.search>span[aria-hidden]::after{content:"";position:absolute;top:10px;left:9px;width:7px;height:2px;background:var(--sub);transform:rotate(45deg);transform-origin:left center}
