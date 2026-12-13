@@ -4681,7 +4681,6 @@ const unmeasuredOwnedGuideBookmarks=new Set([
 const unmeasuredOwnedToolBookmarks=new Set([
   '/tools/atom-archive-previous-chain-review/#archive-xml-base',
   '/tools/iiif-image-output-limit-check/#maintenance-workflow',
-  '/tools/parquet-row-group-count-tieout/#empty-row-groups',
   '/tools/woo-flat-rate-class-coverage/#maintenance-workflow',
 ]);
 const zipGuideId='zip-delivery-case-collision-review';
@@ -4691,6 +4690,12 @@ if(['','#report-archive-case','#expected-archive-paths'].some(hash=>
    [zipGuideEntry+'#private-fixture',zipGuideEntry+'&case=private#report-archive-case']
      .some(href=>ownedLandingMessage(href,zipGuideId)!=='[]'))
   fail(zipGuideId,'checksum guide analytics must accept only the exact public ZIP links');
+for(const hash of ['#empty-row-groups','#f-groups']){
+  const id='parquet-row-group-count-tieout',base='/tools/'+id+'/';
+  if(ownedLandingMessage(base+hash,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']])||
+     [base+'?private=x'+hash,base+hash+'-private'].some(href=>ownedLandingMessage(href,id)!=='[]'))
+    fail(id,'only fixed, untagged Parquet examples and input bookmarks may count');
+}
 const iiifProofId='iiif-image-output-limit-check';
 for(const [id,route,hash] of [
   ['caption-preflight','/caption-preflight/','#caption-input-heading'],
