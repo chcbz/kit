@@ -8,7 +8,7 @@
 #compare-cue-gaps table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;line-height:1.35}
 #compare-cue-gaps th,#compare-cue-gaps td{padding:.5rem .15rem;border-bottom:1px solid #ccd6ca;overflow-wrap:anywhere}
 #compare-cue-gaps output{display:block;margin-top:.6rem;font-weight:600}
-</style><script defer src="checker.js?v=gap-filter1"></script><script defer src="gap-compare-v1.js"></script></head><body><nav><a href="./">← Caption Preflight</a></nav><main><p><small>WORKED EXAMPLE / SRT HANDOFF</small></p><h1>How to check overlapping SRT cues</h1>
+</style><script defer src="checker.js?v=gap-filter1"></script><script defer src="gap-compare-v1.js"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=timing-guide1"></script></head><body><nav><a href="./">← Caption Preflight</a></nav><main data-kit-id="srt-timing-guide"><p><small>WORKED EXAMPLE / SRT HANDOFF</small></p><h1>How to check overlapping SRT cues</h1>
 <p>Two subtitle cues overlap when one starts before another has ended. Matching end and start timestamps are not an overlap, but a client may still require a gap.</p>
 <p><a href="#srt-overlap">Compare overlap with cues that touch</a> · <a href="#srt-nested-overlap">Check a nonadjacent overlap</a> · <a href="#caption-qa-vs-audio-sync">Check audio sync separately</a> · <a href="#resolve-srt-blink">Check for a blink between subtitles in Resolve</a></p>
 <h2>Three findings in one cue</h2><p>A single cue can need more than a line break. Take these two synthetic cues from the built-in example:</p>
@@ -61,7 +61,7 @@ The camera pans across the empty square as morning breaks.</pre>
 <tr><th scope="row">3.040 s</th><td>40 ms gap</td><td></td></tr>
 </tbody></table>
 <output for="gap-threshold" aria-live="polite"></output>
-<small>These are test limits, not delivery rules. <a href="./">Open Caption Preflight and set your client’s limit</a> before checking your SRT.</small>
+<small>These are test limits, not delivery rules. <a href="./?via=kit-srt-timing#caption-input-heading">Open Caption Preflight and set your client’s limit</a> before checking your SRT.</small>
 </section><p>A short blank interval is not an overlap. <a href="https://github.com/wishym1shy/scryptsync/issues/6">One subtitle generator report</a> describes 40 ms gaps in continuous speech. That is a clue to check in the file, not evidence of a Resolve bug. <a href="https://www.blackmagicdesign.com/products/davinciresolve/edit">Resolve supports separate SRT export</a>; use that file rather than a burned-in video for this check.</p>
 
 <ol>

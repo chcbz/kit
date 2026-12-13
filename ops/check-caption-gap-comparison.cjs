@@ -11,6 +11,7 @@ const pageUrl=base+'worked-example.html#resolve-srt-blink';
   const blocked=[];
   await p.route('**/*',route=>{
    const req=route.request(),u=new URL(req.url());
+   if (u.origin==='https://kit.chcbz.net'&&u.pathname==='/portal-assets/tool-analytics-v1.js')return route.abort();
    if(!u.href.startsWith(base)||req.method()!=='GET'||u.pathname.endsWith('.webm')){
     blocked.push(u.pathname);return route.abort();
    }

@@ -215,6 +215,7 @@
     'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe','#csv-parser-acceptance-receipt','#csv-excerpt-line-offset'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#ordered-csv-headers','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#reproduce','#papaparse-transform-header-suffix','#sqlite-join-output','#db4s-csv-column-order','#tabularis-csv-suffix'],
+    'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
@@ -278,6 +279,7 @@
     : receiptFilterExample && location.search === '?via=kit-invitations' ? 'kit_invitations'
     : id === 'maplibre-line-gradient-source-check' && location.search === '?via=kit-print-guide' && location.hash === '#example' ? 'kit_print_guide'
     : id === 'scorm-zip-root-manifest-check' && location.search === '?via=scorm-tools-directory' ? 'scorm_tools_directory'
+    : id === 'caption-preflight' && location.search === '?via=kit-srt-timing' && location.hash === '#caption-input-heading' ? 'kit_srt_timing_guide'
     : location.search === '?via=kit-webvtt-guide' &&
       ((id === 'srt-webvtt-export' && ['', '#example'].includes(location.hash)) ||
        (id === 'caption-preflight' && location.hash === '#caption-input-heading')) ? 'kit_webvtt_guide'
@@ -366,7 +368,7 @@
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
     : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#single-rule-wrapped-description', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
-    ? entry === 'kit_webvtt_guide' || ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
+    ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' || ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
         '?example=line-count', '?example=line-count-recheck'].includes(location.search)
     : utf8
@@ -516,7 +518,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = ['redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
-    'caption-preflight','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
+    'caption-preflight','srt-timing-guide','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
