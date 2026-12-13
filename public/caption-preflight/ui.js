@@ -51,6 +51,8 @@ function clear(){current=null;el('results').hidden=true;el('error').textContent=
   el('copy-status').textContent='';el('handoff-fallback').hidden=true;el('handoff-text').value='';}
 function matchingRows(rows,rule){
   if(!rule)return rows;
+  if(rule==='duration-zero')return rows.filter(row=>row.durationMs===0);
+  if(rule==='duration-reversed')return rows.filter(row=>row.durationMs<0);
   if(rule==='stacked-overlap')return rows.filter(row=>row.priorActive>1);
   if(rule==='gap-positive')return rows.filter(row=>row.gapMs>0);
   if(rule==='gap-touching')return rows.filter(row=>row.gapMs===0);
@@ -61,6 +63,11 @@ function setupFindings(rows){
   for(const {rule} of rows)counts.set(rule,(counts.get(rule)||0)+1);
   const options=[new Option('All findings ('+rows.length+')','')];
   for(const [rule,count] of counts)options.push(new Option(rule+' ('+count+')',rule));
+  if(counts.has('Nonpositive duration')){
+    const zero=matchingRows(rows,'duration-zero').length,reversed=matchingRows(rows,'duration-reversed').length;
+    if(zero&&reversed)options.push(new Option('Equal times only ('+zero+')','duration-zero'),
+      new Option('End before start only ('+reversed+')','duration-reversed'));
+  }
   const gaps=counts.get('Short cue gap')||0;
   const touching=gaps?matchingRows(rows,'gap-touching').length:0;
   if(touching && gaps>touching){
@@ -289,6 +296,9 @@ if(briefExample==='delivery-encoding'){
   el('require-plain-utf8').checked=true;
   el('limits-status').textContent='Fictional classroom limits loaded. Select the original .srt file to check its bytes.';
   el('encoding-exercise').hidden=false;
+}
+if(location.search==='?example=duration-errors'){
+  run(CaptionPreflight.mixedDurationSample,'Fictional SRT — equal and reversed times');
 }
 if(location.search==='?example=long-cue'){
   el('max-duration').value=7000;

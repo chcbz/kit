@@ -182,6 +182,18 @@ test('a touching boundary is a zero gap, but overlaps and invalid durations are 
  a.deepEqual(rules(q.check(raw)),['Time overlap','Nonpositive duration']);
  for(const v of [-1,0.5,10001,NaN])a.throws(()=>q.check(raw,42,20,'',v),/whole-number minimum gap/);
 });
+test('equal and reversed timings retain a common finding type, line number and signed difference',()=>{
+ const raw=q.mixedDurationSample;
+ const copy=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../public/caption-preflight/fictional-mixed-duration.srt'),'utf8');
+ a.equal(copy.trim(),raw);
+ a.equal(q.isExample(copy),true);
+ a.equal(q.isExample(raw),true);
+ const result=q.check(raw);
+ a.deepEqual(result.rows.map(x=>[x.block,x.rule,x.durationMs]),[[2,'Nonpositive duration',0],[3,'Nonpositive duration',-100]]);
+ a.match(result.rows[1].note,/Timing line 10: end is earlier than start by 100 ms/);
+ a.doesNotMatch(q.report(result),/Review\.|Check\.|durationMs/);
+ a.deepEqual(q.check(raw.replace('04,900','06,000')).rows.map(x=>x.durationMs),[0]);
+});
 test('zero duration, descending time, repeated number, empty cue',()=>{const r=q.check(blk(1,tick(0),tick(0))+'\n\n'+blk(1,tick(3),tick(2),''));a.deepEqual(rules(r),['Nonpositive duration','Repeated cue number','Nonpositive duration','Empty cue']);});
 test('bad timecodes, missing blank separator or identifier fail closed',()=>{for(const v of [q.sample.replace('01,000','61,000'),q.sample.replace('\n\n2','\n2'),'WEBVTT',q.sample.replace(/^1/,'A')])a.throws(()=>q.check(v),/Cannot parse/);});
 test('oversized input and invalid spec are rejected',()=>{a.throws(()=>q.check('éc'.repeat(190000)),/512/);a.throws(()=>q.check(q.sample,0,25));a.throws(()=>q.check(q.sample,25,NaN));a.throws(()=>q.check((q.sample+"\n").repeat(1800)),/5,000/);});

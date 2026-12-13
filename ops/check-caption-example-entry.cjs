@@ -29,7 +29,7 @@ const origin='https://kit.chcbz.net',url=origin+'/caption-preflight/',relay='htt
    assert.deepEqual(data.map(x=>x[0]),['page_view','kit_tool_run'].slice(0,n));
   };
   const raw='1\n00:00:00,000 --> 00:00:01,000\nPRIVATE\n';
-  for(const name of ['srt-touching','srt-overlap','srt-nested-overlap','srt-stacked-overlap','srt-blink-gap','japanese-line','japanese-wrap','emoji-split','emoji-joined']){
+  for(const name of ['srt-touching','srt-overlap','srt-nested-overlap','srt-stacked-overlap','srt-blink-gap','japanese-line','japanese-wrap','emoji-split','emoji-joined','duration-errors','long-cue']){
    await open('?example='+name+'#results');
    await events(1);
    assert(await p.isVisible('#example-next'),name);
@@ -59,13 +59,13 @@ const origin='https://kit.chcbz.net',url=origin+'/caption-preflight/',relay='htt
    assert(await p.isHidden('#example-next'));
    if(invalid)assert(await p.isHidden('#results'));else assert.match(await p.innerText('#summary'),/^1 cues checked/);
   }
-  for(const suffix of ['?example=emoji-split&private=1#results','?example=emoji-joined#unknown','?example=srt-stacked-overlap&private=1#results','?example=srt-overlap#unknown','?example=srt-overlap-copy#results']){
+  for(const suffix of ['?example=duration-errors&private=1#results','?example=long-cue#other','?example=emoji-split&private=1#results','?example=emoji-joined#unknown','?example=srt-stacked-overlap&private=1#results','?example=srt-overlap#unknown','?example=srt-overlap-copy#results']){
    await open(suffix);assert.equal(await p.locator('.kit-analytics-frame').count(),0);
   }
   await p.evaluate(()=>sessionStorage.setItem('dnt','yes'));
   await open('?example=srt-stacked-overlap#results');
   assert.equal(await p.locator('.kit-analytics-frame').count(),0);
   assert.deepEqual(blocked,[]);
-  console.log('PASS 9 demo entries at 320px, offline paste, active settings, file/error focus, canonical events, unknowns and DNT. Collection stubbed.');
+  console.log('PASS 11 demo entries at 320px, offline paste, active settings, file/error focus, canonical events, unknowns and DNT. Collection stubbed.');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

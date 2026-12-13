@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=caption-public-cases-1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=caption-public-cases-2"></script>
 </head>
 <body><main data-kit-id="srt-upload-guide">
   <nav aria-label="Site"><a href="./">← Caption Preflight</a> · <a href="/invitations/">Kit Field Notes</a></nav>
@@ -66,6 +66,11 @@ Second subtitle line.</code></pre>
     <p>If the first visible line is a timestamp or an export note, <a href="/tools/srt-import-header-numbering-review/#example">check the first header and numbering of the original file</a>. Some importers accept unnumbered tracks and others do not. Keep the original and confirm the receiver's requirement.</p>
     <h3 id="zero-duration-srt">The file parses, but a cue starts and ends at the same time</h3>
     <p>Download the <a href="fictional-equal-cue-times.srt" download>equal-time SRT</a> and the <a href="fictional-positive-cue-times.srt" download>positive-duration control</a>, then open each in <a href="./">Caption Preflight</a>. With the default limits, the first file reports <strong>Nonpositive duration</strong> at cue 2, timing line 6. The control changes only that cue's end from 3 to 4 seconds and has no findings. The control illustrates the difference; a one-second duration is not a universal repair.</p>
+    <h3 id="reversed-srt-time">How do I separate zero-length subtitles from reversed times?</h3>
+    <p><a href="./?example=duration-errors#results">Run the three-cue SRT example</a> or <a href="fictional-mixed-duration.srt" download>download the mixed timing SRT</a>. Cue 1 lasts one second. Cue 2 starts and ends at 3.000 s. Cue 3 starts at 5.000 s but ends at 4.900 s. Both errors appear under <strong>Nonpositive duration</strong>.</p>
+    <ul><li>Choose <strong>Equal times only</strong> for timing line 6. Compare the source timestamps before rounding to milliseconds.</li>
+    <li>Choose <strong>End before start only</strong> for line 10. The end is 100 ms early relative to the start. Check the original edit points rather than swapping them automatically.</li></ul>
+    <p>These extra filters appear when both kinds occur. Download the selected type for one list, or download the full QA CSV for both. Neither includes the caption text.</p>
     <p>If the SRT already exists, check its exported timecodes. A <a href="https://github.com/fossasia/voxbento/issues/1466">documented transcript-export case</a> shows that two distinct source times can round to the same millisecond. If no SRT was produced, check the source transcript or exporter first; <a href="https://github.com/soumatheusgomes/editonny/issues/9">another exporter reports a zero-length source word aborting export</a>. These are different failure stages. If you have pre-export timing values, <a href="/tools/subtitle-millisecond-rounding-collapse-review/#example">compare how they land on millisecond boundaries</a>, then confirm timing with the source media before re-exporting.</p>
   </section>
   <section>

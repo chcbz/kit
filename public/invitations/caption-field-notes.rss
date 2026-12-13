@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two SRT timing errors: zero duration or end before start?</title>
+      <link>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#reversed-srt-time</link>
+      <guid>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#reversed-srt-time</guid>
+      <pubDate>Sun, 13 Dec 2026 13:58:07 GMT</pubDate>
+      <description>Try three fictional subtitles. Timing line 6 has equal timestamps, but line 10 ends 100 ms before it starts. Split these findings into two lists without changing the source file. The full QA CSV retains both.</description>
+      <category>Caption timing</category>
+    </item>
+    <item>
       <title>Three overlapping subtitles: why the report says both 2 seconds and 1 second</title>
       <link>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap-report-scope</link>
       <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap-report-scope</guid>

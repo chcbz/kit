@@ -35,7 +35,7 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
  #source-actions button,#source-actions .filelabel{padding:.58em .45em;font-size:.94rem;min-height:44px}
  #source-actions #clear-input{padding-inline:.5em}
 }
-</style><script defer src="/portal-assets/tool-analytics-v1.js?v=srt-demos1"></script></head><body><main data-kit-id="caption-preflight">
+</style><script defer src="/portal-assets/tool-analytics-v1.js?v=srt-demos2"></script></head><body><main data-kit-id="caption-preflight">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/media/">Subtitles and media</a></li><li aria-current="page">Caption Preflight</li></ol></nav>
 <p class="kicker">CAPTION PREFLIGHT</p><h1>SRT checker</h1>
 <p>Check overlaps, reading speed and line length. Download a CSV report by cue. Your file stays on this device.</p>
@@ -94,11 +94,11 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <p><a href="worked-example.html#japanese-line-break">Check Japanese line breaks and split emoji in an SRT</a>. This compares the written lines, not text width on screen.</p>
 <p><a href="utf8/">Convert a UTF-16, Windows-1252 or Windows-1256 SRT to UTF-8 locally →</a></p>
 <p>Several numbered captions appear as one? <a href="/tools/srt-missing-cue-separator-review/">Check the original SRT for missing blank lines</a> before interpreting reading-speed results.</p>
-<p>Seeing <strong>Nonpositive duration</strong>? <a href="srt-upload-troubleshooting.html#zero-duration-srt">Compare an equal-time SRT with a positive-duration control</a>. The result points to the original timing line, not the caption text.</p>
+<p>Seeing <strong>Nonpositive duration</strong>? <a href="srt-upload-troubleshooting.html#zero-duration-srt">Compare equal, reversed and valid cue times</a>. The result points to the original timing line, not the caption text.</p>
 <details id="file-encoding"><summary>Will a UTF-16 SRT pass a UTF-8 delivery spec?</summary>
 <p>No. This checker can <em>read</em> UTF-8 and BOM-marked UTF-16LE/BE; it does not convert the delivered file. SRT has <a href="https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml">no single character encoding standard</a>, but <a href="https://support.google.com/youtube/answer/2734698?hl=en">YouTube specifies plain UTF-8 for basic SubRip</a>. If UTF-8 is required, export a UTF-8 copy in your subtitle editor and recheck that copy. Pasted text cannot tell us the original file encoding.</p>
 <p><a href="example-utf16le.srt" download>Download the synthetic UTF-16LE SRT fixture</a>, then choose it above. With 42 characters/line and 20 CPS, expect <b>2 cues, 0 findings, UTF-16LE (BOM)</b>. “0 findings” only refers to the cue checks, not to platform acceptance. Without a BOM, “UTF-8” means the bytes decode strictly as UTF-8; it is not proof of the editor’s original setting. We do not guess Windows-1252 or unmarked UTF-16.</p></details>
 <details><summary>Counting rules and limits</summary><p>Counts Unicode code points, including spaces and punctuation inside a line. Ignores outer whitespace, line breaks and plain SRT &lt;i&gt;, &lt;b&gt; and &lt;u&gt; tags. Other markup is counted literally. A long-line finding lists the first five over-limit lines in that cue and tells you how many more there are. If a minimum gap is set, compares each valid cue’s start with the latest preceding end in time order. Exact gaps pass; overlaps are reported separately, without a second gap flag. Frame-based rules and shot changes are not checked. No audio, video, translation, grapheme-specific rules or editorial checks are applied. The CSV omits subtitle text.</p></details>
 <section class="box"><h2>Have a house style sheet?</h2><p>Proposed pilot: US$19 for one reusable QA checklist based on a single English-language SRT delivery spec. Ask about scope before sending anything confidential. No automatic purchase or subtitle correction.</p><p><a href="checklist-sample.html">See a fictional client checklist, with automatic and manual checks separated →</a></p><a href="/inquire/?tool=caption-preflight">Ask about the checklist pilot →</a></section>
 <p><a href="/invitations/caption-field-notes.rss">Follow SRT and WebVTT examples (RSS)</a>. No signup.</p>
-</main><script src="checker.js?v=videoend4"></script><script src="ui.js?v=duration3"></script></body></html>
+</main><script src="checker.js?v=mixedend1"></script><script src="ui.js?v=mixedend1"></script></body></html>
