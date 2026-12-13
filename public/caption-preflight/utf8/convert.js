@@ -1,7 +1,7 @@
 'use strict';
 const SrtUtf8 = (() => {
   const qa = typeof module !== 'undefined' && module.exports ? require('../checker.js') : CaptionPreflight;
-  const legacy = new Map([['windows-1252','Windows-1252'],['windows-1256','Windows-1256'],['gb18030','GB18030']]);
+  const legacy = new Map([['windows-1252','Windows-1252'],['windows-1256','Windows-1256'],['windows-874','Windows-874'],['gb18030','GB18030']]);
   const gbCaption = '中文字幕：你好。😀';
   const gbBytes = [0xd6,0xd0,0xce,0xc4,0xd7,0xd6,0xc4,0xbb,0xa3,0xba,0xc4,0xe3,0xba,0xc3,0xa1,0xa3,0x94,0x39,0xfc,0x36];
   const gbPrefix = '1\r\n00:00:00,000 --> 00:00:02,000\r\n';
@@ -69,6 +69,11 @@ const SrtUtf8 = (() => {
       synthetic:qa.isExample(text)||gbExample, preview, previewKind, laterPreview};
   }
   function example(format = 'utf16') {
+    // Windows-874 encoding of the same two cues as fictional-glyph-probe.srt.
+    if (format === 'windows-874') return Uint8Array.from([
+      ...new TextEncoder().encode('1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\n'),
+      183,180,202,205,186,192,210,201,210,228,183,194,10
+    ]);
     if (format === 'gb18030') return Uint8Array.from([...new TextEncoder().encode(gbPrefix),...gbBytes,13,10]);
     if (format === 'utf8-bom') return new TextEncoder().encode('\uFEFF' + qa.encodingSample);
     if (format === 'renamed-ass') return new TextEncoder().encode([
@@ -208,7 +213,7 @@ if (typeof document !== 'undefined') {
     el('source').focus();
   });
   el('reviewed').addEventListener('change', () => { el('download').disabled = !el('reviewed').checked; });
-  function runExample(format, mode = format === 'late-accent' ? 'windows-1252' : ['windows-1252','windows-1256','gb18030'].includes(format) ? format : 'unicode') {
+  function runExample(format, mode = format === 'late-accent' ? 'windows-1252' : ['windows-1252','windows-1256','windows-874','gb18030'].includes(format) ? format : 'unicode') {
     turn++;
     selectedFile = null;
     showingExample = format;
@@ -230,7 +235,7 @@ if (typeof document !== 'undefined') {
       el('share-status').textContent = 'Copy unavailable. You can open the example and copy the address instead.';
     }
   });
-  for (const example of ['utf16','utf8-bom','renamed-vtt','renamed-ass','bad-timecode','replacement','windows-1252','windows-1256','gb18030','late-accent']){
+  for (const example of ['utf16','utf8-bom','renamed-vtt','renamed-ass','bad-timecode','replacement','windows-1252','windows-1256','windows-874','gb18030','late-accent']){
     if (location.search === '?example='+example) runExample(example);
   }
   if(location.search==='?example=windows-1252&via=subtle') runExample('windows-1252');

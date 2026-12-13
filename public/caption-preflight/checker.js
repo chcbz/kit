@@ -37,6 +37,7 @@ const CaptionPreflight = (() => {
   const frameGapRoundingSample = '1\n00:00:00,000 --> 00:00:01,000\nOpen.\n\n2\n00:00:01,083 --> 00:00:02,083\nPause.\n\n3\n00:00:02,167 --> 00:00:03,167\nClose.';
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
   const knownSamples = new Set([
+    '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
     separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,nestedOverlapSample,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',

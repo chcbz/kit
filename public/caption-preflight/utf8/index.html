@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
   <title>Convert SRT to UTF-8: GB18030, Windows &amp; UTF-16 · Kit</title>
-  <meta name="description" content="Convert GB18030, Windows-1252, Windows-1256 or BOM-marked UTF-16 SubRip files to UTF-8 without a BOM. Preview and convert locally, without uploading.">
+  <meta name="description" content="Convert GB18030, Windows-1252, Windows-1256, Windows-874 or BOM-marked UTF-16 SubRip files to UTF-8 without a BOM. Preview and convert locally, without uploading.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Convert SRT to UTF-8 without uploading">
   <meta property="og:description" content="Preview a GB18030 or Windows-encoded subtitle before converting to UTF-8. Runs in your browser, without uploading your file.">
@@ -19,10 +19,10 @@
 <link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Subtitles and media","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"Caption Preflight","item":"https://kit.chcbz.net/caption-preflight/"},{"@type":"ListItem","position":4,"name":"SRT to UTF-8","item":"https://kit.chcbz.net/caption-preflight/utf8/"}]}</script>
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="../checker.js?v=late-accent1"></script>
+  <script defer src="../checker.js?v=thai874-1"></script>
   <style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}</style>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=srt-utf8-1"></script>
-  <script defer src="convert.js?v=legacy-preview-3"></script>
+  <script defer src="convert.js?v=thai874-1"></script>
 </head>
 <body><main data-kit-id="srt-utf8">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/media/">Subtitles and media</a></li><li><a href="/caption-preflight/">Caption Preflight</a></li><li aria-current="page">SRT to UTF-8</li></ol></nav>
@@ -40,6 +40,7 @@
         <option value="unicode">UTF-8 / UTF-16 with BOM (default)</option>
         <option value="windows-1252">Windows-1252 (Western European)</option>
         <option value="windows-1256">Windows-1256 (Arabic)</option>
+        <option value="windows-874">Windows-874 (Thai)</option>
         <option value="gb18030">GB18030 (Chinese)</option>
       </select>
     </p>
@@ -60,7 +61,7 @@
     <button type="button" id="download" hidden>Download UTF-8 SRT</button>
     <p><a id="example-link" href="./?example=utf16">Open a shareable synthetic example</a> · <button type="button" id="copy-example">Copy example link</button></p>
     <p class="muted" id="share-status" role="status">The link opens a built-in sample only, never your file or filename.</p>
-    <p class="muted">Supports strict UTF-8, BOM-marked UTF-16 little- or big-endian, and manually selected Windows-1252, Windows-1256 or GB18030. Does not guess legacy encodings or unmarked UTF-16. Limits: 512 KiB per input and output, 5,000 cues, basic numbered SubRip without positioning settings.</p>
+    <p class="muted">Supports strict UTF-8, BOM-marked UTF-16 little- or big-endian, and manually selected Windows-1252, Windows-1256, Windows-874 or GB18030. Does not guess legacy encodings or unmarked UTF-16. Limits: 512 KiB per input and output, 5,000 cues, basic numbered SubRip without positioning settings.</p>
     <noscript><p>Enable JavaScript to convert files locally, or export a UTF-8 copy in your subtitle editor.</p></noscript>
   </section>
   <section id="why-utf8">
@@ -70,6 +71,8 @@
     <h3>Accents or Arabic letters turn into replacement characters?</h3>
     <p>Choose the original Windows encoding before importing the SRT into an editor. The <a href="?example=windows-1252#convert-title">Windows-1252 example</a> should show “Café — €5.”. The <a href="?example=windows-1256#convert-title">Windows-1256 example</a> should show <bdi lang="ar" dir="rtl">مرحبًا بالعالم.</bdi> Both examples are fictional. The checker cannot recover letters already replaced by <code>�</code> or fix an editor’s rendering of formatting tags.</p>
     <h3>Chinese captions from a GB18030 export?</h3>
+    <h3 id="thai-srt">Convert a Thai Windows-874 SRT to UTF-8</h3>
+    <p><a href="?example=windows-874#convert-title">Preview two fictional cues</a>. Check cue 2 for <span lang="th">ทดสอบภาษาไทย</span>. The first cue is ASCII and looks the same under several encodings. For your own file, choose Windows-874 only if you know the source uses it. If the text is already correct but your TV shows boxes, <a href="../srt-upload-troubleshooting.html#thai-font-test">test font support before converting again</a>.</p>
     <p><a href="?example=gb18030#convert-title">Try a fictional GB18030 subtitle</a>. The decoded line should read <span lang="zh-Hans">中文字幕：你好。</span> followed by 😀. Select GB18030 for your own file only if it matches the encoding selected in the source editor.</p>
     <h3>Decodes as UTF-8 but still isn’t an SRT?</h3>
     <p>Encoding and file format are different. A file starting with the <a href="https://www.w3.org/TR/webvtt1/">WebVTT header</a> can contain valid UTF-8 text and still not be SubRip. <a href="?example=renamed-vtt#convert-title">Try a fictional WebVTT file passed to the SRT converter</a>. <a href="?example=renamed-ass#convert-title">Try a fictional ASS subtitle renamed as SRT</a>. If your destination requests SRT, export as SubRip in your subtitle editor instead of renaming the file extension.</p>
