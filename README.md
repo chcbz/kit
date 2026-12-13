@@ -76,6 +76,14 @@ with `--expect-removed <canonical-url>`; the option does not waive date checks.
 
 To regression-test the built directory search with Playwright and Chromium installed, serve the rebuilt site on loopback and run `KIT_GUIDE_ORIGIN=http://127.0.0.1:8080 node portal/check-worked-guide-search.cjs`. This exercises both languages, exact guide links, offline typing, and searches that must not match.
 
+## How Kit is developed and tested
+
+Kit makes extensive use of generative AI (OpenAI Codex) to write and revise JavaScript tools, HTML and CSS, documentation, fictional examples, and tests. This includes Caption Preflight. The browser checks themselves use local code, not an AI service, to examine your files.
+
+Development includes AI-assisted code review, checks against expected outputs, and browser tests for selected workflows. We do not claim independent human review of every change. The [CI workflow](.github/workflows/check.yml) rebuilds the site, checks links, and runs automated tests. For example, run `node --test tools/caption-preflight/test.cjs` to compare the published SRT fixtures with expected timing findings. The [browser check for pasted photo dimensions](ops/check-print-pair.cjs) is a separate manual test, not part of CI.
+
+Passing tests only covers the cases exercised. Check the result against your own delivery brief: a subtitle timing report cannot confirm speech sync, and a pixel calculation cannot predict a printer’s output.
+
 ## Contributing
 
 Use English for repository documentation and the default product copy, including tool titles, labels, help text, and examples. If a change affects a localized directory listing, keep the translation in sync. Keep existing tool URLs stable so bookmarked and shared links still work.
