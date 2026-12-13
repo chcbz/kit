@@ -31,6 +31,20 @@ test('CSV receipt banner is unverified without per-row evidence',()=>{
   assert.equal(t.reviewCsv(input),header+'2,,2,no_receipt\r\n3,,,no_receipt\r\n');
   assert.match(t.reviewCsv({...input,claimed:'2',receipt:input.receipt+'\nprivate-01\tcreated'}),/banner_count_mismatch/);
 });
+test('CSV receipt ignores unrelated batches when checking banner evidence',()=>{
+  const t=tools.get('csv-import-receipt-key-tieout');
+  const input={submitted:'record_key\n0001\n0002',saved:'record_key\n0001',receipt:'record_key\tstatus\n1\tcreated'};
+  for(const claimed of ['0','1']){
+    const x={...input,claimed};
+    assert.match(t.run(x),/Not verified: none of the receipt keys match/);
+    assert.doesNotMatch(t.run(x),/Counts (agree|differ)|0001/);
+    assert.match(t.reviewCsv(x),/,,,banner_count_unverified\r\n2,,2,no_receipt\r\n3,,,no_receipt\r\n,2,,outside_submitted_keys/);
+  }
+  assert.doesNotMatch(t.reviewCsv(input),/banner_count/);
+  const partial={...input,receipt:input.receipt+'\n0001\tpending'};
+  assert.match(t.run(partial),/Receipt coverage: 1\/2 submitted keys. Unresolved: 2 \(1 missing, 1 pending\)/);
+  assert.doesNotMatch(t.run({...input,receipt:input.receipt+'\n0001\tupdated\n0002\trejected'}),/Unresolved/);
+});
 test('CSV Save receipt example keeps present-but-skipped separate from applied',()=>{
   const t=tools.get('csv-import-receipt-key-tieout');
   const input={claimed:'1'};

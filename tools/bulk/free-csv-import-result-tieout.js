@@ -37,7 +37,7 @@ function audit(input){
  const raw=String(input.claimed??'').trim();
  if(raw&&!/^(?:0|[1-9]\d{0,5})$/.test(raw))throw Error('Enter the explicit applied banner count as a whole number, or leave it blank.');
  const out=[],findings=[];
- let matchedApplied=0,presentApplied=0,missingApplied=0,noReceipt=0,nonApplied=0,extraReceipt=0,extraSaved=0;
+ let pending=0,matchedApplied=0,presentApplied=0,missingApplied=0,noReceipt=0,nonApplied=0,extraReceipt=0,extraSaved=0;
  for(const [key,s] of submitted){
   const r=receipt.get(key),p=saved.get(key),spot='Submitted line '+s.line;
   if(!r){noReceipt++;findings.push([s.line,'',p?.line??'','no_receipt']);out.push(spot+': NO_RECEIPT'+(p?' (key present in saved result; action unknown)':'')+'.');continue;}
@@ -46,6 +46,7 @@ function audit(input){
    if(p)presentApplied++;
    else{missingApplied++;findings.push([s.line,r.line,'','applied_key_not_seen']);out.push(spot+' / receipt line '+r.line+': APPLIED_KEY_NOT_SEEN.');}
   }else{
+   if(r.status==="pending")pending++;
    nonApplied++;
    findings.push([s.line,r.line,p?.line??'',r.status]);
    out.push(spot+' / receipt line '+r.line+': '+r.status.toUpperCase()+(p?' (key present; not proof of an applied action)':'')+'.');
@@ -53,16 +54,20 @@ function audit(input){
  }
  for(const [key,r] of receipt)if(!submitted.has(key)){extraReceipt++;findings.push(['',r.line,'','outside_submitted_keys']);out.push('Receipt line '+r.line+': OUTSIDE_SUBMITTED_KEYS.');}
  for(const [key,p] of saved)if(!submitted.has(key)){extraSaved++;findings.push(['','',p.line,'outside_submitted_keys']);out.push('Saved line '+p.line+': OUTSIDE_SUBMITTED_KEYS.');}
+ const covered=submitted.size-noReceipt;
  if(raw!==''){
-  if(!receipt.size)findings.unshift(['','','','banner_count_unverified']);
+  if(!covered)findings.unshift(['','','','banner_count_unverified']);
   else if(Number(raw)!==matchedApplied)findings.unshift(['','','','banner_count_mismatch']);
  }
  const banner=raw===''?'Banner count not supplied.':
   !receipt.size?`Banner applied: ${raw}. Not verified: no per-row receipt records were supplied.`:
+  !covered?`Banner applied: ${raw}. Not verified: none of the receipt keys match this submission. Check the batch and key format.`:
   `Banner applied: ${raw}; receipt applied for submitted keys: ${matchedApplied}.`+
    (Number(raw)===matchedApplied?' Counts agree; that alone does not prove persistence.':' Counts differ; confirm scope and meaning.');
+ const coverage=noReceipt||pending?
+  [`Receipt coverage: ${covered}/${submitted.size} submitted keys. Unresolved: ${noReceipt+pending} (${noReceipt} missing, ${pending} pending). Check these rows before retrying.`]:[];
  const text=[`Submitted keys: ${submitted.size}; applied and present: ${presentApplied}; applied but not seen: ${missingApplied}; non-applied receipts: ${nonApplied}; no receipt: ${noReceipt}.`,
-  `Out of submitted scope: ${extraReceipt} receipt rows, ${extraSaved} saved rows.`,banner,...out,
+  `Out of submitted scope: ${extraReceipt} receipt rows, ${extraSaved} saved rows.`,banner,...coverage,...out,
   'Presence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.'].join('\n');
  return {text,findings};
 }
@@ -88,6 +93,6 @@ globalThis.KitPack=[{
  reviewCsv(input){
   return ['submitted_line,receipt_line,saved_line,issue_code',...audit(input).findings.map(x=>x.join(','))].join('\r\n')+'\r\n';
  },
- expected:'Submitted keys: 5; applied and present: 1; applied but not seen: 1; non-applied receipts: 2; no receipt: 1.\nOut of submitted scope: 1 receipt rows, 1 saved rows.\nBanner applied: 4; receipt applied for submitted keys: 2. Counts differ; confirm scope and meaning.\nSubmitted line 3 / receipt line 2: APPLIED_KEY_NOT_SEEN.\nSubmitted line 4 / receipt line 4: SKIPPED (key present; not proof of an applied action).\nSubmitted line 5 / receipt line 5: PENDING.\nSubmitted line 6: NO_RECEIPT.\nReceipt line 6: OUTSIDE_SUBMITTED_KEYS.\nSaved line 4: OUTSIDE_SUBMITTED_KEYS.\nPresence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.',
+ expected:'Submitted keys: 5; applied and present: 1; applied but not seen: 1; non-applied receipts: 2; no receipt: 1.\nOut of submitted scope: 1 receipt rows, 1 saved rows.\nBanner applied: 4; receipt applied for submitted keys: 2. Counts differ; confirm scope and meaning.\nReceipt coverage: 4/5 submitted keys. Unresolved: 2 (1 missing, 1 pending). Check these rows before retrying.\nSubmitted line 3 / receipt line 2: APPLIED_KEY_NOT_SEEN.\nSubmitted line 4 / receipt line 4: SKIPPED (key present; not proof of an applied action).\nSubmitted line 5 / receipt line 5: PENDING.\nSubmitted line 6: NO_RECEIPT.\nReceipt line 6: OUTSIDE_SUBMITTED_KEYS.\nSaved line 4: OUTSIDE_SUBMITTED_KEYS.\nPresence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.',
 }];
 })();
