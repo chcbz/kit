@@ -10,8 +10,10 @@ for(const slug of fs.readdirSync(tools)){
  if(!fs.existsSync(file))continue;
  const html=fs.readFileSync(file,'utf8');
  assert.doesNotMatch(html,/<textarea[^>]*\smaxlength=/i,slug+' still clips pasted text');
- if(html.includes('data-kit-text-limit=')&&(!process.env.KIT_CHECK_SHORT_LIMITS||
-    Array.from(html.matchAll(/data-kit-text-limit="(\d+)"/g)).some(([,n])=>Number(n)<50000)))candidates.push(slug);
+ assert.doesNotMatch(html,/<input [^>]*data-field=[^>]* maxlength=/i,slug+' clips a single line');
+ const limits=Array.from(html.matchAll(/<(input|textarea) [^>]*data-kit-text-limit="(\d+)"/g));
+ if(limits.some(([,kind,n])=>(!process.env.KIT_CHECK_SINGLE_LINE||kind==='input')&&
+    (!process.env.KIT_CHECK_SHORT_LIMITS||Number(n)<50000)))candidates.push(slug);
 }
 assert.ok(candidates.length>0);
 (async()=>{
@@ -35,12 +37,12 @@ assert.ok(candidates.length>0);
    const url=origin+'/tools/'+slug+'/';
    try{
     await p.goto(url);
-    const fields=await p.evaluate(()=>{
+    const fields=await p.evaluate(single=>{
      if(!document.querySelector('#tool-run:enabled'))throw Error('runner not ready');
      window.realRuns=0;
      document.addEventListener('kit:real-tool-run',()=>window.realRuns++,true);
-     return Array.from(document.querySelectorAll('textarea[data-kit-text-limit]'),el=>[el.id,Number(el.dataset.kitTextLimit)]);
-    });
+     return Array.from(document.querySelectorAll(single?'input[data-kit-text-limit]':'[data-kit-text-limit]'),el=>[el.id,Number(el.dataset.kitTextLimit)]);
+    },!!process.env.KIT_CHECK_SINGLE_LINE);
     assert.ok(fields.length);
     for(const [id,n] of fields){
      const keyboard=!tested.has(n);
@@ -71,6 +73,22 @@ assert.ok(candidates.length>0);
     }
    }catch(e){errors.push([slug,e.message.slice(0,230)]);console.error(errors.at(-1));}
    if(++finished%100===0)console.log(finished,'pages checked');
+  }
+  // Native insertion previously clipped 10000 to 1000 and reported a match.
+  await p.goto(origin+'/tools/bigquery-ndjson-physical-record-review/');
+  await p.fill('#f-json',Array(1000).fill('{}').join('\n'));
+  for(const count of ['1000','10000','1001']){
+   await p.fill('#f-expectedCount','');
+   await p.focus('#f-expectedCount');
+   await p.keyboard.insertText(count);
+   await p.click('#tool-run');
+   assert.equal(await p.inputValue('#f-expectedCount'),count);
+   const report=await p.inputValue('#tool-output');
+   if(count==='10000'){
+    assert.equal(report,'');
+    assert.match(await p.innerText('#tool-status'),/No partial result/);
+    assert(await p.isHidden('#tool-result'));
+   }else assert.match(report,count==='1000'?/matches the supplied count/:/expected 1001 object lines/);
   }
   console.log({pages:candidates.length,checked,keyboardLimits:tested.size,errors:errors.length});
   assert.equal(errors.length,0);
