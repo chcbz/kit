@@ -1525,22 +1525,26 @@ function savedMappingAudit(input){
 function checkSavedMapping(header,{rows,currentTargets,required}){
   const bySource=new Map(),byTarget=new Map();
   header.cells.forEach((value,i)=>{
-    const previous=bySource.get(value);
-    bySource.set(value,previous?{pos:previous.pos,count:previous.count+1}:{pos:i+1,count:1});
+    if(!bySource.has(value))bySource.set(value,{columns:[],mappings:[]});
+    bySource.get(value).columns.push(i+1);
   });
-  rows.forEach(([,target])=>byTarget.set(target,(byTarget.get(target)||0)+1));
+  rows.forEach(([source,target],i)=>{
+    bySource.get(source)?.mappings.push(i+1);
+    if(!byTarget.has(target))byTarget.set(target,[]);
+    byTarget.get(target).push(i+1);
+  });
   let usable=0,requiredUsable=false;
   const findings=rows.map(([source,target],i)=>{
-    const match=bySource.get(source),repeat=byTarget.get(target)>1;
-    const state=!match?'source_missing':match.count!==1?'source_ambiguous':'source_unique';
+    const match=bySource.get(source),repeat=byTarget.get(target).length>1;
+    const state=!match?'source_missing':match.columns.length!==1?'source_ambiguous':'source_unique';
     const absent=currentTargets!==null&&!currentTargets.has(target);
     if(state==='source_unique'&&!repeat&&!absent){usable++;if(target===required)requiredUsable=true;}
     const targetCode=absent?(repeat?'target_absent_and_repeated':'target_absent'):repeat?'target_repeated':'target_unique';
-    return [i+1,state==='source_unique'?match.pos:'',state,targetCode,target===required?'required':''];
+    return [i+1,state==='source_unique'?match.columns[0]:'',state,targetCode,target===required?'required':''];
   });
   const requiredState=required===''?'not_checked':currentTargets!==null&&!currentTargets.has(required)?'not_in_destination':
     requiredUsable?'mapped':byTarget.has(required)?'mapping_unusable':'not_mapped';
-  return {source:header.fields,usable,requiredState,findings,destinationCount:currentTargets?.size??null};
+  return {source:header.fields,usable,requiredState,findings,bySource,byTarget,destinationCount:currentTargets?.size??null};
 }
 const profileMapId='csv-mapping-preset-fit-review';
 const profileMapHeader='item,price';
@@ -2532,13 +2536,22 @@ globalThis.KitPack=[
      }catch{return false;}
    },
    run(input){
-     const {source,usable,requiredState,findings,destinationCount}=savedMappingAudit(input);
+     const {source,usable,requiredState,findings,destinationCount,bySource,byTarget}=savedMappingAudit(input);
+     const conflicts=[];
+     for(const {columns,mappings} of bySource.values()){
+       if(columns.length>1&&mappings.length)
+         conflicts.push('Ambiguous CSV columns '+columns.join(', ')+' affect '+(mappings.length===1?'mapping ':'mappings ')+mappings.join(', ')+'.');
+     }
+     for(const positions of byTarget.values()){
+       if(positions.length>1)conflicts.push('Repeated target in mappings '+positions.join(', ')+'.');
+     }
      const labels={source_missing:'source heading missing',source_ambiguous:'source heading occurs more than once',source_unique:'unique source heading'};
      return ['CSV columns: '+source+'; usable saved mappings: '+usable+' of '+findings.length+'.',
        ...(destinationCount===null?['Current destination fields: not checked.']:
          ['Current destination fields checked: '+destinationCount+'.']),
        'Required target: '+({not_checked:'not checked',mapped:'has a usable mapping',mapping_unusable:'saved mapping is unusable',
          not_in_destination:'absent from the supplied destination',not_mapped:'not in the saved mapping'}[requiredState])+'.',
+       ...conflicts,
        ...findings.slice(0,80).map(([pos,column,code,target,role])=>'Mapping '+pos+': '+labels[code]+
          (column?' (CSV column '+column+')':'')+(target.startsWith('target_absent')?'; target absent from supplied destination':'')+
          (target.endsWith('repeated')?'; target repeated':'')+(role?'; required target':'')+'.'),
@@ -2550,7 +2563,7 @@ globalThis.KitPack=[
      return ['mapping_position,csv_column,source_status,target_status,required_target',
        ...findings.map(row=>row.join(',')),',,,,summary_'+requiredState].join('\r\n')+'\r\n';
    },
-   expected:'CSV columns: 4; usable saved mappings: 1 of 3.\nCurrent destination fields: not checked.\nRequired target: saved mapping is unusable.\nMapping 1: source heading missing; required target.\nMapping 2: unique source heading (CSV column 2).\nMapping 3: source heading occurs more than once.\nExact heading and target comparison only. No import is performed.'},
+   expected:'CSV columns: 4; usable saved mappings: 1 of 3.\nCurrent destination fields: not checked.\nRequired target: saved mapping is unusable.\nAmbiguous CSV columns 3, 4 affect mapping 3.\nMapping 1: source heading missing; required target.\nMapping 2: unique source heading (CSV column 2).\nMapping 3: source heading occurs more than once.\nExact heading and target comparison only. No import is performed.'},
   {id:profileMapId,title:'CSV import preset fit check',zh:'CSV 导入预设多选核对',
    desc:'Compare several saved mappings with one CSV header. Separate zero, one, or multiple candidate presets before choosing an import configuration.',
    zhDesc:'用同一份 CSV 表头对照多套旧映射，区分无候选、单候选和多候选，不自动选中预设。',

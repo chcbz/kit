@@ -169,6 +169,10 @@ test('saved CSV mapping preflight distinguishes absent, ambiguous and repeated-t
   const mapping='[["private\\ncode","Title"],["active","Title"],["duplicate","Ref"],[" absent","X"]]';
   const input={data,mapping,required:'Title'};
   assert.match(run(id,input),/usable saved mappings: 0 of 4/);
+  assert.match(run(id,input),/Ambiguous CSV columns 3, 4 affect mapping 3\.\nRepeated target in mappings 1, 2\./);
+  const many={data:'secret,unused,secret,unused',mapping:JSON.stringify(Array.from({length:81},(_,i)=>[i===0||i===80?'secret':'missing','field'+i])),required:''};
+  assert.match(run(id,many),/Ambiguous CSV columns 1, 3 affect mappings 1, 81\./);
+  assert.doesNotMatch(run(id,many),/secret|unused|field80|columns 2, 4/);
   assert.match(run(id,input),/Required target: saved mapping is unusable/);
   assert.equal(t.reviewCsv(input),'mapping_position,csv_column,source_status,target_status,required_target\r\n1,1,source_unique,target_repeated,required\r\n2,2,source_unique,target_repeated,required\r\n3,,source_ambiguous,target_unique,\r\n4,,source_missing,target_unique,\r\n,,,,summary_mapping_unusable\r\n');
   assert.match(run(id,{data,mapping:'[["active","Title"]]',required:'Title'}),/target: has a usable mapping/);
