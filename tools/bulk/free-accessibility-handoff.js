@@ -63,12 +63,18 @@ function blendPlaceholder(source,surface,glyph){
   const a=fromSrgb(blended),b=fromSrgb(surface);
   return {source,surface,glyph,effective,blended,ratio:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)};
 }
-function opacityHint(source,surface){
-  // Search the whole percentage grid: mixed RGB channels need not vary monotonically.
+function compareOpacity(input){
+  const current=placeholderContrast(input);
+  if(current.ratio>=4.5)return {current};
+  // Check each whole percentage; mixed channels need not vary monotonically.
   for(let percent=1;percent<=100;percent++){
-    const {ratio}=blendPlaceholder(source,surface,percent/100);
-    if(ratio>=4.5)return 'First whole-percent ::placeholder opacity at 4.5:1 or above: '+percent+'% ('+ratio.toFixed(6)+':1). Recheck the rendered field.';
+    const alternative=blendPlaceholder(current.source,current.surface,percent/100);
+    if(alternative.ratio>=4.5)return {current,alternative};
+    if(percent===100)return current.glyph===1?{current}:{current,alternative};
   }
+}
+function opacityHint(alternative){
+  if(alternative?.ratio>=4.5)return 'First whole-percent ::placeholder opacity at 4.5:1 or above: '+Math.round(alternative.glyph*100)+'% ('+alternative.ratio.toFixed(6)+':1). Recheck the rendered field.';
   return 'No whole-percent opacity from 0% to 100% reaches 4.5:1. Change the ink color, its alpha or the field background.';
 }
 globalThis.KitPack=[
@@ -98,17 +104,17 @@ globalThis.KitPack=[
    zhDesc:'核对一个启用的输入框或文本域的普通字号占位文字：把计算样式中的文字颜色 alpha 和占位伪元素 opacity 叠加到纯色背景后，再与 4.5:1 比较。',
    evidence:[doc+'contrast-minimum.html','https://www.w3.org/TR/compositing-1/#simplealphacompositing','https://github.com/mattermost/compass-design/issues/385','https://github.com/lgtm-hq/turbo-themes/issues/1395'],
    fields:[f('ink','Computed ::placeholder color',placeholderCase.ink),f('back','Opaque field background color',placeholderCase.back),f('opacity','Computed ::placeholder opacity (0–1 or %)',placeholderCase.opacity)],
-   placeholderControl,
+   placeholderControl,compareOpacity,
    isFictionalRun(input){
      const {source,surface,glyph}=placeholderContrast(input);
      return source.alpha===0.64&&source.rgb.every(n=>n===0)&&surface.every(n=>n===1)&&[0.5,1].includes(glyph);
    },
    run(input){
-     const {source,surface,effective,blended,ratio}=placeholderContrast(input);
+     const {current:{effective,blended,ratio},alternative}=compareOpacity(input);
      return 'Effective ink alpha: '+format(effective)+'.\nComposited sRGB: rgb('+blended.map(n=>format(n*255)).join(' ')+').\n'+
        'Modeled contrast: '+ratio.toFixed(6)+':1 (display rounded).\n'+
        (ratio>=4.5?'Meets':'Below')+' the 4.5:1 threshold for normal text in this model.\n'+
-       (ratio<4.5?opacityHint(source,surface)+'\n':'')+
+       (ratio<4.5?opacityHint(alternative)+'\n':'')+
        'One isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.';
    },
    expected:'Effective ink alpha: 0.32.\nComposited sRGB: rgb(173.4 173.4 173.4).\nModeled contrast: 2.233884:1 (display rounded).\nBelow the 4.5:1 threshold for normal text in this model.\nFirst whole-percent ::placeholder opacity at 4.5:1 or above: 84% (4.547924:1). Recheck the rendered field.\nOne isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.'},
