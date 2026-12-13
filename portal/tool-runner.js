@@ -56,7 +56,15 @@
     return 'Separator changed after opening a file. Reopen the '+labels+' or paste the header for the selected separator before running.';
   }
   function reviewedEntries(){
-    const entries=fields.map(input=>[input.dataset.field,input.value]);
+    // Validate the complete value, never a prefix clipped by native maxlength.
+    const entries=fields.map(input=>{
+      const value=input.value, limit=Number(input.dataset.kitTextLimit);
+      if(limit>0&&value.length>limit){
+        const max=Math.min(limit,inputLimit).toLocaleString('en-US');
+        throw Error('Input exceeds '+max+' characters. Shorten it before running the check. No partial result was created.');
+      }
+      return [input.dataset.field,value];
+    });
     if(importedHeaderModes?.size){
       const message=staleHeaderMessage(Object.fromEntries(entries));
       if(message)throw Error(message);

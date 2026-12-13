@@ -2444,7 +2444,8 @@ function page(t,theme,category,bundle,runner){
   }).join('\n');
   const fields=checkWholePaste
     ?fieldMarkup.replace(/(<textarea id="f-[^>]*?) maxlength="(?:50000|65536|140000|160000)"/g,'$1')
-    :fieldMarkup;
+    :fieldMarkup.replace(/(<textarea id="f-[^>]*?) maxlength="(\d+)"/g,
+      (tag,prefix,n)=>Number(n)>=50000?prefix+' data-kit-text-limit="'+n+'"':tag);
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'${measured.has(t.id)?"; frame-src https://metrics.chcbz.net":''}${pdfIntent||pdfBoxes||pdfScan||t.id==='pdf-page-trim-origin-outliers'||t.id==='pdf-proof-final-trim-bleed-review'||t.id==='pdf-page-label-catalog-readback'?"; worker-src 'self'":''}">
 <title>${lrc?'LRC to SRT Converter':title} · Kit</title><meta name="description" content="${e(t.desc)}"><link rel="canonical" href="${url}">
