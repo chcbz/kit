@@ -2723,6 +2723,15 @@ test('JSON Pointer resolves escapes in RFC order, empty names and the root witho
   assert.throws(()=>run(id,{doc:'[7]',pointer:'/00'}),/leading zeros/);
   assert.throws(()=>run(id,{pointer:'/bad~2'}),/tilde/);
 });
+test('pointer file validation accepts scalar roots, keeps raw tokens and excludes the fixture',()=>{
+  const id='json-pointer-exact-value-readback',t=tools.get(id),doc=t.fields[0][2]+'\n';
+  for(const text of [doc,'null','9007199254740993']) t.validateTextFile(text);
+  assert.ok(t.isFictionalRun({doc,pointer:'/orders/0/sku~1code/~0raw'}));
+  assert.equal(run(id,{doc,pointer:'/orders/0/id'}),'9007199254740993');
+  assert.equal(run(id,{doc,pointer:'/orders/0/sku~1code/~0raw'}),'"demo"');
+  for(const text of ['{"x":0,"x":1}','[','"'+ 'a'.repeat(50000)+'"']) assert.throws(()=>t.validateTextFile(text));
+});
+
 test('tuple migration reads the legacy and modern tail keywords separately',()=>{
   const id='json-schema-tuple-tail-migration-check';
   const legacy='{"items":[{"type":"integer"}],"additionalItems":false}';

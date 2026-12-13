@@ -5,6 +5,7 @@ const f=(key,label,value,type='text')=>[key,label,value,type];
 const tupleGuide='https://json-schema.org/draft/2020-12/release-notes#changes-to-items-and-additionalitems';
 const encodeToken=s=>s.replace(/~/g,'~0').replace(/\//g,'~1');
 const cleanDuplicateExample='{"rows":[{"id":2},{"id":3}]}';
+const pointerDemo='{"orders":[{"id":9007199254740993,"sku/code":{"~raw":"demo"}}]}';
 const localeDotDemo='{"checkout":{"title":"Nested label"},"checkout.title":"Literal label","save":"Save"}';
 const reportPathDemo='{"product":{"code":"nested-001"},"product.code":"literal-002"}';
 const reportPathReversed='{"product.code":"literal-002","product":{"code":"nested-001"}}';
@@ -277,13 +278,15 @@ globalThis.KitPack=[
    desc:'Resolve one or two RFC 6901 plain pointers in one JSON record. Show exact source slices without changing integer digits or escape sequences. Rejects duplicate names; no URI fragments or mutation.',
    zhDesc:'在同一条 JSON 记录中定位一个或两个 RFC 6901 普通指针并显示原始片段，保留整数位和转义。不处理重复成员名、URI 片段或修改数据。',
    evidence:[rfc(6901,'4')],
-   fields:[f('doc','Source JSON','{"orders":[{"id":9007199254740993,"sku/code":{"~raw":"demo"}}]}','area'),
+   fields:[f('doc','Source JSON',pointerDemo,'area'),
      f('pointer','Plain JSON Pointer; blank points to root','/orders/0/id'),
      f('other','Optional second pointer; blank skips comparison','')],
+   holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{doc:'source JSON'},
+   validateTextFile(text){unique(parse(text,'Source'),'Source');},
    localePointerCase:{doc:localeDotDemo,pointer:'/checkout/title',other:''},
    reportPathReversed,
    reportPathCase:{doc:reportPathDemo,pointer:'/product/code',other:'/product.code'},
-   isFictionalRun:({doc})=>[localeDotDemo,reportPathDemo,reportPathReversed].includes(String(doc??'').replace(/^\uFEFF/,'').trim()),
+   isFictionalRun:({doc})=>[pointerDemo,localeDotDemo,reportPathDemo,reportPathReversed].includes(String(doc??'').replace(/^\uFEFF/,'').trim()),
    run({doc,pointer,other}){
      const d=parse(doc,'Source'),root=unique(d,'Source');
      const resolve=value=>{
