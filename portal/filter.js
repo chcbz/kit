@@ -128,7 +128,12 @@
  const cueCeiling=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q)&&
   !/\b(?:video|film|clip)\b|视频|成片/.test(q)&&
   /\b(?:max(?:imum)? (?:cue |subtitle )?duration|stays? on screen too long|longer than \d+ seconds?)\b|显示时间过长|最长(?:显示)?时长|字幕超过\s*\d+\s*秒/.test(q);
+ const chapterReadback=q=>q.length<=200&&
+  /\b(?:m4b|audio ?books?|audiobookshelf|ffprobe|ffmetadata)\b|有声书/.test(q)&&
+  /\bchapters?\b|章节|最后一章/.test(q)&&
+  !/\b(?:covers?|artwork|images?|subtitles?|epub|rss|podcasts?|convert|merge|split)\b|封面|图片|字幕|合并|拆分|转换/.test(q);
  function taskPath(q){
+  if(chapterReadback(q))return 'tools/ffprobe-chapter-boundary-audit';
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
@@ -183,6 +188,8 @@
   return '';
  }
  const guideMatches=[
+  ['/tools/ffprobe-chapter-boundary-audit/#m4b-readback-example',
+   'Compare detached chapter metadata with the final M4B audiobook','对照有声书章节元数据与最终 M4B 文件（英文）',[],chapterReadback],
   ['/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom',
    'Reproduce a DuckDB CSV import returning zero rows with a UTF-8 BOM','复现带 BOM 的 CSV 在 DuckDB 导入后返回零行（英文）',[],duckCsvLoss],
   ['/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures',

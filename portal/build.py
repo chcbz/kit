@@ -140,6 +140,7 @@ guide_routes={
  'caption':[
   ('/caption-preflight/srt-upload-troubleshooting.html#reversed-srt-time','SRT','Separate zero-length subtitles from reversed times','区分零时长和起止时间颠倒的字幕（英文）'),
   ('/caption-preflight/checklist-sample.html#ffprobe-srt-duration','SRT','Compare the final subtitle with the video length from ffprobe','用 ffprobe 核对末条字幕与成片时长（英文）'),
+  ('/tools/ffprobe-chapter-boundary-audit/#m4b-readback-example','M4B','Compare detached chapter metadata with the final M4B audiobook','对照有声书章节元数据与最终 M4B 文件（英文）'),
   ('/caption-preflight/#maximum-duration','SRT','Check how long each subtitle stays on screen','核对每条字幕是否超过最长显示时长（英文）'),
   ('/collections/media/json-feed-release-readback.html','JSON','Check a JSON Feed that skips items or loops','排查 JSON Feed 缺条目或循环翻页（英文）'),
   ('/collections/media/mkv-subtitle-flags-handoff.html','MKV','Check default and forced subtitle flags','检查默认与强制字幕轨标记（英文）'),
