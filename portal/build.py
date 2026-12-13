@@ -645,6 +645,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-11',
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-13',
   'https://kit.chcbz.net/tools/bank-csv-amount-direction-preflight/':'2026-12-13',
+  'https://kit.chcbz.net/tools/catalog-product-page-capture-check/':'2026-12-13',
+  'https://kit.chcbz.net/tools/bin-replenishment-moves/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-13',
   'https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/':'2026-12-07',
