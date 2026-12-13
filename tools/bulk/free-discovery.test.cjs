@@ -1430,6 +1430,19 @@ test('CSV record width counts empty trailing cells and ignores delimiters in dou
   assert.throws(()=>run(id,{data:'A,"unfinished'}),/not closed/);
   assert.throws(()=>run(id,{data:'A,"closed"x'}),/Unexpected text/);
 });
+test('FastCSV diagnostic compares physical and logical positions without counting the tutorial as a run',()=>{
+  const tool=tools.get('csv-record-physical-line-locator');
+  const original='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done\n';
+  const data=original.replace('\n,\n','\n,,extra\n');
+  const where='Record 6 has 3 fields, but first record had 2 fields';
+  for(const sample of [original,data]){
+    assert.equal(tool.isFictionalRun({data:sample.replaceAll('\n','\r\n')}),true);
+  }
+  assert.equal(tool.isFictionalRun({data:data.replace('extra','real')}),false);
+  assert.equal(tool.run({data,where}),tool.run({data,where:'6'}));
+  assert.match(tool.run({data,where}),/line=6 → Source record 4: physical line 6. Fields counted: 3.*\nrecord=6 → Source record 6: physical line 8. Fields counted: 2/);
+  assert.throws(()=>tool.run({data,where:'client.csv: '+where}));
+});
 test('CSV locator compares ambiguous numbers without guessing the parser convention',()=>{
   const tool=tools.get('csv-record-physical-line-locator');
   const data='id,note\n1,"private\ncontinued"\n2,next,extra';

@@ -141,7 +141,8 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   // Keep both interpretations explicit; never extract numbers from arbitrary logs.
   const pair=/^([0-9]{1,7})$/i.exec(lookup);
   const diagnostic=/^Expected [0-9]{1,7} fields? in line ([0-9]{1,7}), saw [0-9]{1,7}\.?$/i.exec(lookup);
-  const compare=pair||diagnostic;
+  const fastCsv=/^Record ([0-9]{1,7}) has [0-9]{1,7} fields?, but first record had [0-9]{1,7} fields?\.?$/i.exec(lookup);
+  const compare=pair||diagnostic||fastCsv;
   const queries=compare?['line='+compare[1],'record='+compare[1]]:
     lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
@@ -187,6 +188,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
   return {results,summary,hasDirective:layout.lineOffset===1,offset};
 }
+const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
 const lineLocatorSample='day,notes\n1,"top\nbottom"\n2,done';
 const offsetLocatorSample='2401,plain row\n2402,another row\n2403,"note starts here\ndiagnostic line inside the note\nnote ends here"\n2406,following row';
 const lineLocatorExcelSample='sep=;\nid;memo\n1;"Example note\ncontinued"\n2;done';
@@ -1235,7 +1237,6 @@ function bankMultiplicity({before,after,dateColumn,amountColumn,memoColumn,delim
   findings.sort((a,b)=>a[0]===b[0]?a[1]-b[1]:a[0]==='before'?-1:1);
   return {rows,bad,findings,lower,higher,equalRepeated,spellingDifferences,spellingOnly};
 }
-const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
 const payoutScopeId='stripe-payout-report-scope-check';
 const payoutScopeSample='automatic_payout_id,balance_transaction_id,currency\npo_KitDemo,txn_KitA,usd\npo_KitOther,txn_KitB,usd\npo_KitDemo,txn_KitC,eur\n,txn_KitD,usd\npo_KitDemo,txn_KitE,usd\npo_KitOther,txn_KitE,usd';
 const payoutCleanSample='automatic_payout_id,balance_transaction_id,currency,gross,fee,net\npo_KitDemo,txn_KitA,usd,100.00,3.00,96.00\npo_KitOther,txn_KitB,usd,500.00,4.00,496.00\npo_KitDemo,txn_KitC,usd,-20.00,-1.25,-18.75';
@@ -2778,7 +2779,7 @@ globalThis.KitPack=[
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,lineLocatorSample,offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
