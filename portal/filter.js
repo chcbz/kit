@@ -100,7 +100,14 @@
    /\b(?:pixels?|px|(?:\d{2,4})?(?:dpi|ppi)|248[01])\b|像素/.test(q)&&
    !/\b(?:bleed|pdf|crop marks|poster)\b|出血|裁切线/.test(q);
  }
+ function redirectSheet(q){
+  return q.length<=240&&/\bshopify\b/.test(q)&&/\bredirects?\b|重定向|跳转/.test(q)&&
+   !/\b(?:conflicts?|conflicting|approval|compare|sign off|shared|one destination|two targets?)\b|冲突|签核|对比|同一目标|多个目标/.test(q)&&
+   (/\b(?:semicolon|semi colon|tab delimited)\b|分号|制表符/.test(q)||
+    (/\b(?:excel|google sheets|spreadsheet|tsv)\b|表格/.test(q)&&/\b(?:loops?|cycles?|chains?|hops?)\b|循环|跳转链|多跳/.test(q)));
+ }
  function redirectChoices(q){
+  if(redirectSheet(q))return false;
   if(!q||q.length>360||!(/\bredirects?\b|重定向|跳转/.test(q)))return false;
   if(/\b(?:one (?:target|destination)|many to one|shared target|fallback|chain|loop)\b|同一目标|多个旧网址|循环/.test(q))return false;
   return (/\bshopify\b/.test(q)&&/\b(?:google sheets|excel|tsv|spreadsheet|conflicting targets?)\b|表格|目标冲突/.test(q))||
@@ -138,6 +145,7 @@
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
   if(cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
+  if(redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
   if(!q||q.length>360)return '';
@@ -206,6 +214,7 @@
    'Run a 7-second subtitle limit against 7,000 and 7,001 ms cues','试用 7 秒上限检查 7,000 和 7,001 毫秒的字幕（英文）',[],cueBoundary],
   ['/caption-preflight/#maximum-duration',
    'Check maximum subtitle duration: 7,000 vs 7,001 ms','核对字幕最长显示时长：7,000 与 7,001 毫秒（英文）',[],cueCeiling],
+  ['/redirect-desk/check.html#paste-csv','Check Shopify redirect loops from Excel or Google Sheets','粘贴 Excel 或 Google 表格，检查 Shopify 跳转循环（英文）',[],redirectSheet],
   ['/redirect-desk/signoff/#run-title',
    'Paste spreadsheet rows and flag competing Shopify redirect targets','粘贴表格，找出 Shopify 同一旧网址的多个跳转目标（英文）',[],redirectChoices],
   ['/print-size-check/#pixel-target',

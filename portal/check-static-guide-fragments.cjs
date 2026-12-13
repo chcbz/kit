@@ -13,7 +13,7 @@ const assert=require('node:assert/strict');
    return r.fulfill({path:process.argv[4]+u.pathname+'index.html',contentType:'text/html'});
   return r.continue();
  });
- for(const lang of ['/','/zh/'])for(const id of ['contact-import','csv-parser-fixtures','windows-zip-names','maximum-duration','ffprobe-srt-duration','reversed-srt-time','m4b-readback-example']){
+ for(const lang of ['/','/zh/'])for(const id of ['paste-csv','contact-import','csv-parser-fixtures','windows-zip-names','maximum-duration','ffprobe-srt-duration','reversed-srt-time','m4b-readback-example']){
   const section=['maximum-duration','ffprobe-srt-duration','reversed-srt-time','m4b-readback-example'].includes(id)?'media':'commerce';
   await p.goto(root+lang+'collections/'+section+'/');
   const a=p.locator('a.guide[href$="#'+id+'"]');

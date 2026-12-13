@@ -207,6 +207,8 @@ def page(lang,selected=None):
   if x.get('guide') and g:
    u=html.escape(link(x)+x['guide'],quote=True)
    guides.append(f'<a class="guide" href="{u}"><small>{idx}</small><span>{g}</span><b aria-hidden="true">↗</b></a>')
+ if selected=='route':
+  guides.append(f'<a class="guide" href="/redirect-desk/check.html#paste-csv"><small>Shopify</small><span>{l("Check Shopify redirect loops from Excel or Google Sheets","粘贴 Excel 或 Google 表格，检查 Shopify 跳转循环（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected in (None,'route') and (OUT/inventory_guide.lstrip('/')).is_file():
   guides.append(f'<a class="guide" href="{inventory_guide}"><small>CSV</small><span>{l("Count, availability, and bin transfer","库存盘点、可售核算和库位补货（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/shopify_write_guide.lstrip('/')).is_file():
@@ -664,7 +666,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/bin-replenishment-moves/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-13',
   'https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/':'2026-12-13',
-  'https://kit.chcbz.net/redirect-desk/':'2026-12-07',
+  'https://kit.chcbz.net/redirect-desk/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/signoff/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-13',

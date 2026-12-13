@@ -26,6 +26,7 @@ const cases=[
  ['media','caption-preflight',['SRT broken emoji','subtitle line break splits emoji','SRT split grapheme','SRT combining mark on next line','Japanese subtitles split emoji'],['SRT 表情符号被拆开','字幕 emoji 换行','字幕组合字符断行','SRT 字素拆分']],
  ['commerce','tools/csv-logical-record-width-review',['Python csv.writer bare CR','CSV export unquoted newline','CSV lineterminator carriage return','CSV export extra rows from newlines'],['CSV 导出回车符','CSV 写入换行符未加引号','CSV 导出换行多出一行']],
  ['print','print-size-check',['A4 2480 or 2481','A4 at 300 dpi','how many pixels for A3','US Letter 300ppi'],['A4需要多少像素','A4 2480还是2481','A3 横版 300dpi']],
+ ['commerce','redirect-desk',['check Shopify redirect loops from Excel','Shopify redirects Google Sheets chain','Shopify redirect semicolon CSV','Shopify TSV redirect cycle'],['从表格粘贴 Shopify 跳转查循环','Shopify 分号 CSV 重定向','Excel Shopify 跳转链'],'/redirect-desk/check.html#paste-csv'],
  ['commerce','redirect-desk/signoff',['paste Shopify redirects from Excel','Shopify redirects Google Sheets','same redirect source two destinations','Shopify redirect conflicting targets'],['Excel 粘贴 Shopify 重定向','同一个旧网址 两个跳转目标','Shopify 重定向目标冲突']],
  ['commerce','tools/csv-multiline-field-roundtrip-review',['CSV parser fixtures','CSV import test files','CSV BOM test cases','CSV test data quoted newlines'],['CSV 解析器测试用例','CSV 导入测试文件','CSV 换行测试数据'],'/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures'],
  ['commerce','tools/csv-multiline-field-roundtrip-review',['compare CSV to pipe delimited export','CSV multiline notes lost on export','TSV export lost line breaks'],['CSV 导出多行备注换行丢失','CSV 转竖线分隔文件核对'],'/tools/csv-multiline-field-roundtrip-review/#mixed-separators'],
@@ -122,6 +123,10 @@ const cases=[
    for(const other of ['A4 PDF bleed 300dpi','A3 出血像素','Pixel 4 screen dpi','A4 margin']){
     await input.fill(other);
     assert(await p.locator('#related-worked-guides a[href$="#pixel-target"]').isHidden(),other);
+   }
+   for(const other of ['Excel redirect loops','Shopify redirect conflicts from Excel','Shopify CSV semicolon inventory','Shopify 跳转表格目标冲突']){
+    await input.fill(other);
+    assert(await p.locator('#related-worked-guides a[href$="#paste-csv"]').isHidden(),other);
    }
    for(const other of ['emoji keyboard broken','SRT time split','split emoji in Excel','字幕翻译']){
     await input.fill(other);
