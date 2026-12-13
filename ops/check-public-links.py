@@ -54,6 +54,7 @@ class Page(HTMLParser):
         self.titles = []
         self.descriptions = []
         self.canonicals = []
+        self.preview = {}
         self.rss_alternates = []
         self.script_hash_policies = []
         self.inline_scripts = []
@@ -76,6 +77,10 @@ class Page(HTMLParser):
             self.rss_alternates.append((attrs.get('href'), (attrs.get('title') or '').strip()))
         if self.in_head and tag == 'meta':
             name, content = (attrs.get('name') or '').lower(), attrs.get('content') or ''
+            prop = (attrs.get('property') or '').lower()
+            key = 'twitter:card' if name == 'twitter:card' else prop
+            if key in ('og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'twitter:card'):
+                self.preview.setdefault(key, []).append(content.strip())
             if (attrs.get('http-equiv') or '').lower() == 'content-security-policy':
                 directives = {}
                 for part in content.split(';'):
@@ -129,6 +134,20 @@ class Page(HTMLParser):
             self.title_parts = None
         if tag == 'head':
             self.in_head = False
+
+    def preview_failures(self, root, url):
+        for key in ('og:type', 'og:title', 'og:description', 'og:url', 'og:image', 'og:image:alt', 'twitter:card'):
+            values = self.preview.get(key, [])
+            if len(values) != 1 or not values[0]:
+                yield 'expected one nonempty ' + key
+            elif key == 'og:url' and values[0] != url:
+                yield 'og:url differs from sitemap URL'
+            elif key == 'og:image':
+                image = urlsplit(values[0])
+                file = (root / unquote(image.path).lstrip('/')).resolve()
+                if (not values[0].startswith(HOST + '/') or image.query or image.fragment
+                        or root not in file.parents or not file.is_file() or not file.stat().st_size):
+                    yield 'missing or invalid same-origin share image'
 
     def inline_hash_failures(self):
         """Check executable inline blocks covered by this site's hash-based meta policies."""
@@ -258,6 +277,8 @@ def main(root):
             key = path + 'index.html' if target.path.endswith('/') else path
             if key in pages:
                 page = pages[key]
+                for reason in page.preview_failures(root, loc.text):
+                    failures.add((key, 0, loc.text or '', reason))
                 if page.canonicals != [loc.text]:
                     failures.add((key, 0, loc.text or '', 'missing, multiple or incorrect sitemap canonical'))
                 if page.noindex:

@@ -1,0 +1,202 @@
+{
+  "/redirect-desk/sku-audit-guide.html": [
+    "Shopify",
+    "Which duplicate SKUs actually need fixing?",
+    "Compare variants before changing identifiers."
+  ],
+  "/print-size-check/asymmetric-bleed-guide.html": [
+    "Print setup",
+    "Uneven bleed? Don’t center the trim by default.",
+    "Calculate each edge separately."
+  ],
+  "/collections/media/adr-point-label-handoff.html": [
+    "Audacity",
+    "Where should the dialogue start?",
+    "Line up three ADR cues and the voice entry."
+  ],
+  "/collections/media/pcm-storage-width.html": [
+    "WAV audio",
+    "Both files say 24-bit. Why is one larger?",
+    "Compare valid bits with storage width."
+  ],
+  "/collections/print/booklet-proof.html": [
+    "Booklet printing",
+    "Will the pages fold in the right order?",
+    "Check the proof before printing the full run."
+  ],
+  "/collections/print/epub-primary-reading-order.html": [
+    "EPUB",
+    "Did the extractor reorder your chapters?",
+    "Compare the output with the EPUB spine."
+  ],
+  "/collections/media/mkv-subtitle-flags-handoff.html": [
+    "Matroska",
+    "Which subtitle track will the player pick?",
+    "Inspect default and forced flags separately."
+  ],
+  "/collections/commerce/refund-and-void-credit-handoff.html": [
+    "Order reconciliation",
+    "A customer refund isn’t a carrier credit.",
+    "Follow the two transactions separately."
+  ],
+  "/collections/print/booklet-creep-proof.html": [
+    "Booklet printing",
+    "Will the inner pages lose more margin?",
+    "Check creep separately from page order."
+  ],
+  "/collections/commerce/split-shipment-invoice-handoff.html": [
+    "Shipping",
+    "Two parcels shipped. Were both recorded?",
+    "Match tracking numbers before comparing charges."
+  ],
+  "/collections/media/vod-package-and-color-handoff.html": [
+    "Video on demand",
+    "A playlist can pass while color tags are wrong.",
+    "Check timing and color independently."
+  ],
+  "/collections/commerce/stock-import-and-lot-delivery.html": [
+    "Inventory",
+    "The balance matches. Did the import work?",
+    "Trace posted movements and shelf life."
+  ],
+  "/collections/print/font-and-spot-plate-handoff.html": [
+    "Print production",
+    "What’s inside the final print PDF?",
+    "Check embedded fonts and spot plates."
+  ],
+  "/collections/commerce/marketplace-listing-before-and-after.html": [
+    "Marketplace listings",
+    "Which fields need fixing before you upload?",
+    "Compare an eBay draft and an Amazon feed report."
+  ],
+  "/collections/print/epub-container-and-isbn-handoff.html": [
+    "EPUB",
+    "Does the book match its distributor record?",
+    "Inspect the package, ISBN and contents."
+  ],
+  "/collections/media/moodle-video-caption-check.html": [
+    "Moodle 4.5",
+    "Can learners turn on your captions?",
+    "Add a WebVTT track and test the student view."
+  ],
+  "/receipt-gap-review/month-end-receipt-exercise.html": [
+    "Bookkeeping",
+    "Which receipts are still missing?",
+    "A reconciliation exercise with an answer key."
+  ],
+  "/collections/commerce/merchant-package-and-offer-readback.html": [
+    "Merchant Center",
+    "Are the shipping and pack fields ready?",
+    "Read back one product’s pack and offer fields."
+  ],
+  "/collections/media/json-feed-release-readback.html": [
+    "JSON Feed",
+    "Will the next page send readers in circles?",
+    "Check pagination and author overrides."
+  ],
+  "/collections/commerce/merchant-price-handoff.html": [
+    "Merchant Center",
+    "Why does checkout show a different price?",
+    "Compare the feed, product page and checkout."
+  ],
+  "/invitations/supplier-sku-review-sample.html": [
+    "Supplier updates",
+    "One SKU update or two conflicting rows?",
+    "Review exact matches, padding and duplicates."
+  ],
+  "/collections/media/scorm-zip-launch-triage.html": [
+    "SCORM",
+    "Why won’t the course ZIP launch?",
+    "Check the manifest, launch path and files."
+  ],
+  "/collections/commerce/woocommerce-csv-update-identity.html": [
+    "WooCommerce",
+    "Which product will this CSV row update?",
+    "Check the ID, SKU and GTIN before importing."
+  ],
+  "/collections/media/portrait-mp4-orientation-handoff.html": [
+    "Portrait MP4",
+    "Is the video stored vertically or just rotated?",
+    "Compare two ffprobe examples."
+  ],
+  "/collections/media/hls-joc-signaling-preview.html": [
+    "HLS audio",
+    "Is Atmos signaled in the playlist?",
+    "Check JOC, not just the audio group."
+  ],
+  "/collections/print/pptx-slide-size-and-notes-preview.html": [
+    "PowerPoint",
+    "Same 16:9 ratio, different slide sizes?",
+    "Compare dimensions before checking notes."
+  ],
+  "/collections/commerce/timesheet-export-discrepancy-preview.html": [
+    "Timesheets",
+    "Same total hours, different invoice lines?",
+    "Separate rounding from billing minimums."
+  ],
+  "/collections/print/iiif-delivered-edge-tile-preview.html": [
+    "IIIF images",
+    "How wide should the last tile be?",
+    "Compare the declared grid with delivered pixels."
+  ],
+  "/collections/print/two-up-scan-slot-preview.html": [
+    "Two-up scanning",
+    "Five scans. Three pages. One swapped pair.",
+    "Read back the left and right slots."
+  ],
+  "/collections/print/pdf-flatten-field-readback.html": [
+    "PDF forms",
+    "Did the filled text survive flattening?",
+    "A field count of zero isn’t enough."
+  ],
+  "/collections/commerce/parcel-weight-unit-preview.html": [
+    "Shipping",
+    "What changed after converting kg to lb?",
+    "Compare the quoted and billed weights."
+  ],
+  "/collections/commerce/shopify-discount-code-triage.html": [
+    "Shopify",
+    "Why won’t the discount code apply?",
+    "Trace one cart through checkout."
+  ],
+  "/collections/commerce/magento-website-assignment-preview.html": [
+    "Magento",
+    "Which websites received your catalog?",
+    "Review product assignments against the export."
+  ],
+  "/collections/commerce/localization-export-handoff.html": [
+    "Localization",
+    "What can go wrong in a translation export?",
+    "Check XLIFF approvals and Gettext plurals."
+  ],
+  "/invitations/npm-package-file-handoff.html": [
+    "npm",
+    "Did the package ship the files you built?",
+    "Inspect the tarball, not the working folder."
+  ],
+  "/collections/media/gif-loop-playback-troubleshooting.html": [
+    "GIF playback",
+    "Why does this GIF keep looping?",
+    "Check the file before blaming the viewer."
+  ],
+  "/collections/print/pdf-reorder-label-proof.html": [
+    "PDF production",
+    "You moved the pages. Did the labels follow?",
+    "Compare sheet labels with page positions."
+  ],
+  "/collections/commerce/pwa-open-with-handoff.html": [
+    "Web apps",
+    "The file imports. Why is “Open with” missing?",
+    "Separate the file picker from PWA registration."
+  ],
+  "/caption-preflight/srt-delivery-student.html": [
+    "SRT worksheet",
+    "Can you sign off these captions?",
+    "Compare two drafts for reading speed and gaps."
+  ],
+  "/collections/commerce/r-read-csv-duplicate-column-names.html": [
+    "R · read.csv",
+    "Why does Amount.2 come before Amount.1?",
+    "Reproduce name repair with a duplicate CSV header."
+  ]
+}
