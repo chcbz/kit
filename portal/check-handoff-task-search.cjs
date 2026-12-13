@@ -19,7 +19,10 @@ const cases=[
  ['commerce','tools/csv-import-header-collision-review',[
    'readr duplicate column names','readr name_repair unique','Power Query duplicate column names','Power Query renamed headers'
  ],['readr 列名重复','Power Query 重复列名','Power Query 表头自动改名']],
- ['print','tools/geojson-antimeridian-bbox-readback',['STAC Item Search across the antimeridian','STAC wrapped bbox'],['STAC 跨日界线检索','STAC 边界框 跨日期变更线']]
+ ['print','tools/geojson-antimeridian-bbox-readback',['STAC Item Search across the antimeridian','STAC wrapped bbox'],['STAC 跨日界线检索','STAC 边界框 跨日期变更线']],
+ ['commerce','tools/bigquery-ndjson-physical-record-review',
+  ['JSONL truncated last line','NDJSON missing records','JSON Lines incomplete export','JSONL record count mismatch','BigQuery NDJSON invalid last line','partial JSONL billing export'],
+  ['JSONL 最后一行被截断','NDJSON 导出不完整','JSON Lines 记录数不符','JSONL 缺失记录']]
 ];
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
@@ -50,6 +53,7 @@ const cases=[
    for(const query of (prefix==='/'?en:zh)){
     await input.fill(query);
     const first=await p.locator('.grid [data-tool]:visible').evaluateAll(a=>a[0]?.dataset.tool||'none');
+    if(slug==='tools/bigquery-ndjson-physical-record-review')assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/'+slug+'/#billing-log-completeness');
     if(query.startsWith('STAC '))assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/'+slug+'/#split-bbox');
     n++;if(first!==slug)miss.push([route,query,first]);
    }
@@ -74,6 +78,10 @@ const cases=[
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);
+   }
+   for(const other of ['JSON truncated last line','CSV missing records','JSONL schema validation']){
+    await input.fill(other);
+    assert(await p.locator('#related-worked-guides a[href$="#billing-log-completeness"]').isHidden(),other);
    }
    await input.fill('FastCSV record number line number');
    assert.equal(await p.locator('.grid [data-tool]:visible').first().getAttribute('data-tool'),'tools/csv-record-physical-line-locator');

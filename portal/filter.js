@@ -65,6 +65,8 @@
   if(/\bsqlite3?\b/.test(q)&&/\b(?:wrong columns?|(?:header|column) order|columns? by name|match by name|swapped columns?)\b|列顺序|列错位|错列|按列名/.test(q))return 'order';
   return '';
  }
+ const incompleteJsonLines=q=>q.length<=360&&/\b(?:jsonl|ndjson|json lines)\b/.test(q)&&
+   /\b(?:(?:truncated|invalid|incomplete) (?:last |final )?(?:line|record|export|file)|(?:last|final) (?:line|record) (?:is )?(?:invalid|truncated|incomplete)|missing (?:records|rows|lines)|partial (?:(?:jsonl|ndjson|json lines) )?(?:billing )?export|(?:record|line|row) count mismatch)\b|最后一行.{0,4}(?:截断|不完整|无效)|导出不完整|记录数不符|缺失记录/.test(q);
  const stacDateline=q=>q.length<=360&&/\bstac\b/.test(q)&&
    /\b(?:bbox|bounding box|item search)\b|边界框|检索/.test(q)&&
    /\b(?:antimeridian|date ?line|wrapped bbox)\b|日界线|日期变更线/.test(q);
@@ -102,6 +104,7 @@
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
    return 'tools/gltf-required-extension-receiver-check';
   if(placementAngle(q))return 'tools/pcb-placement-coordinate-readback';
+  if(incompleteJsonLines(q))return 'tools/bigquery-ndjson-physical-record-review';
   if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
@@ -256,6 +259,9 @@
     /\b(?:stuck|stalls?|stalled|hangs?)\b|卡住|卡在/.test(q)&&
     /\b(?:saving|continue|review)\b|保存|继续|审核/.test(q)&&
     /\b(?:retest|reproduce|report|evidence)\b|复测|复现|报告|证据/.test(q)],
+  ['/tools/bigquery-ndjson-physical-record-review/#billing-log-completeness',
+   'Compare a truncated JSONL export with a complete file and a manifest count','对照 JSONL 截断样例、完整文件与清单记录数（英文）',
+   [],incompleteJsonLines],
   ['/tools/geojson-antimeridian-bbox-readback/#split-bbox',
    'STAC Item Search: split a dateline bbox and merge the two result sets','STAC 跨日界线检索：拆分边界框，合并两组结果（英文）',
    [],stacDateline],

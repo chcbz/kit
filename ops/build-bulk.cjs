@@ -602,6 +602,8 @@ function page(t,theme,category,bundle,runner){
   if(t.id==='clip-subtitle-extract')t={...t,title:'Trim an SRT File to a Video Clip',
     desc:'Enter the start and end of one continuous clip, then download an SRT that starts at the clip’s zero point. No video processing or subtitle upload.'};
   if(t.id==='geojson-antimeridian-bbox-readback')t={...t,title:'GeoJSON bbox splitter for STAC: crossing the antimeridian'};
+  if(t.id==='bigquery-ndjson-physical-record-review')t={...t,title:'BigQuery JSONL and NDJSON checker',
+    desc:'Find invalid lines or a cut-off last record. Compare up to 1,200 objects with a manifest count. No upload or schema validation.'};
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
