@@ -15,16 +15,34 @@
   #artwork-title{font-size:1.18rem}
   #artwork .input-actions :is(.file,.sample-link){min-height:44px}
 }
+#artwork.drag-over{outline:3px dashed #793f26;outline-offset:-4px;background:#fff5df}
+#artwork-file-status:empty{display:none}
+#artwork #pair-tip{font-size:.9rem;margin:12px 0 0}
+#artwork #dims{margin-top:6px}
+main[data-kit-id="print-size-check"]>.hero{padding-block:16px 2px}
+@media(max-width:550px){
+ main[data-kit-id="print-size-check"]>header,.hero .kicker,.drop-tip{display:none}
+ main[data-kit-id="print-size-check"]>.hero{padding:2px 0 0}
+ .hero h1{font-size:1.85rem}
+ .hero p{font-size:.92rem}
+ #artwork{margin-top:8px;padding:12px}
+ #artwork-title+p{font-size:.9rem;margin:4px 0 8px}
+ #artwork .input-actions :is(.file,.sample-link){font-size:.88rem;padding:10px 8px;min-height:44px}
+ #artwork #dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+ #dims b{display:none}
+ #dims :is(input,select,button){box-sizing:border-box;width:100%;max-width:none;min-height:44px;font-size:1rem}
+ #dims button{padding-inline:4px}
+}
 </style>
-<style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}.input-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.sample-link{display:inline-block;font:inherit;font-weight:620;padding:8px 13px;border:1px solid #9f9788;border-radius:7px;color:inherit;text-decoration:none}</style><script defer src="calc.js?v=frame-gap1"></script><script defer src="ui.js?v=frame-gap3"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=print-ga4-only1"></script><link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Print and design","item":"https://kit.chcbz.net/collections/print/"},{"@type":"ListItem","position":3,"name":"Print Size Check","item":"https://kit.chcbz.net/print-size-check/"}]}</script></head><body><main data-kit-id="print-size-check">
+<style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}.input-actions{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.sample-link{display:inline-block;font:inherit;font-weight:620;padding:8px 13px;border:1px solid #9f9788;border-radius:7px;color:inherit;text-decoration:none}</style><script defer src="calc.js?v=frame-gap1"></script><script defer src="ui.js?v=artwork-drop1"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=print-ga4-only1"></script><link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Print and design","item":"https://kit.chcbz.net/collections/print/"},{"@type":"ListItem","position":3,"name":"Print Size Check","item":"https://kit.chcbz.net/print-size-check/"}]}</script></head><body><main data-kit-id="print-size-check">
 <header><a href="/">CHCBZ / KIT</a><span>PRINT STUDIO / 01</span></header><link rel="stylesheet" href="crop.css?v=frame-preview1">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/print/">Print and design</a></li><li aria-current="page">Print Size Check</li></ol></nav>
 <section class="hero"><div class="kicker">PHOTO &amp; ARTWORK PREFLIGHT</div><h1>How large can this image print?</h1><p>Compare effective PPI, crop and borders before printing or framing.</p></section>
-<section class="card no-print" id="artwork" aria-labelledby="artwork-title"><h2 id="artwork-title">Start with your artwork</h2><p>JPEG, PNG or WebP up to 25 MiB. No upload.</p>
+<section class="card no-print" id="artwork" aria-labelledby="artwork-title"><h2 id="artwork-title">Start with your artwork</h2><p><span class="drop-tip">Drop one file here. </span>JPEG, PNG or WebP · 25 MiB max · No upload.</p>
 <div class="input-actions"><label class="file">Choose artwork <input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label><a id="sample" class="sample-link" href="?example=frame-crop#result" target="_blank" rel="noopener noreferrer" aria-describedby="sample-entry-note">Try sample</a><span id="artwork-file-status" class="muted" role="status"></span></div>
-<p class="muted">Checking a collection? <a id="collection-start" href="collection-guide-sample.html#worksheet-brief" target="_blank" rel="noopener noreferrer">Open the free collection worksheet (new tab)</a>. Check dimensions for up to 50 artworks without uploading images.</p>
-<p id="pair-tip">Have the dimensions? Paste <strong>3600 × 4800 px</strong> into Width and leave Height blank, or enter each side separately.</p>
+<p id="pair-tip">Or paste <strong>3600 × 4800</strong> in Width.</p>
 <form id="dims" novalidate aria-describedby="trim-input-note"><label>Width (pixels)<input id="width" type="text" inputmode="numeric" placeholder="3600" aria-describedby="pair-tip trim-input-note error" required></label><b aria-hidden="true">×</b><label>Height (pixels)<input id="height" type="text" inputmode="numeric" placeholder="4800" aria-describedby="trim-input-note error" required></label><label>Target PPI<select id="minimum" aria-describedby="artwork-ppi-tip"><option selected>300</option><option>360</option><option>720</option><option>240</option><option>150</option></select></label><button>Check sizes</button></form><p role="alert" id="error" class="err"></p>
+<p class="muted">Checking a collection? <a id="collection-start" href="collection-guide-sample.html#worksheet-brief" target="_blank" rel="noopener noreferrer">Open the free collection worksheet (new tab)</a>. Check dimensions for up to 50 artworks without uploading images.</p>
 <p id="poster-target-entry" class="muted" hidden>Started with a 36 × 48 in target and 150 image PPI. Add your own artwork or dimensions and change the PPI if your lab specifies a different minimum.</p>
 <p id="trim-input-note"><strong>Bleed or crop marks?</strong> Enter only the pixels inside the final cut lines.</p>
 <details id="print-inch-example"><summary>How big can I print a 3600 × 4800 pixel image?</summary>

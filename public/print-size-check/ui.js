@@ -452,8 +452,31 @@ $('opening-clear').onclick=()=>{
   opening=null;$('opening-error').textContent='';$('status').textContent='';
   render(w,h,source,sample);
 };
-$('file').onchange=async e=>{
-  const file=e.target.files[0],trusted=e.isTrusted;if(!file)return;
+$('file').onchange=e=>openArtwork(e.target.files[0],e.isTrusted);
+const artworkZone=$('artwork');
+function hasFiles(event){return event.dataTransfer?.types.includes('Files');}
+artworkZone.addEventListener('dragover',event=>{
+  if(!hasFiles(event))return;
+  event.preventDefault();
+  event.dataTransfer.dropEffect='copy';
+  artworkZone.classList.add('drag-over');
+});
+artworkZone.addEventListener('dragleave',event=>{
+  if(!artworkZone.contains(event.relatedTarget))artworkZone.classList.remove('drag-over');
+});
+artworkZone.addEventListener('drop',event=>{
+  artworkZone.classList.remove('drag-over');
+  if(!hasFiles(event))return;
+  event.preventDefault();
+  const files=event.dataTransfer.files;
+  if(files.length!==1){
+    artworkStatus.textContent='Drop just one image at a time. No artwork was replaced.';
+    return;
+  }
+  openArtwork(files[0],event.isTrusted);
+});
+async function openArtwork(file,trusted){
+  if(!file)return;
   const id=reset();setArtworkReading(id);$('file').value='';let url;
   $('width').value=$('height').value='';
   const focusFromArtwork=()=>trusted&&(document.activeElement===document.body||
@@ -472,7 +495,7 @@ $('file').onchange=async e=>{
     $('error').textContent=err.message;
     if(focusFromArtwork())$('error').focus();
   }}finally{if(pendingImage===id)setArtworkReading(null);if(url)URL.revokeObjectURL(url);}
-};
+}
 $('copy').onclick=async()=>{
   const version=guideVersion, value=guide;
   if(!value)return;
