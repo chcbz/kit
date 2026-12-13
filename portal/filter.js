@@ -134,6 +134,8 @@
  const pipeHeader=q=>q==='psv'||pipeFile(q)&&
   /\b(?:headers?|column names?|duplicate columns?|one column|single column)\b|表头|列名|只有一列/.test(q);
  const cueLookup=q=>q.length<=180&&/\b(?:getcuebyid|get cue by id)\b/.test(q);
+ const mixedIdml=q=>q.length<=180&&/\b(?:idml|indesign)\b|(?:idml|indesign)[\u3400-\u9fff]/.test(q)&&
+  /\b(?:(?:mixed|different|multiple|list|count|all) page sizes?|page size (?:list|inventory))\b|不同页(?:面)?尺寸|混合尺寸|页面尺寸列表|多种页面尺寸/.test(q);
  const readingBudget=q=>timedText(q)&&
   /\b(?:cps|reading speed|characters per second|too fast to read|character budget)\b|每秒(?:字符|字)数?|阅读速度|读速|来不及读|读不完/.test(q)&&
   !/\b(?:ass|ssa|vtt|webvtt|ttml|convert|player|playback)\b|转换|播放器/.test(q);
@@ -177,6 +179,7 @@
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
+  if(mixedIdml(q))return 'tools/idml-document-page-size-review';
   if(pipePosition(q))return 'tools/csv-record-physical-line-locator';
   if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
   if(cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
@@ -419,6 +422,8 @@
     /\b(?:quoted tabs?|tabs? inside (?:a |the )?quoted (?:field|cell|note))\b/.test(q)&&
     /\b(?:clipboard|paste\w*|preview\w*|delimit\w*|split\w*|misread\w*|tsv)\b/.test(q)||
     /引号.{0,10}(?:制表符|\btab\b)/.test(q)&&/错列|分隔|拆列|剪贴板|粘贴|\btsv\b/.test(q))],
+  ['/collections/print/epub-container-and-isbn-handoff.html#mixed-idml-page-sizes',
+   'List the page sizes in an IDML before choosing a reference','先查看 IDML 中的不同页面尺寸与对应位置（英文）',[],mixedIdml],
   ['/tools/idml-document-page-size-review/#read-idml-page-bounds',
    'Read page width and height from IDML without opening InDesign','不用打开 InDesign，读取 IDML 页面的宽度与高度（英文）',
    [],q=>/\bidml\b/.test(q)&&/\b(?:page (?:bounds|size|dimensions)|geometricbounds)\b|页面尺寸|页尺寸|页面宽高/.test(q)&&

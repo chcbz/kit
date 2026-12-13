@@ -8,6 +8,7 @@ const cases=[
  ['commerce','tools/csv-identifier-roundtrip-review',['Excel scientific notation CSV','CSV scientific notation IDs','Excel changed my long ID','Excel 15 digit limit'],['Excel 长编号变成科学计数法','Excel 超过15位变成0','CSV 科学计数法']],
  ['commerce','tools/json-binary64-integer-precision-review',['JSON.parse changes large numbers','JSON.parse rounds long IDs','JSON integer precision loss','JSON.parse 9007199254740993'],['JSON.parse 大整数精度丢失','JSON 长整型丢失精度','JSON 长数字被舍入']],
  ['print','tools/pdf-production-box-audit',['PDF bleed 3mm','Is 8.5 pt enough for 3 mm of PDF bleed','pdfinfo BleedBox in millimetres'],['PDF 出血 3毫米','PDF 8.5pt 出血够不够','pdfinfo 出血框 毫米']],
+ ['print','tools/idml-document-page-size-review',['InDesign mixed page sizes','IDML page size inventory','list page sizes IDML'],['IDML 页面尺寸列表','InDesign 不同页面尺寸','IDML混合尺寸'],'/collections/print/epub-container-and-isbn-handoff.html#mixed-idml-page-sizes'],
  ['media','caption-preflight',['SRT CPS calculator','subtitles too fast to read','caption characters per second','SRT reading speed'],['字幕每秒字符数','字幕读不完','SRT 字幕阅读速度'],'/caption-preflight/checklist-sample.html#cps-character-budget'],
  ['media','caption-preflight',['9:16 SRT safe zone preview','vertical video captions covered by controls','Reels subtitles hidden behind buttons'],['竖屏字幕安全区','短视频字幕被挡住','9:16 字幕预览'],'/caption-preflight/checklist-sample.html#burned-in-shorts'],
  ['media','caption-preflight',['SRT blinking between captions','SRT touching cues vs short gaps'],['SRT 字幕闪烁 短间隙','字幕时间轴 0 毫秒间隙']],
@@ -101,21 +102,21 @@ const cases=[
    await input.fill('BigQuery NDJSON physical record review');
    assert.equal(await p.locator('.grid [data-tool]:visible').first().getAttribute('data-tool'),'tools/bigquery-ndjson-physical-record-review');
    for(const [query,wrong] of [
-    ['STAC Item Search datetime',cases[2][1]],
-    ['Excel hardware serial number',cases[0][1]],
-    ['CSV duplicate header',cases[1][1]],
-    ['GeoJSON split line at antimeridian',cases[2][1]],
-    ['SVG bounding box scientific notation',cases[2][1]],
-    ['JSON decimal precision loss',cases[4][1]],
-    ['JSON schema integer rounding',cases[4][1]],
-    ['JSON.parse syntax error',cases[4][1]],
-    ['CSV integer precision loss',cases[4][1]],
-    ['video flickering during export',cases[6][1]],
-    ['Power Query duplicate rows',cases[8][1]],
-    ['readr duplicate values',cases[8][1]],
-    ['GLB required texture size',cases[7][1]],
-    ['KTX2 textures size',cases[7][1]],
-    ['MeshoptDecoder npm version',cases[7][1]]
+    ['STAC Item Search datetime','tools/geojson-antimeridian-bbox-readback'],
+    ['Excel hardware serial number','tools/excel-date-system-serial-readback'],
+    ['CSV duplicate header','tools/csv-saved-mapping-header-review'],
+    ['GeoJSON split line at antimeridian','tools/geojson-antimeridian-bbox-readback'],
+    ['SVG bounding box scientific notation','tools/geojson-antimeridian-bbox-readback'],
+    ['JSON decimal precision loss','tools/json-binary64-integer-precision-review'],
+    ['JSON schema integer rounding','tools/json-binary64-integer-precision-review'],
+    ['JSON.parse syntax error','tools/json-binary64-integer-precision-review'],
+    ['CSV integer precision loss','tools/json-binary64-integer-precision-review'],
+    ['video flickering during export','caption-preflight'],
+    ['Power Query duplicate rows','tools/csv-import-header-collision-review'],
+    ['readr duplicate values','tools/csv-import-header-collision-review'],
+    ['GLB required texture size','tools/gltf-required-extension-receiver-check'],
+    ['KTX2 textures size','tools/gltf-required-extension-receiver-check'],
+    ['MeshoptDecoder npm version','tools/gltf-required-extension-receiver-check']
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);

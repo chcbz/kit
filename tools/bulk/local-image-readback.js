@@ -58,6 +58,7 @@
       const value=await tool.readLocal(file,()=>token!==version,memberPath?.value);
       if(token!==version)return;
       capture.value=value;
+      picker.dispatchEvent(new Event('kit:local-loaded'));
       status.textContent='Local structure loaded. Select Run to review the findings.';
     }catch(error){if(token===version)status.textContent=error.message;}
     finally{if(token===version){run.disabled=false;for(const demo of demos)demo.disabled=false;}}
