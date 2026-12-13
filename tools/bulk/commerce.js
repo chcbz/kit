@@ -146,6 +146,9 @@ const gtinSource='SKU,GTIN\nDEMO-001,01234565\nDEMO-002,4006381333931\nDEMO-003,
 const gtinExport='Variant SKU,Variant Barcode\nDEMO-002,\nDEMO-001,1234565\nDEMO-004,\nDEMO-003,84878490002.0';
 const gtinRepaired='Variant SKU,Variant Barcode\nDEMO-002,4006381333931\nDEMO-001,01234565\nDEMO-004,\nDEMO-003,084878490002';
 const gtinNoColumn='SKU,Title\nDEMO-001,Demo one\nDEMO-002,Demo two\nDEMO-003,Demo three\nDEMO-004,Demo four';
+const stockSyncSource='SKU,GTIN\nW-17,036000291452\nW-18,4006381333931';
+const stockSyncControl='Barcode,Variant SKU\n4006381333931,W-18\n036000291452,W-17';
+const stockSyncChanged=stockSyncControl.replace('036000291452,W-17','36000291452,W-17');
 const gtinNorm=value=>String(value??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const gtinSharingSample='sku,gtin\nSample-A,036000291452\nSample-B,00036000291452\nSample-Case,10036000291459\nSample-Blank,\nSample-Invalid,3600029145';
 const gtinSharingControl=gtinSharingSample.replace('Sample-B,00036000291452','Sample-B,4006381333931').replace('\nSample-Blank,\nSample-Invalid,3600029145','');
@@ -276,11 +279,16 @@ tool('catalog-gtin-export-preservation-review','Catalog GTIN preservation across
 Object.assign(pack.at(-1),{
   evidence:['https://github.com/MahoCommerce/maho/issues/2038','https://github.com/storytold/gridcraft/issues/1808','https://github.com/openotas/catalog-relay/discussions/1'],
   repairedExport:gtinRepaired,missingColumnExport:gtinNoColumn,
+  quickDemos:{
+    stockSyncControl:{source:stockSyncSource,exported:stockSyncControl},
+    stockSyncChanged:{source:stockSyncSource,exported:stockSyncChanged}
+  },
+  demoReplacePrompt:'Replace both CSV inputs with the fictional barcode sample?',
   holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{source:'original catalog CSV',exported:'exported catalog CSV'},
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
   examplePeerNotice:'The untouched fictional CSV was cleared. Supply its real counterpart before comparing.',
   validateCsvFile:(key,value)=>gtinSnapshot(value,key),
-  isFictionalField(key,value){return (key==='source'?[gtinSource]:[gtinExport,gtinRepaired,gtinNoColumn]).includes(gtinNorm(value));},
+  isFictionalField(key,value){return (key==='source'?[gtinSource,stockSyncSource]:[gtinExport,gtinRepaired,gtinNoColumn,stockSyncControl,stockSyncChanged]).includes(gtinNorm(value));},
   clearExamplePeersWhen(key,value){return !this.isFictionalField(key,value);},
   isFictionalRun({source,exported}){return this.isFictionalField('source',source)&&this.isFictionalField('exported',exported);},
   reviewCsv(input){return ['source_line,export_line,issue_code',...gtinExportAudit(input).issues.map(([l,r,c])=>[l||'',r||'',c].join(','))].join('\r\n')+'\r\n';}

@@ -29,7 +29,7 @@ const mixed = header+Array.from({length:500}, (_,i) => '/test-old-'+i+',/test-ne
         await page.locator('#revision-only-fallback').waitFor();
         await page.locator('#revision-preflight-run').click();
       }, '#revision-review-scope', '#revision-review-link'],
-      ['signoff/', async () => file('#source', mixed), '#review-limit-reason', '#review-counts button:has-text("Open inquiry with these counts")'],
+      ['signoff/', async () => file('#source', mixed), '#review-limit-reason', '#review-link'],
     ];
     for (const [path, setup, scope, link] of paths) {
       await page.goto(origin+'/redirect-desk/'+path);

@@ -1,7 +1,7 @@
 'use strict';
 (() => {
   const el=id=>document.getElementById(id), max=2*1024*1024, shown=80;
-  let generation=0, report=[],offset=0, active=null, revisionFindings=[];
+  let generation=0, report=[],offset=0, active=null, revisionInput=null, revisionFindings=[];
   const scopeLink=el('revision-review-link');
   const setScopeCounts=window.KitReviewCounts(el('revision-review-counts'),{inquiryLink:scopeLink});
   const filesSelected=()=>['baseline','revision'].some(id=>el(id).files.length);
@@ -31,10 +31,12 @@
   }
   function clear() {
     const version=++generation;
+    revisionInput=null;
     clearRevisionCheck();
     renderCoverage(null);
     el('revision-preflight').hidden=true;
     el('revision-preflight-jump').hidden=true;
+    el('revision-only-fallback').hidden=true;
     report=[];offset=0;active=null;el('review-filter').value='all';for(const id of ['narrowed','introduced']){el(id).hidden=true;el(id).textContent='';}el('results').hidden=true;el('rows').replaceChildren();
     el('error').textContent='';el('status').textContent='';
     el('save-filtered').hidden=true;
@@ -48,9 +50,13 @@
   }
   const normalize=text=>text.replace(/\r\n?/g,'\n').trim();
   const {conflictSamples}=RedirectQA;
+  // Exact contents of the two downloadable rug maps in the merchant handoff.
+  const rugRevised='Redirect from,Redirect to\n/old-rug,/products/rug';
+  const rugOriginal=rugRevised+'\n/old-rug,/collections/rugs';
   const firstImport='Redirect from,Redirect to\n/older-guide,/help/setup\n/old-faq,/help/faq';
   const appendImport=firstImport+'\n/older-guide,/help/setup';
-  const examples=[[RedirectQA.sample,RedirectQA.reviewedSample],conflictSamples,[firstImport,appendImport]].map(pair=>pair.map(normalize));
+  const examples=[[RedirectQA.sample,RedirectQA.reviewedSample],conflictSamples,[rugOriginal,rugRevised],[firstImport,appendImport]]
+    .map(pair=>pair.map(normalize));
   function isExamplePair(before,after){
     const a=normalize(before), b=normalize(after);
     return examples.some(([original,revised])=>(a===original&&b===revised)||(a===revised&&b===original));
@@ -61,6 +67,7 @@
   function render(before,after,example=false,initialFilter='all',reversed=false,coverage=null) {
     const {baseline,revision,rows}=RedirectQA.compare(...(reversed?[after,before]:[before,after]),true);
     active={before,after,example,reversed,coverage};offset=0;
+    revisionInput=after;
     clearRevisionCheck();
     el('revision-preflight').hidden=reversed;
     el('revision-preflight-jump').hidden=reversed;
@@ -125,8 +132,12 @@
     const third=el('approved-inventory').files?.[0];
     el('status').textContent='Reading the selected files locally…';
     try{
-      const inputs=await Promise.all([read(a,'Baseline'),read(b,'Revised map'),third?read(third,'Approved inventory'):null]);
+      const reads=await Promise.allSettled([read(a,'Baseline'),read(b,'Revised map'),third?read(third,'Approved inventory'):null]);
       if(version===generation){
+        if(reads[1].status==='fulfilled')revisionInput=reads[1].value;
+        const unread=reads.find(result=>result.status==='rejected');
+        if(unread)throw unread.reason;
+        const inputs=reads.map(result=>result.value);
         const fictional=isExamplePair(...inputs);
         const coverage=third?RedirectQA.requiredCoverage(inputs[2],inputs[0],inputs[1]):null;
         render(inputs[0],inputs[1],fictional,'all',false,coverage);
@@ -135,7 +146,14 @@
           page.dispatchEvent(new Event('kit:real-tool-run'));
         }
       }
-    }catch(error){if(version===generation){el('status').textContent='';el('error').textContent=error.message;}}
+    }catch(error){
+      if(version!==generation)return;
+      el('status').textContent='';el('error').textContent=error.message;
+      if(revisionInput!==null){
+        el('revision-preflight').hidden=false;
+        el('revision-only-fallback').hidden=false;
+      }
+    }
   });
   function showExample(conflicts, interactive=false){
     clear();
@@ -157,11 +175,11 @@
     if(active?.coverage&&!active.reversed)download(active.coverage.details,'approved-redirect-coverage.csv',RedirectQA.coverageReport);
   });
   el('revision-preflight-run').addEventListener('click',()=>{
-    if(!active||active.reversed||el('revision-preflight').hidden)return;
+    if(revisionInput===null||active?.reversed||el('revision-preflight').hidden)return;
     clearRevisionCheck();
-    const fictional=active.example||isFictionalRevision(active.after),notice=el('revision-preflight-status');
+    const fictional=active?.example||isFictionalRevision(revisionInput),notice=el('revision-preflight-status');
     let checked;
-    try{checked=RedirectQA.check(active.after);}
+    try{checked=RedirectQA.check(revisionInput);}
     catch(error){notice.textContent='Could not check the revised file: '+error.message;return;}
     const {count,issues}=checked,{affected,incomplete,pilotFits,reasons}=RedirectQA.reviewScope(count,issues);
     const records=n=>n===1?' record':' records';
@@ -181,7 +199,8 @@
     setScopeCounts(count,affected,!pilotFits,incomplete>0);
   });
   el('revision-preflight-save').addEventListener('click',()=>{
-    if(active&&!active.reversed)download(revisionFindings,'revised-redirect-findings.csv',RedirectQA.report);
+    if(revisionInput!==null&&!active?.reversed&&!el('revision-preflight').hidden)
+      download(revisionFindings,'revised-redirect-findings.csv',RedirectQA.report);
   });
   el('save-source-records').addEventListener('click',()=>{
     download(selectedRows(el('review-filter').value),'redirect-comparison-source-records.csv',RedirectQA.compareSourceReport);
