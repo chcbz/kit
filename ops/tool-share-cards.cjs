@@ -1,6 +1,8 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ 'mp4-tkhd-display-dimension-readback':['MP4 / tkhd','Why is the track wider?','1920 coded','1920.5 declared','The track header adds half a pixel before rotation.','Declared minus coded: width +0.5, height 0.'],
+ 'wcag-placeholder-alpha-contrast-readback':['CSS / ::placeholder','Does the placeholder reach 4.5:1?','50% opacity','2.23:1','64% black on white, then 50% placeholder opacity.','Modeled contrast: 2.233884:1 (display rounded).'],
  'clip-subtitle-extract':['SRT clip','Where does the first cue land?','11–13 s','0–1 s','A 12–19 s clip trims the cue and resets its clock.','00:00:00,000 --> 00:00:01,000\nOpening line.','worked-example'],
  'pdf-production-box-audit':['PDF page boxes','How far is bleed from trim?','Four edges','9 pt each','The BleedBox extends ⅛ inch past each trim edge.','Trim-to-bleed L/B/R/T: 9 / 9 / 9 / 9 pt'],
  'webvtt-cue-identifier-uniqueness-review':['WebVTT','Which cue ID repeats?','Line 3: intro','Line 7: intro','Two different captions use the same identifier.','Line 7 repeats the identifier first used at line 3.'],
