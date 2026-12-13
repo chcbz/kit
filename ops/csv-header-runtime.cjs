@@ -89,4 +89,15 @@ function sqliteRuntime(source){
   ],'  {id:sqliteMapId,');
 }
 
-module.exports={sqliteId,sqliteRuntime,roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};
+const directionId='bank-csv-amount-direction-preflight';
+function directionRuntime(source){
+  return projectRuntime(source,directionId,'csv-bank-date-order-preflight',[
+    ...csvCommon,
+    ['const amountFormatLabels=','function amountTextIssue('],
+    ['const directionId=','function isCalendarDate('],
+    ['function bankCentsReader(','function readMonthlyShift('],
+    ['function monthShiftSigned(','const bankCutoffId='],
+  ],'  {id:directionId,');
+}
+
+module.exports={directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};

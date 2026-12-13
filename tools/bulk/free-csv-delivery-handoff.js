@@ -926,6 +926,7 @@ const directionId='bank-csv-amount-direction-preflight';
 const directionSample='memo;amount;type\n"Fictional\npurchase";42,33;Debit\nFictional deposit;1200,00;Credit';
 const directionFixtureInput={data:directionSample,amount:'amount',direction:'type',outflow:'Debit',inflow:'Credit',
   delimiter:'semicolon',decimal:'comma',mode:'magnitude'};
+const signedDirectionInput={...directionFixtureInput,mode:'signed',data:directionSample.replace(';42,33;Debit',';-42,33;Debit')};
 const directionLabels={...amountFormatLabels,unknown_direction:'direction is not one of the configured labels',
   missing_direction:'direction is blank',signed_magnitude:'magnitude-only input must not have a plus or minus sign',
   conflicting_sign:'amount sign disagrees with the configured direction'};
@@ -2974,7 +2975,9 @@ globalThis.KitPack=[
      f('outflow','Exact label that decreases the account balance','Debit'),f('inflow','Exact label that increases the account balance','Credit'),
      f('delimiter','CSV separator','semicolon'),f('decimal','Amount decimal mark','comma'),f('mode','How amounts are recorded','magnitude')],
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,directionSample),
+   quickDemos:{directionUnsigned:directionFixtureInput,directionSigned:signedDirectionInput,
+     directionConflict:{...directionFixtureInput,mode:'signed'}},
+   isFictionalRun:({data})=>csvSampleMatch(data,directionSample,signedDirectionInput.data),
    fixtureExpected(){
      const {checked,net,asWritten,findings,signedRows}=directionAmounts(directionFixtureInput);
      return {fixture:'fictional-direction.csv',separator:';',decimal_mark:',',logical_data_records:checked,

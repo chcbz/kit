@@ -222,7 +222,7 @@
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#ordered-csv-headers','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#reproduce','#papaparse-transform-header-suffix','#sqlite-join-output','#db4s-csv-column-order','#tabularis-csv-suffix'],
     'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
-    'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
+    'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#amount-direction-fixture','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
     'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue',
       '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#literal-browser-test','#classroom-starter','#inline-timestamp-before-remux'],
@@ -338,6 +338,7 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'bank-csv-amount-direction-preflight':['#debit-sign-test'],
     'geojson-antimeridian-bbox-readback':['#split-bbox'],
     'csv-logical-record-width-review':['#width-file'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],

@@ -80,6 +80,11 @@ continued",77.31,DEMO-B
   </section>
   <section aria-labelledby="amount-direction-fixture">
     <h2 id="amount-direction-fixture">Worked example: an outflow imports as money in</h2>
+    <p><strong>Practice before looking at the totals.</strong> One fictional export lists <code>42,33;Debit</code> and <code>1200,00;Credit</code>. A second lists <code>-42,33;Debit</code> with the same credit. Debit reduces this account. Which file needs a sign applied? What should happen if the first file is read as already signed?</p>
+    <p><a href="/tools/bank-csv-amount-direction-preflight/#debit-sign-test">Run all three debit sign checks separately</a> or download the <a href="/tools/bank-csv-amount-direction-preflight/fictional-direction-signed.csv" download>signed comparison CSV</a>.</p>
+    <details><summary>Check the answer and explain the difference</summary>
+    <p>Only the unsigned file needs the debit label applied. In the signed file, subtracting a negative a second time would turn a purchase into a deposit. In signed mode the first file has a positive Debit on lines 2–3. Stop and verify the settings before using any total.</p>
+    </details>
     <p>Download the <a href="/tools/bank-csv-amount-direction-preflight/fictional-direction.csv" download>fictional two-row CSV</a> and the <a href="/tools/bank-csv-amount-direction-preflight/fictional-direction-expected.json" download>expected results (JSON)</a>. The file uses semicolons, decimal commas and a quoted line break. In the <a href="/tools/bank-csv-amount-direction-preflight/#example">local checker</a>, keep the default settings: unlabelled addition gives +1,242.33; applying the Debit label gives +1,157.67. The raw total is 84.66 higher because a debit of 42.33 is added instead of subtracted.</p>
     <p>The only sign application is logical record 2 (physical lines 2–3), counting the header as record 1. It is not an error in the source CSV. No totals are shown if the file has an unknown direction, a conflicting sign or another invalid row. The fictional excerpt has no dates or account IDs, so it tests amount parsing and row positions, not a full bank import.</p>
   </section>
