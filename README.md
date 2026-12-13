@@ -58,6 +58,22 @@ The first command **passes** (exit 0): both required names are present. The seco
 
 From the repository root, run `python3.11 ops/check-required-csv-headers.py` for the regression tests.
 
+## Check a Shopify redirect CSV in CI
+
+[Redirect Desk](https://kit.chcbz.net/redirect-desk/check.html#local-redirect-summary) checks the map without fetching destinations. The same parser runs in the browser and in Node.js. To try the current checker after cloning this repository, no site build or npm install is needed:
+
+```sh
+cd public/redirect-desk
+node summary.cjs < example-map.csv
+# Exit 1: four errors (loop and competing targets), two reviews (extra hop and duplicate).
+node summary.cjs < example-reviewed-map.csv
+# Exit 0: no findings from these map checks.
+```
+
+Use Node.js 22 with a UTF-8 comma CSV (up to 2 MiB and 10,000 data records). Exit 1 includes review-only findings; exit 2 means no usable report. A record can have multiple findings. The JSON summary omits filenames, URLs and row numbers. Keep private maps out of public repositories, logs and artifacts. Inspect affected records with the [browser checker](https://kit.chcbz.net/redirect-desk/check.html); test live routes and coverage separately.
+
+To run the browser version from the repository root, use `python3 -m http.server 8080 --bind 127.0.0.1 --directory public` and open `http://127.0.0.1:8080/redirect-desk/check.html`. This serves the checked-in redirect files only as part of the public tree; build the site below for the full directory.
+
 ## Build and preview locally
 
 Requires Node.js 22 and Python 3.11. These commands rebuild the static site from your checkout without a server account or API keys. Run them in a development checkout, not in the production web root.

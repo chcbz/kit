@@ -230,3 +230,26 @@ test('query launch worksheet includes bare controls without changing the finding
   assert.deepEqual(groups.map(g=>g.requests.map(r=>r.record)),[[3,5],[2,4,6]]);
   assert.match(queryTestReport(groups),/"'=1\+2"/);
 });
+
+test('local redirect command prints counts only and fails closed on unusable input',()=>{
+  const cli=resolve(__dirname,'public/redirect-desk/summary.cjs');
+  const runCli=(input,status)=>{
+    const result=require('node:child_process').spawnSync(process.execPath,[cli],{input,encoding:'utf8'});
+    assert.equal(result.status,status,result.stderr);
+    assert.doesNotMatch(result.stdout+result.stderr,/private-path|buyer@example|token=|\/old-lamp/);
+    if(status===2){assert.equal(result.stdout,'');assert.ok(result.stderr);return;}
+    assert.equal(result.stderr,'');
+    return JSON.parse(result.stdout);
+  };
+  const fixture=name=>readFileSync(resolve(__dirname,'public/redirect-desk/'+name+'.csv'));
+  assert.deepEqual(runCli(fixture('example-map'),1),{records:9,flaggedRecords:6,errors:4,reviews:2,
+    byRule:{'Redirect loop':2,'Conflicting targets':2,'Another hop':1,'Duplicate pair':1}});
+  assert.deepEqual(runCli(fixture('example-reviewed-map'),0),{records:6,flaggedRecords:0,errors:0,reviews:0,byRule:{}});
+  const heading='Redirect from,Redirect to\n';
+  const review=runCli(heading+'/private-path,/done?token=buyer@example',1);
+  assert.equal(review.errors,0);assert.ok(review.reviews>0);
+  const multi=runCli(heading+'/private-path,/b\n/private-path,/b\n/private-path,/c',1);
+  assert.equal(multi.flaggedRecords,3);assert.ok(multi.errors+multi.reviews>3);
+  for(const invalid of [heading,'private-path,invalid\n',heading+'"/private-path,/b',Buffer.from([255]),Buffer.alloc(2097153,65)])
+    runCli(invalid,2);
+});

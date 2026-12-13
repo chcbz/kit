@@ -361,6 +361,17 @@ const RedirectQA = (() => {
     };
     return '\uFEFF' + rows.map(r => r.map(quote).join(',')).join('\r\n');
   }
+  function countSummary(records, issues) {
+    // Only rule labels and severity assigned by check(), never CSV values.
+    const byRule = new Map();
+    let errors = 0;
+    for (const {rule, level} of issues) {
+      byRule.set(rule, (byRule.get(rule) || 0) + 1);
+      if (level === 'Error') errors++;
+    }
+    return {records, flaggedRecords:new Set(issues.map(i => i.record)).size,
+      errors, reviews:issues.length-errors, byRule:Object.fromEntries(byRule)};
+  }
   function report(issues) {
     const keys = ['level', 'rule', 'record', 'from', 'to', 'detail'];
     return asCsv([keys, ...issues.map(r => keys.map(k => r[k]))]);
@@ -452,7 +463,7 @@ const RedirectQA = (() => {
     if(incomplete) reasons.push(incomplete+' incomplete '+(incomplete===1?'record':'records')+' (both URL cells and matching column counts are required)');
     return {affected, incomplete, pilotFits: reasons.length===0, reasons};
   }
-  return { check, queryTestReport, sample, sharedSample, sharedReport, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
+  return { check, countSummary, queryTestReport, sample, sharedSample, sharedReport, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
     records, collectTargets, asCsv, comparableSource: source=>local(source)&&!dotSegment(source) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectQA;
