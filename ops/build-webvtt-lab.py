@@ -10,6 +10,8 @@ contents = {
     "index.html": tracks / "webvtt-native-text-smoke-test.txt",
     "repeated.vtt": tracks / "joined-webvtt-repeated-cue-ids.vtt",
     "distinct.vtt": tracks / "joined-webvtt-renumbered-cue-ids.vtt",
+    "italics-markup.vtt": tracks / "italics-markup.vtt",
+    "italics-literal.vtt": tracks / "italics-literal.vtt",
     "LICENSE": root / "LICENSE",
 }
 if __name__ == "__main__":

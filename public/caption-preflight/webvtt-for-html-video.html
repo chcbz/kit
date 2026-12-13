@@ -121,6 +121,7 @@ Welcome!</code></pre>
         <li><a href="italics-literal.vtt" download>Escaped brackets</a>: <code>&amp;lt;i&amp;gt;Quiet&amp;lt;/i&amp;gt;</code> asks to display <code>&lt;i&gt;Quiet&lt;/i&gt;</code> as text.</li>
       </ul>
       <p>The <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-text-parsing-rules">WebVTT parser</a> does not parse the decoded brackets a second time. If italics were intended, compare the original subtitle with the export to see where escaping occurred. Do not unescape an entire file: some angle brackets are intentional dialogue.</p>
+      <p><strong>Checking an entire .vtt file?</strong> <a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline italic tag scanner (HTML)</a>. Open it locally, select your track under <strong>Your track</strong> and choose <strong>Scan italic tags</strong>. No expected JSON is needed. Use the cue positions and start times to find the affected captions. The browser can skip malformed cues.</p>
       <div id="vtt-italic-test" hidden>
         <label for="vtt-italic-input">Paste one WebVTT cue payload, without its timing line</label>
         <textarea id="vtt-italic-input" rows="3" maxlength="8000" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box"></textarea>

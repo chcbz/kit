@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why do WebVTT subtitles show &lt;i&gt; instead of italics?</title>
+      <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags</link>
+      <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags</guid>
+      <pubDate>Sun, 13 Dec 2026 21:36:52 GMT</pubDate>
+      <description>Two tracks, one cue at 1–3 seconds. One has an italic element; the other displays the brackets. Scan a complete file offline to see cue positions and start times without sharing dialogue. A cue can contain both kinds.</description>
+      <category>WebVTT</category>
+    </item>
+    <item>
       <title>Two WebVTT cues have the same ID. Which one does the browser return?</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches</guid>

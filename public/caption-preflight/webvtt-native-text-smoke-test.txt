@@ -27,6 +27,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
   <h2>Your track</h2>
   <p>Open a UTF-8 WebVTT file and enter the expected plain text as a JSON array of strings in the order the browser exposes them. Use <code>\n</code> for a line break. To check exact times too, use an array of objects instead, such as <code>[{"text":"First caption","startMs":0,"endMs":1000}]</code>. Use whole milliseconds from 0 to seven days. Do not mix strings and objects. The report shows cue positions and which field differs, not the words or timestamps.</p>
   <p><label for="file">Local WebVTT file</label><br><input type="file" id="file" accept=".vtt,text/vtt" disabled></p>
+  <h3>Where does the file show italic tags as text?</h3>
+  <p>Choose a file above and scan without expected JSON. This counts parsed italic elements and the exact text <code>&lt;i&gt;</code> or <code>&lt;/i&gt;</code> (ignoring case). A cue can have both. The report omits dialogue, filenames and cue IDs. It cannot tell whether the appearance is intentional or check CSS.</p>
+  <button type="button" id="italics" disabled>Scan italic tags</button>
   <h3>Look up a cue ID</h3>
   <p>Enter the exact identifier, including case and spaces. No expected JSON is needed. Positions refer to the cues this browser loaded, not source lines or every cue in the file.</p>
   <label for="cue-id">Cue ID</label> <input id="cue-id" type="text" autocomplete="off" spellcheck="false" disabled>
@@ -41,7 +44,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <script>
 'use strict';
 const node=id=>document.getElementById(id);
-const controls=['id-demo','raw','escaped','shifted','speakers','regions','file','cue-id','lookup','expected','compare'].map(node);
+const controls=['id-demo','raw','escaped','shifted','speakers','regions','file','cue-id','lookup','italics','expected','compare'].map(node);
 const result=node('result');
 const disable=flag=>controls.forEach(control=>{control.disabled=flag;});
 const demo=['Gate A --> Gate B','Follow the signs.'], max=1024*1024;
@@ -161,6 +164,30 @@ async function decodeFile(file){
 for(const id of ['file','cue-id','expected'])node(id).oninput=()=>{
   result.textContent='Inputs changed. Run a check to see the new result.';
 };
+node('italics').onclick=()=>check(async()=>{
+  const source=await decodeFile(selectedFile());
+  return withNativeTrack(source,cues=>{
+    if(!cues?.length)throw new InputError('No native cues loaded. Check the track format.');
+    let markup=0,literal=0,both=0;
+    const rows=[];
+    for(let i=0;i<cues.length;i++){
+      const cue=cues[i],fragment=cue.getCueAsHTML();
+      const styled=!!fragment.querySelector('i');
+      const visible=/<\/?i>/i.test(fragment.textContent);
+      if(styled)markup++;
+      if(visible)literal++;
+      if(styled&&visible)both++;
+      if(!styled&&!visible)continue;
+      const kind=styled&&visible?'both':styled?'markup':'literal tag text';
+      const start=Math.round(cue.startTime*1000);
+      rows.push('Cue '+(i+1)+' at '+start+' ms: '+kind+'.');
+    }
+    return ['Native cues: '+cues.length+'.',
+      'With italic elements: '+markup+'. With literal tag text: '+literal+'. Both: '+both+'.',
+      'Counts overlap. Positions are in the loaded cue list. Check intent before editing.',
+      ...rows].join('\n');
+  });
+});
 node('lookup').onclick=()=>check(async()=>{
   const file=selectedFile(),id=node('cue-id').value;
   if(!id)throw new InputError('Enter a nonempty cue ID. Cues without an ID are not searched.');

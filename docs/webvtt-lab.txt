@@ -15,6 +15,18 @@ Does a successful text comparison mean you can look up every cue by ID?
 Both text and timing checks should match. The identifiers are the only
 difference. For a negative timing control, try the built-in late cue.
 
+Why are italic tags visible on screen?
+
+1. Open italics-markup.vtt and choose "Scan italic tags". Expect cue 1
+   at 1000 ms: markup. The browser parses an italic element.
+2. Repeat with italics-literal.vtt. Expect cue 1 at 1000 ms: literal tag
+   text. Decoded brackets do not start a second pass of markup parsing.
+3. Choose your own .vtt to see positions and start times without dialogue.
+   A cue with both kinds is counted in both totals. A visible tag can be
+   intentional. This lab does not change your file or inspect a video.
+
+https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags
+
 Your own files: UTF-8 WebVTT up to 1 MiB. Positions refer to loaded cues,
 not source lines. Malformed cues can be skipped. Check script and style
 references before changing IDs. This is not a conformance or playback test.
