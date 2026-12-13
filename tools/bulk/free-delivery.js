@@ -297,9 +297,10 @@ function observedDuration(value){
   need(duration>0n,'FFprobe duration must be positive.');
   return duration;
 }
-const opmlAddressLabels={ready:'',blank:'xmlUrl is blank.',missing:'xmlUrl is missing.',invalid:'xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.'};
+const opmlAddressLabels={ready:'',http:'HTTP address. An HTTPS-only importer may skip this feed.',blank:'xmlUrl is blank.',missing:'xmlUrl is missing.',invalid:'xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.'};
 const opmlSample='1.1\tready\n1.2\tblank\n1.3\tmissing\n2\tinvalid';
 const opmlCorrected='1.1\tready\n1.2\tready\n1.3\tready\n2\tready';
+const opmlHttp='1.1\tready\n1.2\thttp\n2\tblank';
 function opmlAddressFindings(rows){
   const raw=String(rows??'').trim();
   need(raw&&raw.length<=160000,'Open an OPML file or load the example.');
@@ -328,13 +329,15 @@ globalThis.KitPack=[
     zhDesc:'本地打开 OPML，按嵌套大纲位置标出订阅 URL 缺失、空白或不可用的条目。普通目录不算订阅；不会访问任何订阅源。',
     evidence:['https://opml.org/spec2.opml','https://github.com/AntennaPod/AntennaPod/issues/6896','https://github.com/jubishop/podhaven/pull/835'],
     fields:[field('rows','Extracted outline positions and URL status (no feed addresses)',opmlSample,'area')],
-    quickDemos:{opmlBroken:{rows:opmlSample},opmlCorrected:{rows:opmlCorrected}},
-    isFictionalRun({rows}){return [opmlSample,opmlCorrected].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
+    quickDemos:{opmlBroken:{rows:opmlSample},opmlCorrected:{rows:opmlCorrected},opmlHttp:{rows:opmlHttp}},
+    isFictionalRun({rows}){return [opmlSample,opmlCorrected,opmlHttp].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
     run({rows}){
       const {count,findings}=opmlAddressFindings(rows);
-      return ['Feed outlines checked: '+count+'. Address findings: '+findings.length+'.',
+      const http=findings.filter(([,state])=>state==='http').length;
+      return ['Feed outlines checked: '+count+'. Address findings: '+(findings.length-http)+'.',
+        ...(http?['Separate HTTP compatibility warnings: '+http+'. Confirm the published HTTPS feed with the provider; do not just change the scheme.']:[]),
         ...findings.slice(0,100).map(([path,state])=>'Outline '+path+': '+opmlAddressLabels[state]),
-        ...(findings.length>100?['Showing the first 100 findings. Download the CSV for all positions.']:[]),
+        ...(findings.length>100?[http?'Showing the first 100 findings and warnings combined. Download the CSV for all positions.':'Showing the first 100 findings. Download the CSV for all positions.']:[]),
         'Positions count outline siblings from 1, including folders. No URLs were fetched.'].join('\n');
     },
     reviewCsv({rows}){

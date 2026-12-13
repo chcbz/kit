@@ -577,6 +577,7 @@ if manifest.exists() and not args.directories_only:
    ET.SubElement(ET.SubElement(root,tag('url')),tag('loc')).text=guide_url
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/':'2026-12-13',
   'https://kit.chcbz.net/tools/mp4-tkhd-display-dimension-readback/':'2026-12-13',
   'https://kit.chcbz.net/collections/media/portrait-mp4-orientation-handoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/sitemap-hreflang-return-link-check/':'2026-12-13',

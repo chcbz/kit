@@ -21,3 +21,13 @@ test('OPML CSV keeps all distinct positions as text, even beyond the screen cap'
   assert.match(csv,/\r\noutline 1\.101,missing\r\n$/);
   assert.throws(()=>tool.reviewCsv({rows:'1\t=malicious'}),/unique position and status/);
 });
+
+test('plain HTTP is a compatibility warning, not an invalid address',()=>{
+  const {opmlHttp}=tool.quickDemos;
+  assert.equal(tool.isFictionalRun(opmlHttp),true);
+  assert.match(tool.run(opmlHttp),/Address findings: 1\.\nSeparate HTTP compatibility warnings: 1\./);
+  assert.equal(tool.reviewCsv(opmlHttp),header+'outline 1.2,http\r\noutline 2,blank\r\n');
+  const rows=Array.from({length:103},(_,i)=>(i+1)+'\thttp').join('\n');
+  assert.match(tool.run({rows}),/Address findings: 0\.\nSeparate HTTP compatibility warnings: 103\./);
+  assert.match(tool.reviewCsv({rows}),/outline 103,http\r\n$/);
+});

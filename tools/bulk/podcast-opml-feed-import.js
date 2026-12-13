@@ -27,7 +27,7 @@
           const url=raw?.trim();
           let state=raw===null?'missing':!url?'blank':'invalid';
           if(url&&/^https?:\/\/[^/?]/i.test(url)&&!/[\s\\#]/u.test(url)){
-            try{const parsed=new URL(url);if(parsed.hostname&&!parsed.username&&!parsed.password)state='ready';}catch{}
+            try{const parsed=new URL(url);if(parsed.hostname&&!parsed.username&&!parsed.password)state=parsed.protocol==='http:'?'http':'ready';}catch{}
           }
           rows.push(here+'\t'+state);
         }
