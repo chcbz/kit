@@ -56,7 +56,11 @@
    /\b(?:fragments?|bookmarks?|hash(?:es)?|anchors?)\b|片段|锚点|书签/.test(q)&&
    /\b(?:lose|loses|losing|lost|inherit\w*|strip\w*|drop\w*|replac\w*|clear\w*|empty|missing|preserv\w*|keep\w*|disappear\w*)\b|丢|保留|替换|清空|继承|缺失/.test(q);
  // Match only bounded diagnostic patterns. No typed text enters a link or request.
+ const fastCsvPosition=q=>q.length<=360&&(
+  /\brecord \d{1,7} has \d{1,7} fields? but first record had \d{1,7} fields?\b/.test(q)||
+  /\bfastcsv\b/.test(q)&&/\b(?:record number|line number|starting line|skipemptylines)\b|行号|记录号/.test(q));
  function importSymptom(q){
+  if(fastCsvPosition(q))return 'csv-record-physical-line-locator';
   if(!q||q.length>360)return '';
   if(/\bexpected \d{1,7} fields? in line \d{1,7} saw \d{1,7}\b/.test(q))
    return 'csv-record-physical-line-locator';
@@ -69,9 +73,12 @@
   return '';
  }
  const guideMatches=[
+  ['/collections/commerce/csv-blank-records-pandas.html#fastcsv-line-numbers',
+   'Reproduce a FastCSV field-count error in Java','用 Java 复现 FastCSV 字段数报错（英文）',
+   [],fastCsvPosition],
   ['/collections/commerce/csv-blank-records-pandas.html#source-field-counts',
    'Compare reported CSV line numbers with the original records','核对 CSV 报错行号和原始记录（英文）',
-   [],q=>importSymptom(q)==='csv-record-physical-line-locator'],
+   [],q=>!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
   ['/collections/commerce/csv-blank-records-pandas.html#missing-final-field',
    'Check the separator and distinguish a missing field from an empty one','核对分隔符，区分缺列与空字段（英文）',
    [],q=>importSymptom(q)==='csv-logical-record-width-review'],
