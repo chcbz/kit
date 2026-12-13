@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-B5+8DS29B8CF5YJr36t94qf8q63gWr+XJs//xVCzc4w='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-F/kCXo1zJ4YJr4OyZURbkK/dFFlr60lwEtai47ITgnE='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
-<meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
+<meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Shopify Redirect CSV Checker Before Import · Redirect Desk">
-<meta property="og:description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
+<meta property="og:description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <meta property="og:url" content="https://kit.chcbz.net/redirect-desk/check.html">
 <meta property="og:image" content="https://kit.chcbz.net/redirect-desk/signoff/share.png">
 <meta property="og:image:alt" content="Fictional redirect worksheet showing two destination options for one old product path">
@@ -43,7 +43,7 @@
 <p class="intro">Spot loops, extra hops and <a href="#shared-help">many redirects to one destination</a>. Download findings for free, plus a merchant sign-off CSV when an old path has conflicting targets. Your CSV stays in this browser; live URLs are not tested.</p>
 <section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
 <noscript><p role="note">The CSV checker needs JavaScript to read your file locally. If you leave JavaScript off, <a href="sample-review.html">read a worked example and download its review packet</a>.</p></noscript>
-<div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,text/csv"><label for="file" class="file-label">Choose CSV</label><button id="demo">Try example</button></div>
+<div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"><label for="file" class="file-label">CSV / TSV</label><button id="demo">Try example</button></div>
 <details id="paste-csv"><summary>Paste CSV text or spreadsheet cells</summary>
 <label for="paste-format">Paste format</label>
 <select id="paste-format" style="max-width:100%;font:inherit"><option value="csv">CSV (commas)</option><option value="tabs">Spreadsheet cells (tabs)</option><option value="semi">CSV (semicolons)</option></select>
@@ -51,6 +51,7 @@
 <textarea id="pasted-map" rows="6" autocomplete="off" spellcheck="false" aria-describedby="paste-help"></textarea>
 <button id="check-pasted" type="button" disabled>Check pasted map</button></details>
 <p role="alert" id="notice" tabindex="-1"></p>
+<button id="retry-file" type="button" hidden></button>
 <p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
 <p id="worksheet-next" hidden><a href="verify-signoff.html">Compare this completed worksheet with the revised redirect map</a>. Select the worksheet first and the separate two-column map second. Neither file is transferred.</p>
 <p id="seopress-next" hidden><a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review this SEOPress rules file instead</a>. Choose the same file there; it is not sent or carried over.</p>
@@ -58,7 +59,7 @@
 <p class="fine">Combining exports? <a href="signoff-invite.html#repeated-csv-header">Compare a repeated header with the corrected Shopify CSV</a>.</p>
 <p class="fine">Have a headerless Cloudflare Bulk Redirects list instead? <a href="/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv">Use the separate Cloudflare example and launch worksheet</a>. This checker does not review cross-host rules.</p>
 <p class="fine">Importing into Statamic SEO Pro? <a href="/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles">Check the required headers and how blank enabled cells are handled</a>. The files in that guide are for testing the native importer on a disposable site, not for this Shopify checker.</p>
-<p class="fine">UTF-8 CSV · “Redirect from” and “Redirect to” · Up to 2 MiB / 10,000 records. Files stay in this browser. <a href="/privacy.html#portal-analytics">Analytics</a> count supported page opens and successful non-example checks without filenames, redirect paths or CSV data.</p>
+<p class="fine">UTF-8 CSV or TSV · “Redirect from” and “Redirect to” · Up to 2 MiB / 10,000 records. Files stay in this browser. <a href="/privacy.html#portal-analytics">Analytics</a> count supported page opens and successful non-example checks without filenames, redirect paths or CSV data.</p>
 </section>
 <section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
@@ -99,7 +100,7 @@
 <p class="fine">Already have merchant decisions and a revised map? <a href="verify-signoff.html">Compare the approved targets against the revision</a> before import. It checks both local files without testing the live storefront.</p>
 </div><p id="live-next"><strong>After import:</strong> <a href="signoff-invite.html#live-check">Check old URLs manually and record the actual destination</a>. This file result does not test any storefront.</p></section>
 <details id="csv-format-help"><summary>Does your spreadsheet use semicolons or tabs instead of commas?</summary>
-<p>For a local check, paste the rows above and select the separator instead of changing the original. For Shopify import, export a separate comma-delimited copy.</p>
+<p>Choose a UTF-8 CSV or TSV with both redirect headings. If the checker detects semicolons or tabs, confirm the separator to check the same file locally. You can also paste rows and choose their separator. For Shopify import, export a separate comma-delimited copy.</p>
 <p>Open a copy as text and look at the header: <code>Redirect from;Redirect to</code> uses semicolons. A tab-separated export (TSV) may instead show a wide gap without a comma. In your spreadsheet editor, open it using the original delimiter so quoted values stay together. Re-export a new file as comma-delimited UTF-8. Don’t rename a .txt or .tsv file to .csv or replace delimiters throughout the file: that can change values inside URLs or notes.</p>
 <p>Compare the new header with the <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify CSV</a>, and confirm the row count still matches. See <a href="https://support.microsoft.com/en-us/excel/get-started/import-or-export-text-txt-or-csv-files">Microsoft’s Excel delimiter guidance</a>. <a href="?example=semicolon-header#notice">Try the fictional semicolon warning</a> or <a href="?example=tab-header#notice">the TSV warning</a>.</p></details>
 <details><summary>Moving from SEOPress? Prepare a Shopify map</summary>
@@ -138,7 +139,10 @@ const oneRowExample='Redirect from,Redirect to\n/old-rug,/products/rug';
 const dotExample='Redirect from,Redirect to\n/archive/../rug,/collections/rugs\n/old-rug,/products/%2e%2e/old-rug';
 const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
   RedirectQA.isExample(input,oneRowExample)||RedirectQA.isExample(input,dotExample);
+const retryFile=el('retry-file');
 function reset() {
+  retryFile.hidden=true;
+  retryFile.onclick=null;
   el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
   pageStart=0; visibleIssues=[]; el('cap').textContent='';
   queryTests=[]; el('query-panel').hidden=true; el('query-summary').textContent='';
@@ -232,27 +236,51 @@ function show(input, name, canOffer = false, sourceFilename = name) {
 }
 const focusFindings = () => el('result-title').focus();
 el('demo').onclick = () => { reset(); el('file').value = ''; show(RedirectQA.sample, 'Example map'); focusFindings(); };
+function showFile(input,name,event,focus,suffix=''){
+  const example=isExample(input);
+  show(input,(example?'Fictional example file':name)+suffix,!example,name);
+  if(focus)focusFindings();
+  fromFile=!example;
+  if(fromFile&&event.isTrusted){
+    window.kitUsed?.('redirect-desk');
+    document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
+  }
+}
 el('file').onchange = async event => {
   const file = event.target.files[0]; if (!file) return;
   const inputFocus = document.activeElement;
   const id = reset(); el('file').value = '';
+  let input;
   try {
     if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
-    let input;
     const bytes = await file.arrayBuffer();
     try { input = new TextDecoder('utf-8',{fatal:true}).decode(bytes); }
     catch { throw Error('Save the CSV using UTF-8 encoding and try again.'); }
     if (id === turn) {
-      const example = isExample(input);
-      show(input, example ? 'Fictional example file' : file.name, !example);
-      if (document.activeElement === inputFocus) focusFindings();
-      fromFile = !example;
-      if(fromFile&&event.isTrusted){
-        window.kitUsed?.('redirect-desk');
-        document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
-      }
+      showFile(input,file.name,event,document.activeElement===inputFocus);
     }
-  } catch (e) { if (id === turn) showError(e,document.activeElement === inputFocus); }
+  } catch (e) {
+    if(id!==turn)return;
+    const sep={REDIRECT_TAB_HEADER:'tabs',REDIRECT_SEMICOLON_HEADER:'semi'}[e.code];
+    if(sep){
+      const label=sep==='tabs'?'tabs':'semicolons';
+      e.message='The headers use '+label+'. Check locally without changing the file, or export a comma CSV for Shopify.';
+      retryFile.textContent='Check with '+label;
+      retryFile.hidden=false;
+      retryFile.onclick=click=>{
+        if(id!==turn)return;
+        reset();
+        try{
+          const map=RedirectSignoff.pasteMap(input,sep);
+          showFile(map,file.name,click,true,' · '+label+' (export commas for Shopify)');
+        }catch(err){
+          err.message=err.message.replace(/^Pasted record /,'File record ');
+          showError(err);
+        }
+      };
+    }
+    showError(e,document.activeElement===inputFocus);
+  }
 };
 const pasted=el('pasted-map'),checkPasted=el('check-pasted');
 const updatePaste=()=>{checkPasted.disabled=!pasted.value.trim();};
