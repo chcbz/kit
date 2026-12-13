@@ -420,7 +420,7 @@
       (id === 'csv-bank-date-order-preflight' && location.hash === '#impossible-date-evidence') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-logical-record-width-review' && ['#compare-separators','#quoted-delimiter'].includes(location.hash) && (!location.search || entry === 'kit_csv_guide')) ||
-      (id === 'csv-record-physical-line-locator' && ['#pandas-parser-error','#go-csv-field-count','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
+      (id === 'csv-record-physical-line-locator' && ['#pandas-parser-error','#postgres-copy-line','#go-csv-field-count','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
       (id === 'flac-vorbis-comment-block-review' && ['#flac-comment-examples','#flac-comment-file'].includes(location.hash)) ||

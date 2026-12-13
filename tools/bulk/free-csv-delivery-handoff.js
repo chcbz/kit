@@ -236,6 +236,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   return {results,summary,hasDirective:layout.lineOffset===1,offset};
 }
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
+const copyEndSample='day,notes\n1,"top\nbottom"\n2,"done\nlate",extra';
 const lineLocatorSample='day,notes\n1,"top\nbottom"\n2,done';
 const offsetLocatorSample='2401,plain row\n2402,another row\n2403,"note starts here\ndiagnostic line inside the note\nnote ends here"\n2406,following row';
 const lineLocatorPipeSample='sep=|\nid|note\n1|"Blue|green\ncontinued"\n2|done';
@@ -2923,6 +2924,7 @@ globalThis.KitPack=[
    messageFixture:messageLocatorSample,rustFixture:rustLocatorSample,excelSeparatorFixture:lineLocatorExcelSample,
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
    quickDemos:{
+     copyEndLine:{data:copyEndSample,where:'line=5',delimiter:'comma',firstOriginalLine:''},
      goFieldCount:{data:lineLocatorSample+',extra',where:'record on line 4: wrong number of fields',delimiter:'comma',firstOriginalLine:''},
      pandasError:{data:lineLocatorSample+',extra',where:'pandas.errors.ParserError: Error tokenizing data. C error: Expected 2 fields in line 3, saw 3',delimiter:'comma',firstOriginalLine:''},
      fastOriginal:{data:blankRecordSample,where:'6',delimiter:'comma',firstOriginalLine:''},
@@ -2933,7 +2935,7 @@ globalThis.KitPack=[
      pipeDirective:{data:lineLocatorPipeSample,where:'line=1,data=1,line=4,record=3',delimiter:'excel-pipe',firstOriginalLine:''},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,copyEndSample,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
