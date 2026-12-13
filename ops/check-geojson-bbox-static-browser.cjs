@@ -55,6 +55,11 @@ const cases = [
             await page.locator('[data-kit-demo="'+key+'"]').press('Enter');
             assert.match(await page.inputValue('#tool-output'),match);
           }
+          const stac=page.locator('[data-kit-demo="bboxStac"]');
+          await stac.press('Enter');
+          assert.equal(await page.locator('#f-point').inputValue(),'');
+          const paths=()=>page.locator('#tool-output').inputValue().then(text=>text.split('\n').filter(s=>s.startsWith('/search?bbox=')));
+          assert.deepEqual(await paths(),['/search?bbox=177,-20,180,-16','/search?bbox=-180,-20,-178,-16']);
           assert.equal(await page.evaluate(()=>window.demoRuns),0);
           await page.click('#tool-clear-example');
           await page.locator('#f-bbox').fill('[177,-20,-178,-16]');
@@ -72,6 +77,11 @@ const cases = [
           await status.getByText(/loaded locally/).waitFor();
           assert.equal(await page.locator('#f-bbox').inputValue(),'');
           assert.equal(await page.locator('#f-point').inputValue(),'');
+          await page.locator('#tool-run').press('Enter');
+          assert.deepEqual(await paths(),['/search?bbox=177,-20,180,-16','/search?bbox=-180,-20,-178,-16']);
+          page.once('dialog',d=>d.dismiss());
+          await stac.press('Enter');
+          assert.equal(await page.locator('#f-geojson').inputValue(),geo);
           await page.locator('#f-point').fill('[179,-18]');
           await page.locator('#tool-run').press('Enter');
           const output=page.locator('#tool-output');

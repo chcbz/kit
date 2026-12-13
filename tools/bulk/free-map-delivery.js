@@ -241,16 +241,17 @@ globalThis.KitPack=[
    reviewCsv({capture}){return 'feature_position,polygon_positions,rings\r\n'+polygonLoadReceipt(capture).top.map(row=>row.join(',')+'\r\n').join('');},
    expected:'Local file: 269 bytes (uncompressed).\nFeatures: 2; polygon features: 1; skipped non-polygon, null or collection geometry: 1.\nPolygon parts: 1; rings: 2; positions: 10.\nFeature 1: 10 positions across 2 rings.\nTop 10 polygon features at most. Ring closure positions count; winding, topology, transfer compression and browser rendering were not measured.'},
   {id:'geojson-antimeridian-bbox-readback',title:'GeoJSON antimeridian bbox point readback',zh:'GeoJSON 跨日期变更线边界框点位核对',
-   desc:'Open a local GeoJSON file or enter its two-dimensional bbox to check one longitude,latitude point across the antimeridian. Reads declared bounds, not geometry; nothing is uploaded.',
+   desc:'Split a GeoJSON bbox across the antimeridian into STAC Item Search paths or check a point against declared bounds. Runs locally without uploading your file.',
    zhDesc:'按西南东北读取二维 GeoJSON bbox，东经小于西经按跨日期变更线，输出经度跨度及一个点是否落在框内。不判断多边形包含。',
    evidence:[geo+'#section-5.2'],
    fields:[f('geojson','Saved GeoJSON with a declared bbox (optional)','', 'area'),
-     f('bbox','Bounding box [west,south,east,north] or comma-separated','[177,-20,-178,-16]'),f('point','Point [longitude,latitude] or comma-separated','[-179,-18]')],
+     f('bbox','Bounding box [west,south,east,north] or comma-separated','[177,-20,-178,-16]'),f('point','Point [longitude,latitude] (optional; leave blank for STAC paths)','[-179,-18]')],
    jsonFileExamples:{geojson:'{"type":"Point","bbox":[-179,-18,-179,-18],"coordinates":[-179,-18]}'},
    validateJsonFile(_field,text){declaredGeojsonBbox(text);},
    holdFailedFileInputs:true,
    failedFileLabels:{geojson:'GeoJSON'},
    quickDemos:{
+     bboxStac:{geojson:'',bbox:'[177,-20,-178,-16]',point:''},
      bboxEdge:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,1e-7]'},
      bboxOutside:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,101e-9]'}
    },
@@ -260,25 +261,32 @@ globalThis.KitPack=[
    examplePeerFields:['bbox','point'],preserveEditedExamplePeers:true,
    normalizeExample(_key,value){return String(value??'').trim();},
    clearExamplePeersWhen(key,value){return key==='geojson'&&Boolean(value.trim());},
-   examplePeerNotice:'Untouched fictional bounds or point cleared. Enter your test point.',
+   examplePeerNotice:'Untouched example fields cleared. Add a point only to test containment.',
    run({geojson,bbox,point}){
      const fromFile=String(geojson??'').trim();
      if(fromFile&&String(bbox??'').trim())throw Error('Use saved GeoJSON or manually entered bounds, not both.');
      const [w,s,e,n]=fromFile?declaredGeojsonBbox(fromFile):bboxCorners(bbox);
+     const wrap=e<w,limit=180n*unit;
+     const summary=(wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(wrap?360n*unit-w+e:e-w)+'°.';
+     const ranges=wrap?[[w,limit],[-limit,e]].filter(([l,r])=>l<r):[[w,e]];
+     const windows=ranges.map(([l,r])=>[l,s,r,n].map(v=>fmt(v)).join(','));
+     const zero='Zero-width extent at ±180°. No positive-width boxes to split.';
+     if(!String(point??'').trim()){
+       if(!windows.length)return summary+'\n'+zero;
+       return [summary,'STAC Item Search (relative GET paths; no requests sent):',
+         ...windows.map(coords=>'/search?bbox='+coords),
+         ...(windows.length===2?['Follow each next link separately. Merge by collection + Item ID.']:[])].join('\n');
+     }
      const [x,y]=lonLat(bboxParts(point,2,'Point'),'Point');
-     const wrap=e<w,test=x=>wrap?x>=w||x<=e:x>=w&&x<=e;
-     const atMeridian=x===180n*unit||x===-180n*unit;
-     const inside=(test(x)||(atMeridian&&test(-x)))&&y>=s&&y<=n;
-     const limit=180n*unit;
-     const box=(left,right)=>'['+[left,s,right,n].map(v=>fmt(v)).join(',')+']';
+     const test=x=>wrap?x>=w||x<=e:x>=w&&x<=e;
+     const inside=(test(x)||((x===limit||x===-limit)&&test(-x)))&&y>=s&&y<=n;
      let parts='';
      if(wrap){
-       if(w===limit&&e===-limit)parts='\nZero-width extent at ±180°. No positive-width boxes to split.';
-       else if(w===limit||e===-limit)parts='\nEquivalent extent (±180° is one meridian): '+box(w===limit?-limit:w,e===-limit?limit:e);
-       else parts='\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n'+box(w,limit)+'\n'+box(-limit,e);
+       if(!windows.length)parts='\n'+zero;
+       else if(windows.length===1)parts='\nEquivalent extent (±180° is one meridian): ['+windows[0]+']';
+       else parts='\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n['+windows.join(']\n[')+']';
      }
-     return (wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(e-w+(wrap?360n*unit:0n))+'°.'+
-       '\nThe supplied point is '+(inside?'inside or on the boundary.':'outside the box.')+parts;
+     return summary+'\nThe supplied point is '+(inside?'inside or on the boundary.':'outside the box.')+parts;
    },
    expected:'Crosses the antimeridian.\nLongitude span: 5°.\nThe supplied point is inside or on the boundary.\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n[177,-20,180,-16]\n[-180,-20,-178,-16]'},
   {id:'geojson-polygon-ring-winding-review',title:'GeoJSON polygon ring winding review',zh:'GeoJSON 多边形环闭合与绕向核对',
