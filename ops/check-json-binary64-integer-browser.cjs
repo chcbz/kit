@@ -42,7 +42,8 @@ const url=host+'/tools/json-binary64-integer-precision-review/',excel=host+'/too
     const quick=page.locator('#tool-quick-example');
     assert.ok((await quick.boundingBox()).y<640);
     await quick.click();
-    assert.match(await out.inputValue(),/Findings: 2/);
+    assert.match(await out.inputValue(),/Findings: 2\.\nFinite Number collisions: 1\.\nDifferent integers at line 3, column 10 and line 4, column 10/);
+    assert.doesNotMatch(await out.inputValue(),/900719925/);
     assert.deepEqual(await events(),[]);
     const section=page.locator('#json-parse-id-collision');
     assert.match(await section.innerText(),/exact but unsafe/);

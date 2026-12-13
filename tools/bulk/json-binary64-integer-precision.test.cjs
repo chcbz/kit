@@ -26,3 +26,22 @@ test('rejects malformed and duplicate-key originals rather than screening an alt
   assert.ok(tool.isFictionalRun({doc:demo.replace(/\n/g,'\r\n')+'\r\n'}));
   assert.ok(tool.isFictionalRun({doc:tool.cleanIntegerFixture}));
 });
+
+test('one witness per finite collision across nested members without identifying the values',()=>{
+  const doc='[9007199254740993,9007199254740993,\r\n{"private":9007199254740992},-9007199254740992,-9007199254740993]';
+  const out=tool.run({doc});
+  assert.match(out,/Findings: 5\.\nFinite Number collisions: 2\./);
+  assert.match(out,/line 1, column 2 and line 2, column 12/);
+  assert.doesNotMatch(out,/private|900719925/);
+  const big='9'.repeat(340);
+  for(const doc of ['[9007199254740993,9007199254740993]','[9007199254740992,"9007199254740993",9007199254740993.0,9007199254740993e0]','['+big+','+big+'0]'])
+    assert.match(tool.run({doc}),/Finite Number collisions: 0\./);
+});
+test('collision count spans the full input but the example pairs are bounded',()=>{
+  const numbers=Array.from({length:90},(_,i)=>9007199254740992n+BigInt(i)*4n);
+  const doc='['+numbers.flatMap(n=>[n,n+1n,n+1n]).join(',')+']';
+  const out=tool.run({doc});
+  assert.match(out,/Finite Number collisions: 90\./);
+  assert.equal(out.match(/become the same Number/g).length,20);
+  assert.equal(tool.reviewCsv({doc}).trim().split('\r\n').length,271);
+});

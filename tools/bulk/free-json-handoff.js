@@ -162,6 +162,7 @@ const integerLabels={out_of_range:'would become non-finite as a JavaScript Numbe
  unsafe_exact_integer:'this integer is represented exactly, but is outside the safe-integer range'};
 function integerReview(raw){
   const d=parse(raw,'Original JSON'),root=unique(d,'Original JSON'),hits=[];
+  const byNumber=new Map(),collisions=[];
   let whole=0,other=0,strings=0;
   function walk(n){
     if(n.kind!=='scalar'){for(const v of n.members.values())walk(v);return;}
@@ -172,7 +173,18 @@ function integerReview(raw){
     const approx=Number(n.literal);
     if(Number.isSafeInteger(approx))return;
     const issue=!Number.isFinite(approx)?'out_of_range':BigInt(approx)!==BigInt(n.literal)?'rounded_integer':'unsafe_exact_integer';
-    hits.push({at:n.start,issue});
+    const hit={at:n.start,issue};
+    hits.push(hit);
+    // Distinct JSON integer tokens have unique spellings outside the safe range.
+    // Keep one witness pair per finite result, not all O(n²) pairings.
+    if(Number.isFinite(approx)){
+      const first=byNumber.get(approx);
+      if(!first)byNumber.set(approx,{literal:n.literal,hit});
+      else if(!first.matched&&first.literal!==n.literal){
+        first.matched=true;
+        collisions.push([first.hit,hit]);
+      }
+    }
   }
   walk(root);
   let at=0,line=1,start=0;
@@ -186,7 +198,7 @@ function integerReview(raw){
     }
     h.line=line;h.column=h.at-start+1;
   }
-  return {whole,other,strings,hits};
+  return {whole,other,strings,hits,collisions};
 }
 function index(raw,max,allowEnd=false){
   if(!/^(?:0|[1-9]\d{0,8})$/.test(raw))throw Error('Use a nonnegative array index with no leading zeros.');
@@ -264,16 +276,21 @@ globalThis.KitPack=[
      return [integerDemo,integerTextControl].some(example=>serialize(parse(example,'Example').value)===source);
    },
    run({doc}){
-     const {whole,strings,other,hits}=integerReview(doc);
+     const {whole,strings,other,hits,collisions}=integerReview(doc);
+     const position=h=>'line '+h.line+', column '+h.column;
      return ['Bare integer tokens: '+whole+'; strings skipped: '+strings+'; decimal/exponent numbers skipped: '+other+'.',
-       'Findings: '+hits.length+'.',...hits.slice(0,80).map(h=>'Line '+h.line+', column '+h.column+': '+integerLabels[h.issue]+'.'),
+       'Findings: '+hits.length+'.',
+       'Finite Number collisions: '+collisions.length+'.',
+       ...collisions.slice(0,20).map(([a,b])=>'Different integers at '+position(a)+' and '+position(b)+' become the same Number.'),
+       ...(collisions.length>20?['Showing one pair for each of the first 20 collisions.']:[]),
+       ...hits.slice(0,80).map(h=>'Line '+h.line+', column '+h.column+': '+integerLabels[h.issue]+'.'),
        ...(hits.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
        'JavaScript Number import only; spreadsheet conversion and already lost digits cannot be verified.'].join('\n');
    },
    reviewCsv({doc}){
      return ['line,column_utf16,character_utf16,issue_code',...integerReview(doc).hits.map(h=>[h.line,h.column,h.at+1,h.issue].join(','))].join('\r\n')+'\r\n';
    },
-   expected:'Bare integer tokens: 3; strings skipped: 1; decimal/exponent numbers skipped: 1.\nFindings: 2.\nLine 3, column 10: this integer is represented exactly, but is outside the safe-integer range.\nLine 4, column 10: changes integer value when read as a JavaScript Number.\nJavaScript Number import only; spreadsheet conversion and already lost digits cannot be verified.'},
+   expected:'Bare integer tokens: 3; strings skipped: 1; decimal/exponent numbers skipped: 1.\nFindings: 2.\nFinite Number collisions: 1.\nDifferent integers at line 3, column 10 and line 4, column 10 become the same Number.\nLine 3, column 10: this integer is represented exactly, but is outside the safe-integer range.\nLine 4, column 10: changes integer value when read as a JavaScript Number.\nJavaScript Number import only; spreadsheet conversion and already lost digits cannot be verified.'},
   {id:'json-pointer-exact-value-readback',title:'JSON Pointer exact value readback',zh:'JSON Pointer 原值定位核对',
    desc:'Resolve one or two RFC 6901 plain pointers in one JSON record. Show exact source slices without changing integer digits or escape sequences. Rejects duplicate names; no URI fragments or mutation.',
    zhDesc:'在同一条 JSON 记录中定位一个或两个 RFC 6901 普通指针并显示原始片段，保留整数位和转义。不处理重复成员名、URI 片段或修改数据。',

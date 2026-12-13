@@ -345,6 +345,7 @@
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],
     'jpeg-icc-app2-segment-coverage':['#local-jpeg-header'],
+    'json-binary64-integer-precision-review':['#integer-review-file','#json-parse-id-collision'],
     'json-pointer-exact-value-readback':['#form-null-readback'],
     'wcag-focus-indicator-area-budget':['#screenshot-scale'],
     'gerber-job-zip-layer-readback':['#one-zip'],
@@ -530,6 +531,7 @@
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
     'epub-toc-spine-coverage-review',
+    'json-binary64-integer-precision-review',
     'json-pointer-exact-value-readback',
     'bank-csv-transaction-id-overlap-check','zip-delivery-case-collision-review',
     'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback',

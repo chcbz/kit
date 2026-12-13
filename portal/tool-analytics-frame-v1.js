@@ -200,6 +200,7 @@
   const entryLabels = ['field_notes_rss','kit_invitations'];
   const githubLandings = [
     'epub-toc-spine-coverage-review',
+    'json-binary64-integer-precision-review',
     'json-pointer-exact-value-readback',
     'bank-csv-transaction-id-overlap-check','zip-delivery-case-collision-review',
     'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback',
