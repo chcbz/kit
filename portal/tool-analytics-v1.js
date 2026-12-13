@@ -218,8 +218,8 @@
     'bank-import-guide':['/collections/commerce/bank-csv-import-checklist.html','#non-ascii-payee-readback','#camt053-statement-coverage','#camt053-batch-details','#mt940-page-handoff','#statement-period-bridge','#ofx-fitid-account-scope','#split-batch-readback','#duckdb-decimal-preflight','#bank-workbook-statement-tab','#multiline-date-reject'],
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
     'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue',
-      '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#classroom-starter','#inline-timestamp-before-remux'],
-    'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt','#srt-blank-looking-separator'],
+      '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#literal-browser-test','#classroom-starter','#inline-timestamp-before-remux'],
+    'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt','#srt-blank-looking-separator','#thai-font-test'],
     'media-collection':['/collections/media/','#tools'],
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#verify-one-file','#mp4-sync-samples','#flac-stored-signature','#flac-comment-blocks','#flac-seek-table','#object-and-archive-readback','#checksum-copy-counts','#design-package','#tag-coverage','#payload-coverage'],
     'redirect-desk-landing':['/redirect-desk/','#manual-review'],
@@ -370,7 +370,7 @@
     ? ['', '#convert-title', '#why-utf8'].includes(location.hash) &&
       ['', '?example=utf16', '?example=utf8-bom', '?example=renamed-vtt', '?example=renamed-ass',
         '?example=bad-timecode', '?example=replacement', '?example=windows-1252',
-        '?example=windows-1256', '?example=gb18030', '?example=late-accent', '?example=windows-1252&via=subtle'].includes(location.search)
+        '?example=windows-1256', '?example=windows-874', '?example=gb18030', '?example=late-accent', '?example=windows-1252&via=subtle'].includes(location.search)
     : compare
     ? ['', '#results', '#revision-preflight'].includes(location.hash) && ['', '?example=reviewed', '?example=new-conflicts'].includes(location.search)
     : checker
