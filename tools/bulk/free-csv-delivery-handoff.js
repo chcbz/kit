@@ -1535,6 +1535,10 @@ const bagistoDemo={
   required:'attribute_family_code',
   targets:JSON.stringify(bagistoNames)
 };
+function mixedMappingSample({data,mapping,required,targets}){
+  if(normalizeFixture(data).trimEnd()!==savedMapHeader||required!=='Title'||targets!=='')return false;
+  try{return JSON.stringify(JSON.parse(mapping))===bagistoDemo.mapping;}catch{return false;}
+}
 function savedMappingHeader(data){
   const raw=String(data??'');
   if(raw.length>65536||raw.includes('\0'))throw Error('Use a UTF-8 CSV header of at most 65,536 characters, without NUL.');
@@ -2575,8 +2579,9 @@ globalThis.KitPack=[
    validateJsonFile(key,mapping){
      if(key==='mapping')savedMappingDefinition({mapping,required:'',targets:''});
    },
-   isFictionalRun({data,mapping}){
+   isFictionalRun({data,mapping,required,targets}){
      try{
+       if(mixedMappingSample({data,mapping,required,targets}))return true;
        const normalizedMap=JSON.stringify(JSON.parse(mapping));
        if(normalizedMap===savedMapExample)return normalizeFixture(data).trimEnd()===savedMapHeader;
        if(normalizedMap!==bagistoDemo.mapping)return false;
@@ -2595,7 +2600,8 @@ globalThis.KitPack=[
        if(positions.length>1)conflicts.push('Repeated target in mappings '+positions.join(', ')+'.');
      }
      const labels={source_missing:'source heading missing',source_ambiguous:'source heading occurs more than once',source_unique:'unique source heading'};
-     return ['CSV columns: '+source+'; usable saved mappings: '+usable+' of '+findings.length+'.',
+     const hint=mixedMappingSample(input)?['Mixed examples: this Bagisto mapping does not belong to the default CSV. Open the Bagisto example to load matching headings and destination fields.']:[];
+     return [...hint,'CSV columns: '+source+'; usable saved mappings: '+usable+' of '+findings.length+'.',
        ...(destinationCount===null?['Current destination fields: not checked.']:
          ['Current destination fields checked: '+destinationCount+'.']),
        'Required target: '+({not_checked:'not checked',mapped:'has a usable mapping',mapping_unusable:'saved mapping is unusable',

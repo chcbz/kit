@@ -116,7 +116,13 @@ globalThis.KitPack=[
    acceptsJsonArray:true,
    validateJsonFile(_key,value){bindings(value,true);},
    normalizeExample(key,value){if(key!=='bind')return value;try{return JSON.stringify(JSON.parse(value));}catch{return value;}},
+   mixedExample({name,kind,bind}){
+     if(trim(name)!=='sku'||trim(kind)!=='attribute')return false;
+     try{return JSON.stringify(JSON.parse(bind))===JSON.stringify(JSON.parse(this.qnameScopeSample.bind));}
+     catch{return false;}
+   },
    isFictionalRun({name,kind,bind}){
+     if(this.mixedExample({name,kind,bind}))return true;
      try{
        const data=JSON.parse(bind);
        if(['p:id','id','catalog'].includes(trim(name))&&JSON.stringify(data)===JSON.stringify(JSON.parse(this.qnameScopeSample.bind)))return true;
@@ -129,7 +135,8 @@ globalThis.KitPack=[
      const k=trim(kind);
      if(!['element','attribute'].includes(k))throw Error('Choose element or attribute.');
      const a=expand(name,k,bindings(bind,true));
-     return 'Expanded '+k+' name: '+show(a)+'.\n'+(a.uri?'Namespace URI is compared as an exact string.':'No namespace for this name.');
+     const hint=this.mixedExample({name,kind,bind})?'Mixed examples: sku is unprefixed. Enter p:id as an attribute to test the child scope in this sample.\n':'';
+     return hint+'Expanded '+k+' name: '+show(a)+'.\n'+(a.uri?'Namespace URI is compared as an exact string.':'No namespace for this name.');
    },expected:'Expanded attribute name: {}sku.\nNo namespace for this name.'},
   {id:'xml-duplicate-expanded-attribute-review',title:'XML duplicate expanded attribute review',zh:'XML 等价属性名重复检查',
    desc:'Check the attribute names for one start tag after resolving their prefixes. Different prefixes bound to the same URI can still produce duplicate attribute names. Omit xmlns declarations and values.',
