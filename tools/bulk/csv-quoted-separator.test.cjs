@@ -32,3 +32,20 @@ test('the alternative requires complete consistent records matching the requeste
  assert.match(t.run(control),/Record 3 \(physical line 4\): 3 fields/);
  assert.match(t.reviewCsv(control),/3,4,4,2,3,too_many_fields/);
 });
+test('commas in TSV values do not change the chosen delimiter or exported rows',()=>{
+ for(const eol of ['\n','\r\n','\r']){
+  const input={data:['sku\tstyle\ttag','A,one\tblue,red\tprivate','B,two\tblue,red\tother'].join(eol),delimiter:'comma'};
+  assert.ok(t.isFictionalRun(input));
+  assert.match(t.run(input),/Tab gives 3 fields in each of 3 logical records.*Confirm the separator/);
+  assert.doesNotMatch(t.run(input),/private|style|blue/);
+  assert.match(t.reviewCsv(input),/2,2,2,1,3,too_many_fields/);
+  assert.doesNotMatch(t.run({...input,wanted:'2'}),/Tab gives/);
+  assert.equal(t.run({...input,delimiter:'tab'}),'Logical records: 3. Expected fields: 3. Records with different width: 0.');
+  const tie={...input,data:'sku,name\tstyle,color\ttag'+eol+input.data.split(eol).slice(1).join(eol)};
+  assert.ok(t.isFictionalRun(tie));
+  for(const delimiter of ['comma','tab']){
+   assert.match(t.run({...tie,delimiter}),/Multiple separators fit this width/);
+   assert.equal(t.reviewCsv({...tie,delimiter}).trim().split('\n').length,1);
+  }
+ }
+});

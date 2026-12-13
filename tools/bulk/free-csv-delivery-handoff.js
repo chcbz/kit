@@ -146,6 +146,20 @@ function widthAlternatives(data,delimiter){
 }
 const quotedHeading='"plan; region\ncode",visits,orders\nA,12,3\nB,16,4';
 const quotedMemo='code,memo\n7,"pack; seal;\nlabel; weigh;\nscan; ship;"\n8,done';
+function widthSeparatorHints(data,selected,wanted){
+  const hints=[];
+  for(const mode of ['comma','semicolon','tab']){
+    const separator=dialect(mode);
+    if(separator===selected||!String(data).includes(separator))continue;
+    let other;
+    try{other=records(data,separator);}catch{continue;}
+    const width=other[0]?.fields;
+    if(other.length<2||width<2||other.some(r=>r.fields!==width))continue;
+    if(String(wanted??'').trim()&&Number(wanted)!==width)continue;
+    hints.push(mode[0].toUpperCase()+mode.slice(1)+' gives '+width+' fields in each of '+other.length+' logical records.');
+  }
+  return hints;
+}
 function widthReview({data,delimiter,wanted}){
   const selected=dialect(delimiter);
   let rows;
@@ -154,17 +168,7 @@ function widthReview({data,delimiter,wanted}){
   }catch(error){
     // Keep the chosen dialect authoritative. A failed parse never becomes an export.
     if(!error.csvSyntaxPosition)throw error;
-    const hints=[];
-    for(const mode of ['comma','semicolon','tab']){
-      const separator=dialect(mode);
-      if(separator===selected||!String(data).includes(separator))continue;
-      let other;
-      try{other=records(data,separator);}catch{continue;}
-      const width=other[0]?.fields;
-      if(other.length<2||width<2||other.some(r=>r.fields!==width))continue;
-      if(String(wanted??'').trim()&&Number(wanted)!==width)continue;
-      hints.push(mode[0].toUpperCase()+mode.slice(1)+' gives '+width+' fields in each of '+other.length+' logical records.');
-    }
+    const hints=widthSeparatorHints(data,selected,wanted);
     if(hints.length===1)error.message+=' '+hints[0]+' Confirm the separator with the exporter, then select it and run again.';
     throw error;
   }
@@ -2827,10 +2831,21 @@ globalThis.KitPack=[
      widthComma:{data:oneColumnExercise,delimiter:'comma',wanted:''},
      widthSemicolon:{data:oneColumnExercise,delimiter:'semicolon',wanted:''}
    },
-   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,quotedHeading,quotedMemo,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
+   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,quotedHeading,quotedMemo,
+     "sku\tstyle\ttag\nA,one\tblue,red\tprivate\nB,two\tblue,red\tother","sku,name\tstyle,color\ttag\nA,one\tblue,red\tprivate\nB,two\tblue,red\tother",
+     'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
    run(input){
      const {total,expected,findings,allSingle}=widthReview(input);
-     const hint=allSingle?widthAlternatives(String(input.data),input.delimiter):'';
+     let hint=allSingle?widthAlternatives(String(input.data),input.delimiter):'';
+     if(!allSingle&&total>1){
+       const alternatives=widthSeparatorHints(input.data,dialect(input.delimiter),findings.length?input.wanted:expected);
+       if(alternatives.length){
+         hint='\n'+alternatives.join(' ')+(findings.length
+           ?' Confirm the separator with the exporter before correcting rows.'
+           :' Multiple separators fit this width. Check the header names before importing.')+
+           ' The exceptions CSV still uses your selected separator.';
+       }
+     }
      const notes=findings.map(({record,start,end,fields})=>'Record '+record+' (physical '+
        (start===end?'line '+start:'lines '+start+'–'+end)+'): '+fields+' fields.');
      return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+hint+

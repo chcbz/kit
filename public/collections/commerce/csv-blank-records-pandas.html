@@ -15,7 +15,7 @@
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
   <p>Seeing a field count error instead? <a href="#source-field-counts">Find the original lines before skipping bad rows</a> or <a href="#missing-final-field">distinguish a missing field from an empty one</a>.</p>
-  <p>Wrong separator? <a href="#quoted-header-separator">Test a semicolon inside a quoted CSV heading</a>.</p>
+  <p>Wrong separator? <a href="#quoted-header-separator">Test a semicolon inside a quoted CSV heading</a> or <a href="#tsv-commas">compare tabs and commas when both look valid</a>.</p>
   <p>Using Java? <a href="#fastcsv-line-numbers">Compare FastCSV record starts and error numbers</a> on the same input.</p>
   <h2>Reproduce it in pandas 2.3.3</h2>
   <p>This nine-line fixture has a real header on line 1. The blank-looking line 3 is inside a quoted field, while line 5 is an empty record. Line 6 is a comma, line 7 is two explicitly quoted empty strings, and line 8 contains spaces on both sides of a comma. The final newline terminates line 9; it is not an extra record.</p>
@@ -114,6 +114,18 @@ for sep in [",", ";"]:
 # , [1, 1, 1, 1]
 # ; [3, 3, 2, 3]</code></pre>
   <p>In the <a href="/tools/csv-logical-record-width-review/#width-file">field-count checker</a>, open the <a href="fictional-semicolon-width.csv" download>four-record practice file</a> with Comma selected. The result shows zero differences, but also reports that Semicolon would expose a short third record. Switch to Semicolon and run again to include that record in the exceptions CSV. For a tab-separated file, choose Tab. Compare the width to the expected schema, not just the first row: choosing the wrong separator can make every record look consistently narrow. If a value is missing, confirm which column it belongs to before adding a separator. A short record alone cannot tell you that.</p>
+  <h3 id="tsv-commas">TSV with commas: why a three-column preview can still be wrong</h3>
+  <p>A <a href="https://github.com/neilotoole/sq/issues/1764">report about piped input in sq</a> shows how commas inside tab-separated values can confuse format detection. These two fictional files let you compare the parses without relying on an automatic guess.</p>
+  <ol>
+    <li><a href="fictional-tab-commas.tsv" download>Download the TSV with commas in its values</a>. Open it in the <a href="/tools/csv-logical-record-width-review/?via=kit-csv-guide#width-file">field count checker</a>. Leave expected fields blank, select Comma and run. The header has one field but both data rows have three. Switch to Tab and run again: all three records now have three fields.</li>
+    <li><a href="fictional-tab-tie.tsv" download>Download the same rows with commas in the headings too</a>. Now both separators yield three fields in every record. A clean exceptions CSV cannot tell you which schema is right. The first heading should be <code>sku,name</code>, not <code>sku</code>. Confirm that with the exporter before choosing Tab.</li>
+  </ol>
+  <p>Check the first heading independently with Python 3 in the download folder:</p>
+  <pre style="max-width:100%;overflow:auto" tabindex="0"><code>import csv
+for sep in (",", "\t"):
+    with open("fictional-tab-tie.tsv", newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f, delimiter=sep))
+        print(repr(sep), [len(row) for row in rows], repr(rows[0][0]))</code></pre>
   <h3 id="quoted-header-separator">Why does a quoted CSV header look semicolon-delimited?</h3>
   <p><a href="/tools/csv-logical-record-width-review/?via=kit-csv-guide#quoted-delimiter">Run the two-line header example</a>. The first physical line ends at <code>region</code>. Its semicolon is inside the quoted name, and the first comma separating columns appears on line 2. Picking a separator from line 1 gives the wrong answer.</p>
   <p>Try the reverse case too. This Python 3 example swaps the punctuation inside and outside the quotes. It prints the actual separator, the reader setting and pairs of (field count, last physical line consumed).</p>
