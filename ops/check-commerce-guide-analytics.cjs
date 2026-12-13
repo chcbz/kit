@@ -3,10 +3,10 @@ const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'
 const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
 const guides=[
  ['csv-r-header-guide','r-read-csv-duplicate-column-names','reproduce','readr','header-only','acceptance'],
- ['refund-void-guide','refund-and-void-credit-handoff','refund-period-cutoff'],
- ['migration-status-guide','soft-404-after-migration','wrangler-pages-query-redirect','redirect-section-bookmark'],
- ['stripe-charge-guide','stripe-charge-amount-handoff','payout-total-matches-row-errors'],
- ['shopify-catalog-guide','variant-media-and-catalog-prices','inventory-policy','inventory-policy-restore']
+ ['refund-void-guide','refund-and-void-credit-handoff','shopify-allocation-readback','refund-period-cutoff','before-sending'],
+ ['migration-status-guide','soft-404-after-migration','capture','slash-query-loss','slash-drop','slash-keep','redirect-section-bookmark','fictional','repair','wordpress-redirect-inventory','cutover-approved-statuses','index-html-versus-root','wordpress-redirect-query-locale','wrangler-pages-query-redirect','statamic-redirect-csv-handles','cloudflare-bulk-redirect-csv','cloudflare-redirect-shadow','redirect-inventory-acceptance','legacy-newsroom-cutover','redirect-import-second-pass','wiki-folder-move-link-audit','backlink-cutover-audit','search-console-redirect-validation','old-domain-still-in-google','next-checks','zh-note'],
+ ['stripe-charge-guide','stripe-charge-amount-handoff','amount-scale','capture-vs-intent','zh-note','refund-snapshots','balance-fees','dispute-balance-join','payout-membership','mixed-channel-payout','payout-total-matches-row-errors'],
+ ['shopify-catalog-guide','variant-media-and-catalog-prices','json-upsert-preview','variant-import-receipt','supplier-variant-parent-review','supplier-sku-padding-hold','merchant-variant-image-handoff','product-gallery-readback','variant-link-id','fixed-price-handoff','product-csv-overwrite','product-csv-handoff','country-price','campaign-preview-parity','gtin-sharing','supplier-xml-sku-mapping','supplier-sku-child-probe','shipping-flag','inventory-policy','inventory-policy-restore','product-visibility','visibility-spot-check','market-publication']
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
