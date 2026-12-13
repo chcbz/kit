@@ -96,7 +96,7 @@ test('leading Excel separator declaration needs explicit agreement and preserves
  assert.throws(()=>tool.run({...input,delimiter:'excel-comma'}),/disagrees/);
  assert.throws(()=>tool.run({...input,data:'sep=;'}),/not followed/);
  assert.throws(()=>tool.run({...input,data:'sep=;\nname;"unfinished'}),/Physical line 2:/);
- assert.throws(()=>tool.run({...input,data:'sep=|\na|b'}),/declares a pipe/);
+ assert.throws(()=>tool.run({...input,data:'sep=|\na|b'}),/disagrees/);
  assert.match(tool.run({data:'"sep=";other',delimiter:'semicolon'}),/findings: 0/);
  assert.match(tool.run({data:'SEP=\t\ra\ta',delimiter:'excel-tab'}),/Column 2: exact duplicate of column 1/);
  assert.match(tool.run({...input,observed:'sep=;\nAlias;Alias'}),/Importer: skipped/);
@@ -303,4 +303,23 @@ test('browser and Python header guards reject invalid UTF-8 only inside the logi
   assert.ifError(run.error);
   assert.equal(run.status,0,run.stderr);
   assert.match(run.stdout,/PASS invalid continuation/);
+});
+
+test('pipe-delimited PSV uses explicit modes, matches quoted cells and preserves header positions',async()=>{
+ const data='Private|"A|B"|"A|B"';
+ const input={data,delimiter:'pipe',observed:'Private,"A|B","A|B"',observedDelimiter:'comma'};
+ const report=tool.runWithLocalPositions(input);
+ assert.match(report.text,/Columns: 3; findings: 1/);
+ assert.match(report.text,/0 changed or unmatched positions/);
+ assert.doesNotMatch(report.text+tool.reviewCsv(input),/Private|A\|B/);
+ assert.equal(await tool.readCsvHeader(new Blob([data+'\r\n1|2|3']),input),data);
+ const third=report.positions.find(p=>p.label==='Source column 3');
+ assert.equal(data.slice(third.from,third.to),'"A|B"');
+ assert.match(tool.run({data:'A|B|B',delimiter:'comma'}),/Pipe \(3 columns\)/);
+ assert.doesNotMatch(tool.run({data:'"A|B"',delimiter:'comma'}),/separator check/);
+ const directive='sep=|\n'+data;
+ assert.throws(()=>tool.run({data:directive,delimiter:'pipe'}),/first line looks like an Excel/);
+ assert.equal(await tool.readCsvHeader(new Blob([directive+'\nX|Y|Z']),{delimiter:'excel-pipe'}),directive);
+ assert.match(tool.run({data:directive,delimiter:'excel-pipe'}),/header starts on physical line 2/);
+ assert.equal(tool.isFictionalRun({data:'sku|price|price',delimiter:'pipe'}),true);
 });

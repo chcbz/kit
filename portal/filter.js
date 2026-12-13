@@ -24,7 +24,7 @@
   const match=/^(?:https:\/\/kit\.chcbz\.net)?(\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\/|\.html)?)$/i.exec(input.split(/[?#]/,1)[0]);
   return match?pathKey(match[1]):'!';
  }
- const supportedExtensions=new Set('csv tsv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr'.split(' '));
+ const supportedExtensions=new Set('csv tsv psv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr'.split(' '));
  function fileExtension(value){
   // This only accepts a basename, never a URL, path, or arbitrary suffix from the user.
   const match=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]{0,149}\.([a-z0-9]{2,8})$/iu.exec(value.normalize('NFKC').trim());
@@ -129,6 +129,8 @@
   /\b(?:csv|bom|read csv)\b/.test(q)&&
   (/\b(?:(?:zero|no|0|missing|lost) rows?|ignore errors|bom|empty result)\b|零行|没有数据|丢行|空结果|导入为空|(?:^|\s|返回|导入)0\s*行/.test(q));
  const timedText=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q);
+ const pipeHeader=q=>q==='psv'||q.length<=180&&/\b(?:psv|pipe (?:delimited|separated))\b|竖线分隔|竖杠分隔/.test(q)&&
+  /\b(?:headers?|column names?|duplicate columns?|one column|single column)\b|表头|列名|只有一列/.test(q);
  const cueLookup=q=>q.length<=180&&/\b(?:getcuebyid|get cue by id)\b/.test(q);
  const portraitCue=q=>q.length<=180&&/\b(?:srt|captions?|subtitles?)\b|字幕/.test(q)&&
   /\b(?:9 16|vertical|portrait|shorts|reels|tiktok)\b|竖屏|短视频/.test(q)&&
@@ -170,6 +172,7 @@
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
+  if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
   if(cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
   if(portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
@@ -436,6 +439,8 @@
   ['/collections/commerce/bank-csv-import-checklist.html#bank-account-vs-local-currency',
    'Separate the posted account amount from the original local amount','区分银行 CSV 的账户入账金额与原交易币种金额（英文）',
    [],q=>/\bbank(?: statement)? csv\b|银行 ?csv/.test(q)&&/\b(?:local|foreign) (?:amount|currency)\b|本地金额|原币金额|外币金额/.test(q)&&/\b(?:account|statement|posted) (?:amount|currency)\b|账户金额|入账金额|账单金额/.test(q)],
+  ['/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header',
+   'Why a pipe-delimited header looks like one column','竖线分隔的表头为何只读出一列（英文）',[],pipeHeader],
   ['/caption-preflight/webvtt-for-html-video.html#get-cue-by-id',
    'Compare getCueById on repeated and unique WebVTT IDs','对比 WebVTT 重复编号和唯一编号的 getCueById 结果（英文）',[],cueLookup],
   ['/caption-preflight/webvtt-for-html-video.html#separate-numbered-webvtt-exports',

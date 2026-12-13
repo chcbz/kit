@@ -1650,13 +1650,14 @@ const excelCsvDirective=/^sep=([,;\t|])$/i;
 const leadingExcelCsvDirective=/^\ufeff?(sep=[,;\t|])(?:\r\n|\n|\r|$)/i;
 const hasHeaderInput=(text,separator)=>!!text.trim()||
   (separator==='\t'&&/^\ufeff?[ \t]*\t[ \t]*(?:\r\n|\r|\n|$)/.test(text));
-function csvHeaderLayout(data,delimiter){
+function csvHeaderLayout(data,delimiter,allowPipe=false){
   const raw=String(data??''),mode=String(delimiter??''),extended=mode.startsWith('excel-');
-  const sep=dialect(extended?mode.slice(6):mode);
+  const name=extended?mode.slice(6):mode;
+  const sep=allowPipe&&name==='pipe'?'|':dialect(name);
   const first=leadingExcelCsvDirective.exec(raw);
   if(!first)return {data:raw,sep,lineOffset:0};
   const declared=excelCsvDirective.exec(first[1])[1];
-  if(declared==='|')throw Error('The leading sep= line declares a pipe. Only comma, semicolon, and tab are supported.');
+  if(!allowPipe&&declared==='|')throw Error('The leading sep= line declares a pipe. Only comma, semicolon, and tab are supported.');
   if(!extended)throw Error('The first line looks like an Excel sep= directive, not a header. Choose a matching “Allow leading Excel sep=” separator mode if it is a directive. If it is a literal header, quote the sep= field.');
   if(declared!==sep)throw Error('The leading sep= directive disagrees with the selected separator. Choose the matching “Allow leading Excel sep=” mode.');
   const header=raw.slice(first[0].length);
@@ -1665,7 +1666,7 @@ function csvHeaderLayout(data,delimiter){
 }
 function csvHeaderReview({data,delimiter,matching='exact'}){
   if(!['exact','ascii','trim','trim-ascii','trim-generated-column','word-run-underscore'].includes(matching))throw Error('Choose an explicit header comparison rule.');
-  const layout=csvHeaderLayout(data,delimiter);
+  const layout=csvHeaderLayout(data,delimiter,true);
   if(!hasHeaderInput(layout.data,layout.sep))throw Error('Supply the actual first header record, not a blank line.');
   let header;
   try{header=records(layout.data,layout.sep,true,true,0,false,140000,{trackSyntaxPosition:true})[0];}
@@ -1710,12 +1711,12 @@ function csvHeaderReview({data,delimiter,matching='exact'}){
 }
 const importerHeaderMode=({delimiter,observedDelimiter})=>observedDelimiter&&observedDelimiter!=='source'?observedDelimiter:delimiter;
 function oneColumnSeparatorHint(data,mode,width){
-  return width===1?alternateHeaderSeparatorHint(csvHeaderLayout(data,mode)):'';
+  return width===1?alternateHeaderSeparatorHint(csvHeaderLayout(data,mode,true)):'';
 }
 function alternateHeaderSeparatorHint(layout){
   if(layout.lineOffset)return ''; // An explicit Excel declaration already fixes the separator.
   const candidates=[];
-  for(const [label,separator] of [['Comma',','],['Semicolon',';'],['Tab','\t']]){
+  for(const [label,separator] of [['Comma',','],['Semicolon',';'],['Tab','\t'],['Pipe','|']]){
     if(separator===layout.sep)continue;
     // Strictly reparse only the header. Separators within quoted values are not evidence.
     let header;
@@ -1770,7 +1771,7 @@ function headerFindingPositions(input,source,issues,readback){
     const raw=String(input[field]??'').replace(/\r\n?/g,'\n');
     const bom=raw.startsWith('\ufeff')?1:0, starts=[bom];
     for(let i=bom;i<raw.length;i++)if(raw[i]==='\n')starts.push(i+1);
-    const layout=csvHeaderLayout(raw,field==='observed'?importerHeaderMode(input):input.delimiter);
+    const layout=csvHeaderLayout(raw,field==='observed'?importerHeaderMode(input):input.delimiter,true);
     const row=records(layout.data,layout.sep,false,true,[...columns])[0];
     return [...columns].sort((a,b)=>a-b).map(column=>{
       const {fromLine,fromColumn,toLine,toColumn}=row.spans[column];
@@ -2418,7 +2419,8 @@ globalThis.KitPack=[
    quickDemos:{importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
-   isFictionalRun:({data,delimiter,observed,observedDelimiter})=>(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
+   isFictionalRun:({data,delimiter,observed,observedDelimiter})=>
+     csvSampleMatch(data,'sku|price|price','sku|price|sale_price','sku|"price|USD"|sale_price')||(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
      (delimiter==='comma'&&csvSampleMatch(data,'demo_id,demo_title,demo_quantity'))||
      (delimiter==='tab'&&csvSampleMatch(data,reportTsvHeader,reportTsvExample))||
      (delimiter==='comma'&&csvSampleMatch(data,wordRunHeader))||
@@ -2436,7 +2438,7 @@ globalThis.KitPack=[
      const truncated=file.size>bytes.length,{text:first,next}=headerRecord(source,truncated,encoding);
      let header=first;
      if(excelCsvDirective.test(first)){
-       csvHeaderLayout(first+'\nplaceholder',delimiter);
+       csvHeaderLayout(first+'\nplaceholder',delimiter,true);
        header=first+'\n'+headerRecord(source.subarray(next),truncated,encoding).text;
      }
      if(header.includes('\0'))throw Error('The header contains NUL bytes. Re-export as UTF-8 or BOM-marked UTF-16.');
