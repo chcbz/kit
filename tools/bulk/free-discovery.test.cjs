@@ -3672,9 +3672,24 @@ test('sitemap uses independent inclusive bounds',()=>{
   assert.match(run(id,{urls:'50001',bytes:'52428801'}),/^URL entries: over limit by 1.*\nUncompressed bytes: over limit by 1/);
   assert.throws(()=>run(id,{urls:'0'}),/nonempty/);
 });
+test('IIIF exact ratio candidates are maximal under all stated caps',()=>{
+  const id='iiif-image-output-limit-check';
+  for(const [w,h,mw,mh,ma] of [[1400,1250,1500,0,1500000],[800,1600,900,0,0],
+    [800,1600,900,1200,0],[999999999,999999999,0,0,999999996000000004n],
+    [1600,900,0,0,1439999],[1501,1000,0,0,1500000],[2,2,1,1,1]]){
+    const result=run(id,{width:String(w),height:String(h),maxWidth:String(mw||''),maxHeight:String(mh||''),maxArea:String(ma||'')});
+    const fits=(x,y)=>(!mw||x<=mw)&&(!(mh||mw)||y<=(mh||mw))&&(!ma||BigInt(x)*BigInt(y)<=BigInt(ma));
+    let a=w,b=h;while(b)[a,b]=[b,a%b];
+    const m=/fit under these caps: (\d+) × (\d+) px/.exec(result);
+    if(!m){assert.match(result,/No positive whole-pixel/);assert.ok(!fits(w/a,h/a));continue;}
+    const x=Number(m[1]),y=Number(m[2]);
+    assert.equal(BigInt(x)*BigInt(h),BigInt(y)*BigInt(w));
+    assert.ok(x>0&&y>0&&fits(x,y)&&!fits(x+w/a,y+h/a));
+  }
+});
 test('IIIF respects an inferred height and independent maxArea',()=>{
   const id='iiif-image-output-limit-check';
-  assert.equal(run(id,{width:'1',height:'1501'}),'Height (inferred maxHeight): 1501 exceeds 1500.');
+  assert.equal(run(id,{width:'1',height:'1501'}),'Height (inferred maxHeight): 1501 exceeds 1500.\nNo positive whole-pixel size fits at the exact requested ratio.');
   assert.match(run(id,{width:'1',height:'1501',maxHeight:'1501'}),/^Within/);
   assert.match(run(id,{width:'1',height:'1501',maxWidth:'',maxArea:'1501'}),/^Within/);
   assert.throws(()=>run(id,{maxWidth:'',maxHeight:'1'}),/requires maxWidth/);
@@ -3684,7 +3699,7 @@ test('IIIF output accepts saved v3 caps without using source dimensions or mixin
   const fromInfo=(info,extra={})=>run(id,{width:'1000',height:'1501',maxWidth:'',maxHeight:'',maxArea:'',info,...extra});
   const make=limits=>JSON.stringify({id:'https://private.invalid/image',type:'ImageService3',width:9000,height:9000,...limits});
   assert.equal(fromInfo(make({maxWidth:1500,maxArea:1500000})),
-    'Height (inferred maxHeight): 1501 exceeds 1500.\nArea: 1501000 exceeds 1500000.');
+    'Height (inferred maxHeight): 1501 exceeds 1500.\nArea: 1501000 exceeds 1500000.\nNo positive whole-pixel size fits at the exact requested ratio.');
   assert.match(fromInfo(make({maxWidth:1500,maxHeight:1600,maxArea:1501000})),/^Within/);
   assert.throws(()=>fromInfo(make({})),/at least one declared limit/);
   assert.throws(()=>fromInfo(make({maxWidth:1500}),{maxArea:'2000'}),/not both/);
@@ -3698,7 +3713,7 @@ test('IIIF area-only JSON and manual caps agree at and above the limit',()=>{
   const id='iiif-image-output-limit-check';
   for(const [width,expected] of [
     ['1500','Within the supplied declared limits. Actual service support was not verified.'],
-    ['1501','Area: 1501000 exceeds 1500000.']
+    ['1501','Area: 1501000 exceeds 1500000.\nNo positive whole-pixel size fits at the exact requested ratio.']
   ]){
     const request={width,height:'1000',maxWidth:'',maxHeight:'',maxArea:''};
     assert.equal(run(id,{...request,maxArea:'1500000'}),expected);

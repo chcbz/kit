@@ -20,6 +20,20 @@ const int=(value,label)=>{
 };
 const optional=(v,read,label)=>String(v??'').trim()?read(v,label):null;
 const iiifLimitReaders={maxWidth:dim,maxHeight:dim,maxArea:area};
+// Every integer rectangle at this ratio is a multiple of the reduced pair.
+function exactRatioFit(w,h,mw,mh,ma){
+  let a=w,b=h;
+  while(b)[a,b]=[b,a%b];
+  const x=w/a,y=h/a;
+  let lo=0n,hi=a;
+  while(lo<hi){
+    const k=(lo+hi+1n)/2n;
+    if((mw&&k*x>mw)||(mh&&k*y>mh)||(ma&&k*x*k*y>ma))hi=k-1n;
+    else lo=k;
+  }
+  return lo?'Largest exact-ratio fit under these caps: '+(x*lo)+' × '+(y*lo)+' px. Service support not verified.':
+    'No positive whole-pixel size fits at the exact requested ratio.';
+}
 function iiifLimits(raw){
   const body=String(raw??'').trim();
   need(body.length<=32000,'Limit the saved info.json to 32,000 characters.');
@@ -176,9 +190,9 @@ globalThis.KitPack=[
       need(mw||ma,'Provide at least one declared limit; none is not evidence of support.');
       const specs=[[w,mw,'Width'],[h,mh||mw,mh?'Height':'Height (inferred maxHeight)'],[w*h,ma,'Area']];
       const flags=specs.filter(([n,max])=>max&&n>max).map(([n,max,label])=>label+': '+n+' exceeds '+max+'.');
-      return flags.join('\n')||'Within the supplied declared limits. Actual service support was not verified.';
+      return flags.length?[...flags,exactRatioFit(w,h,mw,mh||mw,ma)].join('\n'):'Within the supplied declared limits. Actual service support was not verified.';
     },
-    expected:'Area: 1750000 exceeds 1500000.'},
+    expected:'Area: 1750000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1288 × 1150 px. Service support not verified.'},
   {id:'iiif-edge-tile-region-readback',title:'IIIF edge tile region readback',zh:'IIIF 边缘分块坐标换算',
     desc:'Work out a clipped IIIF Image API 3 tile region and output size. Paste saved info.json to choose the declared tile group by scale factor, or enter dimensions manually. No server requests.',
     zhDesc:'计算 IIIF 边缘分块的原图范围及输出尺寸。可粘贴保存的 info.json 按比例选取分组，也可手动输入尺寸。不请求服务器。',
