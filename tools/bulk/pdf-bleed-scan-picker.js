@@ -33,6 +33,10 @@
  };
  const update=()=>{select.disabled=!ready;read.disabled=!ready||!!pending||!select.files?.length;};
  const fill=text=>{target.value=text;target.dispatchEvent(new Event('input',{bubbles:true}));};
+ const cancelBoundRead=()=>{
+  // A replacement can reuse the warm worker. Ignore the old reply by id.
+  clearTimeout(timer);pending=0;run.disabled=false;update();
+ };
  setup.addEventListener('click',()=>{
   if(worker)return;
   setup.disabled=true;status.textContent='Loading the reader from Kit. No file is sent.';
@@ -56,6 +60,11 @@
   });
  });
  select.addEventListener('change',()=>{
+  if(bound){
+   if(pending)cancelBoundRead();
+   if(select.files?.length){void readSelected();return;}
+   fill('');update();status.textContent='Choose an interior PDF from this device.';return;
+  }
   let cleared=false;
   if(select.files?.length)for(const field of ticket){
    if(!field.value||editedTicket.has(field))continue;
@@ -64,10 +73,9 @@
   if(pending)reset('The earlier read was cancelled. Enable the reader again.');
   else status.textContent=intent?'Select Read output intents to inspect the selected PDF locally.':'Select Read page boxes to inspect the selected PDF locally.';
   if(cleared)status.textContent+=' Fictional job ticket values were cleared. Enter the values from your printer.';
-  if(select.files?.length&&clearBoundExample())status.textContent+=' Untouched example settings cleared. Use your own binding edge and printer limits.';
   fill('');update();
  });
- read.addEventListener('click',async()=>{
+ async function readSelected(){
   const file=select.files?.[0];
   if(!ready||pending||!file)return;
   clearBoundExample();
@@ -80,10 +88,14 @@
    const bytes=await file.arrayBuffer();
    if(worker===current&&pending===id)current.postMessage({id,bytes,mode:intent?'intent':bound?'bound':'scan'},[bytes]);
   }catch{if(worker===current&&pending===id)reset('Could not read the selected file.');}
- });
+ }
+ read.addEventListener('click',readSelected);
  el('tool-example').addEventListener('click',()=>{
   editedTicket.clear();
-  if(pending)reset('Local file read cancelled. Fictional example loaded.');
+  if(pending){
+   if(bound){cancelBoundRead();status.textContent='Local file read cancelled. Fictional example loaded.';}
+   else reset('Local file read cancelled. Fictional example loaded.');
+  }
  });
  setup.disabled=false;update();
 })();

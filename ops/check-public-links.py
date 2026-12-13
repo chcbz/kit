@@ -43,6 +43,8 @@ class Page(HTMLParser):
     def __init__(self, source):
         super().__init__()
         self.ids = set()
+        self.element_ids = set()
+        self.duplicate_ids = []
         self.links = []
         self.tool = None
         self.fields = []
@@ -98,6 +100,10 @@ class Page(HTMLParser):
             if name in {'robots', 'googlebot', 'bingbot'}:
                 self.noindex |= bool({'noindex', 'none'} & set(content.replace(',', ' ').lower().split()))
         if attrs.get('id'):
+            # Legacy anchor names can share a fragment with an element ID.
+            if attrs['id'] in self.element_ids:
+                self.duplicate_ids.append((self.getpos()[0], attrs['id']))
+            self.element_ids.add(attrs['id'])
             self.ids.add(attrs['id'])
         if tag == 'a':
             if attrs.get('name'):
@@ -181,6 +187,8 @@ def main(root):
     checked = 0
     failures = {(rel, line, '', reason) for rel, page in pages.items()
                 for line, reason in page.inline_hash_failures()}
+    failures.update((rel, line, value, 'duplicate HTML id')
+                    for rel, page in pages.items() for line, value in page.duplicate_ids)
     print(f'Hash-based inline script policies: {sum(len(p.script_hash_policies) for p in pages.values())} checked')
     for topic, entries in TOPIC_FEED_ENTRIES.items():
         feed = 'invitations/' + topic + '.rss'

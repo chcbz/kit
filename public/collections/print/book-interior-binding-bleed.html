@@ -22,20 +22,18 @@
 <p>Use a PDF of single interior pages in reading order. Exclude separate covers, facing spreads and imposed sheets. Keep intentional blank pages in the sequence. In a facing-page preview, identify the side of physical page 1 closest to the binding; choose that edge in the checker. If your print PDF starts with the opposite page, change this choice rather than adding a blank to make the report pass.</p>
 <p>Use the printer’s required values. The worked settings below are fictional, not a platform policy or instructions for art that crosses the spine.</p></section>
 <p>Was the cover rejected, not the interior? <a href="cover-barcode-reserve-proof.html#pdf-exercise">Use the separate cover PDF exercise and blank barcode-reserve handoff</a> when the printer supplies the barcode.</p>
-<section id="fixture"><h2>Reproduce the mismatch</h2>
+<section id="fixture"><h2>Reproduce the mismatch with prefilled settings</h2>
 <ol>
-<li><a href="/collections/print/pdf-bound-interior-bleed-example.pdf" download>Download the four-page fictional interior PDF</a>. It has no artwork.</li>
-<li><a href="/tools/pdf-bound-interior-bleed-preflight/?via=kit-print-guide#example">Open the prefilled book interior checker</a>, or enable its local reader and select the downloaded file. Leave first inside edge at <strong>Left</strong>; minimums <code>0,3,3,3</code> mean inside, outside, top and bottom in mm. Set the inside maximum to <code>0</code> for this sample only.</li>
+<li><a href="/tools/pdf-bound-interior-bleed-preflight/?via=kit-print-guide#example">Open the prefilled book interior checker</a>. For this fictional job it sets the first inside edge to <strong>Left</strong>, the minimums to <code>0,3,3,3</code> (inside, outside, top and bottom in mm), and the inside maximum to <code>0</code>. No file selection is needed for this path.</li>
 <li>Select Run. Page 2 should report that the viewing left edge is <em>outside</em> and has 0 pt of bleed; the right edge is <em>inside</em> and has 9 pt. The rotated third page has the expected bleed geometry. Page 4 has no declared TrimBox and BleedBox, so it remains unchecked.</li>
 </ol>
-<p>For a countercheck, choose <strong>Right</strong> as the first inside edge and run again: page 1 now fails. This proves that changing the first-edge choice changes the interpretation, not the PDF. Restore Left before comparing the example with your own report.</p></section>
+<p>For a countercheck, choose <strong>Right</strong> as the first inside edge and run again: page 1 now fails. This shows how the first-edge choice changes the interpretation without changing the PDF.</p></section>
 <section id="local-pdf"><h2>Check an actual PDF export</h2>
 <ol>
 <li><a href="/tools/pdf-bound-interior-bleed-preflight/">Open the checker without the example</a>, choose <strong>Enable PDF reader</strong>, and select the exported PDF. To rehearse, <a href="/collections/print/pdf-bound-interior-bleed-example.pdf" download>download the same four-page fictional interior PDF</a> (it contains no artwork).</li>
-<li>Choose <strong>Read page boxes</strong>. After switching from an example, any untouched sample settings are cleared. If you edited a setting while experimenting, the tool keeps it: confirm every field for the file you just opened.</li>
+<li>The reader checks page boxes automatically when you select a file. To repeat the check on the same file, choose <strong>Re-read page boxes</strong>. After switching from an example, any untouched sample settings are cleared. If you edited a setting while experimenting, the tool keeps it: confirm every field for the file you just opened.</li>
 <li>Choose the edge nearest the binding on the first physical page. Enter all four minimums from the printer and an inside maximum only if specified. For the fictional PDF only, enter <strong>Left</strong>, <code>0,3,3,3</code>, and <code>0</code> to match the result above. Choose <strong>Run</strong> and compare the page findings.</li>
 </ol></section>
-<section id="export-size-before-bleed"><h2>Before adjusting a bleed edge, check the exported page size</h2>
 <section id="export-size-before-bleed"><h2>Before adjusting a bleed edge, check the exported page size</h2>
 <p>To enter a bleed limit from an inch-based job ticket, add <code>in</code> to that edge’s value in the checker: <code>0.125 in</code> is exactly <code>3.175 mm</code> (9 PDF points). A number without a unit is millimetres. Enter each edge’s own limit; the exported page-size allowance below is not an inside-edge requirement.</p>
 <p>For a KDP paperback interior with bleed, the <a href="https://kdp.amazon.com/en_US/help/topic/GVBQ3CMEQW3W2VL6">published page-size formula</a> adds 0.125 in to trim width and 0.25 in to trim height. A 6 × 9 in trim therefore calls for a 6.125 × 9.25 in exported page (441 × 666 pt). A 432 × 648 pt page is still 6 × 9 in; report the page-size difference before diagnosing the mirror direction. Use your printer’s own formula for other jobs.</p>
@@ -57,5 +55,6 @@
 <section id="zh-note" lang="zh-CN"><h2>中文摘要：偶数页外侧出血不足</h2>
 <p>把封面和跨页排除在外，只核对按阅读顺序排列的单页内文 PDF；有意保留的空白页仍占一个位置。先确认物理第 1 页靠装订的是哪一边，不能按纸面印出的页码判断。</p>
 <p><a href="/tools/pdf-bound-interior-bleed-preflight/?via=kit-print-guide#example">试跑四页虚构示例</a>：第 2 页未镜像，外侧出血为 0 pt，内侧为 9 pt；第 4 页未明确声明页面框，不能当作通过。页面旋转时，报告区分显示方向与 PDF 坐标方向；页面框通过不代表画面已铺满出血区。</p>
+<p><a href="#local-pdf">检查实际 PDF</a>时，选取文件后会自动读取页面框。请按该文件确认装订边和印厂阈值。未修改的示例值会清空，试填过的值会保留，运行前请逐项核对。</p>
 <p><a href="book-interior-export-handoff.csv" download>下载导出交接空表</a>，分别记录目标成品尺寸、实际导出尺寸、页面框与画面检查。以 KDP 的带出血内页为例，6 × 9 英寸成品的导出页为 6.125 × 9.25 英寸；其他印厂用其实际要求，尺寸一致也不代表画面有出血。</p></section>
 </article><footer><a href="/privacy.html">Privacy</a> · <a href="/invitations/">Kit Field Notes</a></footer></main></body></html>

@@ -20,7 +20,7 @@ const fixture = path.join(__dirname,'../public/collections/print/pdf-bound-inter
     await page.route('**/*', request => {
       const url = new URL(request.request().url());
       if(url.origin!==origin || url.pathname.startsWith('/api/'))return request.abort();
-      if(stage && [route,route+'pdf-bleed-scan-picker-v3.js',route+'bound-interior-result-focus-v1.js'].includes(url.pathname)){
+      if(stage && [route,route+'pdf-bleed-scan-picker-v4.js',route+'bound-interior-result-focus-v1.js'].includes(url.pathname)){
         const asset = url.pathname===route?'index.html':path.basename(url.pathname);
         if(!fs.existsSync(path.join(stage,asset)))return request.continue();
         return request.fulfill({body:fs.readFileSync(path.join(stage,asset)),contentType:asset.endsWith('.js')?'text/javascript':'text/html; charset=utf-8'});
@@ -60,8 +60,12 @@ const fixture = path.join(__dirname,'../public/collections/print/pdf-bound-inter
     assert.deepEqual(await values(),['left','0,3,3,3','0']);
     await page.getByRole('button',{name:'Enable PDF reader',exact:true}).click();
     await page.getByText(/Local PDF reader ready/).waitFor();
+    await page.context().setOffline(true);
     await choose.setInputFiles(fixture);
+    await page.getByText(/Page boxes read locally/).waitFor();
+    assert.equal(await page.evaluate(()=>window.boundRealRuns),0,'loading a file is not running the review');
     assert.deepEqual(await values(),['','',''],'untouched example values must not apply to a selected file');
+    await page.context().setOffline(false);
     await first.press('End');
     await minimum.fill('0,4,4,4');
     const [exampleTab]=await Promise.all([page.waitForEvent('popup'),quick.click()]);
@@ -71,6 +75,7 @@ const fixture = path.join(__dirname,'../public/collections/print/pdf-bound-inter
       assert.equal(await choose.evaluate(input=>input.files.length),1);
     } finally {await exampleTab.close();}
     await choose.setInputFiles(fixture);
+    await page.getByText(/Page boxes read locally/).waitFor();
     assert.deepEqual(await values(),['right','0,4,4,4',''],'intentional settings survive file selection');
     const handoff = page.locator('#bound-export-handoff');
     assert.equal(await handoff.evaluate(el=>el.previousElementSibling.id),'bound-minimum-help');
@@ -88,7 +93,7 @@ const fixture = path.join(__dirname,'../public/collections/print/pdf-bound-inter
     await sample.click();
     await first.press('End');
     await minimum.fill('0,4,4,4');
-    await page.getByRole('button',{name:'Read page boxes',exact:true}).click();
+    await page.getByRole('button',{name:'Re-read page boxes',exact:true}).click();
     await page.getByText(/Page boxes read locally/).waitFor();
     assert.deepEqual(await values(),['right','0,4,4,4',''],'reading a previously selected file after the example clears only remaining example settings');
     await page.getByRole('button',{name:'Run',exact:true}).click();
@@ -121,7 +126,33 @@ const fixture = path.join(__dirname,'../public/collections/print/pdf-bound-inter
     await page.getByRole('button',{name:'Enable PDF reader',exact:true}).click();
     await page.getByText(/Local PDF reader ready/).waitFor();
     await choose.setInputFiles(fixture);
+    await page.getByText(/Page boxes read locally/).waitFor();
     assert.deepEqual(await values(),['','',''],'linked example settings must not apply to a selected file');
+    await first.selectOption('left');await minimum.fill('0,3,3,3');await run.click();
+    assert(await resultPanel.isVisible());
+    await page.context().setOffline(true);
+    await page.evaluate(()=>{
+      const arrayBuffer=File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer=function(){
+        if(this.name!=='delayed.pdf')return arrayBuffer.call(this);
+        return new Promise(resolve=>{window.releaseOldPDF=async()=>{
+          File.prototype.arrayBuffer=arrayBuffer;
+          resolve(await arrayBuffer.call(this));
+        };});
+      };
+    });
+    await choose.setInputFiles({name:'delayed.pdf',mimeType:'application/pdf',buffer:fs.readFileSync(fixture)});
+    await page.waitForFunction(()=>typeof window.releaseOldPDF==='function');
+    assert(await run.isDisabled());assert(await resultPanel.isHidden());
+    await choose.setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('not a PDF payload')});
+    await page.getByText('That file does not have a PDF header.').waitFor();
+    await page.evaluate(()=>window.releaseOldPDF());
+    assert(await resultPanel.isHidden());
+    await run.press('Enter');
+    assert(await resultPanel.isHidden(),'an invalid replacement must never review the previous PDF');
+    await choose.setInputFiles(fixture);
+    await page.getByText(/Page boxes read locally/).waitFor();
+    await run.press('Enter');assert(await resultPanel.isVisible());
     console.log('360px: guide and worksheet accessible without losing the job; sample settings isolated; local four-page PDF checked.');
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
