@@ -104,6 +104,16 @@
 <p id="shorts-portrait-sidecar">Does the brief require a <strong>native 1080 × 1920 MP4 plus an editable SRT</strong>? <a href="/collections/media/portrait-mp4-orientation-handoff.html#delivery">Record the final MP4’s stored size and reported rotation</a> separately from the SRT file check. A 1920 × 1080 file with a 90° rotation may look vertical but does not meet a native-raster requirement.</p>
 <p>If the brief also asks for text burned into the MP4, turn selectable and automatic captions off for that playback check. Then test the separate SRT as its own track with the final cut. Don’t give the sidecar a pass just because the captions already visible in the MP4 look right.</p>
 <p><a href="./?example=delivery-shortened#results">Recheck the revised SRT against a shorter fictional cut</a>. The final export ends at 11.900 s, but cue 2 ends at 12.100 s, so the report flags a 200 ms overrun. Use the exact duration of the final export at zero, not its timeline starting timecode or the rounded time shown by some players. Check playback separately before changing the cue.</p>
+<h3 id="ffprobe-srt-duration">Compare the last SRT cue with an ffprobe duration</h3>
+<p>For a zero-based export, use the delivery length agreed with your editor. If that is the container duration, this <a href="https://ffmpeg.org/ffprobe.html#Main-options">ffprobe command</a> reads it locally. Replace <code>final.mp4</code> with your file name.</p>
+<p><code style="overflow-wrap:anywhere">ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "final.mp4"</code></p>
+<p>Open the <a href="./?example=delivery-shortened#results">shortened SRT example</a>. In <strong>Final video duration</strong>, paste only the number. Try these fictional readings with the same SRT:</p>
+<ul>
+<li><code>11.900000</code> is 00:00:11,900. Cue 2 ends 200 ms late.</li>
+<li><code>12.100000</code> is exactly the cue end. Equality is allowed.</li>
+<li><code>12.099500</code> falls between milliseconds. The checker rejects it rather than rounding away a possible overrun.</li>
+</ul>
+<p>If <a href="/tools/ffprobe-av-endpoint-review/">audio runs longer than the picture</a>, the container duration can hide a subtitle past the last frame. Check the picture boundary separately. Do not substitute a stream start time, frame count, rounded player time or <code>N/A</code>. Leave the field blank if the delivery end is uncertain.</p>
 <h3 id="picture-cut-control">Distinguish a moved picture cut from a shorter export</h3>
 <p>In this fictional edit, the picture cut under cue 1 moves from 9.500 s to 10.250 s. The speech, audio start and 12.400 s export duration are unchanged. Keep the same two cues: moving a visual cut alone does not move spoken words.</p>
 <ol>

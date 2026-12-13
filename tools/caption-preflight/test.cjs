@@ -117,6 +117,21 @@ test('an optional exact media end flags only later ends, carries the entered lim
  a.doesNotMatch(q.report(run('')),/entered_video_end/);
  for(const invalid of ['11.9','00:00:00,000','00:00:61,000'])a.throws(()=>run(invalid),/leave it blank/);
 });
+test('decimal video ends normalize without silently rounding or changing SRT grammar',()=>{
+ const run=end=>q.check(q.checklistRevised,30,16,'',150,0,false,end);
+ for(const value of ['11.900','11.900000','00:00:11.900','00:00:11.900000']){
+  a.equal(q.report(run(value)),q.report(run('00:00:11,900')));
+ }
+ a.equal(run('748.625000').videoEnd,'00:12:28,625');
+ a.equal(run('360000.001').videoEnd,'100:00:00,001');
+ a.equal(run('3599999.999000').videoEnd,'999:59:59,999');
+ a.deepEqual(rules(run('12.100000')),[]);
+ a.match(run('12.099000').rows[0].note,/ 1 ms after/);
+ for(const bad of ['100:00:11,9009','00:00:11.9005','11.9','11.900ms','12.099500','3600000.000','0.000000','-1.000','11e1','N/A']){
+  a.throws(()=>run(bad),/leave it blank/);
+ }
+ a.throws(()=>q.check(blk(1,'00:00:01.000','00:00:02.000')),/HH:MM:SS,mmm/);
+});
 test('Published 24 fps cue gaps reflect separately rounded boundaries',()=>{
  const fs=require('node:fs'),path=require('node:path');
  const fixture=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/fictional-24fps-gap-rounding.srt'),'utf8');

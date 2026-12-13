@@ -139,8 +139,18 @@ const CaptionPreflight = (() => {
   function check(raw, chars=42, speed=20, fileEncoding='', minGap=0, maxLines=0, requirePlainUtf8=false, videoEnd='', minDuration=0, maxDuration=0) {
     validateRuleNumbers(chars,speed,minGap,maxLines,minDuration,maxDuration);
     videoEnd=String(videoEnd).trim();
+    // Normalize the optional export duration only. SRT cues still require commas.
+    // Split the integer seconds from the fraction: do not round a sub-ms end.
+    const seconds=/^(\d{1,7})\.(\d{3})0{0,3}$/.exec(videoEnd);
+    if(seconds && Number(seconds[1])<3600000){
+      const whole=Number(seconds[1]);
+      const pad=n=>String(n).padStart(2,'0');
+      videoEnd=pad(Math.floor(whole/3600))+':'+pad(Math.floor(whole/60)%60)+':'+pad(whole%60)+','+seconds[2];
+    }else{
+      videoEnd=videoEnd.replace(/^(\d{2,3}:\d{2}:\d{2})\.(\d{3})0{0,3}$/,'$1,$2');
+    }
     const videoEndMs=videoEnd?ms(videoEnd):0;
-    if (videoEnd && !(videoEndMs>0)) throw Error('Enter the final video duration as HH:MM:SS,mmm, or leave it blank.');
+    if (videoEnd && !(videoEndMs>0)) throw Error('Enter a positive duration as HH:MM:SS,mmm or decimal seconds (11.900000). Use exact milliseconds without rounding, or leave it blank.');
     if (typeof raw !== 'string' || raw.length>MAX_BYTES || (!fileEncoding && new TextEncoder().encode(raw).length>MAX_BYTES)) throw Error('Use an SRT up to 512 KiB.');
     const nul=raw.indexOf('\u0000');
     if(nul!==-1){
