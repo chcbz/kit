@@ -18,7 +18,27 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
   A.deepEqual(JSON.parse(ext.buffer).extensionsRequired,['KHR_mesh_quantization','EXT_meshopt_compression']);
   A.deepEqual(JSON.parse(khr.buffer).extensionsRequired,['KHR_mesh_quantization','KHR_meshopt_compression']);
   await c.route('**/*',r=>(r.request().url().startsWith(base)||/^https:\/\/kit\.chcbz\.net\/portal-assets\/(?:tool\.css|kit-free-gltf-extension-gate-[a-f0-9]+\.js|tool-runner\.js)(?:\?|$)/.test(r.request().url()))?r.continue():r.abort());
+  if(process.argv[4])await c.route(base,r=>r.fulfill({path:process.argv[4]}));
+  await p.goto(base);
+  await p.locator('#glb-extension-file:enabled').waitFor();
+  const demo=p.locator('#tool-quick-example');
+  for(const selector of ['#glb-extension-file','#tool-quick-example','a[href="#f-manifest"]']){
+   const rect=await p.locator(selector).boundingBox();
+   A.ok(rect.y>=0&&rect.y+rect.height<=568,selector+' below fold: '+JSON.stringify(rect));
+  }
+  await p.locator('main').evaluate(e=>{window.demos=0;e.addEventListener('kit:real-tool-run',()=>window.demos++);});
+  await p.locator('a[href="#f-manifest"]').press('Enter');
+  A.equal(await p.evaluate(()=>document.activeElement.id),'f-manifest');
+  await demo.press('Enter');
+  A.equal(await p.evaluate(()=>document.activeElement.id),'tool-result');
+  A.match(await p.locator('#tool-output').inputValue(),/KHR_draco_mesh_compression/);
+  A.equal(await p.evaluate(()=>window.demos),0);
+  await p.locator('#f-support').fill('KHR_private_draft');
+  const [example]=await Promise.all([p.waitForEvent('popup'),demo.press('Enter')]);
+  await example.close();
+  A.equal(await p.locator('#f-support').inputValue(),'KHR_private_draft');
   await p.goto(base+'#meshopt-names');
+  await p.reload();
   const file=p.locator('#glb-extension-file:enabled'),status=p.locator('#glb-extension-status'),out=p.locator('#tool-output');
   await file.waitFor();
   await p.locator('main[data-ga4]').evaluate(e=>{window.runs=0;e.addEventListener('kit:real-tool-run',()=>window.runs++);});
@@ -33,7 +53,9 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
   }
   A.equal(await p.evaluate(()=>window.runs),0);
   const help=p.locator('#three-loader');
-  await help.locator('summary').click();
+  await p.locator('a[href="#three-loader"]').click();
+  A.ok(await help.evaluate(el=>el.open));
+  A.equal(new URL(p.url()).hash,'#three-loader');
   A.equal(await help.locator('a[href*="GLTFLoader.js#L"]').count(),3);
   for(const key of ['setDRACOLoader','MeshoptDecoder','setKTX2Loader'])A.ok((await help.innerText()).includes(key));
   A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
