@@ -244,6 +244,7 @@
       'srt-timing-guide':'/caption-preflight/worked-example.html',
       'srt-revision-guide':'/collections/media/srt-revision-handoff.html',
       'bank-import-guide':'/collections/commerce/bank-csv-import-checklist.html',
+      'map-delivery-guide':'/collections/print/map-delivery-coordinate-readback.html',
       'metric-frame-guide':'/print-size-check/metric-frame-guide.html',
       'html-video-webvtt-guide':'/caption-preflight/webvtt-for-html-video.html',
       'srt-upload-guide':'/caption-preflight/srt-upload-troubleshooting.html',
