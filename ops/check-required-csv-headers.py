@@ -71,3 +71,19 @@ with tempfile.TemporaryDirectory() as directory:
         out=r.stdout+r.stderr
         assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
         print('PASS',name)
+
+    ref.write_text('sku|price')
+    for name,labels,options,status,expected in [
+        ('one valid heading','sku|price|price',[],0,'1 nonblank'),
+        ('wrong separator','sku|SECRET|SECRET',['--expect-columns','3'],1,'expected 3 columns, parsed 1'),
+        ('pipe duplicate','sku|SECRET|SECRET',['--expect-columns','3','--separator','pipe'],1,'column 3: repeats column 2'),
+        ('pipe quoted','\ufeffsku|"SECRET|USD"|price\n1|2',['--expect-columns','3','--separator','pipe','--required-from',ref],0,'All 2 required'),
+        ('pipe order','price|sku',['--separator','pipe','--ordered-from',ref],1,'position 1'),
+        ('multiline','"a\nb",c,d',['--expect-columns','2'],1,'expected 2 columns, parsed 3'),
+        ('invalid count','SECRET',['--expect-columns','0'],2,'must be positive'),
+    ]:
+        src.write_text(labels)
+        r=subprocess.run([sys.executable,script,src,*options],capture_output=True,text=True)
+        out=r.stdout+r.stderr
+        assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
+        print('PASS',name)

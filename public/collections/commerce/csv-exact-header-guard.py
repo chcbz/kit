@@ -29,19 +29,27 @@ def checked_header(stream, delimiter=","):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="UTF-8 input, optionally with a BOM")
-    separators = {"comma": ",", "tab": "\t", "semicolon": ";"}
+    separators = {"comma": ",", "tab": "\t", "semicolon": ";", "pipe": "|"}
     parser.add_argument("--separator", choices=separators, default="comma")
+    parser.add_argument("--expect-columns", type=int, metavar="N",
+                        help="require exactly N input headings (use the expected schema width, not a guess)")
     templates = parser.add_mutually_exclusive_group()
     templates.add_argument("--required-from", metavar="FILE",
                            help="require every heading from the template (same separator); order and extras are allowed")
     templates.add_argument("--ordered-from", metavar="FILE",
                            help="require exactly the same headings in the same order as this UTF-8 template")
     args = parser.parse_args()
+    if args.expect_columns is not None and args.expect_columns < 1:
+        parser.error("--expect-columns must be positive")
     template = args.ordered_from if args.ordered_from is not None else args.required_from
     role = "input"
     try:
         with open(args.file, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
             header, _ = checked_header(stream, separators[args.separator])
+        if args.expect_columns is not None and len(header) != args.expect_columns:
+            print(f"Header rejected: expected {args.expect_columns} columns, parsed {len(header)} "
+                  f"with --separator {args.separator}. Check the separator and export layout.", file=sys.stderr)
+            return 1
         if template is not None:
             role = "template"
             with open(template, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:

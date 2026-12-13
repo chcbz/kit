@@ -53,7 +53,8 @@ python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --ordered-fr
 The first command **passes** (exit 0): both required names are present. The second **rejects** the same file (exit 1): the price comes before the SKU. [Reproduce the swapped values in SQLite](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers).
 
 - Without a template the guard rejects blank and duplicate headings. Names are case-sensitive; spaces are significant.
-- Use `--required-from` for a name-based mapping that allows extra columns. Use `--ordered-from` for an exact positional match. Both files must use the same separator: comma by default, or specify `--separator tab` or `--separator semicolon`.
+- Use `--required-from` for a name-based mapping that allows extra columns. Use `--ordered-from` for an exact positional match. Both files must use the same separator: comma by default, or specify `--separator tab`, `--separator semicolon` or `--separator pipe`.
+- If you know the input width, add `--expect-columns 3` for a three-column header. [See how an incorrect separator can hide a duplicate](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#pipe-delimited-header).
 - Only the first logical record is checked (UTF-8, optional BOM, quoted newlines allowed). Diagnostics identify positions instead of printing column names. Exit 2 means an invocation, file access, decoding or parsing error. Stop the import on either nonzero exit. A pass does not validate data rows.
 
 From the repository root, run `python3.11 ops/check-required-csv-headers.py` for the regression tests.

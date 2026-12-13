@@ -206,7 +206,7 @@
     'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback',
     'spreadsheet-export-guide','refund-void-guide','migration-status-guide','stripe-charge-guide','shopify-catalog-guide',
     'redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
-    'caption-preflight','srt-timing-guide','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
+    'caption-preflight','srt-timing-guide','csv-blank-record-guide','csv-duplicate-header-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',

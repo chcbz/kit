@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
 const anchors={
  '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved'],
- '/collections/commerce/csv-duplicate-header-case.html':['blank-amount-preview','pandas-literal-tsv-header'],
+ '/collections/commerce/csv-duplicate-header-case.html':['guard','required-csv-headers','pipe-delimited-header','blank-amount-preview','pandas-literal-tsv-header'],
  '/collections/commerce/spreadsheet-export-readback.html':['dbt-seed-identifier-readback','csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order','sqlite-affinity-csv-identifiers'],
  '/caption-preflight/webvtt-for-html-video.html':['get-cue-by-id','disabled-text-track','separate-numbered-webvtt-exports','literal-webvtt-punctuation','zero-duration']
 };
