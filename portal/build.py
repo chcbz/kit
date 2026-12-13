@@ -181,6 +181,8 @@ def page(lang,selected=None):
   guides.append(f'<a class="guide" href="/tools/csv-import-receipt-key-tieout/#worked-example"><small>CSV</small><span>{l("Find a missing row after a successful CSV import","复现 CSV 导入成功但导出少一行（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route' and (OUT/'tools/woo-flat-rate-class-coverage/index.html').is_file():
   guides.append(f'<a class="guide" href="/tools/woo-flat-rate-class-coverage/#maintenance-workflow"><small>WooCommerce</small><span>{l("Find missing flat-rate shipping class costs by zone","按配送区域查找漏配的 WooCommerce 固定运费（英文）")}</span><b aria-hidden="true">↗</b></a>')
+ if selected in ('print','caption') and (OUT/'tools/proof-contact-sheet-index/index.html').is_file():
+  guides.append(f'<a class="guide" href="/tools/proof-contact-sheet-index/#example"><small>PHOTO</small><span>{l("Find filenames from proof sheet page, row and column","按校样页码、行号和列号反查选片文件名（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'print-size-check/metric-frame-guide.html').is_file():
   guides.append(f'<a class="guide" href="/print-size-check/metric-frame-guide.html#a1-a2-photo-print"><small>A2</small><span>{l("Check A2 photo pixels, crop and bleed","核对 A2 照片像素、裁切和出血（英文）")}</span><b aria-hidden="true">↗</b></a>')
   if 'id="gimp-poster-fit-proof"' in (OUT/'print-size-check/metric-frame-guide.html').read_text(encoding='utf-8'):

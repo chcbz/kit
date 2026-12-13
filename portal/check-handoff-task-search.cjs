@@ -2,6 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net';
 const cases=[
+ ["print", "tools/proof-contact-sheet-index", ["contact sheet position to filename", "find photo by proof sheet page row column", "client sent contact sheet numbers"], ["联系表位置反查文件名", "按校样页码行列找照片", "客户发来选片位置"]],
+ ["media", "tools/contact-sheet-layout", ["contact sheet canvas size", "thumbnail grid dimensions with margins"], ["联系表画布尺寸", "缩略图网格像素尺寸"]],
+ ["print", "tools/client-selects-reconcile", ["compare client picks with delivered photos", "missing edits from selection list"], ["选片清单对比已交付照片", "客户选片漏修检查"]],
+ ["print", "tools/delivery-serial-audit", ["missing photo numbers in export", "duplicate numbered delivery files"], ["照片导出编号断档", "交付文件序号重复"]],
  ['commerce','tools/excel-date-system-serial-readback',['convert Excel date serial from 1900 to 1904','Excel keep same date different serial'],['Excel 1900 转 1904 序号','Excel 保持日期不变 转换序列号']],
  ['commerce','tools/csv-saved-mapping-header-review',['CSV two columns mapped to the same target','saved CSV mapping ambiguous source column'],['CSV 多列映射到同一目标','CSV 保存的映射 表头重复']],
  ['print','tools/geojson-antimeridian-bbox-readback',['GeoJSON bbox scientific notation','GeoJSON bounding box exponent notation','split GeoJSON bbox at the antimeridian','split dateline bounding box for API search'],['GeoJSON 边界框 科学计数法','GeoJSON bbox 指数表示','GeoJSON 跨日界线 拆分边界框','bbox 跨日期变更线 拆成两个范围']],

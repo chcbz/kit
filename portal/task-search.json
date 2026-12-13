@@ -1,4 +1,8 @@
 {
+  "tools/proof-contact-sheet-index": ["contact sheet position to filename", "find photo by proof sheet page row column", "client sent contact sheet numbers", "联系表位置反查文件名", "按校样页码行列找照片", "客户发来选片位置"],
+  "tools/contact-sheet-layout": ["contact sheet canvas size", "thumbnail grid dimensions with margins", "联系表画布尺寸", "缩略图网格像素尺寸"],
+  "tools/client-selects-reconcile": ["compare client picks with delivered photos", "missing edits from selection list", "选片清单对比已交付照片", "客户选片漏修检查"],
+  "tools/delivery-serial-audit": ["missing photo numbers in export", "duplicate numbered delivery files", "照片导出编号断档", "交付文件序号重复"],
   "tools/clip-subtitle-extract": ["cut subtitles for a clip", "rebase SRT to zero", "SRT for Twitch clip", "clip subtitles from VOD", "SRT 从零开始", "直播切片字幕归零"],
   "tools/iiif-image-output-limit-check": ["IIIF maxHeight omitted","paste IIIF info.json to check output size","IIIF maxArea exceeds","IIIF image output pixel limit","IIIF 图像面积超限","保存 info.json 检查 IIIF 输出尺寸","IIIF 没有 maxHeight","IIIF 输出尺寸上限","open IIIF info.json to check output size","打开本地 info.json 检查 IIIF 输出尺寸"],
   "tools/geojson-antimeridian-bbox-readback": ["check point in saved GeoJSON bbox across antimeridian", "GeoJSON bbox west greater than east point inside", "GeoJSON bbox spans 355 instead of 5 degrees", "检查 GeoJSON 文件中的点是否在跨日界线的 bbox 内", "GeoJSON bbox 西边界大于东边界 判断点是否在范围内", "GeoJSON 边界框 跨日界线 经度跨度 355 度"],
