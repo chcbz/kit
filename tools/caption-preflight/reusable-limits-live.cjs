@@ -26,7 +26,7 @@ const origin='https://kit.chcbz.net';
       assert.equal(r.status(),200);return r.body();
     };
     const [profile,srt,revised]=await Promise.all(['fictional-delivery-limits.json','checklist-sample.srt','checklist-revised.srt'].map(fixture));
-    await p.locator('a[href="./#reusable-limits"]').click();
+    await p.locator('#reuse-limits a[href="./#reusable-limits"]').click();
     const panel=p.locator('#reusable-limits'),picker=p.locator('#load-limits'),status=p.locator('#profile-status');
     await panel.locator('summary').click();
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);

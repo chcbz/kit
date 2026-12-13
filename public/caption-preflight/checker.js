@@ -19,6 +19,7 @@ const CaptionPreflight = (() => {
     const time = seconds => '00:00:'+String(seconds).padStart(2,'0')+',000';
     return [i+1,time(i*2)+' --> '+time(i*2+2),line].join('\r\n');
   }).join('\r\n\r\n')+'\r\n';
+  const ceilingSample='1\n00:00:01,000 --> 00:00:08,000\nAt the limit.\n\n2\n00:00:09,000 --> 00:00:16,001\nOne millisecond over.';
   const checklistSample = '1\n00:00:08,000 --> 00:00:11,200\nThe Beacon Gate indicator is green.\n\n2\n00:00:11,320 --> 00:00:11,920\nCheck Bay 4.';
   const checklistRevised = '1\n00:00:08,000 --> 00:00:11,200\nThe Beacon Gate indicator\nis green.\n\n2\n00:00:11,350 --> 00:00:12,100\nCheck Bay 4.';
   const lineCountSample = '1\n00:00:01,000 --> 00:00:04,000\nBring the blue\ncase to\nBay 4.';
@@ -44,7 +45,7 @@ const CaptionPreflight = (() => {
     emojiSplit,
     emojiJoined,
     '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
-    sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
+    ceilingSample, sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
     separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
     '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
@@ -106,32 +107,37 @@ const CaptionPreflight = (() => {
     return typeof parts.containing==='function' && parts.containing(left.length)?.index<left.length;
   }
   const limits = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-  function validateRuleNumbers(chars,speed,minGap,maxLines,minDuration) {
+  function validateRuleNumbers(chars,speed,minGap,maxLines,minDuration,maxDuration) {
     if (!limits(chars,1,200) || !limits(speed,1,100)) throw Error('Enter whole-number limits: 1–200 characters per line and 1–100 characters per second.');
     if (!limits(minGap,0,10000)) throw Error('Enter a whole-number minimum gap from 0 to 10,000 ms. Use 0 to turn off this check.');
     if (!limits(maxLines,0,20)) throw Error('Enter a whole-number maximum of 0–20 lines per cue. Use 0 to turn off this check.');
     if (!limits(minDuration,0,60000)) throw Error('Enter a whole-number minimum cue duration from 0 to 60,000 ms. Use 0 to turn off this check.');
+    if (!limits(maxDuration,0,60000)) throw Error('Enter a whole-number maximum cue duration from 0 to 60,000 ms. Use 0 to turn off this check.');
+    if (maxDuration && maxDuration<minDuration) throw Error('Maximum cue duration must be at least the minimum, or 0 to disable it.');
   }
   const PROFILE_MAX_BYTES=2048;
   const PROFILE_FORMAT='kit-caption-preflight-limits-v1';
+  const PROFILE_V2='kit-caption-preflight-limits-v2';
   const profileKeys=['format','chars','speed','minGap','maxLines','minDuration','requirePlainUtf8'];
   function decodeProfile(text) {
     if(typeof text!=='string'||new TextEncoder().encode(text).length>PROFILE_MAX_BYTES)throw Error('Choose a limits JSON file up to 2 KiB.');
     let data;
     try{data=JSON.parse(text.replace(/^\uFEFF/,''));}catch{throw Error('Choose a valid Caption Preflight limits JSON file.');}
-    if(!data||typeof data!=='object'||Array.isArray(data)||data.format!==PROFILE_FORMAT||
-      Object.keys(data).length!==profileKeys.length||!profileKeys.every(key=>Object.hasOwn(data,key))||
-      typeof data.requirePlainUtf8!=='boolean')throw Error('Expected only the six reusable Caption Preflight limits and the supported format.');
+    const extended=data?.format===PROFILE_V2;
+    const keys=extended?[...profileKeys,'maxDuration']:profileKeys;
+    if(!data||typeof data!=='object'||Array.isArray(data)||(!extended&&data.format!==PROFILE_FORMAT)||
+      Object.keys(data).length!==keys.length||!keys.every(key=>Object.hasOwn(data,key))||
+      typeof data.requirePlainUtf8!=='boolean')throw Error('Expected only the reusable Caption Preflight limits for format v1 or v2.');
     const {chars,speed,minGap,maxLines,minDuration}=data;
-    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration);
-    return Object.fromEntries(profileKeys.map(key=>[key,data[key]]));
+    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration,extended?data.maxDuration:0);
+    return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
-  function encodeProfile({chars,speed,minGap,maxLines,minDuration,requirePlainUtf8}) {
-    const data=decodeProfile(JSON.stringify({format:PROFILE_FORMAT,chars,speed,minGap,maxLines,minDuration,requirePlainUtf8}));
+  function encodeProfile({chars,speed,minGap,maxLines,minDuration,requirePlainUtf8,maxDuration=0}) {
+    const data=decodeProfile(JSON.stringify({format:maxDuration===0?PROFILE_FORMAT:PROFILE_V2,chars,speed,minGap,maxLines,minDuration,requirePlainUtf8,...(maxDuration===0?{}:{maxDuration})}));
     return JSON.stringify(data,null,2)+'\n';
   }
-  function check(raw, chars=42, speed=20, fileEncoding='', minGap=0, maxLines=0, requirePlainUtf8=false, videoEnd='', minDuration=0) {
-    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration);
+  function check(raw, chars=42, speed=20, fileEncoding='', minGap=0, maxLines=0, requirePlainUtf8=false, videoEnd='', minDuration=0, maxDuration=0) {
+    validateRuleNumbers(chars,speed,minGap,maxLines,minDuration,maxDuration);
     videoEnd=String(videoEnd).trim();
     const videoEndMs=videoEnd?ms(videoEnd):0;
     if (videoEnd && !(videoEndMs>0)) throw Error('Enter the final video duration as HH:MM:SS,mmm, or leave it blank.');
@@ -179,6 +185,7 @@ const CaptionPreflight = (() => {
       if(end<=start) flag('Nonpositive duration','Timing line '+(block.start+1)+': '+(end===start?'start and end are equal':'end is earlier than start')+'. CPS and overlap not evaluated for this cue.');
       else cues.push(cue);
       if(end>start && end-start<minDuration) flag('Cue duration too short',(end-start)+' ms on screen; minimum '+minDuration+' ms.');
+      if(maxDuration && end-start>maxDuration) flag('Cue duration too long',(end-start)+' ms on screen; maximum '+maxDuration+' ms. Over by '+(end-start-maxDuration)+' ms.');
       if(videoEndMs && end>videoEndMs) flag('Cue ends after video','Cue ends at '+times[2]+', '+(end-videoEndMs)+' ms after the entered video end.');
       const visible=lines.map(l=>l.replace(/<\/?(?:i|b|u)>/gi,''));
       const lengths=visible.map(l=>Array.from(l.trim()).length);
@@ -240,15 +247,16 @@ const CaptionPreflight = (() => {
     rows.sort((a,b)=>a.block-b.block);
     const utf8Gate=!requirePlainUtf8?'':!fileEncoding?'Not checked — select the original file':
       fileEncoding==='UTF-8'?'Pass — UTF-8 without BOM':'Fail — '+fileEncoding+' is not UTF-8 without BOM';
-    return {count:blocks.length,rows,chars,speed,minGap,maxLines,sourceEncoding:fileEncoding||'Not inspected (text input)',utf8Gate,videoEnd,minDuration};
+    return {count:blocks.length,rows,chars,speed,minGap,maxLines,sourceEncoding:fileEncoding||'Not inspected (text input)',utf8Gate,videoEnd,minDuration,maxDuration};
   }
   function report(r){
     const fields = [['block','cue','start','finding','detail','max_chars_per_line','max_chars_per_second','cues_checked','source_encoding','min_gap_ms','max_lines_per_cue']];
     if(r.utf8Gate)fields[0].push('utf8_without_bom_gate');
     if(r.videoEnd)fields[0].push('entered_video_end');
     if(r.minDuration)fields[0].push('min_cue_duration_ms');
+    if(r.maxDuration)fields[0].push('max_cue_duration_ms');
     const lines=r.rows.length?r.rows:[{block:'',id:'',at:'',rule:r.utf8Gate?'No cue findings':'No findings',note:r.utf8Gate?'See the separate file-encoding requirement column.':'No findings within these checks.'}];
-    for(const v of lines) fields.push([v.block,v.id,v.at,v.rule,v.note,r.chars,r.speed,r.count,r.sourceEncoding,r.minGap,r.maxLines,...(r.utf8Gate?[r.utf8Gate]:[]),...(r.videoEnd?[r.videoEnd]:[]),...(r.minDuration?[r.minDuration]:[])]);
+    for(const v of lines) fields.push([v.block,v.id,v.at,v.rule,v.note,r.chars,r.speed,r.count,r.sourceEncoding,r.minGap,r.maxLines,...(r.utf8Gate?[r.utf8Gate]:[]),...(r.videoEnd?[r.videoEnd]:[]),...(r.minDuration?[r.minDuration]:[]),...(r.maxDuration?[r.maxDuration]:[])]);
     return '\uFEFF'+fields.map(c=>c.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n')+'\r\n';
   }
   function handoff(r){
@@ -263,6 +271,7 @@ const CaptionPreflight = (() => {
     lines.push(r.maxLines?'Maximum lines per cue: '+r.maxLines+'.':'Lines-per-cue check off.');
     if(r.utf8Gate)lines.push('Required UTF-8 without BOM: '+r.utf8Gate+'.');
     if(r.videoEnd)lines.push('Entered video end: '+r.videoEnd+' (not read from media).');
+    if(r.maxDuration)lines.push('Maximum cue duration: '+r.maxDuration+' ms.');
     if(r.minDuration)lines.push('Minimum cue duration: '+r.minDuration+' ms.');
     for(const rows of Array.from(grouped.values()).slice(0,20)){
       const {block,id,at}=rows[0];
@@ -272,6 +281,6 @@ const CaptionPreflight = (() => {
     lines.push('Content, video sync and platform acceptance were not checked.');
     return lines.join('\n');
   }
-  return {MAX_BYTES,PROFILE_MAX_BYTES,emojiSplit,emojiJoined,canCheckClusters:!!graphemes&&typeof graphemes.segment("").containing==="function",sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
+  return {MAX_BYTES,PROFILE_MAX_BYTES,ceilingSample,emojiSplit,emojiJoined,canCheckClusters:!!graphemes&&typeof graphemes.segment("").containing==="function",sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
 })();
 if(typeof module!=='undefined' && module.exports) module.exports=CaptionPreflight;

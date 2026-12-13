@@ -10,10 +10,10 @@ let last=null, current=null, turn=0;
 let findingPage=0;
 let blockPreviewTrigger;
 const findingsPerPage=80;
-const limitInputs=['chars','speed','gap','max-lines','require-plain-utf8','video-end','min-duration'].map(el);
+const limitInputs=['chars','speed','gap','max-lines','require-plain-utf8','video-end','min-duration','max-duration'].map(el);
 const startingLimits=el('limits-status').textContent;
 let profileTurn=0;
-const profileInputs={chars:'chars',speed:'speed',minGap:'gap',maxLines:'max-lines',minDuration:'min-duration',requirePlainUtf8:'require-plain-utf8'};
+const profileInputs={chars:'chars',speed:'speed',minGap:'gap',maxLines:'max-lines',minDuration:'min-duration',maxDuration:'max-duration',requirePlainUtf8:'require-plain-utf8'};
 const profileStatus=el('profile-status');
 function showActiveRules(){
   const note=el('active-rule-note');
@@ -21,7 +21,7 @@ function showActiveRules(){
   const changed=limitInputs.some(f=>f.type==='checkbox'?f.checked!==f.defaultChecked:f.value!==f.defaultValue);
   if(!changed){note.textContent='Defaults: 42 characters per line and 20 characters per second.';return;}
   const limits=[el('chars').value+' characters/line',el('speed').value+' CPS'];
-  for(const [id,unit] of [['gap',' ms gap'],['min-duration',' ms duration'],['max-lines',' lines/cue']])
+  for(const [id,unit] of [['gap',' ms gap'],['min-duration',' ms minimum'],['max-duration',' ms maximum'],['max-lines',' lines/cue']])
     if(el(id).valueAsNumber>0)limits.push(el(id).value+unit);
   if(el('require-plain-utf8').checked)limits.push('UTF-8 without BOM');
   if(el('video-end').value)limits.push('video end set');
@@ -134,12 +134,13 @@ for(const [id,delta] of [['finding-prev',-1],['finding-next',1]])el(id).onclick=
 function run(source, label, countUse=false, fileEncoding='', trusted=false){
   clear();last={source,label,fileEncoding};
   try{
-    const result=CaptionPreflight.check(source,Number(el('chars').value),Number(el('speed').value),fileEncoding,el('gap').valueAsNumber,el('max-lines').valueAsNumber,el('require-plain-utf8').checked,el('video-end').value,el('min-duration').valueAsNumber);current=result;
+    const result=CaptionPreflight.check(source,Number(el('chars').value),Number(el('speed').value),fileEncoding,el('gap').valueAsNumber,el('max-lines').valueAsNumber,el('require-plain-utf8').checked,el('video-end').value,el('min-duration').valueAsNumber,el('max-duration').valueAsNumber);current=result;
     const example=CaptionPreflight.isExample(source);
     if(countUse && example)last.label='Fictional example results';
     el('title').textContent=last.label;
     el('summary').textContent=result.count+' cues checked · '+result.rows.length+' findings · '+result.chars+' characters/line · '+result.speed+' CPS · '+(result.minGap?'min. '+result.minGap+' ms gap':'gap check off')+' · '+(result.maxLines?'max. '+result.maxLines+' lines/cue':'lines-per-cue check off');
     if(result.videoEnd)el('summary').textContent+=' · entered video end '+result.videoEnd;
+    if(result.maxDuration)el('summary').textContent+=' · max. '+result.maxDuration+' ms cue duration';
     if(result.minDuration)el('summary').textContent+=' · min. '+result.minDuration+' ms cue duration';
     el('encoding').textContent=fileEncoding ? 'Source bytes: '+fileEncoding+'. '+(fileEncoding.startsWith('UTF-16')?'Read locally for QA only. This does not convert your SRT to UTF-8. Confirm your delivery encoding.':'') : 'Text input: original file encoding is not inspected.';
     if(result.utf8Gate)el('encoding').textContent+=' Required UTF-8 without BOM: '+result.utf8Gate+'.';
@@ -192,7 +193,7 @@ el('save-limits').onclick=()=>{
       return [key,field.type==='checkbox'?field.checked:field.valueAsNumber];
     }));
     localDownload(CaptionPreflight.encodeProfile(values),'application/json','caption-preflight-limits.json');
-    profileStatus.textContent='Downloaded six limits, with no subtitle content or video duration.';
+    profileStatus.textContent='Downloaded '+(values.maxDuration?'seven':'six')+' limits, with no subtitle content or video duration.';
   }catch(err){profileStatus.textContent=err.message;}
 };
 el('load-limits').onchange=async event=>{
@@ -210,11 +211,11 @@ el('load-limits').onchange=async event=>{
     for(const [key,id] of Object.entries(profileInputs)){
       const field=el(id);
       if(field.type==='checkbox')field.checked=limits[key];
-      else field.value=limits[key];
+      else field.value=limits[key]??0;
     }
     showActiveRules();if(last)run(last.source,last.label,false,last.fileEncoding);
     el('limits-status').textContent='Reusable rule settings loaded. Confirm the current brief before delivery.';
-    profileStatus.textContent='Loaded six limits locally. Existing subtitle input and video duration are unchanged.';
+    profileStatus.textContent='Loaded '+(limits.maxDuration!==undefined?'seven':'six')+' limits locally. Existing subtitle input and video duration are unchanged.';
   }catch(err){if(attempt===profileTurn)profileStatus.textContent=err.message+' Settings unchanged.';}
 };
 if(el('own-paste'))el('own-paste').onclick=()=>{
@@ -288,6 +289,11 @@ if(briefExample==='delivery-encoding'){
   el('require-plain-utf8').checked=true;
   el('limits-status').textContent='Fictional classroom limits loaded. Select the original .srt file to check its bytes.';
   el('encoding-exercise').hidden=false;
+}
+if(location.search==='?example=long-cue'){
+  el('max-duration').value=7000;
+  el('limits-status').textContent='Example only: 7,000 ms maximum. Restore starting limits before checking your own file.';
+  run(CaptionPreflight.ceilingSample,'Fictional SRT — 7,000 vs 7,001 ms');
 }
 if(briefExample==='short-cue'){
   el('min-duration').value=700;

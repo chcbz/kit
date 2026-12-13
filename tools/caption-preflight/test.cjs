@@ -273,3 +273,30 @@ test('a later brief fourth cue does not shorten the initial three-cue interval',
  a.match(rows[1].note,/These 3 cues overlap for 6000 ms/);
  a.match(rows[2].note,/These 4 cues overlap for 1000 ms/);
 });
+
+test('cue duration ceiling includes equality and is independent of video end',()=>{
+ const run=(min,max)=>q.check(q.ceilingSample,42,20,'',0,0,false,'',min,max);
+ a.equal(q.isExample(q.ceilingSample),true);
+ a.deepEqual(rules(run(7000,7000)),['Cue duration too long']);
+ const r=run(0,7000);
+ a.equal(r.rows[0].block,2);
+ a.match(r.rows[0].note,/Over by 1 ms/);
+ a.match(q.report(r),/"max_cue_duration_ms"\r\n.*,"7000"\r\n$/);
+ a.match(q.handoff(r),/Maximum cue duration: 7000 ms/);
+ a.doesNotMatch(q.report(run(0,0)),/max_cue_duration_ms/);
+ a.deepEqual(rules(run(0,7001)),[]);
+ a.throws(()=>run(7001,7000),/at least/);
+ for(const bad of [-1,60001,0.5,NaN])a.throws(()=>run(0,bad),/maximum cue duration/);
+});
+test('v1 limits stay byte stable; v2 persists only the additional duration ceiling',()=>{
+ const base={chars:42,speed:20,minGap:0,maxLines:0,minDuration:600,requirePlainUtf8:false};
+ const v1=q.encodeProfile(base);
+ a.equal(q.encodeProfile({...base,maxDuration:0}),v1);
+ const v2=q.encodeProfile({...base,maxDuration:7000,videoEnd:'private'});
+ a.doesNotMatch(v2,/private/);
+ a.deepEqual(q.decodeProfile(v2),{format:'kit-caption-preflight-limits-v2',...base,maxDuration:7000});
+ for(const bad of [{...JSON.parse(v1),maxDuration:7000},{...JSON.parse(v2),maxDuration:500},
+  {...JSON.parse(v2),maxDuration:'7000'},{...JSON.parse(v2),maxDuration:undefined}]){
+  a.throws(()=>q.decodeProfile(JSON.stringify(bad)));
+ }
+});
