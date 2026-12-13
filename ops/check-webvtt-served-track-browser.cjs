@@ -122,6 +122,7 @@ const base='https://kit.chcbz.net/caption-preflight/';
   assert.match(await pilot.innerText(),/US\$19[\s\S]*one English(?:-language)? SRT delivery (?:brief|spec)/);
   await pilot.getByRole('link',{name:/Ask about the US\$19 checklist pilot/}).click();
   assert.equal(p.url(),new URL('/inquire/?tool=caption-preflight',base).href);
+  await p.waitForLoadState('domcontentloaded'); // Inquiry presets are applied by the DOMContentLoaded handler.
   assert.equal(await p.locator('#inquiry-tool').inputValue(),'caption-preflight');
   assert.equal(await p.locator('input[type=email]').inputValue(),'');
   assert.equal(await p.locator('textarea').inputValue(),'');

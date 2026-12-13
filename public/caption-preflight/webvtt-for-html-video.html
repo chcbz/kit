@@ -20,6 +20,7 @@
   <script defer src="/portal-assets/tool-analytics-v1.js?v=webvtt-hour-width1"></script>
   <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
   <script defer src="webvtt-track-mode-v1.js"></script>
+  <script defer src="webvtt-literal-check-v1.js"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Subtitles and media</a> › <span aria-current="page">WebVTT for HTML video</span></nav>
@@ -97,6 +98,11 @@ Welcome!</code></pre>
       <p>Use this rule when exporting <em>plain text</em>, not as a blanket replacement across an existing WebVTT file: authored cue tags such as <code>&lt;i&gt;</code> and the timing syntax serve a purpose. If your source is plain-text SRT, <a href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">convert your own file locally</a>; this converter treats styling markup in the source as literal text. See the <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-text">cue-text specification</a>.</p>
       <h3 id="literal-speaker-and-entity">Test a visible speaker name and an entity typed literally</h3>
       <p>Try the <a href="literal-speaker-entity-raw.vtt" download>raw track</a> and the <a href="literal-speaker-entity-escaped.vtt" download>escaped control</a>. Both have one cue from 1 to 3 seconds. The escaped control reads <code>A &amp; B &lt;sales&gt;: Type &amp;amp; literally.</code> in the player. The raw track drops the bracketed speaker text and changes the entity spelling to an ampersand. When the input is plain text, an existing-looking entity is still literal text: write <code>&amp;amp;amp;</code> in the file to display <code>&amp;amp;</code>. Assert the decoded cue text, not only the cue count.</p>
+      <h3 id="literal-browser-test">Does the browser keep the original words?</h3>
+      <p>Compare all five downloadable tracks above with their intended plain text and 1–3 second timing. The test reads <code>getCueAsHTML().textContent</code>, not pixels or audio. Only the two once-escaped controls should match both checks.</p>
+      <button type="button" id="literal-check" aria-controls="literal-output" hidden>Compare five WebVTT tracks</button>
+      <p role="status" id="literal-status"></p>
+      <ol id="literal-output" style="overflow-wrap:anywhere"></ol>
     </section>
     <section id="format-word-in-dialogue">
       <h2>When a caption contains the word “WEBVTT”</h2>
