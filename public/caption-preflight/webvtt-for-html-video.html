@@ -24,6 +24,7 @@
   <meta property="og:image:alt" content="Caption Preflight four-second WebVTT test: no cue at 0.5 seconds, Welcome! at 2 seconds, no cue at 3.5 seconds.">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=caption-public-cases-1"></script>
   <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
+  <script defer src="webvtt-id-lookup-v1.js"></script>
   <script defer src="webvtt-track-mode-v1.js"></script>
   <script defer src="webvtt-literal-check-v1.js"></script>
 </head>
@@ -35,7 +36,7 @@
       <h1>Add SRT captions to an HTML video</h1>
       <p>For a video you embed with HTML’s own player, convert the subtitle file to WebVTT and add it as a separate track. Changing the file extension alone doesn’t convert the cue times or add the WebVTT header. If a hosted platform manages the player, check its upload requirements instead.</p>
       <p><a class="cta" href="/tools/srt-webvtt-export/?via=kit-webvtt-guide">Convert my SRT locally</a> · <a href="#served-vtt-check">Compare a working WebVTT response</a></p>
-      <p>Already have a VTT file? <a href="#classroom-starter">Try the four-second video and HTML test pack</a> or <a href="#cdn-captions">check a cross-origin track</a>.</p>
+      <p>Already have a VTT file? <a href="#classroom-starter">Try the four-second video and HTML test pack</a>, <a href="#cdn-captions">check a cross-origin track</a>, or <a href="#get-cue-by-id">test duplicate cue IDs in your browser</a>.</p>
       <p>This checks delivery, not caption accuracy: review the words, meaningful sounds, and timing against your video.</p>
       <p>Using Moodle 4.5’s editor? <a href="/collections/media/moodle-video-caption-check.html">Attach the track without editing HTML and verify the learner view</a>.</p>
     </header>
@@ -190,6 +191,11 @@ Part B caption</code></pre>
       </ul>
       <p>In the repeated example, select line 7 and then line 3 with <strong>Select cue ID in track</strong>. For a longer file, the picker covers the first 60 repeats. <strong>Download all cue ID line pairs (CSV)</strong> includes every repeat and its first occurrence, without the identifiers or caption text. The example gives <code>7,3</code>; the control gives only the CSV header.</p>
       <p>Only the second identifier changes. The header, timings and caption text are identical. Before renumbering or removing IDs in real files, check whether the delivery specification, a player script, or styling refers to them. Separately verify timing and playback in the final destination.</p>
+      <h4 id="get-cue-by-id">Why does getCueById return only the first subtitle?</h4>
+      <p>Even if both captions load, <a href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrackcuelist-getcuebyid"><code>cues.getCueById("1")</code> returns the first match</a>, not a list. In the joined file above, both cues have ID 1. Looking up ID 2 returns <code>null</code>. In the renumbered file, ID 2 points to Part B at 1 second.</p>
+      <button type="button" id="cue-lookup-check" hidden>Compare both tracks in this browser</button>
+      <div id="cue-lookup-result" role="status" aria-atomic="true"></div>
+      <p>This compares two fictional tracks in hidden mode, not video playback. For your own file, <a href="/tools/webvtt-cue-identifier-uniqueness-review/">find the lines with repeated cue IDs</a> before changing references.</p>
       <h4 id="tero-webvtt-renumbering">Renumber cue IDs in Tero Subtitler</h4>
       <p>If you already joined the file, <a href="https://github.com/URUWorks/TeroSubtitler/discussions/539#discussioncomment-20290367">Tero’s maintainer recommends reopening it in Tero</a>, enabling <strong>Write cue identifiers</strong> under <strong>Edit → Format properties → WebVTT</strong>, then saving it as WebVTT again. Tero ignores the incoming IDs and writes a new sequence from 1. If you join inside Tero, shift any section that starts at zero onto the video’s timeline before importing it. Skip the shift for sections already on that timeline.</p>
       <p>Keep the original if a script, style, or delivery spec relies on its IDs.</p>
