@@ -39,6 +39,12 @@ const url = site + route;
     await page.waitForURL('**/#iiif-limit-file');
     const file=page.locator('#iiif-limit-file');
     assert.ok(await file.evaluate(input=>input === document.activeElement));
+    const proof=page.locator('#client-service-limit-proof');
+    const [areaDownload]=await Promise.all([page.waitForEvent('download'),proof.getByRole('link',{name:'fictional area-only info.json'}).press('Enter')]);
+    assert.equal(areaDownload.suggestedFilename(),'fictional-area-only-info.json');
+    const areaFixture=fs.readFileSync(await areaDownload.path(),'utf8');
+    assert.equal(JSON.parse(areaFixture).maxArea,1500000);
+    assert.doesNotMatch(areaFixture,/"max(?:Width|Height)"/);
     await page.context().setOffline(true);
     const fill=(key,value)=>page.locator('#f-'+key).fill(value);
     const output=page.locator('#tool-output'), run=page.locator('#tool-run');
@@ -79,6 +85,64 @@ const url = site + route;
     await page.locator('#tool-example').click();
     await run.click();
     assert.equal(await output.inputValue(),'Area: 1750000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1288 × 1150 px. Service support not verified.');
+    await fill('maxArea','');
+    await fill('maxWidth','');
+    await fill('maxHeight','');
+    await open(areaFixture);
+    await status.getByText(/loaded locally/).waitFor();
+    await page.evaluate(()=>{
+      window.realRuns=0;
+      document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.realRuns++);
+    });
+    const sizing=page.locator('#f-sizing');
+    assert.equal(await sizing.inputValue(),'manual');
+    const cases=[
+      [1600,900,true,false],
+      [1450,1100,false,true],
+      [1500,1000,true,true],
+    ];
+    for (const [width,height,servicePass,clientPass] of cases) {
+      await fill('width',String(width));
+      await fill('height',String(height));
+      await run.click();
+      assert.equal(await output.inputValue(),servicePass?'Within the supplied declared limits. Actual service support was not verified.':'Area: 1595000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1392 × 1056 px. Service support not verified.');
+      assert.equal(Math.max(width,height)<=1500,clientPass);
+    }
+    assert.equal(await page.evaluate(()=>window.realRuns),0,'Downloaded fictional metadata is not a real run');
+    await page.locator('#tool-example').click();
+    await open(areaFixture);
+    await status.getByText(/Untouched example limits/).waitFor({timeout:4000});
+    for(const key of ['maxWidth','maxHeight','maxArea'])assert.equal(await page.locator('#f-'+key).inputValue(),'');
+    await sizing.selectOption('native');
+    await run.click();
+    assert.match(await output.inputValue(),/^Full image from info.json: 3000 × 2000 px[\s\S]*1500 × 1000 px/);
+    assert.equal(await page.evaluate(()=>window.realRuns),0);
+    await sizing.selectOption('manual');
+    assert.ok(await output.isHidden());
+    await run.click();
+    assert.match(await output.inputValue(),/^Area: 1750000/);
+    await page.locator('#tool-example').click();
+    await fill('maxWidth','1500');
+    await fill('info',metadata);
+    assert.equal(await page.locator('#f-maxWidth').inputValue(),'1500','Keep an explicitly typed cap even when equal to demo');
+    assert.equal(await page.locator('#f-maxArea').inputValue(),'');
+    await run.click();
+    assert.match(await status.innerText(),/not both/);
+    await fill('maxWidth','');
+    await sizing.selectOption('native');
+    await fill('width','');
+    await fill('height','');
+    await run.click();
+    assert.match(await output.inputValue(),/^Full image from info.json: 9000 × 9000 px/);
+    assert.doesNotMatch(await output.inputValue(),/private/);
+    assert.equal(await page.evaluate(()=>window.realRuns),1);
+    await open('{"type":"ImageService2"}');
+    await status.getByText(/Expected type ImageService3/).waitFor();
+    await run.click();
+    assert.ok(await output.isHidden());
+    await page.locator('#tool-example').click();
+    await page.locator('#tool-clear-example').click();
+    assert.equal(await sizing.inputValue(),'manual');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
     assert.deepEqual(outbound,[]);
     console.log('IIIF 360px: keyboard focus, saved v3 metadata, no mixed inputs or stale output, manual limits, and fictional example verified offline.');

@@ -355,7 +355,7 @@
     'label-pitch-drift':['#verify-label-pitch'],
     'shapefile-dbf-cpg-encoding-readback':['#cpg-sidecar-example'],
     'panorama-tile-budget':['#capture-check'],
-    'iiif-image-output-limit-check':['#client-service-limit-proof'],
+    'iiif-image-output-limit-check':['#client-service-limit-proof','#exact-ratio-fit'],
     'csv-identifier-roundtrip-review':['#pandas-append-identifiers','#identifier-scientific-notation'],
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];

@@ -171,26 +171,45 @@ globalThis.KitPack=[
     zhDesc:'将目标输出像素与 IIIF Image API 3 公布的尺寸及面积上限对照。可在本地打开或粘贴保存的 info.json，也可手填，不请求图像服务。',
     evidence:[base+'#52-technical-properties'],
     fields:[field('width','Output width (px)','1400'),field('height','Output height (px)','1250'),
+      field('sizing','Dimensions to check','manual'),
       field('info','Paste saved Image API 3 info.json (optional)','', 'area'),
       field('maxWidth','Optional maxWidth (px)','1500'),field('maxHeight','Optional explicit maxHeight (px)',''),
       field('maxArea','Optional maxArea (px²)','1500000')],
     holdFailedFileInputs:true,
+    clearExamplePeersWhen:(key,text)=>key==='info'&&Boolean(text.trim()),
+    examplePeerFields:['maxWidth','maxHeight','maxArea'],preserveEditedExamplePeers:true,
+    isFictionalField:(key,value)=>({maxWidth:'1500',maxArea:'1500000'})[key]===value,
+    examplePeerNotice:'Untouched example limits were cleared. Review the saved limits before running.',
+    isFictionalRun({info}){
+      if(!info)return false;
+      try{
+        const sample=JSON.parse(info);
+        return ['https://example.invalid/iiif/area-only','https://example.invalid/iiif/sample'].includes(sample?.id);
+      }catch{return false;}
+    },
     failedFileLabels:{info:'saved info.json'},
     jsonFileExamples:{info:JSON.stringify({id:'https://example.invalid/iiif/sample',type:'ImageService3',
       '@context':'http://iiif.io/api/image/3/context.json',protocol:'http://iiif.io/api/image',profile:'level0',
       width:9000,height:9000,maxWidth:1500,maxArea:1500000},null,2)},
     validateJsonFile(_key,text){iiifLimits(text);},
     run(v){
-      const w=dim(v.width,'Width'),h=dim(v.height,'Height');
+      const native=v.sizing==='native';
+      need(native||!v.sizing||v.sizing==='manual','Choose manual output or full image dimensions.');
       const body=String(v.info??'').trim();
+      if(native)need(body,'Full image requires a saved Image API 3 info.json.');
       if(body)need(Object.keys(iiifLimitReaders).every(key=>!String(v[key]??'').trim()),'Use saved info.json or manual limits, not both.');
       const [mw,mh,ma]=body?iiifLimits(body):
         Object.entries(iiifLimitReaders).map(([key,parse])=>optional(v[key],parse,key));
       need(!mh||mw,'IIIF requires maxWidth when maxHeight is supplied.');
       need(mw||ma,'Provide at least one declared limit; none is not evidence of support.');
+      const source=native?JSON.parse(body):v;
+      if(native)need(Number.isSafeInteger(source.width)&&Number.isSafeInteger(source.height),
+        'Full image requires numeric width and height in info.json. For a cropped or resized image, enter output dimensions instead.');
+      const w=dim(source.width,'Width'),h=dim(source.height,'Height');
       const specs=[[w,mw,'Width'],[h,mh||mw,mh?'Height':'Height (inferred maxHeight)'],[w*h,ma,'Area']];
       const flags=specs.filter(([n,max])=>max&&n>max).map(([n,max,label])=>label+': '+n+' exceeds '+max+'.');
-      return flags.length?[...flags,exactRatioFit(w,h,mw,mh||mw,ma)].join('\n'):'Within the supplied declared limits. Actual service support was not verified.';
+      const summary=native?'Full image from info.json: '+w+' × '+h+' px.\n':'';
+      return summary+(flags.length?[...flags,exactRatioFit(w,h,mw,mh||mw,ma)].join('\n'):'Within the supplied declared limits. Actual service support was not verified.');
     },
     expected:'Area: 1750000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1288 × 1150 px. Service support not verified.'},
   {id:'iiif-edge-tile-region-readback',title:'IIIF edge tile region readback',zh:'IIIF 边缘分块坐标换算',

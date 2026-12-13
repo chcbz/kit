@@ -2547,7 +2547,7 @@
     "field": "width",
     "sample": "1400",
     "steps": [
-      "Enter the requested output dimensions, not the source dimensions. Open a saved Image API 3 info.json file or paste its contents, not its URL. To enter caps by hand instead, leave the metadata field empty.",
+      "Enter your output dimensions, or choose Full image to check the original dimensions in a saved Image API 3 info.json. Open the file or paste its contents, not its URL. Leave the metadata empty for manual limits.",
       "A maxArea alone caps width times height, not either dimension. If maxHeight is absent but maxWidth is present, maxWidth also caps height. Passing does not verify support on the live server."
     ]
   },

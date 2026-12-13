@@ -3728,6 +3728,20 @@ test('IIIF output accepts saved v3 caps without using source dimensions or mixin
   assert.throws(()=>fromInfo(make({type:'ImageService2',maxWidth:1500})),/Expected type ImageService3/);
   assert.throws(()=>fromInfo('https://private.invalid/info.json'),/Use valid JSON from one IIIF Image API 3 info\.json/);
 });
+test('IIIF full image is opt-in, requires metadata dimensions and never echoes the service ID',()=>{
+  const id='iiif-image-output-limit-check';
+  const make=values=>JSON.stringify({id:'https://private.invalid/private',type:'ImageService3',width:3000,height:2000,maxArea:1500000,...values});
+  const check=info=>run(id,{sizing:'native',width:'',height:'',maxWidth:'',maxArea:'',info});
+  assert.equal(check(make()),'Full image from info.json: 3000 × 2000 px.\nArea: 6000000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1500 × 1000 px. Service support not verified.');
+  assert.match(check(make({width:1500,height:1000})),/Within the supplied/);
+  assert.throws(()=>check(''),/requires a saved/);
+  for(const width of [0,null,'2000',1.2,1000000000])assert.throws(()=>check(make({width})),/width|Width/);
+  assert.throws(()=>check(make({height:undefined})),/height/);
+  assert.throws(()=>check(make({type:'ImageService2'})),/ImageService3/);
+  const tool=tools.get(id);
+  assert.equal(tool.isFictionalRun({info:make()}),false);
+  assert.equal(tool.isFictionalRun({info:tool.jsonFileExamples.info}),true);
+});
 test('IIIF area-only JSON and manual caps agree at and above the limit',()=>{
   const id='iiif-image-output-limit-check';
   for(const [width,expected] of [
