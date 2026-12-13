@@ -2,6 +2,8 @@
 const assert=require('node:assert/strict');
 const origin='https://kit.chcbz.net';
 const cases=[
+ ['SRT 40 ms gap','字幕短间隙','worked-example.html#resolve-srt-blink'],
+ ['subtitles flicker','字幕闪烁','worked-example.html#resolve-srt-blink'],
  ['Thai SRT no glyph','泰文字幕显示方框','srt-upload-troubleshooting.html#thai-font-test'],
  ['Windows-874 SRT','泰语字幕转码','utf8/#thai-srt'],
  ['WebVTT double escaping','WebVTT 二次转义','webvtt-for-html-video.html#literal-browser-test']
@@ -37,11 +39,11 @@ const cases=[
    await p.context().setOffline(false);
   }
   assert.deepEqual(unexpected,[]);
-  for(const [,,target] of cases){
+  for(const target of new Set(cases.map(c=>c[2]))){
    const response=await p.goto(origin+'/caption-preflight/'+target);
    assert.equal(response.status(),200);
    assert.equal(await p.locator('#'+target.split('#')[1]).count(),1);
   }
-  console.log('PASS: 12 offline matches, 20 negative controls, three live targets');
+  console.log('PASS: 20 offline matches, 20 negative controls, four distinct live targets');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

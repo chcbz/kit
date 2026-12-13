@@ -112,6 +112,9 @@
      (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
       /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
       /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
+  ['/caption-preflight/worked-example.html#resolve-srt-blink',
+   'Compare a 40 ms subtitle gap with touching cues and an overlap','比较 40 毫秒字幕间隙、首尾相接与重叠（英文）',
+   ['srt short gap','srt short cue gap','srt 40 ms gap','srt 40ms gap','subtitles blink','subtitles flicker','subtitle flicker','resolve subtitles blinking','srt flicker','srt blinking','字幕闪烁','字幕短间隙','字幕间隔太短','字幕 40 毫秒间隙']],
   ['/caption-preflight/srt-upload-troubleshooting.html#thai-font-test',
    'Thai subtitles show boxes on TV: check the font before converting','泰文字幕显示方框：先核对播放器字体（英文）',
    ['thai subtitles show boxes','thai srt shows boxes','thai subtitles no glyph','no glyph thai subtitles','thai srt no glyph','泰文字幕显示方框','泰语字幕变成方块','泰文字幕缺字']],
