@@ -38,6 +38,8 @@ const cases=[
  ['media','caption-preflight',['SRT 7000 vs 7001 ms','SRT cue too long in seconds'],['字幕 7000 和 7001 毫秒','字幕单条秒数超限'],'/caption-preflight/?example=long-cue#results'],
  ['media','caption-preflight',['SRT max cue duration','subtitle stays on screen too long','subtitles longer than 7 seconds','SRT maximum duration 7000 ms'],['字幕显示时间过长','SRT 最长时长','字幕超过7秒'],'/caption-preflight/#maximum-duration'],
  ['print','tools/geojson-antimeridian-line-jump-check',['GeoJSON split line at antimeridian','GeoJSON LineString crosses date line'],['GeoJSON 线路跨日期变更线']],
+ ['media','tools/webvtt-cue-identifier-uniqueness-review',["duplicate WebVTT cue IDs", "VTT repeated identifiers", "WebVTT duplicate ID line numbers", "WebVTT joined captions duplicate IDs"],["WebVTT 重复 ID 行号", "合并 VTT 后编号重复", "VTT 字幕重复标识符"]],
+ ['media','tools/clip-subtitle-extract',["trim SRT to clip", "cut subtitles for a clip", "rebase SRT to zero", "SRT for Twitch clip", "clip subtitles from VOD"],["SRT 从零开始", "截取 SRT 字幕", "直播切片字幕归零"]],
  ['media','tools/clip-subtitle-extract',['Clip Subtitle Extractor'],['Clip Subtitle Extractor']],
  ['commerce','tools/catalog-product-page-capture-check',['Catalog product pagination capture check'],['Catalog product pagination capture check']],
  ['print','tools/geojson-antimeridian-bbox-readback',['GeoJSON antimeridian bbox point readback'],['GeoJSON antimeridian bbox point readback']],
