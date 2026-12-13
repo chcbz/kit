@@ -212,3 +212,22 @@ test('selected frame has an oriented pixel budget distinct from a fit with borde
  const frame=custom(2362,3543,300,20,30,'cm');
  a.match(fillRequirement(2362,3543,300,frame),/2363 × 3544 px .*Short by 1 px in width and 1 px in height/);
 });
+
+test('locked export is the smallest exact ratio meeting both per-axis minimums',()=>{
+ const {pixelTarget,lockedTarget}=require('../../public/print-size-check/calc.js');
+ const check=(w,h,u='cm')=>lockedTarget(w,h,pixelTarget(w,h,u,300));
+ a.deepEqual(check(30,40),{ratio:'3:4',width:3546,height:4728});
+ a.deepEqual(check(400,300,'mm'),{ratio:'4:3',width:4728,height:3546});
+ a.equal(check(12,16,'in'),null);
+ a.equal(check(30.000001,40),null);
+ a.equal(check(210,297,'mm'),null);
+ for(const [w,h] of [[15.3,20.4],[20,30],[40,50],[40,30],[30,40]]){
+  const min=pixelTarget(w,h,'cm',300),r=check(w,h);
+  if(!r){a.ok(Math.abs(min.width*h-min.height*w)<1e-7);continue;}
+  const [x,y]=r.ratio.split(':').map(Number);
+  a.ok(Math.abs(x*h-y*w)<1e-7);
+  a.equal(r.width*y,r.height*x);
+  a.ok(r.width>=min.width&&r.height>=min.height);
+  a.ok(r.width-x<min.width||r.height-y<min.height);
+ }
+});

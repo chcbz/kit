@@ -46,6 +46,18 @@ const PrintMath=(()=>{
    const roundUp=n=>Math.ceil(n-Number.EPSILON*n*2);
    return {width:roundUp(width*ppi),height:roundUp(height*ppi)};
  }
+ // Show an optional export size only for simple, exactly specified ratios.
+ function lockedTarget(a,b,minimum) {
+   const x=Math.round(a*10000),y=Math.round(b*10000);
+   if(x/10000!==a||y/10000!==b)return null;
+   let m=x,n=y;
+   while(n)[m,n]=[n,m%n];
+   const wide=x/m,tall=y/m;
+   if(Math.max(wide,tall)>16)return null;
+   const k=Math.max(Math.ceil(minimum.width/wide),Math.ceil(minimum.height/tall));
+   if(k*wide===minimum.width&&k*tall===minimum.height)return null;
+   return {ratio:wide+':'+tall,width:k*wide,height:k*tall};
+ }
  function pixelRounding(a,b,unit,ppi,observed) {
    const minimum=pixelTarget(a,b,unit,ppi);
    const [w,h]=dimensions(a,b,unit);
@@ -148,6 +160,6 @@ const PrintMath=(()=>{
      (fit?'PPI applies to the fitted artwork, not the full print including borders. Confirm border placement and printer limitations before ordering. ':'Crop is the picture area lost to match the frame shape, not printer bleed. Check important details before cropping, or ask your printer about borders. ')+
      'This guide assumes pixels inside the final cut lines only; it does not verify the lab’s bleed, safe areas or margins. No upscaling assumed.'].join('\n');
  }
- return {report,custom,pixelTarget,pixelRounding,nativePrintLimit,crop,centeredCrop,sheet,framerNote,fillRequirement,buyerFrameReply,fitInside,fitReport,borders};
+ return {report,custom,pixelTarget,lockedTarget,pixelRounding,nativePrintLimit,crop,centeredCrop,sheet,framerNote,fillRequirement,buyerFrameReply,fitInside,fitReport,borders};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PrintMath;

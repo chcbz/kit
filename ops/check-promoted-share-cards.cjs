@@ -8,7 +8,7 @@ const targets=[
  ...Object.entries(cards).map(([id,c])=>['/tools/'+id+'/','website','','/portal-assets/'+c.file,c]),
  ['/print-size-check/','website','','/print-size-check/square-frame-fit.png'],
  ['/print-size-check/crop-guide.html','article','#compare-layouts','/print-size-check/portrait-frame-fit.png'],
- ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum'],
+ ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum','/print-size-check/locked-ratio.png'],
  ['/caption-preflight/','website','','/caption-preflight/srt-check-worked-example.png'],
  ['/redirect-desk/','website','#manual-review'],
  ['/caption-preflight/srt-upload-troubleshooting.html','article','#srt-separator-parser-readback'],

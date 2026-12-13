@@ -179,6 +179,9 @@ targetForm.addEventListener('submit',event=>{
     $('target-result').textContent=w+' × '+h+' '+unit+' at '+ppi+' PPI needs at least '+pixel(width)+' × '+pixel(height)+' px (width × height).';
     $('target-rounding').textContent='Nearest-pixel conversion: '+pixel(nearest.width)+' × '+pixel(nearest.height)+' px. '+
       (below?'At least one side rounds down. Use the minimum above if neither side can fall below the target.':'Both results agree at this size.');
+    const locked=PrintMath.lockedTarget(w,h,{width,height});
+    if(locked)$('target-rounding').textContent+=' If your editor locks the print ratio to '+locked.ratio+
+      ', the smallest exact match meeting both minimums is '+pixel(locked.width)+' × '+pixel(locked.height)+' px.';
     $('target-rounding').hidden=false;
     const actualResult=$('target-observed-result');
     if(shortfall){
