@@ -78,6 +78,11 @@
   if(!q||q.length>360)return '';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
+  if(/\bjson\b/.test(q)&&!/\b(?:decimal|float|exponent|schema)\b|小数|浮点|指数/.test(q)&&
+     (/\b900719925474099[123]\b/.test(q)||
+      (/\b(?:integers?|bigint|int64|long ids?|(?:big|large|long) numbers?)\b|大整数|长整型|长数字|长编号/.test(q)&&
+       /\b(?:round(?:ed|ing|s)?|chang(?:e|ed|es|ing)|precision|unsafe|truncated|loss|loses?)\b|精度|舍入|丢失|变化/.test(q))))
+   return 'tools/json-binary64-integer-precision-review';
   if(/\b(?:excel|xlsx)\b/.test(q)&&/\bserials?\b|序号|序列号/.test(q)&&
      /\b(?:1900|1904|epoch|date system|same date)\b|日期系统|日期不变/.test(q))
    return 'tools/excel-date-system-serial-readback';
