@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bwspzMnjKJ/RKojLZZBSHYMLT1n4n/fcq7KtQ/e9PNA='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-HUk0fdaYTWXYEyC63NpO+ozDBQrFI1DxPuH5aZ3z8lA='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -19,6 +19,7 @@
 <style>#paste-csv textarea{display:block;width:100%;min-height:8rem;margin:.35rem 0 .65rem;padding:.5rem;font:1rem/1.4 ui-monospace,monospace;color:inherit}#paste-csv label{display:block;margin-top:.55rem;font-weight:600}#paste-csv button:disabled{opacity:.55;cursor:default}</style>
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Website Migration" href="https://kit.chcbz.net/invitations/migration-field-notes.rss">
 <script defer src="/portal-assets/tool-analytics-v1.js?v=redirect-check-paste1"></script>
+<style>#finding-tools select{display:block;width:100%;max-width:28rem;font:inherit;padding:.55rem;color:inherit;background:white;border:1px solid #87968e;border-radius:6px}#finding-tools button{margin:0 .35rem .5rem 0;font-size:.88rem}#finding-tools button:disabled{opacity:.45;cursor:default}#finding-range{margin:.5rem 0}</style>
 </head>
 <body><main data-kit-id="redirect-check" data-ga4>
 <header><b>↱ Redirect Desk</b><small>LOCAL EDITION / 01</small></header>
@@ -49,6 +50,13 @@
 <details><summary>Preview the delivery or copy your counts</summary>
 <p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet (opens in a new tab)</a>. Your findings stay in this tab.</p>
 <div id="review-counts" hidden></div></details></div>
+<div id="finding-tools" hidden>
+<div id="rule-picker"><label for="by-rule">Show findings by type</label>
+<select id="by-rule" aria-controls="rows"></select></div>
+<p id="finding-range" role="status" tabindex="-1"></p>
+<div id="finding-pagination"><button type="button" id="prev-page" aria-controls="rows">Previous</button><button type="button" id="next-page" aria-controls="rows">Next</button></div>
+<p class="fine">Filters only change the table. The findings CSV includes every page and type. Merchant decisions and review limits still use the full map.</p>
+</div>
 <div class="scroll" id="list"><table><thead><tr><th>Record</th><th>Finding</th><th>From → To</th><th>Next step</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="fine" id="cap"></p>
 <p><a href="sample-review.html">See how to turn findings into a client handoff</a></p>
@@ -66,6 +74,9 @@
 <p>Shopify’s CSV uses <code>Redirect from,Redirect to</code>. The <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify example CSV</a> shows a relative source and destination. Check a copy of your final map here; do not overwrite the source rules.</p>
 <p>The <a href="https://www.seopress.org/support/guides/import-redirects-from-a-csv-file/">SEOPress WordPress rules format</a> has nine fields, including status, enablement, query handling, regex and audience. It is not an equivalent two-column list. Keep inactive, temporary (302/307), gone/legal (410/451), regex, login-specific and query-sensitive rules separate for the migration owner to decide. Even a 301 rule is not automatically safe to move.</p>
 <p>For each reviewed, approved permanent path pair only, enter the old store-relative path (beginning with <code>/</code>) and the confirmed destination in the Shopify template. Do not convert absolute destinations to local paths by stripping the hostname. This checker does not convert plugin files or verify live URLs.</p></details>
+<details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
+<p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
+<p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
 <details><summary>What this check can and cannot tell you</summary>
 <p>Local paths match exactly, including case, trailing slashes and percent encoding. Absolute destinations, queries and fragments need manual review. Segments like <code>/../</code> or <code>/%2e/</code> are also flagged because browsers can remove them; the checker does not rewrite those paths. <a href="?example=dot-segments#result">See the dot-segment example</a>. Duplicate pairs are checked separately from conflicting destinations. Record 1 is the header.</p>
 <p>This checks the file, not the storefront. It flags some <a href="signoff-invite.html#shopify-source-limits">documented source restrictions</a>; it cannot confirm a 404, store-specific import acceptance, or whether a destination exists. A clean report is not a launch sign-off. The findings CSV is for review, not re-import. <a href="signoff-invite.html#live-check">Use the separate worksheet to record live results.</a></p></details>
@@ -81,6 +92,8 @@ const dotExample='Redirect from,Redirect to\n/archive/../rug,/collections/rugs\n
 const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
   RedirectQA.isExample(input,oneRowExample)||RedirectQA.isExample(input,dotExample);
 function reset() {
+  el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
+  pageStart=0; visibleIssues=[]; el('cap').textContent='';
   turn++; current = []; decisions = []; fromFile = false; fromPaste = false; worksheetFilename = ''; el('result').hidden = true; el('signoff-next').hidden = true; el('offer').hidden = true;
   setReviewCounts();
   el('notice').textContent = ''; el('format-next').hidden=true; el('seopress-next').hidden=true; el('rows').replaceChildren(); return turn;
@@ -95,6 +108,37 @@ function showError(e) {
 function node(tag, value, cls) {
   const n = document.createElement(tag); n.textContent = value;
   if (cls) n.className = cls; return n;
+}
+const pageSize=100;
+let pageStart=0, visibleIssues=[];
+function renderPage(){
+  const end=Math.min(visibleIssues.length,pageStart+pageSize);
+  el('rows').replaceChildren();
+  el('list').scrollLeft=0;
+  el('finding-pagination').hidden=visibleIssues.length<=pageSize;
+  el('prev-page').disabled=pageStart===0;
+  el('next-page').disabled=end===visibleIssues.length;
+  el('finding-range').textContent=end?'Showing '+(pageStart+1)+'–'+end+' of '+visibleIssues.length+' findings.':'';
+  for (const r of visibleIssues.slice(pageStart, end)) {
+    const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
+    finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
+    paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
+    row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
+  }
+}
+el('by-rule').onchange=()=>{
+  const rule=el('by-rule').value;
+  visibleIssues=rule?current.filter(item=>item.rule===rule):current;
+  pageStart=0;
+  renderPage();
+};
+for(const [id,step] of [['prev-page',-1],['next-page',1]]){
+  el(id).onclick=()=>{
+    if(el(id).disabled||!current.length)return;
+    pageStart+=step*pageSize;
+    renderPage();
+    el('finding-range').focus();
+  };
 }
 function show(input, name, canOffer = false, sourceFilename = name) {
   const {count, issues} = RedirectQA.check(input);
@@ -112,14 +156,17 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   el('offer-scope').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
     : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
   el('summary').textContent = name + ' · ' + count + ' records · ' + affected + ' flagged · ' + errors + ' error findings · ' + (issues.length - errors) + ' review findings.';
-  for (const r of issues.slice(0,100)) {
-    const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
-    finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
-    paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
-    row.append(node('td',r.record),finding,paths,node('td',r.detail)); el('rows').append(row);
-  }
+  const counts=new Map();
+  for(const item of issues) counts.set(item.rule,(counts.get(item.rule)||0)+1);
+  el('by-rule').replaceChildren(new Option('All findings ('+issues.length+')',''));
+  for(const [rule,n] of counts) el('by-rule').add(new Option(rule+' ('+n+')',rule));
+  el('rule-picker').hidden=counts.size<2;
+  el('finding-tools').hidden=counts.size<2 && issues.length<=pageSize;
+  visibleIssues=issues;
+  pageStart=0;
+  renderPage();
   el('list').hidden = el('download').hidden = !issues.length;
-  el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : issues.length > 100 ? 'Showing the first 100 findings. Download the CSV for all findings.' : '';
+  el('cap').textContent = !issues.length ? 'No issues found by these file checks. Live URLs were not tested.' : '';
   el('result').hidden = false;
 }
 const focusFindings = () => el('result-title').focus();

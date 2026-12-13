@@ -1,0 +1,70 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs/promises');
+const {chromium}=require(process.argv[2]||'playwright');
+const url='https://kit.chcbz.net/redirect-desk/check.html';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const p=await browser.newPage({viewport:{width:320,height:640},acceptDownloads:true});
+  p.setDefaultTimeout(6000);
+  const failures=[],attempts=[];
+  let offline=false;
+  p.on('pageerror',e=>failures.push(e.message));
+  await p.route('**/*',r=>{
+   const u=r.request().url();
+   if(offline){attempts.push(u);return r.abort();}
+   if(!u.startsWith('https://kit.chcbz.net/redirect-desk/'))return r.abort();
+   if(process.argv[4]&&u.startsWith(url))return r.fulfill({path:process.argv[4]+'/public/redirect-desk/check.html'});
+   return r.continue();
+  });
+  await p.goto(url+'#find-redirect-conflicts');
+  await p.click('#find-redirect-conflicts summary');
+  await p.click('#find-redirect-conflicts a');
+  await p.waitForSelector('#by-rule');
+  await p.selectOption('#by-rule','Conflicting targets');
+  assert.equal(await p.locator('#rows tr').count(),2);
+  assert.match(await p.innerText('#rows'),/old-rug/);
+  await p.selectOption('#by-rule','Duplicate pair');
+  assert.match(await p.innerText('#rows'),/old-mug/);
+  await p.click('#paste-csv summary');
+  offline=true;
+  const source=['Redirect from,Redirect to',...Array.from({length:101},(_,i)=>'/same'+i+',/same'+i)];
+  async function run(lines){
+   await p.fill('#pasted-map',lines.join('\n'));
+   await p.click('#check-pasted');
+   await p.waitForSelector('#result');
+  }
+  await run([...source,'/bag,/a','/bag,/b']);
+  const download=async id=>{
+   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#'+id)]);
+   return fs.readFile(await file.path(),'utf8');
+  };
+  const original=await download('download'),worksheet=await download('signoff-download');
+  assert.match(original,/same100/);assert.match(worksheet,/bag/);
+  assert.equal(await p.locator('#rows tr').count(),100);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.click('#next-page');
+  assert.equal(await p.locator('#rows tr').count(),3);
+  assert.match(await p.innerText('#finding-range'),/101–103 of 103/);
+  await p.selectOption('#by-rule','Conflicting targets');
+  assert.match(await p.innerText('#finding-range'),/1–2 of 2/);
+  assert(await p.isHidden('#next-page'));
+  assert.equal(await download('download'),original);
+  assert.equal(await download('signoff-download'),worksheet);
+  await p.selectOption('#by-rule','Self redirect');
+  await p.click('#next-page');
+  assert.equal(await p.locator('#rows tr').count(),1);
+  await p.click('#prev-page');
+  assert.equal(await p.locator('#rows tr').count(),100);
+  await run(source);
+  assert(await p.isHidden('#by-rule'));assert(await p.isVisible('#next-page'));
+  await p.click('#next-page');
+  await run(['Redirect from,Redirect to','/bag,/b']);
+  assert(await p.isHidden('#finding-tools'));assert(await p.isHidden('#download'));
+  assert.equal(await p.locator('#rows tr').count(),0);
+  await p.fill('#pasted-map','broken');
+  assert(await p.isHidden('#result'));
+  assert.deepEqual(failures,[]);assert.deepEqual(attempts,[]);
+  console.log('PASS 320px guide → demo, 103 findings, offline pagination, rule filters, full CSV and merchant sign-off unchanged, reset');
+ }finally{await browser.close()}
+})()
