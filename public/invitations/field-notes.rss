@@ -1857,7 +1857,7 @@
       <title>Read the date system from the workbook before importing dates</title>
       <link>https://kit.chcbz.net/tools/xlsx-workbook-date-system-readback/?via=kit-field-notes#example</link>
       <guid>https://kit.chcbz.net/tools/xlsx-workbook-date-system-readback/</guid>
-      <description>Download two fictional XLSX files with the same date serial. Read explicit 1904 versus default 1900 locally, then check whether the receiving importer shows the correct two dates.</description>
+      <description>Why do Excel dates shift by 1,462 days? Keep the first date system as a baseline, then check a second workbook locally. Try serial 40729: July 6, 2015 in the 1904 system becomes July 5, 2011 in the 1900 system. An explicit false flag and a missing flag both mean 1900. Verify a known date after import.</description>
       <category>Spreadsheet handoff</category>
       <pubDate>Sat, 05 Dec 2026 18:14:08 GMT</pubDate>
     </item>
