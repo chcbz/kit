@@ -150,6 +150,8 @@
   fields:[['entries','Unrounded entries: Solidtime CSV or two-column TSV',demo,'area'],['minutes','Rounding step (whole minutes)','30','text'],['direction','Direction: up, down, or nearest','up','text'],['csvScope','Solidtime CSV grouping','day','text']],
   csvDemo,taskDemo,taskCsv,
   quickDemos:{
+   exactBoundary:{entries:boundaryDemo,minutes:'15',direction:'up'},
+   offsetGroups:{entries:offsetDemo,minutes:'1',direction:'nearest'},
    threeEntries:{entries:demo,minutes:'30',direction:'up'},
    oneInvoiceLine:{entries:taskDemo,minutes:'15',direction:'up'},
    solidtimeReport:{entries:csvDemo,minutes:'30',direction:'up'},

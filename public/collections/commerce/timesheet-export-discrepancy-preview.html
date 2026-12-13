@@ -51,6 +51,7 @@ Total               960   Total               960</pre>
 <section aria-labelledby="rounding-boundary">
 <h2 id="rounding-boundary">An exact 90 minutes should not become 105</h2>
 <p>Check the rounding rule before comparing grouping. One <a href="https://github.com/solidtime-io/solidtime/issues/994">historical Solidtime report</a> showed an exact 90-minute entry growing by another 15 minutes. The project <a href="https://github.com/solidtime-io/solidtime/pull/998">merged a fix</a>. The fictional control below illustrates the arithmetic; it does not test a Solidtime release or tell you which policy to bill.</p>
+<p><a href="/tools/billing-time-entry-rounding-scope/#exact-boundary">Try the 90-minute boundary test</a> with the step and direction preset, or use the same data in your own workflow:</p>
 <p><a href="fictional-billing-rounding-boundary.tsv" download>Download the three-row TSV</a>. Open it in the <a href="/tools/billing-time-entry-rounding-scope/">time rounding checker</a>, set <strong>15 minutes</strong>, and choose <strong>Up</strong>. Each row is its own group so that grouping cannot explain a mismatch:</p>
 <pre>Source line   Unrounded   Expected
 2               89m 59s    90m 00s
@@ -58,6 +59,7 @@ Total               960   Total               960</pre>
 4               90m 01s   105m 00s</pre>
 <p>The per-entry and per-group results should agree on all three lines. If your separate billing export shifts the exact boundary, first verify the unrounded durations, the units, the configured increment, and whether the report already applied another rule. Do not add a second rounding pass to an already rounded export.</p>
 <h3 id="rounding-offsets">A zero net can hide differences in both directions</h3>
+<p><a href="/tools/billing-time-entry-rounding-scope/#offset-groups">Try the zero-net rounding test</a> with the step and direction preset, or use the same data in your own workflow:</p>
 <p><a href="fictional-billing-rounding-offsets.tsv" download>Download the four-row TSV</a> and open it in the <a href="/tools/billing-time-entry-rounding-scope/">time rounding checker</a>. Set <strong>1 minute</strong> and choose <strong>Nearest (ties up)</strong>. Per-entry rounding adds one minute compared with grouped rounding in the first group and subtracts one in the second. The total agrees, but both groups differ. If groups represent separate invoice lines, review those lines rather than signing off on the total alone.</p>
 </section>
 <section aria-labelledby="decimal-export-readback">

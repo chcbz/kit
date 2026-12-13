@@ -157,3 +157,14 @@ test('downloadable boundary control keeps an exact multiple and excludes fixture
  A.ok(t.isFictionalRun(input));
  A.equal(t.isFictionalRun({...input,entries:entries.replace('5401','5402')}),false);
 });
+
+test('guide controls preserve the exact seconds, settings and demo exclusions',()=>{
+ const {exactBoundary,offsetGroups}=t.quickDemos;
+ for(const [sample,name] of [[exactBoundary,'boundary'],[offsetGroups,'offsets']]){
+  const file=__dirname+'/../../public/collections/commerce/fictional-billing-rounding-'+name+'.tsv';
+  A.equal(sample.entries,fs.readFileSync(file,'utf8').trimEnd().replace(/\r\n/g,'\n'));
+  A.ok(t.isFictionalRun(sample));
+ }
+ A.match(t.reviewCsv(exactBoundary),/2,1,5399,5400,5400,0\r\n3,1,5400,5400,5400,0\r\n4,1,5401,6300,6300,0/);
+ A.match(t.reviewCsv(offsetGroups),/2,2,60,120,60,60\r\n4,2,58,0,60,-60/);
+});
