@@ -15,6 +15,18 @@ const startingLimits=el('limits-status').textContent;
 let profileTurn=0;
 const profileInputs={chars:'chars',speed:'speed',minGap:'gap',maxLines:'max-lines',minDuration:'min-duration',requirePlainUtf8:'require-plain-utf8'};
 const profileStatus=el('profile-status');
+function showActiveRules(){
+  const note=el('active-rule-note');
+  if(!note)return;
+  const changed=limitInputs.some(f=>f.type==='checkbox'?f.checked!==f.defaultChecked:f.value!==f.defaultValue);
+  if(!changed){note.textContent='Defaults: 42 characters per line and 20 characters per second.';return;}
+  const limits=[el('chars').value+' characters/line',el('speed').value+' CPS'];
+  for(const [id,unit] of [['gap',' ms gap'],['min-duration',' ms duration'],['max-lines',' lines/cue']])
+    if(el(id).valueAsNumber>0)limits.push(el(id).value+unit);
+  if(el('require-plain-utf8').checked)limits.push('UTF-8 without BOM');
+  if(el('video-end').value)limits.push('video end set');
+  note.textContent='Custom limits also apply to your next check: '+limits.join(', ')+'.';
+}
 function cancelProfile(){
   ++profileTurn;profileStatus.textContent='';
 }
@@ -123,7 +135,7 @@ function run(source, label, countUse=false, fileEncoding='', trusted=false){
 }
 el('clear-input').onclick=()=>{
   cancelProfile();
-  ++turn;last=null;el('file').value='';el('paste').value='';el('video-end').value='';clear();
+  ++turn;last=null;el('file').value='';el('paste').value='';el('video-end').value='';showActiveRules();clear();
   el('clear-status').textContent='Cleared the input and results from this page. Video duration cleared; other delivery limits are unchanged. Clipboard and downloaded copies are not cleared.';
 };
 el('demo').onclick=()=>{turn++;run(CaptionPreflight.sample,'Example results');};
@@ -132,12 +144,12 @@ el('paste').oninput=()=>{turn++;last=null;clear();};
 for(const field of limitInputs)field.oninput=()=>{
   cancelProfile();
   el('limits-status').textContent=startingLimits;
-  if(last)run(last.source,last.label,false,last.fileEncoding);
+  showActiveRules();if(last)run(last.source,last.label,false,last.fileEncoding);
 };
 el('reset-limits').onclick=()=>{
   cancelProfile();
   for(const field of limitInputs)if(field.type==='checkbox')field.checked=field.defaultChecked;else field.value=field.defaultValue;
-  if(last)run(last.source,last.label,false,last.fileEncoding);
+  showActiveRules();if(last)run(last.source,last.label,false,last.fileEncoding);
   el('limits-status').textContent='Starting limits restored. Confirm the requirements for your next delivery.';
 };
 el('save-limits').onclick=()=>{
@@ -167,7 +179,7 @@ el('load-limits').onchange=async event=>{
       if(field.type==='checkbox')field.checked=limits[key];
       else field.value=limits[key];
     }
-    if(last)run(last.source,last.label,false,last.fileEncoding);
+    showActiveRules();if(last)run(last.source,last.label,false,last.fileEncoding);
     el('limits-status').textContent='Reusable rule settings loaded. Confirm the current brief before delivery.';
     profileStatus.textContent='Loaded six limits locally. Existing subtitle input and video duration are unchanged.';
   }catch(err){if(attempt===profileTurn)profileStatus.textContent=err.message+' Settings unchanged.';}
@@ -213,6 +225,11 @@ if(location.search==='?example=srt-overlap' || location.search==='?example=srt-t
   run(touching?CaptionPreflight.touchingSample:CaptionPreflight.overlapSample,
     touching?'Fictional SRT — cues touch without overlap':'Fictional SRT — 250 ms overlap');
 }
+if(location.search==='?example=srt-blink-gap'){
+  el('gap').value=41;
+  el('limits-status').textContent='Example only: 41 ms minimum to reveal a 40 ms gap. Restore starting limits before checking your own file.';
+  run(CaptionPreflight.blinkGapSample,'Fictional SRT — 40 ms gap');
+}
 if(location.search==='?example=srt-nested-overlap')run(CaptionPreflight.nestedOverlapSample,'Fictional SRT — overlap with an earlier cue');
 if(briefExample==='repeated-block')run(CaptionPreflight.repeatedBlockSample,'Fictional repeated cue number — find block 2');
 if(briefExample==='delivery-encoding'){
@@ -243,5 +260,6 @@ if(briefExample==='japanese-line' || briefExample==='japanese-wrap'){
     wrapped?'Wrapped Japanese sample — same timestamps':'Unwrapped Japanese sample — synthetic SRT');
 }
 for(const id of ['file','demo','clear-input','run','load-limits','save-limits','reset-limits'])el(id).disabled=false;
+showActiveRules();
 if(startup)startup.textContent='Ready to check an SRT on this device.';
 })();

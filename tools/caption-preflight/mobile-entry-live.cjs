@@ -34,6 +34,21 @@ const url='https://kit.chcbz.net/caption-preflight/';
    await p.click('#run');
    assert.match(await p.innerText('#summary'),/1 cues checked.*12 CPS/);
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width);
+   if(width===320){
+    await p.context().setOffline(false);
+    await p.goto(url+'worked-example.html#resolve-srt-blink');
+    await p.click('a[href*="example=srt-blink-gap"]');
+    await p.waitForURL(url+'?example=srt-blink-gap#results');
+    await p.context().setOffline(true);
+    assert.match(await p.innerText('#rows'),/40 ms after block 1/);
+    assert.match(await p.innerText('#active-rule-note'),/41 ms gap/);
+    await p.fill('#gap','40');
+    assert.match(await p.innerText('#summary'),/0 findings/);
+    assert.match(await p.innerText('#active-rule-note'),/40 ms gap/);
+    await p.click('#reset-limits');
+    assert.match(await p.innerText('#active-rule-note'),/^Defaults:/);
+    assert.equal(await p.evaluate(()=>window.realChecks),0);
+   }
    await p.close();
   }
  }finally{await b.close()}

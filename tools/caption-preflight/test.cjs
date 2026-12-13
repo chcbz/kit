@@ -7,6 +7,7 @@ test('published SRT timing downloads match the built-in examples and findings',(
  for(const [file,embedded,expected] of [
   ['overlap',q.overlapSample,[[2,250]]],
   ['touching',q.touchingSample,[]],
+  ['40ms-gap',q.blinkGapSample,[]],
   ['nested-overlap',q.nestedOverlapSample,[[2,500],[3,2000]]],
  ]){
   const srt=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/fictional-'+file+'.srt'),'utf8');
@@ -231,4 +232,11 @@ test('SRT intake diagnoses a WebVTT signature only at the start',()=>{
   for(const text of ['WEBVTTX','webvtt','not WEBVTT','\nWEBVTT','WEBVTT\u0000'])
     a.throws(()=>q.check(text),e=>e.code!=='WEBVTT_HEADER');
   a.equal(q.check(blk(1,tick(1),tick(2),'WEBVTT')).count,1);
+});
+
+test('a 40 ms gap is below 41 ms but meets a 40 ms minimum',()=>{
+  const check=ms=>q.check(q.blinkGapSample,42,20,'',ms).rows;
+  a.equal(check(40).length,0);
+  a.equal(check(41).length,1);
+  a.match(check(41)[0].note,/^40 ms after block 1 .*minimum 41 ms/);
 });
