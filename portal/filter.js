@@ -17,17 +17,24 @@
  if(buttons.length)grid.before(outside);
  const normalize=value=>value.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').trim();
  const pathKey=path=>path.replace(/\/index\.html$/,'/').replace(/\/$/,'')||'/';
+ // Only a standalone extension selects a format alias, never a path or filename.
+ const formatTerms=new Map(Object.entries({
+  '.webmanifest':'web manifest','.ics':'icalendar','.ttf':'opentype','.otf':'opentype',
+  '.tif':'tiff','.xlf':'xliff','.yml':'yaml'
+ }));
  function searchKey(value){
   const input=value.trim();
+  const format=formatTerms.get(input.normalize('NFKC').toLowerCase());
+  if(format)return format;
   if(!input.startsWith('/')&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(input))return normalize(input);
   // Only compare known tool paths; never navigate to, fetch, or retain the pasted URL.
   const match=/^(?:https:\/\/kit\.chcbz\.net)?(\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\/|\.html)?)$/i.exec(input.split(/[?#]/,1)[0]);
   return match?pathKey(match[1]):'!';
  }
- const supportedExtensions=new Set('csv tsv psv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr'.split(' '));
+ const supportedExtensions=new Set('csv tsv psv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr parquet avro jsonl ndjson webmanifest ics sqlite ods idml woff2 otf ttf tif geojson yaml yml toml xlf xliff ifc'.split(' '));
  function fileExtension(value){
   // This only accepts a basename, never a URL, path, or arbitrary suffix from the user.
-  const match=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]{0,149}\.([a-z0-9]{2,8})$/iu.exec(value.normalize('NFKC').trim());
+  const match=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]{0,149}\.([a-z0-9]{2,11})$/iu.exec(value.normalize('NFKC').trim());
   const extension=match?.[1].toLowerCase();
   return supportedExtensions.has(extension)?extension:null;
  }
