@@ -1,0 +1,34 @@
+'use strict';
+// Run after generating both the tool pages and the bilingual directories.
+const fs=require('node:fs'), path=require('node:path'),assert=require('node:assert/strict');
+const root=process.env.KIT_PORTAL_OUT||path.resolve(__dirname,'../public');
+const read=name=>fs.readFileSync(path.join(root,name),'utf8');
+const asset=name=>JSON.parse(read('portal-assets/'+name+'.json'));
+const index=name=>new Map(asset(name).map(entry=>[entry.url,entry]));
+const full=index('directory-search');
+const sections={route:'commerce',caption:'media',print:'print'};
+const outside=Object.keys(sections).map(key=>[key,index('directory-outside-'+key)]);
+const cards=new Map();
+for(const lang of ['','zh/'])for(const dir of ['',...Object.values(sections).map(s=>'collections/'+s+'/')]){
+ const html=read(lang+dir+'index.html');
+ cards.set(lang+dir,new Map([...html.matchAll(/<article class="card" data-tool="([^"]+)"[^>]*>(.*?)<\/article>/gs)].map(m=>[m[1],m[2]])));
+}
+const manifest=asset('tools-manifest');
+assert.ok(manifest.length);
+const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#x27;');
+for(const t of manifest){
+ const url='/'+t.slug+'/',ref='https://kit.chcbz.net'+url;
+ const data=[...read(t.slug+'/index.html').matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(m=>JSON.parse(m[1]));
+ const app=data.find(x=>x['@type']==='WebApplication');
+ const crumb=data.find(x=>x['@type']==='BreadcrumbList')?.itemListElement.at(-1);
+ assert.deepEqual([app?.url,app?.name,app?.description,crumb?.name,crumb?.item],[ref,t.name,t.en[2],t.name,ref],url);
+ const entry=full.get(url);
+ assert.deepEqual([entry?.en,entry?.zh,entry?.group],[t.name,t.zhName,t.theme],url);
+ for(const [theme,other] of outside)assert.deepEqual(other.get(url),theme===t.theme?undefined:entry,url+' outside '+theme);
+ for(const lang of ['','zh/'])for(const dir of ['', 'collections/'+sections[t.theme]+'/']){
+  const card=cards.get(lang+dir).get(t.slug);
+  assert.ok(card?.includes('href="'+url+'">'+escape(lang?t.zhName:t.name)+'</a>'),lang+dir+url+' label');
+  assert.ok(card.includes('<p class="desc">'+escape(t[lang?'zh':'en'][2])+'</p>'),lang+dir+url+' summary');
+ }
+}
+console.log(manifest.length+' tool names, descriptions, breadcrumbs, bilingual cards and cross-directory search records agree.');

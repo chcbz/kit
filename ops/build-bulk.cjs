@@ -595,10 +595,11 @@ function write(rel,content){
   const temp=p+'.new-'+process.pid;fs.writeFileSync(temp,next);fs.renameSync(temp,p);
 }
 function metadata(t,theme,category,zhCategory){
+  t=publicCopy(t);
   return {slug:'tools/'+t.id,name:t.title,zhName:t.zh,format:'LOCAL',theme,tags:[t.title,t.zh,t.desc,t.zhDesc].join(' '),
     en:[category,'',t.desc,''],zh:[zhCategory,'',t.zhDesc,'']};
 }
-function page(t,theme,category,bundle,runner){
+function publicCopy(t){
   if(t.id==='clip-subtitle-extract')t={...t,title:'Trim an SRT File to a Video Clip',
     desc:'Enter the start and end of one continuous clip, then download an SRT that starts at the clip’s zero point. No video processing or subtitle upload.'};
   if(t.id==='geojson-antimeridian-bbox-readback')t={...t,title:'GeoJSON bbox splitter for STAC: crossing the antimeridian'};
@@ -606,6 +607,10 @@ function page(t,theme,category,bundle,runner){
     desc:'Find invalid lines or a cut-off last record. Compare up to 1,200 objects with a manifest count. No upload or schema validation.'};
   if(t.id==='catalog-product-page-capture-check')t={...t,title:'WooCommerce pagination checker: missing pages and duplicate IDs',
     desc:'Check saved WooCommerce JSON pages or a CSV of product IDs for duplicate products, page gaps and count mismatches. Runs locally without store access.'};
+  return t;
+}
+function page(t,theme,category,bundle,runner){
+  t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];

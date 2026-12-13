@@ -36,7 +36,12 @@ const cases=[
  ['media','caption-preflight',['SRT zero duration','SRT end time before start time','negative duration subtitles','SRT start and end are the same','reversed SRT timestamps'],['字幕零时长','SRT 结束时间早于开始时间','字幕起止时间相同','字幕时长为0'],'/caption-preflight/?example=duration-errors#results'],
  ['media','caption-preflight',['ffprobe SRT duration','SRT cue exceeds video duration','subtitles extend past end of video'],['字幕超过视频时长','ffprobe 字幕时长','字幕超出成片结尾'],'/caption-preflight/checklist-sample.html#ffprobe-srt-duration'],
  ['media','caption-preflight',['SRT 7000 vs 7001 ms','SRT cue too long in seconds'],['字幕 7000 和 7001 毫秒','字幕单条秒数超限'],'/caption-preflight/?example=long-cue#results'],
- ['media','caption-preflight',['SRT max cue duration','subtitle stays on screen too long','subtitles longer than 7 seconds','SRT maximum duration 7000 ms'],['字幕显示时间过长','SRT 最长时长','字幕超过7秒'],'/caption-preflight/#maximum-duration']
+ ['media','caption-preflight',['SRT max cue duration','subtitle stays on screen too long','subtitles longer than 7 seconds','SRT maximum duration 7000 ms'],['字幕显示时间过长','SRT 最长时长','字幕超过7秒'],'/caption-preflight/#maximum-duration'],
+ ['print','tools/geojson-antimeridian-line-jump-check',['GeoJSON split line at antimeridian','GeoJSON LineString crosses date line'],['GeoJSON 线路跨日期变更线']],
+ ['media','tools/clip-subtitle-extract',['Clip Subtitle Extractor'],['Clip Subtitle Extractor']],
+ ['commerce','tools/catalog-product-page-capture-check',['Catalog product pagination capture check'],['Catalog product pagination capture check']],
+ ['print','tools/geojson-antimeridian-bbox-readback',['GeoJSON antimeridian bbox point readback'],['GeoJSON antimeridian bbox point readback']],
+
 ];
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
@@ -79,6 +84,8 @@ const cases=[
    }
   }
   if(!section){
+   await input.fill('BigQuery NDJSON physical record review');
+   assert.equal(await p.locator('.grid [data-tool]:visible').first().getAttribute('data-tool'),'tools/bigquery-ndjson-physical-record-review');
    for(const [query,wrong] of [
     ['STAC Item Search datetime',cases[2][1]],
     ['Excel hardware serial number',cases[0][1]],

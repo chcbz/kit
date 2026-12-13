@@ -139,7 +139,13 @@
   /\b(?:m4b|audio ?books?|audiobookshelf|ffprobe|ffmetadata)\b|有声书/.test(q)&&
   /\bchapters?\b|章节|最后一章/.test(q)&&
   !/\b(?:covers?|artwork|images?|subtitles?|epub|rss|podcasts?|convert|merge|split)\b|封面|图片|字幕|合并|拆分|转换/.test(q);
+ // "line" in "dateline" is not evidence that the bbox splitter handles routes.
+ const lineCrossing=q=>q.length<=360&&/\bgeojson\b/.test(q)&&
+   /\b(?:lines?|(?:multi)?linestrings?|routes?)\b|折线|线路|航线/.test(q.replace(/\bdate line\b/g,'dateline'))&&
+   /\b(?:antimeridian|date ?line)\b|日界线|日期变更线/.test(q)&&
+   !/\b(?:bbox|bounding box)\b|边界框/.test(q);
  function taskPath(q){
+  if(lineCrossing(q))return 'tools/geojson-antimeridian-line-jump-check';
   if(chapterReadback(q))return 'tools/ffprobe-chapter-boundary-audit';
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
@@ -581,6 +587,7 @@
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
    const task=symptom&&x.url==='/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
+   if(symptom==='tools/geojson-antimeridian-line-jump-check'&&x.url==='/tools/geojson-antimeridian-bbox-readback/')return [];
    return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
   }).sort((a,b)=>b.score-a.score||a.index-b.index);
   if(!matches.length){showRemoteState(isEnglish?'No matches in other categories.':'其他分类也没有匹配的工具。');return 0;}
@@ -612,6 +619,7 @@
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
    const task=symptom&&node.dataset.tool===symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
+   if(symptom==='tools/geojson-antimeridian-line-jump-check'&&node.dataset.tool==='tools/geojson-antimeridian-bbox-readback')continue;
    const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
    if(outsideCategory&&matches)otherMatches++;
    if(!outsideCategory&&matches)localMatches.push(textSearch?{node,index:item.index,score:relevance(item,query,terms,task)}:item);
