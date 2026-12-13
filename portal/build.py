@@ -218,6 +218,8 @@ def page(lang,selected=None):
   for url,anchor,kind,en_title,zh_title in (
    ('/collections/commerce/pwa-open-with-handoff.html','declaration','PWA','Diagnose a PWA missing from Open with','排查已安装的 PWA 为何未出现在打开方式中（英文）'),
    ('/collections/commerce/csv-duplicate-header-case.html','papaparse-transform-header-suffix','CSV','Reproduce a Papa Parse header suffix that overwrites a value','复现 Papa Parse 表头改名后覆盖原列值（英文）'),
+   ('/collections/commerce/csv-duplicate-header-case.html','pandas-literal-tsv-header','TSV','Check whether pandas converted distinct TSV headings into duplicates','排查 pandas 将不同 TSV 表头读成重复列名（英文）'),
+   ('/collections/print/pdf-column-reading-order-proof.html','invoice-amount-readback','PDF','Find wrong invoice line amounts even when the totals match','发票总额相同也要核对明细金额（英文）'),
    (soft404_guide,'redirect-section-bookmark','HTTP','Verify whether a redirect preserves or loses a bookmarked section','核对重定向后是否保留原页面锚点（英文）'),
   ):
    source=OUT/url.lstrip('/')

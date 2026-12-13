@@ -326,6 +326,16 @@
   ['/tools/csv-bank-date-order-preflight/#impossible-date-evidence',
    'Check an impossible date against a valid control','用有效日期对照无效日期（英文）',
    [],q=>importSymptom(q)==='csv-bank-date-order-preflight'],
+  ['/collections/commerce/csv-duplicate-header-case.html#pandas-literal-tsv-header',
+   'Check whether pandas converted distinct TSV headings into duplicates','排查 pandas 将不同 TSV 表头读成重复列名（英文）',
+   [],q=>/\bpandas\b/.test(q)&&/\b(?:tsv|tab separated)\b/.test(q)&&/\b(?:headers?|headings?|column names?)\b|表头|列名/.test(q)&&
+     (/\bkeep default na\b/.test(q)||(/\b(?:na|null|leading zero\w*|001)\b/.test(q)&&
+      /\b(?:duplicate\w*|convert\w*|coerc\w*|missing|become\w*|infer\w*)\b|重复|变成|转成|推断/.test(q)))],
+  ['/collections/print/pdf-column-reading-order-proof.html#invoice-amount-readback',
+   'Find wrong invoice line amounts even when the totals match','发票总额相同也要核对明细金额（英文）',
+   [],q=>!/\b(?:does not|doesn t|do not|don t|not)\s+(?:match|equal)\b|不一致|不相等/.test(q)&&
+     /\binvoices?\b|发票/.test(q)&&/\btotal(?:s| amount)? (?:still |both )?(?:match\w*|agree\w*|equal\w*|is the same)\b|总(?:额|金额)(?:相同|一致|相等)/.test(q)&&
+     /\b(?:line|row) amounts?\b|明细金额|行金额/.test(q)&&/\b(?:wrong|incorrect|mismatch\w*|off)\b|错误|错了|对不上/.test(q)],
   ['/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage',
    'Match PDF filenames to Excel rows and find missing or duplicate files','按文件名核对 PDF 转 Excel 的漏项和重复项（英文）',
    [],q=>/\bpdfs?\b/.test(q)&&(/\b(?:excel|xlsx|spreadsheets?)\b/.test(q)||/表格/.test(q))&&
