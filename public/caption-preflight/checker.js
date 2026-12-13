@@ -38,9 +38,11 @@ const CaptionPreflight = (() => {
   const frameGapRoundingSample = '1\n00:00:00,000 --> 00:00:01,000\nOpen.\n\n2\n00:00:01,083 --> 00:00:02,083\nPause.\n\n3\n00:00:02,167 --> 00:00:03,167\nClose.';
   const stackedSample = nestedOverlapSample.replace('00:00:02,500','00:00:04,000');
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
+  const emojiSplit='1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit「👩\u200d\n💻」です。';
+  const emojiJoined='1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit\n「👩\u200d💻」です。';
   const knownSamples = new Set([
-    '1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit「👩\u200d\n💻」です。',
-    '1\n00:00:01,000 --> 00:00:04,000\nLin: 新品 Kit\n「👩\u200d💻」です。',
+    emojiSplit,
+    emojiJoined,
     '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
     separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
@@ -270,6 +272,6 @@ const CaptionPreflight = (() => {
     lines.push('Content, video sync and platform acceptance were not checked.');
     return lines.join('\n');
   }
-  return {MAX_BYTES,PROFILE_MAX_BYTES,sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
+  return {MAX_BYTES,PROFILE_MAX_BYTES,emojiSplit,emojiJoined,canCheckClusters:!!graphemes&&typeof graphemes.segment("").containing==="function",sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
 })();
 if(typeof module!=='undefined' && module.exports) module.exports=CaptionPreflight;

@@ -65,6 +65,9 @@
   if(/\bsqlite3?\b/.test(q)&&/\b(?:wrong columns?|(?:header|column) order|columns? by name|match by name|swapped columns?)\b|列顺序|列错位|错列|按列名/.test(q))return 'order';
   return '';
  }
+ const splitSubtitle=q=>q.length<=360&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q)&&
+   /\b(?:emojis?|graphemes?|combining marks?|zwj)\b|表情符号|组合字符|字素/.test(q)&&
+   /\b(?:split(?:s|ting)?|broken|breaks?|next line|wrap(?:s|ping)?)\b|拆开|拆分|断行|换行/.test(q);
  const incompleteJsonLines=q=>q.length<=360&&/\b(?:jsonl|ndjson|json lines)\b/.test(q)&&
    /\b(?:(?:truncated|invalid|incomplete) (?:last |final )?(?:line|record|export|file)|(?:last|final) (?:line|record) (?:is )?(?:invalid|truncated|incomplete)|missing (?:records|rows|lines)|partial (?:(?:jsonl|ndjson|json lines) )?(?:billing )?export|(?:record|line|row) count mismatch)\b|最后一行.{0,4}(?:截断|不完整|无效)|导出不完整|记录数不符|缺失记录/.test(q);
  const stacDateline=q=>q.length<=360&&/\bstac\b/.test(q)&&
@@ -104,6 +107,7 @@
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
    return 'tools/gltf-required-extension-receiver-check';
   if(placementAngle(q))return 'tools/pcb-placement-coordinate-readback';
+  if(splitSubtitle(q))return 'caption-preflight';
   if(incompleteJsonLines(q))return 'tools/bigquery-ndjson-physical-record-review';
   if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
   const csv=importSymptom(q);
@@ -166,6 +170,9 @@
      (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
       /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
       /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
+  ['/caption-preflight/worked-example.html#japanese-line-break',
+   'Compare split and intact emoji in a two-line SRT cue','对照两行字幕中被拆开的表情符号与修正版（英文）',
+   [],splitSubtitle],
   ['/caption-preflight/worked-example.html#srt-overlap-report-scope',
    'Find three overlapping SRT cues and export only those findings','筛选三条及以上同时显示的 SRT 字幕（英文）',
    ['three overlapping srt cues','three way srt overlap','three subtitles at once','overlapping subtitles at the same time','stacked srt cues','3 overlapping subtitles','三条字幕同时显示','三条字幕重叠','多条字幕同时出现','SRT 三条重叠']],

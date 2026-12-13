@@ -8,7 +8,7 @@
 #compare-cue-gaps table{width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;line-height:1.35}
 #compare-cue-gaps th,#compare-cue-gaps td{padding:.5rem .15rem;border-bottom:1px solid #ccd6ca;overflow-wrap:anywhere}
 #compare-cue-gaps output{display:block;margin-top:.6rem;font-weight:600}
-</style><script defer src="checker.js?v=cluster1"></script><script defer src="gap-compare-v1.js"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=timing-guide1"></script></head><body><nav><a href="./">← Caption Preflight</a></nav><main data-kit-id="srt-timing-guide"><p><small>WORKED EXAMPLE / SRT HANDOFF</small></p><h1>How to check overlapping SRT cues</h1>
+</style><script defer src="checker.js?v=cluster2"></script><script defer src="gap-compare-v1.js"></script><script defer src="/portal-assets/tool-analytics-v1.js?v=timing-guide1"></script></head><body><nav><a href="./">← Caption Preflight</a></nav><main data-kit-id="srt-timing-guide"><p><small>WORKED EXAMPLE / SRT HANDOFF</small></p><h1>How to check overlapping SRT cues</h1>
 <p>Two subtitle cues overlap when one starts before another has ended. Matching end and start timestamps are not an overlap, but a client may still require a gap.</p>
 <p><a href="#srt-overlap">Compare overlap with cues that touch</a> · <a href="#srt-nested-overlap">Check a nonadjacent overlap</a> · <a href="#srt-overlap-report-scope">Find three-way overlaps</a> · <a href="#caption-qa-vs-audio-sync">Check audio sync separately</a> · <a href="#resolve-srt-blink">Check for a blink between subtitles in Resolve</a></p>
 <h2>Three findings in one cue</h2><p>A single cue can need more than a line break. Take these two synthetic cues from the built-in example:</p>
@@ -82,6 +82,7 @@ The camera pans across the empty square as morning breaks.</pre>
 <h2 id="japanese-line-break">Check written Japanese lines after export</h2>
 <h3>Why did one emoji turn into two symbols in my subtitles?</h3>
 <p>The emoji 👩‍💻 uses three code points: a woman, a zero-width joiner (U+200D) and a laptop. A hard line break just before the laptop separates the sequence. Both lines can still meet a character limit.</p>
+<p><a href="./?example=emoji-split#results">Run the split emoji example</a> or <a href="./?example=emoji-joined#results">check the corrected line break</a>. Neither example changes the timing.</p>
 <p>Download the <a href="fictional-emoji-split.srt" download>split emoji SRT</a> and the <a href="fictional-emoji-joined.srt" download>intact emoji SRT</a>. <a href="./#caption-input-heading">Open each file in Caption Preflight</a> with the default limits. The first reports <strong>Split character</strong> after text line 1. The second moves the break before the opening quote and clears the finding. Both run from 1 to 4 seconds.</p>
 <p>This check uses the browser’s <code>Intl.Segmenter</code> when available. It tests adjacent lines in the same cue for selected emoji sequences, flag pairs and combining marks. It does not change the file, count graphemes for reading speed or predict player rendering. Check the font and playback separately.</p>
 <h3>Does wrapping a long Japanese line reduce reading speed?</h3>

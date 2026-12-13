@@ -378,7 +378,7 @@
     ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' ||
       (location.hash==='#results' && ['?example=srt-overlap','?example=srt-touching',
         '?example=srt-nested-overlap','?example=srt-stacked-overlap','?example=srt-blink-gap',
-        '?example=japanese-line','?example=japanese-wrap'].includes(location.search)) ||
+        '?example=japanese-line','?example=japanese-wrap','?example=emoji-split','?example=emoji-joined'].includes(location.search)) ||
       ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
         '?example=line-count', '?example=line-count-recheck'].includes(location.search)

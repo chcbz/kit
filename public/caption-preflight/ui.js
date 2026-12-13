@@ -143,6 +143,7 @@ function run(source, label, countUse=false, fileEncoding='', trusted=false){
     if(result.minDuration)el('summary').textContent+=' · min. '+result.minDuration+' ms cue duration';
     el('encoding').textContent=fileEncoding ? 'Source bytes: '+fileEncoding+'. '+(fileEncoding.startsWith('UTF-16')?'Read locally for QA only. This does not convert your SRT to UTF-8. Confirm your delivery encoding.':'') : 'Text input: original file encoding is not inspected.';
     if(result.utf8Gate)el('encoding').textContent+=' Required UTF-8 without BOM: '+result.utf8Gate+'.';
+    if(CaptionPreflight.canCheckClusters===false)el('summary').textContent+=' · Split character check unavailable in this browser.';
     setupFindings(result.rows);
     if(el('example-next'))el('example-next').hidden=!example;
     if(example&&el('example-rules')){
@@ -302,6 +303,11 @@ if(briefExample==='line-count' || briefExample==='line-count-recheck'){
   el('max-lines').value=2;
   if(briefExample==='line-count')run(CaptionPreflight.lineCountSample,'Fictional lines-per-cue example');
   else run(CaptionPreflight.lineCountRevised,'Revised fictional cue — written lines only');
+}
+if(location.search==='?example=emoji-split'||location.search==='?example=emoji-joined'){
+  const split=location.search==='?example=emoji-split';
+  run(split?CaptionPreflight.emojiSplit:CaptionPreflight.emojiJoined,
+    split?'Fictional SRT — split emoji':'Fictional SRT — intact emoji');
 }
 if(briefExample==='japanese-line' || briefExample==='japanese-wrap'){
   el('chars').value=30;el('speed').value=18;el('max-lines').value=2;
