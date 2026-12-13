@@ -5,6 +5,7 @@ const site='https://kit.chcbz.net',image=site+'/portal-assets/share-card.png';
 const origin=process.env.KIT_TEST_ORIGIN||site;
 const targets=[
  ['/print-size-check/','website','','/print-size-check/square-frame-fit.png'],
+ ['/print-size-check/crop-guide.html','article','#compare-layouts','/print-size-check/portrait-frame-fit.png'],
  ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum'],
  ['/caption-preflight/','website','','/caption-preflight/srt-check-worked-example.png'],
  ['/redirect-desk/','website','#manual-review'],
@@ -44,7 +45,7 @@ const targets=[
    const expectedImage=customImage?site+customImage:image;
    images.add(new URL(expectedImage).pathname);
    for(const [key,want] of Object.entries({url,type,image:expectedImage,'site_name':'Kit / CHCBZ','image:type':'image/png','image:width':'1200','image:height':'630'}))assert.equal(await og(key),want,path+' og:'+key);
-   assert.match(await og('image:alt'),path==='/print-size-check/'?/Print Size Check/:customImage?/Caption Preflight/:/Kit/);
+   assert.match(await og('image:alt'),customImage&&path.startsWith('/print-size-check/')?/Print Size Check/:customImage?/Caption Preflight/:/Kit/);
    assert.equal(await only('meta[name="twitter:card"]','content'),'summary_large_image');
    const title=await og('title'),description=await og('description');
    assert.ok(title.length>12&&!titles.has(title),title);

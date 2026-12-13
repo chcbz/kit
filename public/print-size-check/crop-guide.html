@@ -6,9 +6,22 @@
   <title>Will an 8 × 10 Print Crop a 3:4 Image? · Kit</title>
   <meta name="description" content="See exactly how much an 8 × 10 frame crops from a 3:4 image. Compare edge-to-edge printing, borders and an exact-fit frame.">
   <link rel="canonical" href="https://kit.chcbz.net/print-size-check/crop-guide.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Kit / CHCBZ">
+  <meta property="og:url" content="https://kit.chcbz.net/print-size-check/crop-guide.html">
+  <meta property="og:title" content="A 3:4 photo in an 8 × 10 frame: crop or add borders?">
+  <meta property="og:description" content="Compare a 150-pixel trim at each end with a quarter-inch border on each side using the same 3,600 × 4,800 px photo.">
+  <meta property="og:image" content="https://kit.chcbz.net/print-size-check/portrait-frame-fit.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kit Print Size Check: fill an 8 × 10 at 450 PPI or fit the full 3:4 photo with side borders at 480 PPI.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <style>.frame-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.frame-compare figure{margin:0;padding:12px;border:1px solid #bdc9bb;border-radius:10px;text-align:center}.frame-compare svg{display:block;width:100%;max-width:180px;height:auto;margin:4px auto 10px}.frame-compare figcaption{font-size:.9rem}</style>
-  <script defer src="crop-share.js"></script>
+  <style>.frame-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.frame-compare figure{margin:0;padding:12px;border:1px solid #bdc9bb;border-radius:10px;text-align:center}.frame-compare svg{display:block;width:100%;max-width:180px;height:auto;margin:4px auto 10px}.frame-compare figcaption{font-size:.9rem}.compare-actions{display:flex;gap:.6rem;flex-wrap:wrap}.compare-actions a{padding:.65rem .85rem}
+  @media(max-width:500px){header{margin-top:.8rem;padding-top:.5rem}header .kicker{margin:0}main{padding-top:.8rem}}
+  </style>
+  <script defer src="crop-share.js?v=canonical1"></script>
 </head>
 <body><main>
   <nav aria-label="Site"><a href="/">← Kit directory</a> · <a href="/invitations/">Invitations</a></nav>
@@ -17,6 +30,11 @@
       <p class="kicker">Printable art · Worked example</p>
       <h1>Will an 8 × 10 print crop a 3:4 image?</h1>
       <p><strong>Yes, if it fills the print edge to edge.</strong> An 8 × 10 frame has a 4:5 opening. A 3,600 × 4,800 px image is narrower, so a centered fill trims 150 pixels at the top and 150 at the bottom.</p>
+      <div class="compare-actions" id="compare-layouts">
+        <a class="cta" data-crop-guide-demo href="./?example=frame-crop#result">Preview fill</a>
+        <a class="cta" data-crop-guide-demo href="./?example=frame-fit#result">Preview fit</a>
+      </div>
+      <p>Or <a href="./#artwork">check your own photo</a> locally. No upload.</p>
     </header>
     <section>
       <h2>Check the shape and the resolution separately</h2>
@@ -44,7 +62,7 @@
           <figcaption><strong>Keep the whole image</strong><br>¼ in added on each white edge.</figcaption>
         </figure>
       </div>
-      <p><a class="cta" data-crop-guide-demo href="./?example=frame-fit#result">Try the no-crop border example</a></p>
+      <p><a href="portrait-frame-fit.png" download>Download the fill vs fit comparison (PNG)</a> to show the two layouts side by side.</p>
       <p>Use <strong>Copy guide</strong> or <strong>Download .txt</strong> in the example to share the border dimensions and fitted PPI with a buyer. Changing the layout to fill regenerates the guide with the crop instead.</p>
       <p>If the buyer asks about just one frame, open <strong>Reply to a buyer about this frame</strong>. It puts both options in one reply: 450 PPI with about 150 pixels cut off at the top and another 150 at the bottom, or the whole 7.5 × 10 in image with side borders at 480 PPI. Selecting a different frame updates the reply; it does not send anything.</p>
     </section>
