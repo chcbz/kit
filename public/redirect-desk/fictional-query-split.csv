@@ -1,0 +1,4 @@
+Redirect from,Redirect to
+/index.php?p=about,/pages/about
+/index.php?p=contact,/pages/contact
+/index.php,/pages/home

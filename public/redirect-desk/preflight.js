@@ -40,7 +40,8 @@ const RedirectQA = (() => {
     'Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-lamp,/collections/lighting\n/old-rug,/products/rug\n/old-rug,/collections/rugs\n/old-cup,/collections/cups\n/old-desk,/products/desk\n/old-desk,/collections/desks\n',
   ]);
   const sampleText = input => input.replace(/^\uFEFF/u,'').replace(/\r\n/gu,'\n').replace(/\n+$/u,'');
-  const publicExamples = [sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
+  const querySplitSample = 'Redirect from,Redirect to\n/index.php?p=about,/pages/about\n/index.php?p=contact,/pages/contact\n/index.php,/pages/home\n';
+  const publicExamples = [querySplitSample, sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
   function isExample(input, extra) {
     if(input.length > 2048)return false;
     const text=sampleText(input);
@@ -165,8 +166,13 @@ const RedirectQA = (() => {
   function check(input) {
     const {header,body,a,b}=readMap(input);
     const issues = [], groups = new Map(), excluded = new Set();
+    const queryGroups = new Map();
     let count = 0;
-    const add = (r, level, rule, detail) => issues.push({ ...r, level, rule, detail });
+    const add = (r, level, rule, detail) => {
+      const issue = { ...r, level, rule, detail };
+      issues.push(issue);
+      return issue;
+    };
     body.forEach((cells, i) => {
       if (cells.length === 1 && !cells[0].trim()) return;
       count++;
@@ -176,7 +182,17 @@ const RedirectQA = (() => {
         excluded.add(r.from); return;
       }
       if (!local(r.from)) {
-        add(r, 'Review', 'Source outside scope', 'Graph checks need a store-relative source path without spaces, query or fragment.'); return;
+        const finding = add(r, 'Review', 'Source outside scope', 'Graph checks need a store-relative source path without spaces, query or fragment.');
+        // A separate what-if check only. Never add a query URL to the path graph.
+        const q = r.from.indexOf('?');
+        if (q > 0 && !/[\s\\#\x00-\x1f\x7f]/u.test(r.from)) {
+          const path = r.from.slice(0,q);
+          if (local(path) && !dotSegment(path)) {
+            if (!queryGroups.has(path)) queryGroups.set(path, []);
+            queryGroups.get(path).push(finding);
+          }
+        }
+        return;
       }
       if (dotSegment(r.from)) {
         add(r, 'Review', 'Source has a dot segment', dotDetail); return;
@@ -200,6 +216,23 @@ const RedirectQA = (() => {
       else if (dotSegment(r.to)) add(r, 'Review', 'Destination has a dot segment', dotDetail);
     });
     if (!count) throw Error('The CSV contains a header but no redirect records.');
+    for (const [path, rows] of queryGroups) {
+      const bare = groups.get(path);
+      const sources = new Set(rows.map(row => row.from));
+      const targets = new Set(rows.map(row => row.to));
+      if (bare) {
+        sources.add(path);
+        for (const target of bare.keys()) targets.add(target);
+      }
+      if (sources.size < 2 || targets.size < 2) continue;
+      const first = bare ? bare.values().next().value[0].record : rows[0].record;
+      for (const row of rows) {
+        row.rule = 'Query removal would merge routes';
+        row.detail = 'Same path: '+sources.size+' distinct sources, '+targets.size+' destinations. '+
+          (bare ? 'Bare path at record ' : 'First query at record ')+first+
+          '. Keep the full requests for manual testing. Not included in graph checks.';
+      }
+    }
     const edges = new Map();
     for (const [src, targets] of groups) {
       for (const [dst, rows] of targets) {
@@ -355,7 +388,7 @@ const RedirectQA = (() => {
     if(incomplete) reasons.push(incomplete+' incomplete '+(incomplete===1?'record':'records')+' (both URL cells and matching column counts are required)');
     return {affected, incomplete, pilotFits: reasons.length===0, reasons};
   }
-  return { check, sample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
+  return { check, sample, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
     records, collectTargets, asCsv, comparableSource: source=>local(source)&&!dotSegment(source) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectQA;

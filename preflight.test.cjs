@@ -55,7 +55,8 @@ test('pilot excludes incomplete records even within the numeric limits',()=>{
     ['501 records (limit 500)','4 incomplete records (both URL cells and matching column counts are required)']);
 });
 test('outside scope is not silently passed or resolved',()=>{
-  assert.deepEqual(flags('/x,https://example.org/x\n/x?q,/y\n/z,//external'),Array(3).fill('Destination outside scope').map((x,i)=>i===1?'Source outside scope':x));
+  assert.deepEqual(flags('/x,https://example.org/x\n/x?q,/y\n/z,//external'),['Destination outside scope','Query removal would merge routes','Destination outside scope']);
+  assert.deepEqual(flags('/x?q,/y'),['Source outside scope']);
 });
 test('dot segments, including encoded dots, require review rather than clean or invented graph results',()=>{
   const inputs=['/archive/../rug','/archive/%2E/rug','/archive/.%2e/rug','/archive/%2e./rug','/archive/%2E%2e'];
@@ -123,4 +124,29 @@ test('reports the file-only chain endpoint without resolving ambiguous or unsupp
   assert.match(detail('/start,/middle\n/middle,/end\n/middle,/other'),/stops at \/middle/);
   assert.match(detail('/start,/middle\n/middle,https://example.org/'),/stops at \/middle/);
   assert.match(detail('/start,/middle\n/middle,'),/stops at \/middle/);
+});
+
+test('query stripping risk keeps full source strings but never adds edges or merchant conflicts',()=>{
+  const sample=readFileSync(resolve(__dirname,'public/redirect-desk/fictional-query-split.csv'),'utf8');
+  const {count,issues}=check(sample);
+  assert.equal(count,3);
+  assert.equal(isExample(sample),true);
+  assert.deepEqual(issues.map(r=>r.record),[2,3]);
+  assert.ok(issues.every(r=>r.level==='Review' && r.rule==='Query removal would merge routes'));
+  assert.match(issues[0].detail,/3 distinct sources, 3 destinations.*Bare path at record 4/);
+  assert.match(report(issues),/index\.php\?p=about/);
+  assert.equal(reviewScope(count,issues).affected,2);
+  assert.equal(isExample(sample.replace('about','news')),false);
+});
+test('query findings compare literal path variants, not arbitrary URLs or repeats',()=>{
+  const risk='Query removal would merge routes';
+  assert.deepEqual(flags('/x?a,/a\n/x?b,/b'),[risk,risk]);
+  assert.deepEqual(flags('/x,/other\n/x?a,/a'),[risk]);
+  assert.deepEqual(flags('/a,/x\n/x?p=1,/a\n/x?p=2,/b'),[risk,risk]);
+  for(const input of ['/x?a,/a\n/x?b,/a','/x?a,/a\n/x?a,/b','/x?a,/a\n/X?b,/b',
+      '/x?a,/a\n/x/?b,/b','/x?a,/a\n/x?b#frag,/b','/x?a,/a\n/x#frag?b,/b',
+      '//host/x?a,/a\n//host/x?b,/b','/x/..?a,/a\n/x/..?b,/b',
+      '/x?a,/a\n/x?b,','/x%3Fa,/a\n/x?b,/b']){
+    assert(!flags(input).includes(risk),input);
+  }
 });

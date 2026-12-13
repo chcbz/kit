@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When stripping a query string merges three different redirect routes</title>
+      <link>https://kit.chcbz.net/redirect-desk/check.html#query-split</link>
+      <guid>https://kit.chcbz.net/redirect-desk/check.html#query-split</guid>
+      <pubDate>Sun, 13 Dec 2026 03:33:42 -0000</pubDate>
+      <description>Run a fictional map with two query-specific pages and one bare path. The offline checker flags both query rows without turning them into a single merchant decision. Preserve the full URLs for separate launch tests.</description>
+      <category>Website migration</category>
+    </item>
+    <item>
       <title>Two Shopify redirect exports, one extra CSV header</title>
       <link>https://kit.chcbz.net/redirect-desk/signoff-invite.html#repeated-csv-header</link>
       <guid>https://kit.chcbz.net/redirect-desk/signoff-invite.html#repeated-csv-header</guid>

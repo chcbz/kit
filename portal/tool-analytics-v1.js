@@ -374,7 +374,8 @@
     : compare
     ? ['', '#results', '#revision-preflight'].includes(location.hash) && ['', '?example=reviewed', '?example=new-conflicts'].includes(location.search)
     : checker
-    ? entry === 'kit_redirect_review' || (location.hash === '#paste-csv' && !location.search) ||
+    ? entry === 'kit_redirect_review' || (['#paste-csv','#query-split'].includes(location.hash) && !location.search) ||
+      (location.search === '?example=query-split' && location.hash === '#result') ||
       (['', '#signoff-next'].includes(location.hash) && ['', '?example=map-findings', '?example=map-findings&via=shopify-community'].includes(location.search))
     : signoff
     ? ['', '#run-title', '#preview-title'].includes(location.hash) && signoffSearch.includes(location.search)
