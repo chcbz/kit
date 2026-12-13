@@ -3,10 +3,10 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
 const anchors={
- '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved','historical-import-balance'],
+ '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved'],
  '/collections/commerce/csv-duplicate-header-case.html':['blank-amount-preview','pandas-literal-tsv-header'],
- '/collections/commerce/spreadsheet-export-readback.html':['csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order'],
- '/caption-preflight/webvtt-for-html-video.html':['disabled-text-track','literal-speaker-and-entity','literal-webvtt-punctuation','zero-duration']
+ '/collections/commerce/spreadsheet-export-readback.html':['csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order','sqlite-affinity-csv-identifiers'],
+ '/caption-preflight/webvtt-for-html-video.html':['disabled-text-track','separate-numbered-webvtt-exports','literal-webvtt-punctuation','zero-duration']
 };
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
@@ -43,6 +43,12 @@ const anchors={
    await p.goto(base+suffix);
    assert.equal(await p.locator('.kit-analytics-frame').count(),0);
   }
+ }
+ for(const route of ['/collections/commerce/bank-csv-import-checklist.html#historical-import-balance',
+                     '/caption-preflight/webvtt-for-html-video.html#literal-speaker-and-entity']){
+  await p.goto('about:blank');
+  await p.goto(origin+route);
+  assert.equal(await p.locator('.kit-analytics-frame').count(),0);
  }
  for(const key of ['picture-cut-control','shorts-portrait-sidecar','frame-gap']){
   await p.goto(origin+'/caption-preflight/checklist-sample.html#'+key);
