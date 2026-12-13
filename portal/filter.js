@@ -169,7 +169,22 @@
    /\b(?:lines?|(?:multi)?linestrings?|routes?)\b|折线|线路|航线/.test(q.replace(/\bdate line\b/g,'dateline'))&&
    /\b(?:antimeridian|date ?line)\b|日界线|日期变更线/.test(q)&&
    !/\b(?:bbox|bounding box)\b|边界框/.test(q);
+ function parquetTask(q){
+  if(!q||q.length>300||!/\b(?:parquet|pyarrow)\b/.test(q))return '';
+  if(/\b(?:csv|int96|local|without timezone|isadjustedtoutc false)\b|本地时间|非 *UTC/i.test(q))return '';
+  if(/\bdecimal\b|小数/.test(q)&&/\b(?:precision|fixed len byte array|bytes?|width|length)\b|精度|字节|定宽/.test(q))
+   return 'fixed-decimal-precision-fit';
+  if(/\btimestamps?\b|时间戳/.test(q)&&/\b(?:utc|isadjustedtoutc true)\b/.test(q))
+   return 'utc-logical-timestamp-readback';
+  if(/\bparquet\b/.test(q)&&(
+     (/\b(?:row groups?|num row groups)\b|行组/.test(q)&&/\b(?:empty|zero|no row groups?)\b|空行组|零行组|没有行组/.test(q))||
+     (/\bduckdb\b/.test(q)&&/\bfooter\b|页脚|文件尾/.test(q)&&/\b(?:rows?|counts?|num rows)\b|行数|行组/.test(q))))
+   return 'row-group-count-tieout';
+  return '';
+ }
  function taskPath(q){
+  const parquet=parquetTask(q);
+  if(parquet)return 'tools/parquet-'+parquet;
   if(q.length<=240){
    if(/\bplaceholder\b|占位(?:符|文本|文字)|输入框提示文字/.test(q)&&
       /\b(?:contrast|opacity|rgba|alpha|faded|too (?:light|faint)|wcag)\b|对比度|透明度|太[浅淡]/.test(q)&&
@@ -524,11 +539,12 @@
   ['/collections/commerce/timesheet-export-discrepancy-preview.html#minimum-versus-increment',
    'Compare minimum billable minutes with rounding to an increment','比较最低计费分钟数与工时按步长取整（英文）',
    ['minimum billable minutes','minimum billable time versus rounding','minimum billing increment vs rounding','minimum charge vs time rounding','minimum time charge vs rounding','per entry minimum vs rounding','最低计费分钟','最低计费时间和取整','最低计费时长和工时取整','最少计费分钟与舍入']],
+  ['/collections/commerce/spreadsheet-export-readback.html#parquet-logical-types',
+   'Compare Parquet DECIMAL widths and decode a negative UTC nanosecond','对照 Parquet 小数字节宽度与负数 UTC 时间戳（英文）',
+   [],q=>['fixed-decimal-precision-fit','utc-logical-timestamp-readback'].includes(parquetTask(q))],
   ['/collections/commerce/spreadsheet-export-readback.html#duckdb-parquet-footer-counts',
    'Read Parquet footer row counts and row groups with DuckDB SQL','用 DuckDB SQL 读取 Parquet 页脚总行数和行组（英文）',
-   [],q=>/\bparquet\b/.test(q)&&(
-     (/\b(?:row groups?|num row groups)\b|行组/.test(q)&&/\b(?:empty|zero|no row groups?)\b|空行组|零行组|没有行组/.test(q))||
-     (/\bduckdb\b/.test(q)&&/\bfooter\b|页脚|文件尾/.test(q)&&/\b(?:rows?|counts?|num rows)\b|行数|行组/.test(q)))],
+   [],q=>parquetTask(q)==='row-group-count-tieout'],
   ['/caption-preflight/checklist-sample.html#shorts-portrait-sidecar',
    'Hand off a portrait MP4 with a separate SRT','交付竖屏 MP4 和单独的 SRT 字幕（英文）',
    ['portrait mp4 plus editable srt','portrait mp4 and separate srt','native 1080 x 1920 mp4 plus srt','竖屏 mp4 和独立 srt','竖屏 mp4 加外挂 srt']],

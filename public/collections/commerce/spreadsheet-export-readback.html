@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>[data-kit-id="spreadsheet-export-guide"] pre{white-space:pre-wrap;overflow-wrap:anywhere}[data-kit-id="spreadsheet-export-guide"] code{overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js?v=duckdb-bom1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=parquet-types1"></script>
 <main data-kit-id="spreadsheet-export-guide" data-ga4>
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/commerce/">Commerce</a> › <span aria-current="page">Spreadsheet export handoff</span></nav>
   <p><a href="/invitations/">Browse more worked examples</a>.</p>
@@ -534,6 +534,15 @@ ORDER BY row_group_id;</code></pre>
     <p><code>parquet_metadata</code> reports column chunks: a group with two column chunks can show the same row count twice. The second query keeps one copy of each group/count pair. If a group ID still appears with conflicting counts, stop and review the metadata instead of summing both.</p>
     <p>Only enter <code>[]</code> in the <a href="/tools/parquet-row-group-count-tieout/#f-groups">local Parquet count checker</a> if the first query explicitly reports zero row groups. If it reports one group and the second query returns group <code>0</code> with <code>0</code> rows, enter <code>0</code>. If the queries fail or disagree on the group count, leave the result unverified; don’t turn missing data into zero.</p>
     <p><a href="parquet-empty-row-groups.py" download>Download the DuckDB and PyArrow sample</a> to reproduce both shapes. These queries read metadata for one file and do not certify file readability, partition completeness, or dataset totals.</p>
+  </section>
+  <section aria-labelledby="parquet-logical-types">
+    <h2 id="parquet-logical-types">Why does Parquet DECIMAL(19,2) need nine bytes, and what does −1 nanosecond mean?</h2>
+    <p><a href="parquet-logical-types.py" download>Download the PyArrow reproduction</a>. With PyArrow 21.0.0 installed, run <code>python parquet-logical-types.py</code>. The script writes one row to memory and checks the physical columns and <a href="https://github.com/apache/parquet-format/blob/master/LogicalTypes.md">Parquet logical types</a> on readback. No customer file is needed.</p>
+    <h3>Same price, wider field</h3>
+    <p>We wrote <code>1.00</code> twice with scale 2 and integer storage disabled. The fixed byte array was 8 bytes for precision 18 and 9 for precision 19. The schema must fit every allowed unscaled value, not just the price in this row. A signed 8-byte field tops out at 9,223,372,036,854,775,807, less than nineteen nines.</p>
+    <p><a href="/tools/parquet-fixed-decimal-precision-fit/#example">Run the eight-byte precision check</a>. Change width to 9 and run again. This is the minimum fixed width, not a guarantee that every writer chooses it.</p>
+    <h3>One nanosecond before the Unix epoch</h3>
+    <p>The third column was INT64 with <code>isAdjustedToUTC=true</code> and nanosecond units. <a href="/tools/parquet-utc-logical-timestamp-readback/#example">Decode the stored integer −1</a>. The result is <code>1969-12-31T23:59:59.999999999Z</code>, not a positive fraction after midnight. Do not apply this interpretation to local timestamps or INT96.</p>
   </section>
   <h3 id="python-quoted-csv-bom">Why does Python csv.reader return only the header or “unexpected end of data”?</h3>
   <p>If a UTF-8 export starts with a quoted field, check the bytes <em>before</em> the first quote. In this example the header is <code>"a,",b</code>. The first name includes a comma. The file also has two data rows, <code>1,2</code> and <code>3,4</code>.</p>
