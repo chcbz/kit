@@ -67,7 +67,7 @@
   "tools/billing-time-entry-rounding-scope": ["billing time entry rounding each vs group timesheet Clockify Solidtime", "rounding each time entry before adding", "rounding timesheet rows before invoice total", "工时 工单 分组 计费 舍入 先合计 逐条", "逐条工时取整和汇总后取整"],
   "tools/gltf-required-extension-receiver-check": ["GLB glTF required extensions Draco Basis KTX2 EXT KHR meshopt decoder support", "GLB 必需扩展 解码器 支持 核对"],
   "tools/csv-composite-key-integer-collision": ["CSV composite primary key integer cast leading zeros identifier collision Frictionless", "CSV 复合 主键 整数 类型 转换 前导零 标识符 重复 碰撞 核对"],
-  "tools/csv-identifier-roundtrip-review": ["dbt seed DuckDB preserve leading zeros column_types varchar full-refresh", "dbt seed DuckDB preserve leading zeros column_types varchar", "dbt seed leading zeros", "dbt seed CSV 前导零丢失 整数 推断 编号 核对", "dbt seed 前导零"],
+  "tools/csv-identifier-roundtrip-review": ["dbt seed DuckDB preserve leading zeros column_types varchar full-refresh", "dbt seed DuckDB preserve leading zeros column_types varchar", "dbt seed leading zeros", "dbt seed CSV 前导零丢失 整数 推断 编号 核对", "dbt seed 前导零", "Excel scientific notation CSV", "CSV scientific notation", "Excel changed my long ID", "Excel 15 digit limit", "长编号变成科学计数法", "Excel 超过15位变成0", "CSV 科学计数法"],
   "tools/duckdb-csv-generated-column-alias-review": ["DuckDB headerless CSV union_by_name inconsistent column09 column9 schema", "DuckDB 无表头 CSV 合并 自动列名 column09 column9 补零 冲突"],
   "tools/duckdb-csv-bom-quoted-prefix-review": ["DuckDB CSV UTF-8 BOM quoted first field ignore_errors zero rows", "DuckDB CSV BOM 导入 零行 引号 逗号 首字段"],
   "tools/pdf-rotated-page-userunit-size": ["qpdf flatten rotation CropBox UserUnit physical size", "qpdf PDF 展平 旋转 裁切框 UserUnit 实际尺寸"],
