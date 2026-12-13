@@ -17,6 +17,7 @@
 
 ## Try a worked example
 
+- [Compare IFC revision inventories by authoring key](https://kit.chcbz.net/tools/ifc-revision-globalid-inventory-review/). Select **Load example**, then **Run**. One pair keeps its GlobalId; five rows need review. The [CSV exercise](https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html) explains why a missing row is not proof of deletion. This does not open IFC models. To reproduce the checks locally, run `node --test ops/ifc-revision-inventory.test.cjs`.
 - [Compare glTF and GLB extension requirements](https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/#meshopt-names). Switch between EXT-only and KHR-only receivers for two BrainStem models. A matching extension name is not a rendering test.
 - [Check XLIFF 2.0 inline codes](https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/#native-data-reference-example). A matching placeholder ID can still point to `{tax}` instead of `{subtotal}`. The control changes the reference but keeps the same text. Only the first segment is flagged. With Playwright and Chromium installed, run [the local checks](ops/check-xliff-inline-browser.cjs) using `node ops/check-xliff-inline-browser.cjs --local`.
 - [Test whether a point lies on a GeoJSON bbox edge](https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/). Compare latitudes `1e-7` and `101e-9` without rounding. This checks declared bounds, not polygon containment.
