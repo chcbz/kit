@@ -2716,6 +2716,10 @@ globalThis.KitPack=[
    validateCsvFile(_key,text){
      if(text.length>140000)throw Error('Use at most 140,000 characters.');
    },
+   quickDemos:{
+     widthComma:{data:oneColumnExercise,delimiter:'comma',wanted:''},
+     widthSemicolon:{data:oneColumnExercise,delimiter:'semicolon',wanted:''}
+   },
    isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
    run(input){
      const {total,expected,findings,allSingle}=widthReview(input);

@@ -76,6 +76,7 @@ with open("fictional-field-counts.csv", encoding="utf-8-sig", newline="") as sou
 # 4 5 5 3 2</code></pre>
   <p>This is a source check, not a prediction of a particular pandas engine. A short row may be padded instead of rejected. The example has no blank records, comments or skipped preamble; use the matching dialect and keep your original export. Do not discard a row just because the count differs.</p>
   <h3 id="missing-final-field">Why does a semicolon CSV open as one column? Check the last field separately</h3>
+  <p><a href="/tools/csv-logical-record-width-review/?via=kit-csv-guide#compare-separators">Try comma and semicolon on the same four rows</a> without downloading a file.</p>
   <p>First confirm the separator with the exporter. A comma reader sees one column in every line below. A semicolon reader sees a different problem: <code>A;box;</code> includes an empty third field, but <code>B;bag</code> has only two fields. Neither is a blank line.</p>
   <pre style="max-width:100%;overflow:auto" tabindex="0" aria-label="Compare separator and final field with Python"><code>import csv
 

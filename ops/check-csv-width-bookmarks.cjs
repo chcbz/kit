@@ -7,7 +7,7 @@ const marker='private-fixture';
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
  try{
-  async function check(base,hash,{ref='',deny='',reject=false,run=false,github=false}={}){
+  async function check(base,hash,{ref='',deny='',reject=false,run=false,github=false,fromGuide=false}={}){
    const p=await b.newPage({viewport:{width:360,height:640},serviceWorkers:'block'});
    try{
     p.setDefaultTimeout(4000);
@@ -46,7 +46,7 @@ const marker='private-fixture';
     for(const [,v] of rows){
      assert.equal(v.page_location,base);
      assert.equal(v.page_referrer,'');
-     assert.equal(v.kit_entry,github?'github_origin':undefined);
+     assert.equal(v.kit_entry,fromGuide?'kit_csv_guide':github?'github_origin':undefined);
     }
     assert.ok(!JSON.stringify(rows).includes(marker));
    }finally{await p.close();}
@@ -59,6 +59,9 @@ const marker='private-fixture';
   await check(guide,'#private',{reject:true});
   for(const deny of ['stored','dnt','gpc'])await check(guide,'#fastcsv-line-numbers',{deny,reject:true});
   await check(width,'#width-file',{run:true});
+  await check(width,'?via=kit-csv-guide#compare-separators',{run:true,fromGuide:true});
+  await check(width,'?via=kit-csv-guide#private',{reject:true});
+  await check(width,'?via=kit-csv-guide&extra=1#compare-separators',{reject:true});
   const ref='https://github.com/org/'+marker+'?q='+marker;
   await check(width,'',{ref,github:true,run:true});
   await check(width,'#width-file',{ref:'https://github.com.invalid/'+marker});
