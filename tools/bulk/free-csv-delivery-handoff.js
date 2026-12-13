@@ -125,11 +125,30 @@ const recordEndingTool={
   expected:'Logical records (including header if present): 4.\nRecord endings: CRLF 2 · LF 1 · CR 0.\nInside quoted fields (not record endings): CRLF 0 · LF 1 · CR 0.\nFinal record without a terminator: yes (not counted as a mismatch).\nMismatched record endings: 1.\nRecord 1 ends on physical line 1: LF; expected CRLF.'
 };
 const widthExample='id,note,units\nA,ready,1\nB,"first\nsecond",2,extra\nC,hold';
+const oneColumnExercise='id;name;note\nA;box;\nB;bag\nC;basket;ok';
+function widthAlternatives(data,delimiter){
+  const hints=[];
+  for(const mode of ['comma','semicolon','tab']){
+    if(mode===delimiter||!data.includes(dialect(mode)))continue;
+    let alternate;
+    try{alternate=records(data,dialect(mode));}catch{continue;}
+    const first=alternate[0].fields;
+    if(first===1||alternate.length<2)continue;
+    const different=alternate.filter(row=>row.fields!==first);
+    const row=different[0];
+    hints.push(mode[0].toUpperCase()+mode.slice(1)+' instead: '+first+' fields in record 1.'+
+      (row?'\n  Different widths vs record 1: '+different.length+'.\n  First difference: record '+(alternate.indexOf(row)+1)+
+       ' (line '+row.start+'): '+row.fields+(row.fields===1?' field.':' fields.'):'\n  All '+alternate.length+' records have that width.'));
+  }
+  if(!hints.length)return '';
+  return '\nEach record has one field with the selected separator.\n'+hints.join('\n')+
+    '\nConfirm the separator with the exporter.\nSelect it and run again to update the exceptions CSV.';
+}
 function widthReview({data,delimiter,wanted}){
   const rows=records(data,dialect(delimiter));
   const expected=String(wanted??'').trim()?uint(wanted,'Expected fields',1,100000):rows[0].fields;
   const findings=rows.flatMap(({start,end,fields},i)=>fields===expected?[]:[{record:i+1,start,end,fields}]);
-  return {total:rows.length,expected,findings};
+  return {total:rows.length,expected,findings,allSingle:rows.every(row=>row.fields===1)};
 }
 const lineLocatorChars=1000000, lineLocatorRecords=50000;
 function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
@@ -2697,12 +2716,13 @@ globalThis.KitPack=[
    validateCsvFile(_key,text){
      if(text.length>140000)throw Error('Use at most 140,000 characters.');
    },
-   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
+   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
    run(input){
-     const {total,expected,findings}=widthReview(input);
+     const {total,expected,findings,allSingle}=widthReview(input);
+     const hint=allSingle?widthAlternatives(String(input.data),input.delimiter):'';
      const notes=findings.map(({record,start,end,fields})=>'Record '+record+' (physical '+
        (start===end?'line '+start:'lines '+start+'–'+end)+'): '+fields+' fields.');
-     return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+
+     return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+hint+
        (notes.length?'\n'+notes.join('\n'):'');
    },
    reviewCsv(input){

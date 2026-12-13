@@ -3870,3 +3870,23 @@ test('CSV width reports complete bad record spans without values or filenames',(
  assert.throws(()=>tool.reviewCsv({data:'a,b\n1,"unfinished',delimiter:'comma'}),/not closed/);
  assert.throws(()=>tool.validateCsvFile('data','x'.repeat(140001)),/140,000/);
 });
+
+test('one-field CSV comparison checks all records without choosing or exporting a different dialect',()=>{
+ const tool=tools.get('csv-logical-record-width-review');
+ const data='id;name;note\nA;box;\nB;bag\nC;basket;ok';
+ const input={data,delimiter:'comma'};
+ for(const sep of ['\n','\r\n','\r']){
+  const raw='\ufeff'+data.replaceAll('\n',sep)+sep;
+  assert.ok(tool.isFictionalRun({data:raw}));
+  const result=tool.run({...input,data:raw});
+  assert.match(result,/Semicolon instead: 3 fields in record 1\.[\s\S]*First difference: record 3 \(line 3\): 2 fields/);
+  assert.doesNotMatch(result,/basket|bag|note/);
+ }
+ assert.equal(tool.reviewCsv(input).trim().split('\n').length,1);
+ assert.match(tool.reviewCsv({...input,delimiter:'semicolon'}),/3,3,3,3,2,too_few_fields/);
+ assert.match(tool.run({...input,data:data.replaceAll(';','\t'),wanted:'3'}),/Tab instead: 3 fields/);
+ assert.match(tool.run({...input,data:'a;b\tc\n1;2\t3'}),/Semicolon instead:[\s\S]*Tab instead:/);
+ assert.match(tool.run({data:'a,b\n1,2',delimiter:'tab'}),/Comma instead: 2 fields.*\n  All 2/);
+ for(const text of ['"a;b"\n"x;y"','only\nname;value','a;b','a,b\n1;2','"a;b"\n"more\nwords"'])
+  assert.doesNotMatch(tool.run({data:text,delimiter:'comma'}),/instead:/);
+});
