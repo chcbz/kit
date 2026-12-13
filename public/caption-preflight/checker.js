@@ -126,6 +126,12 @@ const CaptionPreflight = (() => {
       const line=raw.slice(0,nul).split(/\r\n|\r|\n/).length;
       throw Error('Unexpected NUL character on physical line '+line+'. Re-export the original subtitles as UTF-8 text, then check that copy.');
     }
+    // Identify the response body, never a filename or an isolated word in dialogue.
+    if(/^\uFEFF?WEBVTT(?=[ \t\r\n]|$)/.test(raw)){
+      const error=Error('Cannot parse as SRT: the first line starts with a WEBVTT header. Check the delivered track, not just its filename. If SRT is required, export as SubRip; renaming or re-encoding the file is not a conversion.');
+      error.code='WEBVTT_HEADER';
+      throw error;
+    }
     const blocks = blockSpans(raw);
     if (!blocks.length) throw Error('Choose a non-empty SRT or try the example.');
     if(blocks.length>MAX_BLOCKS) throw Error('Please split the file into batches of at most 5,000 cues.');

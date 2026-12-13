@@ -35,6 +35,7 @@ function clear(){current=null;el('results').hidden=true;el('error').textContent=
   for(const id of ['summary','encoding','cap','clear-status'])el(id).textContent='';
   el('encoding-help').hidden=true;
   el('separator-help').hidden=true;
+  el('webvtt-help').hidden=true;
   el('copy-status').textContent='';el('handoff-fallback').hidden=true;el('handoff-text').value='';}
 function setupFindings(rows){
   const counts=new Map();
@@ -118,7 +119,7 @@ function run(source, label, countUse=false, fileEncoding='', trusted=false){
     setupFindings(result.rows);
     el('results').hidden=false;
     if(countUse && trusted && !example)document.querySelector('main[data-kit-id="caption-preflight"]').dispatchEvent(new Event('kit:real-tool-run'));
-  }catch(e){clear();el('error').textContent=e.message;el('separator-help').hidden=e.code!=='TIMECODE_IN_BLOCK';}
+  }catch(e){clear();el('error').textContent=e.message;el('separator-help').hidden=e.code!=='TIMECODE_IN_BLOCK';el('webvtt-help').hidden=e.code!=='WEBVTT_HEADER';}
 }
 el('clear-input').onclick=()=>{
   cancelProfile();

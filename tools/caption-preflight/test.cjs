@@ -224,3 +224,11 @@ test('ambiguous legacy and unmarked UTF-16, UTF-32 and corrupt inputs explicitly
  for(const [b,re] of [[Buffer.from('Caf\xe9','latin1'),/original encoding/],[Buffer.from(q.encodingSample,'utf16le'),/UTF-8 copy/],[Uint8Array.of(0xff,0xfe,0x41),/Invalid UTF-16LE/],[Uint8Array.of(0xff,0xfe,0,0,0x41,0,0,0),/UTF-32/],[Uint8Array.of(0,0,0xfe,0xff,0,0,0,0x41),/UTF-32/],[Buffer.alloc(q.MAX_BYTES+1),/512 KiB/]])a.throws(()=>q.readFileBytes(b),re);
  a.match(q.check(q.encodingSample).sourceEncoding,/Not inspected/);
 });
+
+test('SRT intake diagnoses a WebVTT signature only at the start',()=>{
+  for(const text of ['WEBVTT','WEBVTT\n\n00:00.000 --> 00:01.000\nHi','\uFEFFWEBVTT - exported\r\n','WEBVTT\tnote\r'])
+    a.throws(()=>q.check(text),e=>e.code==='WEBVTT_HEADER' && /export as SubRip/.test(e.message));
+  for(const text of ['WEBVTTX','webvtt','not WEBVTT','\nWEBVTT','WEBVTT\u0000'])
+    a.throws(()=>q.check(text),e=>e.code!=='WEBVTT_HEADER');
+  a.equal(q.check(blk(1,tick(1),tick(2),'WEBVTT')).count,1);
+});
