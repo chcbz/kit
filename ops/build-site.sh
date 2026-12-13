@@ -23,6 +23,7 @@ else
   node ops/build-wav-channel-id-slate.cjs "$kit_media_dir"
 fi
 "$kit_python" portal/build.py
+node ops/check-directory-copy.cjs
 "$kit_python" ops/check-public-links.py
 if [[ -n "${KIT_SITEMAP_BASELINE:-}" ]]; then
   "$kit_python" ops/check-sitemap-release.py "$KIT_SITEMAP_BASELINE" public/sitemap.xml
