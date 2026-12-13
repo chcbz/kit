@@ -1,0 +1,73 @@
+'use strict';
+const {chromium}=require(process.argv[2]||'playwright'),assert=require('node:assert/strict');
+const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',marker='fictional-private-flag-756';
+const sources=['/caption-preflight/','/tools/gltf-required-extension-receiver-check/#meshopt-names','/tools/xlsx-workbook-date-system-readback/'];
+const github='https://github.com/'+marker+'/issue?test='+marker;
+async function exercise(p,route){
+ if(route===sources[0]){
+  await p.click('#demo');
+  await p.click('details:has(#paste) summary');
+  await p.fill('#paste','1\n00:00:01,000 --> 00:00:03,000\n'+marker);
+  await p.click('#run');
+ }else{
+  await p.click('#tool-example');await p.click('#tool-run');
+  await p.click('#tool-clear-example');
+  if(route===sources[1]){
+   await p.fill('#f-manifest',JSON.stringify({asset:{version:'2.0',generator:marker},extensionsUsed:['KHR_materials_unlit']}));
+   await p.fill('#f-support','-');
+  }else{
+   const xml='<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><workbookPr date1904="true"/><sheets/></workbook>';
+   await p.setInputFiles('#workbook-date-file',{name:marker+'.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+   await p.locator('#workbook-date-status').filter({hasText:'Local structure loaded'}).waitFor();
+  }
+  await p.click('#tool-run');
+ }
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+ async function inspect(route,mode){
+  const ctx=await browser.newContext({serviceWorkers:'block'});
+  try{
+   const p=await ctx.newPage();p.setDefaultTimeout(5500);
+   const leaks=[];
+   await ctx.addInitScript(m=>{
+    if(m==='gpc')Object.defineProperty(navigator,'globalPrivacyControl',{value:true});
+    if(m==='dnt')Object.defineProperty(navigator,'doNotTrack',{value:'1'});
+    if(m==='deny')localStorage.setItem('kit-portal-analytics-v1','deny');
+   },mode);
+   await ctx.route('**/*',r=>{
+    const q=r.request(),u=new URL(q.url());
+    if(u.origin==='https://www.googletagmanager.com'&&u.pathname==='/gtag/js')return r.fulfill({body:'/* intercepted */',contentType:'application/javascript'});
+    if(q.method()!=='GET'||![site,relay].includes(u.origin)||u.pathname.startsWith('/api/')||q.url().includes(marker)){
+     leaks.push(u.pathname);return r.abort();
+    }
+    if(process.argv[4]&&['/portal-assets/tool-analytics-v1.js','/kit/tool-analytics-frame-v1.js'].includes(u.pathname))
+     return r.fulfill({path:process.argv[4]+'/portal/'+u.pathname.split('/').pop()});
+    return r.continue();
+   });
+   const suffix=mode==='query'?'?via=github_origin':'';
+   await p.goto(site+route.replace('#',suffix+'#')+(route.includes('#')?'':suffix),
+     {referer:mode==='none'?undefined:mode==='fake'?'https://github.com.invalid/':github});
+   const f=p.frames().find(frame=>frame.url().startsWith(relay+'/kit/'));
+   if(['gpc','dnt','deny','query'].includes(mode)){assert(!f);return;}
+   assert(f,route+' missing relay');
+   const wait=kind=>f.waitForFunction(k=>window.dataLayer?.some(e=>e[1]===k),kind,{timeout:5500});
+   await wait('page_view');
+   if(mode==='real'){await exercise(p,route);await wait('kit_tool_run');}
+   const rows=await f.evaluate(()=>window.dataLayer.filter(x=>x[0]==='event').map(e=>[e[1],e[2]]));
+   assert.deepEqual(rows.map(([k])=>k),mode==='real'?['page_view','kit_tool_run']:['page_view']);
+   assert(!JSON.stringify(rows).includes(marker));
+   for(const [,d] of rows){
+    assert.equal(d.page_location,site+route.split('#')[0]);assert.equal(d.page_referrer,'');
+    assert.equal(d.kit_entry,mode==='real'?'github_origin':undefined);
+   }
+   assert.deepEqual(leaks,[]);
+  }finally{await ctx.close()}
+ }
+ for(const mode of ['real','fake','none','gpc','dnt','deny','query']){
+  await Promise.all(sources.map(route=>inspect(route,mode)));
+  console.log('PASS',mode,'x 3');
+ }
+ }finally{await browser.close()}
+})()
