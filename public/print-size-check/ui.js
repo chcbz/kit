@@ -61,6 +61,36 @@ function clearPixelTarget(){
   $('target-layout-result').hidden=true;
 }
 targetForm.addEventListener('input',clearPixelTarget);
+const paperSize=$('paper-size');
+if(paperSize){
+  const width=$('target-width'),height=$('target-height'),unit=$('target-unit'),preview=$('paper-preview');
+  const refresh=()=>{
+    const ppi=targetPpi.value==='custom'?customTargetPpi.valueAsNumber:Number(targetPpi.value);
+    try{
+      const px=PrintMath.pixelTarget(width.valueAsNumber,height.valueAsNumber,unit.value,ppi);
+      preview.textContent=width.value+' × '+height.value+' '+unit.value+' at '+ppi+' PPI: minimum '+
+        px.width.toLocaleString('en-US')+' × '+px.height.toLocaleString('en-US')+' px.';
+    }catch(error){preview.textContent=error.message;}
+  };
+  const changed=()=>{clearPixelTarget();refresh();};
+  paperSize.addEventListener('change',()=>{
+    if(!paperSize.value){preview.textContent='';return;}
+    [width.value,height.value,unit.value]=paperSize.value.split(',');
+    changed();
+  });
+  $('paper-swap').addEventListener('click',()=>{
+    [width.value,height.value]=[height.value,width.value];
+    paperSize.value='';changed();
+  });
+  for(const input of [width,height,unit])input.addEventListener('input',()=>{
+    paperSize.value='';preview.textContent='';
+  });
+  for(const input of [targetPpi,customTargetPpi])input.addEventListener('input',()=>{
+    if(preview.textContent)refresh();
+  });
+  $('paper-quick').hidden=false;
+}
+
 const targetFile=$('target-local-file'),targetStatus=$('target-local-status');
 let targetRead=0;
 let targetReadPending=false;
