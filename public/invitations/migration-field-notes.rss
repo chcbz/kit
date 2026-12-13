@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>How to check a semicolon redirect CSV without changing the URLs</title>
+      <link>https://kit.chcbz.net/redirect-desk/signoff/#run-title</link>
+      <guid>https://kit.chcbz.net/redirect-desk/signoff/#run-title</guid>
+      <pubDate>Sun, 13 Dec 2026 21:58:50 GMT</pubDate>
+      <description>Paste three lines in the merchant sign-off tool: Redirect from;Redirect to&lt;br/&gt;/a;"/b;c"&lt;br/&gt;/a;/d&lt;br/&gt;Choose CSV (semicolons), or check with the default and confirm Check with semicolons. Expect one decision for /a with two choices: /b;c and /d. Replacing every semicolon with a comma would change the first destination. The decision sheet is for approval, not import.</description>
+      <category>Website migration</category>
+    </item>
+    <item>
       <title>Can I check a Shopify redirect CSV in CI without logging the URLs?</title>
       <link>https://kit.chcbz.net/redirect-desk/check.html#local-redirect-summary</link>
       <guid>https://kit.chcbz.net/redirect-desk/check.html#local-redirect-summary</guid>
