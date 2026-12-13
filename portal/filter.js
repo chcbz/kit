@@ -55,7 +55,29 @@
  const redirectBookmark=q=>/\b(?:30[1278]|redirect\w*|location header)\b|重定向|跳转/.test(q)&&
    /\b(?:fragments?|bookmarks?|hash(?:es)?|anchors?)\b|片段|锚点|书签/.test(q)&&
    /\b(?:lose|loses|losing|lost|inherit\w*|strip\w*|drop\w*|replac\w*|clear\w*|empty|missing|preserv\w*|keep\w*|disappear\w*)\b|丢|保留|替换|清空|继承|缺失/.test(q);
+ // Match only bounded diagnostic patterns. No typed text enters a link or request.
+ function importSymptom(q){
+  if(!q||q.length>360)return '';
+  if(/\bexpected \d{1,7} fields? in line \d{1,7} saw \d{1,7}\b/.test(q))
+   return 'csv-record-physical-line-locator';
+  if(!/\b(?:csv|tsv)\b|(?:csv|tsv)[\u3400-\u9fff]/.test(q))return '';
+  if(/行号/.test(q)&&/记录号/.test(q)||/\bline number\b/.test(q)&&/\brecord number\b/.test(q))
+   return 'csv-record-physical-line-locator';
+  if(/\b(?:invalid|impossible) dates?\b|无效日期|日期不合法/.test(q))return 'csv-bank-date-order-preflight';
+  if(/\b(?:row shorter than (?:the )?header|fewer (?:fields|columns) than (?:the )?header|(?:as|into|in|only) (?:a )?(?:one|single) column|missing last field)\b|只有一列|读成一列|比表头少一列|缺少最后一列/.test(q))
+   return 'csv-logical-record-width-review';
+  return '';
+ }
  const guideMatches=[
+  ['/collections/commerce/csv-blank-records-pandas.html#source-field-counts',
+   'Compare reported CSV line numbers with the original records','核对 CSV 报错行号和原始记录（英文）',
+   [],q=>importSymptom(q)==='csv-record-physical-line-locator'],
+  ['/collections/commerce/csv-blank-records-pandas.html#missing-final-field',
+   'Check the separator and distinguish a missing field from an empty one','核对分隔符，区分缺列与空字段（英文）',
+   [],q=>importSymptom(q)==='csv-logical-record-width-review'],
+  ['/tools/csv-bank-date-order-preflight/#impossible-date-evidence',
+   'Check an impossible date against a valid control','用有效日期对照无效日期（英文）',
+   [],q=>importSymptom(q)==='csv-bank-date-order-preflight'],
   ['/collections/print/pdf-text-extraction-proof.html#pdf-filename-row-coverage',
    'Match PDF filenames to Excel rows and find missing or duplicate files','按文件名核对 PDF 转 Excel 的漏项和重复项（英文）',
    [],q=>/\bpdfs?\b/.test(q)&&(/\b(?:excel|xlsx|spreadsheets?)\b/.test(q)||/表格/.test(q))&&
@@ -370,9 +392,10 @@
    return 0;
   }
   const wordQuery=' '+query+' ';
+  const symptom=pathSearch?'':importSymptom(query);
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
-   const task=taskScore(x.tasks,query,wordQuery);
+   const task=symptom&&x.url==='/tools/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
    return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
   }).sort((a,b)=>b.score-a.score||a.index-b.index);
   if(!matches.length){showRemoteState(isEnglish?'No matches in other categories.':'其他分类也没有匹配的工具。');return 0;}
@@ -398,11 +421,12 @@
   localMatches=[];otherMatches=0;
   const wordQuery=' '+query+' ';
   const pathSearch=query.startsWith('/'),textSearch=query&&!pathSearch&&query!=='!';
+  const symptom=textSearch?importSymptom(query):'';
   for(const item of searchable){
    if(textSearch)prepareItem(item);
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
-   const task=textSearch?taskScore(item.tasks,query,wordQuery):0;
+   const task=symptom&&node.dataset.tool==='tools/'+symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
    const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
    if(outsideCategory&&matches)otherMatches++;
    if(!outsideCategory&&matches)localMatches.push(textSearch?{node,index:item.index,score:relevance(item,query,terms,task)}:item);
