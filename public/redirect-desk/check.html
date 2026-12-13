@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-au6L9JT/HuY3DoqF8GTOGdd1+1kicuOOQui5Yy4391U='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-3a5m2hTLHn9Xs9m3TOcXQE27xE4i6rifViHoWbgW5t4='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -44,10 +44,12 @@
 <section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
 <noscript><p role="note">The CSV checker needs JavaScript to read your file locally. If you leave JavaScript off, <a href="sample-review.html">read a worked example and download its review packet</a>.</p></noscript>
 <div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,text/csv"><label for="file" class="file-label">Choose CSV</label><button id="demo">Try example</button></div>
-<details id="paste-csv"><summary>Paste CSV text instead</summary>
-<label for="pasted-map">Comma-separated redirect map</label><p class="fine" id="paste-help">Include the <code>Redirect from,Redirect to</code> header. Paste the CSV text, not the spreadsheet grid or a list of live URLs. This stays in the browser.</p>
+<details id="paste-csv"><summary>Paste CSV text or spreadsheet cells</summary>
+<label for="paste-format">Paste format</label>
+<select id="paste-format" style="max-width:100%;font:inherit"><option value="csv">CSV (commas)</option><option value="tabs">Spreadsheet cells (tabs)</option><option value="semi">CSV (semicolons)</option></select>
+<label for="pasted-map">Redirect map</label><p class="fine" id="paste-help">Include the <code>Redirect from</code> and <code>Redirect to</code> headings. Copying cells from Excel or Google Sheets? Choose <strong>Spreadsheet cells (tabs)</strong>. Keep punctuation inside URLs. Only the pasted text is interpreted here; Shopify still expects a comma-separated CSV file.</p>
 <textarea id="pasted-map" rows="6" autocomplete="off" spellcheck="false" aria-describedby="paste-help"></textarea>
-<button id="check-pasted" type="button" disabled>Check pasted CSV</button></details>
+<button id="check-pasted" type="button" disabled>Check pasted map</button></details>
 <p role="alert" id="notice" tabindex="-1"></p>
 <p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
 <p id="worksheet-next" hidden><a href="verify-signoff.html">Compare this completed worksheet with the revised redirect map</a>. Select the worksheet first and the separate two-column map second. Neither file is transferred.</p>
@@ -90,6 +92,7 @@
 <p class="fine">Already have merchant decisions and a revised map? <a href="verify-signoff.html">Compare the approved targets against the revision</a> before import. It checks both local files without testing the live storefront.</p>
 </div><p id="live-next"><strong>After import:</strong> <a href="signoff-invite.html#live-check">Check old URLs manually and record the actual destination</a>. This file result does not test any storefront.</p></section>
 <details id="csv-format-help"><summary>Does your spreadsheet use semicolons or tabs instead of commas?</summary>
+<p>For a local check, paste the rows above and select the separator instead of changing the original. For Shopify import, export a separate comma-delimited copy.</p>
 <p>Open a copy as text and look at the header: <code>Redirect from;Redirect to</code> uses semicolons. A tab-separated export (TSV) may instead show a wide gap without a comma. In your spreadsheet editor, open it using the original delimiter so quoted values stay together. Re-export a new file as comma-delimited UTF-8. Don’t rename a .txt or .tsv file to .csv or replace delimiters throughout the file: that can change values inside URLs or notes.</p>
 <p>Compare the new header with the <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify CSV</a>, and confirm the row count still matches. See <a href="https://support.microsoft.com/en-us/excel/get-started/import-or-export-text-txt-or-csv-files">Microsoft’s Excel delimiter guidance</a>. <a href="?example=semicolon-header#notice">Try the fictional semicolon warning</a> or <a href="?example=tab-header#notice">the TSV warning</a>.</p></details>
 <details><summary>Moving from SEOPress? Prepare a Shopify map</summary>
@@ -119,7 +122,7 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=shared-paths1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=shared-paths1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -242,7 +245,8 @@ el('file').onchange = async event => {
 };
 const pasted=el('pasted-map'),checkPasted=el('check-pasted');
 const updatePaste=()=>{checkPasted.disabled=!pasted.value.trim();};
-pasted.oninput=()=>{if(fromPaste)reset();updatePaste();};
+const format=el('paste-format');
+pasted.oninput=format.onchange=()=>{if(fromPaste)reset();updatePaste();};
 window.addEventListener('pageshow',updatePaste);
 updatePaste();
 checkPasted.onclick=event=>{
@@ -252,11 +256,17 @@ checkPasted.onclick=event=>{
   try{
     if(input.length>2*1024*1024||new Blob([input]).size>2*1024*1024)
       throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
-    const example=isExample(input);
-    show(input,example?'Fictional example text':'Pasted CSV',!example,'');
+    const map=RedirectSignoff.pasteMap(input,format.value);
+    const example=isExample(map);
+    const label={csv:'Pasted CSV',tabs:'Pasted spreadsheet cells',semi:'Pasted semicolon CSV'}[format.value];
+    show(map,example?'Fictional example text':label,!example,'');
     focusFindings();
     if(!example&&event.isTrusted)document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
-  }catch(e){showError(e);}
+  }catch(e){
+    const hint={REDIRECT_TAB_HEADER:'Spreadsheet cells (tabs)',REDIRECT_SEMICOLON_HEADER:'CSV (semicolons)'}[e.code];
+    if(hint)e.message='Choose “'+hint+'” in Paste format and check again. Do not replace punctuation inside URLs.';
+    showError(e);
+  }
 };
 function downloadCsv(csv, filename) {
   const url = URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));

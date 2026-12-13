@@ -70,7 +70,24 @@ const RedirectSignoff = (() => {
     const stem=Array.from(cleaned).slice(0,64).join('').replace(/[ ._-]+$/,'');
     return (stem?stem+'-':'')+'redirect-merchant-signoff.csv';
   }
-  return { group, exportCsv, exportSourceRecords, otherFindings, draftQuestions, sample, worksheetName };
+  function pasteMap(text,format='csv') {
+    if (format === 'csv') return text;
+    if(!['tabs','semi'].includes(format))throw Error('Choose a paste format.');
+    const separator = format === 'tabs' ? '\t' : ';';
+    if (!text.split(/[\r\n]/u, 1)[0].includes(separator))
+      throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
+    const cells = RedirectQA.records(text, separator);
+    if (!cells.length || cells[0].length < 2)
+      throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
+    // Lossless internal CSV only. Export sanitization would change source values.
+    const quote = value => /[",\r\n]/u.test(value) ? '"' + value.replace(/"/gu, '""') + '"' : value;
+    return cells.map((row,i) => {
+      if (row.length !== cells[0].length && !(row.length === 1 && row[0] === ''))
+        throw Error('Pasted record '+(i+1)+' has '+row.length+' fields; expected '+cells[0].length+'. Check the selection and separator.');
+      return row.map(quote).join(',');
+    }).join('\n');
+  }
+  return { pasteMap, group, exportCsv, exportSourceRecords, otherFindings, draftQuestions, sample, worksheetName };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectSignoff;
@@ -228,22 +245,6 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       });
     }
     const format = el('paste-format');
-    function pasteMap(text) {
-      if (!format || format.value === 'csv') return text;
-      const separator = format.value === 'tabs' ? '\t' : ';';
-      if (!text.split(/[\r\n]/u, 1)[0].includes(separator))
-        throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
-      const cells = RedirectQA.records(text, separator);
-      if (!cells.length || cells[0].length < 2)
-        throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
-      // Lossless internal CSV only. Export sanitization would change source values.
-      const quote = value => /[",\r\n]/u.test(value) ? '"' + value.replace(/"/gu, '""') + '"' : value;
-      return cells.map((row,i) => {
-        if (row.length !== cells[0].length && !(row.length === 1 && row[0] === ''))
-          throw Error('Pasted record '+(i+1)+' has '+row.length+' fields; expected '+cells[0].length+'. Check the selection and separator.');
-        return row.map(quote).join(',');
-      }).join('\n');
-    }
     const updatePaste = () => { pasteButton.disabled = !pasted.value.trim(); };
     const invalidatePaste = () => {
       if (fromPaste) {
@@ -265,7 +266,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       try {
         if (text.length > 2 * 1024 * 1024 || new Blob([text]).size > 2 * 1024 * 1024)
           throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
-        const map = pasteMap(text);
+        const map = RedirectSignoff.pasteMap(text,format?.value);
         const example = RedirectQA.isExample(map, RedirectSignoff.sample);
         run(map, example);
         recordInput(example, event.isTrusted);
