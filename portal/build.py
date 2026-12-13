@@ -123,6 +123,8 @@ guide_routes={
   ('/collections/commerce/refund-and-void-credit-handoff.html','CSV','Distinguish refunds from voided credits','区分退款与已作废贷项（英文）'),
   ('/collections/commerce/shopify-discount-code-triage.html','Shopify','Retest a Shopify discount code with a control','用对照组复测 Shopify 折扣码（英文）'),
   ('/collections/commerce/spreadsheet-export-readback.html','XLSX','Catch damaged dates and identifiers in export files','检查导出表损坏的日期和编号（英文）'),
+  ('/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures','CSV','Test a CSV importer with 16 files and a lost line break','用 16 份样本和一份换行丢失对照测试 CSV 导入（英文）'),
+  ('/tools/zip-delivery-case-collision-review/#windows-zip-names','ZIP','Check ZIP names that Windows reserves','检查 ZIP 里的 Windows 保留名称（英文）'),
   ('/collections/commerce/spreadsheet-export-readback.html#contact-import','CRM','Review duplicate contact emails before a CSV import','CRM 导入前复核联系人邮箱重复（英文）'),
  ],
  'print':[
@@ -136,6 +138,7 @@ guide_routes={
   ('/collections/print/maplibre-line-gradient-troubleshooting.html','GIS','Troubleshoot a missing MapLibre line gradient','排查 MapLibre 线渐变不显示（英文）'),
  ],
  'caption':[
+  ('/caption-preflight/#maximum-duration','SRT','Check how long each subtitle stays on screen','核对每条字幕是否超过最长显示时长（英文）'),
   ('/collections/media/json-feed-release-readback.html','JSON','Check a JSON Feed that skips items or loops','排查 JSON Feed 缺条目或循环翻页（英文）'),
   ('/collections/media/mkv-subtitle-flags-handoff.html','MKV','Check default and forced subtitle flags','检查默认与强制字幕轨标记（英文）'),
  ],
@@ -333,7 +336,9 @@ def page(lang,selected=None):
   url='/collections/commerce/localization-export-handoff.html'+('' if en else '#zh-note')
   guides.append(f'<a class="guide" href="{url}"><small>L10N</small><span>{l("Choose an XLIFF or Gettext export check","按 XLIFF 或 Gettext 文件选择交付核对")}</span><b aria-hidden="true">↗</b></a>')
  for route,kind,en_title,zh_title in guide_routes.get(selected,[]):
-  if (OUT/route.lstrip('/')).is_file():
+  # URL fragments name sections, not files. Directory routes serve index.html.
+  target=route.partition('#')[0].lstrip('/')
+  if (OUT/target/'index.html' if target.endswith('/') else OUT/target).is_file():
    guides.append(f'<a class="guide" href="{route}"><small>{kind}</small><span>{l(en_title,zh_title)}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'collections/print/pdf-column-reading-order-proof.html').is_file():
   guides.append(f'<a class="guide" href="/collections/print/pdf-column-reading-order-proof.html#pdf-table-header-tags"><small>PDF</small><span>{l("Compare visible PDF table headings with their tags","核对 PDF 表头的可见文字与语义标签")}</span><b aria-hidden="true">↗</b></a>')
