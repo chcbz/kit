@@ -23,6 +23,8 @@ const site='https://kit.chcbz.net';
   typing=true;
   await page.context().setOffline(true);
   for(const [query,hash] of [['CSV long IDs scientific notation','#identifier-scientific-notation'],['Excel dates shift 1,462','xlsx-import-epoch-shift-review/#example'],['Excel dates shift 1462','xlsx-import-epoch-shift-review/#example'],['SQLite SKU','#sqlite-import-order'],['ean 13 quiet zone','#ean13-same-width'],['SRT overlap','#srt-overlap'],
+    ['semicolon CSV one column','#missing-final-field'],
+    ['nested SRT overlap','#srt-nested-overlap'],
     ['offline SRT worksheet','srt-delivery-student.html#student-download'],
     ['subtitle reading speed','srt-delivery-student.html'],
     ['SRT instructor key','srt-delivery-classroom.html']]){

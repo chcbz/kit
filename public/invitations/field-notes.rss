@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a one-column CSV can pass a field count check</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#missing-final-field</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#missing-final-field</guid>
+      <pubDate>Sun, 13 Dec 2026 07:52:33 GMT</pubDate>
+      <description>Open four fictional records with a comma, then a semicolon. Every record looks equally wide with the wrong separator. With the intended separator, A;box; has an empty third field but B;bag has only two fields. Compare both readings without editing the file.</description>
+      <category>CSV import</category>
+    </item>
+    <item>
       <title>Can you sign off these subtitles? An offline SRT exercise</title>
       <link>https://kit.chcbz.net/caption-preflight/srt-delivery-student.html#student-download</link>
       <guid>https://kit.chcbz.net/caption-preflight/srt-delivery-student.html#student-download</guid>
