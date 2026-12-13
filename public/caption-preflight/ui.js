@@ -215,14 +215,23 @@ el('load-limits').onchange=async event=>{
     catch{throw Error('Could not read this file as UTF-8 limits JSON.');}
     if(attempt!==profileTurn)return;
     const limits=CaptionPreflight.decodeProfile(text);
+    const changes=[];
+    const labels={chars:'Characters/line',speed:'CPS',minGap:'Minimum gap (ms)',maxLines:'Lines/cue',
+      minDuration:'Minimum duration (ms)',maxDuration:'Maximum duration (ms)',requirePlainUtf8:'UTF-8 without BOM'};
+    const display=value=>typeof value==='boolean'?(value?'on':'off'):
+      !Number.isFinite(value)?'unset':value===0?'off':String(value);
     for(const [key,id] of Object.entries(profileInputs)){
-      const field=el(id);
-      if(field.type==='checkbox')field.checked=limits[key];
-      else field.value=limits[key]??0;
+      const field=el(id),toggle=field.type==='checkbox',before=toggle?field.checked:field.valueAsNumber;
+      const after=limits[key]??0;
+      if(before!==after)changes.push(labels[key]+': '+display(before)+' → '+display(after));
+      if(toggle)field.checked=after;
+      else field.value=after;
     }
     showActiveRules();if(last)run(last.source,last.label,false,last.fileEncoding);
     el('limits-status').textContent='Reusable rule settings loaded. Confirm the current brief before delivery.';
-    profileStatus.textContent='Loaded '+(limits.maxDuration!==undefined?'seven':'six')+' limits locally. Existing subtitle input and video duration are unchanged.';
+    profileStatus.textContent='Loaded '+(limits.maxDuration!==undefined?'seven':'six')+' limits locally. '+
+      (changes.length?'Changes: '+changes.join('; ')+'.':'No rule changes.')+
+      ' Existing subtitle input and video duration are unchanged.';
   }catch(err){if(attempt===profileTurn)profileStatus.textContent=err.message+' Settings unchanged.';}
 };
 if(el('own-paste'))el('own-paste').onclick=()=>{

@@ -15,6 +15,9 @@ const origin='https://kit.chcbz.net';
     });
     await p.route('**/*',r=>{
       const u=new URL(r.request().url());
+      if(process.argv[4]&&u.origin===origin&&['/caption-preflight/','/caption-preflight/checker.js',
+        '/caption-preflight/ui.js','/caption-preflight/checklist-sample.html'].includes(u.pathname))
+        return r.fulfill({path:process.argv[4]+'/public'+u.pathname+(u.pathname.endsWith('/')?'index.html':'')});
       if(u.origin===origin && r.request().method()==='GET' && !u.pathname.startsWith('/api/'))return r.continue();
       unexpected.push(u.pathname);return r.abort();
     });
@@ -41,6 +44,23 @@ const origin='https://kit.chcbz.net';
     assert.match(await p.locator('#summary').innerText(),/2 cues checked · 3 findings/);
     assert.match(await p.locator('#encoding').innerText(),/Required UTF-8 without BOM: pass/i);
     assert.equal(await p.locator('#video-end').inputValue(),'00:00:15,000');
+    assert.match(await status.innerText(),/CPS: 20 → 16.*Minimum gap .*off → 150.*UTF-8 without BOM: off → on/);
+    await p.fill('#speed','24');
+    assert.match(await p.innerText('#summary'),/2 findings/);
+    await load(profile);
+    await status.filter({hasText:'CPS: 24 → 16'}).waitFor();
+    assert.match(await p.innerText('#summary'),/3 findings/);
+    await load(profile.toString().replace('"speed": 16','"speed": 16, "speed": 24'));
+    await status.filter({hasText:'Repeated setting'}).waitFor();
+    assert.equal(await p.inputValue('#speed'),'16');
+    assert.match(await p.innerText('#summary'),/3 findings/);
+    await p.fill('#max-duration','7000');
+    await load(profile);
+    await status.filter({hasText:'Maximum duration (ms): 7000 → off'}).waitFor();
+    assert.equal(await p.inputValue('#max-duration'),'0');
+    await load(profile);
+    await status.filter({hasText:'No rule changes.'}).waitFor();
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);
     const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#save-limits').click()]);
     assert.equal(download.suggestedFilename(),'caption-preflight-limits.json');
     assert.deepEqual(await readFile(await download.path()),profile);

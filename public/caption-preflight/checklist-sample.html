@@ -85,6 +85,9 @@
 <li>Choose the SRT itself. Expect three cue findings and a separate UTF-8-without-BOM pass. Use the same settings on the revised file; it should have no cue findings, but playback review is still pending.</li>
 <li>For recurring work, confirm the rules against your own brief, then choose <strong>Download current limits (JSON)</strong>. Keep that file with your project. It leaves out subtitle text, client names and the final video duration; enter the duration separately for each export.</li>
 </ol>
+<h3>Why did the same SRT lose a finding?</h3>
+<p>Check the limits before assuming the subtitles improved. With the original file and the fictional limits above, cue 2 has 12 characters in 0.6 seconds: 20 CPS. Raising the reading speed limit from 16 to 24 CPS removes that finding without changing a word. The line-length and gap findings remain. Reopen the original limits file: look for <strong>CPS: 24 → 16</strong> and three findings again.</p>
+<p>When a client sends revised rules, check the changes shown after import. A six-rule file can switch off a previously set maximum duration. A file containing two <code>speed</code> settings is rejected, so the displayed result still uses the previous rules. Confirm which value the client approved before rerunning.</p>
 <p>The JSON preserves settings the checker can apply, not editorial rules or release approval. If you need a reusable checklist that also covers manual checks, <a href="#checklist-pilot">see the optional checklist pilot</a>.</p>
 </section>
 <h2 id="local-block-readback">Find the right subtitle when two cues share a number</h2>

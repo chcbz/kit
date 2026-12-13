@@ -20,3 +20,14 @@ test('unknown fields, wrong versions and noncanonical types do not become settin
   assert.throws(()=>q.decodeProfile(' '.repeat(2049)),/2 KiB/);
   assert.throws(()=>q.encodeProfile({...data,chars:NaN}),/whole-number/);
 });
+
+test('duplicate limits cannot silently replace a client rule in either profile version',()=>{
+  const v2=q.encodeProfile({...JSON.parse(fixture),maxDuration:7000});
+  for(const source of [fixture,v2]){
+    const changed=source.replace('"speed": 16','"speed": 16, "speed": 24');
+    assert.throws(()=>q.decodeProfile(changed),/Repeated setting/);
+    assert.throws(()=>q.decodeProfile(changed.replace('"speed"',String.raw`"sp\u0065ed"`)),/Repeated setting/);
+    assert.throws(()=>q.decodeProfile(source.replace('{','{"speed":{"ignored":"x:y"},')),/Repeated setting/);
+    assert.deepEqual(q.decodeProfile(source.replace('"speed"',String.raw`"sp\u0065ed"`)),JSON.parse(source));
+  }
+});

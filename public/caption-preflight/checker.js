@@ -131,6 +131,10 @@ const CaptionPreflight = (() => {
       typeof data.requirePlainUtf8!=='boolean')throw Error('Expected only the reusable Caption Preflight limits for format v1 or v2.');
     const {chars,speed,minGap,maxLines,minDuration}=data;
     validateRuleNumbers(chars,speed,minGap,maxLines,minDuration,extended?data.maxDuration:0);
+    // The validated profile is flat and scalar. JSON.parse collapses duplicate
+    // members (including escaped names), so count separators outside strings.
+    const members=text.replace(/"(?:[^"\\]|\\.)*"/g,'').split(':').length-1;
+    if(members!==keys.length)throw Error('Repeated setting in limits JSON. Use each rule name only once.');
     return Object.fromEntries(keys.map(key=>[key,data[key]]));
   }
   function encodeProfile({chars,speed,minGap,maxLines,minDuration,requirePlainUtf8,maxDuration=0}) {
