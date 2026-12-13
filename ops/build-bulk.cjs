@@ -601,6 +601,7 @@ function metadata(t,theme,category,zhCategory){
 function page(t,theme,category,bundle,runner){
   if(t.id==='clip-subtitle-extract')t={...t,title:'Trim an SRT File to a Video Clip',
     desc:'Enter the start and end of one continuous clip, then download an SRT that starts at the clip’s zero point. No video processing or subtitle upload.'};
+  if(t.id==='geojson-antimeridian-bbox-readback')t={...t,title:'GeoJSON bbox splitter for STAC: crossing the antimeridian'};
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
@@ -1366,6 +1367,23 @@ function page(t,theme,category,bundle,runner){
 <p>Keep the same longitude range but change the latitude limits to −0.0000001 and 0.0000001 degrees. At longitude 179°, <code>1e-7</code> is on the northern edge. At <code>101e-9</code> the point is one billionth of a degree outside. Rounding both values to seven decimal places would hide that difference.</p>
 <p><button type="button" data-kit-demo="bboxEdge" disabled>Test the northern edge</button> <button type="button" data-kit-demo="bboxOutside" disabled>Test just outside</button></p>
 <h3 id="split-bbox">How do I split a GeoJSON bbox at the antimeridian?</h3>
+<p><a href="#f-bbox">Enter your own bbox</a> or <a href="#stac-item-search">try the two STAC searches</a>.</p>
+<svg viewBox="0 0 320 176" width="100%" role="img" aria-labelledby="bbox-window-label bbox-window-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="bbox-window-label">A 5° crossing at the antimeridian</title>
+<desc id="bbox-window-desc">Moving east from 177°E, the first three degrees end at the antimeridian. The next two end at 178°W. The example point at 179°W, 18°S is in window 2.</desc>
+<rect width="320" height="176" rx="10" fill="#f0f5f4"/>
+<g font-family="sans-serif" font-size="14" text-anchor="middle" fill="#15372e">
+<text x="160" y="21" font-weight="bold">5° across the antimeridian</text>
+<text x="51" y="45">177°E</text><text x="198" y="45">±180°</text><text x="290" y="45">178°W</text>
+<rect x="48" y="55" width="150" height="80" fill="#bdeaca" stroke="#22694a"/>
+<rect x="198" y="55" width="100" height="80" fill="#c2e2fe" stroke="#225987"/>
+<path d="M198 50V141" stroke="#15372e" stroke-width="2" stroke-dasharray="4 3"/>
+<text x="23" y="60">16°S</text><text x="23" y="139">20°S</text>
+<text x="123" y="78">Window 1</text><text x="248" y="78">Window 2</text>
+<circle cx="248" cy="95" r="5" fill="#123e64"/><text x="248" y="120">179°W</text>
+<text x="123" y="159">3°</text><text x="248" y="159">2°</text>
+</g></svg>
+<p>At 18°S, the dot is one degree east of the seam: longitude <code>-179</code>, in window 2. Sorting the endpoints would select the other 355° and miss the dot.</p>
 <p>If a search API requires west ≤ east, query <code>[177,-20,180,-16]</code> and <code>[-180,-20,-178,-16]</code> separately. Keep hits from either query. A feature can appear twice, so merge by a stable key unique across the results. For STAC, see the collection and ID example below. Use the API’s longitude convention at ±180°. These are search windows, not replacement polygon coordinates.</p>
 <p>Do not sort the west and east values: that changes which area the box covers. This example tests the extent, not whether a point lies inside a polygon.</p></section>
 <section aria-labelledby="stac-item-search">
