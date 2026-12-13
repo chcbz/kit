@@ -3196,6 +3196,12 @@ test('OpenChronology fixtures separate physical framing from header order',()=>{
 test('GeoJSON antimeridian bbox includes both ±180 representations but not its complement',()=>{
   const id='geojson-antimeridian-bbox-readback';
   assert.match(run(id,{point:'180,-16'}),/inside or on/);
+  assert.deepEqual(run(id,{bbox:'179.999999999,-1.2,-179,2'}).split('\n').slice(-2),
+    ['[179.999999999,-1.2,180,2]','[-180,-1.2,-179,2]']);
+  assert.match(run(id,{bbox:'180,0,-175,1'}),/\[-180,0,-175,1\]$/);
+  assert.match(run(id,{bbox:'175,0,-180,1'}),/\[175,0,180,1\]$/);
+  assert.match(run(id,{bbox:'180,0,-180,1'}),/Zero-width/);
+  assert.doesNotMatch(run(id,{bbox:'-180,0,180,1'}),/query boxes|Zero-width/);
   assert.match(run(id,{bbox:'177,-20,180,-16',point:'-180,-16'}),/inside or on/);
   assert.match(run(id,{point:'0,-16'}),/outside/);
   assert.match(run(id,{bbox:'[ 177, -20, -178, -16 ]',point:'[179.5,-18]'}),/Longitude span: 5°.*\n.*inside/);
