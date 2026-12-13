@@ -65,7 +65,7 @@ const RedirectSignoff = (() => {
   }
   function worksheetName(sourceName, example=false) {
     if (example) return 'fictional-redirect-merchant-signoff.csv';
-    const basename=String(sourceName??'').split(/[\\/]/).pop().replace(/\.csv$/i,'');
+    const basename=String(sourceName??'').split(/[\\/]/).pop().replace(/\.(?:csv|tsv)$/i,'');
     const cleaned=basename.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}._ -]/gu,'_').replace(/^[ ._-]+/,'');
     const stem=Array.from(cleaned).slice(0,64).join('').replace(/[ ._-]+$/,'');
     return (stem?stem+'-':'')+'redirect-merchant-signoff.csv';
@@ -102,7 +102,9 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     el('manual-copy').hidden = true;
     el('merchant-questions').value = '';
   }
+  const retry = el('retry-separator');
   function clear() {
+    if (retry) { retry.hidden = true; retry.onclick = null; }
     rows = [];
     realInput = fromPaste = false;
     downloadName = '';
@@ -167,6 +169,33 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     el('status').textContent = error.message;
     el('delimiter-help').hidden = !['REDIRECT_SEMICOLON_HEADER','REDIRECT_TAB_HEADER'].includes(error.code);
   }
+  function offerRetry(error, text, version, fileName = null) {
+    const sep = {REDIRECT_TAB_HEADER:'tabs', REDIRECT_SEMICOLON_HEADER:'semi'}[error.code];
+    if (!retry || !sep) return;
+    const isPaste = fileName === null;
+    const label = sep === 'tabs' ? 'tabs' : 'semicolons';
+    if (!isPaste) el('status').textContent = 'The headers use '+label+'. Check locally without changing your file. Use a comma CSV for Shopify import.';
+    retry.textContent = 'Check with '+label;
+    retry.hidden = false;
+    retry.onclick = event => {
+      if (latest !== version || retry.hidden) return;
+      if (isPaste && pasted.value !== text) { clear(); return; }
+      ++latest;
+      clear();
+      if (isPaste) el('paste-format').value = sep;
+      try {
+        const map = RedirectSignoff.pasteMap(text, sep);
+        const example = RedirectQA.isExample(map, RedirectSignoff.sample);
+        run(map, example, fileName || '');
+        recordInput(example, event.isTrusted);
+      } catch (err) {
+        if (!isPaste) err.message = err.message.replace(/^Pasted record /,'File record ');
+        inputError(err);
+      }
+      fromPaste = isPaste;
+      (rows.length ? el('preview-title') : el('status')).focus();
+    };
+  }
   function recordInput(example, trusted) {
     realInput = !example;
     if (!realInput || !trusted) return;
@@ -214,18 +243,18 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     clear();
     el('status').textContent = file ? 'Reading CSV…' : '';
     if (!file) return;
+    let decoded;
     try {
       if (file.size > 2 * 1024 * 1024) throw Error('File too large. Use a CSV of 2 MiB or less.');
       const data = await file.arrayBuffer();
       if (version !== latest) return;
-      let decoded;
       try { decoded = new TextDecoder('utf-8', {fatal:true}).decode(data); }
       catch { throw Error('Save the CSV as UTF-8 and try again.'); }
       const example = RedirectQA.isExample(decoded, RedirectSignoff.sample);
       run(decoded, example, file.name);
       recordInput(example, userSelected);
     } catch (error) {
-      if (version === latest) inputError(error);
+      if (version === latest) { inputError(error); offerRetry(error, decoded, version, file.name); }
     }
   });
   el('start-file')?.addEventListener('click', event => {
@@ -273,6 +302,7 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       } catch (error) {
         inputError(error);
         const hint = {REDIRECT_TAB_HEADER:'Spreadsheet cells (tabs)', REDIRECT_SEMICOLON_HEADER:'CSV (semicolons)'}[error.code];
+        if (format && hint) offerRetry(error, text, latest);
         if (format && hint) el('status').textContent = 'Choose “'+hint+'” in Paste format, then check again. No need to replace separators inside URLs.';
       }
       fromPaste = true;
