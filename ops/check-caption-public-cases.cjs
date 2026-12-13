@@ -4,6 +4,7 @@ const origin='https://kit.chcbz.net',base=origin+'/caption-preflight/';
 const cases=[
   ['webvtt-for-html-video.html','#literal-browser-test'],
   ['srt-upload-troubleshooting.html','#thai-font-test'],
+  ['utf8/','#thai-srt'],
   ['utf8/','?example=windows-874#convert-title']
 ];
 (async()=>{
@@ -28,7 +29,7 @@ const cases=[
         await p.click('#literal-check');
         await p.waitForSelector('#literal-output li');
       }
-      if(path==='utf8/'){
+      if(path==='utf8/'&&suffix.startsWith('?')){
         await p.check('#reviewed');
         await Promise.all([p.waitForEvent('download'),p.click('#download')]);
       }
@@ -49,6 +50,6 @@ const cases=[
       assert.equal(await p.locator('iframe.kit-analytics-frame').count(),0);
     }
     assert.deepEqual(posts,[]);
-    console.log('PASS: three canonical views only; unknown queries/fragments and GPC suppressed. Analytics intercepted.');
+    console.log('PASS: four canonical views only; unknown queries/fragments and GPC suppressed. Analytics intercepted.');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

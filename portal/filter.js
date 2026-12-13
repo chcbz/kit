@@ -62,6 +62,15 @@
      (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
       /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
       /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
+  ['/caption-preflight/srt-upload-troubleshooting.html#thai-font-test',
+   'Thai subtitles show boxes on TV: check the font before converting','泰文字幕显示方框：先核对播放器字体（英文）',
+   ['thai subtitles show boxes','thai srt shows boxes','thai subtitles no glyph','no glyph thai subtitles','thai srt no glyph','泰文字幕显示方框','泰语字幕变成方块','泰文字幕缺字']],
+  ['/caption-preflight/utf8/#thai-srt',
+   'Preview Windows-874 Thai subtitles before converting to UTF-8','预览 Windows-874 泰文字幕并转为 UTF-8（英文）',
+   ['windows 874 srt','windows 874 thai subtitles','cp874 srt','thai srt to utf 8','泰文字幕转 utf 8','windows 874 字幕','泰语字幕转码']],
+  ['/caption-preflight/webvtt-for-html-video.html#literal-browser-test',
+   'Compare missing WebVTT text and double-escaped captions in your browser','用浏览器核对 WebVTT 文字丢失或二次转义（英文）',
+   ['webvtt text disappears','webvtt missing speaker name','webvtt double escaping','double escaped webvtt','webvtt empty cue text','webvtt 字幕文字丢失','webvtt 说话人消失','webvtt 二次转义']],
   ['/caption-preflight/checklist-sample.html#picture-cut-control',
    'Check an SRT cue that extends past the final video','核对字幕超出成片时长，以及只改画面切点的情况（英文）',
    ['srt cue ends after the video','srt cue ends after the final video','last srt cue ends after the video','srt cue exceeds video duration','srt cue outlasts the final video','srt 最后一条字幕超出视频时长','srt 字幕结束超出成片时长','只改画面切点 字幕时间码要改吗']],

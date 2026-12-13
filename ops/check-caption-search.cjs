@@ -1,0 +1,47 @@
+'use strict';
+const assert=require('node:assert/strict');
+const origin='https://kit.chcbz.net';
+const cases=[
+ ['Thai SRT no glyph','泰文字幕显示方框','srt-upload-troubleshooting.html#thai-font-test'],
+ ['Windows-874 SRT','泰语字幕转码','utf8/#thai-srt'],
+ ['WebVTT double escaping','WebVTT 二次转义','webvtt-for-html-video.html#literal-browser-test']
+];
+(async()=>{
+ const browser=await require(process.argv[2]).chromium.launch({executablePath:process.argv[3]});
+ try{
+  const p=await browser.newPage({viewport:{width:360,height:700}});
+  const unexpected=[];
+  let searching=false;
+  await p.route('**/*',r=>{
+   const url=new URL(r.request().url());
+   if(searching)unexpected.push(url.pathname);
+   if(url.origin!==origin||url.pathname.includes('analytics')||url.pathname.startsWith('/api/'))return r.abort();
+   if(process.argv[4]&&url.pathname==='/portal-assets/filter.js')return r.fulfill({path:process.argv[4]});
+   return r.continue();
+  });
+  for(const prefix of ['','/zh'])for(const path of ['/','/collections/media/']){
+   await p.goto(origin+prefix+path);
+   searching=true;
+   await p.context().setOffline(true);
+   const box=p.getByRole('searchbox'), links=p.locator('#related-worked-guides a');
+   for(const [en,zh,target] of cases){
+    const query=prefix?zh:en;
+    await box.fill(query);
+    assert.deepEqual(await links.evaluateAll(ls=>ls.map(l=>l.getAttribute('href'))),['/caption-preflight/'+target],query);
+   }
+   for(const query of ['Thai','SRT','WebVTT','CSV encoding','https://example.org/Windows-874-SRT']){
+    await box.fill(query);
+    assert.equal(await links.count(),0,query);
+   }
+   searching=false;
+   await p.context().setOffline(false);
+  }
+  assert.deepEqual(unexpected,[]);
+  for(const [,,target] of cases){
+   const response=await p.goto(origin+'/caption-preflight/'+target);
+   assert.equal(response.status(),200);
+   assert.equal(await p.locator('#'+target.split('#')[1]).count(),1);
+  }
+  console.log('PASS: 12 offline matches, 20 negative controls, three live targets');
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
