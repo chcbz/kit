@@ -337,9 +337,38 @@ if(el('own-file'))el('own-file').onclick=event=>{
   el('own-file').focus({preventScroll:true});
   el('file').click();
 };
-el('file').onchange=async e=>{
-  const fromExample=document.activeElement===el('own-file');
-  const file=e.target.files[0];if(!file)return;const trusted=e.isTrusted,id=++turn;last=null;clear();e.target.value='';
+el('file').onchange=e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  checkLocalFile(file,e.isTrusted,document.activeElement===el('own-file'));
+};
+const dropZone=el('srt-drop');
+if(dropZone){
+  const hasFiles=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+  dropZone.addEventListener('dragover',e=>{
+    if(!hasFiles(e))return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect='copy';
+    dropZone.classList.add('dragging');
+  });
+  dropZone.addEventListener('dragleave',e=>{
+    if(!dropZone.contains(e.relatedTarget))dropZone.classList.remove('dragging');
+  });
+  dropZone.addEventListener('drop',e=>{
+    dropZone.classList.remove('dragging');
+    if(!hasFiles(e))return;
+    e.preventDefault();
+    const files=e.dataTransfer.files;
+    if(files.length!==1||!/[.]srt$/i.test(files[0].name)){
+      ++turn;last=null;clear();
+      el('error').textContent='Drop one .srt file at a time. For plain text, use the paste box.';
+      return;
+    }
+    checkLocalFile(files[0],e.isTrusted,false);
+  });
+}
+async function checkLocalFile(file,trusted,fromExample){
+  const id=++turn;last=null;clear();
   try{
     if(file.size>CaptionPreflight.MAX_BYTES) throw Error('File is too large. Split it into batches of up to 512 KiB.');
     const bytes=await file.arrayBuffer();if(id!==turn)return;
@@ -352,7 +381,7 @@ el('file').onchange=async e=>{
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'start'});
   }
-};
+}
 function localDownload(text,type,filename){
   const url=URL.createObjectURL(new Blob([text],{type}));
   const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
@@ -440,5 +469,7 @@ function openSavedLimits(){
 }
 openSavedLimits();
 window.addEventListener('hashchange',openSavedLimits);
-if(startup)startup.textContent='Ready to check an SRT on this device.';
+if(startup)startup.textContent=dropZone&&matchMedia('(pointer:fine)').matches
+  ?'Drop one .srt file here or choose a file (up to 512 KiB).'
+  :'Ready to check an SRT on this device (up to 512 KiB).';
 })();
