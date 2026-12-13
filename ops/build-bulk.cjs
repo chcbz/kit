@@ -600,7 +600,7 @@ const atomWorkedCases = {
       "source": 0,
       "feed": 1
     },
-    "A feed author can supply attribution while the entry stays in that feed. Try these counts, then set <code>feed</code> to 0 to model a standalone export. With no entry or source author, the exported entry now lacks attribution. Preserve the actual author before detaching it. If older entries are missing altogether, <a href="/tools/atom-archive-previous-chain-review/#archive-xml-base">trace the prev-archive links</a> before auditing their authors.",
+    `A feed author can supply attribution while the entry stays in that feed. Try these counts, then set <code>feed</code> to 0 to model a standalone export. With no entry or source author, the exported entry now lacks attribution. Preserve the actual author before detaching it. If older entries are missing altogether, <a href="/tools/atom-archive-previous-chain-review/#archive-xml-base">trace the prev-archive links</a> before auditing their authors.`,
     "atom-entry-alternate-link-fallback",
     "Check a link-only entry after export"
   ],
