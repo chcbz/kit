@@ -145,6 +145,17 @@
    /\b(?:antimeridian|date ?line)\b|日界线|日期变更线/.test(q)&&
    !/\b(?:bbox|bounding box)\b|边界框/.test(q);
  function taskPath(q){
+  if(q.length<=240){
+   if(/\bplaceholder\b|占位(?:符|文本|文字)|输入框提示文字/.test(q)&&
+      /\b(?:contrast|opacity|rgba|alpha|faded|too (?:light|faint)|wcag)\b|对比度|透明度|太[浅淡]/.test(q)&&
+      !/\b(?:image|skeleton|disabled|gradient)\b|图片|骨架屏|禁用|渐变/.test(q))
+    return 'tools/wcag-placeholder-alpha-contrast-readback';
+   if(/\bwcag\b/.test(q)&&/\b(?:large text|text size|font size|14pt bold)\b|大号文字|字号|粗体/.test(q)&&
+      !/\b(?:target|spacing|placeholder|opacity|aaa)\b|触控|间距|占位|透明/.test(q))
+    return 'tools/wcag-text-contrast-size-threshold';
+   if(/\b(?:webvtt|vtt)\b/.test(q)&&/\b(?:duplicate|repeated) (?:cue )?(?:ids?|identifiers?)\b/.test(q))
+    return 'tools/webvtt-cue-identifier-uniqueness-review';
+  }
   if(lineCrossing(q))return 'tools/geojson-antimeridian-line-jump-check';
   if(chapterReadback(q))return 'tools/ffprobe-chapter-boundary-audit';
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';

@@ -43,6 +43,12 @@ const cases=[
  ['media','tools/clip-subtitle-extract',['Clip Subtitle Extractor'],['Clip Subtitle Extractor']],
  ['commerce','tools/catalog-product-page-capture-check',['Catalog product pagination capture check'],['Catalog product pagination capture check']],
  ['print','tools/geojson-antimeridian-bbox-readback',['GeoJSON antimeridian bbox point readback'],['GeoJSON antimeridian bbox point readback']],
+ ['commerce','tools/wcag-placeholder-alpha-contrast-readback',[
+  'CSS ::placeholder too light','input placeholder opacity contrast checker','placeholder text fails WCAG AA','Firefox placeholder is faded','RGBA placeholder contrast ratio'
+ ],['输入框占位符颜色太浅','placeholder 透明度对比度','占位文本 WCAG 不达标','输入框提示文字太淡']],
+ ['commerce','tools/wcag-text-contrast-size-threshold',[
+  'WCAG contrast large text 18pt','is 14pt bold large text WCAG','WCAG 3:1 or 4.5:1 text size'
+ ],['WCAG 大号文字对比度','14pt 粗体 WCAG 对比度']],
 
 ];
 (async()=>{
