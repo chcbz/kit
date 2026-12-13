@@ -59,7 +59,14 @@
  const fastCsvPosition=q=>q.length<=360&&(
   /\brecord \d{1,7} has \d{1,7} fields? but first record had \d{1,7} fields?\b/.test(q)||
   /\bfastcsv\b/.test(q)&&/\b(?:record number|line number|starting line|skipemptylines)\b|行号|记录号/.test(q));
+ function sqliteImportTask(q){
+  if(!q||q.length>360||!/\b(?:sqlite3?|datasette)\b/.test(q)||!/\b(?:csv|import\w*)\b|导入/.test(q))return '';
+  if(/\b(?:table xinfo|destination columns?|target columns?|column metadata)\b|目标列|表结构|列元数据/.test(q))return 'metadata';
+  if(/\bsqlite3?\b/.test(q)&&/\b(?:wrong columns?|(?:header|column) order|columns? by name|match by name|swapped columns?)\b|列顺序|列错位|错列|按列名/.test(q))return 'order';
+  return '';
+ }
  function importSymptom(q){
+  if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
   if(fastCsvPosition(q))return 'csv-record-physical-line-locator';
   if(!q||q.length>360)return '';
   if(/\bexpected \d{1,7} fields? in line \d{1,7} saw \d{1,7}\b/.test(q))
@@ -124,6 +131,12 @@
       /\b(?:many|multiple|all|shared|several)\b|多个|全部|批量/.test(q)&&
       /\b(?:home ?page|(?:one|same|shared) (?:target|destination|url|page))\b|首页|同一目标|同一页面/.test(q)],
 
+  ['/collections/commerce/csv-duplicate-header-case.html#sqlite-shell-order',
+   'See why SQLite .import can swap values even with matching headers','查看 SQLite .import 表头匹配却错列的原因（英文）',
+   [],q=>sqliteImportTask(q)==='order'],
+  ['/collections/commerce/csv-duplicate-header-case.html#sqlite-metadata',
+   'Copy column names from SQLite or Datasette as JSON','从 SQLite 或 Datasette 导出列名 JSON（英文）',
+   [],q=>sqliteImportTask(q)==='metadata'],
   ['/collections/commerce/csv-blank-records-pandas.html#fastcsv-line-numbers',
    'Reproduce a FastCSV field-count error in Java','用 Java 复现 FastCSV 字段数报错（英文）',
    [],fastCsvPosition],
