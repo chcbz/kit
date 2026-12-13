@@ -1,0 +1,3 @@
+order_ref,supplier_ref,event_date,currency,account,event,signed_amount
+DEMO-42,POD-7,2026-04-26,USD,Shop card,Production charge,-12.00
+DEMO-42,POD-7,2026-05-03,USD,Printify balance,Supplier credit,12.00

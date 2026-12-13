@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shopify sales don't match your bank payout? Start here · Kit</title>
-  <meta name="description" content="Find Shopify's monthly payments activity report, export a specific payout, and check a bank deposit separately. Includes a fictional month-end example.">
+  <meta name="description" content="Find Shopify's monthly payments activity report, export a specific payout, and check a bank deposit separately. See why a Printify balance credit is separate.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Why Shopify sales don’t match a bank payout">
@@ -20,7 +20,7 @@
       <p class="kicker">Store bookkeeping · Worked example</p>
       <h1>Why Shopify sales don’t match your bank payout</h1>
       <p>A sales report describes orders over a period. The Shopify Payments activity report explains changes in your Shopify Payments balance. An individual payout describes one transfer. Your bank statement records cash that actually arrived. Check which number you have before treating the difference as missing money.</p>
-      <p><a href="#monthly-reconciliation-report">Find the monthly report</a> · <a href="#fictional-payout">Check one payout with a worked example</a></p>
+      <p><a href="#monthly-reconciliation-report">Find the monthly report</a> · <a href="#fictional-payout">Check one payout with a worked example</a> · <a href="#printify-balance-credit">Trace a Printify credit</a></p>
     </header>
     <ol>
       <li><strong>Check the payment method on the order.</strong> A cash-on-delivery order is not a Shopify Payments transaction. If a courier collects the cash, compare the courier’s remittance report against those deliveries separately. For another provider, start with that provider’s settlement record.</li>
@@ -46,6 +46,17 @@
       <p>In this fictional shop, the same order list contains 142.00 in card sales and 120.00 in cash-on-delivery orders. Keep the 120.00 out of the card payout check. The identified card batch contains the two card sales and a −20.00 refund; after 5.00 in fees its calculated net is 117.00.</p>
       <p><a href="/tools/payout-itemized-net-tieout/fictional-payout-rows.tsv" download>Download the fictional normalized TSV</a>. Open it in the <a href="/tools/payout-itemized-net-tieout/#payout-inputs">local payout checker</a>, enter 117.00 as the fictional bank deposit and select <strong>Run</strong>. The total difference is 0.00, but the two sales rows disagree: 97.00 vs 96.00, and 40.00 vs 41.00. The discrepancies cancel. The findings CSV reports lines 2 and 3 and their issue codes, without amounts or IDs.</p>
       <p>For your own payout, retain the original exports and prepare the four TSV columns for one already identified payout in one two-decimal currency. This exercise file is <strong>not</strong> a native Shopify export. The checker does not find membership, connect to Shopify or your bank, match courier remittances, or certify that all transactions were exported. If the original export columns or scope are uncertain, resolve that before checking the arithmetic.</p>
+    </section>
+    <section aria-labelledby="printify-balance-credit">
+      <h2 id="printify-balance-credit">Does a Printify balance credit change my Shopify payout?</h2>
+      <p><strong>No, not in this example.</strong> A customer refund and a supplier credit can concern the same order without moving money through the same account. The <a href="https://community.shopify.com/t/733094">merchant question about comparing Shopify and Printify orders</a> inspired this fictional USD example.</p>
+      <ol>
+        <li><strong>April 26 · Supplier card charge.</strong> For order DEMO-42, the supplier charged 12.00 to the shop’s card. Match that charge to the card statement using the supplier reference. It is not a Shopify payout fee.</li>
+        <li><strong>April 30 · Customer refund.</strong> The shop refunded 20.00 on that order. It is already in the payout file as REFUND-1. The Shopify net is still 142.00 − 20.00 − 5.00 = <strong>117.00</strong>.</li>
+        <li><strong>May 3 · Supplier balance credit.</strong> The supplier ledger shows 12.00 credited to the shop’s Printify balance, not its card. Look for the credit in that balance history. Adding it to the May 2 bank deposit would create a false expectation of 129.00.</li>
+      </ol>
+      <p><a href="/collections/commerce/fictional-supplier-events.csv" download>Download the two supplier events (CSV)</a> for a separate spreadsheet tab. This is a teaching file, not a native export or an input for the payout checker. Keep the order reference, each event date, currency and account visible. Do not sum across accounts just because the order matches.</p>
+      <p>If your evidence shows a card refund instead, check the card statement. If you only see a cancellation, leave the supplier credit unconfirmed until you can identify the amount and destination. The example does not establish a refund policy or entitlement.</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
