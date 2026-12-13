@@ -9,7 +9,7 @@ const SrtUtf8 = (() => {
     if (mode === 'unicode') {
       try { return qa.readFileBytes(input); }
       catch (error) {
-        if (error.code==='INVALID_UTF8') throw Error('Cannot decode as UTF-8. If you know the original encoding, choose it in Source encoding. Otherwise, re-export the file as UTF-8.');
+        if (error.code==='INVALID_UTF8') throw Error('Cannot decode as UTF-8. '+(error.byteLocation?error.byteLocation+' ':'')+'If you know the original encoding, choose it in Source encoding. Otherwise, re-export the file as UTF-8.');
         throw error;
       }
     }

@@ -74,6 +74,24 @@ const CaptionPreflight = (() => {
   }
   const inspectBlock=(raw,position)=>inspectBlockSpan(raw,position)?.text||'';
   const lineRange=({start,end})=>start===end?'line '+start:'lines '+start+'–'+end;
+  // Only on a failed strict decode. In streaming mode an incomplete suffix
+  // is legal until EOF, so the first rejected prefix identifies the bad byte.
+  function utf8FailureLocation(bytes) {
+    let good=0, bad=bytes.length+1;
+    while(bad-good>1) {
+      const end=Math.floor((good+bad)/2);
+      try {
+        new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,end),{stream:true});
+        good=end;
+      } catch { bad=end; }
+    }
+    let line=1;
+    for(let i=0;i<good;i++) {
+      if(bytes[i]===13 || (bytes[i]===10 && bytes[i-1]!==13)) line++;
+    }
+    return (good===bytes.length?'Incomplete sequence at end of file':'First invalid byte')+
+      ' on line '+line+' (zero-based byte offset '+good+').';
+  }
   function readFileBytes(input) {
     const b=input instanceof Uint8Array?input:new Uint8Array(input);
     if (b.byteLength>MAX_BYTES) throw Error('File is too large. Split it into batches of up to 512 KiB.');
@@ -84,8 +102,10 @@ const CaptionPreflight = (() => {
     try {text=new TextDecoder(label,{fatal:true}).decode(b);}
     catch {
       if(label==='UTF-8') {
-        const error=Error('Cannot decode as UTF-8. Legacy encodings such as Windows-1252 are not guessed. Reopen using the original encoding and export a UTF-8 copy.');
+        const location=utf8FailureLocation(b);
+        const error=Error('Cannot decode as UTF-8. '+location+' Legacy encodings such as Windows-1252 are not guessed. Reopen using the original encoding and export a UTF-8 copy.');
         error.code='INVALID_UTF8';
+        error.byteLocation=location;
         throw error;
       }
       throw Error('Invalid '+label+' data. Re-export a UTF-8 copy from the source editor.');

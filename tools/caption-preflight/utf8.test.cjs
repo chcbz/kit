@@ -164,3 +164,18 @@ test('public ASS demo is valid UTF-8 but never yields downloadable SRT',()=>{
   assert.match(text,/^\[Script Info\][\s\S]+\[Events\][\s\S]+Dialogue: .*fictional observatory/);
   assert.throws(()=>convert.convert(bytes),/Decoded as UTF-8.*ASS\/SSA.*export as SubRip.*No copy was created/);
 });
+
+test('strict SRT errors locate the first impossible byte or EOF without leaking content',()=>{
+  const prefix=Buffer.from('\uFEFFsecret\r\n中文\n😀\r');
+  for(const [tail,n,kind] of [
+    [[0x80],0,'First invalid byte'],[[0xed,0xa0,0x80],1,'First invalid byte'],
+    [[0xe2,0x82,10],2,'First invalid byte'],[[0xf0,0x90,0x80],3,'Incomplete sequence at end of file']
+  ]){
+    const data=Buffer.concat([prefix,Buffer.from(tail)]);
+    for(const read of [qa.readFileBytes,convert.convert]){
+      assert.throws(()=>read(data),e=>!e.message.includes('secret') &&
+        e.message.includes(kind+' on line 4 (zero-based byte offset '+(prefix.length+n)+').'));
+    }
+  }
+  assert.throws(()=>qa.readFileBytes(Uint8Array.of(255,254,1)),/Invalid UTF-16LE/);
+});

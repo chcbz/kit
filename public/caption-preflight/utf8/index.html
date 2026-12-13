@@ -19,10 +19,10 @@
 <link rel="stylesheet" href="/portal-assets/standalone-breadcrumbs.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit directory","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Subtitles and media","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"Caption Preflight","item":"https://kit.chcbz.net/caption-preflight/"},{"@type":"ListItem","position":4,"name":"SRT to UTF-8","item":"https://kit.chcbz.net/caption-preflight/utf8/"}]}</script>
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="../checker.js?v=thai874-1"></script>
+  <script defer src="../checker.js?v=byteoffset1"></script>
   <style>.kit-analytics-frame{position:fixed;left:-10000px;top:0;width:1px;height:1px;border:0;pointer-events:none}</style>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=caption-public-cases-2"></script>
-  <script defer src="convert.js?v=thai874-1"></script>
+  <script defer src="convert.js?v=byteoffset1"></script>
 </head>
 <body><main data-kit-id="srt-utf8">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/media/">Subtitles and media</a></li><li><a href="/caption-preflight/">Caption Preflight</a></li><li aria-current="page">SRT to UTF-8</li></ol></nav>
@@ -75,6 +75,9 @@
     <p><a href="?example=windows-874#convert-title">Preview two fictional cues</a>. Check cue 2 for <span lang="th">ทดสอบภาษาไทย</span>. The first cue is ASCII and looks the same under several encodings. For your own file, choose Windows-874 only if you know the source uses it. If the text is already correct but your TV shows boxes, <a href="../srt-upload-troubleshooting.html#thai-font-test">test font support before converting again</a>.</p>
     <p><a href="../fictional-glyph-probe-windows-874.srt" download>Download the Windows-874 test file</a> and convert it locally. The output should match this <a href="../fictional-glyph-probe.srt" download>UTF-8 reference file</a> byte for byte. <a href="../srt-upload-troubleshooting.html#thai-srt-pair">Compare the two tracks on a TV</a>.</p>
     <p><a href="?example=gb18030#convert-title">Try a fictional GB18030 subtitle</a>. The decoded line should read <span lang="zh-Hans">中文字幕：你好。</span> followed by 😀. Select GB18030 for your own file only if it matches the encoding selected in the source editor.</p>
+    <h3 id="invalid-byte">Where did UTF-8 decoding fail in my SRT?</h3>
+    <p>Choose the original file in UTF-8 / UTF-16 mode. The line count starts at 1. The byte offset starts at 0 and includes any UTF-8 BOM and both bytes of a CRLF line break. An incomplete sequence at the end points one byte past the file, not at a character to delete.</p>
+    <p>Try the <a href="/tools/unicode-utf8-invalid-byte-locator/#example">invalid UTF-8 byte example</a>: in <code>41 ED A0 80 42</code>, the byte at offset 2 cannot follow <code>ED</code>. Inspect the preceding bytes too. A failure alone does not identify the original encoding.</p>
     <h3>Decodes as UTF-8 but still isn’t an SRT?</h3>
     <p>Encoding and file format are different. A file starting with the <a href="https://www.w3.org/TR/webvtt1/">WebVTT header</a> can contain valid UTF-8 text and still not be SubRip. <a href="?example=renamed-vtt#convert-title">Try a fictional WebVTT file passed to the SRT converter</a>. <a href="?example=renamed-ass#convert-title">Try a fictional ASS subtitle renamed as SRT</a>. If your destination requests SRT, export as SubRip in your subtitle editor instead of renaming the file extension.</p>
     <p><a href="../srt-upload-troubleshooting.html">Troubleshoot a rejected SRT upload</a>, <a href="?example=replacement#convert-title">see a warning for text already containing �</a>, or <a href="../">check line length, reading speed and overlaps</a>. This converter does not fix timing, translate text, test video sync, or guarantee platform acceptance.</p>
