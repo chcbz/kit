@@ -11,6 +11,12 @@ Will a print lose part of the photograph even if it meets the lab’s resolution
 
 Choose **Preview fit without cropping** to switch layouts. For a mounted print, measure the visible opening, not the outer frame. These are geometric estimates, not a check of focus, bleed, printer margins or paper quality. No pixels are resampled.
 
+## Check a collection without uploading artwork
+
+Open the [batch worksheet](https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief) and choose **Try three sample artworks**. All three pass the 300 PPI check, but line 4 is square. In an 8 × 10 inch opening, filling trims 300 pixels from each side; fitting leaves an inch above and below. The preview shows both choices.
+
+For your own files, paste up to 50 rows from a spreadsheet or edit the [CSV template](collection-dimensions-template.csv). Keep the header and replace all three fictional rows. The downloadable findings identify rows by line number, not by filename.
+
 ## Run locally
 
 From the root of a Kit checkout, start a local static server:

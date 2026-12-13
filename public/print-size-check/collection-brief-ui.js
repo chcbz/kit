@@ -28,10 +28,30 @@
   textBox.value='';review.hidden=true;fallback.hidden=true;overLimit.hidden=true;
   status.textContent='';
  }
+ const demo=document.getElementById('collection-demo');
+ if(demo&&paste&&check){
+  document.getElementById('collection-demo-panel').hidden=false;
+  demo.addEventListener('click',()=>{
+   if(file.files.length||paste.value)return;
+   reset();
+   const sample=[document.getElementById('collection-header').value,
+    'Fern (example)\t3000\t4500\t8\t12\tin',
+    'Jetty (example)\t5400\t4050\t40\t30\tcm',
+    'Orbit (example)\t3000\t3000\t8\t10\tin'].join('\n');
+   run(null,null,sample);
+   if(preview.hidden)return;
+   status.textContent='Sample only. Open your CSV or paste your own rows to replace these results.';
+   const mismatch=rows.querySelector('details');
+   if(mismatch)mismatch.open=true;
+   preview.tabIndex=-1;
+   preview.focus({preventScroll:true});
+   preview.scrollIntoView({block:'start'});
+  });
+ }
  if(paste&&check){
   document.getElementById('collection-paste-panel').hidden=false;
   paste.addEventListener('input',()=>{
-   reset();file.value='';check.disabled=!paste.value.trim();
+   reset();file.value='';if(demo)demo.disabled=!!paste.value;check.disabled=!paste.value.trim();
   });
   check.addEventListener('click',event=>{
    reset();file.value='';run(event,null,paste.value);
@@ -41,6 +61,7 @@
   reset();
   if(paste&&check){paste.value='';check.disabled=true;}
   const pick=file.files?.[0];
+  if(demo)demo.disabled=!!pick;
   if(!pick){status.textContent='No worksheet selected.';return;}
   run(event,pick);
  });
@@ -60,7 +81,7 @@
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
    for(const {line,sameShape,fillAt300,margins} of findings){
     const row=document.createElement('li');
-    row.textContent=(pick?'CSV line ':'Selection line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
+    row.textContent=(pick?'CSV line ':event?'Selection line ':'Sample line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
     if(margins){
      const {wide,trimPx,border,unit}=margins;
@@ -88,11 +109,11 @@
     download.disabled=false;
    }
    preview.hidden=findings.length===0;
-   if(brief&&!exampleRows){
+   if(event&&brief&&!exampleRows){
     data=brief;textBox.value=summary;review.hidden=false;button.disabled=false;
    }
    // The relay receives a fixed event only; never carry the CSV or summary.
-   if(event.isTrusted&&findings.length&&!exampleRows)
+   if(event?.isTrusted&&findings.length&&!exampleRows)
     file.closest('main')?.dispatchEvent(new Event('kit:real-tool-run'));
   }catch(e){if(now===current){
    status.textContent=e.message;
