@@ -88,6 +88,30 @@ if(paperSize){
   for(const input of [targetPpi,customTargetPpi])input.addEventListener('input',()=>{
     if(preview.textContent)refresh();
   });
+  const bleed=$('paper-bleed');
+  if(bleed){
+    const margin=$('paper-margin'),both=$('paper-both');
+    const compare=()=>{
+      if(!bleed.open)return;
+      const ppi=targetPpi.value==='custom'?customTargetPpi.valueAsNumber:Number(targetPpi.value);
+      const w=width.valueAsNumber,h=height.valueAsNumber;
+      const mm={in:25.4,cm:10,mm:1}[unit.value],extra=2*Number(margin.value);
+      const raster=px=>px.width.toLocaleString('en-US')+' × '+px.height.toLocaleString('en-US')+' px';
+      try{
+        const trim=PrintMath.pixelTarget(w,h,unit.value,ppi);
+        const x=w*mm+extra,y=h*mm+extra;
+        const full=PrintMath.pixelTarget(x,y,'mm',ppi);
+        const format=n=>Number(n.toFixed(6));
+        both.textContent='At '+ppi+' PPI: trim ('+w+' × '+h+' '+unit.value+'): '+raster(trim)+
+          '. Full artwork ('+format(x)+' × '+format(y)+' mm): '+raster(full)+'.';
+      }catch(error){both.textContent=error.message;}
+    };
+    bleed.addEventListener('toggle',compare);
+    margin.addEventListener('change',compare);
+    paperSize.addEventListener('change',compare);
+    $('paper-swap').addEventListener('click',compare);
+    for(const input of [width,height,unit,targetPpi,customTargetPpi])input.addEventListener('input',compare);
+  }
   $('paper-quick').hidden=false;
 }
 
