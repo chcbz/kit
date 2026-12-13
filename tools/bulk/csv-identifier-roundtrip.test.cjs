@@ -63,3 +63,18 @@ test('reports newly shared identifiers, not pre-existing duplicates or ambiguous
   assert.deepEqual(collision,['2,2,2,3,3,3,new_identifier_collision','3,3,3,2,2,2,new_identifier_collision']);
   assert.equal(t.reviewCsv(input).split('\r\n')[0],head.trimEnd());
 });
+
+test('scientific notation hints use exact decimal strings and preserve private review codes',()=>{
+  const sample=t.quickDemos.scientificIdentifiers;
+  assert.ok(t.isFictionalRun(sample));
+  assert.match(t.run(sample),/15 significant digits/);
+  assert.doesNotMatch(t.run(sample),/900719|00012300|123456789/);
+  for(const [x,y,same] of [['00012300','+1.2300E+04',true],['123','1230e-1',true],['00','0E-900',true],['1','1e-00',true],['9007199254740993','9.007199254740992E+15',false],['1','1e9999999999999999999',false],['0','1e-1',false],['123','123e+',null]]){
+    const input={...sample,before:'row_key,code\nprivate,'+x,after:'row_key,code\nprivate,'+y};
+    const report=t.run(input);
+    if(same===null)assert.doesNotMatch(report,/Scientific notation/);
+    else assert.match(report,same?/same numeric value/:/numeric value changed/);
+    assert.doesNotMatch(report,/private/);
+    assert.equal(t.reviewCsv(input).trim(),head+'2,2,2,2,2,2,identifier_changed');
+  }
+});

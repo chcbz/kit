@@ -88,6 +88,10 @@ const before='key,id\nredacted-test,0042',after='id,key\n42,redacted-test';
   page.once('dialog',dialog=>dialog.accept());
   await page.locator('[data-kit-demo="dbtSeedTyped"]').click();
   assert.match(await output.inputValue(),/Findings: 0/);
+  await page.locator('[data-kit-demo="scientificIdentifiers"]').click();
+  assert.match(await output.inputValue(),/same numeric value/);
+  assert.match(await output.inputValue(),/numeric value changed/);
+  assert.match(await output.inputValue(),/15 significant digits/);
 
   await open('before','" SKU, text ",stable,ignore,ignore\n0042,record-xyz,x,y');
   await open('after','stable," SKU, text ",ignore\nrecord-xyz,42,x');

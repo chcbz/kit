@@ -478,9 +478,31 @@ const dbtSeedInferred='row_key,code\nrow_c,12\nrow_b,7\nrow_a,7';
 const pandasAppendBefore='key\tcode\tnote\nA\t001\tNA';
 const pandasAppendDefault='key\tcode\tnote\nA\t1\t\nB\t002\tnew';
 const pandasAppendText='key\tcode\tnote\nA\t001\tNA\nB\t002\tnew';
+const notationBefore='row_key,code\na,00012300\nb,9007199254740993\nc,1234567890123456';
+const notationAfter='row_key,code\nc,1234567890123450\nb,9.007199254740992E+15\na,1.23E+4';
 const identifierSampleField=(key,text)=>key==='before'
-  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore)
-  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText);
+  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore,notationBefore)
+  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText,notationAfter);
+function identifierChangeHint(original,saved){
+  const wanted=unpadIdentifier(original);
+  const match=/^\+?(\d+)(?:\.(\d+))?[eE]([+-]?)(\d+)$/.exec(saved);
+  if(match){
+    const [,whole,fraction='',sign,power]=match;
+    const digits=unpadIdentifier(whole+fraction),exp=unpadIdentifier(power);
+    // Compare decimal position and significant digits, never expanding the supplied exponent.
+    const width=Math.max(digits.length,wanted.length);
+    const same=digits==='0'?wanted==='0':
+      (sign==='-'&&exp!=='0'?'-':'')+exp===String(wanted.length-digits.length+fraction.length)
+      &&digits.padEnd(width,'0')===wanted.padEnd(width,'0');
+    return same?' — Scientific notation: same numeric value, different identifier text':' — Scientific notation: numeric value changed';
+  }
+  if(wanted.length>15&&saved.length===original.length&&digitIdentifier(saved)){
+    const cut=original.length-wanted.length+15;
+    if(original.slice(0,cut)===saved.slice(0,cut)&&/^0+$/.test(saved.slice(cut)))
+      return ' — Digits after the first 15 significant digits are now zero; check the original text';
+  }
+  return '';
+}
 const identifierIssues={leading_zero_loss:'Leading zeros removed',identifier_changed:'Other identifier change',identifier_blank_after:'Identifier blank after export',non_digit_identifier_before:'Original identifier is not digit-only',invalid_key:'Stable key is blank or multiline',ambiguous_key:'Stable key is not unique across the two files',only_before:'Key occurs only before export',only_after:'Key occurs only after export',new_identifier_collision:'Different original identifiers now share one value'};
 const digitIdentifier=value=>value.length>0&&!/[^0-9]/.test(value);
 const unpadIdentifier=value=>value.replace(/^0+(?=\d)/,'');
@@ -566,7 +588,7 @@ function identifierRoundtrip(input){
 function identifierReport(input){
   const {paired,unchanged,findings,collisionGroups}=identifierRoundtrip(input);
   const location=(side,row)=>side+' record '+row.record+' (line '+row.start+(row.start===row.end?'':'–'+row.end)+')';
-  const examples=findings.slice(0,50).map(({issue,a,b,group})=>[identifierIssues[issue]+(group?' (group '+group+')':''),...(a?[location('before',a)]:[]),...(b?[location('after',b)]:[])].join(' · '));
+  const examples=findings.slice(0,50).map(({issue,a,b,group})=>[identifierIssues[issue]+(issue==='identifier_changed'?identifierChangeHint(a.value,b.value):'')+(group?' (group '+group+')':''),...(a?[location('before',a)]:[]),...(b?[location('after',b)]:[])].join(' · '));
   return ['Exact unique key pairs: '+paired+'; unchanged digit identifiers: '+unchanged+'.',
     ...(!paired?['No identifiers were compared: there are no exact, unique key pairs. Check both exports and the selected stable-key heading.']:[]),
     'Findings: '+findings.length+'.',...(collisionGroups?['New shared-identifier groups among matched rows: '+collisionGroups+'.']:[]),
@@ -2651,7 +2673,7 @@ globalThis.KitPack=[
      f('delimiter','Field separator','comma')],
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    collisionFixtures:[identifierCollisionBefore,identifierCollisionAfter],
-   quickDemos:{dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},
+   quickDemos:{scientificIdentifiers:{before:notationBefore,after:notationAfter,key:'row_key',code:'code',delimiter:'comma'},dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},
      dbtSeedTyped:{before:dbtSeedBefore,after:dbtSeedTyped,key:'row_key',code:'code',delimiter:'comma'},
      pandasAppendDefault:{before:pandasAppendBefore,after:pandasAppendDefault,key:'key',code:'code',delimiter:'tab'},
      pandasAppendText:{before:pandasAppendBefore,after:pandasAppendText,key:'key',code:'code',delimiter:'tab'}},
