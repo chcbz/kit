@@ -134,6 +134,9 @@
  const pipeHeader=q=>q==='psv'||pipeFile(q)&&
   /\b(?:headers?|column names?|duplicate columns?|one column|single column)\b|表头|列名|只有一列/.test(q);
  const cueLookup=q=>q.length<=180&&/\b(?:getcuebyid|get cue by id)\b/.test(q);
+ const readingBudget=q=>timedText(q)&&
+  /\b(?:cps|reading speed|characters per second|too fast to read|character budget)\b|每秒(?:字符|字)数?|阅读速度|读速|来不及读|读不完/.test(q)&&
+  !/\b(?:ass|ssa|vtt|webvtt|ttml|convert|player|playback)\b|转换|播放器/.test(q);
  const portraitCue=q=>q.length<=180&&/\b(?:srt|captions?|subtitles?)\b|字幕/.test(q)&&
   /\b(?:9 16|vertical|portrait|shorts|reels|tiktok)\b|竖屏|短视频/.test(q)&&
   /\b(?:safe zones?|safe areas?|preview|obscured|hidden behind|covered by|bottom controls)\b|安全区|遮挡|挡住|预览/.test(q)&&
@@ -177,7 +180,7 @@
   if(pipePosition(q))return 'tools/csv-record-physical-line-locator';
   if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
   if(cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
-  if(portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
+  if(readingBudget(q)||portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
@@ -239,6 +242,8 @@
    'Compare multiline notes across CSV, TSV and pipe exports','核对 CSV、TSV 和竖线分隔文件中的多行备注（英文）',[],changedNote],
   ['/tools/zip-delivery-case-collision-review/#windows-zip-names',
    'Check ZIP entries for reserved Windows names','检查 ZIP 里的 Windows 保留名称（英文）',[],windowsZip],
+  ['/caption-preflight/checklist-sample.html#cps-character-budget',
+   'Check how much text fits a 600 ms SRT cue at 16 CPS','计算 600 毫秒的字幕按每秒 16 字符能放多少字（英文）',[],readingBudget],
   ['/caption-preflight/checklist-sample.html#burned-in-shorts',
    'Preview an SRT cue against bottom and right controls in 9:16','预览 9:16 竖屏字幕是否被底部或右侧控件遮挡（英文）',[],portraitCue],
   ['/caption-preflight/?example=duration-errors#results',
