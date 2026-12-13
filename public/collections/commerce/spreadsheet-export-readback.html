@@ -249,6 +249,11 @@ for name in ("fictional-crlf-after.csv", "fictional-lf-after.csv"):
   <section aria-labelledby="csv-writer-bare-cr">
     <h3 id="csv-writer-bare-cr">CSV writer acceptance: one note must not become two rows</h3>
     <p>The four reader fixtures already quote their notes. To test the writer, give it one note containing a bare carriage return (<code>\r</code>), export with its usual row terminator, and then read its unchanged output in the actual destination. The receiving contract below requires two data rows and exact note text. A successful export is not a pass.</p>
+    <h4>Why did Python’s CSV writer turn two records into three?</h4>
+    <p>Try a note with no comma or double quote: <code>first\rsecond</code>, where <code>\r</code> is one carriage return. With <code>lineterminator="\n"</code> and <code>QUOTE_MINIMAL</code>, our CPython 3.6.8 run left the note unquoted. The strict reader returned three records without an error. CPython 3.11.13 quoted the same note and returned the intended two.</p>
+    <p><a href="csv-writer-newlines.py" download>Download the 12-case Python writer check</a>. Run <code>python csv-writer-newlines.py</code> with your own interpreter. It uses only the standard library, fictional rows and an in-memory stream. Look for <code>LF minimal CR</code>: <code>3 False</code> means the note split; <code>2 True</code> means every field survived.</p>
+    <p>The <a href="https://github.com/python/cpython/blob/v3.6.8/Modules/_csv.c">3.6.8 writer</a> checks characters in the chosen record terminator. The <a href="https://github.com/python/cpython/blob/v3.11.13/Modules/_csv.c">3.11.13 writer</a> also checks CR and LF independently. Both tested builds preserved this note with CRLF record endings or <code>QUOTE_ALL</code>. Confirm the receiver accepts your dialect before changing it.</p>
+    <p>For an actual export, <a href="/tools/csv-logical-record-width-review/#width-file">check field counts by record</a>. This detects a split that changes the number of fields, not a complete extra row with the expected width.</p>
     <details><summary>Run the quoted control and unquoted counterexample in Python</summary>
     <pre><code>import csv
 import io

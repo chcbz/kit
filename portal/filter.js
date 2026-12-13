@@ -65,6 +65,9 @@
   if(/\bsqlite3?\b/.test(q)&&/\b(?:wrong columns?|(?:header|column) order|columns? by name|match by name|swapped columns?)\b|列顺序|列错位|错列|按列名/.test(q))return 'order';
   return '';
  }
+ const csvWriterBreak=q=>q.length<=360&&/\bcsv\b/.test(q)&&
+   /\b(?:writer|writerow|export|lineterminator)\b|导出|写入/.test(q)&&
+   /\b(?:bare cr|carriage return|unquoted newline|unquoted line break|extra rows? from newlines?)\b|回车符|换行符未加引号|换行多出一行/.test(q);
  const splitSubtitle=q=>q.length<=360&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q)&&
    /\b(?:emojis?|graphemes?|combining marks?|zwj)\b|表情符号|组合字符|字素/.test(q)&&
    /\b(?:split(?:s|ting)?|broken|breaks?|next line|wrap(?:s|ping)?)\b|拆开|拆分|断行|换行/.test(q);
@@ -107,6 +110,7 @@
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
    return 'tools/gltf-required-extension-receiver-check';
   if(placementAngle(q))return 'tools/pcb-placement-coordinate-readback';
+  if(csvWriterBreak(q))return 'tools/csv-logical-record-width-review';
   if(splitSubtitle(q))return 'caption-preflight';
   if(incompleteJsonLines(q))return 'tools/bigquery-ndjson-physical-record-review';
   if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
@@ -170,6 +174,8 @@
      (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
       /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
       /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
+  ['/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr',
+   'Test whether a CSV writer splits a multiline field into extra records','检查 CSV 写入时回车换行是否拆出多余记录（英文）',[],csvWriterBreak],
   ['/caption-preflight/worked-example.html#japanese-line-break',
    'Compare split and intact emoji in a two-line SRT cue','对照两行字幕中被拆开的表情符号与修正版（英文）',
    [],splitSubtitle],
