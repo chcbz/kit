@@ -4,7 +4,7 @@
  const picker=document.querySelector('[data-srt-file]'),source=el('f-src'),form=el('tool-form'),status=el('tool-status'),run=el('tool-run');
  if(!run||run.disabled||!picker||!source||!form||!status)return;
  const format=picker.dataset.timedTextFormat==='LRC'?'LRC':'SRT';
- const limit=source.maxLength;
+ const limit=Number(source.dataset.kitTextLimit)||(source.maxLength>0?source.maxLength:160000);
  const replaceFirst=picker.hasAttribute('data-replace-source');
  const holdDraft=picker.hasAttribute('data-hold-srt-draft');
  let current=0;

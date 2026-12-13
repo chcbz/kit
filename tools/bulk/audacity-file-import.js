@@ -18,6 +18,7 @@
   const tool=globalThis.KitPack?.find(x=>x.id==='audacity-label-ranges');
   if(!picker||!source||!status||!form||!run||run.disabled||!example||!tool)return;
   let revision=0;
+  const limit=Number(source.dataset.kitTextLimit)||(source.maxLength>0?source.maxLength:160000);
   const changed=()=>{revision++;};
   form.addEventListener('input',event=>{if(event.target===source)changed();});
   form.addEventListener('submit',()=>{if(!run.disabled)changed();},true);
@@ -31,12 +32,12 @@
     status.textContent='Reading label text locally…';
     run.disabled=true;
     try{
-      if(file.size>source.maxLength*4+3)throw Error('This file is too large. Choose a smaller TSV or TXT.');
+      if(file.size>limit*4+3)throw Error('This file is too large. Choose a smaller TSV or TXT.');
       let bytes;
       try{bytes=await file.arrayBuffer();}
       catch{throw Error('Could not read this file. Choose it again or paste the label text.');}
       if(chosen!==revision)return;
-      const value=decodeLabelFile(bytes,source.maxLength);
+      const value=decodeLabelFile(bytes,limit);
       // Validate all rows before replacing anything the editor already typed.
       tool.run({src:value});
       source.value=value;

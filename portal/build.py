@@ -572,7 +572,11 @@ if manifest.exists() and not args.directories_only:
    ET.SubElement(ET.SubElement(root,tag('url')),tag('loc')).text=guide_url
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
-  'https://kit.chcbz.net/tools/srt-webvtt-export/':'2026-12-08',
+  'https://kit.chcbz.net/tools/audacity-label-ranges/':'2026-12-13',
+  'https://kit.chcbz.net/tools/delivery-hash-compare/':'2026-12-13',
+  'https://kit.chcbz.net/tools/srt-paper-edit/':'2026-12-13',
+  'https://kit.chcbz.net/tools/lyric-lrc-subtitles/':'2026-12-13',
+  'https://kit.chcbz.net/tools/srt-webvtt-export/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-13',
   'https://kit.chcbz.net/collections/commerce/merchant-package-and-offer-readback.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/inventory-handoff.html':'2026-12-08',
@@ -580,7 +584,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html':'2026-12-13',
   'https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/':'2026-12-12',
   'https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html':'2026-12-12',
-  'https://kit.chcbz.net/tools/clip-subtitle-extract/':'2026-12-10',
+  'https://kit.chcbz.net/tools/clip-subtitle-extract/':'2026-12-13',
   'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-13',
   'https://kit.chcbz.net/tools/perfect-bind-cover-spine/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
@@ -646,7 +650,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/csv-import-header-collision-review/':'2026-12-13',
   'https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html':'2026-12-13',
   'https://kit.chcbz.net/tools/utf8-txt-hidden-character-locator/':'2026-12-06',
-  'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-06',
+  'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/fix-srt-drift.html':'2026-12-06',
   'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-13',
   'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-11',

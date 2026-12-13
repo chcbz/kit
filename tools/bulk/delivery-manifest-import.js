@@ -17,6 +17,7 @@
  for(const state of sides){
   const {field,picker,label}=state;
   if(!field||!picker)continue;
+  const limit=Number(field.dataset.kitTextLimit)||(field.maxLength>0?field.maxLength:160000);
   field.addEventListener('input',()=>invalidate(state));
   picker.addEventListener('change',async()=>{
    const file=picker.files?.[0];
@@ -27,12 +28,12 @@
    const revision=state.revision;
    state.pending=true;status.textContent='Opening '+label.toLowerCase()+' manifest locally…';
    try{
-    if(file.size>field.maxLength*4+3)throw Error('Choose a smaller manifest.');
+    if(file.size>limit*4+3)throw Error('Choose a smaller manifest.');
     let source;
     try{source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
     catch{throw Error('Choose a UTF-8 SHA-256 manifest.');}
     if(revision!==state.revision)return;
-    if(source.length>field.maxLength)throw Error('Limit each manifest to '+field.maxLength.toLocaleString('en-US')+' characters.');
+    if(source.length>limit)throw Error('Limit each manifest to '+limit.toLocaleString('en-US')+' characters.');
     tool.validateManifest(source,label);
     field.value=source;
     status.textContent=label+' manifest opened locally. Review both lists, then select Run.';
