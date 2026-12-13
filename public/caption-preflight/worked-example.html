@@ -21,6 +21,13 @@ The camera pans across the empty square as morning breaks.</pre>
   <li><a href="./?example=srt-touching#results">Check the boundary control</a> or <a href="fictional-touching.srt" download>download the boundary control</a>. Only cue 2’s start moves to 3.000 s. Expect zero findings with the gap rule off. Set the minimum gap to 1 ms and it reports a short cue gap instead.</li>
 </ol>
 <p>Do not apply this timestamp change to a real file without checking playback, speech, and the requested gap in your editor. The files are fictional; the checker does not edit the SRT or verify platform acceptance.</p>
+<section id="srt-overlap-video" aria-labelledby="overlap-demo-title">
+<h3 id="overlap-demo-title">Watch a 250 ms subtitle overlap disappear</h3>
+<p>20 seconds, silent. Only the second start time changes. <a href="#srt-overlap">Read the steps and download both SRTs</a>.</p>
+<video controls playsinline preload="none" width="360" height="640" style="display:block;max-width:100%;height:auto;background:#0b1c30" poster="caption-overlap.jpg" aria-labelledby="overlap-demo-title" aria-describedby="overlap-demo-result" src="caption-overlap.webm"></video>
+<p id="overlap-demo-result">At 2.750 s, cue 2 overlaps cue 1 by 250 ms. At 3.000 s, the warning clears because the minimum gap check is off. That does not establish audio sync.</p>
+<p><a href="./?example=srt-overlap#results">Run the before case</a> · <a href="./?example=srt-touching#results">Run the after case</a> · <a href="caption-overlap.webm" download>Download video (WebM, 832 KiB)</a></p>
+</section>
 <h3 id="fix-srt-overlap">How to fix an SRT overlap without creating a new timing error</h3>
 <p>In your subtitle editor, play both cues. If the first line finishes early, shorten its end. If the next line starts late, move its start. Keep intentional simultaneous dialogue if the delivery rules allow it.</p>
 <p>For a required 80 ms gap, moving the second start from 2.750 s to 3.000 s removes the overlap but still leaves a zero gap. With the first end fixed at 3.000 s, the earliest allowed start is <strong>3.080 s</strong>. That leaves 1.920 s before the second cue ends at 5.000 s. If your minimum duration is 2 s, this edit would fail it.</p>

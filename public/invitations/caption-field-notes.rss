@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Watch a 250 ms SRT overlap disappear in 20 seconds</title>
+      <link>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap-video</link>
+      <guid>https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap-video</guid>
+      <pubDate>Sun, 13 Dec 2026 03:15:20 -0000</pubDate>
+      <description>In this silent screen recording, one start time moves from 2.750 to 3.000 seconds. Run both fictional SRTs to see why zero overlap does not guarantee a required gap or audio sync.</description>
+      <enclosure url="https://kit.chcbz.net/caption-preflight/caption-overlap.webm" length="852296" type="video/webm"/>
+      <category>Caption timing</category>
+    </item>
+    <item>
       <title>Why an inactive WebVTT track may make no request</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#disabled-text-track</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#disabled-text-track</guid>
