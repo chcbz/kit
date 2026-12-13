@@ -15,7 +15,7 @@ const slug='/tools/csv-multiline-field-roundtrip-review/',host='https://kit.chcb
  });
  await p.goto(host+slug+'#mixed-separators');
  const files=[];
- for(const a of await p.locator('#mixed-separators a').all()){
+ for(const a of await p.locator('#mixed-separators a[download]').all()){
   if(process.argv[4]){files.push(fs.readFileSync(process.argv[4]+"/"+await a.getAttribute("href"),"utf8"));continue}
   const [dl]=await Promise.all([p.waitForEvent('download'),a.click()]);
   files.push(fs.readFileSync(await dl.path(),'utf8'));
@@ -42,6 +42,20 @@ const slug='/tools/csv-multiline-field-roundtrip-review/',host='https://kit.chcb
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#tool-review-csv')]);
  assert.equal(fs.readFileSync(await dl.path(),'utf8').split('\r\n')[1],'2,2,3,3,3,3,line_breaks_removed');
  await p.click('[data-kit-demo="exactPreserved"]');assert.match(await out.inputValue(),/Findings: 0/);
+ if(!process.argv[4]){
+  await p.context().setOffline(false);
+  await p.click('#mixed-separators a[href$="#csv-parser-fixtures"]');
+  await p.waitForURL('**/spreadsheet-export-readback.html#csv-parser-fixtures');
+  const pack=p.locator('#csv-parser-fixtures');
+  await pack.locator('summary').click();
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const [zip]=await Promise.all([p.waitForEvent('download'),pack.locator('a[download]').click()]);
+  assert.equal(zip.suggestedFilename(),'csv-import-fixtures-v1.zip');
+  const bytes=fs.readFileSync(await zip.path());
+  assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),
+    '19bf605706fd74d474ebd1d5a62dcfb98a761256c03a6a073a9a1d98100a2e51');
+  console.log('PASS: linked guide, narrow layout, reproducible v1 ZIP download');
+ }
  console.log('PASS: 320px offline mixed demo + files, mismatch, .psv line loss, redacted positions, legacy demo reset');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
