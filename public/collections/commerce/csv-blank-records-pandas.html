@@ -13,6 +13,7 @@
   <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
+  <p>Seeing a field count error instead? <a href="#source-field-counts">Find the original lines before skipping bad rows</a>.</p>
   <h2>Reproduce it in pandas 2.3.3</h2>
   <p>This nine-line fixture has a real header on line 1. The blank-looking line 3 is inside a quoted field, while line 5 is an empty record. Line 6 is a comma, line 7 is two explicitly quoted empty strings, and line 8 contains spaces on both sides of a comma. The final newline terminates line 9; it is not an extra record.</p>
   <p>Run this in a Python environment with <code>pandas==2.3.3</code>. The code needs no input files or network access after pandas is installed.</p>
@@ -36,6 +37,30 @@ True  True  5 4</code></pre>
   <h2>Reconcile the source before retrying</h2>
   <p><a href="/tools/csv-blank-record-count-review/#example">Compare explicit counting policies in the local checker</a> or <a href="/tools/csv-blank-record-count-review/fictional-blank-records.csv" download>download the exact fixture</a>. The checker reports 6 records if none are dropped, 5 if only literal blank lines are dropped, 3 if all-empty field records are also dropped, and 2 if space-or-tab-only records are also dropped. The last two are hypothetical count rules, not implicit recommendations.</p>
   <p><a href="https://www.papaparse.com/docs#config">Papa Parse documents both <code>skipEmptyLines: true</code> and <code>'greedy'</code></a>; the latter can also skip empty-looking parsed content. Do not assume a pandas option with a similar name makes the same choice. Refer to the <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">pandas read_csv documentation</a> and reproduce your actual import. For review, share positions and issue codes, not the source values. Use the <a href="/tools/csv-record-physical-line-locator/#example">line locator</a> if an import log cites a physical line inside a quoted record.</p>
+  <h2 id="source-field-counts">pandas ParserError: which source lines have too many fields?</h2>
+  <p>If an importer says “Expected 3 fields” but you cannot find the original row, count the fields in each complete CSV record. A quoted line break can make one record occupy two editor lines. <a href="https://github.com/pandas-dev/pandas/issues/61838">One pandas report</a> describes needing the source position when a custom repair cannot decide what to do.</p>
+  <ol>
+    <li><a href="fictional-field-counts.csv" download>Download the five-line CSV</a>. Open it in the <a href="/tools/csv-logical-record-width-review/#width-file">local field count checker</a>, select Comma, leave expected fields blank and choose Run.</li>
+    <li>Expect four records, including the header. Record 3 spans lines 3–4 and has four fields, one too many. Record 4 on line 5 has only two. Download the exceptions CSV to share positions and counts without sending values.</li>
+    <li>For an independent check, run the following with Python 3 in the download folder. The standard library reports the last physical line consumed in <a href="https://docs.python.org/3/library/csv.html#csv.csvreader.line_num">reader.line_num</a>. Save the next start before reading another record.</li>
+  </ol>
+  <pre style="max-width:100%;overflow:auto" tabindex="0" aria-label="Check CSV source ranges"><code>import csv
+
+with open("fictional-field-counts.csv", encoding="utf-8-sig", newline="") as source:
+    reader = csv.reader(source, strict=True)
+    width = len(next(reader))
+    record = 1
+    while True:
+        start = reader.line_num + 1
+        row = next(reader, None)
+        if row is None:
+            break
+        record += 1
+        if len(row) != width:
+            print(record, start, reader.line_num, width, len(row))
+# 3 3 4 3 4
+# 4 5 5 3 2</code></pre>
+  <p>This is a source check, not a prediction of a particular pandas engine. A short row may be padded instead of rejected. The example has no blank records, comments or skipped preamble; use the matching dialect and keep your original export. Do not discard a row just because the count differs.</p>
   <h2 id="na-markers">What if the row survives but a code disappears?</h2>
   <p>On the <a href="/tools/pandas-csv-na-marker-review/fictional-na-markers.csv" download>fictional market-code CSV</a>, pandas 2.3.3's C engine counts four missing cells in <code>market</code> with default markers, even with <code>dtype=str</code>. Quoting <code>NA</code> doesn't preserve it. With <code>keep_default_na=False, na_values={"market": ["", "missing"]}</code>, only the empty value and <code>missing</code> count there. Check the desired behavior for any other columns separately before changing a real import.</p>
   <p><a href="/tools/pandas-csv-na-marker-review/?via=kit-csv-guide#example">Compare the two missing-marker lists on one column</a>. This is a local review of exact text matches, not a pandas runtime; case and spaces stay significant, and the handoff contains positions and match codes only.</p>

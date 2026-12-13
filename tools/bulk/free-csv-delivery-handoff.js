@@ -124,6 +124,13 @@ const recordEndingTool={
   reviewCsv(input){return ['record,physical_end_line,observed,expected',...auditSeparators(input).findings.map(x=>x.join(','))].join('\r\n')+'\r\n';},
   expected:'Logical records (including header if present): 4.\nRecord endings: CRLF 2 · LF 1 · CR 0.\nInside quoted fields (not record endings): CRLF 0 · LF 1 · CR 0.\nFinal record without a terminator: yes (not counted as a mismatch).\nMismatched record endings: 1.\nRecord 1 ends on physical line 1: LF; expected CRLF.'
 };
+const widthExample='id,note,units\nA,ready,1\nB,"first\nsecond",2,extra\nC,hold';
+function widthReview({data,delimiter,wanted}){
+  const rows=records(data,dialect(delimiter));
+  const expected=String(wanted??'').trim()?uint(wanted,'Expected fields',1,100000):rows[0].fields;
+  const findings=rows.flatMap(({start,end,fields},i)=>fields===expected?[]:[{record:i+1,start,end,fields}]);
+  return {total:rows.length,expected,findings};
+}
 const lineLocatorChars=1000000, lineLocatorRecords=50000;
 function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const raw=String(data??''),mode=String(delimiter??'');
@@ -2679,11 +2686,23 @@ globalThis.KitPack=[
    evidence:[rfc+'#section-2',meta+'#dialect-delimiter'],
    fields:[f('data','Complete CSV excerpt with double-quote escaping','order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready','area'),
      f('delimiter','Delimiter: comma, semicolon, or tab','comma'),f('wanted','Expected fields; blank uses first record','')],
-   run({data,delimiter,wanted}){
-     const a=records(data,dialect(delimiter)),n=String(wanted??'').trim()?uint(wanted,'Expected fields',1,100000):a[0].fields;
-     const findings=a.flatMap(({start,fields},i)=>fields!==n?['Record '+(i+1)+' (physical line '+start+'): '+fields+' fields.']:[]);
-     return 'Logical records: '+a.length+'. Expected fields: '+n+'. Records with different width: '+findings.length+'.'+
-       (findings.length?'\n'+findings.join('\n'):'');
+   discardPriorOnFile:true,holdFailedFileInputs:true,
+   validateCsvFile(_key,text){
+     if(text.length>140000)throw Error('Use at most 140,000 characters.');
+   },
+   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
+   run(input){
+     const {total,expected,findings}=widthReview(input);
+     const notes=findings.map(({record,start,end,fields})=>'Record '+record+' (physical '+
+       (start===end?'line '+start:'lines '+start+'–'+end)+'): '+fields+' fields.');
+     return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+
+       (notes.length?'\n'+notes.join('\n'):'');
+   },
+   reviewCsv(input){
+     const {expected,findings}=widthReview(input);
+     return ['source_record,start_line,end_line,expected_fields,actual_fields,issue',
+       ...findings.map(({record,start,end,fields})=>[record,start,end,expected,fields,fields>expected?'too_many_fields':'too_few_fields'].join(','))
+     ].join('\r\n')+'\r\n';
    },expected:'Logical records: 3. Expected fields: 3. Records with different width: 1.\nRecord 3 (physical line 4): 2 fields.'},
   {id:'csv-repeated-header-row-review',title:'CSV repeated header row review',zh:'CSV 数据区重复表头核对',
    desc:'Find records that repeat the first CSV header inside a combined export, including the same column names in a different order. Get physical line positions without changing any rows.',

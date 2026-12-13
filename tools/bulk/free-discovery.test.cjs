@@ -3823,3 +3823,18 @@ test('Trailing-slash query review requires a verified same-origin hop; no values
   assert.match(tools.get(id).run({data:captures[0]}),/dropped the query/);
   assert.doesNotMatch(tools.get(id).run({data:captures[1]}),/Query review/);
 });
+test('CSV width reports complete bad record spans without values or filenames',()=>{
+ const tool=tools.get('csv-logical-record-width-review');
+ const data=fs.readFileSync(path.join(__dirname,'../../public/collections/commerce/fictional-field-counts.csv'),'utf8');
+ const header='source_record,start_line,end_line,expected_fields,actual_fields,issue\r\n';
+ for(const newline of ['\n','\r','\r\n']){
+  const input={data:'\ufeff'+data.replaceAll('\n',newline),delimiter:'comma'};
+  assert.equal(tool.isFictionalRun(input),true);
+  assert.match(tool.run(input),/Record 3 \(physical lines 3–4\): 4 fields/);
+  assert.equal(tool.reviewCsv(input),header+'3,3,4,3,4,too_many_fields\r\n4,5,5,3,2,too_few_fields\r\n');
+ }
+ assert.equal(tool.reviewCsv({data:'private\tvalue\n1\t2',delimiter:'tab'}),header);
+ assert.equal(tool.reviewCsv({data:'a;b\n1;2;3',delimiter:'semicolon',wanted:'3'}),header+'1,1,1,3,2,too_few_fields\r\n');
+ assert.throws(()=>tool.reviewCsv({data:'a,b\n1,"unfinished',delimiter:'comma'}),/not closed/);
+ assert.throws(()=>tool.validateCsvFile('data','x'.repeat(140001)),/140,000/);
+});
