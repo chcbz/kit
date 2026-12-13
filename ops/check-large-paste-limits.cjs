@@ -9,9 +9,9 @@ for(const slug of fs.readdirSync(tools)){
  const file=path.join(tools,slug,'index.html');
  if(!fs.existsSync(file))continue;
  const html=fs.readFileSync(file,'utf8');
- for(const [,n] of html.matchAll(/<textarea id="f-[^>]*? maxlength="(\d+)"/g))
-  assert.ok(Number(n)<50000,slug+' still clips long pastes');
- if(html.includes('data-kit-text-limit='))candidates.push(slug);
+ assert.doesNotMatch(html,/<textarea[^>]*\smaxlength=/i,slug+' still clips pasted text');
+ if(html.includes('data-kit-text-limit=')&&(!process.env.KIT_CHECK_SHORT_LIMITS||
+    Array.from(html.matchAll(/data-kit-text-limit="(\d+)"/g)).some(([,n])=>Number(n)<50000)))candidates.push(slug);
 }
 assert.ok(candidates.length>0);
 (async()=>{
