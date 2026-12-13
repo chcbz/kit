@@ -83,7 +83,14 @@ if(portrait){
     observer.observe(el('portrait-frame'));observer.observe(el('portrait-caption'));
   }
 }
+const previewBlock=el('block-portrait'), returnToFinding=el('portrait-return');
+if(returnToFinding)returnToFinding.onclick=()=>{
+  portrait.open=false;
+  hideBlockPreview(true);
+};
 function hideBlockPreview(returnFocus=false){
+  if(returnToFinding)returnToFinding.hidden=true;
+  if(previewBlock)previewBlock.onclick=null;
   const trigger=blockPreviewTrigger;
   blockPreviewTrigger=undefined;
   el('block-preview').hidden=true;
@@ -158,6 +165,19 @@ function renderFindings(){
       const block=CaptionPreflight.inspectBlockSpan(last.source,v.block);
       if(!block)return;
       blockPreviewTrigger=button;
+      if(previewBlock&&returnToFinding&&portrait){
+        returnToFinding.hidden=true;
+        previewBlock.hidden=false;
+        previewBlock.onclick=()=>{
+          // Repeated SRT cue numbers are not unique: use the physical block.
+          blockNo.value=v.block;
+          portrait.open=true;
+          showPortrait();
+          returnToFinding.hidden=false;
+          returnToFinding.focus({preventScroll:true});
+          returnToFinding.scrollIntoView({block:'start'});
+        };
+      }
       el('block-preview-title').textContent='Local SRT block '+v.block;
       el('block-preview-text').textContent=block.text;
       el('block-preview-lines').textContent='Physical '+CaptionPreflight.lineRange(block)+(last.fileEncoding?' in the selected file.':' in the checked text.');
