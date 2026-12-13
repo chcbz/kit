@@ -13,6 +13,43 @@
   const clearReturn = () => { for (const button of returns.values()) button.hidden = true; };
   report.setAttribute('aria-label', 'CSV header findings');
 
+  // A clipboard tab is a choice, not proof of the delimiter. Never change an
+  // opened file's mode or the meaning of an importer comparison implicitly.
+  const source = page.querySelector('#f-data');
+  const observed = page.querySelector('#f-observed');
+  const delimiter = page.querySelector('#f-delimiter');
+  const cells = document.createElement('button');
+  cells.type = 'button';
+  cells.id = 'csv-check-cells';
+  cells.textContent = 'Check pasted cells as TSV (tabs)';
+  cells.hidden = true;
+  source.after(cells);
+  let edited = false;
+  function syncCells() {
+    cells.hidden = !edited || run.disabled || observed.value !== '' ||
+      !['comma', 'semicolon'].includes(delimiter.value) ||
+      !/^[^"\n]*\t/.test(source.value) || /^\uFEFF?sep=/i.test(source.value);
+  }
+  form.addEventListener('input', event => {
+    if (event.target === source) edited = event.isTrusted;
+    if (event.target.type === 'file') edited = false;
+    syncCells();
+  });
+  page.addEventListener('click', event => {
+    if (event.target.closest('a[href^="#"][href*="example"], #tool-example, #tool-clear-example, [data-kit-demo]')) {
+      edited = false;
+      syncCells();
+    }
+  });
+  new MutationObserver(syncCells).observe(run, {attributes:true, attributeFilter:['disabled']});
+  cells.addEventListener('click', event => {
+    syncCells();
+    if (!event.isTrusted || cells.hidden) return;
+    delimiter.value = 'tab';
+    delimiter.dispatchEvent(new Event('input', {bubbles:true}));
+    form.requestSubmit(run);
+  });
+
   const syncRun = () => { quickRun.disabled = run.disabled; };
   new MutationObserver(syncRun).observe(run, {attributes: true, attributeFilter: ['disabled']});
   syncRun();

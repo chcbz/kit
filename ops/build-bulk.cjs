@@ -2517,7 +2517,7 @@ ${t.id==='catalog-capture-product-link-review'?'<script defer src="catalog-captu
 ${t.id==='pcb-placement-coordinate-readback'?'<script defer src="pcb-placement-result-focus-v1.js"></script>':''}
 ${t.id==='sqlite-csv-destination-column-review'?'<script defer src="sqlite-csv-destination-result-focus-v1.js"></script>':''}
 ${t.id==='csv-record-physical-line-locator'?'<script defer src="csv-line-locator-result-focus-v1.js"></script>':''}
-${t.id==='csv-import-header-collision-review'?'<script defer src="csv-header-review-navigation-v2.js"></script>':''}
+${t.id==='csv-import-header-collision-review'?'<script defer src="csv-header-review-navigation-v3.js"></script>':''}
 ${t.id==='srt-webvtt-export'?'<script defer src="srt-webvtt-result-focus-v1.js"></script>':''}
 ${t.id==='billing-time-entry-rounding-scope'?'<script defer src="billing-rounding-result-focus-v1.js"></script>':''}
 ${pdfBound?'<script defer src="bound-interior-result-focus-v1.js"></script>':''}
@@ -3228,7 +3228,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
       artifacts.set('tools/'+t.id+'/csv-header-entry.css',entryCSS);
       baseHtml=baseHtml.replace('</head>','<link rel="stylesheet" href="csv-header-entry.css?v='+hash(entryCSS)+'"></head>');
 
-      artifacts.set('tools/'+t.id+'/csv-header-review-navigation-v2.js',fs.readFileSync(path.join(ROOT,'tools/bulk/csv-header-review-navigation.js')));
+      artifacts.set('tools/'+t.id+'/csv-header-review-navigation-v3.js',fs.readFileSync(path.join(ROOT,'tools/bulk/csv-header-review-navigation.js')));
     }
     if(baseHtml.includes('id="import-header-file"')!==['csv-import-header-collision-review','postgres-copy-csv-header-match-review','sqlite-csv-destination-column-review','csv-saved-mapping-header-review','csv-mapping-preset-fit-review'].includes(t.id))
       fail(loc,'header-only CSV picker does not match its tool');

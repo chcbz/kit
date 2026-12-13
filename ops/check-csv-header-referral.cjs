@@ -4,7 +4,7 @@ const path = require('node:path');
 const {chromium} = require(process.argv[2]);
 const origin = 'https://kit.chcbz.net';
 const entry = '/tools/csv-import-header-collision-review/';
-const navigationHelper = /^\/tools\/csv-import-header-collision-review\/(?:csv-header-review-navigation-v[12]\.js|csv-header-entry\.css)$/;
+const navigationHelper = /^\/tools\/csv-import-header-collision-review\/(?:csv-header-review-navigation-v[123]\.js|csv-header-entry\.css)$/;
 const runtimeAsset = /^\/portal-assets\/(tool\.css|csv-header-runner-[\da-f]{12}\.js|kit-(?:csv-header-runtime|free-csv-delivery-handoff)-[\da-f]{12}\.js)$/;
 const stage = process.argv[4];
 
