@@ -71,15 +71,35 @@ const hash='#segment-code-example',schema='urn:oasis:names:tc:xliff:document:2.0
   assert.equal(cases.ambiguousNondeletable,blank+'1,1,1,source,duplicate_code_id\r\n');
   assert.equal(cases.splitAndCopy,blank+'1,1,1,source,split_code_not_compared\r\n1,1,1,target,manual_copy_reference\r\n1,1,1,target,split_code_not_compared\r\n');
   assert.deepEqual(cases.rejects,[true,true,true,true,true]);
+  const addresses=await test.evaluate(ns=>{
+   const [t]=KitPack,run=capture=>t.runWithLocalPositions({capture});
+   const first='<x:segment id="private" note=">"><x:source>😀<x:ph id="one"/><x:ph id="two"/></x:source><x:target/></x:segment>';
+   const last='<segment><source/></segment>';
+   const start='<xliff xmlns="'+ns+'" xmlns:x="'+ns+'" version="2.0"><file><group><unit>';
+   const end='</unit></group></file></xliff>';
+   const raw='\uFEFF\r\n'+start+'<!-- <segment/> --><?test <segment> ?><segment xmlns="urn:foreign"/>'+
+    '<segment><source><![CDATA[</segment>]]></source><target/></segment>\r\n'+first+last+end;
+   const result=run(raw);
+   const many=run(start+last.repeat(2500)+end);
+   return {exact:result.positions.map(p=>raw.slice(p.from,p.to)).join('')===first+last,
+    labels:result.positions.map(p=>p.label),summary:result.summary,privateLeak:JSON.stringify(result).includes('private'),
+    many:many.positions.length,last:many.positions.at(-1).label,clear:run(t.quickDemos.control.capture).positions.length};
+  },schema);
+  assert.deepEqual(addresses,{exact:true,labels:['File 1, unit 1, segment 2, line 3','File 1, unit 1, segment 3, line 3'],
+   summary:'Flagged segments: 2 of 3. Each is listed once, even with several flags.',privateLeak:false,
+   many:2500,last:'File 1, unit 1, segment 2500, line 1',clear:0});
   await test.close();
   console.log('Native XML checks: prior fixture and malformed cases; ph and pc payload changes, equal decoded text, unit scope, ambiguity and CSV redaction.');
   if(localOnly)return;
   const page=await browser.newPage({viewport:{width:360,height:740},serviceWorkers:'block'});
   page.setDefaultTimeout(9000);
+  const stage=process.env.KIT_XLIFF_STAGE;
   let offline=false,requests=0;
   await page.route('**/*',route=>{
    const req=route.request(),u=new URL(req.url());
    if(offline){requests++;return route.abort();}
+   if(stage&&u.origin===site&&(u.pathname==='/tools/'+slug+'/'||u.pathname.startsWith('/portal-assets/kit-free-xliff-inline-handoff-')))
+    return route.fulfill({path:path.join(stage,u.pathname+(u.pathname.endsWith('/')?'index.html':''))});
    if(req.method()==='GET'&&[site,relay].includes(u.origin)&&!u.pathname.startsWith('/api/'))return route.continue();
    if(u.origin==='https://www.googletagmanager.com'&&u.pathname==='/gtag/js')
     return route.fulfill({contentType:'text/javascript',body:'/* no collection */'});
@@ -127,6 +147,17 @@ const hash='#segment-code-example',schema='urn:oasis:names:tc:xliff:document:2.0
   assert.deepEqual(await events(),[['page_view',props],['kit_tool_run',props]]);
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-review-csv').click()]);
   assert.equal((await readFile(await download.path(),'utf8')).replace(/^\uFEFF/,''),blank+'1,1,1,target,missing_target_code\r\n1,1,2,both,code_kind_changed\r\n');
+  const selector=page.locator('#tool-local-position'),jump=page.locator('#tool-select-local-position');
+  assert.equal(await selector.locator('option').count(),2);
+  await selector.selectOption('1');await jump.click();
+  const selection=await page.locator('#f-capture').evaluate(el=>el.value.slice(el.selectionStart,el.selectionEnd));
+  assert.match(selection,/^<segment id="s2">.*<\/segment>$/);
+  assert.equal(await page.locator('#f-capture').inputValue(),xml);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.locator('#f-capture').fill(xml+' ');
+  assert.equal(await selector.locator('option').count(),0);
+  assert(await jump.isHidden());
+  await page.locator('#f-capture').fill(xml);
   await picker.setInputFiles({name:'bad.xml',mimeType:'application/xml',buffer:Buffer.from('<xliff>')});
   await page.waitForFunction(()=>/Expected well-formed/.test(document.getElementById('tool-status').textContent));
   assert.equal(await page.locator('#f-capture').inputValue(),xml);

@@ -62,7 +62,7 @@ function originalData(unit){
   return values;
 }
 const slots={ph:[['dataRef','native_data_changed']],pc:[['dataRefStart','native_start_data_changed'],['dataRefEnd','native_end_data_changed']]};
-function inspect(raw){
+function inspect(raw,marked){
   const xml=normalize(raw);
   if(!xml||xml.length>240000||/<!DOCTYPE|<!ENTITY|\u0000/i.test(xml))
     throw Error('Use up to 240,000 characters of UTF-8 XLIFF without DTDs, entities or binary content.');
@@ -89,7 +89,10 @@ function inspect(raw){
         segments++;
         if(segments>2500)throw Error('Use at most 2,500 segments; split the capture by file first.');
         const pos=[fi+1,ui+1,si+1];
-        const add=(side,code)=>flags.push([...pos,side,code]);
+        const add=(side,code)=>{
+          flags.push([...pos,side,code]);
+          if(marked&&!marked.has(segment))marked.set(segment,'File '+pos[0]+', unit '+pos[1]+', segment '+pos[2]);
+        };
         const sources=child(segment,'source'),targets=child(segment,'target');
         if(sources.length!==1||targets.length>1)
           throw Error('Expected exactly one source and at most one target in file '+pos[0]+', unit '+pos[1]+', segment '+pos[2]+'.');
@@ -142,11 +145,65 @@ function inspect(raw){
     }
   }
   if(!segments)throw Error('No XLIFF 2.0 file/unit/segment entries to compare.');
-  return {segments,compared,flags};
+  return {segments,compared,flags,doc};
 }
 const caveat='Review differences against your CAT export rules. Code reordering alone is not flagged. Matching codes compare explicit source and target references to plain-text originalData in the same unit. Single-sided references, cross-segment moves, other permissions, copies, sc/ec pairs and translation quality are outside the comparison.';
-function display({capture}){
-  const {segments,compared,flags}=inspect(capture);
+// DOMParser validates the document but exposes no source offsets. Match every
+// segment (including foreign namespaces) in document order, never by ID/text.
+function locate(raw,doc,marked){
+  const nodes=Array.from(doc.getElementsByTagNameNS('*','segment'));
+  const spans=[],stack=[];
+  let count=0,offset=0,line=1;
+  const advance=end=>{
+    for(;offset<end;offset++)if(raw[offset]==='\n'||(raw[offset]==='\r'&&raw[offset+1]!=='\n'))line++;
+  };
+  while(offset<raw.length){
+    const from=raw.indexOf('<',offset);
+    if(from<0)break;
+    advance(from);
+    const stop=raw.startsWith('<!--',from)?'-->':raw.startsWith('<![CDATA[',from)?']]>':raw.startsWith('<?',from)?'?>':null;
+    if(stop){
+      const end=raw.indexOf(stop,from+2);
+      if(end<0)return [];
+      advance(end+stop.length);continue;
+    }
+    let end=from+1;
+    while(end<raw.length&&raw[end]!=='>'){
+      if(raw[end]==='"'||raw[end]==="'"){
+        end=raw.indexOf(raw[end],end+1);
+        if(end<0)return [];
+      }
+      end++;
+    }
+    if(end>=raw.length)return [];
+    const closing=raw[from+1]==='/';
+    const name=raw.slice(from+(closing?2:1),end).split(/[\t\r\n /]/,1)[0];
+    if(name==='segment'||name.endsWith(':segment')){
+      if(closing){
+        const span=stack.pop();
+        if(!span||span.name!==name)return [];
+        span.to=end+1;
+      }else{
+        const node=nodes[count++];
+        if(node?.nodeName!==name)return [];
+        const span={name,from,line,to:end+1};
+        if(raw[end-1]!=='/')stack.push(span);
+        if(marked.has(node))spans.push({span,label:marked.get(node)});
+      }
+    }
+    advance(end+1);
+  }
+  if(stack.length||count!==nodes.length||spans.length!==marked.size)return [];
+  return spans.map(({span:{from,to,line},label})=>({field:'capture',from,to,line,label:label+', line '+line}));
+}
+function runWithLocalPositions({capture}){
+  const marked=new Map(),result=inspect(capture,marked);
+  const positions=marked.size?locate(capture,result.doc,marked):[];
+  const summary=marked.size&&!positions.length?'Automatic selection unavailable. Use the positions in the report.':
+    marked.size?'Flagged segments: '+marked.size+' of '+result.segments+'. Each is listed once, even with several flags.':'';
+  return {text:displayResult(result),summary,positions};
+}
+function displayResult({segments,compared,flags}){
   return ['Segments with a source and target: '+compared+'/'+segments+'.','Review flags: '+flags.length+'.',
     ...flags.slice(0,80).map(([f,u,s,side,code])=>'File '+f+', unit '+u+', segment '+s+' ('+side+'): '+labels[code]+'.'),
     ...(flags.length>80?['First 80 flags shown; CSV contains all.']:[]),caveat].join('\n');
@@ -161,7 +218,8 @@ globalThis.KitPack=[{
   quickDemos:{missing:{capture:failed},control:{capture:control},deletionHints:{capture:deletionHints},nativeRefs:{capture:nativeRefs},nativeControl:{capture:nativeControl}},
   validateTextFile:inspect,
   isFictionalRun({capture}){return [failed,control,deletionHints,nativeRefs,nativeControl].includes(normalize(capture));},
-  run:display,
+  run({capture}){return displayResult(inspect(capture));},
+  runWithLocalPositions,
   reviewCsv({capture}){
     return ['file_position,unit_position,segment_position,side,issue',...inspect(capture).flags.map(r=>r.join(','))].join('\r\n')+'\r\n';
   },

@@ -164,7 +164,7 @@
     "sample": "4320123",
     "steps": [
       "From the same track header, copy the extracted version, timescale and duration into their matching fields before running the review.",
-      "Check the tick count and timescale against your extraction, then divide ticks by timescale to verify the reported seconds; stop if either value differs."
+      "If the duration is reported as unknown, do not divide it; otherwise verify the extracted values and divide ticks by timescale to check the seconds."
     ]
   },
   "pdf-bound-interior-bleed-preflight": {
@@ -844,7 +844,7 @@
     "sample": "invoice-12,,\"\",\"paid, online\"",
     "steps": [
       "Copy one complete data record with its original quotes and delimiters, and enter the NULL marker configured for the intended import.",
-      "Compare each reported position with the target columns; stop if the import uses FORCE options or the classifications differ from your intent."
+      "Enter any configured FORCE options in COPY column order, then stop if a reported classification differs from your intent."
     ]
   },
   "shopify-market-redirect-override-review": {
@@ -1227,7 +1227,7 @@
     "field": "names",
     "sample": "[\"id\",\"a:status\",\"b:status\",\"a:id\"]",
     "steps": [
-      "List the attribute names from one start tag in their original order and enter the bindings effective at that tag, including inherited bindings.",
+      "List the attribute names from one start tag in their original order, omit namespace declarations, and enter the bindings effective at that tag, including inherited bindings.",
       "Use the reported positions to inspect the original attributes; stop before handoff if two names resolve to the same expanded name."
     ]
   },
@@ -1531,7 +1531,7 @@
     "field": "bank",
     "sample": "117.00",
     "steps": [
-      "Identify one payout and its actual bank deposit, then prepare its complete itemized rows with a unique identifier for each source row.",
+      "Identify one payout and prepare its complete itemized rows with a unique identifier for each source row; leave the bank amount blank until the deposit is known.",
       "Investigate every row discrepancy even when the bank difference is zero, and verify the supplied rows are complete before relying on the tie out."
     ]
   },
@@ -1660,7 +1660,7 @@
     "sample": "5,10\n-2,3\n1,-4",
     "steps": [
       "Copy the transform and one raw arc from the same topology, preserving the stored pair order rather than using already decoded coordinates.",
-      "Compare the resulting positions with the corresponding stored arc in the same direction; stop before using this result to judge a stitched geometry."
+      "Compare the positions with independently decoded coordinates in the same direction; do not compare them directly with the stored delta pairs."
     ]
   },
   "googlebot-robots-path-match": {
@@ -1788,7 +1788,7 @@
     "sample": "{\n  \"type\": 3,\n  \"bits\": 2,\n  \"length\": 15\n}",
     "steps": [
       "Replace the example values with the image header color type and bit depth and the observed palette payload length in bytes.",
-      "Stop before delivery if the palette is missing, forbidden or too large; a fitting length does not verify the palette contents."
+      "Stop if the report says the palette is required, forbidden, malformed or too large; a fitting length does not verify its contents."
     ]
   },
   "bilingual-cue-pairer": {
@@ -1955,7 +1955,7 @@
     "field": "pages",
     "sample": "5",
     "steps": [
-      "Inspect the PDF text layer and sidecar for each physical page, then enter the observed states in a tab-separated inventory.",
+      "Enter at least one observation row after the TSV header, using the PDF text layer and sidecar for that physical page. A header alone is not evidence of blank pages.",
       "Investigate missing or unverified observations before delivery, and separately check text accuracy and page order."
     ]
   },
@@ -2060,7 +2060,7 @@
     "sample": "16 8 216 308",
     "steps": [
       "Extract the unrotated media and trim coordinates for the corresponding page in each revision, keeping the coordinate order consistent.",
-      "If sizes differ, resolve the discrepancy before overlaying; otherwise apply the suggested shift and inspect the artwork separately."
+      "If sizes differ, resolve the discrepancy; otherwise align the MediaBox origins before applying the shift, then inspect the artwork separately."
     ]
   },
   "odf-manifest-member-coverage-review": {
@@ -5516,7 +5516,7 @@
     "sample": "{\"checkout\":{\"title\":\"Nested label\"},\"checkout.title\":\"Literal label\",\"save\":\"Save\"}",
     "steps": [
       "Use the locale file intended for the next build and preserve its original structure and line breaks for later review.",
-      "Inspect both source values in each collision group and stop before flattening if their intended destinations are not distinct."
+      "Inspect every source value in each collision group and stop before flattening until you confirm how the destination handles shared keys."
     ]
   },
   "webp-animation-frame-duration-review": {
@@ -5765,6 +5765,446 @@
     "steps": [
       "Select the final DOCX or its extracted main document part, and keep the corresponding HTML export available for comparison.",
       "Inspect each reported boundary in the export and review unresolved numbering separately before accepting the handoff."
+    ]
+  },
+  "epub-smil-audio-clip-continuity-review": {
+    "field": "capture",
+    "sample": "{\"positions\":5,\"clips\":5,\"checked\":3,\"unresolved\":0,\"findings\":[[1,2,\"gap\",\"200000000\"],[2,3,\"overlap\",\"-250000000\"]],\"fictional\":true}",
+    "steps": [
+      "Extract the relevant SMIL file from the final EPUB export and keep its associated audio available for an editorial check.",
+      "Listen around reported boundaries and investigate unsupported timings before deciding whether a pause or overlap needs correction."
+    ]
+  },
+  "csv-record-terminator-review": {
+    "field": "expectedEnding",
+    "sample": "CRLF",
+    "steps": [
+      "Obtain the required record ending from the receiving system specification and select it alongside the separator used in the saved export.",
+      "Trace each mismatch to the unchanged export and stop the handoff until the responsible owner confirms how to handle the differing endings."
+    ]
+  },
+  "googlebot-crawl-noindex-evidence-check": {
+    "field": "source",
+    "sample": "User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nDisallow: /archive/",
+    "steps": [
+      "Gather a successful policy capture and the final response for one public page on the same origin, including any relevant meta values.",
+      "Compare the reported path rule with the page restriction, and stop before inferring removal from search without separate index evidence."
+    ]
+  },
+  "csv-multiline-field-roundtrip-review": {
+    "field": "lineEndings",
+    "sample": "equivalent",
+    "steps": [
+      "Obtain snapshots from the same processing run and agree with the receiving owner whether the spelling of embedded line endings matters.",
+      "Inspect both source positions for each finding and stop the handoff until the owner resolves unexpected changes or unpaired records."
+    ]
+  },
+  "mp4-sync-sample-table-readback": {
+    "field": "capture",
+    "sample": "{\"count\":12,\"points\":[],\"timing\":null}",
+    "steps": [
+      "Choose the finished MP4 export for the delivery you are checking and keep the source version available for comparison.",
+      "If the sample counts disagree or an ordinal is flagged, stop and inspect the export before treating its sync table as reliable."
+    ]
+  },
+  "xsd-schema-location-pair-readback": {
+    "field": "hints",
+    "sample": "urn:item item-v3.xsd\nurn:price price.xsd\nurn:item backup.xsd",
+    "steps": [
+      "Copy the complete attribute value from the document being reviewed, preserving the order of its namespace and location tokens.",
+      "Compare each reported pair with the source and the receiving schema configuration; stop if a token is missing or a repeated namespace needs review."
+    ]
+  },
+  "xliff20-segment-inline-code-review": {
+    "field": "capture",
+    "sample": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xliff xmlns=\"urn:oasis:names:tc:xliff:document:2.0\" version=\"2.0\" srcLang=\"en\" trgLang=\"fr\">\n  <file id=\"f1\"><unit id=\"u1\">\n    <segment id=\"s1\"><source>Hello <ph id=\"01\" equiv=\"{name}\"/>.</source><target>Bonjour.</target></segment>\n    <segment id=\"s2\"><source>Open <pc id=\"02\" equivStart=\"&lt;b&gt;\" equivEnd=\"&lt;/b&gt;\">the guide</pc>.</source><target>Ouvrir <ph id=\"02\" equiv=\"{guide}\"/>.</target></segment>\n  </unit></file>\n</xliff>",
+    "steps": [
+      "Export the saved bilingual file from your translation editor and select the actual handoff file rather than an unsaved editing session.",
+      "Use the reported positions to locate each difference in the export, then check the project rules before deciding whether to change the file."
+    ]
+  },
+  "xliff12-review-state-roundtrip": {
+    "field": "before",
+    "sample": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<xliff xmlns=\"urn:oasis:names:tc:xliff:document:1.2\" version=\"1.2\">\n  <file original=\"fictional-guide.xml\" source-language=\"en\" target-language=\"fr\" datatype=\"xml\"><body>\n    <group id=\"navigation\">\n      <trans-unit id=\"save\" approved=\"yes\"><source>Save</source><target state=\"final\">Enregistrer</target></trans-unit>\n      <trans-unit id=\"close\" approved=\"no\"><source>Close</source><target state=\"translated\">Fermer</target></trans-unit>\n    </group>\n  </body></file>\n</xliff>",
+    "steps": [
+      "Keep the saved workfile from before editing and the exported file from after editing as separate inputs, with their unit identifiers intact.",
+      "Trace each reported position to both saved files and check unexpected metadata changes with the reviewer before accepting the export."
+    ]
+  },
+  "flac-streaminfo-md5-handoff-review": {
+    "field": "bytes",
+    "sample": "0123456789abcdef0123456789abcdef",
+    "steps": [
+      "Keep the original and delivered versions separate and take each stored signature from its corresponding native FLAC header.",
+      "If either signature is unknown or the values differ, pause the handoff and investigate with an independent audio integrity check."
+    ]
+  },
+  "duckdb-csv-bom-quoted-prefix-review": {
+    "field": "prefix",
+    "sample": "bom-trailing-comma:fictional",
+    "steps": [
+      "Select the saved CSV in the local file picker and keep a separate record of the expected column and row counts for the import.",
+      "If the result is inconclusive, stop and inspect the first field separately; otherwise compare parsed counts with expectations in your installed DuckDB version."
+    ]
+  },
+  "flac-seektable-metadata-readback": {
+    "field": "capture",
+    "sample": "{\"total\":\"9000\",\"points\":[\"0\",\"4096\",\"4096\",\"18446744073709551615\"]}",
+    "steps": [
+      "Choose the final native FLAC intended for handoff rather than an intermediate file or a header-only teaching fixture.",
+      "Review any flagged seek points before delivery; if the total is unknown, obtain a reliable sample count before checking bounds."
+    ]
+  },
+  "duckdb-csv-generated-column-alias-review": {
+    "field": "schema",
+    "sample": "column_name\ncolumn08\ncolumn09\ncolumn9\ncolumn10\ncolumn010\ncolumn11",
+    "steps": [
+      "Prepare a schema export from the intended import revision and keep that export unchanged so reported line positions remain traceable.",
+      "For each candidate group, compare the original field positions and a known input specimen; stop before combining names if their meaning is uncertain."
+    ]
+  },
+  "png-srgb-fallback-color-consistency": {
+    "field": "data",
+    "sample": "{\n  \"srgbIntent\": 0,\n  \"gama\": 50000,\n  \"chrm\": [\n    31270,\n    32900,\n    64000,\n    33000,\n    30000,\n    60000,\n    15000,\n    6000\n  ]\n}",
+    "steps": [
+      "From a chunk inspection of the same PNG, copy the stored integer values into the example fields and mark any missing chunk as null.",
+      "Stop if a reported fallback value differs, then recheck the source chunk before handoff; assess actual rendering separately."
+    ]
+  },
+  "tilejson-endpoint-origin-review": {
+    "field": "allowed",
+    "sample": "https://tiles.example.invalid",
+    "steps": [
+      "For each permitted delivery origin, confirm the scheme, host and port independently before entering the approval list.",
+      "Inspect each flagged endpoint position in the saved response and stop the handoff until unexpected origins or malformed entries are resolved."
+    ]
+  },
+  "epub-spine-manifest-reference-review": {
+    "field": "capture",
+    "sample": "{\"count\":4,\"findings\":[[2,\"missing-target\",[]],[3,\"ambiguous-target\",[2,3]],[4,\"missing-idref\",[]]]}",
+    "steps": [
+      "Select the final EPUB export, or extract its package document from that same export for the local review.",
+      "Compare flagged spine and manifest positions with the package source and stop handoff until unintended reference problems are resolved."
+    ]
+  },
+  "mp4-elst-leading-empty-edit-review": {
+    "field": "entries",
+    "sample": "segment_duration\tmedia_time\tmedia_rate\n3000\t-1\t1.0\n5000\t24000\t1.0",
+    "steps": [
+      "Save the final delivery file and identify the intended track before opening its metadata, keeping the matching edit list and timescales together.",
+      "If every entry is empty, stop before reporting a media start; compare the declared gap with the intended timeline rather than with playback alone."
+    ]
+  },
+  "epub-opf-cover-declaration-review": {
+    "field": "capture",
+    "sample": "{\"positions\":[1],\"nonImage\":[],\"status\":\"resolved\",\"target\":2}",
+    "steps": [
+      "Select the final EPUB export, or extract its package document from that same version for the local review.",
+      "Resolve unintended declaration differences and missing members before handoff, then inspect the actual cover image separately."
+    ]
+  },
+  "utf8-txt-hidden-character-locator": {
+    "field": "text",
+    "sample": "The team reached an agreement after the call.\nSet the unit to the low-power mode.\nRecord the approv​ed setting.",
+    "steps": [
+      "Prepare the final text handoff from the same revision as the source document, and retain an untouched copy for comparison.",
+      "Inspect each flagged position in context; preserve intentional formatting and resolve unexplained characters before delivery."
+    ]
+  },
+  "web-manifest-share-target-file-field-check": {
+    "field": "expectedField",
+    "sample": "file",
+    "steps": [
+      "Copy the full manifest from the release under review, then enter the exact file field name read by the receiver without changing its spelling.",
+      "Trace any reported positions back to the manifest and resolve mismatches or repeated names before testing the receiver separately."
+    ]
+  },
+  "web-manifest-open-with-extension-drift": {
+    "field": "picker",
+    "sample": ".csv,.html,text/plain",
+    "steps": [
+      "Copy the manifest from the release being checked and the picker accept value from the same app version, preserving each extension.",
+      "Review the extensions found on only one side against the intended import behavior, then test registration and opening separately."
+    ]
+  },
+  "epub-overlay-duration-total-tieout": {
+    "field": "parts",
+    "sample": "14.25\n21.00",
+    "steps": [
+      "Gather the package duration and each overlay document duration from the same export and convert them to seconds before entry.",
+      "Trace any total discrepancy to the source declarations and investigate anchor mismatches separately before handing off the audiobook."
+    ]
+  },
+  "web-manifest-launch-handler-drift-review": {
+    "field": "supports",
+    "sample": "navigate-existing",
+    "steps": [
+      "Collect the saved manifest and the deployed manifest for the same app, then enter the modes supported by the browser version under review.",
+      "Compare the selected modes with the intended upgrade behavior and test an installed copy separately before drawing conclusions about launches."
+    ]
+  },
+  "epub-primary-identifier-batch-collision-review": {
+    "field": "rows",
+    "sample": "publication_key\tprimary_identifier\nfictional-edition-A\turn:uuid:11111111-1111-4111-8111-111111111111\nfictional-edition-A\turn:uuid:11111111-1111-4111-8111-111111111111\nfictional-edition-B\turn:uuid:11111111-1111-4111-8111-111111111111\nfictional-edition-C\turn:uuid:22222222-2222-4222-8222-222222222222\nfictional-edition-C\turn:uuid:33333333-3333-4333-8333-333333333333",
+    "steps": [
+      "Gather the publication keys and resolved primary identifier values for all editions in the same delivery batch.",
+      "Trace each reported line group to the source records and resolve unintended reuse or variation before changing catalog entries."
+    ]
+  },
+  "zip-dos-modified-time-readback": {
+    "field": "date",
+    "sample": "0x5981",
+    "steps": [
+      "Select one archive member in a ZIP inspector and copy its packed modification date and time words from the same record.",
+      "Compare the decoded local time with the expected handoff record and investigate a mismatch before relying on it."
+    ]
+  },
+  "purchase-uom-net-receipt-review": {
+    "field": "rows",
+    "sample": "event\tqty\tbase_per_unit\nbill\t1\t10\ndebit\t5\t1\nreceipt\t0\t1",
+    "steps": [
+      "Gather the billed line and related quantity credits, accepted receipts and returns; verify that each document belongs to the same purchase line.",
+      "Stop and investigate if credits exceed the bill or returns exceed receipts; otherwise trace any remaining quantity gap to the source documents."
+    ]
+  },
+  "opc-relationships-sidecar-path": {
+    "field": "source",
+    "sample": "/ppt/slides/slide1.xml",
+    "steps": [
+      "Choose the source part from the final Office package inventory, or use the package root when checking package relationships.",
+      "Compare the computed member name with the archive listing and investigate any unexpected absence before inspecting relationships."
+    ]
+  },
+  "opc-internal-target-part-readback": {
+    "field": "target",
+    "sample": "../media/image1.png",
+    "steps": [
+      "Collect the source part name and internal target from the same package relationship, plus the candidate member from its archive listing.",
+      "Compare the resolved part with the listed member and investigate a mismatch before treating the relationship as located."
+    ]
+  },
+  "opc-content-type-precedence-review": {
+    "field": "map",
+    "sample": "Default xml application/xml\nOverride /word/document.xml application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+    "steps": [
+      "Choose the part from the final package and transcribe its content type defaults and overrides into the requested row format.",
+      "Compare the declared type with the intended part and inspect the payload separately before accepting the handoff."
+    ]
+  },
+  "flac-vorbis-comment-block-review": {
+    "field": "capture",
+    "sample": "[[0,34],[4,8],[1,9],[4,39]]",
+    "steps": [
+      "Choose the native FLAC export you need to hand off and keep an unchanged copy before opening it for the header check.",
+      "If the report lists more than one comment block, stop the handoff and investigate which tags the receiving software selects."
+    ]
+  },
+  "xlsx-shared-string-index-bounds": {
+    "field": "rows",
+    "sample": "B2 0\nB3 6\nB4 7",
+    "steps": [
+      "From the same workbook export, count the shared string entries and collect the cell references and indices for one worksheet.",
+      "Trace each out of bounds cell back to the worksheet and shared string table before repairing or re-exporting the workbook."
+    ]
+  },
+  "purchase-receipt-pack-label-quantity-review": {
+    "field": "packs",
+    "sample": "observed_pack_qty\tprinted_label_qty\n1000\t1000\n1000\t900\n1000\t1100\n300\t300",
+    "steps": [
+      "Keep a separate way to trace each worksheet row back to its physical container while recording observed and printed quantities.",
+      "Inspect every flagged row against its container before labeling or put away, even if the receipt and printed totals agree."
+    ]
+  },
+  "xlsx-sheet-dimension-bounds-review": {
+    "field": "ref",
+    "sample": "A1:D12",
+    "steps": [
+      "From the same worksheet export, copy its dimension reference and collect the cell references you want to compare.",
+      "Inspect any outside cells in the worksheet source and check the full used range before changing the advertised dimension."
+    ]
+  },
+  "zip-filename-utf8-flag-review": {
+    "field": "capture",
+    "sample": "{\"entries\":1,\"issues\":[[1,\"unmarked_utf8_candidate\"]],\"fictional\":true}",
+    "steps": [
+      "Select the actual archive intended for delivery, rather than a screenshot or a list of names displayed by an archive viewer.",
+      "Use the entry numbers in the findings to locate suspect headers in the source export; stop and confirm the intended encoding before repacking."
+    ]
+  },
+  "ifc-revision-globalid-inventory-review": {
+    "field": "before",
+    "sample": "authoring_key,ifc_entity,global_id,expected_revision_state\nA,IfcWall,0000000000000000000001,unchanged\nB,IfcSlab,0000000000000000000002,unchanged\nC,IfcWall,0000000000000000000003,unconfirmed\nD,IfcDoor,0000000000000000000004,unchanged",
+    "steps": [
+      "Prepare inventories for the same selected scope in both revisions, using independently confirmed authoring keys rather than GlobalIds as the pairing key.",
+      "Investigate flagged row positions against the revision register; do not treat a one-sided row as proof of deletion or a stable pair as proof of complete models."
+    ]
+  },
+  "webvtt-track-inline-timestamp-review": {
+    "field": "source",
+    "sample": "WEBVTT\n\n00:01.000 --> 00:03.400\n<00:01.000>Ready <00:01.650>now\n\n00:05.000 --> 00:08.000\nHold <00:06.800> steady\nthen <00:06.200> go",
+    "steps": [
+      "Keep the final exported track unchanged, including cue boundaries and line breaks, before opening it for the review.",
+      "Trace each reported line and UTF16 column to the original track; stop before delivery if a timestamp cannot be reconciled with the cue timing."
+    ]
+  },
+  "webvtt-style-block-boundary-review": {
+    "field": "source",
+    "sample": "WEBVTT\n\nSTYLE\n\n::cue { color: yellow; }\n\n00:00.000 --> 00:02.000\nWelcome",
+    "steps": [
+      "Keep an unchanged copy of the exported track and preserve its blank lines when selecting or pasting the file for review.",
+      "Trace each reported line to that same export and resolve unintended block breaks before separately checking the styles in a player."
+    ]
+  },
+  "quote-csv-source-collision-review": {
+    "field": "source",
+    "sample": "book-author",
+    "steps": [
+      "Gather the quotes and source details from one export, then choose the identity rule used to organize your collection.",
+      "Trace flagged line ranges back to the untouched export and resolve missing source details before deciding how to handle repeated wording."
+    ]
+  },
+  "woo-media-attachment-reregistration-review": {
+    "field": "before",
+    "sample": "attachment_id\tattached_file\n91001\tmedia/demo/aa/lamp.png\n91002\tmedia/demo/bb/lamp.png\n91003\tmedia/demo/shelf.png",
+    "steps": [
+      "Keep both snapshots unchanged and retain their row order so reported line numbers remain traceable to the source.",
+      "For each flagged filename, compare the candidate originals and their usage before deciding whether any attachment needs action."
+    ]
+  },
+  "csv-search-alias-target-drift-review": {
+    "field": "before",
+    "sample": "namespace,alias,target_id\ncountry-XZ,DEMO7,SRC-001\ncountry-XZ,OLD,SRC-004\ncountry-XZ,SHIFT,SRC-010\ncountry-XZ,STAY,SRC-008",
+    "steps": [
+      "Prepare two exports covering the same namespaces and preserve their original alias and target text for comparison.",
+      "Trace each reported position to its source export and resolve missing or competing targets before changing a search mapping."
+    ]
+  },
+  "woo-csv-variation-parent-preflight": {
+    "field": "csv",
+    "sample": "ID,Type,SKU,Parent,Name\n41,variable,DEMO-COAT,,Coat\n,variation,DEMO-COAT-BLUE,id:41,Blue with an in-file parent\n,variation,DEMO-COAT-BLANK,,Missing parent\n,\"virtual, variation\",DEMO-SHOE-RED,DEMO-SHOE,Parent appears later\n,variation,DEMO-OTHER-child,DEMO-NOT-IN-FILE,Store lookup needed\n,simple,DEMO-SIMPLE,,Simple product\n,variation,DEMO-BAD-TYPE,DEMO-SIMPLE,Nonvariable candidate\n,variable,DEMO-SHOE,,Shoe",
+    "steps": [
+      "Keep an unchanged copy of the export and retain the intended import row order when preparing the file for review.",
+      "Trace each reported line to the original export; stop before import until later candidates and unverified store references are resolved."
+    ]
+  },
+  "ustar-path-field-split-review": {
+    "field": "path",
+    "sample": "edition-2026/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png",
+    "steps": [
+      "Copy the exact relative member path from the delivery inventory, preserving its spelling and Unicode characters without adding the archive root.",
+      "If no split fits, stop before creating a plain ustar archive and confirm whether the recipient accepts pax or requires a shorter path."
+    ]
+  },
+  "openapi-security-requirement-alternatives": {
+    "field": "req",
+    "sample": "[{\"oauth\":[\"read\"],\"key\":[]},{\"session\":[]},{}]",
+    "steps": [
+      "Copy the effective security list for one operation, using its own declaration when present; enter only scheme names already verified with their scopes.",
+      "Check each covered alternative against the declaration; stop before treating this preview as authentication or a scope check."
+    ]
+  },
+  "http-entity-tag-precondition-order": {
+    "field": "data",
+    "sample": "{\n  \"method\": \"GET\",\n  \"exists\": true,\n  \"tag\": \"\\\"r5\\\"\",\n  \"ifMatch\": \"\\\"r4\\\"\",\n  \"ifNoneMatch\": \"W/\\\"r5\\\"\"\n}",
+    "steps": [
+      "Record the request method and captured entity tag conditions alongside the existence and tag of the selected representation.",
+      "Trace the first reported stop to the request conditions; check dates, ranges and normal request handling separately before predicting a response."
+    ]
+  },
+  "gettext-po-source-duplicate-key-review": {
+    "field": "source",
+    "sample": "msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\nmsgctxt \"menu\"\nmsgid \"\"\n\"Open\"\nmsgstr \"Ouvrir\"\n\nmsgctxt \"\"\nmsgid \"Open\"\nmsgstr \"Ouvert\"\n\n#~ msgctxt \"archive\"\n#~ msgid \"Open\"\n#~ msgstr \"Ancien\"\n\nmsgctxt \"menu\"\nmsgid \"Open\"\nmsgstr \"Afficher\"",
+    "steps": [
+      "Choose the original PO from the affected build before a catalog reader merges duplicate message keys.",
+      "Open both reported source lines and reconcile the context and message text before rebuilding the catalog."
+    ]
+  },
+  "pdf-extracted-txt-line-order-review": {
+    "field": "approved",
+    "sample": "Pick up the blue map.\nMeet at the west gate.\nCheck in with Marta.\nPick up the green map.\nMeet at the east gate.\nCheck in with Daniel.",
+    "steps": [
+      "Prepare the approved reading order from the source revision and the delivered extraction from that same revision as separate text files.",
+      "If coverage differs, resolve missing or extra lines first; then inspect any order changes against the source pages before accepting the handoff."
+    ]
+  },
+  "srt-ass-alignment-marker-review": {
+    "field": "srt",
+    "sample": "1\n00:00:01,000 --> 00:00:02,000\n{\\an8}Sample first line.\n{\\an8}Sample second line.\n\n2\n00:00:03,000 --> 00:00:04,000\n{\\an7\\i1}Fictional combined marker.\n\n3\n00:00:05,000 --> 00:00:06,000\nPlain fictional caption.",
+    "steps": [
+      "Export a UTF-8 SRT from the version you plan to deliver, retaining its alignment markers for inspection.",
+      "Compare reported positions with the source and target player; stop if a combined marker needs interpretation before editing."
+    ]
+  },
+  "csvw-string-null-default-preview": {
+    "field": "value",
+    "sample": "\"\"",
+    "steps": [
+      "Enter one parsed cell as a JSON string and supply the effective null markers, default and required setting for its column.",
+      "Compare the semantic value and required finding with the intended column rule; resolve any mismatch before importing the data."
+    ]
+  },
+  "xlsx-defined-name-scope-review": {
+    "field": "current",
+    "sample": "{\"sheets\":[\"FictionalArchive\",\"FictionalOrders\"],\"names\":[[\"Qty\",\"1\"],[\"Qty\",null],[\"Tax\",null],[\"Broken\",\"2\"]],\"example\":true}",
+    "steps": [
+      "Keep the workbook from before migration and the resulting workbook as separate files, then load each into its matching input.",
+      "Investigate absent scopes against the sheet names in both versions; a renamed sheet can appear as a removed scope and a new one."
+    ]
+  },
+  "epub-package-identifier-reference-readback": {
+    "field": "ref",
+    "sample": "pub-id",
+    "steps": [
+      "Open the extracted OPF locally, or copy its identifier reference and identifier IDs in source order, retaining their exact case.",
+      "Trace any reported line to the source and check other IDs separately; one reference match does not prove every identifier ID is unique."
+    ]
+  },
+  "vcard-kind-member-rule-review": {
+    "field": "count",
+    "sample": "2",
+    "steps": [
+      "For one card, count the MEMBER properties and enter its declared KIND, leaving the kind field blank if the property is absent.",
+      "If the result flags MEMBER under a non-group kind, check the original card before import; this review does not verify member identities."
+    ]
+  },
+  "vcard-pid-source-map-coverage-review": {
+    "field": "pids",
+    "sample": "[\"3.1\",\"4.2\",\"5\"]",
+    "steps": [
+      "From one card, enter each PID as a separate string and extract only the numeric source identifier from each CLIENTPIDMAP entry.",
+      "Review each unmapped compound PID against the source list; a PID without a dot has no source identifier to check here."
+    ]
+  },
+  "ical-timed-exclusive-end-local-day-review": {
+    "field": "start",
+    "sample": "2026-12-07T04:30:00Z",
+    "steps": [
+      "Enter resolved start and exclusive end timestamps with seconds and a known offset, then choose the calendar display time zone.",
+      "Compare the last included local date with the end boundary date; check the original interval if the dates differ before handing off."
+    ]
+  },
+  "ical-nominal-duration-dst-readback": {
+    "field": "start",
+    "sample": "2025-03-29T09:00:00Z",
+    "steps": [
+      "Enter the resolved start with seconds and a known offset, a positive whole day or week duration, and the calendar zone.",
+      "Compare the nominal and fixed ends; if the target clock time is skipped or repeated, stop and check the importer policy."
+    ]
+  },
+  "jcard-property-group-placement-review": {
+    "field": "rows",
+    "sample": "[[\"item1.tel\",{},\"uri\",\"tel:+1-555-0100\"],[\"email\",{\"group\":[\"work\"]},\"text\",\"pat@example.invalid\"]]",
+    "steps": [
+      "From one complete jCard, paste only the second element (the property list), keeping its square brackets and preserving the original property names and parameters.",
+      "Review each finding against the original property; if a prefixed name already has a group parameter, resolve the conflict before changing it."
+    ]
+  },
+  "odoo-vendor-price-tier-date-overlap": {
+    "field": "source",
+    "sample": "rule_key\tvendor_key\tproduct_scope\tcompany_scope\tuom\tmin_qty\tdate_start\tdate_end\nR1\tV1\tvariant-01\tC1\tEach\t001.00\t2026-03-01\t2026-03-31\nR2\tV1\tvariant-01\tC1\tEach\t1\t2026-03-31\t2026-04-30\nR3\tV1\tvariant-01\tC1\tEach\t1\t2026-05-01\t\nR4\tV1\tvariant-01\tC1\tEach\t10\t\t\nR5\tV1\tvariant-01\tC2\tEach\t1\t\t\nR6\tV2\tvariant-01\tC1\tEach\t1\t\t2026-02-28\nR7\tV2\tvariant-01\tC1\tEach\t1\t2026-02-01\t2026-02-02",
+    "steps": [
+      "Keep the normalized vendor list in its original row order and retain the same saved copy when sharing the position-only findings.",
+      "Use each reported line number to locate its rule in that copy, then inspect the whole affected tier before resolving overlapping dates."
     ]
   }
 }
