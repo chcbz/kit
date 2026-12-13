@@ -60,6 +60,8 @@ const {chromium}=require(process.argv[2]||'playwright'),base='https://kit.chcbz.
    const csv=await download(p.locator('#download-filtered'));
    assert.equal(csv.trim().split('\n').length,2);
    assert.match(csv,/"3","3".*2000 ms\. 2 prior cues still active/);
+   for(const output of [csv,await p.innerText('#rows')])
+     assert.match(output,/These 3 cues overlap for 1000 ms/);
    assert.doesNotMatch(csv,/Keep watching|Go now|Wait\.|private\.srt/);
    assert.equal(await p.evaluate(()=>window.realRuns),0);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

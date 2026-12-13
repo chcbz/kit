@@ -255,13 +255,21 @@ test('prior active counts match pairwise intersections for tied, touching, inval
  for(let trial=0;trial<128;trial++){
   const cues=Array.from({length:30},(_,i)=>({block:i+1,start:draw(),end:draw()}));
   const raw=cues.map(c=>blk(c.block,tick(c.start),tick(c.end))).join('\n\n');
-  const actual=q.check(raw).rows.filter(r=>r.rule==='Time overlap').map(r=>[r.block,r.priorActive]);
+  const actual=q.check(raw).rows.filter(r=>r.rule==='Time overlap').map(r=>[r.block,r.priorActive,r.sharedMs]);
   const expected=[];
   for(const c of cues){
    if(c.end<=c.start)continue;
    const active=cues.filter(x=>x.end>c.start&&(x.start<c.start||(x.start===c.start&&x.block<c.block)));
-   if(active.length)expected.push([c.block,active.length]);
+   if(active.length)expected.push([c.block,active.length,1000*(Math.min(c.end,...active.map(x=>x.end))-c.start)]);
   }
   a.deepEqual(actual,expected);
  }
+});
+
+test('a later brief fourth cue does not shorten the initial three-cue interval',()=>{
+ const raw=[[0,10],[1,9],[2,8],[3,4]].map(([s,e],i)=>blk(i+1,tick(s),tick(e))).join('\n\n');
+ const rows=q.check(raw).rows.filter(r=>r.rule==='Time overlap');
+ a.deepEqual(rows.map(r=>r.sharedMs),[8000,6000,1000]);
+ a.match(rows[1].note,/These 3 cues overlap for 6000 ms/);
+ a.match(rows[2].note,/These 4 cues overlap for 1000 ms/);
 });

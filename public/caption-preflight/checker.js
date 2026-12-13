@@ -181,20 +181,38 @@ const CaptionPreflight = (() => {
       if(end>start && total*1000>speed*(end-start)) flag('Fast reading',total+' characters / '+((end-start)/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
     }
     cues.sort((a,b)=>a.start-b.start||a.block-b.block);
-    // End times at this start are already inactive. Positive durations
-    // guarantee every expired end belongs to an earlier start. Count prior
-    // blocks in start/file order without materializing all overlapping pairs.
-    const ends=cues.map(c=>c.end).sort((a,b)=>a-b);
-    let latest,expired=0;
-    for(const [i,cue] of cues.entries()){
-      while(ends[expired]<=cue.start)expired++;
+    // A min-heap of active end times. A later, shorter cue must not
+    // shorten the interval shared by the cues already on screen.
+    const ends=[];
+    let latest;
+    for(const cue of cues){
+      while(ends.length && ends[0]<=cue.start){
+        const last=ends.pop();
+        if(!ends.length)break;
+        let i=0;
+        while(i*2+1<ends.length){
+          let child=i*2+1;
+          if(child+1<ends.length && ends[child+1]<ends[child])child++;
+          if(ends[child]>=last)break;
+          ends[i]=ends[child];i=child;
+        }
+        ends[i]=last;
+      }
+      const priorActive=ends.length;
+      let slot=ends.length;
+      while(slot>0){
+        const parent=(slot-1)>>1;
+        if(ends[parent]<=cue.end)break;
+        ends[slot]=ends[parent];slot=parent;
+      }
+      ends[slot]=cue.end;
       if(latest){
         const gap=cue.start-latest.end;
         if(gap<0){
-          const priorActive=i-expired;
+          const sharedMs=ends[0]-cue.start;
           const note='Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.';
-          rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',priorActive,
-            note:priorActive>1?note+' '+priorActive+' prior cues still active at this start.':note});
+          rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',priorActive,sharedMs,
+            note:priorActive>1?note+' '+priorActive+' prior cues still active at this start. These '+(priorActive+1)+' cues overlap for '+sharedMs+' ms.':note});
         }
         else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',gapMs:gap,note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
       }
