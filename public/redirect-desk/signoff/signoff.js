@@ -227,14 +227,33 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
         pasted.focus();
       });
     }
+    const format = el('paste-format');
+    function pasteMap(text) {
+      if (!format || format.value === 'csv') return text;
+      const separator = format.value === 'tabs' ? '\t' : ';';
+      if (!text.split(/[\r\n]/u, 1)[0].includes(separator))
+        throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
+      const cells = RedirectQA.records(text, separator);
+      if (!cells.length || cells[0].length < 2)
+        throw Error('Cannot split the header. Check the paste format and include both redirect columns.');
+      // Lossless internal CSV only. Export sanitization would change source values.
+      const quote = value => /[",\r\n]/u.test(value) ? '"' + value.replace(/"/gu, '""') + '"' : value;
+      return cells.map((row,i) => {
+        if (row.length !== cells[0].length && !(row.length === 1 && row[0] === ''))
+          throw Error('Pasted record '+(i+1)+' has '+row.length+' fields; expected '+cells[0].length+'. Check the selection and separator.');
+        return row.map(quote).join(',');
+      }).join('\n');
+    }
     const updatePaste = () => { pasteButton.disabled = !pasted.value.trim(); };
-    pasted.addEventListener('input', () => {
+    const invalidatePaste = () => {
       if (fromPaste) {
         clear();
-        el('status').textContent = 'CSV text changed. Run the check again for this version.';
+        el('status').textContent = 'Text or paste format changed. Run the check again for this version.';
       }
       updatePaste();
-    });
+    };
+    pasted.addEventListener('input', invalidatePaste);
+    format?.addEventListener('change', invalidatePaste);
     window.addEventListener('pageshow', updatePaste);
     updatePaste();
     pasteButton.addEventListener('click', event => {
@@ -246,10 +265,15 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       try {
         if (text.length > 2 * 1024 * 1024 || new Blob([text]).size > 2 * 1024 * 1024)
           throw Error('Pasted CSV is too large. Use at most 2 MiB of UTF-8 text.');
-        const example = RedirectQA.isExample(text, RedirectSignoff.sample);
-        run(text, example);
+        const map = pasteMap(text);
+        const example = RedirectQA.isExample(map, RedirectSignoff.sample);
+        run(map, example);
         recordInput(example, event.isTrusted);
-      } catch (error) { inputError(error); }
+      } catch (error) {
+        inputError(error);
+        const hint = {REDIRECT_TAB_HEADER:'Spreadsheet cells (tabs)', REDIRECT_SEMICOLON_HEADER:'CSV (semicolons)'}[error.code];
+        if (format && hint) el('status').textContent = 'Choose “'+hint+'” in Paste format, then check again. No need to replace separators inside URLs.';
+      }
       fromPaste = true;
       (rows.length ? el('preview-title') : el('status')).focus();
     });

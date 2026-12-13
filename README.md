@@ -14,6 +14,7 @@
 ## Try a worked example
 
 - [Test whether a point lies on a GeoJSON bbox edge](https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/). Compare latitudes `1e-7` and `101e-9` without rounding. This checks declared bounds, not polygon containment.
+- [Resolve competing targets for one Shopify URL](https://kit.chcbz.net/redirect-desk/signoff/#run-title). Copy the header and rows from Excel or Google Sheets, choose **Spreadsheet cells (tabs)**, and download one question per conflicting path. The decision sheet is not an import file.
 - [Find many old URLs pointing to one Shopify destination](https://kit.chcbz.net/redirect-desk/check.html#shared-help). Compare a homepage fallback with a product consolidation. Download a worksheet for recording the reason for each move, not for importing redirects.
 - [Review a Shopify redirect CSV before migration](https://kit.chcbz.net/redirect-desk/sample-review.html#review-scope). Start with a fictional nine-row map, see the difference between a file finding and a merchant decision, then choose the free local checker or see what the optional manual review covers. Neither checks live HTTP responses.
 - [Share a CSV importer error without sharing the data](https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff). Use the unchanged fictional CSV to trace original line 2404 to the record spanning lines 2403–2405, then share the position without cell values or filenames.
