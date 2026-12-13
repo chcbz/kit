@@ -747,7 +747,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/localization-export-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/gettext-po-source-duplicate-key-review/':'2026-12-07',
   'https://kit.chcbz.net/collections/commerce/dispatch-receipt-cutoff-proof.html':'2026-12-07',
-  'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-10',
+  'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-13',
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-08',
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-13',
   'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-13',
