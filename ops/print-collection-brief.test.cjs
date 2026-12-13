@@ -61,3 +61,8 @@ test('requested-size preview separates exact aspect and fill PPI and exposes pos
  ]);
  assert.doesNotMatch(JSON.stringify(data),/20\.32|sameShape|fillAt300|Private/);
 });
+test('report uses physical starting lines and fixed flags even with missing sizes and multiline labels',()=>{
+ const parsed=api.summarize(head+'\n"=private\nlabel",2400,3000,8,10,in\n\nB,200,200,,,\nC,2999,3000,10,10,in');
+ assert.equal(api.reportCsv(parsed),'csv_start_line,aspect_ratio,fill_300_ppi\r\n2,exact,meets\r\n5,no_size,not_checked\r\n6,crop_or_borders,below\r\n');
+ assert.throws(()=>api.reportCsv({...parsed,lines:['=private']}),/Invalid CSV line/);
+});

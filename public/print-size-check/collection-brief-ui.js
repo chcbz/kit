@@ -7,11 +7,23 @@
  const fallback=document.getElementById('collection-brief-fallback');
  const overLimit=document.getElementById('collection-over-limit');
  if(!api||!file||!status||!button||!preview||!rows||!review||!textBox||!fallback||!overLimit)return;
- let current=0,data=null;
+ const download=document.getElementById('collection-fit-download');
+ const totals=document.getElementById('collection-fit-totals');
+ let current=0,data=null,report='';
+ if(download)download.addEventListener('click',()=>{
+  if(!report)return;
+  const url=URL.createObjectURL(new Blob([report],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;link.download='print-size-findings.csv';
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+ });
  file.disabled=false;
  file.addEventListener('change',async()=>{
   const now=++current,pick=file.files?.[0];data=null;button.disabled=true;
-  preview.hidden=true;rows.replaceChildren();
+  preview.hidden=true;rows.replaceChildren();report='';
+  if(download)download.disabled=true;
+  if(totals)totals.textContent='';
   textBox.value='';review.hidden=true;fallback.hidden=true;overLimit.hidden=true;
   if(!pick){status.textContent='No worksheet selected.';return;}
   status.textContent='Reading the worksheet locally…';
@@ -20,7 +32,8 @@
    const bytes=await pick.arrayBuffer();
    if(now!==current)return;
    const text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-   const {count,data:brief,exampleRows,preview:findings}=api.summarize(text);
+   const parsed=api.summarize(text);
+   const {count,data:brief,exampleRows,preview:findings}=parsed;
    const summary=brief?api.format(brief):count+' artworks checked locally. The US$15 pilot covers up to 10 artworks; this worksheet can’t be carried into an inquiry.';
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
    for(const {line,sameShape,fillAt300} of findings){
@@ -28,6 +41,13 @@
     row.textContent='CSV line '+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
     rows.append(row);
+   }
+   if(findings.length&&download&&totals){
+    report=api.reportCsv(parsed);
+    const crop=findings.filter(f=>!f.sameShape).length,low=findings.filter(f=>!f.fillAt300).length;
+    totals.textContent='Sizes checked: '+findings.length+' of '+count+'. Crop or borders: '+crop+
+     '. Below 300 PPI when filling: '+low+'. Both flags can apply to one row.';
+    download.disabled=false;
    }
    preview.hidden=findings.length===0;
    if(brief&&!exampleRows){

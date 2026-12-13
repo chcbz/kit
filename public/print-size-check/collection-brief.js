@@ -36,7 +36,7 @@
    error.code='COLLECTION_LIMIT';
    throw error;
   }
-  const w=[],h=[],seen=new Set(),units=new Set(),preview=[];
+  const w=[],h=[],seen=new Set(),units=new Set(),preview=[],lines=[];
   const decimalSize=s=>delimiter===';'?s.replace(',','.'):s;
   const printSize=s=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(s)&&Number(s)>0;
   const thousandths=s=>{const [whole,fraction='']=s.split('.');return Number(whole)*1000+Number(fraction.padEnd(3,'0'));};
@@ -54,10 +54,10 @@
      preview.push({line:n,sameShape:+px*height===+py*width,
       fillAt300:+px*inch>=width*300&&+py*inch>=height*300});
     }
-    seen.add(label);w.push(+px);h.push(+py);
+    lines.push(n);seen.add(label);w.push(+px);h.push(+py);
   }
   return {count:body.length,data:body.length<=pilotLimit?{count:body.length,minW:Math.min(...w),maxW:Math.max(...w),minH:Math.min(...h),maxH:Math.max(...h),
-   in:units.has('in'),cm:units.has('cm')}:null,exampleRows:[...seen].filter(label=>exampleLabels.has(label)).length,preview};
+   in:units.has('in'),cm:units.has('cm')}:null,exampleRows:[...seen].filter(label=>exampleLabels.has(label)).length,preview,lines};
  }
  function format(d){
   if(!d||!Number.isInteger(d.count)||d.count<1||d.count>pilotLimit||![d.minW,d.maxW,d.minH,d.maxH].every(validPixel)||
@@ -69,7 +69,17 @@
    'Source width: '+range(d.minW,d.maxW)+' px; source height: '+range(d.minH,d.maxH)+' px. '+
    (units.length?'Requested print units: '+units.join(' and ')+'.':'Requested print units not yet specified.');
  }
- const api={key,summarize,format};
+ function reportCsv({lines,preview}){
+  const findings=new Map(preview.map(item=>[item.line,item]));
+  const records=lines.map(line=>{
+   if(!Number.isSafeInteger(line)||line<2)throw Error('Invalid CSV line.');
+   const item=findings.get(line);
+   if(!item)return line+',no_size,not_checked';
+   return [line,item.sameShape?'exact':'crop_or_borders',item.fillAt300?'meets':'below'].join(',');
+  });
+  return ['csv_start_line,aspect_ratio,fill_300_ppi',...records].join('\r\n')+'\r\n';
+ }
+ const api={key,summarize,format,reportCsv};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
  else globalThis.KitPrintCollectionBrief=api;
 })();
