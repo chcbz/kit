@@ -17,7 +17,8 @@ function projectRuntime(source,toolId,nextId,ranges){
     if(b<=a)throw Error('Runtime boundaries are out of order for '+toolId+': '+first);
     return source.slice(a,b);
   }
-  const definition=between("  {id:'"+toolId+"',","  {id:'"+nextId+"',")
+  const endMarker=typeof nextId==='string'?"  {id:'"+nextId+"',":nextId.marker;
+  const definition=between("  {id:'"+toolId+"',",endMarker)
     .trim().replace(/,$/,'');
   return "(() => {\n'use strict';\n"+ranges.map(([first,last])=>between(first,last)).join('')+
     'globalThis.KitPack = [\n'+definition+'\n];\n})();\n';
@@ -46,4 +47,37 @@ function catalogCaptureRuntime(source){
   ]);
 }
 
-module.exports={id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};
+// Each export comparison has its own examples and issue codes. Only the
+// dialect, exact-key join and small field helpers are shared across pages.
+const identifier='csv-identifier-roundtrip-review';
+const negative='csv-negative-apostrophe-roundtrip-review';
+const multiline='csv-multiline-field-roundtrip-review';
+const edge='csv-field-edge-space-roundtrip-review';
+const csvCommon=[
+  ['const rfc=','const frag='],
+  ['const f=','function uint('],
+  ['function dialect(','const mixedSeparators='],
+  ['const csvSampleMatch=','const depotRows='],
+];
+const pairedCommon=[
+  ...csvCommon,
+  ['const identifierIssues=','const digitIdentifier='],
+  ['function pairCsvExports(','function sharedIdentifierHeadings('],
+];
+const roundtripRuntimes={
+  [identifier]:['csv-id',source=>projectRuntime(source,identifier,negative,[
+    ...csvCommon,['const identifierBefore=','const multilineBefore='],
+  ])],
+  [negative]:['csv-negative',source=>projectRuntime(source,negative,{marker:'  recordEndingTool,'},[
+    ...pairedCommon,['const negativeBefore=','const amountFormatLabels='],
+  ])],
+  [multiline]:['csv-multiline',source=>projectRuntime(source,multiline,{marker:'  amountScaleTool,'},[
+    ...pairedCommon,['const multilineBefore=','const edgeBefore='],
+  ])],
+  [edge]:['csv-edge',source=>projectRuntime(source,edge,'csv-logical-record-width-review',[
+    ...pairedCommon,['const edgeBefore=','const amountScaleFixture='],
+    ['const edgeAfter=','const negativeBefore='],
+  ])],
+};
+
+module.exports={roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};

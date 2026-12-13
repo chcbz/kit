@@ -2,8 +2,9 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),{gzipSync}=require('node:zlib');
 const ROOT=path.resolve(__dirname,'..'), OUT=process.env.KIT_PORTAL_OUT || path.join(ROOT,'public');
 const addStockVarianceExport=require('../operations/stock-count/install-export.cjs');
-const {id:csvHeaderId,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime}=require('./csv-header-runtime.cjs');
+const {roundtripRuntimes,id:csvHeaderId,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime}=require('./csv-header-runtime.cjs');
 const csvRuntimes={
+  ...roundtripRuntimes,
   [csvHeaderId]: ['csv-header',csvHeaderRuntime],
   [catalogCaptureId]: ['catalog-capture',catalogCaptureRuntime],
 };
