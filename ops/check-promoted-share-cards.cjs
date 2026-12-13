@@ -75,7 +75,7 @@ const targets=[
   });
   for(const [id,c] of Object.entries(cards)){
    await demo.context().setOffline(false);
-   await demo.goto(origin+'/tools/'+id+'/#example');
+   await demo.goto(origin+'/tools/'+id+'/#'+c.fragment);
    await demo.context().setOffline(true);
    await demo.locator('#tool-run').click();
    assert.ok((await demo.locator('#tool-output').inputValue()).includes(c.proof),id);
