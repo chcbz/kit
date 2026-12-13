@@ -10,7 +10,7 @@ for(const slug of fs.readdirSync(tools)){
  if(!fs.existsSync(file))continue;
  const html=fs.readFileSync(file,'utf8');
  assert.doesNotMatch(html,/<textarea[^>]*\smaxlength=/i,slug+' still clips pasted text');
- assert.doesNotMatch(html,/<input [^>]*data-field=[^>]* maxlength=/i,slug+' clips a single line');
+ assert.doesNotMatch(html,/<input [^>]*\bmaxlength=/i,slug+' clips a single line');
  const limits=Array.from(html.matchAll(/<(input|textarea) [^>]*data-kit-text-limit="(\d+)"/g));
  if(limits.some(([,kind,n])=>(!process.env.KIT_CHECK_SINGLE_LINE||kind==='input')&&
     (!process.env.KIT_CHECK_SHORT_LIMITS||Number(n)<50000)))candidates.push(slug);
