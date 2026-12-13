@@ -78,6 +78,10 @@
   if(!q||q.length>360)return '';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
+  if(/\b(?:pdf|pdfinfo)\b/.test(q)&&/\bbleed(?:box)?\b|出血/.test(q)&&
+     /(?:\b|\d)(?:mm|pt|millimet(?:er|re)s?|points?)\b|毫米/.test(q)&&
+     !/\b(?:proof|compare|preset|a2)\b|样稿|对比|预设/.test(q))
+   return 'tools/pdf-production-box-audit';
   if(/\bjson\b/.test(q)&&!/\b(?:decimal|float|exponent|schema)\b|小数|浮点|指数/.test(q)&&
      (/\b900719925474099[123]\b/.test(q)||
       (/\b(?:integers?|bigint|int64|long ids?|(?:big|large|long) numbers?)\b|大整数|长整型|长数字|长编号/.test(q)&&

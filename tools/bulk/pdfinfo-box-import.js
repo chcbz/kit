@@ -55,9 +55,20 @@
    return (points/1000000n).toString()+(decimals?'.'+decimals:'');
   }).join(',');
  }
+ // Inputs here are canonical point strings produced by edgeReview, not form text.
+ function displayMillimeters(points){
+  const negative=points.startsWith('-');
+  const [whole,frac='']=(negative?points.slice(1):points).split('.');
+  const microPt=BigInt(whole+frac.padEnd(6,'0'));
+  if(!microPt)return '0 mm';
+  const scaled=microPt*127n; // 1 pt = 127/360 mm
+  if(scaled<360000n)return negative?'between -0.001 and 0 mm':'<0.001 mm';
+  const milliMm=(scaled+180000n)/360000n;
+  return '≈ '+(negative?'-':'')+(milliMm/1000n)+'.'+String(milliMm%1000n).padStart(3,'0')+' mm';
+ }
  if(typeof module!=='undefined'&&module.exports){
   module.exports=parse;module.exports.readPage=readPage;module.exports.commandForPage=commandForPage;
-  module.exports.minimumFromMillimeters=minimumFromMillimeters;return;
+  module.exports.minimumFromMillimeters=minimumFromMillimeters;module.exports.displayMillimeters=displayMillimeters;return;
  }
  const el=id=>document.getElementById(id);
  const mm=el('pdfinfo-minimum-mm'),apply=el('pdfinfo-apply-mm'),mmStatus=el('pdfinfo-mm-status');
@@ -116,10 +127,10 @@
    const row=document.createElement('li'),label=document.createElement('strong');
    label.textContent=edge+': ';
    const reasons=[];
-   if(shortfall!=='0')reasons.push(shortfall+' pt below minimum');
+   if(shortfall!=='0')reasons.push(shortfall+' pt below minimum ('+displayMillimeters(shortfall)+')');
    if(pastMedia!=='0')reasons.push('BleedBox extends '+pastMedia+' pt past MediaBox');
    if(pastBleed!=='0')reasons.push('TrimBox extends '+pastBleed+' pt past BleedBox');
-   row.append(label,clearance+' pt clearance / '+minimum+' pt required. '+(reasons.length?'Review: '+reasons.join('; ')+'.':'Meets entered limits.'));
+   row.append(label,clearance+' pt clearance ('+displayMillimeters(clearance)+') / '+minimum+' pt required ('+displayMillimeters(minimum)+'). '+(reasons.length?'Review: '+reasons.join('; ')+'.':'Meets entered limits.'));
    entries.append(row);
   }
  });

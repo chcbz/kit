@@ -7,6 +7,7 @@ const cases=[
  ['print','tools/geojson-antimeridian-bbox-readback',['split GeoJSON bbox at the antimeridian','split dateline bounding box for API search'],['GeoJSON 跨日界线 拆分边界框','bbox 跨日期变更线 拆成两个范围']],
  ['commerce','tools/csv-identifier-roundtrip-review',['Excel scientific notation CSV','CSV scientific notation IDs','Excel changed my long ID','Excel 15 digit limit'],['Excel 长编号变成科学计数法','Excel 超过15位变成0','CSV 科学计数法']],
  ['commerce','tools/json-binary64-integer-precision-review',['JSON.parse changes large numbers','JSON.parse rounds long IDs','JSON integer precision loss','JSON.parse 9007199254740993'],['JSON.parse 大整数精度丢失','JSON 长整型丢失精度','JSON 长数字被舍入']],
+ ['print','tools/pdf-production-box-audit',['PDF bleed 3mm','Is 8.5 pt enough for 3 mm of PDF bleed','pdfinfo BleedBox in millimetres'],['PDF 出血 3毫米','PDF 8.5pt 出血够不够','pdfinfo 出血框 毫米']],
  ['media','caption-preflight',['SRT blinking between captions','SRT touching cues vs short gaps'],['SRT 字幕闪烁 短间隙','字幕时间轴 0 毫秒间隙']]
 ];
 (async()=>{
@@ -50,7 +51,7 @@ const cases=[
     ['JSON schema integer rounding',cases[4][1]],
     ['JSON.parse syntax error',cases[4][1]],
     ['CSV integer precision loss',cases[4][1]],
-    ['video flickering during export',cases[5][1]]
+    ['video flickering during export',cases[6][1]]
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);

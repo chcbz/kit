@@ -56,6 +56,8 @@ const origin='https://kit.chcbz.net';
   assert.match(await page.locator('#pdfinfo-page-source').textContent(),/page 7/);
   assert.ok(await csv.isHidden());
   await run.click();
+  const top=page.locator('#pdf-box-edge-preview li').last();
+  assert.match(await top.innerText(),/7 pt clearance \(≈ 2\.469 mm\).*8\.503938 pt required \(≈ 3\.000 mm\).*1\.503938 pt below minimum \(≈ 0\.531 mm\)/);
   const [file]=await Promise.all([page.waitForEvent('download'),csv.click()]);
   assert.equal(file.suggestedFilename(),'pdf-page-7-box-edge-review.csv');
   assert.match(await fs.readFile(await file.path(),'utf8'),/Top,7,8\.503938,1\.503938,yes,yes,yes,7\r\n$/);

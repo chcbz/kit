@@ -49,3 +49,17 @@ test('mm minimums convert exactly when possible and never round a minimum down',
  assert.throws(()=>convert('4000000'),/10,000,000 pt limit/);
  assert.match(tool.run({...parse(output),minimum:convert('0,3,3,3')}),/Below minimum: Top$/);
 });
+
+test('metric preview never hides a nonzero shortfall or changes the pass threshold',()=>{
+ const mm=parse.displayMillimeters;
+ assert.equal(mm('0'),'0 mm');
+ assert.equal(mm('72'),'≈ 25.400 mm');
+ assert.equal(mm('8.5'),'≈ 2.999 mm');
+ assert.equal(mm('-9'),'≈ -3.175 mm');
+ assert.equal(mm('-0.000001'),'between -0.001 and 0 mm');
+ const check=top=>tool.edgeReview({media:'0,0,100,100',bleed:'0,0,100,'+top,trim:'10,10,90,90',minimum:parse.minimumFromMillimeters('3')})[3];
+ const short=check('98.503937'),pass=check('98.503938');
+ assert.equal(mm(short.clearance),mm(pass.clearance));
+ assert.equal(mm(short.shortfall),'<0.001 mm');
+ assert.equal(pass.shortfall,'0');
+});

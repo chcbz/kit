@@ -576,7 +576,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/':'2026-12-12',
   'https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html':'2026-12-12',
   'https://kit.chcbz.net/tools/clip-subtitle-extract/':'2026-12-10',
-  'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-10',
+  'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-13',
   'https://kit.chcbz.net/tools/perfect-bind-cover-spine/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-10',
