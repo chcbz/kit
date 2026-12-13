@@ -542,6 +542,8 @@
     try {
       const ref = new URL(document.referrer);
       if (ref.protocol === 'https:' && ref.origin === 'https://github.com') observedEntry = 'github_origin';
+      else if (id === 'geojson-antimeridian-bbox-readback' && ref.protocol === 'https:' &&
+               ref.origin === 'https://stacindex.org') observedEntry = 'stac_index_origin';
       else if (id === 'gltf-required-extension-receiver-check' && ref.protocol === 'https:' &&
                ref.origin === 'https://ecosystem.khronos.org') observedEntry = 'khronos_origin';
     } catch (_) { /* Empty/stripped referrer is unclassified. */ }

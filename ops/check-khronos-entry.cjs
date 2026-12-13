@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path');
 const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
+const bbox='geojson-antimeridian-bbox-readback',stac='https://stacindex.org/private-ref?data=private-ref';
 const glb='gltf-required-extension-receiver-check',csv='csv-record-physical-line-locator',guide='csv-blank-record-guide';
 const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
 (async()=>{
@@ -34,7 +35,14 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
    const frame=await (await el.elementHandle()).contentFrame();
    const events=()=>frame.evaluate(()=>window.dataLayer.filter(e=>e[0]==='event').map(e=>[e[1],e[2]]));
    await frame.waitForFunction(()=>window.dataLayer?.some(e=>e[0]==='event'));
-   if(action==='run'){
+   if(action==='run'&&id===bbox){
+    await page.click('[data-kit-demo=bboxEdge]');
+    await page.fill('#f-bbox','[179.5,-17,-179.5,-16.5]');
+    await page.fill('#f-point','[-179.75,-16.75]');
+    await page.click('#tool-run');
+    assert.match(await page.inputValue('#tool-output'),/Longitude span: 1°/);
+    await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'));
+   }else if(action==='run'){
     await page.selectOption('#meshopt-support','both');
     await page.fill('#f-manifest',JSON.stringify({asset:{version:'2.0',generator:'PRIVATE_INPUT'},extensionsUsed:['KHR_mesh_quantization']}));
     await page.fill('#f-support','-');
@@ -43,6 +51,8 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
     await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'));
    }
    if(action==='demo')await page.click('[data-kit-demo=pandasError]');
+   if(action==='bboxDemo')await page.click('[data-kit-demo=bboxEdge]');
+   if(id!==bbox)await page.evaluate(({relay,id})=>document.querySelector('iframe.kit-analytics-frame').contentWindow.postMessage(['kit-ga-v1',id,'kit_tool_run','stac_index_origin'],relay),{relay,id});
    if(id!==glb)await page.evaluate(({relay,id})=>document.querySelector('iframe.kit-analytics-frame').contentWindow.postMessage(['kit-ga-v1',id,'kit_tool_run','khronos_origin'],relay),{relay,id});
    await page.waitForTimeout(120);
    assert.deepEqual(await events(),(action==='run'?['page_view','kit_tool_run']:['page_view']).map(e=>[e,{
@@ -55,6 +65,13 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
    for(const [id,h] of [[csv,'#pandas-parser-error'],[guide,'#pandas-line-three'],[glb,'#three-loader']])await check(id,h,source,null,'baseline');
    return;
   }
+  await check(bbox,'#split-bbox',stac,'stac_index_origin','run');
+  await check(bbox,'#split-bbox',stac,'stac_index_origin','bboxDemo');
+  await check(bbox,'#split-bbox','https://github.com/','github_origin');
+  for(const ref of ['',source,'https://stacindex.org.invalid/','https://stacindex.org:8443/','http://stacindex.org/','https://other.stacindex.org/'])await check(bbox,'#split-bbox',ref);
+  await check(bbox,'?via=stac_index_origin#split-bbox',stac,null,'omit');
+  for(const mode of ['gpc','dnt','deny'])await check(bbox,'#split-bbox',stac,null,mode);
+  await check(glb,'',stac);
   await check(glb,'',source,'khronos_origin','run');
   await check(glb,'#three-loader','https://github.com/','github_origin');
   await check(glb,'#meshopt-names',source,'khronos_origin');
@@ -63,6 +80,6 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
   for(const ref of ['','https://ecosystem.khronos.org.invalid/','https://ecosystem.khronos.org:8443/','http://ecosystem.khronos.org/','https://khronos.org/'])await check(glb,'',ref);
   for(const h of ['#three-loader-extra','?via=khronos_origin','#private-ref'])await check(glb,h,source,null,'omit');
   for(const mode of ['gpc','dnt','deny'])await check(glb,'',source,null,mode);
-  console.log('Khronos origin limited to GLB; exact anchors, demo exclusion, run, false origins and opt-outs passed. Collector stubbed.');
+  console.log('STAC Index limited to bbox, Khronos origin limited to GLB; exact anchors, demo exclusion, run, false origins and opt-outs passed. Collector stubbed.');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
