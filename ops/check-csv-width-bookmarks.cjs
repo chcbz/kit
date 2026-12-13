@@ -51,6 +51,13 @@ const marker='private-fixture';
     assert.ok(!JSON.stringify(rows).includes(marker));
    }finally{await p.close();}
   }
+  const guide=site+'/collections/commerce/csv-blank-records-pandas.html';
+  await check(guide,'#fastcsv-line-numbers',{ref:'https://github.com/'+marker,github:true});
+  await check(guide,'#source-field-counts');
+  await check(guide,'#missing-final-field');
+  await check(guide,'?private=1#fastcsv-line-numbers',{reject:true});
+  await check(guide,'#private',{reject:true});
+  for(const deny of ['stored','dnt','gpc'])await check(guide,'#fastcsv-line-numbers',{deny,reject:true});
   await check(width,'#width-file',{run:true});
   const ref='https://github.com/org/'+marker+'?q='+marker;
   await check(width,'',{ref,github:true,run:true});

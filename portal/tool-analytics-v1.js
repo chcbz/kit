@@ -204,6 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
+    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#source-field-counts','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
@@ -508,7 +509,7 @@
   } catch (_) { return; }
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
-  const githubLandings = ['caption-preflight','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
+  const githubLandings = ['caption-preflight','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
