@@ -63,6 +63,20 @@ for engine in ("c", "python"):
     except pd.errors.ParserError as exc:
         print(engine, str(exc).strip())</code></pre>
   <p><a href="/tools/csv-record-physical-line-locator/#pandas-parser-error">Compare physical line 3 with source record 3</a> before editing. The extra field is on the last line, not inside the quoted note. This example does not establish a numbering rule for other engines, skipped rows or comments.</p>
+  <h3>Why does Go report line 4 for the same file?</h3>
+  <p>Using the same four lines with the default Go 1.18 <code>encoding/csv</code> reader gives <code>record on line 4: wrong number of fields</code>. Here the line number is the physical start of the last record. <a href="/tools/csv-record-physical-line-locator/#go-csv-field-count">Run the Go lookup</a> and compare it with the pandas example. Both point to the same extra field.</p>
+  <pre style="max-width:100%;overflow:auto" tabindex="0" aria-label="Reproduce the Go field count diagnostic"><code>package main
+
+import ("encoding/csv"; "fmt"; "strings")
+
+func main() {
+    source := `day,notes
+1,"top
+bottom"
+2,done,extra`
+    _, err := csv.NewReader(strings.NewReader(source)).ReadAll()
+    fmt.Println(err)
+}</code></pre>
   <h2 id="source-field-counts">pandas ParserError: which source lines have too many fields?</h2>
   <p>If an importer says “Expected 3 fields” but you cannot find the original row, count the fields in each complete CSV record. A quoted line break can make one record occupy two editor lines. <a href="https://github.com/pandas-dev/pandas/issues/61838">One pandas report</a> describes needing the source position when a custom repair cannot decide what to do.</p>
   <ol>

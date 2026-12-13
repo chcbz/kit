@@ -161,8 +161,10 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const pair=/^([0-9]{1,7})$/i.exec(lookup);
   const diagnostic=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?Expected [0-9]{1,7} fields? in line ([0-9]{1,7}), saw [0-9]{1,7}\.?$/i.exec(lookup);
   const fastCsv=/^Record ([0-9]{1,7}) has [0-9]{1,7} fields?, but first record had [0-9]{1,7} fields?\.?$/i.exec(lookup);
+  // Go encoding/csv ErrFieldCount identifies the physical start of the record.
+  const goWidth=/^record on line ([0-9]{1,7}): wrong number of fields$/.exec(lookup);
   const compare=pair||diagnostic||fastCsv;
-  const queries=compare?['line='+compare[1],'record='+compare[1]]:
+  const queries=goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
     lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
   const positions=queries.map(query=>{
@@ -2872,6 +2874,7 @@ globalThis.KitPack=[
    messageFixture:messageLocatorSample,rustFixture:rustLocatorSample,excelSeparatorFixture:lineLocatorExcelSample,
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
    quickDemos:{
+     goFieldCount:{data:lineLocatorSample+',extra',where:'record on line 4: wrong number of fields',delimiter:'comma',firstOriginalLine:''},
      pandasError:{data:lineLocatorSample+',extra',where:'pandas.errors.ParserError: Error tokenizing data. C error: Expected 2 fields in line 3, saw 3',delimiter:'comma',firstOriginalLine:''},
      fastOriginal:{data:blankRecordSample,where:'6',delimiter:'comma',firstOriginalLine:''},
      fastExtra:{data:blankRecordSample.replace('\n,\n','\n,,extra\n'),where:'Record 6 has 3 fields, but first record had 2 fields',delimiter:'comma',firstOriginalLine:''},
