@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-F/kCXo1zJ4YJr4OyZURbkK/dFFlr60lwEtai47ITgnE='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Fpp6vngWMHVNxqdzboxkiQA7C73DzTfVSX9CiN5r004='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -220,7 +220,7 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   el('offerLink').href = '/inquire/?tool=redirect-desk' + (pilotFits ? '' : '&purpose=custom-quote');
   el('offer-scope').textContent = pilotFits ? 'This file fits the CSV completeness and count limits for a one-map file review.'
     : 'Outside the US$19 pilot: '+reasons.join('; ')+'.';
-  el('summary').textContent = name + ' · ' + count + ' records · ' + affected + ' flagged · ' + errors + ' error findings · ' + (issues.length - errors) + ' review findings.';
+  el('summary').textContent = name + ' · ' + count + (count===1?' record · ':' records · ') + affected + ' flagged · ' + errors + ' error findings · ' + (issues.length - errors) + ' review findings.';
   const counts=new Map();
   for(const item of issues) counts.set(item.rule,(counts.get(item.rule)||0)+1);
   el('by-rule').replaceChildren(new Option('All findings ('+issues.length+')',''));
@@ -261,27 +261,30 @@ el('file').onchange = async event => {
     }
   } catch (e) {
     if(id!==turn)return;
-    const sep={REDIRECT_TAB_HEADER:'tabs',REDIRECT_SEMICOLON_HEADER:'semi'}[e.code];
-    if(sep){
-      const label=sep==='tabs'?'tabs':'semicolons';
-      e.message='The headers use '+label+'. Check locally without changing the file, or export a comma CSV for Shopify.';
-      retryFile.textContent='Check with '+label;
-      retryFile.hidden=false;
-      retryFile.onclick=click=>{
-        if(id!==turn)return;
-        reset();
-        try{
-          const map=RedirectSignoff.pasteMap(input,sep);
-          showFile(map,file.name,click,true,' · '+label+' (export commas for Shopify)');
-        }catch(err){
-          err.message=err.message.replace(/^Pasted record /,'File record ');
-          showError(err);
-        }
-      };
-    }
-    showError(e,document.activeElement===inputFocus);
+    fileProblem(e,input,file.name,id,document.activeElement===inputFocus);
   }
 };
+function fileProblem(e,input,name,id,focus){
+  const sep={REDIRECT_TAB_HEADER:'tabs',REDIRECT_SEMICOLON_HEADER:'semi'}[e.code];
+  if(sep){
+    const label=sep==='tabs'?'tabs':'semicolons';
+    e.message='The headers use '+label+'. Check locally without changing the file, or export a comma CSV for Shopify.';
+    retryFile.textContent='Check with '+label;
+    retryFile.hidden=false;
+    retryFile.onclick=click=>{
+      if(id!==turn)return;
+      reset();
+      try{
+        const map=RedirectSignoff.pasteMap(input,sep);
+        showFile(map,name,click,true,' · '+label+' (export commas for Shopify)');
+      }catch(err){
+        err.message=err.message.replace(/^Pasted record /,'File record ');
+        showError(err);
+      }
+    };
+  }
+  showError(e,focus);
+}
 const pasted=el('pasted-map'),checkPasted=el('check-pasted');
 const updatePaste=()=>{checkPasted.disabled=!pasted.value.trim();};
 const format=el('paste-format');
@@ -340,13 +343,14 @@ if (location.search === '?example=shopify-source-limits')
   show(RedirectQA.shopifyLimitsSample, 'Fictional Shopify source limits');
 if (location.search === '?example=dot-segments')
   show(dotExample, 'Fictional dot-segment example');
-if(location.search==='?example=semicolon-header'){
-  try{show('Redirect from;Redirect to\n/old-rug;/products/rug','Fictional delimiter example');}
-  catch(e){showError(e);}
-}
-if(location.search==='?example=tab-header'){
-  try{show('Redirect from\tRedirect to\n/old-rug\t/products/rug','Fictional TSV example');}
-  catch(e){showError(e);}
+if(location.search==='?example=semicolon-header'||location.search==='?example=tab-header'){
+  const sep=location.search==='?example=tab-header'?'\t':';';
+  const input=oneRowExample.replaceAll(',',sep);
+  try{show(input,'Fictional delimiter example');}
+  catch(e){
+    fileProblem(e,input,'example.csv',turn,true);
+    el('notice').textContent='Example: '+el('notice').textContent;
+  }
 }
 if(location.hash==='#csv-format-help')el('csv-format-help').open=true;
 if(location.search==='?example=query-split')show(RedirectQA.querySplitSample,'Fictional query split');
