@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Python csv.reader: three records, but only one column</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator</guid>
+      <pubDate>Sun, 13 Dec 2026 20:56:20 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Swap commas and semicolons in a two-line quoted header. Both settings return three records in the default reader, but only one preserves all three columns. Compare the field counts, line numbers and strict-mode behavior.</description>
+    </item>
+    <item>
       <title>One bad CSV row: why pandas says line 3 and Go says line 4</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-line-three</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-line-three</guid>

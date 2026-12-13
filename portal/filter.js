@@ -93,7 +93,12 @@
  const placementAngle=q=>q.length<=360&&/\b(?:kicad|pcb)\b/.test(q)&&
    /\b(?:rotation|angle|placement)\b|旋转|贴装|角度/.test(q)&&
    /\b(?:359 (?:to )?1|across (?:zero|0)|wrap around|wraparound|shortest (?:turn|angle)|rotation tolerance)\b|跨零|跨过零|359 ?到 ?1|旋转容差/.test(q);
+ const quotedSeparator=q=>q.length<=280&&/\bcsv\b/.test(q)&&
+  /\b(?:quoted|quotes?|multiline|multi line)\b|引号|跨行/.test(q)&&
+  /\b(?:delimiter|separator|semicolon|semicolons)\b|分号|分隔符/.test(q)&&
+  /\b(?:headings?|headers?|fields?|cells?|notes?|column names?)\b|表头|字段|单元格|列名/.test(q);
  function importSymptom(q){
+  if(quotedSeparator(q))return 'csv-logical-record-width-review';
   if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
   if(goCsvWidth(q)||fastCsvPosition(q))return 'csv-record-physical-line-locator';
   if(!q||q.length>360)return '';
@@ -320,9 +325,11 @@
   ['/collections/commerce/csv-blank-records-pandas.html#source-field-counts',
    'Compare reported CSV line numbers with the original records','核对 CSV 报错行号和原始记录（英文）',
    [],q=>!goCsvWidth(q)&&!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
+  ['/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator',
+   'Check separators inside a quoted multiline CSV header','排查 CSV 跨行表头里的分隔符误判（英文）',[],quotedSeparator],
   ['/collections/commerce/csv-blank-records-pandas.html#missing-final-field',
    'Check the separator and distinguish a missing field from an empty one','核对分隔符，区分缺列与空字段（英文）',
-   [],q=>importSymptom(q)==='csv-logical-record-width-review'],
+   [],q=>!quotedSeparator(q)&&importSymptom(q)==='csv-logical-record-width-review'],
   ['/tools/csv-bank-date-order-preflight/#impossible-date-evidence',
    'Check an impossible date against a valid control','用有效日期对照无效日期（英文）',
    [],q=>importSymptom(q)==='csv-bank-date-order-preflight'],

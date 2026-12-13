@@ -204,7 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
-    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
+    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html','#scope','#listing','#listing-handoff','#worksheet-template','#worksheet-brief','#choose-guide-format','#delivery-readback','#buyer-download','#listing-ratio-label'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
@@ -418,7 +418,7 @@
       (id === 'csv-multiline-field-roundtrip-review' && location.hash === '#quoted-bare-cr') ||
       (id === 'csv-bank-date-order-preflight' && location.hash === '#impossible-date-evidence') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
-      (id === 'csv-logical-record-width-review' && location.hash === '#compare-separators' && (!location.search || entry === 'kit_csv_guide')) ||
+      (id === 'csv-logical-record-width-review' && ['#compare-separators','#quoted-delimiter'].includes(location.hash) && (!location.search || entry === 'kit_csv_guide')) ||
       (id === 'csv-record-physical-line-locator' && ['#pandas-parser-error','#go-csv-field-count','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
