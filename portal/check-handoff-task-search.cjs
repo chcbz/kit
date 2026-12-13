@@ -1,0 +1,54 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net';
+const cases=[
+ ['commerce','tools/excel-date-system-serial-readback',['convert Excel date serial from 1900 to 1904','Excel keep same date different serial'],['Excel 1900 转 1904 序号','Excel 保持日期不变 转换序列号']],
+ ['commerce','tools/csv-saved-mapping-header-review',['CSV two columns mapped to the same target','saved CSV mapping ambiguous source column'],['CSV 多列映射到同一目标','CSV 保存的映射 表头重复']],
+ ['print','tools/geojson-antimeridian-bbox-readback',['split GeoJSON bbox at the antimeridian','split dateline bounding box for API search'],['GeoJSON 跨日界线 拆分边界框','bbox 跨日期变更线 拆成两个范围']],
+ ['media','caption-preflight',['SRT blinking between captions','SRT touching cues vs short gaps'],['SRT 字幕闪烁 短间隙','字幕时间轴 0 毫秒间隙']]
+];
+(async()=>{
+ const b=await chromium.launch({executablePath:process.argv[3]});
+ try{
+ const p=await b.newPage({viewport:{width:320,height:680},serviceWorkers:'block'});p.setDefaultTimeout(6000);
+ await p.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
+ const sent=[],miss=[];
+ await p.route('**/*',r=>{
+  const u=new URL(r.request().url());sent.push(u.pathname);
+  if(u.origin!==origin||r.request().method()!=='GET'||u.pathname.startsWith('/api/'))return r.abort();
+  if(process.env.KIT_FILTER&&u.pathname==='/portal-assets/filter.js')return r.fulfill({path:process.env.KIT_FILTER});
+  return r.continue()
+ });
+ let n=0;
+ for(const prefix of ['/','/zh/'])for(const section of ['','commerce','print','media']){
+  const route=prefix+(section?'collections/'+section+'/':'');
+  await p.context().setOffline(false);await p.goto(origin+route);await p.context().setOffline(true);
+  const before=sent.length;
+  const input=p.getByRole('searchbox');
+  for(const [category,slug,en,zh] of cases){
+   if(section&&section!==category)continue;
+   for(const query of (prefix==='/'?en:zh)){
+    await input.fill(query);
+    const first=await p.locator('.grid [data-tool]:visible').evaluateAll(a=>a[0]?.dataset.tool||'none');
+    n++;if(first!==slug)miss.push([route,query,first]);
+   }
+  }
+  if(!section){
+   for(const [query,wrong] of [
+    ['Excel hardware serial number',cases[0][1]],
+    ['CSV duplicate header',cases[1][1]],
+    ['GeoJSON split line at antimeridian',cases[2][1]],
+    ['video flickering during export',cases[3][1]]
+   ]){
+    await input.fill(query);
+    assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);
+   }
+   await input.fill('FastCSV record number line number');
+   assert.equal(await p.locator('.grid [data-tool]:visible').first().getAttribute('data-tool'),'tools/csv-record-physical-line-locator');
+  }
+  assert.equal(sent.length,before);
+ }
+ console.log(n+' searches, '+miss.length+' misses',miss);
+ assert.deepEqual(miss,[]);
+ }finally{await b.close()}
+})().catch(e=>{console.error(e.message);process.exitCode=1});

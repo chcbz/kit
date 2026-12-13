@@ -72,6 +72,27 @@
    return 'csv-logical-record-width-review';
   return '';
  }
+ // Identify the task from a combination of domain and failure terms, not a
+ // single ambiguous word like "serial", "target" or "gap".
+ function taskPath(q){
+  if(!q||q.length>360)return '';
+  const csv=importSymptom(q);
+  if(csv)return 'tools/'+csv;
+  if(/\b(?:excel|xlsx)\b/.test(q)&&/\bserials?\b|序号|序列号/.test(q)&&
+     /\b(?:1900|1904|epoch|date system|same date)\b|日期系统|日期不变/.test(q))
+   return 'tools/excel-date-system-serial-readback';
+  if(/\bcsv\b/.test(q)&&/\b(?:mappings?|mapped)\b|映射/.test(q)&&
+     /\b(?:same (?:target|destination)|repeated target|ambiguous|missing (?:source|target)|duplicate (?:headers?|headings?|target))\b|同一目标|目标重复|表头重复|重复表头|缺少源列/.test(q))
+   return 'tools/csv-saved-mapping-header-review';
+  if(/\b(?:bbox|bounding box)\b|边界框/.test(q)&&
+     /\b(?:antimeridian|date ?line)\b|日界线|日期变更线/.test(q)&&
+     /\b(?:split|splitting|divide)\b|拆分|拆成|分割/.test(q))
+   return 'tools/geojson-antimeridian-bbox-readback';
+  if(/\bsrt\b|字幕/.test(q)&&
+     /\b(?:blink(?:s|ing)?|flicker(?:s|ing)?|touching cues|short (?:cue )?gaps?)\b|闪烁|短间隙|毫秒间隙/.test(q))
+   return 'caption-preflight';
+  return '';
+ }
  const guideMatches=[
   ['/collections/commerce/csv-blank-records-pandas.html#fastcsv-line-numbers',
    'Reproduce a FastCSV field-count error in Java','用 Java 复现 FastCSV 字段数报错（英文）',
@@ -399,10 +420,10 @@
    return 0;
   }
   const wordQuery=' '+query+' ';
-  const symptom=pathSearch?'':importSymptom(query);
+  const symptom=pathSearch?'':taskPath(query);
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
-   const task=symptom&&x.url==='/tools/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
+   const task=symptom&&x.url==='/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
    return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
   }).sort((a,b)=>b.score-a.score||a.index-b.index);
   if(!matches.length){showRemoteState(isEnglish?'No matches in other categories.':'其他分类也没有匹配的工具。');return 0;}
@@ -428,12 +449,12 @@
   localMatches=[];otherMatches=0;
   const wordQuery=' '+query+' ';
   const pathSearch=query.startsWith('/'),textSearch=query&&!pathSearch&&query!=='!';
-  const symptom=textSearch?importSymptom(query):'';
+  const symptom=textSearch?taskPath(query):'';
   for(const item of searchable){
    if(textSearch)prepareItem(item);
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
-   const task=symptom&&node.dataset.tool==='tools/'+symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
+   const task=symptom&&node.dataset.tool===symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
    const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
    if(outsideCategory&&matches)otherMatches++;
    if(!outsideCategory&&matches)localMatches.push(textSearch?{node,index:item.index,score:relevance(item,query,terms,task)}:item);
