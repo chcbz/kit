@@ -39,7 +39,7 @@ const RedirectSignoff = (() => {
     const table = [['Source CSV record','Old path','Proposed destination'], ...items];
     return '\uFEFF' + table.map(row => row.map(quote).join(',')).join('\r\n') + '\r\n';
   }
-  function otherFindings(issues) {
+  function otherFindings(issues, includePositions=false) {
     const byRule = new Map(), records = new Set();
     let count = 0;
     for (const {rule,record} of issues) {
@@ -49,7 +49,18 @@ const RedirectSignoff = (() => {
       if (!byRule.has(rule)) byRule.set(rule,new Set());
       byRule.get(rule).add(record);
     }
-    return {records:records.size,groups:[...byRule].map(([rule,ids])=>({rule,records:ids.size})),count};
+    const groups = [...byRule].map(([rule,ids]) => ({
+      rule, records:ids.size,
+      ...(includePositions ? {positions:[...ids].sort((a,b)=>a-b)} : {})
+    }));
+    return {records:records.size,groups,count};
+  }
+  function exportOtherPositions(groups) {
+    // Use checker-assigned rule names and record numbers only, never the detail or URL columns.
+    const pairs = groups.flatMap(({rule,positions})=>positions.map(n=>[n,rule]));
+    pairs.sort((a,b)=>a[0]-b[0]);
+    const table = [['Source CSV record','Check outside merchant decisions'],...pairs];
+    return '\uFEFF' + table.map(row => row.map(quote).join(',')).join('\r\n') + '\r\n';
   }
   function draftQuestions(rows, first = 0, example = false) {
     // Keep each displayed field on one line, even when pasted CSV contains line breaks.
@@ -87,7 +98,7 @@ const RedirectSignoff = (() => {
       return row.map(quote).join(',');
     }).join('\n');
   }
-  return { pasteMap, group, exportCsv, exportSourceRecords, otherFindings, draftQuestions, sample, worksheetName };
+  return { pasteMap, group, exportCsv, exportSourceRecords, otherFindings, exportOtherPositions, draftQuestions, sample, worksheetName };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectSignoff;
@@ -102,10 +113,12 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     el('manual-copy').hidden = true;
     el('merchant-questions').value = '';
   }
+  let otherGroups = [];
   const retry = el('retry-separator');
   function clear() {
     if (retry) { retry.hidden = true; retry.onclick = null; }
     rows = [];
+    otherGroups = [];
     realInput = fromPaste = false;
     downloadName = '';
     el('output').hidden = true;
@@ -211,21 +224,23 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
       ? 'Paths needing a destination decision: ' + rows.length + '.'
       : 'No conflicting targets found in ' + checked.count + (checked.count === 1 ? ' record' : ' records') + ' by this check.';
     el('status').textContent = (example ? 'Fictional example. ' : '') + summary;
-    const other = RedirectSignoff.otherFindings(checked.issues);
+    const other = RedirectSignoff.otherFindings(checked.issues,true);
     el('live-check-followup').hidden = example || !checked.count || checked.issues.length > 0;
-    if (!example && other.count) {
+    if (other.count) {
       const count = other.count === 1 ? 'one other finding' : other.count + ' other findings';
       el('other-findings').textContent = 'The CSV has '+count+' across '+other.records+(other.records===1?' record.':' records.');
-      for (const {rule,records} of other.groups) {
+      otherGroups = other.groups;
+      for (const {rule,records,positions} of otherGroups) {
         const item = document.createElement('li');
-        item.textContent = rule+': '+records+(records===1?' record':' records');
+        item.textContent = rule+': '+records+(records===1?' record':' records')+
+          ' (No. '+positions.slice(0,12).join(', ')+(records>12?' … see CSV for all':'')+').';
         el('other-finding-types').append(item);
       }
       el('full-check-followup').hidden = false;
     }
     renderPreview();
     el('output').hidden = rows.length === 0;
-    el('example-next').hidden = !example || rows.length === 0;
+    el('example-next').hidden = !example || other.count > 0 || rows.length === 0;
     const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(checked.count, checked.issues);
     if (!example && affected) {
       const link = el('review-link');
@@ -314,6 +329,12 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     el('source').value = '';
     run(RedirectSignoff.sample, true);
   }
+  el('mixed-example')?.addEventListener('click',()=>{
+    latest++;
+    el('source').value = '';
+    run(RedirectQA.sample,true);
+    el('status').focus();
+  });
   el('example').addEventListener('click', runExample);
   el('example-use-own').addEventListener('click',()=>el('source').click());
   function downloadCsv(text, filename) {
@@ -324,6 +345,10 @@ if (typeof document !== 'undefined' && document.getElementById('choices')) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+  el('download-other-positions')?.addEventListener('click', () => {
+    if (!otherGroups.length) return;
+    downloadCsv(RedirectSignoff.exportOtherPositions(otherGroups),(realInput?'':'fictional-')+'redirect-check-positions.csv');
+  });
   el('download').addEventListener('click', () => {
     if (!rows.length) return;
     downloadCsv(RedirectSignoff.exportCsv(rows), downloadName);

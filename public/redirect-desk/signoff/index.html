@@ -23,7 +23,7 @@
   <script defer src="../preflight.js?v=worksheet-order1"></script>
   <script defer src="/kit-events.js?v=signoff-export1"></script>
   <script defer src="../review-scope.js?v=scope-reason1"></script>
-  <script defer src="signoff.js?v=separator-retry1"></script>
+  <script defer src="signoff.js?v=other-positions1"></script>
   <script defer src="/portal-assets/tool-analytics-v1.js?v=signoff-entry3"></script>
   <style>
     #start-paste{font:inherit;border:1px solid #195a43;color:#195a43;background:white;border-radius:.45rem;padding:.6rem 1rem;cursor:pointer}
@@ -71,7 +71,9 @@
     <div id="full-check-followup" hidden>
       <p id="other-findings"></p>
       <ul id="other-finding-types"></ul>
-      <p>These checks are separate from the merchant’s destination decisions. A record can appear under more than one type. <a href="../check.html">Open the full checker</a> and select the same CSV to see which records need work. The file is not passed between pages.</p>
+      <button type="button" id="download-other-positions">Download other checks (record numbers and rules only)</button>
+      <p>For the migration team, not the merchant: the header is record 1 of the selected file or pasted rows. A record can need several checks. This CSV excludes destination decisions, URLs and filenames. It is not an import file.</p>
+      <p>Need the actual paths and explanations? <a href="../check.html">Open the full checker</a> and select or paste the map again. Nothing is passed between pages.</p>
     </div>
     <p id="live-check-followup" hidden>No sign-off sheet is needed for this file. This check only reads the CSV; it doesn’t test your live redirects. <a href="../signoff-invite.html#live-check">Use the live verification worksheet before launch.</a></p>
     <div id="output" hidden>
@@ -122,9 +124,14 @@
     <p>Here the merchant confirms the product is still sold and chooses <code>/products/rug</code>. Compare the <a href="two-targets-approved-example.csv" download>completed approval sheet</a> with the <a href="two-targets-revised-example.csv" download>revised two-column map</a>. Only the map is in import format.</p>
     <p>Check the same approval against the <a href="../verify-signoff.html?example=rug-original" target="_blank" rel="noopener noreferrer">original conflict</a> and the <a href="../verify-signoff.html?example=rug-revised" target="_blank" rel="noopener noreferrer">revised map</a> (new tabs). A match confirms the file decision, not a working live redirect.</p>
   </section>
+  <section aria-labelledby="loop-and-conflict">
+    <h2 id="loop-and-conflict">Which redirect errors need a merchant decision?</h2>
+    <p>In this <a href="../example-map.csv" download>nine-row example</a>, records 6 and 7 need one decision about the rug. Keep the other four checks with the migration team: an extra hop at record 2, a loop at 4 and 5, and a repeated pair at 9. The header counts as record 1.</p>
+    <p><button type="button" id="mixed-example">Try a conflict and a loop together</button> Replaces the current preview with fictional rows. Compare the two downloads: only the merchant worksheet asks for a destination. The other checks list has no URLs.</p>
+  </section>
   <section aria-labelledby="optional-review-title" id="optional-review">
     <h2 id="optional-review-title">Optional: get a second pair of eyes</h2>
-    <p>The tool and both CSV downloads are free. The <a href="../#manual-review">optional US$19 pilot</a> covers one CSV with up to 500 records and 20 flagged records. You get a reviewed fix list that separates straightforward edits from decisions the merchant needs to make. This is file review only, not a live crawl or store access.</p>
+    <p>The tool and all CSV downloads are free. The <a href="../#manual-review">optional US$19 pilot</a> covers one CSV with up to 500 records and 20 flagged records. You get a reviewed fix list that separates straightforward edits from decisions the merchant needs to make. This is file review only, not a live crawl or store access.</p>
     <p><a href="../sample-review.html#review-scope">See a fictional review packet</a> or <a id="blank-review-inquiry" href="/inquire/?tool=redirect-desk">ask about a US$19 review</a>. The inquiry starts blank: no CSV, redirect paths or counts are carried over. No charge or booking happens on this page. Above either limit, use the separate quote option after running the checker.</p>
   </section>
   <footer><a href="../signoff-invite.html">See the merchant review workflow</a> · <a href="/inquire/?tool=redirect-desk&amp;purpose=feedback">Tell us what still takes time</a> · <a href="/privacy.html">Privacy</a></footer>

@@ -77,6 +77,41 @@ const origin='https://kit.chcbz.net',path='/redirect-desk/signoff/';
   assert.match(await p.innerText('#status'),/Fictional example/);
   assert(!(await p.innerText('#choices')).includes('/a,b'));
   assert.equal(await runs(),3);
+  await fmt.selectOption('csv');
+  const positions=p.locator('#download-other-positions');
+  await text.fill('Redirect from,Redirect to\n/a,/b\n/a,/c\n/secret,/secret\n/r,/s\n/s,/r');await check();
+  assert.match(await p.innerText('#other-finding-types'),/Self redirect: 1 record .No. 4.*\nRedirect loop: 2 records .No. 5, 6/);
+  const [list]=await Promise.all([p.waitForEvent('download'),positions.press('Enter')]);
+  assert.equal(list.suggestedFilename(),'redirect-check-positions.csv');
+  assert.equal(fs.readFileSync(await list.path(),'utf8'),'\uFEFF"Source CSV record","Check outside merchant decisions"\r\n"4","Self redirect"\r\n"5","Redirect loop"\r\n"6","Redirect loop"\r\n');
+  assert.equal(await runs(),4);
+  await text.fill('changed');assert(await positions.isHidden());
+  // A real path uses the browser file chooser protocol; synthetic buffer change events are untrusted.
+  const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'kit-positions-'));
+  const local=dir+'/private-shop.csv';
+  fs.writeFileSync(local,'Redirect from,Redirect to\n'+Array.from({length:15},(_,n)=>'/p'+n+',/p'+n).join('\n'));
+  try{await p.locator('#source').setInputFiles(local);await positions.waitFor();}
+  finally{fs.unlinkSync(local);fs.rmdirSync(dir);}
+  assert(await p.isHidden('#output'));
+  assert.match(await p.innerText('#other-finding-types'),/12, 13 … see CSV for all/);
+  const [more]=await Promise.all([p.waitForEvent('download'),positions.click()]);
+  const all=fs.readFileSync(await more.path(),'utf8');
+  assert.equal(all.trim().split('\r\n').length,16);
+  assert.match(all,/"16","Self redirect"/);
+  assert.doesNotMatch(more.suggestedFilename()+all,/private|shop|\/p/);
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await runs(),5);
+  await p.click('#example');assert(await positions.isHidden());
+  assert.equal(await runs(),5);
+  await p.click('#mixed-example');
+  assert.match(await p.innerText('#status'),/Fictional example.*decision: 1/);
+  assert(await p.isHidden('#review-offer'));assert(await p.isHidden('#example-next'));
+  assert.match(await p.innerText('#choices'),/old-rug/);
+  const [demo]=await Promise.all([p.waitForEvent('download'),positions.click()]);
+  assert.equal(demo.suggestedFilename(),'fictional-redirect-check-positions.csv');
+  assert.deepEqual(fs.readFileSync(await demo.path(),'utf8').trim().split('\r\n').slice(1),
+    ['"2","Another hop"','"4","Redirect loop"','"5","Redirect loop"','"9","Duplicate pair"']);
+  assert.equal(await runs(),5);
   console.log('PASS offline spreadsheet paste, quoted fields, worksheet, stale state, wrong separator and example exclusion.');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

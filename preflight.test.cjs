@@ -273,3 +273,16 @@ test('independent Old path CSV detects missing records without implying approved
   assert.equal(strict.counts.different,1);
   assert.equal(strict.pathsOnly,undefined);
 });
+
+test('sign-off separates merchant decisions from URL-free migration team positions',()=>{
+  const s=require('./public/redirect-desk/signoff/signoff.js');
+  const issues=run('/old,/new\n/old,/alt\n/secret,/secret\n/p,https://example.org/private\n/p,https://example.org/private').issues;
+  const other=s.otherFindings(issues,true);
+  assert.equal(other.records,3);
+  assert.equal(other.count,4);
+  assert.equal(s.exportOtherPositions(other.groups),
+    '\uFEFF"Source CSV record","Check outside merchant decisions"\r\n'+
+    '"4","Self redirect"\r\n"5","Destination outside scope"\r\n'+
+    '"6","Destination outside scope"\r\n"6","Duplicate pair"\r\n');
+  assert.deepEqual(s.group(issues).map(r=>r.from),['/old']);
+});
