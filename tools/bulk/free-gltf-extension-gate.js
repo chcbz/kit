@@ -44,6 +44,11 @@
   const {used,required}=parse(text);
   return JSON.stringify({asset:{version:'2.0'},extensionsUsed:used,extensionsRequired:required},null,2);
  }
+ const meshopt=['EXT_meshopt_compression','KHR_meshopt_compression'];
+ function compareMeshopt(mode){
+  const supported=meshopt.filter(name=>mode==='both'||name.startsWith(mode+'_'));
+  return meshopt.map(name=>name.split('_')[0]+' variant: '+(supported.includes(name)?'all required names listed':'missing '+name)+'.').join(' ');
+ }
  function run({manifest,support}){
   const {used,required}=parse(manifest),s=trim(support);
   if(s.length>35000)throw Error('Limit the support list to 256 names.');
@@ -57,6 +62,11 @@
   if(undeclared.length)out.push('Declaration mismatch: required but absent from used: '+undeclared.join(', ')+'.');
   if(s){
    out.push('Required outside the supplied support list: '+(absent.join(', ')||'none')+'.');
+   for(const name of meshopt){
+    const other=meshopt.find(x=>x!==name);
+    if(absent.includes(name)&&known.has(other))
+     out.push('Name mismatch: '+other+' is listed, but does not declare support for '+name+'. Confirm the exact name with the receiver.');
+   }
    out.push('Optional outside the supplied support list: '+(optional.join(', ')||'none')+'.');
   }else out.push('Inventory only: no receiver support list provided.');
   return [...out,'Declaration check only, not a validator. Does not inspect fallback assets, decode geometry or textures, or confirm that a receiver can render the file.'].join('\n');
@@ -67,7 +77,7 @@
   zhDesc:'本地读取 GLB 或 glTF 的扩展声明，按接收端提供的清单区分未覆盖的必需和可选项，不加载网格或纹理。',
   evidence:['https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#specifying-extensions','https://github.com/awslabs/visual-asset-management-system/issues/924','https://github.com/f3d-app/f3d/issues/1707','https://github.com/rerun-io/rerun/issues/6365'],
   fields:[['manifest','glTF JSON extension declaration',example,'area'],['support','Confirmed receiver extensions, one per line','','area']],
-  control,readLocal,
+  control,readLocal,compareMeshopt,
   run,
   isFictionalRun({manifest}){return [example,control].includes(trim(manifest));},
   expected:run({manifest:example,support:''})

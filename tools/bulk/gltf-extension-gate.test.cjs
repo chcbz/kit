@@ -29,3 +29,16 @@ test('reject truncated chunks, changed file lengths and non-UTF8',async()=>{
  await A.rejects(t.readLocal(new Blob([bytes])),/first JSON chunk/);
  await A.rejects(t.readLocal(new Blob([Buffer.from([255,255,255,255])])),/UTF-8/);
 });
+test('meshopt comparison agrees with required-name checks for all four receivers',()=>{
+ const names=['EXT_meshopt_compression','KHR_meshopt_compression'];
+ for(const [mode,allowed] of [['EXT',[names[0]]],['KHR',[names[1]]],['neither',[]],['both',names]]){
+  const summary=t.compareMeshopt(mode);
+  for(const name of names){
+   const result=t.run({manifest:fake([name],[name]),support:allowed.join('\n')||'-'});
+   const missing=!allowed.includes(name);
+   A.ok(summary.includes(name.slice(0,3)+' variant: '+(missing?'missing '+name:'all required names listed')+'.'));
+   A.ok(result.includes('Required outside the supplied support list: '+(missing?name:'none')+'.'));
+   A.equal(result.includes('Name mismatch:'),missing&&allowed.length===1);
+  }
+ }
+});

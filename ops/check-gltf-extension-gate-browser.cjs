@@ -1,0 +1,59 @@
+'use strict';
+const A=require('node:assert/strict'),{chromium}=require(process.argv[2]||'playwright');
+const base='https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/';
+const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/e124e8d8d7330a5372bc2b4d00d39a4a9d7997ea/Models/BrainStem/';
+(async()=>{
+ const b=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const c=await b.newContext({viewport:{width:320,height:568}}),p=await c.newPage();
+  p.setDefaultTimeout(9000);
+  const load=async (url,name)=>{
+   const r=await c.request.get(url,{timeout:7500});A.equal(r.status(),200);
+   return {name,buffer:await r.body(),mimeType:'application/octet-stream'};
+  };
+  const [required,optional,ext,khr]=await Promise.all([
+   load(base+'fictional-draco-required.glb','required.glb'),load(base+'fictional-all-optional.glb','optional.glb'),
+   load(pinned+'glTF-Meshopt-EXT/BrainStem.gltf','EXT.gltf'),load(pinned+'glTF-Meshopt/BrainStem.gltf','KHR.gltf')
+  ]);
+  A.deepEqual(JSON.parse(ext.buffer).extensionsRequired,['KHR_mesh_quantization','EXT_meshopt_compression']);
+  A.deepEqual(JSON.parse(khr.buffer).extensionsRequired,['KHR_mesh_quantization','KHR_meshopt_compression']);
+  await c.route('**/*',r=>r.request().url().startsWith('https://kit.chcbz.net/')?r.continue():r.abort());
+  await p.goto(base+'#meshopt-names');
+  const file=p.locator('#glb-extension-file:enabled'),status=p.locator('#glb-extension-status'),out=p.locator('#tool-output');
+  await file.waitFor();
+  await p.locator('main[data-ga4]').evaluate(e=>{window.runs=0;e.addEventListener('kit:real-tool-run',()=>window.runs++);});
+  await c.setOffline(true);
+  const select=p.locator('#meshopt-support'),summary=p.locator('#meshopt-outcome');
+  await p.waitForFunction(()=>{const box=document.querySelector('#meshopt-support').getBoundingClientRect();return box.top>=0&&box.bottom<=innerHeight&&box.height>0;});
+  A.match(await summary.innerText(),/KHR variant: missing KHR_meshopt_compression/);
+  for(const [mode,missing] of [['KHR',1],['both',0],['neither',2],['EXT',1]]){
+   await select.selectOption(mode);
+   A.equal((await summary.innerText()).split('missing ').length-1,missing);
+   A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  }
+  A.equal(await p.evaluate(()=>window.runs),0);
+  const compare=async (f,allow)=>{
+   await file.setInputFiles(f);await status.filter({hasText:/declarations loaded/}).waitFor();
+   await p.locator('#f-support').fill(allow);
+   await p.locator('#tool-run').click();return out.inputValue();
+  };
+  A.match(await compare(required,'-'),/Required outside.*KHR_draco_mesh_compression/);
+  A.match(await compare(optional,'-'),/Required outside.*none/);
+  A.equal(await p.evaluate(()=>window.runs),0);
+  const allow='KHR_mesh_quantization\nEXT_meshopt_compression';
+  A.match(await compare(ext,allow),/Required outside.*none/);
+  A.match(await compare(khr,allow),/Required outside.*KHR_meshopt_compression/);
+  A.match(await out.inputValue(),/Name mismatch: EXT_meshopt_compression/);
+  const saved=await out.inputValue();
+  await select.selectOption('both');
+  A.equal(await out.inputValue(),saved);
+  A.equal(await p.locator('#f-support').inputValue(),allow);
+  A.equal(await p.evaluate(()=>window.runs),2);
+  await file.setInputFiles({...required,buffer:required.buffer.subarray(0,-1)});
+  await status.filter({hasText:/complete GLB/}).waitFor();
+  A.equal(await out.inputValue(),'');
+  A.equal(await p.locator('#f-manifest').inputValue(),'');
+  A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  console.log('Live 320px offline: required vs optional GLB, pinned BrainStem EXT/KHR declarations, stale output cleared, sample GA4 excluded.');
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -4,7 +4,7 @@
  const el=id=>document.getElementById(id),field=el('f-manifest'),input=el('glb-extension-file'),status=el('glb-extension-status'),run=el('tool-run');
  if(!tool||!field||!input||!run)return;
  let serial=0,writing=false;
- function cancel(){serial++;status.textContent='';}
+ function cancel(){serial++;run.disabled=false;status.textContent='';}
  for(const id of ['tool-example','tool-clear-example','tool-quick-example'])el(id)?.addEventListener('click',cancel);
  field.addEventListener('input',()=>{if(!writing)cancel();});
  const fill=text=>{writing=true;try{field.value=text;field.dispatchEvent(new Event('input',{bubbles:true}));}finally{writing=false;}};
@@ -21,4 +21,13 @@
   finally{if(!stale())run.disabled=false;}
  });
  input.disabled=false;
+ const receiver=el('meshopt-support');
+ if(receiver&&tool.compareMeshopt){
+  const refresh=()=>{el('meshopt-outcome').textContent=tool.compareMeshopt(receiver.value);};
+  // The independent example must not invalidate the saved file comparison.
+  for(const event of ['input','change'])receiver.addEventListener(event,e=>e.stopPropagation());
+  receiver.addEventListener('change',refresh);
+  refresh();
+  el('meshopt-comparison').hidden=false;
+ }
 })();
