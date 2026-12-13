@@ -1025,6 +1025,11 @@ globalThis.KitPack=[
    evidence:['https://developers.google.com/search/docs/specialty/international/localized-versions','https://github.com/GSA/px-benefit-finder/issues/1032','https://github.com/wagtail/guide/issues/525'],
    fields:[['urls','Saved annotation TSV: page_url, hreflang, alternate_url',hreflangSample,'area']],
    // The picker accepts 2 MiB XML; auditHreflang separately bounds the extracted TSV.
+   isFictionalRun:({urls})=>{
+    const [header,...rows]=String(urls).trim().split(/\r?\n/);
+    const sample=new Set(hreflangSample.split('\n').slice(1));
+    return header===hreflangHeader&&rows.length>0&&rows.every(row=>sample.has(row));
+   },
    readSitemapUrlset:readHreflangUrlset,readSitemapBatch:readHreflangBatch,maxInputChars:524288,holdFailedFileInputs:true,
    run:auditHreflang,
    expected:'Pages: 2; missing self: 0; missing return: 1; return/target label review: 0; not verified: 1; conflicting labels: 0.\nPage 1 → page 2: no return link in the supplied annotations.\nPage 1: alternate not present in this capture; return not verified.\nSaved annotations only. Page numbers follow first appearance. Does not fetch targets or verify indexing.'},

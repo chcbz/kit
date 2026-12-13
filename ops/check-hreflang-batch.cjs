@@ -13,7 +13,16 @@ const site='https://kit.chcbz.net',url=site+'/tools/sitemap-hreflang-return-link
    if(stage&&u.pathname.startsWith('/portal-assets/kit-free-http-delivery-'))return r.fulfill({path:path.join(stage,'raw',u.pathname)});
    return r.continue();
   });
+  const fixture=async name=>{
+   const buffer=stage?require('node:fs').readFileSync(path.join(stage,'raw',new URL(url).pathname,name)):await (await p.request.get(url+name)).body();
+   return {name,buffer,mimeType:name.endsWith('.gz')?'application/gzip':'application/xml'};
+  };
+  const demoEn=await fixture('fictional-en.xml'),demoZh=await fixture('fictional-zh.xml.gz');
   await p.goto(url+'#hreflang-inputs');await p.context().setOffline(true);
+  await p.evaluate(()=>{
+   window.realRuns=0;
+   document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.realRuns++);
+  });
   const loc=lang=>'https://private.invalid/'+lang+'/test';
   function one(lang,links=[lang],pad=0){
    return '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:x="http://www.w3.org/1999/xhtml">'+
@@ -29,10 +38,15 @@ const site='https://kit.chcbz.net',url=site+'/tools/sitemap-hreflang-return-link
    assert.doesNotMatch(report,/private/);
    return report;
   };
+  assert.match(await run([demoEn]),/missing return: 0;.*not verified: 2/);
+  for(const files of [[demoEn,demoZh],[demoZh,demoEn]])
+   assert.match(await run(files),/missing return: 1;.*not verified: 1/);
+  assert.equal(await p.evaluate(()=>window.realRuns),0);
   const en=xml(one('en',['en','fr'])),fr=xml(one('fr',['fr','en']),true);
   assert.match(await run([en]),/missing return: 0;.*not verified: 1/);
   assert.match(await run([en,xml(one('fr'))]),/missing return: 1;.*not verified: 0/);
   assert.match(await run([en,fr]),/Pages: 2; missing self: 0; missing return: 0;.*not verified: 0/);
+  assert.equal(await p.evaluate(()=>window.realRuns),3);
   const good=await p.inputValue('#f-urls');
   await run([fr,fr],'repeats a page loc');
   assert.equal(await p.inputValue('#f-urls'),good);
