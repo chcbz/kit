@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a 2280 × 3000 photo fits at 300 PPI but fills an 8 × 10 at 285</title>
+      <link>https://kit.chcbz.net/print-size-check/?example=frame-shortfall#crop-preview-title</link>
+      <guid>https://kit.chcbz.net/print-size-check/?example=frame-shortfall#crop-preview-title</guid>
+      <pubDate>Sun, 13 Dec 2026 05:20:45 -0000</pubDate>
+      <description>A buyer wants an 8 × 10 inch print. At 300 PPI the photo needs 2400 pixels across to fill the frame, but the fictional file has only 2280. Keep the whole image at 300 PPI with 0.2 inch borders on the left and right, or fill at 285 PPI and crop 75 pixels from the top and bottom. Toggle the preview before sending the buyer a reply.</description>
+      <category>Print production</category>
+    </item>
+    <item>
       <title>WMTS TileOutOfRange: compare the matrix and layer before flipping rows</title>
       <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#wmts-grid-and-layer-limits</link>
       <guid>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#wmts-grid-and-layer-limits</guid>

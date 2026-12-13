@@ -382,7 +382,8 @@
     : signoff
     ? (!location.search && location.hash === '#one-old-path') || ['', '#run-title', '#preview-title'].includes(location.hash) && signoffSearch.includes(location.search)
     : print
-    ? (!location.search && location.hash === '#print-inch-example') || ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
+    ? (!location.search && ['#print-inch-example','#frame-pixel-minimum'].includes(location.hash)) ||
+      (location.search === '?example=frame-shortfall' && location.hash === '#crop-preview-title') || ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
       ['', '?example=inch-cm', '?example=metric-border', '?example=frame-crop', '?example=frame-fit',
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
       location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide') ||

@@ -226,7 +226,7 @@ function setArtworkReading(id){
   checkSizes.disabled=id!==null;
   artworkStatus.textContent=id===null?'':'Reading artwork dimensions locally…';
 }
-const fixtureDimensions=new Set(['3600x4800','3558x4744','3000x3000']);
+const fixtureDimensions=new Set(['3600x4800','2280x3000','3558x4744','3000x3000']);
 function emitPrintRun(){
   document.querySelector('main[data-kit-id="print-size-check"]')?.dispatchEvent(new Event('kit:real-tool-run'));
 }
@@ -547,6 +547,11 @@ if(example==='frame-fit'){reset();$('crop-mode').value='fit';render(3600,4800,'S
 if(example==='square-listing'){
   reset();$('minimum').value='300';render(3000,3000,'Sample: square artwork for a listing',true);
   $('crop-size').value=String(previewRows.findIndex(row=>row.label==='10 × 10 in'));cropPreview();
+}
+if(location.search==='?example=frame-shortfall'){
+  reset();$('minimum').value='300';$('crop-mode').value='fill';
+  render(2280,3000,'Sample: 8 × 10 print',true);
+  $('crop-size').value=String(previewRows.findIndex(row=>row.label==='8 × 10 in'));cropPreview();
 }
 if(example==='delivery-mismatch'||example==='delivery-control'){
   reset();$('minimum').value='300';$('crop-mode').value='fill';
