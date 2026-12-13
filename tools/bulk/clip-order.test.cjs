@@ -27,3 +27,25 @@ test('boundary summary counts spanning cues at both ends but counts exact-edge c
  const src='1\n00:00:11,000 --> 00:00:20,000\nSpans both\n\n2\n00:00:12,000 --> 00:00:19,000\nExact\n\n3\n00:00:10,000 --> 00:00:12,000\nTouches in';
  assert.deepEqual(clip.boundarySummary({src,start,end}),{kept:2,omitted:1,atIn:1,atOut:1});
 });
+
+test('clip controls read player clocks or seconds without floating-point drift',()=>{
+ const src='1\n01:02:03,000 --> 01:02:04,000\nOne';
+ for(const left of ['3723.001','01:02:03,001','1:02:03.001']){
+  const x={src,start:left,end:'3723,01'};
+  assert.equal(clip.run(x),'1\n00:00:00,000 --> 00:00:00,009\nOne');
+  assert.deepEqual(clip.boundarySummary(x),{kept:1,omitted:0,atIn:1,atOut:1});
+ }
+ const cue='1\n00:00:11,000 --> 00:00:13,000\nOpening line.';
+ for(const left of ['12','0:12','00:12','00:00:12',' 12,000 '])
+  assert.equal(clip.run({src:cue,start:left,end:'0:12.5'}),'1\n00:00:00,000 --> 00:00:00,500\nOpening line.');
+ assert.equal(clip.run({src:cue,start:'0',end:'359999.999'}),cue);
+});
+test('clip controls reject ambiguous, out-of-range or empty times; SRT timing stays strict',()=>{
+ const src='1\n00:00:11,000 --> 00:00:13,000\nOpening line.';
+ for(const start of ['','-1','1e1','360000','100:00:00','60:00','00:60','1:2','1:00:00:12','12.0001','12s']){
+  assert.throws(()=>clip.run({src,start,end}),/Clip in:/);
+  assert.throws(()=>clip.run({src,start:'0',end:start}),/Clip out:/);
+ }
+ assert.throws(()=>clip.run({src,start:'0:12',end:'12'}),/must follow/);
+ assert.throws(()=>clip.run({src:src.replace('00:00:11,000','11'),start:'12',end:'19'}),/HH:MM:SS/);
+});

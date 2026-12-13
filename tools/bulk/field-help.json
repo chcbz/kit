@@ -67,7 +67,7 @@
   "clip-subtitle-extract": {
     "field": "end",
     "sample": "00:00:05,000",
-    "help": "Enter the clip's end time in hours, minutes, seconds and milliseconds; it must be later than Clip in."
+    "help": "Use the end time on the source timeline, not the clip duration. It must be later than Clip in."
   },
   "caption-drift-two-anchor": {
     "field": "old",

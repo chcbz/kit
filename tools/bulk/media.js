@@ -59,8 +59,21 @@ add('subtitle-offset-copy','Caption Offset Copier','字幕整体平移','Shift e
   }
   return srt(track.map(c=>({...c,s:c.s+d,e:c.e+d})));
 },'1\n00:00:01,500 --> 00:00:03,500\nWelcome!');
+// Clip controls accept player readouts. Do not relax the SRT parser above.
+function clipTime(raw,label){
+  const value=String(raw??'').trim();
+  const clockMatch=/^(?:(\d{1,2}):([0-5]\d):|([0-5]?\d):)([0-5]\d)(?:[.,](\d{1,3}))?$/.exec(value);
+  const seconds=/^(\d{1,6})(?:[.,](\d{1,3}))?$/.exec(value);
+  const fraction=digits=>Number((digits||'').padEnd(3,'0'));
+  if(clockMatch){
+    const [,h,m,minutes,s,msDigits]=clockMatch;
+    return ((Number(h||0)*60+Number(m??minutes))*60+Number(s))*1000+fraction(msDigits);
+  }
+  if(seconds&&Number(seconds[1])<360000)return Number(seconds[1])*1000+fraction(seconds[2]);
+  bad(label+': use seconds, M:SS or H:MM:SS, with up to 3 decimal places. Maximum 99:59:59,999.');
+}
 function clipCues({src,start,end}){
-  const l=ms(String(start??'').trim()),r=ms(String(end??'').trim());
+  const l=clipTime(start,'Clip in'),r=clipTime(end,'Clip out');
   if(r<=l)bad('Clip out must follow in');
   const track=cues(src),included=track.filter(c=>c.e>l&&c.s<r);
   if(!included.length)bad('No cues in this clip. No subtitle file was created.');
