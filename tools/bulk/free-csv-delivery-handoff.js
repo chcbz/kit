@@ -3435,7 +3435,9 @@ globalThis.KitPack=[
    fields:[f('data','Header and data records as exported',integerKeyFixture,'area'),f('scope','Exact header: key component to keep as text','account'),f('identifier','Exact header: key component to model as integer','item_id'),f('delimiter','CSV separator','comma')],
    fixture:integerKeyFixture,
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose an excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,integerKeyFixture),
+   isFictionalRun:({data})=>csvSampleMatch(data,integerKeyFixture,
+     "source,sku,Image Src,title,alt\nsupplier,00105,https://example.invalid/front.jpg,Mug,Front view\nstore,105,https://example.invalid/front.jpg,Cup,Blue cup\nsupplier,00105,https://example.invalid/back.jpg,Mug,Rear view\nstore,00105,https://example.invalid/front.jpg,Café mug,\nsupplier,105,https://example.invalid/front.jpg,Old cup,Old blue\nstore,00105,https://example.invalid/back.jpg,Café mug,Maker mark\nstore,0007,https://example.invalid/side.jpg,,Side view\nsupplier,7,https://example.invalid/side.jpg,Bowl,Profile\nsupplier,0007,https://example.invalid/side.jpg,\"Plate, small\",Supplier side\nstore,7,https://example.invalid/side.jpg,Bowl,\nsupplier,9007199254740993,https://example.invalid/large.jpg,Tray,Large tray\nstore,9007199254740993,https://example.invalid/large.jpg,Serving tray,",
+     "sku,Image Src,title,alt\n00105,https://example.invalid/front.jpg,Café mug,Front view\n105,https://example.invalid/front.jpg,Cup,Blue cup\n00105,https://example.invalid/back.jpg,Café mug,Maker mark\n0007,https://example.invalid/side.jpg,\"Plate, small\",Side view\n7,https://example.invalid/side.jpg,Bowl,Profile\n9007199254740993,https://example.invalid/large.jpg,Serving tray,Large tray"),
    run(input){
      const {seen,duplicates,collisions,skipped}=integerKeyReview(input);
      const msg={record_width:'width differs from the header',blank_component:'one or both key components are blank',not_modeled_integer:'identifier is outside the integer model'};

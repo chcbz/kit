@@ -1,0 +1,7 @@
+sku,Image Src,title,alt
+00105,https://example.invalid/front.jpg,Café mug,Front view
+105,https://example.invalid/front.jpg,Cup,Blue cup
+00105,https://example.invalid/back.jpg,Café mug,Maker mark
+0007,https://example.invalid/side.jpg,"Plate, small",Side view
+7,https://example.invalid/side.jpg,Bowl,Profile
+9007199254740993,https://example.invalid/large.jpg,Serving tray,Large tray

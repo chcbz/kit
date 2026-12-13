@@ -1,0 +1,13 @@
+source,sku,Image Src,title,alt
+supplier,00105,https://example.invalid/front.jpg,Mug,Front view
+store,105,https://example.invalid/front.jpg,Cup,Blue cup
+supplier,00105,https://example.invalid/back.jpg,Mug,Rear view
+store,00105,https://example.invalid/front.jpg,Café mug,
+supplier,105,https://example.invalid/front.jpg,Old cup,Old blue
+store,00105,https://example.invalid/back.jpg,Café mug,Maker mark
+store,0007,https://example.invalid/side.jpg,,Side view
+supplier,7,https://example.invalid/side.jpg,Bowl,Profile
+supplier,0007,https://example.invalid/side.jpg,"Plate, small",Supplier side
+store,7,https://example.invalid/side.jpg,Bowl,
+supplier,9007199254740993,https://example.invalid/large.jpg,Tray,Large tray
+store,9007199254740993,https://example.invalid/large.jpg,Serving tray,
