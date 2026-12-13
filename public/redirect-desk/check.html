@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-kTtFQCpL/04Gos+qIezjD2lR6ZFhf9WYgsk0aKLPAic='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DqLYKA0+aEWq9FrlrJPfTDpAiyLzW3LrDUOj2swr2WI='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -90,6 +90,10 @@
 <p>Shopify’s CSV uses <code>Redirect from,Redirect to</code>. The <a href="https://cdn.shopify.com/shopifycloud/product-knowledge/production/csv/sample-redirect-template.csv">official Shopify example CSV</a> shows a relative source and destination. Check a copy of your final map here; do not overwrite the source rules.</p>
 <p>The <a href="https://www.seopress.org/support/guides/import-redirects-from-a-csv-file/">SEOPress WordPress rules format</a> has nine fields, including status, enablement, query handling, regex and audience. It is not an equivalent two-column list. Keep inactive, temporary (302/307), gone/legal (410/451), regex, login-specific and query-sensitive rules separate for the migration owner to decide. Even a 301 rule is not automatically safe to move.</p>
 <p>For each reviewed, approved permanent path pair only, enter the old store-relative path (beginning with <code>/</code>) and the confirmed destination in the Shopify template. Do not convert absolute destinations to local paths by stripping the hostname. This checker does not convert plugin files or verify live URLs.</p></details>
+<details id="trace-redirect-loops"><summary>How do I find a redirect loop in a Shopify CSV?</summary>
+<p>Filter by <strong>Redirect loop</strong>. In this example, record 4 sends <code>/uk-sale</code> to <code>/sale</code>, then record 5 sends it straight back. The trace reads <strong>4 → 5 → 4</strong>. If the merchant confirms that <code>/sale</code> should serve the page, remove the rule sending it away and verify the live response separately.</p>
+<p><strong>Another hop</strong> can lead into the loop without being part of it. Follow the entry record before editing that upstream rule. Record numbers include the header and blank records. A quoted line break does not start a new record. For duplicate pairs the trace uses the first record; for long loops it shows only the first eight hops.</p>
+<p><a href="?example=map-findings#finding-tools" target="_blank" rel="noopener">See just the loop in the sample map (new tab)</a> or <a href="example-map.csv" download>download the fictional CSV</a>. This checks the literal paths in the file, not live browser redirects.</p></details>
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
 <p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
@@ -103,7 +107,7 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=query-split1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=loop-records1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -268,5 +272,10 @@ if(location.search==='?example=tab-header'){
 if(location.hash==='#csv-format-help')el('csv-format-help').open=true;
 if(location.search==='?example=query-split')show(RedirectQA.querySplitSample,'Fictional query split');
 if(location.hash==='#query-split' || location.search==='?example=query-split')el('query-split').open=true;
+if(location.hash==='#trace-redirect-loops')el('trace-redirect-loops').open=true;
+if(location.search==='?example=map-findings' && location.hash==='#finding-tools'){
+  el('by-rule').value='Redirect loop';
+  el('by-rule').onchange();
+}
 if(location.hash==='#paste-csv')el('paste-csv').open=true;
 </script></body></html>

@@ -150,3 +150,21 @@ test('query findings compare literal path variants, not arbitrary URLs or repeat
     assert(!flags(input).includes(risk),input);
   }
 });
+test('loop traces follow edges, not CSV order, and exclude tails and duplicate pairs',()=>{
+  const {issues}=run('/tail,/c\n/a,/b\n\n/c,/a\n/b,/c\n/a,/b\n/d,/d');
+  const loops=issues.filter(r=>r.rule==='Redirect loop');
+  assert.deepEqual(loops.map(r=>r.record),[3,5,6]);
+  assert.match(loops[0].detail,/3-hop loop\. Records: 3 → 6 → 5 → 3\./);
+  assert.match(loops[1].detail,/5 → 3 → 6 → 5\./);
+  assert.match(issues.find(r=>r.record===2).detail,/enters a loop at \/c \(record 5\)/);
+  assert.match(issues.find(r=>r.record===8).detail,/Record 8 points to its own source/);
+  assert.equal(issues.find(r=>r.record===7).rule,'Duplicate pair');
+  assert.equal(report(check(sample).issues)+'\r\n',readFileSync(resolve(__dirname,'public/redirect-desk/example-findings.csv'),'utf8'));
+});
+test('large loops have bounded traces and do not convert ambiguous targets into edges',()=>{
+  const {issues}=run(Array.from({length:10000},(_,i)=>'/x'+i+',/x'+((i+1)%10000)).join('\n'));
+  assert.equal(issues.length,10000);
+  assert.ok(issues.every(r=>r.detail.length<230));
+  assert.match(issues.at(-1).detail,/10000-hop loop\. Records: 10001 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → …/);
+  assert.ok(!flags('/a,/b\n/b,/a\n/b,/c').includes('Redirect loop'));
+});

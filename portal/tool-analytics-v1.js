@@ -376,7 +376,8 @@
     : compare
     ? ['', '#results', '#revision-preflight'].includes(location.hash) && ['', '?example=reviewed', '?example=new-conflicts'].includes(location.search)
     : checker
-    ? entry === 'kit_redirect_review' || (['#paste-csv','#query-split'].includes(location.hash) && !location.search) ||
+    ? entry === 'kit_redirect_review' || (['#paste-csv','#query-split','#trace-redirect-loops','#find-redirect-conflicts'].includes(location.hash) && !location.search) ||
+      (location.search === '?example=map-findings' && location.hash === '#finding-tools') ||
       (location.search === '?example=query-split' && location.hash === '#result') ||
       (['', '#signoff-next'].includes(location.hash) && ['', '?example=map-findings', '?example=map-findings&via=shopify-community'].includes(location.search))
     : signoff
@@ -511,7 +512,7 @@
   } catch (_) { return; }
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
-  const githubLandings = ['idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
+  const githubLandings = ['redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
     'caption-preflight','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',

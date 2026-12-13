@@ -34,7 +34,13 @@ const marker='private-fixture';
     const f=await (await frame.elementHandle()).contentFrame();
     const wait=n=>f.waitForFunction(n=>window.dataLayer?.filter(x=>x[0]==='event').length===n,n,{polling:50,timeout:8000});
     await wait(1);
-    if(run){
+    if(run&&base===site+'/redirect-desk/check.html'){
+     await p.click('#demo');
+     await p.click('#paste-csv summary');
+     await p.fill('#pasted-map','Redirect from,Redirect to\n/'+marker+',/new-path');
+     await p.click('#check-pasted');
+     await wait(2);
+    }else if(run){
      await p.click('#tool-example');
      await p.click('#tool-run');
      await p.fill('#f-data','id,sku\n1,'+marker+'\n2,abc,extra');
@@ -51,6 +57,13 @@ const marker='private-fixture';
     assert.ok(!JSON.stringify(rows).includes(marker));
    }finally{await p.close();}
   }
+  const redirects=site+'/redirect-desk/check.html';
+  await check(redirects,'',{ref:'https://github.com/'+marker,github:true,run:true});
+  await check(redirects,'',{ref:'https://github.com.invalid/'+marker});
+  await check(redirects,'#trace-redirect-loops');
+  await check(redirects,'#find-redirect-conflicts');
+  await check(redirects,'?example=map-findings#finding-tools');
+  await check(redirects,'?example=map-findings#private',{reject:true});
   const guide=site+'/collections/commerce/csv-blank-records-pandas.html';
   await check(guide,'#fastcsv-line-numbers',{ref:'https://github.com/'+marker,github:true});
   await check(guide,'#source-field-counts');

@@ -242,7 +242,7 @@ const RedirectQA = (() => {
         if (targets.size === 1 && !excluded.has(src) && local(dst) && !dotSegment(dst)) edges.set(src, rows[0]);
       }
     }
-    const done = new Set(), cycles = new Set();
+    const done = new Set(), cycles = new Map();
     for (const src of edges.keys()) {
       const seen = new Set();
       let p = src;
@@ -250,8 +250,15 @@ const RedirectQA = (() => {
         seen.add(p); p = edges.get(p).to;
       }
       if (seen.has(p)) {
+        // One shared record sequence per cycle. Incoming paths are not loop members.
+        const records = [];
         let n = p;
-        do { cycles.add(n); n = edges.get(n).to; } while (n !== p);
+        do {
+          const edge = edges.get(n);
+          cycles.set(n, {records, offset:records.length});
+          records.push(edge.record);
+          n = edge.to;
+        } while (n !== p);
       }
       for (const n of seen) done.add(n);
     }
@@ -276,10 +283,23 @@ const RedirectQA = (() => {
     }
     const forReport = path => path.length > 160 ? path.slice(0,159) + '…' : path;
     for (const [src, r] of edges) {
-      if (cycles.has(src)) add(r, 'Error', src === r.to ? 'Self redirect' : 'Redirect loop', 'This path leads back to itself. Point it at the intended final page.');
+      if (cycles.has(src)) {
+        const {records,offset} = cycles.get(src);
+        const size = records.length;
+        if (size === 1) {
+          add(r, 'Error', 'Self redirect', 'Record '+r.record+' points to its own source. Confirm whether this path should stay live without a redirect.');
+          continue;
+        }
+        // Bound each row even for one 10,000-record cycle.
+        const trace = [];
+        for (let i=0; i<=Math.min(size,8); i++) trace.push(records[(offset+i)%size]);
+        const detail = size+'-hop loop. Records: '+trace.join(' → ')+(size>8?' → …':'')+
+          '. Confirm which page should stay live before changing the loop.';
+        add(r, 'Error', 'Redirect loop', detail);
+      }
       else if (groups.has(r.to) || excluded.has(r.to)) {
         const end = ending(src), path = forReport(end.path);
-        const detail = end.type === 'loop' ? 'CSV chain enters a loop at ' + path + '. Resolve the loop before shortening it.'
+        const detail = end.type === 'loop' ? 'CSV chain enters a loop at ' + path + ' (record ' + edges.get(end.path).record + '). Resolve the loop before shortening it.'
           : end.type === 'unresolved' ? 'CSV chain stops at ' + path + ' because its next destination cannot be resolved. Check its records before shortening it.'
           : 'CSV chain ends at ' + path + ' after ' + end.hops + ' hops. Verify this destination on the store before shortening it.';
         add(r,'Review','Another hop',detail);
