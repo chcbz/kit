@@ -56,6 +56,14 @@
       <p><a href="pwa-open-with-test-log.tsv" download>Download a two-row fictional test log (TSV)</a>. In this exercise the CSV control reaches the importer; HTML passes the in-app picker but the app is not offered for it, so OS launch, handle delivery and the launched importer were not tested. These are illustrative rows, not observations from an installed Kit app.</p>
       <p>The public <a href="https://github.com/BootBlock/Gubbins/issues/1257">Gubbins report</a> is a real example of this split: the picker lists <code>.htm</code> and <code>.html</code> but the pinned manifest does not. That mismatch can be confirmed in the source; adding the extensions does not by itself prove an operating system will offer the app.</p>
       <p>If the failure occurs in the system <em>Share</em> sheet rather than <em>Open with</em>, check the <a href="/tools/web-manifest-share-target-file-field-check/#example">Web Share Target form field instead</a>. It uses a different manifest member and a different delivery path.</p>
+      <h3>The app opens, but at the wrong URL</h3>
+      <p>Record how you launched it. A file handler uses its own <code>action</code>. If only file launches fail, inspect that URL and the receiving page first. If the app icon or a shortcut also takes you to the wrong place, compare these separate <a href="https://www.w3.org/TR/appmanifest/">Web App Manifest</a> examples. Select <strong>Run</strong> in each check.</p>
+      <ol>
+        <li><a href="/tools/web-manifest-start-url-resolution/#example">Why does the app icon open the installation page?</a> With a manifest on a CDN, <code>/start</code> resolves on the CDN, not the installing page’s origin. The example falls back to the document at <code>/web/install</code>.</li>
+        <li><a href="/tools/web-manifest-effective-scope-preview/#example">Why is my declared scope ignored?</a> A start page under <code>/shop/</code> is outside the requested <code>/assets/</code> scope. The fallback is the start page’s directory, <code>/shop/</code>.</li>
+        <li><a href="/tools/web-manifest-shortcut-target-coverage/#example">Why is only one shortcut in scope?</a> For a manifest under <code>/shop/</code>, the relative target <code>orders</code> stays inside that scope. The root-relative <code>/account</code> does not.</li>
+      </ol>
+      <p>These checks explain URL resolution, not which shortcuts an operating system will display. Keep the file launch and the ordinary launch as separate rows in your handoff.</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>

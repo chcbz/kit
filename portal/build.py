@@ -612,7 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/ical-recurrence-range-roundtrip-check/':'2026-12-07',
   'https://kit.chcbz.net/tools/ical-nominal-duration-dst-readback/':'2026-12-07',
   'https://kit.chcbz.net/tools/campaign-tag-coverage/':'2026-12-07',
-  'https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html':'2026-12-07',
+  'https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/web-manifest-icon-png-sizes-check/':'2026-12-07',
   'https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html':'2026-12-06',
   'https://kit.chcbz.net/tools/catalog-capture-product-link-review/':'2026-12-10',
