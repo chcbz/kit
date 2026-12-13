@@ -1,6 +1,9 @@
 BUYER SIZE NOTE — TEMPLATE
 
 Artwork: [artwork title]
+What you receive: [number and type of files in the selected option]
+Digital download only. No print or frame will be shipped.
+[If the photo shows a frame: Frame shown for illustration only.]
 Print dimensions below are width × height, not the frame's outside size.
 
 Size: [one exact size and unit]
@@ -15,6 +18,8 @@ If a second unit describes a different physical size, give it a separate
 block. Do not call two sizes equivalent only because their shapes match.
 
 SELLER ONLY — REMOVE BEFORE PUBLISHING
+Use this wording only for digital-only offers. Check that the selected
+option, first photo, price and cart all describe the same delivery.
 Open the actual exported file or ZIP member. Confirm its identity and
 oriented pixel dimensions; check the requested fit and both axes at the
 lab's minimum image PPI. This note does not certify sharpness, colour,

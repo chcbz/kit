@@ -7,6 +7,13 @@ Jetty.jpg -> 16 x 12 in, 40 x 30 cm
 Orbit.jpg -> 8 x 8 in, 10 x 10 in
 Do not put 8 x 10 in beside Orbit.jpg without explaining crop or borders.
 
+[ ] Open the listing as a buyer. Before changing options, compare the
+    first image, selected option, price and cart description. If the image
+    shows a frame but the item is a download, label the mockup explicitly.
+[ ] Switch every option and check again. Distinguish files received from
+    sizes they can print: this example has three JPGs and six listed sizes.
+    If selling a physical print, verify frame inclusion and paper details
+    separately. Do not use the digital-only wording for a shipped product.
 [ ] For each advertised size, name exactly one delivered file or member of a ZIP.
 [ ] Open a fresh copy of the final package. Inspect each delivered image
     and use its actual pixels and orientation, not the source project's.
