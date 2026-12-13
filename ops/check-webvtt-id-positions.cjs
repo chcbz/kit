@@ -28,7 +28,17 @@ const header='repeat_line,first_line\r\n';
    const [file]=await Promise.all([p.waitForEvent('download'),p.locator('#tool-review-csv').press('Enter')]);
    return fs.readFileSync(await file.path(),'utf8');
   }
-  await p.locator('#tool-example').click();await run();
+  const demo=p.locator('#tool-quick-example');
+  for(const selector of ['#tool-vtt-file','a[href="#tool-vtt-file"]','a[href="#f-source"]','#tool-quick-example']){
+   const box=await p.locator(selector).boundingBox();
+   assert(box.y>=0&&box.y+box.height<=640,selector+' off first screen: '+JSON.stringify(box));
+  }
+  await p.locator('a[href="#tool-vtt-file"]').press('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'tool-vtt-file');
+  await p.locator('a[href="#f-source"]').press('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'f-source');
+  await demo.press('Enter');
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'tool-result');
   assert.equal(await csv(),header+'7,3\r\n');
   assert.equal(await p.evaluate(()=>runs),0);
   const cue='secret🦊\n00:00.000 --> 00:01.000\nPrivate line';
@@ -45,6 +55,10 @@ const header='repeat_line,first_line\r\n';
    await p.locator('#tool-select-local-position').press('Enter');
    assert.deepEqual(await field.evaluate(x=>[x.value.slice(x.selectionStart,x.selectionEnd),x.value.slice(0,x.selectionStart).split('\n').length]),['secret🦊',line]);
   }
+  assert.equal(await demo.getAttribute('target'),'_blank');
+  assert.match(await demo.innerText(),/new tab/i);
+  const [example]=await Promise.all([p.waitForEvent('popup'),demo.press('Enter')]);
+  await example.close();
   assert.equal(await field.inputValue(),source);
   assert.equal(await p.evaluate(()=>runs),1);
   await field.fill('WEBVTT\n\n'+cue);
