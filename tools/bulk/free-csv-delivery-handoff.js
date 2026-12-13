@@ -137,11 +137,17 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   if(raw.includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
   if(raw.length-Number(raw.startsWith('\ufeff'))>lineLocatorChars)throw Error('Paste a nonempty CSV excerpt of at most 1,000,000 characters.');
   const lookup=String(where??'').trim();
-  const queries=lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
+  // A parser may number logical records instead of physical lines.
+  // Keep both interpretations explicit; never extract numbers from arbitrary logs.
+  const pair=/^([0-9]{1,7})$/i.exec(lookup);
+  const diagnostic=/^Expected [0-9]{1,7} fields? in line ([0-9]{1,7}), saw [0-9]{1,7}\.?$/i.exec(lookup);
+  const compare=pair||diagnostic;
+  const queries=compare?['line='+compare[1],'record='+compare[1]]:
+    lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
   const positions=queries.map(query=>{
     const m=/^(record|line|data|nonblank-data)=(\d{1,7})$/.exec(query);
-    if(!m)throw Error('Use record=N, line=N, data=N or nonblank-data=N with a positive integer. Separate positions with commas or newlines.');
+    if(!m)throw Error('Use record=N, line=N, data=N or nonblank-data=N with a positive integer. Enter one number alone to compare line and record. Separate positions with commas or newlines.');
     return [m[1],uint(m[2],'Lookup position')];
   });
   const headerExcluded=positions.some(([kind])=>kind==='data'||kind==='nonblank-data');

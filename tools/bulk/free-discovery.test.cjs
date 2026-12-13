@@ -1430,6 +1430,25 @@ test('CSV record width counts empty trailing cells and ignores delimiters in dou
   assert.throws(()=>run(id,{data:'A,"unfinished'}),/not closed/);
   assert.throws(()=>run(id,{data:'A,"closed"x'}),/Unexpected text/);
 });
+test('CSV locator compares ambiguous numbers without guessing the parser convention',()=>{
+  const tool=tools.get('csv-record-physical-line-locator');
+  const data='id,note\n1,"private\ncontinued"\n2,next,extra';
+  const pair={data,where:'line=3,record=3'};
+  for(const where of ['3','Expected 2 fields in line 3, saw 3','Expected 2 fields in line 3, saw 3.']){
+    const hit=tool.runWithLocalPositions({data,where});
+    assert.deepEqual(hit,tool.runWithLocalPositions(pair));
+    assert.match(hit.text,/line=3 → Source record 2: physical lines 2–3/);
+    assert.match(hit.text,/record=3 → Source record 3: physical line 4/);
+    assert.equal(hit.positions[0].citedLine,3);
+    assert.equal(tool.reviewCsv({data,where}),tool.reviewCsv(pair));
+    assert.doesNotMatch(tool.reviewCsv({data,where}),/private|next|extra/);
+  }
+  assert.match(tool.run({data,where:'4'}),/record=4 → No matching record/);
+  assert.match(tool.run({data,where:'42',firstOriginalLine:'40'}),/original physical lines 41–42/);
+  for(const where of ['0','-2','1,2','2.5','row 3','private.csv:3','Expected 2 fields in line 3, saw 3 (secret)']){
+    assert.throws(()=>tool.run({data,where}));
+  }
+});
 test('CSV physical line lookup treats a CRLF inside quotes as one line terminator',()=>{
   const id='csv-record-physical-line-locator',data='id,notes\r\n6,"a\r\nb\nc"\r\n8,ready';
   assert.equal(run(id,{data,where:'record=2'}),'Source record 2: physical lines 2–4. Fields counted: 2.');
