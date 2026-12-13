@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Split a 5° GeoJSON search box without turning it into a 355° search</title>
+      <link>https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/#split-bbox</link>
+      <guid>https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/#split-bbox</guid>
+      <pubDate>Sun, 13 Dec 2026 05:48:29 GMT</pubDate>
+      <description>Try [177,-20,-178,-16] with [0,-18]. The latitude fits but the longitude is outside. Sorting west and east would include Greenwich and miss the intended strip. If your API needs ordered bounds, run the two windows [177,-20,180,-16] and [-180,-20,-178,-16], then merge matches by stable feature ID. This tests declared bounds, not polygon containment.</description>
+      <category>Map delivery</category>
+    </item>
+    <item>
       <title>Why a 2280 × 3000 photo fits at 300 PPI but fills an 8 × 10 at 285</title>
       <link>https://kit.chcbz.net/print-size-check/?example=frame-shortfall#crop-preview-title</link>
       <guid>https://kit.chcbz.net/print-size-check/?example=frame-shortfall#crop-preview-title</guid>
