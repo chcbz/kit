@@ -144,6 +144,11 @@ function run(source, label, countUse=false, fileEncoding='', trusted=false){
     el('encoding').textContent=fileEncoding ? 'Source bytes: '+fileEncoding+'. '+(fileEncoding.startsWith('UTF-16')?'Read locally for QA only. This does not convert your SRT to UTF-8. Confirm your delivery encoding.':'') : 'Text input: original file encoding is not inspected.';
     if(result.utf8Gate)el('encoding').textContent+=' Required UTF-8 without BOM: '+result.utf8Gate+'.';
     setupFindings(result.rows);
+    if(el('example-next'))el('example-next').hidden=!example;
+    if(example&&el('example-rules')){
+      showActiveRules();
+      el('example-rules').textContent=el('active-rule-note').textContent;
+    }
     el('results').hidden=false;
     if(countUse && trusted && !example)document.querySelector('main[data-kit-id="caption-preflight"]').dispatchEvent(new Event('kit:real-tool-run'));
   }catch(e){clear();el('error').textContent=e.message;el('separator-help').hidden=e.code!=='TIMECODE_IN_BLOCK';el('webvtt-help').hidden=e.code!=='WEBVTT_HEADER';}
@@ -211,7 +216,18 @@ el('load-limits').onchange=async event=>{
     profileStatus.textContent='Loaded six limits locally. Existing subtitle input and video duration are unchanged.';
   }catch(err){if(attempt===profileTurn)profileStatus.textContent=err.message+' Settings unchanged.';}
 };
+if(el('own-paste'))el('own-paste').onclick=()=>{
+  el('srt-paste').open=true;
+  el('paste').focus({preventScroll:true});
+  el('paste').scrollIntoView({block:'center'});
+};
+if(el('own-file'))el('own-file').onclick=event=>{
+  if(!event.isTrusted)return;
+  el('own-file').focus({preventScroll:true});
+  el('file').click();
+};
 el('file').onchange=async e=>{
+  const fromExample=document.activeElement===el('own-file');
   const file=e.target.files[0];if(!file)return;const trusted=e.isTrusted,id=++turn;last=null;clear();e.target.value='';
   try{
     if(file.size>CaptionPreflight.MAX_BYTES) throw Error('File is too large. Split it into batches of up to 512 KiB.');
@@ -219,6 +235,12 @@ el('file').onchange=async e=>{
     const {text,encoding}=CaptionPreflight.readFileBytes(bytes);
     run(text,'File: '+file.name,true,encoding,trusted);
   }catch(err){if(id===turn){clear();el('error').textContent=err.message;el('encoding-help').hidden=err.code!=='INVALID_UTF8';}}
+  if(fromExample&&id===turn){
+    const target=el(current?'title':'error');
+    target.tabIndex=-1;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
 };
 function localDownload(text,type,filename){
   const url=URL.createObjectURL(new Blob([text],{type}));

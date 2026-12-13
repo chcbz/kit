@@ -20,6 +20,9 @@ h1{font-size:clamp(2.05rem,6vw,3.85rem)}
 #quick-results,#limits-results{display:none}
 main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inline-block;margin:.4em 0;font-weight:650}
 #source-actions{gap:8px}
+#example-next .controls{gap:8px;margin-bottom:.3rem}
+#example-next button{font-size:.94rem;padding:.5em .6em;min-height:44px}
+#example-next p{margin-top:0}
 #source-actions button,#source-actions .filelabel{padding:.55em .7em}
 #clear-input{font-size:.9rem}
 #source-actions + p:empty{margin:0}
@@ -32,7 +35,7 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
  #source-actions button,#source-actions .filelabel{padding:.58em .45em;font-size:.94rem;min-height:44px}
  #source-actions #clear-input{padding-inline:.5em}
 }
-</style><script defer src="/portal-assets/tool-analytics-v1.js?v=timing-guide1"></script></head><body><main data-kit-id="caption-preflight">
+</style><script defer src="/portal-assets/tool-analytics-v1.js?v=srt-demos1"></script></head><body><main data-kit-id="caption-preflight">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/">Kit directory</a></li><li><a href="/collections/media/">Subtitles and media</a></li><li aria-current="page">Caption Preflight</li></ol></nav>
 <p class="kicker">CAPTION PREFLIGHT</p><h1>SRT checker</h1>
 <p>Check overlaps, reading speed and line length. Download a CSV report by cue. Your file stays on this device.</p>
@@ -44,7 +47,7 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <p class="fine">UTF-8 or BOM-marked UTF-16 · Up to 512 KiB / 5,000 cues. No account or file uploads. <a href="/privacy.html#portal-analytics">Analytics</a> count supported page opens and successful non-example checks without subtitle text or filenames.</p>
 <p id="webvtt-help" hidden><a href="webvtt-for-html-video.html#served-format-not-url">Compare a track labeled SRT with its WebVTT response</a>. This example uses a fixed file, not your subtitles. A header alone does not validate the cues.</p>
 <p id="encoding-help" hidden>Know the original file uses Windows-1252, Windows-1256 or Windows-874? <a href="utf8/#convert-title">Make a UTF-8 copy locally</a>, then check the copy here. You will select the file again; none of the input is sent with this link.</p><p id="separator-help" hidden><a href="/tools/srt-missing-cue-separator-review/">Check the original file for missing blank cue separators</a>. Select it again there; this link does not carry your input.</p></section>
-<section class="box" id="results" hidden><div class="sectionhead"><h2 id="title">Results</h2><button id="download">Download QA CSV</button></div><p role="status" id="summary"></p><div id="overlap-jump" hidden><p id="overlap-first"></p><button type="button" id="inspect-overlap" aria-controls="grid">Review overlaps</button> <a href="worked-example.html#fix-srt-overlap" target="_blank" rel="noopener noreferrer">How to fix an SRT overlap</a></div><p class="fine" id="encoding"></p>
+<section class="box" id="results" hidden><div class="sectionhead"><h2 id="title">Results</h2><button id="download">Download QA CSV</button></div><p role="status" id="summary"></p><div id="example-next" hidden><div class="controls"><button type="button" class="primary" id="own-file" aria-describedby="example-rules">Check my file</button><button type="button" id="own-paste" aria-controls="srt-paste" aria-describedby="example-rules">Paste my SRT</button></div><p class="fine"><span id="example-rules"></span> <a href="#caption-limits-heading">Review limits</a></p></div><div id="overlap-jump" hidden><p id="overlap-first"></p><button type="button" id="inspect-overlap" aria-controls="grid">Review overlaps</button> <a href="worked-example.html#fix-srt-overlap" target="_blank" rel="noopener noreferrer">How to fix an SRT overlap</a></div><p class="fine" id="encoding"></p>
 <p class="fine">Run this check free for each file. For a recurring English SRT brief, <a href="checklist-sample.html?via=kit-caption-results#checklist-pilot" target="_blank" rel="noopener noreferrer">preview the reusable checklist</a> (optional US$19 pilot). The sample opens in a new tab without your subtitle or results.</p>
 <div id="finding-controls" hidden><div class="controls"><label for="finding-filter">Show findings of type</label> <select id="finding-filter"></select> <button id="download-filtered" type="button" hidden>Download selected type (CSV)</button></div></div>
 <section id="block-preview" hidden aria-labelledby="block-preview-title">
@@ -97,4 +100,4 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <details><summary>Counting rules and limits</summary><p>Counts Unicode code points, including spaces and punctuation inside a line. Ignores outer whitespace, line breaks and plain SRT &lt;i&gt;, &lt;b&gt; and &lt;u&gt; tags. Other markup is counted literally. A long-line finding lists the first five over-limit lines in that cue and tells you how many more there are. If a minimum gap is set, compares each valid cue’s start with the latest preceding end in time order. Exact gaps pass; overlaps are reported separately, without a second gap flag. Frame-based rules and shot changes are not checked. No audio, video, translation, grapheme-specific rules or editorial checks are applied. The CSV omits subtitle text.</p></details>
 <section class="box"><h2>Have a house style sheet?</h2><p>Proposed pilot: US$19 for one reusable QA checklist based on a single English-language SRT delivery spec. Ask about scope before sending anything confidential. No automatic purchase or subtitle correction.</p><p><a href="checklist-sample.html">See a fictional client checklist, with automatic and manual checks separated →</a></p><a href="/inquire/?tool=caption-preflight">Ask about the checklist pilot →</a></section>
 <p><a href="/invitations/caption-field-notes.rss">Follow SRT and WebVTT examples (RSS)</a>. No signup.</p>
-</main><script src="checker.js?v=stacked1"></script><script src="ui.js?v=stacked1"></script></body></html>
+</main><script src="checker.js?v=stacked1"></script><script src="ui.js?v=own-srt1"></script></body></html>

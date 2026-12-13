@@ -374,7 +374,11 @@
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
     : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#single-rule-wrapped-description', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
-    ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' || ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
+    ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' ||
+      (location.hash==='#results' && ['?example=srt-overlap','?example=srt-touching',
+        '?example=srt-nested-overlap','?example=srt-stacked-overlap','?example=srt-blink-gap',
+        '?example=japanese-line','?example=japanese-wrap'].includes(location.search)) ||
+      ['', '#results'].includes(location.hash) && ['', '?example=qa-handoff', '?example=short-cue',
         '?example=delivery-gap', '?example=delivery-recheck', '?example=delivery-shortened',
         '?example=line-count', '?example=line-count-recheck'].includes(location.search)
     : utf8
