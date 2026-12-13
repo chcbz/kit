@@ -25,6 +25,24 @@
 
 The examples use fictional data and require no account. [Subscribe to Field Notes](https://kit.chcbz.net/invitations/field-notes.rss) for more checks and downloadable examples.
 
+## CSV header guard for shell scripts
+
+[Download the Python script](https://kit.chcbz.net/collections/commerce/csv-exact-header-guard.py) or use the [source in this repository](public/collections/commerce/csv-exact-header-guard.py). No site build, database or external package is required. From the repository root, run these examples separately:
+
+```sh
+cd public/collections/commerce
+python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --required-from sqlite-import-target-order.csv
+python3 csv-exact-header-guard.py sqlite-import-reversed-header.csv --ordered-from sqlite-import-target-order.csv
+```
+
+The first command **passes** (exit 0): both required names are present. The second **rejects** the same file (exit 1): the price comes before the SKU. [Reproduce the swapped values in SQLite](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#ordered-csv-headers).
+
+- Without a template the guard rejects blank and duplicate headings. Names are case-sensitive; spaces are significant.
+- Use `--required-from` for a name-based mapping that allows extra columns. Use `--ordered-from` for an exact positional match. Both files must use the same separator: comma by default, or specify `--separator tab` or `--separator semicolon`.
+- Only the first logical record is checked (UTF-8, optional BOM, quoted newlines allowed). Diagnostics identify positions instead of printing column names. Exit 2 means an invocation, file access, decoding or parsing error. Stop the import on either nonzero exit. A pass does not validate data rows.
+
+From the repository root, run `python3.11 ops/check-required-csv-headers.py` for the regression tests.
+
 ## Build and preview locally
 
 Requires Node.js 22 and Python 3.11. These commands rebuild the static site from your checkout without a server account or API keys. Run them in a development checkout, not in the production web root.

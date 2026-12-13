@@ -1,4 +1,4 @@
-"""Check the first logical header before mapping CSV cells by name."""
+"""Check CSV headings alone, by required name, or in exact template order."""
 
 import argparse
 import csv
@@ -12,6 +12,9 @@ def checked_header(stream, delimiter=","):
         raise ValueError("Missing header")
     first, defects = {}, []
     for position, name in enumerate(header, 1):
+        # TextIOWrapper may decode beyond this record. Strictly reject undecodable
+        # bytes in a heading, not bytes buffered from later rows.
+        name.encode("utf-8", errors="strict")
         if not name.strip():
             defects.append(f"column {position}: blank")
         elif name in first:
@@ -30,18 +33,18 @@ def main():
     parser.add_argument("--separator", choices=separators, default="comma")
     templates = parser.add_mutually_exclusive_group()
     templates.add_argument("--required-from", metavar="FILE",
-                        help="require every first-record heading in this UTF-8 template (same separator); order and extra columns are allowed")
+                           help="require every heading from the template (same separator); order and extras are allowed")
     templates.add_argument("--ordered-from", metavar="FILE",
                            help="require exactly the same headings in the same order as this UTF-8 template")
     args = parser.parse_args()
     template = args.ordered_from if args.ordered_from is not None else args.required_from
     role = "input"
     try:
-        with open(args.file, encoding="utf-8-sig", newline="") as stream:
+        with open(args.file, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
             header, _ = checked_header(stream, separators[args.separator])
         if template is not None:
             role = "template"
-            with open(template, encoding="utf-8-sig", newline="") as stream:
+            with open(template, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
                 required, _ = checked_header(stream, separators[args.separator])
             if args.ordered_from is not None and header != required:
                 common = min(len(header), len(required))
@@ -59,7 +62,8 @@ def main():
     except (OSError, UnicodeError, csv.Error) as error:
         # Do not print input cells, header labels, or a local path.
         prefix = "template header" if role == "template" else "header"
-        print(f"Cannot read the {prefix} ({type(error).__name__}).", file=sys.stderr)
+        reason = "invalid UTF-8" if isinstance(error, UnicodeError) else type(error).__name__
+        print(f"Cannot read the {prefix} ({reason}).", file=sys.stderr)
         return 2
     except ValueError as error:
         prefix = "Template header" if role == "template" else "Header"

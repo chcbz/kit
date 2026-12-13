@@ -53,3 +53,21 @@ with tempfile.TemporaryDirectory() as directory:
                          cwd=script.parent,capture_output=True,text=True)
         assert r.returncode==expected,(option,r)
         print('PASS public fixture',option)
+
+    for name,raw,example,status,expected in [
+        ('LF data',b'sku,price\nitem,\xff',b'sku,price',0,'Exact template order'),
+        ('CR data',b'sku,price\ritem,\xff',b'sku,price',0,'Exact template order'),
+        ('CRLF data',b'sku,price\r\nitem,\xff',b'sku,price',0,'Exact template order'),
+        ('template data',b'sku,price',b'sku,price\nitem,\xff',0,'Exact template order'),
+        ('invalid heading',b'sku,SECRET\xff\n1,2',b'sku,price',2,'header (invalid UTF-8)'),
+        ('invalid continuation',b'sku,"SECRET\n\xff"\n1,2',b'sku,price',2,'header (invalid UTF-8)'),
+        ('invalid template',b'sku,price',b'sku,SECRET\xff',2,'template header (invalid UTF-8)'),
+        ('duplicate before bad data',b'SECRET,SECRET\nitem,\xff',b'sku,price',1,'column 2: repeats column 1'),
+        ('multiline BOM first',b'\xef\xbb\xbf"sku\ncode",price\r\nitem,\xff',b'"sku\ncode",price',0,'Exact template order'),
+    ]:
+        src.write_bytes(raw)
+        ref.write_bytes(example)
+        r=subprocess.run([sys.executable,script,src,'--ordered-from',ref],capture_output=True,text=True)
+        out=r.stdout+r.stderr
+        assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
+        print('PASS',name)

@@ -293,3 +293,14 @@ test('PostgreSQL uses the explicitly selected CSV delimiter and keeps quoted del
  assert.match(match.run({data:'"Private\tTitle"\tSku',expected:'["Private\\tTitle","Sku"]',delimiter:'tab'}),/names and order match/);
  assert.throws(()=>match.run({data,expected,delimiter:'pipe'}),/Choose comma/);
 });
+
+test('browser and Python header guards reject invalid UTF-8 only inside the logical header', async()=>{
+  const bad=Uint8Array.of(0xff),opts={delimiter:'comma'};
+  assert.equal(await tool.readCsvHeader(new Blob(['sku,price\r\nitem,',bad]),opts),'sku,price');
+  await assert.rejects(tool.readCsvHeader(new Blob(['sku,"line\n',bad,'"\n1,2']),opts),/not valid UTF-8/);
+  const run=require('node:child_process').spawnSync(process.env.KIT_PYTHON||'python3.11',
+    [path.resolve(__dirname,'../../ops/check-required-csv-headers.py')],{encoding:'utf8',timeout:30000});
+  assert.ifError(run.error);
+  assert.equal(run.status,0,run.stderr);
+  assert.match(run.stdout,/PASS invalid continuation/);
+});
