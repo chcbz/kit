@@ -31,6 +31,13 @@ const cases=[
     await box.fill(query);
     assert.deepEqual(await links.evaluateAll(ls=>ls.map(l=>l.getAttribute('href'))),['/caption-preflight/'+target],query);
    }
+   for(const format of ['WebVTT','VTT','SRT']){
+    const query=format+(prefix?' 字幕起止时间相同':' zero cue duration');
+    await box.fill(query);
+    const slug=await p.locator('.grid [data-tool]:not([hidden])').first().getAttribute('data-tool');
+    assert.equal(slug,format==='SRT'?'caption-preflight':'tools/webvtt-cue-time-order-review',query);
+    assert.equal(await links.evaluateAll(ls=>ls.some(l=>l.href.includes('example=duration-errors'))),format==='SRT',query);
+   }
    for(const query of ['Thai','SRT','WebVTT','CSV encoding','https://example.org/Windows-874-SRT']){
     await box.fill(query);
     assert.equal(await links.count(),0,query);
@@ -44,6 +51,6 @@ const cases=[
    assert.equal(response.status(),200);
    assert.equal(await p.locator('#'+target.split('#')[1]).count(),1);
   }
-  console.log('PASS: 20 offline matches, 20 negative controls, four distinct live targets');
+  console.log('PASS: 20 offline matches, 12 format checks, 20 negative controls, four distinct live targets');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

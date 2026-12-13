@@ -157,7 +157,9 @@
   /\b(?:9 16|vertical|portrait|shorts|reels|tiktok)\b|竖屏|短视频/.test(q)&&
   /\b(?:safe zones?|safe areas?|preview|obscured|hidden behind|covered by|bottom controls)\b|安全区|遮挡|挡住|预览/.test(q)&&
   !/\b(?:vtt|webvtt|ffmpeg|burn in|embed|export|download)\b|烧录|压制|导出/.test(q);
- const invalidCue=q=>timedText(q)&&
+ const vttFormat=q=>/\b(?:webvtt|vtt)\b/.test(q);
+ const invalidCue=q=>timedText(q)&&!vttFormat(q)&&invalidCueTimes(q);
+ const invalidCueTimes=q=>
   /\b(?:(?:zero|0|negative|nonpositive) (?:cue )?(?:duration|length)|end(?: time)? (?:is )?(?:before|earlier than) (?:the )?start|start and end (?:times? )?(?:are )?(?:the )?same|reversed (?:srt )?timestamps?)\b|零时长|时长为?\s*0(?:秒|$)|负时长|结束(?:时间)?早于开始|起止时间相同/.test(q);
  const pastVideo=q=>timedText(q)&&
   (/\bffprobe\b/.test(q)&&/\bduration\b|时长/.test(q)||
@@ -213,6 +215,7 @@
   if(pipeHeader(q))return 'tools/csv-import-header-collision-review';
   if(srtByteIssue(q))return 'caption-preflight/utf8';
   if(offlineCueLookup(q)||cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
+  if(q.length<=180&&vttFormat(q)&&invalidCueTimes(q))return 'tools/webvtt-cue-time-order-review';
   if(readingBudget(q)||portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
