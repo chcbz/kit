@@ -36,11 +36,12 @@ const CaptionPreflight = (() => {
   const blinkGapSample = overlapSample.replace('00:00:02,750', '00:00:03,040');
   const nestedOverlapSample = '1\n00:00:01,000 --> 00:00:05,000\nKeep watching.\n\n2\n00:00:02,000 --> 00:00:02,500\nWait.\n\n3\n00:00:03,000 --> 00:00:06,000\nGo now.';
   const frameGapRoundingSample = '1\n00:00:00,000 --> 00:00:01,000\nOpen.\n\n2\n00:00:01,083 --> 00:00:02,083\nPause.\n\n3\n00:00:02,167 --> 00:00:03,167\nClose.';
+  const stackedSample = nestedOverlapSample.replace('00:00:02,500','00:00:04,000');
   const sampleText = text => text.replace(/^\uFEFF/u,'').replace(/\r\n?/gu,'\n').replace(/\n+$/u,'');
   const knownSamples = new Set([
     '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
     sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
-    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,
+    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
     '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
   ].map(sampleText));
@@ -180,11 +181,21 @@ const CaptionPreflight = (() => {
       if(end>start && total*1000>speed*(end-start)) flag('Fast reading',total+' characters / '+((end-start)/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
     }
     cues.sort((a,b)=>a.start-b.start||a.block-b.block);
-    let latest;
-    for(const cue of cues){
+    // End times at this start are already inactive. Positive durations
+    // guarantee every expired end belongs to an earlier start. Count prior
+    // blocks in start/file order without materializing all overlapping pairs.
+    const ends=cues.map(c=>c.end).sort((a,b)=>a-b);
+    let latest,expired=0;
+    for(const [i,cue] of cues.entries()){
+      while(ends[expired]<=cue.start)expired++;
       if(latest){
         const gap=cue.start-latest.end;
-        if(gap<0) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',note:'Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.'});
+        if(gap<0){
+          const priorActive=i-expired;
+          const note='Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.';
+          rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',priorActive,
+            note:priorActive>1?note+' '+priorActive+' prior cues still active at this start.':note});
+        }
         else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',gapMs:gap,note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
       }
       if(!latest || cue.end>latest.end) latest=cue;
@@ -224,6 +235,6 @@ const CaptionPreflight = (() => {
     lines.push('Content, video sync and platform acceptance were not checked.');
     return lines.join('\n');
   }
-  return {MAX_BYTES,PROFILE_MAX_BYTES,sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
+  return {MAX_BYTES,PROFILE_MAX_BYTES,sample,encodingSample,replacementSample,lateAccentSample,checklistSample,checklistRevised,lineCountSample,lineCountRevised,repeatedBlockSample,japaneseLine,japaneseWrapped,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,isExample,readFileBytes,check,report,handoff,decodeProfile,encodeProfile,inspectBlock,inspectBlockSpan,lineRange};
 })();
 if(typeof module!=='undefined' && module.exports) module.exports=CaptionPreflight;

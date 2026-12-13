@@ -142,6 +142,9 @@
      (/\b(?:file ?names?)\b/.test(q)&&/\b(?:match\w*|check\w*|compar\w*|reconcil\w*|missing|duplicate\w*)\b/.test(q)||
       /\b(?:missing|duplicate|repeated|omitted) (?:pdfs?|files?|rows?)\b/.test(q)||
       /漏(?:掉|了|了一个|了一些)?文件|漏(?:行|项)|缺(?:少)?文件|重复(?:文件|行)|文件名(?:不匹配|对不上)|(?:按|根据)文件名(?:核对|匹配)/.test(q))],
+  ['/caption-preflight/worked-example.html#srt-overlap-report-scope',
+   'Find three overlapping SRT cues and export only those findings','筛选三条及以上同时显示的 SRT 字幕（英文）',
+   ['three overlapping srt cues','three way srt overlap','three subtitles at once','overlapping subtitles at the same time','stacked srt cues','3 overlapping subtitles','三条字幕同时显示','三条字幕重叠','多条字幕同时出现','SRT 三条重叠']],
   ['/caption-preflight/worked-example.html#resolve-srt-blink',
    'Compare a 40 ms subtitle gap with touching cues and an overlap','比较 40 毫秒字幕间隙、首尾相接与重叠（英文）',
    ['srt short gap','srt short cue gap','srt 40 ms gap','srt 40ms gap','subtitles blink','subtitles flicker','subtitle flicker','resolve subtitles blinking','srt flicker','srt blinking','字幕闪烁','字幕短间隙','字幕间隔太短','字幕 40 毫秒间隙']],

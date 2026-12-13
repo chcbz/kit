@@ -51,6 +51,7 @@ function clear(){current=null;el('results').hidden=true;el('error').textContent=
   el('copy-status').textContent='';el('handoff-fallback').hidden=true;el('handoff-text').value='';}
 function matchingRows(rows,rule){
   if(!rule)return rows;
+  if(rule==='stacked-overlap')return rows.filter(row=>row.priorActive>1);
   if(rule==='gap-positive')return rows.filter(row=>row.gapMs>0);
   if(rule==='gap-touching')return rows.filter(row=>row.gapMs===0);
   return rows.filter(row=>row.rule===rule);
@@ -66,6 +67,8 @@ function setupFindings(rows){
     options.push(new Option('Positive gaps only ('+(gaps-touching)+')','gap-positive'),
       new Option('Touching only: 0 ms ('+touching+')','gap-touching'));
   }
+  const stacked=matchingRows(rows,'stacked-overlap').length;
+  if(stacked)options.push(new Option('2+ prior cues still active ('+stacked+')','stacked-overlap'));
   const first=rows.find(row=>row.rule==='Time overlap');
   if(first && el('overlap-jump')){
     el('overlap-first').textContent='First overlap: block '+first.block+' at '+first.at+'. '+first.note;
@@ -254,6 +257,7 @@ if(location.search==='?example=srt-blink-gap'){
   el('limits-status').textContent='Example only: 41 ms minimum to reveal a 40 ms gap. Restore starting limits before checking your own file.';
   run(CaptionPreflight.blinkGapSample,'Fictional SRT — 40 ms gap');
 }
+if(location.search==='?example=srt-stacked-overlap')run(CaptionPreflight.stackedSample,'Fictional SRT — three cues active');
 if(location.search==='?example=srt-nested-overlap')run(CaptionPreflight.nestedOverlapSample,'Fictional SRT — overlap with an earlier cue');
 if(briefExample==='repeated-block')run(CaptionPreflight.repeatedBlockSample,'Fictional repeated cue number — find block 2');
 if(briefExample==='delivery-encoding'){

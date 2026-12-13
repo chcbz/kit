@@ -240,3 +240,28 @@ test('a 40 ms gap is below 41 ms but meets a 40 ms minimum',()=>{
   a.equal(check(41).length,1);
   a.match(check(41)[0].note,/^40 ms after block 1 .*minimum 41 ms/);
 });
+test('three-way overlaps keep one finding per later block and exclude the public demo',()=>{
+ const raw=require('node:fs').readFileSync(require('node:path').join(__dirname,'../../public/caption-preflight/fictional-stacked-overlap.srt'),'utf8');
+ a.equal(q.stackedSample+'\n',raw);
+ a.equal(q.isExample(raw.replaceAll('\n','\r\n')),true);
+ const r=q.check(raw);
+ a.deepEqual(r.rows.map(row=>[row.block,row.priorActive]),[[2,1],[3,2]]);
+ a.match(r.rows[1].note,/by 2000 ms\. 2 prior cues still active/);
+ a.doesNotMatch(q.report(r),/Keep watching|Go now|Wait\./);
+});
+test('prior active counts match pairwise intersections for tied, touching, invalid and shuffled blocks',()=>{
+ let seed=4321;
+ const draw=()=>((seed=(seed*1664525+1013904223)>>>0)>>>16)%12;
+ for(let trial=0;trial<128;trial++){
+  const cues=Array.from({length:30},(_,i)=>({block:i+1,start:draw(),end:draw()}));
+  const raw=cues.map(c=>blk(c.block,tick(c.start),tick(c.end))).join('\n\n');
+  const actual=q.check(raw).rows.filter(r=>r.rule==='Time overlap').map(r=>[r.block,r.priorActive]);
+  const expected=[];
+  for(const c of cues){
+   if(c.end<=c.start)continue;
+   const active=cues.filter(x=>x.end>c.start&&(x.start<c.start||(x.start===c.start&&x.block<c.block)));
+   if(active.length)expected.push([c.block,active.length]);
+  }
+  a.deepEqual(actual,expected);
+ }
+});
