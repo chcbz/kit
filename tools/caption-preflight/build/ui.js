@@ -20,7 +20,19 @@ function run(source, label, countUse=false, fileEncoding=''){
 }
 el('demo').onclick=()=>{turn++;run(CaptionPreflight.sample,'Example results');};
 el('run').onclick=()=>{turn++;run(el('paste').value,'Pasted SRT',true);};
-el('paste').oninput=()=>{turn++;last=null;clear();};
+const pasteHint=el('paste-size')?.textContent;
+function updatePasteBudget(){
+  const meter=el('paste-size');
+  if(!meter)return;
+  const text=el('paste').value,limit=CaptionPreflight.MAX_BYTES;
+  if(!text){meter.textContent=pasteHint;return;}
+  // Avoid allocating another full copy for a paste that cannot fit even as ASCII.
+  const bytes=text.length>limit?null:new TextEncoder().encode(text).byteLength;
+  meter.textContent=bytes===null||bytes>limit
+    ?'Over 512 KiB in UTF-8. Split between complete cues before checking. No partial check will run.'
+    :bytes.toLocaleString('en-US')+' / 524,288 UTF-8 bytes of pasted text.';
+}
+el('paste').oninput=()=>{turn++;last=null;clear();updatePasteBudget();};
 for(const id of ['chars','speed'])el(id).oninput=()=>{if(last)run(last.source,last.label,false,last.fileEncoding);};
 el('file').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;const id=++turn;last=null;clear();e.target.value='';

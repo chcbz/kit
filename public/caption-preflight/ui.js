@@ -147,12 +147,24 @@ function run(source, label, countUse=false, fileEncoding='', trusted=false){
 }
 el('clear-input').onclick=()=>{
   cancelProfile();
-  ++turn;last=null;el('file').value='';el('paste').value='';el('video-end').value='';showActiveRules();clear();
+  ++turn;last=null;el('file').value='';el('paste').value='';updatePasteBudget();el('video-end').value='';showActiveRules();clear();
   el('clear-status').textContent='Cleared the input and results from this page. Video duration cleared; other delivery limits are unchanged. Clipboard and downloaded copies are not cleared.';
 };
 el('demo').onclick=()=>{turn++;run(CaptionPreflight.sample,'Example results');};
 el('run').onclick=event=>{turn++;run(el('paste').value,'Pasted SRT',true,'',event.isTrusted);};
-el('paste').oninput=()=>{turn++;last=null;clear();};
+const pasteHint=el('paste-size')?.textContent;
+function updatePasteBudget(){
+  const meter=el('paste-size');
+  if(!meter)return;
+  const text=el('paste').value,limit=CaptionPreflight.MAX_BYTES;
+  if(!text){meter.textContent=pasteHint;return;}
+  // Avoid allocating another full copy for a paste that cannot fit even as ASCII.
+  const bytes=text.length>limit?null:new TextEncoder().encode(text).byteLength;
+  meter.textContent=bytes===null||bytes>limit
+    ?'Over 512 KiB in UTF-8. Split between complete cues before checking. No partial check will run.'
+    :bytes.toLocaleString('en-US')+' / 524,288 UTF-8 bytes of pasted text.';
+}
+el('paste').oninput=()=>{turn++;last=null;clear();updatePasteBudget();};
 for(const field of limitInputs)field.oninput=()=>{
   cancelProfile();
   el('limits-status').textContent=startingLimits;
