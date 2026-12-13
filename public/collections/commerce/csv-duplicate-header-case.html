@@ -178,6 +178,46 @@ FROM (SELECT cid, name, hidden
     <p>All nonzero <code>hidden</code> values are excluded by this ordinary-column workflow. A CSV heading that points to one of those names is reported as excluded, not missing. For a virtual table with special write rules, use an explicit list of the names your loader will actually target.</p>
     <p><a href="/tools/sqlite-csv-destination-column-review/#worked-example">Try the Datasette metadata sample</a> or open your own saved JSON query response. The fictional header points <code>PK</code> and <code>pk</code> at the same column and includes one name absent from the public demonstration table. A truncated response cannot establish that a name is absent, so the tool rejects it instead of guessing.</p>
     <p>If a replacement header or metadata file is rejected, the earlier text stays visible as a draft, not as a valid replacement. Reopen a valid file or edit the rejected field before running again. Updating only the other field does not release that hold.</p>
+    <h3 id="sqlite-ascii-nocase">Why does Python lower() merge CSV headings that SQLite keeps separate?</h3>
+    <p><code>PK</code> and <code>pk</code> can collide even when Python reads two distinct keys. But lowercasing every heading in Python goes too far: it also merges <code>Étage</code> and <code>étage</code>. SQLite’s <a href="https://www.sqlite.org/datatype3.html#collating_sequences">built-in NOCASE comparison</a> folds only ASCII letters. The example below tests the two accented column names directly in a temporary in-memory database as well.</p>
+    <p>Download the <a href="/tools/sqlite-csv-destination-column-review/fictional-datasette-header.csv" download>four CSV headings</a> and the <a href="/tools/sqlite-csv-destination-column-review/datasette-facetable-metadata.json" download>Datasette demo metadata</a>. Run this Python 3 example in their directory. It compares names as bound text values, never as SQL statements.</p>
+    <details><summary>Run the Python and SQLite comparison</summary>
+      <pre tabindex="0" aria-label="Compare CSV headings with SQLite NOCASE"><code>import csv
+import json
+import sqlite3
+
+with open("fictional-datasette-header.csv", encoding="utf-8-sig", newline="") as f:
+    headings = next(csv.reader(f))
+with open("datasette-facetable-metadata.json", encoding="utf-8") as f:
+    snapshot = json.load(f)
+if snapshot.get("ok") is not True or snapshot.get("truncated") is not False:
+    raise ValueError("Expected the complete demo response")
+columns = [row["name"] for row in sorted(snapshot["rows"], key=lambda r: r["cid"])
+           if row["hidden"] == 0]
+
+db = sqlite3.connect(":memory:")
+def same(a, b):
+    return db.execute("SELECT ? = ? COLLATE NOCASE", (a, b)).fetchone()[0]
+
+for pos, heading in enumerate(headings, 1):
+    hits = [i for i, name in enumerate(columns, 1) if same(heading, name)]
+    print(pos, heading, hits)
+print("Python lower:", "Étage".lower() == "étage".lower())
+print("SQLite NOCASE:", bool(same("Étage", "étage")))
+db.execute('CREATE TABLE floors ("Étage" TEXT, "étage" TEXT)')
+db.execute("INSERT INTO floors VALUES (?, ?)", ("upper", "lower"))
+print(db.execute('SELECT "Étage", "étage" FROM floors').fetchone())
+db.close()</code></pre>
+      <p>Expected output:</p>
+      <pre tabindex="0" aria-label="Expected name matches and accented column results"><code>1 PK [1]
+2 pk [1]
+3 state [5]
+4 legacy_state []
+Python lower: True
+SQLite NOCASE: False
+('upper', 'lower')</code></pre>
+    </details>
+    <p><a href="/tools/sqlite-csv-destination-column-review/#worked-example">Run the same header in the browser</a> and download the positions CSV. Columns 1 and 2 both target position 1, column 3 targets position 5, and column 4 has no match. Resolve the competing values and the missing destination before writing anything. This models a name-based comparison, not the behavior of every importer or a custom collation. For a shell import, <a href="#sqlite-shell-order">check column order instead</a>.</p>
     <h3 id="sqlite-generated-column-position">A destination position is not SQLite’s column ID</h3>
     <p>In this fictional table, two generated columns sit between <code>label</code> and <code>qty</code>. Open the <a href="sqlite-generated-column-headings.csv" download>four-column CSV header</a> and <a href="sqlite-generated-column-metadata.json" download>SQLite metadata capture</a> in the <a href="/tools/sqlite-csv-destination-column-review/#import-header-file">local destination checker</a>. Run the comparison and download the positions CSV.</p>
     <p>Both generated names are <em>excluded</em>, not missing. The fourth CSV heading, <code>qty</code>, has SQLite <code>cid=3</code> but is ordinary destination <strong>position 2</strong>. The report numbers only the ordinary columns starting at 1, after sorting by <code>cid</code>. Do not use that position as a SQL column ID or a positional import mapping.</p>
