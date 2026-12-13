@@ -22,7 +22,7 @@ const site='https://kit.chcbz.net';
   const original=page.url();
   typing=true;
   await page.context().setOffline(true);
-  for(const [query,hash] of [['SQLite SKU','#sqlite-import-order'],['ean 13 quiet zone','#ean13-same-width'],['SRT overlap','#srt-overlap']]){
+  for(const [query,hash] of [['CSV long IDs scientific notation','#identifier-scientific-notation'],['Excel dates shift 1,462','xlsx-import-epoch-shift-review/#example'],['Excel dates shift 1462','xlsx-import-epoch-shift-review/#example'],['SQLite SKU','#sqlite-import-order'],['ean 13 quiet zone','#ean13-same-width'],['SRT overlap','#srt-overlap']]){
    await input.fill(query);
    const href=await links.first().getAttribute('href');
    assert.ok(href.endsWith(hash),query+' '+href);
@@ -39,6 +39,6 @@ const site='https://kit.chcbz.net';
   assert.equal(await input.inputValue(),'');
   assert.equal(page.url(),original);
   assert.deepEqual(requests,[]);
-  console.log('320px offline finder: SQLite SKU, EAN-13 quiet zone, SRT overlap, keyboard, empty state and zero requests.');
+  console.log('320px offline finder: long IDs, 1462 and 1,462 days, SQLite SKU, EAN-13 quiet zone, SRT overlap, keyboard, empty state and zero requests.');
  } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

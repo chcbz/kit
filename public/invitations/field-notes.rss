@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Excel import: why only some dates shift by 1,462 days</title>
+      <link>https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/#example</link>
+      <guid>https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/#example</guid>
+      <pubDate>Sun, 13 Dec 2026 07:09:53 GMT</pubDate>
+      <description>Compare three matched records: one date is 1,462 days early, one stays put and one is a day late. A blanket correction would break the matching row.</description>
+      <category>Spreadsheet imports</category>
+    </item>
+    <item>
+      <title>CSV long IDs: scientific notation or lost digits?</title>
+      <link>https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/#identifier-scientific-notation</link>
+      <guid>https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/#identifier-scientific-notation</guid>
+      <pubDate>Sun, 13 Dec 2026 07:09:53 GMT</pubDate>
+      <description>Run three fictional changes. One ID keeps its numeric value but loses leading zeros. Another changes by one, even though a floating-point comparison can miss it.</description>
+      <category>Spreadsheet imports</category>
+    </item>
+    <item>
       <title>SQLite CSV: the price landed in the SKU column</title>
       <link>https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/#sqlite-import-order</link>
       <guid>https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/#sqlite-import-order</guid>

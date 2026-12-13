@@ -4,7 +4,7 @@
   const input = box.querySelector('input');
   const list = box.querySelector('ul');
   const status = box.querySelector('output');
-  const normalize = text => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const normalize = text => text.toLowerCase().replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   // Index only public links already present. No user query in URLs, storage or analytics.
   const entries = [];
   for (const link of document.querySelectorAll('article section a[href]:not([download])')) {
