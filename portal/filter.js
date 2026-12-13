@@ -113,13 +113,21 @@
   (/\b(?:pipe delimited export|(?:export|multiline notes?) (?:lost|loses) (?:line breaks?|on export))\b|多行备注换行丢失|转竖线分隔文件核对/.test(q));
  const windowsZip=q=>q.length<=180&&/\bzip\b|压缩包/.test(q)&&
   /\b(?:windows reserved (?:file ?)?names?|reserved device names?|nul txt|com1 folder|invalid filename characters?)\b|保留(?:文件|设备)名|文件名非法/.test(q);
+ const timedText=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q);
+ const invalidCue=q=>timedText(q)&&
+  /\b(?:(?:zero|0|negative|nonpositive) (?:cue )?(?:duration|length)|end(?: time)? (?:is )?(?:before|earlier than) (?:the )?start|start and end (?:times? )?(?:are )?(?:the )?same|reversed (?:srt )?timestamps?)\b|零时长|时长为?\s*0(?:秒|$)|负时长|结束(?:时间)?早于开始|起止时间相同/.test(q);
+ const pastVideo=q=>timedText(q)&&
+  (/\bffprobe\b/.test(q)&&/\bduration\b|时长/.test(q)||
+   /\b(?:exceeds?|extends? past|beyond|longer than) (?:the )?(?:end of (?:the )?)?video\b|超(?:过|出)(?:视频|成片)(?:结尾|时长)/.test(q));
+ const cueBoundary=q=>timedText(q)&&
+  /\b7000 (?:vs|and) 7001\b|\bcue too long in seconds\b|7000\s*和\s*7001|单条秒数超限/.test(q);
  const cueCeiling=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q)&&
   !/\b(?:video|film|clip)\b|视频|成片/.test(q)&&
   /\b(?:max(?:imum)? (?:cue |subtitle )?duration|stays? on screen too long|longer than \d+ seconds?)\b|显示时间过长|最长(?:显示)?时长|字幕超过\s*\d+\s*秒/.test(q);
  function taskPath(q){
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
-  if(cueCeiling(q))return 'caption-preflight';
+  if(cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
   if(!q||q.length>360)return '';
@@ -176,6 +184,12 @@
    'Compare multiline notes across CSV, TSV and pipe exports','核对 CSV、TSV 和竖线分隔文件中的多行备注（英文）',[],changedNote],
   ['/tools/zip-delivery-case-collision-review/#windows-zip-names',
    'Check ZIP entries for reserved Windows names','检查 ZIP 里的 Windows 保留名称（英文）',[],windowsZip],
+  ['/caption-preflight/?example=duration-errors#results',
+   'Try an SRT with equal times and a cue ending 100 ms early','试查零时长和结束早于开始 100 毫秒的字幕（英文）',[],invalidCue],
+  ['/caption-preflight/checklist-sample.html#ffprobe-srt-duration',
+   'Compare the last subtitle with the video duration from ffprobe','用 ffprobe 核对最后一条字幕是否超出成片时长（英文）',[],pastVideo],
+  ['/caption-preflight/?example=long-cue#results',
+   'Run a 7-second subtitle limit against 7,000 and 7,001 ms cues','试用 7 秒上限检查 7,000 和 7,001 毫秒的字幕（英文）',[],cueBoundary],
   ['/caption-preflight/#maximum-duration',
    'Check maximum subtitle duration: 7,000 vs 7,001 ms','核对字幕最长显示时长：7,000 与 7,001 毫秒（英文）',[],cueCeiling],
   ['/redirect-desk/signoff/#run-title',

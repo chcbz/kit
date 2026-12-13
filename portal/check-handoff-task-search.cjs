@@ -30,6 +30,9 @@ const cases=[
  ['commerce','tools/csv-multiline-field-roundtrip-review',['CSV parser fixtures','CSV import test files','CSV BOM test cases','CSV test data quoted newlines'],['CSV 解析器测试用例','CSV 导入测试文件','CSV 换行测试数据'],'/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures'],
  ['commerce','tools/csv-multiline-field-roundtrip-review',['compare CSV to pipe delimited export','CSV multiline notes lost on export','TSV export lost line breaks'],['CSV 导出多行备注换行丢失','CSV 转竖线分隔文件核对'],'/tools/csv-multiline-field-roundtrip-review/#mixed-separators'],
  ['commerce','tools/zip-delivery-case-collision-review',['ZIP Windows reserved names','ZIP NUL.txt','ZIP COM1 folder','Windows ZIP invalid filename characters'],['ZIP Windows 保留文件名','压缩包 解压 文件名非法','ZIP 保留设备名'],'/tools/zip-delivery-case-collision-review/#windows-zip-names'],
+ ['media','caption-preflight',['SRT zero duration','SRT end time before start time','negative duration subtitles','SRT start and end are the same','reversed SRT timestamps'],['字幕零时长','SRT 结束时间早于开始时间','字幕起止时间相同','字幕时长为0'],'/caption-preflight/?example=duration-errors#results'],
+ ['media','caption-preflight',['ffprobe SRT duration','SRT cue exceeds video duration','subtitles extend past end of video'],['字幕超过视频时长','ffprobe 字幕时长','字幕超出成片结尾'],'/caption-preflight/checklist-sample.html#ffprobe-srt-duration'],
+ ['media','caption-preflight',['SRT 7000 vs 7001 ms','SRT cue too long in seconds'],['字幕 7000 和 7001 毫秒','字幕单条秒数超限'],'/caption-preflight/?example=long-cue#results'],
  ['media','caption-preflight',['SRT max cue duration','subtitle stays on screen too long','subtitles longer than 7 seconds','SRT maximum duration 7000 ms'],['字幕显示时间过长','SRT 最长时长','字幕超过7秒'],'/caption-preflight/#maximum-duration']
 ];
 (async()=>{
@@ -92,6 +95,10 @@ const cases=[
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);
+   }
+   for(const other of ['ffprobe audio duration','SRT zero byte file','reverse subtitles order','字幕倒序排列','video duration','SRT maximum video duration','字幕文件为0字节']){
+    await input.fill(other);
+    assert(await p.locator('#related-worked-guides a[href*="?example="],#related-worked-guides a[href$="#ffprobe-srt-duration"]').isHidden(),other);
    }
    for(const other of ['ZIP code lookup','Windows clipboard','SRT cue exceeds video duration','SRT maximum video duration','CSV export tax data','CSV quoted headers','字幕超过视频时长']){
     await input.fill(other);

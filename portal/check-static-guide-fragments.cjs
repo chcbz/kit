@@ -13,8 +13,8 @@ const assert=require('node:assert/strict');
    return r.fulfill({path:process.argv[4]+u.pathname+'index.html',contentType:'text/html'});
   return r.continue();
  });
- for(const lang of ['/','/zh/'])for(const id of ['contact-import','csv-parser-fixtures','windows-zip-names','maximum-duration']){
-  const section=id==='maximum-duration'?'media':'commerce';
+ for(const lang of ['/','/zh/'])for(const id of ['contact-import','csv-parser-fixtures','windows-zip-names','maximum-duration','ffprobe-srt-duration','reversed-srt-time']){
+  const section=['maximum-duration','ffprobe-srt-duration','reversed-srt-time'].includes(id)?'media':'commerce';
   await p.goto(root+lang+'collections/'+section+'/');
   const a=p.locator('a.guide[href$="#'+id+'"]');
   assert.equal(await a.count(),1);
