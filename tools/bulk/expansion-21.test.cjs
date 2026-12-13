@@ -36,6 +36,18 @@ test('placement compares fixed-point axis changes and circular angles at inclusi
  assert.match(pos.run({...x,observed:within}),/Within tolerance on the same side: 3\nFindings: 0/);
  assert.match(pos.run({...x,observed:within.replace('3.050000','3.050001').replace('4.95\t1','4.949999\t1.000001')}),/X change 0\.050001 mm; Y change -0\.050001 mm; angular distance 2\.000001°/);
 });
+test('placement flags only a complete same-side common offset outside the axis limit',()=>{
+ const x=sample(pos),header=x.plan.split('\n')[0];
+ const shifted=header+'\nR1\tBottom\t5\t4.75\t0\nU1\tTop\t4\t4.75\t1\nD1\tBottom\t5\t5.75\t270';
+ const result=pos.run({...x,observed:shifted});
+ assert.match(result,/All 3 placements share the same offset .*X 1 mm, Y -0\.25 mm/);
+ assert.match(result,/Findings: 3[\s\S]*angular distance 180°/);
+ assert.equal(pos.reviewCsv({...x,observed:shifted}).split('\r\n').filter(Boolean).length,4);
+ for(const observed of [shifted.replace('5.75','5.750001'),shifted.replace('Top','Bottom'),
+   shifted+'\nC1\tTop\t0\t0\t0',shifted.split('\n').slice(0,-1).join('\n'),x.plan])
+  assert.doesNotMatch(pos.run({...x,observed}),/same offset/);
+ assert.doesNotMatch(pos.run({...x,observed:shifted,xy:'1'}),/same offset/);
+});
 test('placement cannot silently compare rows on different sides',()=>{
  const x=sample(pos),header=x.plan.split('\n')[0];
  assert.match(pos.run({...x,observed:header+'\nU1\tBottom\t4\t10\t90\nNEW\tTop\t1\t2\t3'}),/coordinates and rotation not compared[\s\S]*readback reference not in approval/);

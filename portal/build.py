@@ -694,6 +694,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-08',
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-12',
   'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-12',
+  'https://kit.chcbz.net/tools/pcb-placement-coordinate-readback/':'2026-12-13',
   'https://kit.chcbz.net/tools/csv-saved-mapping-header-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/excel-date-system-serial-readback/':'2026-12-13',
   'https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/':'2026-12-13',

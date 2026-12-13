@@ -2247,12 +2247,15 @@ globalThis.KitPack=(()=>{
     const a=placementReadbackRows(plan,'Approved'),b=placementReadbackRows(observed,'Readback'),findings=[];
     const note=(id,code,detail)=>findings.push([id,code,detail]);
     if(!a.size)bail('Supply at least one approved placement.');
-    let matched=0;
+    let matched=0,compared=0,firstX,firstY,uniform=true;
     for(const [id,v] of a){
      const got=b.get(id);
      if(!got){note(id,'missing_readback','missing from supplied readback');continue;}
      if(v.side!==got.side){note(id,'side_differs','side differs ('+v.side+' → '+got.side+'); coordinates and rotation not compared');continue;}
      const dx=got.x-v.x,dy=got.y-v.y,raw=abs(v.r-got.r)%full,turn=raw>half?full-raw:raw;
+     if(compared===0){firstX=dx;firstY=dy;}
+     else if(dx!==firstX||dy!==firstY)uniform=false;
+     compared++;
      const diffs=[];
      if(abs(dx)>axisLimit)diffs.push('X change '+fmt(dx)+' mm');
      if(abs(dy)>axisLimit)diffs.push('Y change '+fmt(dy)+' mm');
@@ -2260,7 +2263,11 @@ globalThis.KitPack=(()=>{
      if(diffs.length)note(id,'outside_tolerance',diffs.join('; '));else matched++;
     }
     for(const id of b.keys())if(!a.has(id))note(id,'not_in_approval','readback reference not in approval');
-    return {findings,text:['Approved placements: '+a.size,'Readback placements: '+b.size,'Within tolerance on the same side: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail)].join('\n')};
+    const commonShift=uniform&&compared>=3&&compared===a.size&&compared===b.size&&
+      (abs(firstX)>axisLimit||abs(firstY)>axisLimit);
+    const hint=commonShift?['All '+compared+' placements share the same offset (later minus approved): X '+fmt(firstX)+' mm, Y '+fmt(firstY)+' mm.',
+      'Check both export origins before editing individual placements. No coordinates were adjusted.']:[];
+    return {findings,text:['Approved placements: '+a.size,'Readback placements: '+b.size,...hint,'Within tolerance on the same side: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail)].join('\n')};
    },expected:'Approved placements: 3\nReadback placements: 3\nWithin tolerance on the same side: 0\nFindings: 3\nU1: X change 0.15 mm\nD1: angular distance 180°\nR1: side differs (Bottom → Top); coordinates and rotation not compared'}
  ];
 })();
