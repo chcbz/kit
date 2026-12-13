@@ -117,7 +117,7 @@ for sep in [",", ";"]:
   <h3 id="tsv-commas">TSV with commas: why a three-column preview can still be wrong</h3>
   <p>A <a href="https://github.com/neilotoole/sq/issues/1764">report about piped input in sq</a> shows how commas inside tab-separated values can confuse format detection. These two fictional files let you compare the parses without relying on an automatic guess.</p>
   <ol>
-    <li><a href="fictional-tab-commas.tsv" download>Download the TSV with commas in its values</a>. Open it in the <a href="/tools/csv-logical-record-width-review/?via=kit-csv-guide#width-file">field count checker</a>. Leave expected fields blank, select Comma and run. The header has one field but both data rows have three. Switch to Tab and run again: all three records now have three fields.</li>
+    <li><a href="fictional-tab-commas.tsv" download>Download the TSV with commas in its values</a>. Open it in the <a href="/tools/csv-logical-record-width-review/#width-file">field count checker</a>. Leave expected fields blank, select Comma and run. The header has one field but both data rows have three. Switch to Tab and run again: all three records now have three fields.</li>
     <li><a href="fictional-tab-tie.tsv" download>Download the same rows with commas in the headings too</a>. Now both separators yield three fields in every record. A clean exceptions CSV cannot tell you which schema is right. The first heading should be <code>sku,name</code>, not <code>sku</code>. Confirm that with the exporter before choosing Tab.</li>
   </ol>
   <p>Check the first heading independently with Python 3 in the download folder:</p>
