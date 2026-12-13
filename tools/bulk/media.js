@@ -73,7 +73,11 @@ function clipTime(raw,label){
   bad(label+': use seconds, M:SS or H:MM:SS, with up to 3 decimal places. Maximum 99:59:59,999.');
 }
 function clipCues({src,start,end}){
-  const l=clipTime(start,'Clip in'),r=clipTime(end,'Clip out');
+  const l=clipTime(start,'Clip in'),out=String(end??'').trim();
+  const relative=out.startsWith('+');
+  const r=relative?l+clipTime(out.slice(1),'Clip duration'):clipTime(out,'Clip out');
+  if(relative&&r===l)bad('Clip duration must be greater than zero.');
+  if(r>=360000000)bad('Clip out exceeds 99:59:59,999. Shorten the duration.');
   if(r<=l)bad('Clip out must follow in');
   const track=cues(src),included=track.filter(c=>c.e>l&&c.s<r);
   if(!included.length)bad('No cues in this clip. No subtitle file was created.');

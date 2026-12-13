@@ -25,6 +25,10 @@ const site='https://kit.chcbz.net',base=site+'/tools/clip-subtitle-extract/',sta
   assert.equal(await run('12','19'),'1\n00:00:00,000 --> 00:00:01,000\nOpening.\n\n2\n00:00:06,000 --> 00:00:07,000\nCafé.');
   const wanted='1\n00:00:00,000 --> 00:00:00,999\nOpening.\n\n2\n00:00:05,999 --> 00:00:06,499\nCafé.';
   assert.equal(await run('0:12.001','18,5'),wanted);
+  assert.equal(await run('0:12.001','+0:06,499'),wanted);
+  assert.equal(await run('12','+0'),'');
+  assert.ok(await p.locator('#tool-result').isHidden());
+  assert.equal(await run('12.001','+6.499'),wanted);
   assert.match(await p.innerText('#clip-boundary-summary'),/Shortened at clip in: 1. Shortened at clip out: 1/);
   const [file]=await Promise.all([p.waitForEvent('download'),p.click('#tool-download')]);
   assert.equal(fs.readFileSync(await file.path(),'utf8').trim(),wanted);

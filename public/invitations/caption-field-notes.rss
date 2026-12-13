@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Trim an SRT by start time and duration instead of calculating the end</title>
+      <link>https://kit.chcbz.net/tools/clip-subtitle-extract/#worked-example</link>
+      <guid>https://kit.chcbz.net/tools/clip-subtitle-extract/#worked-example</guid>
+      <pubDate>Sun, 13 Dec 2026 17:22:22 GMT</pubDate>
+      <description>Try the fictional seven-second cut. Keep Clip in at 12 seconds and replace Clip out with +7. Compare it with 19: both retain the same two captions at 0–1 and 6–7 seconds. A plain 7 is an end time before the cut starts. Review the words at each edge; trimming a cue changes its timing, not its text.</description>
+      <category>SRT delivery</category>
+    </item>
+    <item>
       <title>Why did the same SRT drop from three findings to two?</title>
       <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#reuse-limits</link>
       <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#reuse-limits</guid>

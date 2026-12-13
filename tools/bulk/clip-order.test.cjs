@@ -49,3 +49,16 @@ test('clip controls reject ambiguous, out-of-range or empty times; SRT timing st
  assert.throws(()=>clip.run({src,start:'0:12',end:'12'}),/must follow/);
  assert.throws(()=>clip.run({src:src.replace('00:00:11,000','11'),start:'12',end:'19'}),/HH:MM:SS/);
 });
+
+test('explicit duration and absolute end give identical captions and edge counts',()=>{
+ const src='1\n00:00:11,000 --> 00:00:20,000\nBoth edges';
+ for(const end of ['+7','+0:07','+00:00:07,000']){
+  assert.equal(clip.run({src,start,end}),run(src));
+  assert.deepEqual(clip.boundarySummary({src,start,end}),{kept:1,omitted:0,atIn:1,atOut:1});
+ }
+ assert.match(clip.run({src,start:'12.001',end:'+0,099'}),/00:00:00,099/);
+ assert.throws(()=>clip.run({src,start,end:'7'}),/must follow/);
+ for(const end of ['+','++7','+0','+0.0001','+-2','+1:60'])assert.throws(()=>clip.run({src,start,end}),/duration/);
+ assert.throws(()=>clip.run({src,start:'99:59:59.999',end:'+0.001'}),/exceeds/);
+ assert.throws(()=>clip.run({src,start:'+12',end:'19'}),/Clip in/);
+});
