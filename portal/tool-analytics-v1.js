@@ -330,6 +330,7 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'csv-logical-record-width-review':['#width-file'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],
@@ -378,9 +379,9 @@
       (location.search === '?example=query-split' && location.hash === '#result') ||
       (['', '#signoff-next'].includes(location.hash) && ['', '?example=map-findings', '?example=map-findings&via=shopify-community'].includes(location.search))
     : signoff
-    ? ['', '#run-title', '#preview-title'].includes(location.hash) && signoffSearch.includes(location.search)
+    ? (!location.search && location.hash === '#one-old-path') || ['', '#run-title', '#preview-title'].includes(location.hash) && signoffSearch.includes(location.search)
     : print
-    ? ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
+    ? (!location.search && location.hash === '#print-inch-example') || ['', '#result', '#buyer-frame-reply', '#two-size-buyer-reply', '#framer-note', '#pixel-target', '#postcard-comparison'].includes(location.hash) &&
       ['', '?example=inch-cm', '?example=metric-border', '?example=frame-crop', '?example=frame-fit',
         '?example=square-listing', '?example=mat-opening'].includes(location.search) ||
       location.hash === '#pixel-target' && (location.search === '?example=pixel-minimum' || entry === 'kit_print_guide') ||
@@ -508,7 +509,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = ['caption-preflight','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
-    'csv-record-physical-line-locator','csv-import-header-collision-review',
+    'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
     'catalog-capture-product-link-review','tilejson-vector-layer-zoom-check','print-size-check','csv-identifier-roundtrip-review','pdf-rotated-page-userunit-size','ocr-sidecar-page-coverage','zip-unicode-path-name-crc-review','podcast-rss-chapters-readiness','flac-streaminfo-md5-handoff-review','catalog-gtin-normalized-sharing-review','xml-namespace-expanded-name-readback',
