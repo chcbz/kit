@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-+8xZ2558g3C0NxI+VgkK3lyhK4aEyy6W87DymOW6Tl8='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-4edonxiEi8UimnjOkKOiZYS1r1fPS6zbkIwZ782vRJw='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -131,7 +131,7 @@
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
 <p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
 <section id="shared-help"><h3>Should many old URLs redirect to the homepage?</h3>
-<p>Two retired rug variants might belong on one replacement product page. A lamp and a returns policy both pointing to <code>/</code> deserve a closer look. Compare the old page intent with the actual destination before approving either group. See <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google’s site move guidance</a>.</p>
+<p>Two retired rug variants might belong on one replacement product page. A lamp and a returns policy both pointing to <code>/</code> deserve a closer look. Run the example and expand each destination to see which old URLs point to it. Compare the old page intent with the actual destination before approving either group. See <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google’s site move guidance</a>.</p>
 <button id="shared-demo" type="button">Compare two fictional destination groups</button>
 </section>
 <details id="query-split"><summary>Can I remove query strings from old redirect URLs?</summary>
@@ -235,10 +235,19 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   el('query-summary').textContent='Paths at risk: '+tests.length+'. Records to test: '+tests.reduce((n,g)=>n+g.requests.length,0)+'.';
   shared=groups;
   el('shared-panel').hidden=!groups.length;
-  el('shared-summary').textContent='Shared targets: '+groups.length+'. '+(groups.length>8?'Showing the eight largest. ':'')+'The CSV includes every grouped source.';
+  el('shared-summary').textContent='Shared targets: '+groups.length+'. '+(groups.length>8?'Showing the eight largest. ':'')+'Expand a destination to see up to 10 old paths and their CSV record numbers. The CSV includes every grouped source.';
   el('shared-items').replaceChildren(...groups.slice(0,8).map(group=>{
     const target=group[0].to;
-    return node('li',(target==='/'?'Homepage (/)':target)+' ← '+group.length+' distinct old paths');
+    const item=node('li',''), details=node('details','');
+    details.append(node('summary',(target==='/'?'Homepage (/)':target)+' ← '+group.length+' distinct old paths'));
+    for(const source of group.slice(0,10)){
+      const row=node('div','Record '+source.record+': ');
+      row.append(node('code',source.from));
+      details.append(row);
+    }
+    if(group.length>10)details.append(node('div','Not shown: '+(group.length-10)+'. Download the CSV for the full list.','fine'));
+    item.append(details);
+    return item;
   }));
   current = issues;
   el('download-counts').onclick=()=>{
