@@ -95,7 +95,13 @@
  }
  // Identify the task from a combination of domain and failure terms, not a
  // single ambiguous word like "serial", "target" or "gap".
+ function paperPixels(q){
+  return q.length<=360&&/\b(?:a[134]|us letter)\b/.test(q)&&
+   /\b(?:pixels?|px|(?:\d{2,4})?(?:dpi|ppi)|248[01])\b|像素/.test(q)&&
+   !/\b(?:bleed|pdf|crop marks|poster)\b|出血|裁切线/.test(q);
+ }
  function taskPath(q){
+  if(paperPixels(q))return 'print-size-check';
   if(!q||q.length>360)return '';
   if((/\b(?:glb|gltf)\b/.test(q)&&/\b(?:extensionsrequired|required extensions?)\b|必需扩展|必选扩展/.test(q))||
      (/\b(?:khr draco mesh compression|(?:ext|khr) meshopt compression|khr texture basisu)\b/.test(q)&&
@@ -144,6 +150,8 @@
   return '';
  }
  const guideMatches=[
+  ['/print-size-check/#pixel-target',
+   'Calculate minimum pixels for a paper size and PPI','按纸张尺寸和 PPI 计算最低像素要求（英文）',[],paperPixels],
   ['/redirect-desk/check.html#shared-help',
    'Review many old paths pointing to one Shopify destination','核对多个旧网址指向同一 Shopify 目标（英文）',
    [],q=>/\bredirects?\b|跳转|重定向/.test(q)&&

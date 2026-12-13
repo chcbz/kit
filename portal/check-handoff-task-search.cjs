@@ -24,7 +24,8 @@ const cases=[
   ['JSONL truncated last line','NDJSON missing records','JSON Lines incomplete export','JSONL record count mismatch','BigQuery NDJSON invalid last line','partial JSONL billing export'],
   ['JSONL 最后一行被截断','NDJSON 导出不完整','JSON Lines 记录数不符','JSONL 缺失记录']],
  ['media','caption-preflight',['SRT broken emoji','subtitle line break splits emoji','SRT split grapheme','SRT combining mark on next line','Japanese subtitles split emoji'],['SRT 表情符号被拆开','字幕 emoji 换行','字幕组合字符断行','SRT 字素拆分']],
- ['commerce','tools/csv-logical-record-width-review',['Python csv.writer bare CR','CSV export unquoted newline','CSV lineterminator carriage return','CSV export extra rows from newlines'],['CSV 导出回车符','CSV 写入换行符未加引号','CSV 导出换行多出一行']]
+ ['commerce','tools/csv-logical-record-width-review',['Python csv.writer bare CR','CSV export unquoted newline','CSV lineterminator carriage return','CSV export extra rows from newlines'],['CSV 导出回车符','CSV 写入换行符未加引号','CSV 导出换行多出一行']],
+ ['print','print-size-check',['A4 2480 or 2481','A4 at 300 dpi','how many pixels for A3','US Letter 300ppi'],['A4需要多少像素','A4 2480还是2481','A3 横版 300dpi']]
 ];
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
@@ -59,6 +60,7 @@ const cases=[
     if(/emoji|grapheme|combining mark|表情符号|组合字符|字素/.test(query))assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/caption-preflight/worked-example.html#japanese-line-break');
     if(slug==='tools/csv-logical-record-width-review'&&/writer|export|lineterminator|导出|写入/.test(query))
      assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/collections/commerce/spreadsheet-export-readback.html#csv-writer-bare-cr');
+    if(slug==='print-size-check')assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/print-size-check/#pixel-target');
     if(query.startsWith('STAC '))assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/'+slug+'/#split-bbox');
     n++;if(first!==slug)miss.push([route,query,first]);
    }
@@ -83,6 +85,10 @@ const cases=[
    ]){
     await input.fill(query);
     assert.ok(await p.locator('[data-tool="'+wrong+'"]').isHidden(),query);
+   }
+   for(const other of ['A4 PDF bleed 300dpi','A3 出血像素','Pixel 4 screen dpi','A4 margin']){
+    await input.fill(other);
+    assert(await p.locator('#related-worked-guides a[href$="#pixel-target"]').isHidden(),other);
    }
    for(const other of ['emoji keyboard broken','SRT time split','split emoji in Excel','字幕翻译']){
     await input.fill(other);
