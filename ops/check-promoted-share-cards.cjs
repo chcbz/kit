@@ -11,7 +11,7 @@ const targets=[
  ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum','/print-size-check/locked-ratio.png'],
  ['/caption-preflight/webvtt-for-html-video.html','article','#classroom-starter','/caption-preflight/webvtt-clock.png'],
  ['/caption-preflight/','website','','/caption-preflight/srt-check-worked-example.png'],
- ['/redirect-desk/','website','#manual-review'],
+ ['/redirect-desk/','website','#manual-review','/redirect-desk/redirect-loop-v1.png'],
  ['/caption-preflight/srt-upload-troubleshooting.html','article','#srt-separator-parser-readback'],
  ['/collections/commerce/catalog-capture-product-link.html','article','#position-only-followup'],
  ['/collections/commerce/bank-csv-import-checklist.html','article','#non-ascii-payee-readback'],
@@ -52,7 +52,7 @@ const targets=[
     assert.equal(await og('image:alt'),card.alt);
     const json=await page.locator('script[type="application/ld+json"]').allTextContents();
     assert.equal(json.map(x=>JSON.parse(x)).find(x=>x['@type']==='WebApplication').image,expectedImage);
-   }else assert.match(await og('image:alt'),customImage&&path.startsWith('/print-size-check/')?/Print Size Check/:customImage?/Caption Preflight/:/Kit/);
+   }else assert.match(await og('image:alt'),customImage&&path.startsWith('/print-size-check/')?/Print Size Check/:path==='/redirect-desk/'?/Redirect Desk: record 4/:customImage?/Caption Preflight/:/Kit/);
    assert.equal(await only('meta[name="twitter:card"]','content'),'summary_large_image');
    const title=await og('title'),description=await og('description');
    assert.ok(title.length>12&&!titles.has(title),title);
