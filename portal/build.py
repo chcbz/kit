@@ -1,4 +1,5 @@
 """Render the static directories and their sitemap entries; individual tools are not rewritten."""
+from urllib.parse import urljoin
 import argparse, hashlib, json, html, os, pathlib, unicodedata
 import xml.etree.ElementTree as ET
 P=pathlib.Path(__file__).resolve().parent
@@ -205,7 +206,7 @@ def page(lang,selected=None):
   # One descriptive link per tool. The example is intentionally a separate action.
   cards.append(f'<article class="card" data-tool="{slug}" data-category="{x["theme"]}" data-tags="{search_text}"{alias_attr}{name_attr}{task_attr}><div class="cardhead">{icon}<small>{idx} / {html.escape(x["format"])}</small></div><p class="category">{cat}</p><h3><a class="go" href="{url}">{name}</a></h3>{job}<p class="desc">{desc}</p>{sample}</article>')
   if x.get('guide') and g:
-   u=html.escape(link(x)+x['guide'],quote=True)
+   u=html.escape(urljoin(link(x),x['guide']),quote=True)
    guides.append(f'<a class="guide" href="{u}"><small>{idx}</small><span>{g}</span><b aria-hidden="true">↗</b></a>')
  if selected=='route':
   guides.append(f'<a class="guide" href="/redirect-desk/check.html#paste-csv"><small>Shopify</small><span>{l("Check Shopify redirect loops from Excel or Google Sheets","粘贴 Excel 或 Google 表格，检查 Shopify 跳转循环（英文）")}</span><b aria-hidden="true">↗</b></a>')
@@ -407,6 +408,15 @@ def page(lang,selected=None):
    return f'{len(included)} 个免费浏览器工具。检查'+'、'.join(labels[:-1])+'或'+labels[-1]+'，无需注册。'
   intro=describe(False)
   intro_html=describe(True)
+ if selected=='print' and (OUT/'print-size-check/collection-guide-sample.html').is_file():
+  single=l('one image','单张图片')
+  batch=l('up to 50 artworks from a spreadsheet','批量检查表格中的最多 50 幅作品')
+  def print_intro(one,many):
+   return l(f'{len(included)} free browser tools. Check print sizes for {one} or {many}. Review bleed, paper and booklet layouts. No sign-up.',
+            f'{len(included)} 个免费浏览器工具。核对{one}的印刷尺寸，或{many}。也可查出血、用纸和书册拼版。无需注册。')
+  intro=print_intro(single,batch)
+  intro_html=print_intro(f'<a href="/print-size-check/">{single}</a>',
+                         f'<a href="/print-size-check/collection-guide-sample.html#worksheet-brief">{batch}</a>')
  path=l(en_path,zh_path);other=l(zh_path,en_path)
  media_shortcuts=''
  if selected=='caption':

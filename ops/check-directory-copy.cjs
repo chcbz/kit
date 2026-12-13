@@ -9,8 +9,23 @@ const full=index('directory-search');
 const sections={route:'commerce',caption:'media',print:'print'};
 const outside=Object.keys(sections).map(key=>[key,index('directory-outside-'+key)]);
 const cards=new Map();
+const version=name=>require('node:crypto').createHash('sha256').update(read('portal-assets/'+name)).digest('hex').slice(0,12);
 for(const lang of ['','zh/'])for(const dir of ['',...Object.values(sections).map(s=>'collections/'+s+'/')]){
  const html=read(lang+dir+'index.html');
+ const checkVersion=(name,prefix)=>{
+  const rootRef=prefix+'="/portal-assets/'+name;
+  assert.equal(html.split(rootRef).length,2,lang+dir+' expected one '+name);
+  assert.ok(html.includes(rootRef+'?v='+version(name)+'"'),lang+dir+' stale '+name);
+ };
+ checkVersion('filter.js','src');
+ checkVersion('main.css','href');
+ if(dir){
+  const group=Object.keys(sections).find(key=>dir==='collections/'+sections[key]+'/');
+  checkVersion('directory-outside-'+group+'.json','data-directory-index');
+ }
+ assert.ok(!html.includes('/signoff/../'),lang+dir+' redirect guide should use its canonical path');
+ if(dir==='collections/print/')for(const target of ['/print-size-check/','/print-size-check/collection-guide-sample.html#worksheet-brief'])
+  assert.ok(html.match(/<p class="lead">([^]*?)<\/p>/)?.[1].includes('href="'+target+'"'),lang+dir+' missing '+target);
  cards.set(lang+dir,new Map([...html.matchAll(/<article class="card" data-tool="([^"]+)"[^>]*>(.*?)<\/article>/gs)].map(m=>[m[1],m[2]])));
 }
 const manifest=asset('tools-manifest');
