@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Can I check a Shopify redirect CSV in CI without logging the URLs?</title>
+      <link>https://kit.chcbz.net/redirect-desk/check.html#local-redirect-summary</link>
+      <guid>https://kit.chcbz.net/redirect-desk/check.html#local-redirect-summary</guid>
+      <pubDate>Sun, 13 Dec 2026 17:15:09 GMT</pubDate>
+      <description>Keep the CSV out of the build log. Save summary.cjs and preflight.js together, then run node summary.cjs &lt; example-map.csv in Node 22. The nine-record example returns counts only: four records with errors and two to review. The revised six-record map has no findings. Exit 1 means inspect the map locally, 2 means no usable report, and 0 means no findings under these rules, not that the live redirects work.</description>
+      <category>Website migration</category>
+    </item>
+    <item>
       <title>When stripping a query string merges three different redirect routes</title>
       <link>https://kit.chcbz.net/redirect-desk/check.html#query-split</link>
       <guid>https://kit.chcbz.net/redirect-desk/check.html#query-split</guid>
