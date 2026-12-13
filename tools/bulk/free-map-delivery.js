@@ -275,12 +275,12 @@ globalThis.KitPack=[
      if(wrap){
        if(w===limit&&e===-limit)parts='\nZero-width extent at ±180°. No positive-width boxes to split.';
        else if(w===limit||e===-limit)parts='\nEquivalent extent (±180° is one meridian): '+box(w===limit?-limit:w,e===-limit?limit:e);
-       else parts='\nNon-wrapping query boxes (use either match, deduplicate by feature ID):\n'+box(w,limit)+'\n'+box(-limit,e);
+       else parts='\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n'+box(w,limit)+'\n'+box(-limit,e);
      }
      return (wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(e-w+(wrap?360n*unit:0n))+'°.'+
        '\nThe supplied point is '+(inside?'inside or on the boundary.':'outside the box.')+parts;
    },
-   expected:'Crosses the antimeridian.\nLongitude span: 5°.\nThe supplied point is inside or on the boundary.\nNon-wrapping query boxes (use either match, deduplicate by feature ID):\n[177,-20,180,-16]\n[-180,-20,-178,-16]'},
+   expected:'Crosses the antimeridian.\nLongitude span: 5°.\nThe supplied point is inside or on the boundary.\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n[177,-20,180,-16]\n[-180,-20,-178,-16]'},
   {id:'geojson-polygon-ring-winding-review',title:'GeoJSON polygon ring winding review',zh:'GeoJSON 多边形环闭合与绕向核对',
    desc:'Check closure and winding of one simple, non-antimeridian GeoJSON ring. Paste longitude,latitude positions in order. Uses the RFC exterior counterclockwise and hole clockwise convention; does not detect self-intersection or validate full topology.',
    zhDesc:'复核一个不跨日期变更线的简单 GeoJSON 环，检查闭合与外环逆时针／洞顺时针约定。不检测自交或完整拓扑。',
