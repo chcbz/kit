@@ -50,6 +50,15 @@ function measurement(value,label,zero=false){
     throw Error(label+' needs '+(zero?'a nonnegative':'a positive')+' number, optionally followed by pt, mm or in (decimal point, up to seven decimal places, at most 10 million pt).');
   return {pt:stable(valueInPoints),unit};
 }
+const outside=(actual,approved,t)=>Math.abs(stable(actual-approved))>t;
+function explainSize(x,y,{w,h,t}){
+ const differences=[];
+ if(outside(x,w,t))differences.push(Math.abs(stable(x-w))+' pt '+(x>w?'wider':'narrower'));
+ if(outside(y,h,t))differences.push(Math.abs(stable(y-h))+' pt '+(y>h?'taller':'shorter'));
+ const swapped=!outside(y,w,t)&&!outside(x,h,t);
+ return ' Compared with brief: '+differences.join(', ')+'.'+
+   (swapped?' Swapping width and height fits tolerance. Check page orientation.':'');
+}
 function compare({capture,width,height,tolerance}){
   let data;
   try{data=JSON.parse(capture);}catch{}
@@ -62,7 +71,7 @@ function compare({capture,width,height,tolerance}){
   const mismatches=[];
   data.spreads.forEach((spread,i)=>spread.forEach(([x,y],j)=>{
    pages++;
-   const dx=Math.abs(stable(x-w))>t,dy=Math.abs(stable(y-h))>t;
+   const dx=outside(x,w,t),dy=outside(y,h,t);
    if(dx||dy)mismatches.push([pages,i+1,j+1,dx&&dy?'width_and_height':dx?'width':'height',x,y]);
   }));
   if(pages>1000)throw Error('Use a document with no more than 1,000 pages.');
@@ -100,7 +109,7 @@ globalThis.KitPack=[{
   return [summary,...(alternate?['Approved dimensions (selected units, approximate): '+selected(r.w,r.h)+'.']:[]),
     'Scope: '+(r.source==='document'?'IDML document spreads in designmap order':'one extracted spread; not the whole document')+'.',
     'Spreads: '+r.spreads+'; pages checked: '+r.pages+'; outside tolerance: '+r.mismatches.length+'.',
-    ...r.mismatches.slice(0,80).map(([page,spread,local,issue,x,y])=>'Page '+page+' (spread '+spread+', page '+local+'): '+x+' × '+y+' pt; '+issue.replaceAll('_',' ')+' differs.'
+    ...r.mismatches.slice(0,80).map(([page,spread,local,issue,x,y])=>'Page '+page+' (spread '+spread+', page '+local+'): '+x+' × '+y+' pt; '+(issue==='width_and_height'?'width and height differ.':issue+' differs.')+explainSize(x,y,r)
       +(alternate?' Selected units (approx.): '+selected(x,y)+'.':'')),
     ...(r.mismatches.length>80?['Showing 80 findings; download the CSV for all positions.']:[]),
     'Declared geometry only. Parent pages, margins, transforms, bleed and rendered output were not checked.'].join('\n');
@@ -108,6 +117,6 @@ globalThis.KitPack=[{
  reviewCsv(input){
   return ['page_position,spread_position,page_in_spread,issue',...compare(input).mismatches.map(row=>row.slice(0,4).join(','))].join('\r\n')+'\r\n';
  },
- expected:'Approved: 612 × 792 pt; per-dimension tolerance: 0.01 pt.\nScope: IDML document spreads in designmap order.\nSpreads: 2; pages checked: 2; outside tolerance: 1.\nPage 2 (spread 2, page 1): 595.27 × 841.89 pt; width and height differs.\nDeclared geometry only. Parent pages, margins, transforms, bleed and rendered output were not checked.'
+ expected:'Approved: 612 × 792 pt; per-dimension tolerance: 0.01 pt.\nScope: IDML document spreads in designmap order.\nSpreads: 2; pages checked: 2; outside tolerance: 1.\nPage 2 (spread 2, page 1): 595.27 × 841.89 pt; width and height differ. Compared with brief: 16.73 pt narrower, 49.89 pt taller.\nDeclared geometry only. Parent pages, margins, transforms, bleed and rendered output were not checked.'
 }];
 })();
