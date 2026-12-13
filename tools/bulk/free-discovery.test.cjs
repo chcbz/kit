@@ -3792,3 +3792,13 @@ test('OpenEXR windows count shared edges and disjoint areas with inclusive coord
   assert.match(run(id,{display:'-1,-1,-1,-1',data:'0,0,0,0'}),/outside data window: 1\.\nData pixels outside display window: 1\./);
   assert.throws(()=>run(id,{data:'2,1,1,2'}),/must be ordered/);
 });
+
+test('Payout offsets distinguish a partial cancellation from a bank difference',()=>{
+  const t=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'exp-commerce.js'),'utf8')+'\nKitPack')
+    .find(t=>t.id==='payout-itemized-net-tieout');
+  const src='row_id\tgross\tfee\treported_net\nA\t1\t0\t0.99\nB\t-2\t-0.03\t-1.95\nC\t10\t1\t8.97';
+  assert.match(t.run({src,bank:'8.01'}),/Bank amount minus reported total: 0\.00[\s\S]*\+0\.04 and -0\.02; net 0\.02\./);
+  assert.match(t.run({src:src.replace('8.97','9.00')}),/Bank comparison: not run[\s\S]*\+0\.01 and -0\.02; net -0\.01\./);
+  assert.doesNotMatch(t.run({src:src.replace('-1.95','-1.97')}),/Offsetting/);
+  assert.equal(t.reviewCsv({src}),'source_line,issue\r\n2,calculated_net_above_reported\r\n3,calculated_net_below_reported\r\n4,calculated_net_above_reported\r\n');
+});
