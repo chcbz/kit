@@ -31,7 +31,7 @@
   const match=/^(?:https:\/\/kit\.chcbz\.net)?(\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\/|\.html)?)$/i.exec(input.split(/[?#]/,1)[0]);
   return match?pathKey(match[1]):'!';
  }
- const supportedExtensions=new Set('csv tsv psv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr parquet avro jsonl ndjson webmanifest ics sqlite ods idml woff2 otf ttf tif geojson yaml yml toml xlf xliff ifc'.split(' '));
+ const supportedExtensions=new Set('csv tsv psv xlsx pdf docx pptx epub mobi srt vtt ass mkv flac wav ogg opus webp gif png jpg jpeg svg tiff dxf stl gltf glb 3mf zip imscc gbr parquet avro jsonl ndjson webmanifest ics sqlite ods idml woff2 otf ttf tif geojson yaml yml toml xlf xliff ifc opml rss atom'.split(' '));
  function fileExtension(value){
   // This only accepts a basename, never a URL, path, or arbitrary suffix from the user.
   const match=/^[\p{L}\p{N}][\p{L}\p{N}\p{M} _().-]{0,149}\.([a-z0-9]{2,11})$/iu.exec(value.normalize('NFKC').trim());

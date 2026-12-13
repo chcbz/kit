@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]);
 const origin='https://kit.chcbz.net';
 const formats={
+ opml:'podcast-opml-',rss:'podcast-rss-',atom:'atom-',
  parquet:'parquet-',avro:'avro-',jsonl:'bigquery-ndjson-',ndjson:'bigquery-ndjson-',
  webmanifest:'web-manifest-',ics:'ical-',sqlite:'sqlite-',ods:'ods-',idml:'idml-',
  woff2:'woff2-',otf:'opentype-',ttf:'opentype-',tif:'tiff-',geojson:'geojson-',
@@ -60,6 +61,6 @@ const formats={
     assert.deepEqual(lookups,[index]);assert.equal(p.url(),origin+'/'+path);
    }
   }
-  console.log(hits+'/40 filename recoveries; 16 negatives; no search requests.');
+  console.log(hits+'/'+(Object.keys(formats).length*2)+' filename recoveries; 16 negatives; no search requests.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
