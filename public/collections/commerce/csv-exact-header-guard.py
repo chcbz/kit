@@ -1,4 +1,4 @@
-"""Check CSV headings alone, by required name, or in exact template order."""
+"""Check CSV headings alone, by required names, exact names, or exact order."""
 
 import argparse
 import csv
@@ -36,12 +36,15 @@ def main():
     templates = parser.add_mutually_exclusive_group()
     templates.add_argument("--required-from", metavar="FILE",
                            help="require every heading from the template (same separator); order and extras are allowed")
+    templates.add_argument("--exact-names-from", metavar="FILE",
+                           help="require all and only the template headings, in any order")
     templates.add_argument("--ordered-from", metavar="FILE",
                            help="require exactly the same headings in the same order as this UTF-8 template")
     args = parser.parse_args()
     if args.expect_columns is not None and args.expect_columns < 1:
         parser.error("--expect-columns must be positive")
-    template = args.ordered_from if args.ordered_from is not None else args.required_from
+    template = next((value for value in (args.required_from, args.exact_names_from, args.ordered_from)
+                     if value is not None), None)
     role = "input"
     try:
         with open(args.file, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
@@ -63,9 +66,16 @@ def main():
                 return 1
             available = set(header)
             missing = [str(i) for i, label in enumerate(required, 1) if label not in available]
+            problems = []
             if missing:
-                print("Header rejected: missing required heading(s) at template position(s): "
-                      + ", ".join(missing), file=sys.stderr)
+                problems.append("missing required heading(s) at template position(s): " + ", ".join(missing))
+            if args.exact_names_from is not None:
+                expected = set(required)
+                extra = [str(i) for i, label in enumerate(header, 1) if label not in expected]
+                if extra:
+                    problems.append("unexpected heading(s) at input position(s): " + ", ".join(extra))
+            if problems:
+                print("Header rejected: " + "; ".join(problems), file=sys.stderr)
                 return 1
     except (OSError, UnicodeError, csv.Error) as error:
         # Do not print input cells, header labels, or a local path.
@@ -80,6 +90,8 @@ def main():
     print(f"Header OK: {len(header)} nonblank, unique headings.")
     if args.required_from is not None:
         print(f"All {len(required)} required headings present (exact names, any order).")
+    elif args.exact_names_from is not None:
+        print("Exact template names matched; order ignored.")
     elif args.ordered_from is not None:
         print("Exact template order matched; no extra or missing headings.")
     return 0

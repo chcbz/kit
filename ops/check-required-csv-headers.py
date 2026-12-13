@@ -87,3 +87,19 @@ with tempfile.TemporaryDirectory() as directory:
         out=r.stdout+r.stderr
         assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
         print('PASS',name)
+
+    ref.write_text('sku,price')
+    for name, labels, status, expected in [
+        ('exact names', 'sku,price', 0, 'Exact template names matched'),
+        ('reordered names', 'price,sku', 0, 'order ignored'),
+        ('additional columns', 'SECRET,price,sku,other', 1, 'input position(s): 1, 4'),
+        ('missing name', 'price', 1, 'template position(s): 1'),
+        ('same width replacement', 'sku,SECRET', 1, 'template position(s): 2; unexpected heading(s) at input position(s): 2'),
+        ('duplicate first', 'sku,SECRET,SECRET', 1, 'column 3: repeats column 2'),
+        ('case matters', 'PRICE,sku', 1, 'template position(s): 2; unexpected heading(s) at input position(s): 1'),
+    ]:
+        src.write_text(labels)
+        r=subprocess.run([sys.executable,script,src,'--exact-names-from',ref],capture_output=True,text=True)
+        out=r.stdout+r.stderr
+        assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
+        print('PASS',name)

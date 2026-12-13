@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-README = """CSV Header Guard 1.0.0 | Kit | MIT
+README = """CSV Header Guard 1.1.0 | Kit | MIT
 Extract all files together. Run with Python 3.11 (Windows: py -3.11).
 No pip dependencies. The optional exercise needs the standard sqlite3 module.
 
@@ -18,12 +18,13 @@ This is not the sqlite3 shell. It creates no database file.
 For real files use only csv-exact-header-guard.py. Examples:
   python3 csv-exact-header-guard.py export.csv
   python3 csv-exact-header-guard.py export.csv --required-from required.csv
+  python3 csv-exact-header-guard.py export.csv --exact-names-from schema.csv
   python3 csv-exact-header-guard.py export.csv --ordered-from schema.csv
 
 Stop an import on any nonzero status: 1 rejects a header, 2 indicates an
 invocation, file, decoding or parsing error. Exact, case-sensitive names;
 not SQLite identifier comparison. Required names permit extra columns;
-ordered mode requires the full sequence. Use --help for separators and width.
+exact names permit reordering but not extras; ordered mode requires the full sequence. Use --help for separators and width.
 Only the first logical UTF-8 record is checked, not data rows or database types.
 https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#guard
 """
