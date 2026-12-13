@@ -30,6 +30,7 @@
     <li><a href="/tools/product-feed-enum-audit/#worked-example">Check condition, availability, and dates</a>. Separate missing preorder dates, impossible dates and date-only values that need time-zone confirmation. Share a findings CSV without product IDs or date values; it is not an import file.</li>
   </ol>
   <p>If a row fails, keep its source identifier and resolve the value upstream. Re-export before making the platform draft. Even when all three checks pass, the marketplace can reject a draft for a missing category attribute or an account-specific reason.</p>
+  <p>Changing category codes too? <a href="/tools/catalog-category-remap/#worked-example">Check the source-to-destination category map</a> before preparing marketplace drafts. In the example, repeating the same pair is harmless, but <code>tvs_projectors</code> points to two destinations. Resolve that choice before looking up category-specific requirements.</p>
   <h2>eBay: check explicitly mandatory item specifics against a current response</h2>
   <p>Use your own <code>getItemAspectsForCategory</code> JSON for the exact leaf category, marketplace and language. Copy item-level names and values to the TSV without translating the field names. <a href="/tools/ebay-required-aspects-presence-check/#example">Try the two fictional drafts</a>: the first is missing Type, not Colour. Set membership does not validate the chosen value, conditional rules, or variations.</p>
   <h2>Amazon: link feed issues, not acceptance assumptions</h2>
