@@ -84,6 +84,7 @@ checked_header(StringIO(source))</code></pre>
     <pre tabindex="0" aria-label="Check a pipe-delimited header in Python"><code>python3 csv-exact-header-guard.py prices.psv --expect-columns 3
 python3 csv-exact-header-guard.py prices.psv --expect-columns 3 --separator pipe</code></pre>
     <p>The first command rejects the width (one instead of three). The second finds the repeated name at column 3. Change the last heading to <code>sale_price</code> and rerun the second command to pass. A quoted pipe in <code>sku|"price|USD"|sale_price</code> stays inside one heading.</p>
+    <p>Header fixed but the reported row still looks wrong? <a href="/tools/csv-record-physical-line-locator/#psv-line-numbers">Trace a quoted pipe and a newline across physical lines</a> before editing the next record.</p>
     <p><a href="csv-exact-header-guard.py" download>Download CSV Header Guard for Python</a>. The count applies to the input header only, not the template or data rows. It does not detect the delimiter. If the column names matter too, add a template check below.</p>
     <h3 id="required-csv-headers">How to check for missing CSV columns when the order changes</h3>
     <p>Keep a header-only template of the names you need. For example, put <code>sku,price</code> in <code>required.csv</code>. The export <code>price,currency,sku</code> passes because both names are present. For a positional import, <a href="#ordered-csv-headers">require the exact order instead</a>.</p>

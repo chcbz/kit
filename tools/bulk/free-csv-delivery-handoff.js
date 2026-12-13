@@ -179,7 +179,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   if(headerExcluded&&plainSeparatorDirective){
     throw Error('The first line looks like an Excel sep= directive. For header-relative lookups, choose the matching “Allow leading Excel sep=” mode. If it is a literal header, quote the sep= field.');
   }
-  const layout=mode.startsWith('excel-')?csvHeaderLayout(raw,mode):{data:raw,sep:dialect(mode),lineOffset:0};
+  const layout=mode.startsWith('excel-')?csvHeaderLayout(raw,mode,true):{data:raw,sep:mode==='pipe'?'|':dialect(mode),lineOffset:0};
   let a;
   try{
     a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
@@ -210,6 +210,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
 const lineLocatorSample='day,notes\n1,"top\nbottom"\n2,done';
 const offsetLocatorSample='2401,plain row\n2402,another row\n2403,"note starts here\ndiagnostic line inside the note\nnote ends here"\n2406,following row';
+const lineLocatorPipeSample='sep=|\nid|note\n1|"Blue|green\ncontinued"\n2|done';
 const lineLocatorExcelSample='sep=;\nid;memo\n1;"Example note\ncontinued"\n2;done';
 const messageLocatorSample='guid,text,earlier_text\nfiction-01,"Morning, Ada!\n\nHe said ""ready"".","First draft\nSecond draft\nEnd of draft"\nfiction-02,All set,';
 const rustLocatorSample='id,notes\n6,"a\n\nb"\n8,ready';
@@ -2843,12 +2844,12 @@ globalThis.KitPack=[
    reviewCsv(input){return ['source_record,start_line,end_line,issue_code',...this.findings(input).found.map(row=>row.join(','))].join('\r\n')+'\r\n';},
    expected:'Records after the first header: 4. Header-like records: 2.\nRecord 3, line 4: repeated_header.\nRecord 5, line 6: reordered_header.'},
   {id:'csv-record-physical-line-locator',title:'CSV record physical line locator',zh:'CSV 记录与物理行定位',
-   desc:'Map up to 100 CSV source records, physical lines or header-relative data positions. Open local comma, semicolon or tab files and download original line positions without cell values. Quoted newlines stay in the same record.',
-   zhDesc:'一次定位最多 100 个 CSV 源记录号、物理行号或扣除表头后的数据序号。从本地打开逗号、分号或制表符文件，只导出原始位置。引号内换行仍属同一记录。',
+   desc:'Map up to 100 CSV source records, physical lines or header-relative data positions. Open local comma, semicolon, tab or pipe-delimited files and download original line positions without cell values. Quoted newlines stay in the same record.',
+   zhDesc:'一次定位最多 100 个 CSV 源记录号、物理行号或扣除表头后的数据序号。从本地打开逗号、分号、制表符或竖线分隔文件，只导出原始位置。引号内换行仍属同一记录。',
    evidence:[rfc+'#section-2',model+'#dfn-row-source-number','https://docs.python.org/3/library/csv.html#csv.csvreader.line_num','https://github.com/honua-io/honua-server/issues/10166'],
    fields:[f('data','CSV excerpt with original field quoting',lineLocatorSample,'area'),
      f('where','Lookups: record=N, line=N, data=N or nonblank-data=N','line=3','area'),
-     f('delimiter','Delimiter: comma, semicolon, or tab','comma'),
+     f('delimiter','Delimiter: comma, semicolon, tab or pipe','comma'),
      f('firstOriginalLine','Original line of excerpt line 1 (optional)','')],
    decodeCsvFile(buffer){
      const b=new Uint8Array(buffer);
@@ -2877,9 +2878,10 @@ globalThis.KitPack=[
      messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rustPositions:{data:rustLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
+     pipeDirective:{data:lineLocatorPipeSample,where:'line=1,data=1,line=4,record=3',delimiter:'excel-pipe',firstOriginalLine:''},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
