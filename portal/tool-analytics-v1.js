@@ -398,7 +398,7 @@
       (id === 'csv-multiline-field-roundtrip-review' && location.hash === '#quoted-bare-cr') ||
       (id === 'csv-bank-date-order-preflight' && location.hash === '#impossible-date-evidence') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
-      (id === 'csv-record-physical-line-locator' && ['#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
+      (id === 'csv-record-physical-line-locator' && ['#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
       (id === 'flac-vorbis-comment-block-review' && ['#flac-comment-examples','#flac-comment-file'].includes(location.hash)) ||

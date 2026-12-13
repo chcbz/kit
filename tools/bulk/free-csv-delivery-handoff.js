@@ -2774,7 +2774,10 @@ globalThis.KitPack=[
    },
    messageFixture:messageLocatorSample,rustFixture:rustLocatorSample,excelSeparatorFixture:lineLocatorExcelSample,
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
-   quickDemos:{messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
+   quickDemos:{
+     fastOriginal:{data:blankRecordSample,where:'6',delimiter:'comma',firstOriginalLine:''},
+     fastExtra:{data:blankRecordSample.replace('\n,\n','\n,,extra\n'),where:'Record 6 has 3 fields, but first record had 2 fields',delimiter:'comma',firstOriginalLine:''},
+     messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rustPositions:{data:rustLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},

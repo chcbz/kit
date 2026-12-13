@@ -37,6 +37,7 @@ True  False 5 0
 True  True  5 4</code></pre>
   <p>Here, <code>skip_blank_lines=True</code> drops line 5, but not the empty-field records on lines 6–7, the space-containing record on line 8, or the multiline record on lines 2–4. <code>keep_default_na</code> changes how empty strings are represented, not the number of rows in this fixture. To test a different import, rerun with its real engine, version, delimiter and options; these results are not a cross-parser rule.</p>
   <h2 id="fastcsv-line-numbers">FastCSV: does “Record 6” mean the sixth record?</h2>
+  <p><a href="/tools/csv-record-physical-line-locator/?via=kit-csv-guide#fastcsv-lookup">Compare both fictional files in your browser</a> without downloading Java. Choose <strong>Check original CSV</strong>, then <strong>Check extra field</strong>. Only the line 6 count changes. The Java steps below test FastCSV itself.</p>
   <p>Not in this example. With Java 17 and <a href="https://github.com/osiegmar/FastCSV/releases/tag/v4.4.1">FastCSV 4.4.1</a>, the number in this field-count error is the record’s starting line. Counting calls to the iterator gives a different answer.</p>
   <ol>
     <li>Download <a href="FastCsvLineNumbers.java" download>FastCsvLineNumbers.java</a> and the <a href="https://repo.maven.apache.org/maven2/de/siegmar/fastcsv/4.4.1/fastcsv-4.4.1.jar">FastCSV 4.4.1 JAR</a> into one directory. The Java source embeds the same nine lines used above; no store data is needed.</li>
