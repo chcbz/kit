@@ -630,7 +630,8 @@
   input.addEventListener('focus',schedule);
   if(document.activeElement===input)schedule();
  }
- let filter=filterForHash(), searchOrder=false, lastQuery=null, lastFilter=null, limit=pageSize, currentCards=[];
+ const displaced=new Set();
+ let filter=filterForHash(), lastQuery=null, lastFilter=null, limit=pageSize, currentCards=[];
  let cachedQuery=null, cachedFilter=null, localMatches=[], otherMatches=0, composing=false;
  let visibleNodes=new Set(cards.filter(node=>!node.hidden));
  function relevance({names,aliases},query,terms,task){
@@ -740,12 +741,21 @@
   visibleNodes=visible;
   // Reorder the actual DOM so reading and keyboard order match the visible search order.
   // Hidden cards do not affect reading order; leave them where they are until reset.
-  if(query||searchOrder){
-   const order=query?currentCards:searchable;
+  if(query){
    let at=grid.firstElementChild;
-   for(const {node} of order){if(node===at)at=at.nextElementSibling;else grid.insertBefore(node,at);}
+   for(const {node,index} of currentCards){
+    if(node===at)at=at.nextElementSibling;
+    else{grid.insertBefore(node,at);displaced.add(index);}
+   }
+  }else if(displaced.size){
+   // Undisturbed cards retain their relative order. Restore from the end
+   // so each moved card can use its original successor as a stable anchor.
+   for(const index of [...displaced].sort((a,b)=>b-a)){
+    const node=cards[index],next=cards[index+1]||null;
+    if(node.nextElementSibling!==next)grid.insertBefore(node,next);
+   }
+   displaced.clear();
   }
-  searchOrder=Boolean(query);
   const n=currentCards.length,total=localMatches.length;
   const guidesFound=composing?guideCount:showRelatedGuides(query,input.value);
   const crossCategory=otherResults(query,terms,total,guidesFound);

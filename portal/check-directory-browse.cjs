@@ -43,7 +43,31 @@ async function prepare(context,blocked){
    await q.fill(toolUrl);
    assert.equal(await rendered.first().locator('h3 a.go').getAttribute('href'),toolUrl);
    assert.equal(await pathReads(),slugs.length,'later URL searches reuse cached paths');
+   // Reset after an exact URL hit must not detach every other tool.
+   const resetLast=await page.evaluate(()=>{
+    const grid=document.querySelector('#tools .grid'),field=document.querySelector('input[type=search]');
+    const watch=new MutationObserver(()=>{});
+    watch.observe(grid,{childList:true});
+    const reset=()=>{
+     watch.takeRecords();
+     field.value='';field.dispatchEvent(new Event('input'));
+     return watch.takeRecords().reduce((n,record)=>n+record.removedNodes.length,0);
+    };
+    reset();
+    field.value=grid.lastElementChild.querySelector('h3 a').pathname;
+    field.dispatchEvent(new Event('input'));
+    const moves=reset();
+    watch.disconnect();
+    return moves;
+   });
+   console.log(path,'single-hit reset moves:',resetLast,'of',slugs.length);
+   assert.equal(resetLast,1);
+   assert.deepEqual(await allCards.evaluateAll(cards=>cards.map(card=>card.dataset.tool)),slugs);
+   await q.fill('pdf');
+   await q.fill('csv');
+   await q.fill('srt');
    await q.clear();
+   assert.deepEqual(await allCards.evaluateAll(cards=>cards.map(card=>card.dataset.tool)),slugs);
    assert.equal(await allCards.evaluateAll(cards=>cards.every(card=>{
     const tool=card.querySelector('h3 a.go'),links=[...card.querySelectorAll('a[href]')];
     const example=card.querySelector('a.try-example');
