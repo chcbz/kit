@@ -317,6 +317,15 @@ const zipCaseLabels={same_file_path:'archive file path repeats exactly',folded_f
  expected_unsupported_path:'expected path is not a supported literal file path; skipped',expected_repeated_path:'expected file path repeats in the checklist; counted once',
  expected_missing_file:'expected file has no exact archive entry',expected_alias_only:'only a differently spelled archive file matches this expected path after folding',
  expected_multiple_entries:'expected file occurs more than once under its exact archive path'};
+function firstAliasDifference(left,right){
+ const parts=left.split('/'),other=right.split('/');
+ const i=parts.findIndex((part,j)=>part!==other[j]);
+ if(i<0)return '';
+ const a=parts[i],b=other[i];
+ const why=a.normalize('NFC')===b.normalize('NFC')?'Unicode NFC':
+  asciiFold(a)===asciiFold(b)?'ASCII letter case':'Unicode NFC + ASCII letter case';
+ return ' First difference: path part '+(i+1)+' ('+why+').';
+}
 function zipCaseAudit({entries,target,expectedPaths}){
  const groups=new Map(),counts=[0,0],issues=[],directoryIssues=new Map(),exactCounts=new Map();
  for(const [side,source] of ['archive','destination'].map((s,i)=>[s,i?target:entries])){
@@ -412,18 +421,20 @@ globalThis.KitPack=[
    isFictionalRun({entries,target,expectedPaths}){return pathCaseFixtures.includes(caseText(entries))&&(!caseText(target)||caseText(target)===pathCaseTarget)&&(!caseText(expectedPaths)||caseText(expectedPaths)===linkedDeliveryExpected);},
    run(input){
     const {counts,issues,coverage,hasArchiveFiles,hasChecklist}=zipCaseAudit(input);
+    const rows={archive:caseText(input.entries).split('\n'),destination:caseText(input.target).split('\n'),expected:caseText(input.expectedPaths).split('\n')};
     return ['Archive entries: '+counts[0]+'; destination entries: '+counts[1]+'.',
       ...(!hasArchiveFiles?['No supported archive file entries were checked. Only available directory names and input findings can be reviewed.']:[]),
       ...(hasChecklist?[coverage.total
         ? 'Expected paths present exactly once: '+coverage.once+' of '+coverage.total+' valid unique file paths.'
         : 'No supported expected file paths were checked. List exact file paths, not directories.']:[]),
       !hasArchiveFiles&&!issues.length?'No directory-name findings.':'Findings: '+issues.length+'.',
-      ...issues.slice(0,80).map(([side,n,peer,p,code])=>side+' line '+n+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'),
+      ...issues.slice(0,80).map(([side,n,peer,p,code])=>side+' line '+n+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'+
+        (['folded_file_path','existing_folded_path','expected_alias_only'].includes(code)?firstAliasDifference(rows[side][n-1],rows[peer][p-1]):'')),
       ...(issues.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
       'Comparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'].join('\n');
    },
    reviewCsv(input){return ['source,line,other_source,other_line,issue_code',...zipCaseAudit(input).issues.map(([s,n,p,k,c])=>[s,n,p,k||'',c].join(','))].join('\r\n')+'\r\n';},
-   expected:'Archive entries: 6; destination entries: 3.\nFindings: 4.\narchive line 2 vs archive line 1: distinct archive filenames match under the selected name comparison.\narchive line 3 vs archive line 4: a file and a directory, including an implied parent, use the same comparison key.\narchive line 5 vs destination line 1: destination has a differently spelled file at the same comparison key.\narchive line 6 vs destination line 2: destination already has this exact file path.\nComparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'},
+   expected:'Archive entries: 6; destination entries: 3.\nFindings: 4.\narchive line 2 vs archive line 1: distinct archive filenames match under the selected name comparison. First difference: path part 2 (ASCII letter case).\narchive line 3 vs archive line 4: a file and a directory, including an implied parent, use the same comparison key.\narchive line 5 vs destination line 1: destination has a differently spelled file at the same comparison key. First difference: path part 2 (ASCII letter case).\narchive line 6 vs destination line 2: destination already has this exact file path.\nComparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'},
   {id:'scorm-zip-root-manifest-check',title:'SCORM ZIP root manifest and launch path check',zh:'SCORM ZIP 根清单与启动文件核对',
    desc:'Read ZIP entry names locally. Check whether imsmanifest.xml is at the archive root and whether an optional exact launch filename exists. Does not open or run course content.',
    zhDesc:'本地核对课程 ZIP 的 imsmanifest.xml 是否在根目录，以及已知启动文件是否存在。不打开或执行课程内容。',

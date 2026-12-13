@@ -86,3 +86,15 @@ test('unsupported checklist does not show a vacuous exact coverage total',()=>{
   assert.doesNotMatch(report,/present exactly once: 0 of 0/);
   assert.match(tool.reviewCsv(input),/expected,1,,,expected_unsupported_path\r\nexpected,3,,,expected_unsupported_path/);
 });
+
+test('first differing part of a file alias explains the comparison without publishing names',()=>{
+  const input={entries:'\nprivate/café.csv\r\nprivate/cafe\u0301.csv',target:'private/CAFé.csv',expectedPaths:'\nPrivate/cafe\u0301.csv'};
+  const result=tool.run(input);
+  assert.match(result,/archive line 3 vs archive line 2: .*part 2 \(Unicode NFC\)/);
+  assert.match(result,/archive line 2 vs destination line 1: .*part 2 \(ASCII letter case\)/);
+  assert.match(result,/archive line 3 vs destination line 1: .*part 2 \(Unicode NFC \+ ASCII letter case\)/);
+  assert.match(result,/expected line 2 vs archive line 2: .*part 1 \(ASCII letter case\)/);
+  assert.doesNotMatch(result+tool.reviewCsv(input),/private|caf/i);
+  assert.doesNotMatch(tool.reviewCsv(input),/First difference/);
+  assert.doesNotMatch(tool.run({entries:'x\nx\nDocs/a\ndocs/b'}),/First difference/);
+});
