@@ -1,7 +1,8 @@
 'use strict';
 const {chromium}=require(process.argv[2]||'playwright'),assert=require('node:assert/strict');
 const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',marker='fictional-private-flag-756';
-const sources=['/caption-preflight/','/tools/gltf-required-extension-receiver-check/#meshopt-names','/tools/xlsx-workbook-date-system-readback/'];
+const sources=['/caption-preflight/','/tools/gltf-required-extension-receiver-check/#meshopt-names','/tools/xlsx-workbook-date-system-readback/',
+ '/tools/idml-document-page-size-review/','/tools/geojson-antimeridian-bbox-readback/','/tools/pcb-placement-coordinate-readback/','/tools/iiif-image-output-limit-check/'];
 const github='https://github.com/'+marker+'/issue?test='+marker;
 async function exercise(p,route){
  if(route===sources[0]){
@@ -15,10 +16,24 @@ async function exercise(p,route){
   if(route===sources[1]){
    await p.fill('#f-manifest',JSON.stringify({asset:{version:'2.0',generator:marker},extensionsUsed:['KHR_materials_unlit']}));
    await p.fill('#f-support','-');
-  }else{
+  }else if(route===sources[2]){
    const xml='<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><workbookPr date1904="true"/><sheets/></workbook>';
    await p.setInputFiles('#workbook-date-file',{name:marker+'.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
    await p.locator('#workbook-date-status').filter({hasText:'Local structure loaded'}).waitFor();
+  }else{
+   if(route===sources[3]){
+    const xml='<idPkg:Spread xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging" DOMVersion="18.0"><Spread Self="s"><Page Self="p" GeometricBounds="0 0 801 625"/></Spread></idPkg:Spread>';
+    await p.setInputFiles('#idml-local-file',{name:marker+'.xml',mimeType:'application/xml',buffer:Buffer.from(xml)});
+    await p.locator('#idml-local-status').filter({hasText:'Local structure loaded'}).waitFor();
+   }
+   const placement='designator\tside\tx_mm\ty_mm\trotation_deg\nU5\tTop\t3\t5\t';
+   const fields={
+    [sources[3]]:{width:'612',height:'792',tolerance:'1'},
+    [sources[4]]:{bbox:'[171,-22,-174,-17]',point:'[178,-20]'},
+    [sources[5]]:{plan:placement+'15',observed:placement+'32',xy:'0.1',angle:'3'},
+    [sources[6]]:{width:'1201',height:'840',maxWidth:'1499'}
+   };
+   for(const [field,value] of Object.entries(fields[route]))await p.fill('#f-'+field,value);
   }
   await p.click('#tool-run');
  }
@@ -52,7 +67,7 @@ async function exercise(p,route){
    const f=p.frames().find(frame=>frame.url().startsWith(relay+'/kit/'));
    if(['gpc','dnt','deny','query'].includes(mode)){assert(!f);return;}
    assert(f,route+' missing relay');
-   const wait=kind=>f.waitForFunction(k=>window.dataLayer?.some(e=>e[1]===k),kind,{timeout:5500});
+   const wait=kind=>f.waitForFunction(k=>window.dataLayer?.some(e=>e[1]===k),kind,{timeout:5500,polling:50});
    await wait('page_view');
    if(mode==='real'){await exercise(p,route);await wait('kit_tool_run');}
    const rows=await f.evaluate(()=>window.dataLayer.filter(x=>x[0]==='event').map(e=>[e[1],e[2]]));
@@ -63,11 +78,11 @@ async function exercise(p,route){
     assert.equal(d.kit_entry,mode==='real'?'github_origin':undefined);
    }
    assert.deepEqual(leaks,[]);
-  }finally{await ctx.close()}
+  }catch(error){throw new Error(mode+' '+route,{cause:error});}finally{await ctx.close()}
  }
  for(const mode of ['real','fake','none','gpc','dnt','deny','query']){
-  await Promise.all(sources.map(route=>inspect(route,mode)));
-  console.log('PASS',mode,'x 3');
+  for(let i=0;i<sources.length;i+=3)await Promise.all(sources.slice(i,i+3).map(route=>inspect(route,mode)));
+  console.log('PASS',mode,'x',sources.length);
  }
  }finally{await browser.close()}
 })()

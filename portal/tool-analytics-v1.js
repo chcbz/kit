@@ -509,7 +509,8 @@
   } catch (_) { return; }
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
-  const githubLandings = ['caption-preflight','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
+  const githubLandings = ['idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
+    'caption-preflight','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
     'bank-statement-period-bridge-check','web-manifest-icon-png-sizes-check',
