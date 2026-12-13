@@ -363,9 +363,46 @@ SELECT count(*) AS rows, count(*) FILTER (WHERE strpos(note, chr(10)) &gt; 0)
   xan filter 'reference ne after_reference' |
   xan select -e 'row_key, len(reference) as before_chars, len(after_reference) as after_chars'</code></pre>
   <p>The fictional results are <code>b,4,3</code>, <code>a,4,3</code> and <code>d,2,0</code>. Replace <code>fictional-after.csv</code> with <code>fictional-repaired.csv</code> for a header-only result. The example prints synthetic keys; use the browser checker above for a positions-only handoff or to surface missing and ambiguous keys separately.</p>
-  <h3 id="new-negative-apostrophe">Check whether a new apostrophe turns a negative amount into text</h3>
-  <p>Compare a trusted baseline with the re-export, using an unchanged row key and the exact heading of the amount column. In the <a href="/tools/csv-negative-apostrophe-roundtrip-review/?via=kit-csv-guide#example">fictional comparison</a>, four records still pair, but one amount gains a leading apostrophe. A row already prefixed in both files is not a new regression.</p>
-  <p>Download the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-before.csv" download>original</a>, the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-after.csv" download>affected re-export</a>, and the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-repaired.csv" download>repaired re-export</a>. Expect one new prefix in the affected export and none in the repaired one. The report has positions only. Keep safety controls for untrusted text; this is not a recommendation to strip prefixes or change global CSV settings.</p>
+  <section aria-labelledby="new-negative-apostrophe">
+  <h3 id="new-negative-apostrophe">Which CSV amount gained an apostrophe after export?</h3>
+  <div id="prefix-comparison"><p>Two amounts in the re-export start with an apostrophe, but only one prefix is new. In the original, key <code>a</code> has <code>-5.20</code> and key <code>d</code> already has <code>'-3.30</code>. In the next export, <code>a</code> becomes <code>'-5.20</code> while <code>d</code> stays unchanged.</p>
+  <p>Match by <code>row_key</code>, not position. With the header counted as record 1, key <code>a</code> moves from record 2 to record 3. Its original quoted note spans physical lines 2–3. Splitting on newlines would create a row that never existed.</p></div>
+  <video controls playsinline preload="none" width="315" height="560" style="display:block;max-width:100%;height:auto" src="csv-apostrophe.webm" poster="csv-apostrophe.jpg" aria-labelledby="new-negative-apostrophe" aria-describedby="prefix-comparison"></video>
+  <p><a href="csv-apostrophe.webm" download>Download the silent walkthrough (20 s, WebM)</a> · <a href="/tools/csv-negative-apostrophe-roundtrip-review/?via=kit-csv-guide#example">Run the fictional comparison</a> for a positions-only report.</p>
+  <p>Download the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-before.csv" download>original</a>, the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-after.csv" download>affected re-export</a>, and the <a href="/tools/csv-negative-apostrophe-roundtrip-review/fictional-repaired.csv" download>repaired re-export</a>.</p>
+  <details id="prefix-python"><summary>Reproduce the comparison with Python’s csv reader</summary>
+  <p>Run this Python 3 example in the folder with all three fictional files. It checks only negative amounts written with a decimal point and exactly two fractional digits, with optional comma grouping. It does not change any file.</p>
+  <pre><code>import csv
+import re
+
+def amounts(version):
+    path = f"fictional-{version}.csv"
+    values = {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = csv.reader(f, strict=True)
+        header = next(rows)
+        if sorted(header) != ["amount", "note", "row_key"]:
+            raise ValueError("Unexpected columns")
+        for row in rows:
+            if len(row) != len(header):
+                raise ValueError("Wrong field count")
+            key = row[header.index("row_key")]
+            if not key.strip() or key in values:
+                raise ValueError("Blank or repeated key")
+            values[key] = row[header.index("amount")]
+    return values
+
+original = amounts("before")
+for version in ("after", "repaired"):
+    exported = amounts(version)
+    if not original or original.keys() != exported.keys():
+        raise ValueError("Check missing or extra keys first")
+    added = [k for k, v in original.items()
+             if re.fullmatch(r"-(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\.[0-9]{2}", v)
+             and exported[k] == "'" + v]
+    print(version, added)</code></pre>
+  <p>Expected: <code>after ['a']</code> and <code>repaired []</code>. The old apostrophe on key <code>d</code> remains. These are fictional keys; do not publish customer data. This comparison does not tell you how a spreadsheet app typed the cells or whether a file is safe to open. Do not strip prefixes in bulk.</p></details>
+  </section>
   <h2 id="worksheet-split">Reserve the header before splitting a large export</h2>
   <p>With 1,048,576 records and one header per tab, the last record needs a second sheet. <a href="/tools/excel-export-sheet-capacity-split/#example">Check the split including repeated headers</a>, <a href="/tools/excel-proposed-sheet-name-review/#example">review the proposed tab names</a>, then <a href="/tools/excel-mixed-reference-copy-readback/#example">check one reference after copying a formula</a>. Moving the formula from D8 to F13 changes <code>$B8</code> to <code>$B13</code>, not <code>$D13</code>.</p>
   <h2 id="warehouse-excerpt">Check a line-structured export before opening a warehouse load</h2>

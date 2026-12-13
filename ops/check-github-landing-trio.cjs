@@ -2,7 +2,7 @@
 const {chromium}=require(process.argv[2]||'playwright'),assert=require('node:assert/strict');
 const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',marker='fictional-private-flag-756';
 const sources=['/caption-preflight/','/tools/gltf-required-extension-receiver-check/#meshopt-names','/tools/xlsx-workbook-date-system-readback/',
- '/tools/idml-document-page-size-review/','/tools/geojson-antimeridian-bbox-readback/','/tools/pcb-placement-coordinate-readback/','/tools/iiif-image-output-limit-check/'];
+ '/tools/idml-document-page-size-review/','/tools/geojson-antimeridian-bbox-readback/','/tools/pcb-placement-coordinate-readback/','/tools/iiif-image-output-limit-check/','/tools/csv-negative-apostrophe-roundtrip-review/'];
 const github='https://github.com/'+marker+'/issue?test='+marker;
 async function exercise(p,route){
  if(route===sources[0]){
@@ -31,7 +31,8 @@ async function exercise(p,route){
     [sources[3]]:{width:'612',height:'792',tolerance:'1'},
     [sources[4]]:{bbox:'[171,-22,-174,-17]',point:'[178,-20]'},
     [sources[5]]:{plan:placement+'15',observed:placement+'32',xy:'0.1',angle:'3'},
-    [sources[6]]:{width:'1201',height:'840',maxWidth:'1499'}
+    [sources[6]]:{width:'1201',height:'840',maxWidth:'1499'},
+    [sources[7]]:{before:'id,net\n'+marker+',-9.50',after:'id,net\n'+marker+",'-9.50",key:'id',amount:'net'}
    };
    for(const [field,value] of Object.entries(fields[route]))await p.fill('#f-'+field,value);
   }
@@ -81,8 +82,9 @@ async function exercise(p,route){
   }catch(error){throw new Error(mode+' '+route,{cause:error});}finally{await ctx.close()}
  }
  for(const mode of ['real','fake','none','gpc','dnt','deny','query']){
-  for(let i=0;i<sources.length;i+=3)await Promise.all(sources.slice(i,i+3).map(route=>inspect(route,mode)));
-  console.log('PASS',mode,'x',sources.length);
+  const subset=process.env.KIT_CSV_PREFIX_ONLY?sources.slice(7):sources;
+  for(let i=0;i<subset.length;i+=2)await Promise.all(subset.slice(i,i+2).map(route=>inspect(route,mode)));
+  console.log('PASS',mode,'x',subset.length);
  }
  }finally{await browser.close()}
 })()
