@@ -350,6 +350,7 @@
     'shapefile-dbf-cpg-encoding-readback':['#cpg-sidecar-example'],
     'panorama-tile-budget':['#capture-check'],
     'iiif-image-output-limit-check':['#client-service-limit-proof'],
+    'csv-identifier-roundtrip-review':['#pandas-append-identifiers','#identifier-scientific-notation'],
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
   const validLocation = printOffer ? entry === 'kit_print_results' : redirectReview
