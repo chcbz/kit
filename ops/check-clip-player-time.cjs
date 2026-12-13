@@ -13,8 +13,18 @@ const site='https://kit.chcbz.net',base=site+'/tools/clip-subtitle-extract/',sta
    if(stage&&u.pathname.startsWith('/portal-assets/kit-media-'))return r.fulfill({path:path.join(stage,'raw',u.pathname)});
    return r.continue();
   });
-  await p.goto(base);
+  await p.goto(base+'#worked-example');
   await p.context().setOffline(true);
+  await p.evaluate(()=>{
+   window.clipRuns=0;
+   document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.clipRuns++);
+  });
+  await p.click('#tool-run');
+  const demo=await p.inputValue('#tool-output');
+  assert.match(demo,/00:00:06,000 --> 00:00:07,000/);
+  await p.fill('#f-start','12');await p.fill('#f-end','+7');await p.click('#tool-run');
+  assert.equal(await p.inputValue('#tool-output'),demo);
+  assert.equal(await p.evaluate(()=>window.clipRuns),0);
   const source='1\n00:00:11,000 --> 00:00:13,000\nOpening.\n\n2\n00:00:18,000 --> 00:00:20,000\nCafé.\n';
   await p.locator('#clip-srt-file').setInputFiles({name:'fixture.srt',mimeType:'text/plain',buffer:Buffer.from(source)});
   await p.waitForFunction(()=>document.querySelector('#f-src').value.includes('Café'));
@@ -23,6 +33,7 @@ const site='https://kit.chcbz.net',base=site+'/tools/clip-subtitle-extract/',sta
    return p.inputValue('#tool-output');
   };
   assert.equal(await run('12','19'),'1\n00:00:00,000 --> 00:00:01,000\nOpening.\n\n2\n00:00:06,000 --> 00:00:07,000\nCafé.');
+  assert.equal(await p.evaluate(()=>window.clipRuns),1);
   const wanted='1\n00:00:00,000 --> 00:00:00,999\nOpening.\n\n2\n00:00:05,999 --> 00:00:06,499\nCafé.';
   assert.equal(await run('0:12.001','18,5'),wanted);
   assert.equal(await run('0:12.001','+0:06,499'),wanted);

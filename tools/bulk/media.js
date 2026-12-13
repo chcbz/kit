@@ -90,6 +90,8 @@ add('clip-subtitle-extract','Clip Subtitle Extractor','片段字幕截取','Inte
     .sort((a,b)=>a.s-b.s); // Stable sort: ties keep input block order, including cues clipped to zero.
   return srt(cs);
 },'1\n00:00:00,000 --> 00:00:01,000\nWelcome!');
+// Re-timing a built-in track is still a demo, even with a relative end.
+list.at(-1).exampleIgnoreFields=['start','end'];
 list.at(-1).boundarySummary=input=>{
   const {included,l,r,omitted}=clipCues(input);
   return {kept:included.length,omitted,atIn:included.filter(c=>c.s<l).length,atOut:included.filter(c=>c.e>r).length};
