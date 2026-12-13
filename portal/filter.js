@@ -471,6 +471,9 @@
    [],q=>/\bcamt ?053\b/.test(q)&&/\b(?:pages?|pagination)\b|页码|分页|跨页/.test(q)&&
     /\bbalances?\b|余额/.test(q)&&
     /\b(?:opening|closing|booked|carry|continuity|differs?|difference|mismatch)\b|差|不一致|衔接|承接|连续/.test(q)],
+  ['/collections/commerce/spreadsheet-export-readback.html#php-csv-quoted-newline',
+   'Compare PHP CSV readers on quoted newlines and escaped quotes','对比 PHP CSV 引号内换行与转义导致的错行（英文）',
+   ['php csv quoted newline','php csv multiline field','str_getcsv multiline','str_getcsv quoted newline','php csv 引号内换行','str_getcsv 跨行']],
   ['/collections/commerce/spreadsheet-export-readback.html#php-csv-trailing-backslash',
    'Reproduce a CSV record swallowed by PHP’s backslash escape','复现 PHP CSV 反斜杠吞行（英文）',
    [],q=>/\bfgetcsv\b/.test(q)?(/\b(?:backslash|escape)\b|反斜杠|转义/.test(q)&&/\b(?:row|rows|record|records|trailing|ends)\b|吞|少|下一行|末尾/.test(q)):

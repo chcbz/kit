@@ -1,0 +1,33 @@
+<?php
+// Fictional UTF-8 records, no disk or database access. PHP 8.4.
+$rows = [['id', 'label', 'parent', 'position'],
+         ['7', "Blue\nMug", '', '2'],
+         ['8', 'Folder '.chr(92), '', '3'],
+         ['9', 'Last', '', '4']];
+$f = fopen('php://memory', 'w+');
+foreach ($rows as $r) {
+    if (fputcsv($f, $r, escape: '') === false) {
+        throw new RuntimeException('Could not write the fixture');
+    }
+}
+rewind($f);
+$lines = explode("\n", rtrim(stream_get_contents($f), "\n"));
+$split = array_map(fn($s) => str_getcsv($s, escape: ''), $lines);
+printf("PHP %s\n", PHP_VERSION);
+function compareRows(string $mode, array $actual, array $expected): void {
+    printf("%s data_records=%d exact_fields=%s\n", $mode, count($actual)-1,
+        $actual === $expected ? 'yes' : 'no');
+}
+compareRows('split-first', $split, $rows);
+foreach (['stream-backslash' => chr(92), 'stream-empty' => ''] as $mode => $escape) {
+    rewind($f);
+    $read = [];
+    while (($r = fgetcsv($f, escape: $escape)) !== false) {
+        $read[] = $r;
+    }
+    compareRows($mode, $read, $rows);
+    if ($mode === 'stream-empty' && $read !== $rows) {
+        throw new RuntimeException('The matching reader did not preserve the fields');
+    }
+}
+fclose($f);

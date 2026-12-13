@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'
 const origin=process.env.KIT_GUIDE_ORIGIN||'https://kit.chcbz.net';
 assert.match(origin,/^(?:https:\/\/kit\.chcbz\.net|http:\/\/127\.0\.0\.1:[0-9]+)$/);
 const fixtures=[
+ ['commerce','PHP CSV quoted newline','PHP CSV 引号内换行','/collections/commerce/spreadsheet-export-readback.html#php-csv-quoted-newline'],
+ ['commerce','str_getcsv multiline','str_getcsv 跨行','/collections/commerce/spreadsheet-export-readback.html#php-csv-quoted-newline'],
  ['print','Paste print dimensions from Excel','从 Excel 粘贴印刷尺寸','/print-size-check/collection-guide-sample.html#worksheet-brief'],
  ['print','Check wall art sizes from Google Sheets','谷歌表格批量检查挂画尺寸','/print-size-check/collection-guide-sample.html#worksheet-brief'],
  ['commerce','hire someone to review an existing Shopify redirect CSV','找人审核现有 Shopify 跳转 CSV','/redirect-desk/sample-review.html#review-scope'],
@@ -77,7 +79,9 @@ const fixtures=[
    const req=r.request(), url=new URL(req.url()); requests.push(url.href);
    return req.method()==='GET'&&url.origin===origin&&!url.pathname.startsWith('/api/')?r.continue():r.abort();
   });
-  const selected=process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'
+  const selected=process.env.KIT_GUIDE_TEST_CASE==='php-stream'
+   ?fixtures.filter(([, , ,target])=>/#php-csv-(?:quoted-newline|trailing-backslash)$/.test(target))
+   :process.env.KIT_GUIDE_TEST_CASE==='webvtt-served-format'
    ?fixtures.filter(([, , ,target])=>/#(?:served-format-not-url|served-vtt-check|cdn-captions|one-digit-webvtt-hour)$/.test(target))
    :process.env.KIT_GUIDE_TEST_CASE==='base-r-header-repair'
     ? fixtures.filter(([, , ,target])=>target.endsWith('r-read-csv-duplicate-column-names.html#reproduce'))
