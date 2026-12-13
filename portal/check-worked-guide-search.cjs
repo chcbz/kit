@@ -3,6 +3,8 @@ const assert=require('node:assert/strict'),{chromium}=require(process.argv[2]||'
 const origin=process.env.KIT_GUIDE_ORIGIN||'https://kit.chcbz.net';
 assert.match(origin,/^(?:https:\/\/kit\.chcbz\.net|http:\/\/127\.0\.0\.1:[0-9]+)$/);
 const fixtures=[
+ ['print','Paste print dimensions from Excel','从 Excel 粘贴印刷尺寸','/print-size-check/collection-guide-sample.html#worksheet-brief'],
+ ['print','Check wall art sizes from Google Sheets','谷歌表格批量检查挂画尺寸','/print-size-check/collection-guide-sample.html#worksheet-brief'],
  ['commerce','hire someone to review an existing Shopify redirect CSV','找人审核现有 Shopify 跳转 CSV','/redirect-desk/sample-review.html#review-scope'],
  ['commerce','quote for a Shopify redirect map review','Shopify 迁店跳转表审核报价','/redirect-desk/sample-review.html#review-scope'],
  ['media','paid reusable SRT delivery checklist','可复用 SRT 交付清单报价','/caption-preflight/checklist-sample.html#checklist-pilot'],
