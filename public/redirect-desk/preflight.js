@@ -116,9 +116,12 @@ const RedirectQA = (() => {
     const names=row.map(s=>s.trim().toLowerCase());
     return ['redirect from','redirect to'].every(k=>names.filter(n=>n===k).length===1);
   }
+  // Compare exact multisets, not positions or a comma-joined string.
+  const headingKey=cols=>JSON.stringify([...cols].sort());
+  const merchantSheet='a merchant sign-off worksheet';
   const kitWorksheets = new Map([
     ['seopress record,old path,rule to preserve or review,proposed shopify destination,decision,include in shopify csv','a migration decision worksheet'],
-    ['old path,candidate destinations,source csv records,approved target,merchant notes','a merchant sign-off worksheet'],
+    ['old path,candidate destinations,source csv records,approved target,merchant notes',merchantSheet],
     ['level,rule,record,from,to,detail','a findings report'],
     ['change,old path,baseline targets,revised targets','a revision comparison report'],
     ['change,old path,map version,target,csv record','a comparison source-record review'],
@@ -126,7 +129,7 @@ const RedirectQA = (() => {
     ['result,old path,approved target,revised targets','a sign-off comparison report'],
     ['result,old path,approved target,revised targets,worksheet record,next action','a sign-off comparison report'],
     ['source_url,approved_destination_url,observed_first_status_or_behavior,observed_final_url,result,checked_at_utc,next_action','a live launch verification worksheet'],
-  ]);
+  ].map(([headings,label])=>[headingKey(headings.split(',')),label]));
   function readMap(input) {
     if (input.length <= 2 * 1024 * 1024 && resemblesSeoPress(input)) {
       const error=Error('This looks like a SEOPress rules file, not a Shopify redirect map. Do not just rename the first two columns: status, login, query and regex rules can change the result.');
@@ -145,10 +148,11 @@ const RedirectQA = (() => {
     }
     const [header = [], ...body] = records(input);
     const cols = header.map(c => c.trim().toLowerCase());
-    const worksheet = kitWorksheets.get(cols.join(','));
-    if (worksheet && !cols.some(c=>c.includes(','))) {
+    const worksheet = cols.length<=7 && kitWorksheets.get(headingKey(cols));
+    if (worksheet) {
       const error=Error('This looks like '+worksheet+', not a Shopify redirect map. Keep it for review. Check the original map or a separate CSV with only the approved redirect pairs.');
       error.code='REDIRECT_REVIEW_ARTIFACT';
+      error.merchantSheet=worksheet===merchantSheet;
       throw error;
     }
     const at = name => {

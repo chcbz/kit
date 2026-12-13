@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DqLYKA0+aEWq9FrlrJPfTDpAiyLzW3LrDUOj2swr2WI='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/OVv2mqewJst+6KEzzCsoCwOgjANQQX5zKbjt43eCsQ='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -50,6 +50,7 @@
 <button id="check-pasted" type="button" disabled>Check pasted CSV</button></details>
 <p role="alert" id="notice" tabindex="-1"></p>
 <p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
+<p id="worksheet-next" hidden><a href="verify-signoff.html">Compare this completed worksheet with the revised redirect map</a>. Select the worksheet first and the separate two-column map second. Neither file is transferred.</p>
 <p id="seopress-next" hidden><a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review this SEOPress rules file instead</a>. Choose the same file there; it is not sent or carried over.</p>
 <p><a href="signoff-invite.html#choose-csv">Which CSV should I use?</a> · <a href="signoff-invite.html#one-row-import">Troubleshoot a bulk import with one row first</a></p>
 <p class="fine">Combining exports? <a href="signoff-invite.html#repeated-csv-header">Compare a repeated header with the corrected Shopify CSV</a>.</p>
@@ -107,7 +108,7 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=header-order1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=worksheet-order1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -121,13 +122,14 @@ function reset() {
   pageStart=0; visibleIssues=[]; el('cap').textContent='';
   turn++; current = []; decisions = []; fromFile = false; fromPaste = false; worksheetFilename = ''; el('result').hidden = true; el('signoff-next').hidden = true; el('offer').hidden = true;
   setReviewCounts();
-  el('notice').textContent = ''; el('format-next').hidden=true; el('seopress-next').hidden=true; el('rows').replaceChildren(); return turn;
+  el('notice').textContent = ''; el('format-next').hidden=true; el('seopress-next').hidden=true; el('worksheet-next').hidden=true; el('rows').replaceChildren(); return turn;
 }
 function showError(e,focus=true) {
   el('notice').textContent=e.message;
   const delimiter=e.code==='REDIRECT_SEMICOLON_HEADER' || e.code==='REDIRECT_TAB_HEADER';
   el('format-next').hidden=!delimiter;
   el('seopress-next').hidden=e.code!=='REDIRECT_SEOPRESS_RULES';
+  el('worksheet-next').hidden=e.merchantSheet!==true;
   if(delimiter)el('csv-format-help').open=true;
   if(focus){el('notice').focus({preventScroll:true});el('notice').scrollIntoView({block:'center'});}
 }

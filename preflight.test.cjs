@@ -184,3 +184,19 @@ test('appended headers in a different order stop checks and comparison before re
   assert.equal(check(extra+'Redirect to,Note,Redirect from,other').count,2);
   assert.deepEqual(check('Redirect to,Redirect from\n/products/rug,/old-rug'),{count:1,issues:[]});
 });
+
+test('review exports keep their identity after columns move; only merchant sheets get the comparison link',()=>{
+  const merchant=['Old path','Candidate destinations','Source CSV records','Approved target','Merchant notes'];
+  const artifact=(header,flag)=>assert.throws(()=>check(header+'\n/a,/b'),e=>
+    e.code==='REDIRECT_REVIEW_ARTIFACT'&&e.merchantSheet===flag);
+  function permute(prefix,rest){
+    if(!rest.length)return artifact(prefix.join(','),true);
+    rest.forEach((x,i)=>permute([...prefix,x],rest.filter((_,j)=>j!==i)));
+  }
+  permute([],merchant);
+  artifact(' TO ,from,Level,Detail,Record,Rule',false);
+  for(const h of ['"old path,candidate destinations",source csv records,approved target,merchant notes',
+    'old path,candidate destinations,source csv records,approved target,approved target'])
+    assert.throws(()=>check(h+'\n/a,/b'),/Expected one/);
+  assert.equal(check('Redirect to,Redirect from\n/b,/a').count,1);
+});
