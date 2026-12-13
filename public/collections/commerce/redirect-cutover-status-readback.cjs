@@ -15,13 +15,23 @@ const approved=[
 const responses=new Map([
   ['/legal',[200,'terms-v2']], ['/retired',[410,'Gone']],
   ['/old-guide',[301,'/guides/setup']], ['/guides/setup',[200,'setup-v2']],
-  ['/old-reference',[301,'/']], ['/',[200,'homepage']],
+  ['/old-reference',[301,'/']],
   ['/old-checklist',[301,'/bridge']], ['/bridge',[302,'/guides/checklist']], ['/guides/checklist',[200,'checklist-v2']],
   ['/old-faq',[301,'/guides/faq']], ['/guides/faq',[200,'generic fallback']],
 ]);
 
 async function main(){
+  // Two independent responses for the same homepage alias. A canonical link
+  // can be present even when the server sends no redirect at all.
+  let redirectAlias=false;
+  const home='<!doctype html><link rel="canonical" href="/"><title>Fictional home</title>';
   const server=createServer((req,res)=>{
+    if(req.url==='/index.html' && redirectAlias){
+      res.writeHead(301,{Location:'/'});res.end();return;
+    }
+    if(req.url==='/' || req.url==='/index.html'){
+      res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(home);return;
+    }
     const [status,value]=responses.get(req.url)??[404,'Not found'];
     res.writeHead(status,[301,302].includes(status)?{Location:value}:{'Content-Type':'text/plain'});
     res.end([301,302].includes(status)?undefined:value);
@@ -52,6 +62,24 @@ async function main(){
       assert.equal(statusOnly,true,source);
       assert.equal(result,expected,source);
       console.log([source,chain.join(' -> '),url.pathname,'PASS',result].join(' | '));
+    }
+    console.log('Homepage alias: first GET | Location | final canonical | required 301');
+    const get=path=>fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(2500)});
+    for(const enabled of [false,true]){
+      redirectAlias=enabled;
+      const first=await get('/index.html');
+      const location=first.headers.get('location');
+      assert.equal(first.status,enabled?301:200);
+      assert.equal(location,enabled?'/':null);
+      const firstBody=await first.text();
+      const root=await get('/');
+      assert.equal(root.status,200);
+      const body=await root.text();
+      assert.equal(body,home);
+      if(!enabled)assert.equal(firstBody,body);
+      const passed=first.status===301 && location==='/' && root.status===200;
+      assert.equal(passed,enabled);
+      console.log([first.status,location??'none','/',passed?'PASS':'MISSING_REDIRECT'].join(' | '));
     }
   }finally{server.close();await once(server,'close');}
 }

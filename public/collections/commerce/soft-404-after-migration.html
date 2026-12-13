@@ -30,6 +30,7 @@
 <li><a href="#cloudflare-bulk-redirect-csv">Cloudflare Bulk Redirects: upload CSV vs. launch worksheet</a></li>
 <li><a href="#cloudflare-redirect-shadow">Cloudflare subpath redirects: keep an active child page live</a></li>
 <li><a href="#redirect-inventory-acceptance">Verify that every approved old URL is in the handoff</a></li>
+<li><a href="#index-html-versus-root">Both /index.html and / return 200: canonical or redirect?</a></li>
 <li><a href="#redirect-section-bookmark">Verify where a bookmarked section actually lands</a></li>
 </ul>
 </nav>
@@ -89,6 +90,15 @@
 <li><strong>Retire:</strong> the original URL returns 410 directly, if that is what the owner approved. A 410 reached after a redirect is not the same outcome.</li>
 </ul>
 <p><a href="redirect-cutover-status-readback.cjs" download>Download the six-route Node.js loopback example</a>. Run <code>node redirect-cutover-status-readback.cjs</code> with Node.js 18 or later; no packages or external requests are needed. Checking only the final status accepts all six. Checking the approved outcome accepts three and flags a wrong destination, a second redirect, and a fallback that returns 200 at the correct URL. Keep the approved outcome separate from what you observe, and keep URLs without an owner decision unresolved.</p>
+<h3 id="index-html-versus-root">Why do /index.html and / both return 200 with the same canonical?</h3>
+<p>A canonical link tells search engines which URL you prefer. It does not send a visitor to that address. A <a href="https://community.shopify.com/t/733303">Shopify store owner reported two homepage URLs</a>. The following is a fictional comparison, not a test of that store.</p>
+<p>Run the <a href="redirect-cutover-status-readback.cjs" download>local Node.js example</a> with <code>node redirect-cutover-status-readback.cjs</code>. Its last two rows test the same alias twice. Both cases serve the same homepage HTML with a canonical pointing to the root.</p>
+<ul>
+<li><strong>200, no Location:</strong> the browser remains at <code>/index.html</code>. If the migration plan requires a 301, this is a missing redirect, not proof of a soft 404.</li>
+<li><strong>301, Location: /</strong> followed by a direct 200 at <code>/</code>: the requested one-hop redirect is present. Neither result tells you which page Google indexed.</li>
+</ul>
+<p>For a site you manage, record the first document GET without following it, then request the root independently. Compare canonical declarations, internal links and sitemap entries with the intended address. Check the Google-selected canonical separately in URL Inspection. See <a href="https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls">Google’s canonicalization guidance</a>.</p>
+<p>If the root is preferred, keep only the root in the sitemap. A <a href="/tools/sitemap-redirect-canonical-capture-check/#sitemap-audit-inputs">sitemap capture check</a> can verify that listed URL against saved evidence. It cannot prove the omitted alias redirects. Keep the alias in the <a href="/redirect-desk/launch-verification-worksheet.csv" download>launch worksheet</a> as a separate test.</p>
 <h3>Test the old share link, not just the bare path</h3>
 <p>In the <a href="/redirect-desk/launch-verification-share-link-example.csv" download>filled-in fictional worksheet</a>, <code>/tools/size-preview</code> and <code>/tools/size-preview/</code> both reach the approved page. The published link <code>/tools/size-preview?units=in</code> returns 404 and stays open in the worksheet. Even a final 200 would not pass that row if the page opened in centimetres: for a functional parameter, check the resulting page state as well as the address.</p>
 <p>Record older slash variants only if there is evidence that people used them. Use a safe, non-secret test value for functional query strings. If an owner intentionally retires a variant, record the decision as an exception rather than marking its redirect verified.</p>
