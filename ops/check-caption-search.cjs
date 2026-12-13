@@ -6,6 +6,8 @@ const cases=[
  ['subtitles flicker','字幕闪烁','worked-example.html#resolve-srt-blink'],
  ['Thai SRT no glyph','泰文字幕显示方框','srt-upload-troubleshooting.html#thai-font-test'],
  ['Windows-874 SRT','泰语字幕转码','utf8/#thai-srt'],
+ ['subtitles show tags instead of italics','字幕显示斜体标签','webvtt-for-html-video.html#webvtt-italic-tags'],
+ ['WebVTT shows HTML tags','WebVTT 标签显示在字幕里','webvtt-for-html-video.html#webvtt-italic-tags'],
  ['WebVTT double escaping','WebVTT 二次转义','webvtt-for-html-video.html#literal-browser-test']
 ];
 (async()=>{
@@ -47,10 +49,11 @@ const cases=[
   }
   assert.deepEqual(unexpected,[]);
   for(const target of new Set(cases.map(c=>c[2]))){
+   await p.goto("about:blank"); // A hash-only navigation has no HTTP response.
    const response=await p.goto(origin+'/caption-preflight/'+target);
    assert.equal(response.status(),200);
    assert.equal(await p.locator('#'+target.split('#')[1]).count(),1);
   }
-  console.log('PASS: 20 offline matches, 12 format checks, 20 negative controls, four distinct live targets');
+  console.log('PASS: 28 offline matches, 12 format checks, 20 negative controls, five distinct live targets');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -22,11 +22,12 @@
   <meta property="og:url" content="https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html">
   <meta property="og:image" content="https://kit.chcbz.net/caption-preflight/webvtt-clock.png">
   <meta property="og:image:alt" content="Caption Preflight four-second WebVTT test: no cue at 0.5 seconds, Welcome! at 2 seconds, no cue at 3.5 seconds.">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=cue-matches-1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=vtt-italics-1"></script>
   <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
   <script defer src="webvtt-id-lookup-v1.js"></script>
   <script defer src="webvtt-track-mode-v1.js"></script>
   <script defer src="webvtt-literal-check-v1.js"></script>
+  <script defer src="webvtt-italics-v1.js"></script>
 </head>
 <body><main data-kit-id="html-video-webvtt-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Subtitles and media</a> › <span aria-current="page">WebVTT for HTML video</span></nav>
@@ -59,6 +60,7 @@
     <section id="caption-handoff" aria-labelledby="caption-handoff-title">
       <h2 id="caption-handoff-title">After the track loads, check the format you deliver</h2>
       <ul>
+        <li><strong>Italic tags appear on screen:</strong> <a href="#webvtt-italic-tags">compare markup with escaped brackets</a>.</li>
         <li><strong>A caption vanishes or changes after export:</strong> <a href="#literal-webvtt-punctuation">check literal punctuation and arrows</a>, or <a href="#literal-speaker-and-entity">compare a missing speaker label and a literal entity spelling</a>.</li>
         <li><strong>Delivering WebVTT for the web:</strong> <a href="#written-line-budget">check written line limits in the WebVTT file</a>, then watch the final video with captions on. A successful browser load does not check timing against the audio, caption text, or placement.</li>
         <li><strong>Also handing off an SRT:</strong> <a href="/caption-preflight/?via=kit-webvtt-guide#caption-input-heading">check the original SRT locally for long lines, fast cues and overlaps</a>. The SRT check is free and does not upload the file. Do not feed the converted WebVTT into it.</li>
@@ -110,6 +112,24 @@ Welcome!</code></pre>
       <button type="button" id="literal-check" aria-controls="literal-output" hidden>Compare five WebVTT tracks</button>
       <p role="status" id="literal-status"></p>
       <ol id="literal-output" style="overflow-wrap:anywhere"></ol>
+    </section>
+    <section id="webvtt-italic-tags" aria-labelledby="vtt-italic-title">
+      <h2 id="vtt-italic-title">Why do subtitles show &lt;i&gt; instead of italics?</h2>
+      <p>Check the stored cue text before changing player settings. In the <a href="https://github.com/iina/iina/issues/6711">reported MKV example</a>, the WebVTT subtitle block contains escaped brackets. These two fictional cues have the same timing but ask for different results:</p>
+      <ul>
+        <li><a href="italics-markup.vtt" download>Italic markup</a>: <code>&lt;i&gt;Quiet&lt;/i&gt;</code> requests <i>Quiet</i> in italics.</li>
+        <li><a href="italics-literal.vtt" download>Escaped brackets</a>: <code>&amp;lt;i&amp;gt;Quiet&amp;lt;/i&amp;gt;</code> asks to display <code>&lt;i&gt;Quiet&lt;/i&gt;</code> as text.</li>
+      </ul>
+      <p>The <a href="https://www.w3.org/TR/webvtt1/#webvtt-cue-text-parsing-rules">WebVTT parser</a> does not parse the decoded brackets a second time. If italics were intended, compare the original subtitle with the export to see where escaping occurred. Do not unescape an entire file: some angle brackets are intentional dialogue.</p>
+      <div id="vtt-italic-test" hidden>
+        <label for="vtt-italic-input">Paste one WebVTT cue payload, without its timing line</label>
+        <textarea id="vtt-italic-input" rows="3" maxlength="8000" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box"></textarea>
+        <button type="button" id="vtt-italic-run">Check my cue</button>
+        <button type="button" id="vtt-italic-compare">Compare both examples</button>
+        <button type="button" id="vtt-italic-clear">Clear cue and results</button>
+        <p id="vtt-italic-result" role="status" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
+        <p>Runs locally. The check counts italic elements in the browser’s parsed cue, not visible pixels. It does not read MKV files, check CSS or simulate a desktop player. Example results leave your input alone.</p>
+      </div>
     </section>
     <section id="format-word-in-dialogue">
       <h2>When a caption contains the word “WEBVTT”</h2>
