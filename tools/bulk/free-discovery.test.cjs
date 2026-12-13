@@ -549,6 +549,20 @@ test('WebVTT identifier review ignores non-cue blocks and preserves literal iden
   assert.throws(()=>run(id,{source:'WEBVTT\n00:00.000 --> 00:01.000\nCaption'}),/empty line/);
   assert.match(run(id,{source:'WEBVTT\n\nintro\n00:01.000 --> 00:00.000\nCaption\n\nintro\n00:00.000 --> 00:02.000\nCaption'}),/Line 7 repeats the identifier first used at line 3/);
 });
+test('WebVTT ID export includes all repeats but no private content; local jumps preserve source offsets',()=>{
+ const t=tools.get('webvtt-cue-identifier-uniqueness-review');
+ const block='秘密🦊\n00:00.000 --> 00:01.000\nPrivate text';
+ for(const sep of ['\n','\r\n','\r']){
+  const source=('\uFEFFWEBVTT\n\nNOTE metadata\nignored\n\n'+Array(63).fill(block).join('\n\n')).replaceAll('\n',sep);
+  const view=t.runWithLocalPositions({source});
+  assert.equal(view.text,t.run({source}));
+  assert.equal(view.positions.length,120);
+  for(const row of view.positions)assert.equal(source.slice(row.from,row.to),'秘密🦊');
+  assert.doesNotMatch(JSON.stringify(view),/秘密|Private text/);
+  assert.equal(t.reviewCsv({source}),'repeat_line,first_line\r\n'+Array.from({length:62},(_,i)=>(10+4*i)+',6\r\n').join(''));
+ }
+ assert.equal(t.reviewCsv({source:'WEBVTT\n\n'+block}),'repeat_line,first_line\r\n');
+});
 test('numbered WebVTT guide and its control are excluded from real runs without masking changed input',()=>{
   const tool=tools.get('webvtt-cue-identifier-uniqueness-review');
   const guide=fs.readFileSync(path.join(__dirname,'../../public/caption-preflight/webvtt-for-html-video.html'),'utf8');

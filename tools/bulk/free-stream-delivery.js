@@ -463,15 +463,39 @@ function segmentCoverage({start,end,source,segment}){
   for(const c of extras)if(!clipped.has(c))findings.push(['',c.line,'extra_or_changed_cue']);
   return {expected:expected.length,matched:segmentUsed.size,findings};
 }
-function identifierReview(source){
+function identifierFindings(source){
   const first=new Map(),duplicates=[];let ids=0;
   const cues=scanCues(source,({id,blockLine})=>{
     if(id===null)return;
     ids++;
-    if(first.has(id))duplicates.push('Line '+blockLine+' repeats the identifier first used at line '+first.get(id)+'.');
+    if(first.has(id))duplicates.push([blockLine,first.get(id)]);
     else first.set(id,blockLine);
   });
-  return 'Cues: '+cues+'. With identifiers: '+ids+'. Repeated occurrences: '+duplicates.length+'.'+(duplicates.length?'\n'+duplicates.slice(0,60).join('\n')+(duplicates.length>60?'\nOnly the first 60 repeats are shown.':''):'');
+  return {cues,ids,duplicates};
+}
+function identifierText({cues,ids,duplicates}){
+  return ['Cues: '+cues+'. With identifiers: '+ids+'. Repeated occurrences: '+duplicates.length+'.',
+    ...duplicates.slice(0,60).map(([line,first])=>'Line '+line+' repeats the identifier first used at line '+first+'.'),
+    ...(duplicates.length>60?['Only the first 60 repeats are shown. Download the CSV for all line pairs.']:[])].join('\n');
+}
+function identifierReview(source){return identifierText(identifierFindings(source));}
+function identifierPositions({source}){
+  const report=identifierFindings(source),positions=[];
+  if(report.duplicates.length){
+    // Offsets refer to the original JS string, including any BOM and CRLF.
+    const starts=[0],ends=[];
+    for(const match of source.matchAll(/\r\n?|\n/g)){
+      ends.push(match.index);
+      starts.push(match.index+match[0].length);
+    }
+    for(const [line,first] of report.duplicates.slice(0,60)){
+      for(const n of [line,first]){
+        const label=n===line?'Repeat at line '+line+' (first: '+first+')':'First at line '+first+' (repeat: '+line+')';
+        positions.push({field:'source',label,line:n,from:starts[n-1],to:ends[n-1]});
+      }
+    }
+  }
+  return {text:identifierText(report),summary:positions.length?'Select either occurrence to inspect it in the original track.':'',positions};
 }
 const cueOrderExample='WEBVTT\n\n00:05.000 --> 00:07.000\nFirst export\n\n00:02.000 --> 00:03.000\nAppended earlier cue\n\nlast\n00:07.000 --> 00:07.000\nZero duration';
 const cueCollisionExample='WEBVTT\n\nshort\n00:00.000 --> 00:00.001\nOne millisecond\n\ncollapsed\n00:00.001 --> 00:00.001\nZero milliseconds\n\nfollowing\n00:00.001 --> 00:00.003\nNext fictional cue';
@@ -635,6 +659,10 @@ globalThis.KitPack=[
    zhDesc:'打开本地或粘贴 WebVTT，按字面及大小写检查字幕标识符重复行；跳过 NOTE、STYLE、REGION，不输出标识符或字幕正文，不做完整校验。',
    evidence:[vtt+'#webvtt-cue-identifier'],
    validateVttFile:identifierReview,
+   runWithLocalPositions:identifierPositions,
+   reviewCsv({source}){
+     return 'repeat_line,first_line\r\n'+identifierFindings(source).duplicates.map(row=>row.join(',')+'\r\n').join('');
+   },
    isFictionalRun({source}){
      const text=String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd();
      return /^WEBVTT\n\n1\n00:00\.000 --> 00:01\.000\nPart A caption\n\n[12]\n00:01\.000 --> 00:02\.000\nPart B caption$/.test(text);
