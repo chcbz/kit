@@ -581,10 +581,83 @@ const driftDemo=['1\n00:00:01,000 --> 00:00:02,000\nHere we go.',
   '2\n00:00:05,000 --> 00:00:06,000\nCheck the middle line.',
   '3\n00:00:09,000 --> 00:00:10,000\nThat is the end.'].join('\n\n');
 const fail=(where,why)=>{throw Error(where+': '+why);};
+const atomWorkedCases = {
+  "atom-entry-required-element-counts": [
+    "Why is updated missing when I can see it?",
+    {
+      "id": 1,
+      "title": 1,
+      "updated": 0
+    },
+    "An updated date inside <code>source</code> describes the source, not this entry. Count only direct children. Paste these counts to reproduce the missing entry date. Add an entry-level <code>updated</code> and change its count to 1; the value still needs a separate date check.",
+    "atom-entry-author-fallback",
+    "Check which author an entry can inherit"
+  ],
+  "atom-entry-author-fallback": [
+    "What happens when an entry leaves its feed?",
+    {
+      "entry": 0,
+      "source": 0,
+      "feed": 1
+    },
+    "A feed author can supply attribution while the entry stays in that feed. Try these counts, then set <code>feed</code> to 0 to model a standalone export. With no entry or source author, the exported entry now lacks attribution. Preserve the actual author before detaching it.",
+    "atom-entry-alternate-link-fallback",
+    "Check a link-only entry after export"
+  ],
+  "atom-entry-alternate-link-fallback": [
+    "Does a self link count as an alternate?",
+    {
+      "content": 0,
+      "rels": [
+        "self"
+      ]
+    },
+    "No. Try this link-only entry. Then add a second link with an href and no rel, and enter <code>[\"self\",null]</code> for rels. Only the omitted relation defaults to alternate here. The check does not fetch either target.",
+    "atom-entry-summary-trigger",
+    "Using content with a src instead? Check the summary"
+  ],
+  "atom-entry-summary-trigger": [
+    "Does an inline image need a summary?",
+    {
+      "hasSrc": false,
+      "inlineBase64": true,
+      "summary": 0
+    },
+    "For a base64-encoded PNG inside <code>content</code>, yes. Paste these flags and counts, then add one summary describing the image and change <code>summary</code> to 1. A link to the image is not itself a summary.",
+    "atom-entry-required-element-counts",
+    "Check the entry ID, title and update count"
+  ],
+  "atom-archive-previous-chain-review": [
+    "Why does an existing archive page look missing?",
+    {
+      "start": "https://news.example/archive/current",
+      "pages": [
+        {
+          "url": "https://news.example/archive/current",
+          "previous": "/old"
+        },
+        {
+          "url": "https://news.example/archive/old",
+          "previous": null
+        }
+      ]
+    },
+    "A leading slash starts at the origin root. Try this inventory: <code>/old</code> resolves outside the archive directory. Change it to <code>old</code> and run again. With no base override, the link now points to the listed page. Verify the intended URL before editing the feed.",
+    "atom-entry-required-element-counts",
+    "Inspect an entry from the recovered page"
+  ]
+};
+function atomWorkedExample(id){
+  if(!Object.hasOwn(atomWorkedCases,id)) return '';
+  const [heading, data, explanation, next, label]=atomWorkedCases[id];
+  return '<h3 id="atom-example">'+esc(heading)+'</h3><p>'+explanation+'</p><p><code>'+
+    esc(JSON.stringify(data))+'</code></p><p><a href="/tools/'+next+'/#atom-example">'+esc(label)+'</a></p>';
+}
 function toolWorkflow(id){
   const entry=workflows[id];
   return entry?'<section id="maintenance-workflow"><h2>Before running this check</h2><ol>'+
     entry.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol>'+
+    atomWorkedExample(id)+
     (id==='atom-archive-previous-chain-review'?"<h3 id=\"archive-xml-base\">Try a relative archive link with an XML base</h3><p>In Atom, <code>xml:base</code> can change how a relative link resolves. Supply the effective absolute base for that link, including its trailing slash when it names a directory. This checker does not read XML or calculate inherited bases.</p><textarea id=\"atom-xml-base-json\" aria-label=\"Fictional Atom archive inventory JSON\" readonly rows=\"12\">{\n  \"start\": \"https://news.example/current/index.atom\",\n  \"pages\": [\n    {\n      \"url\": \"https://news.example/current/index.atom\",\n      \"base\": \"https://news.example/past/\",\n      \"previous\": \"nov.atom\"\n    },\n    {\n      \"url\": \"https://news.example/past/nov.atom\",\n      \"previous\": null\n    }\n  ]\n}</textarea><p>Paste this JSON into the input and select Run: the chain reaches two pages and stops at the omitted link. Remove only the <code>base</code> line and rerun: the same relative name resolves under <code>/current/</code> and the target is absent.</p>":'')+
     (id==='apng-animation-control-frame-count-review'?'<p><a href="#example">Jump to the two default-image controls</a> to compare the exact chunk positions. <a href="/collections/media/gif-loop-playback-troubleshooting.html#apng-default-canvas-control">Download the malformed default-frame comparison</a> for a width mismatch with a valid CRC.</p>':'')+'</section>':'';
 }
