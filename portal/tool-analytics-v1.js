@@ -212,7 +212,7 @@
       '#png-background-palette-exercise','#rounding-plug','#python-field-notes','#catalog-capture-handoff',
       '#locale-handoff','#software-release-handoff','#web-manifest','#woo-update-identity'],
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
-    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#dbt-seed-identifier-readback','#csv-quoted-tab-delimiter','#duckdb-parquet-footer-counts','#csv-wrong-field-count-after-multiline','#chronstream-diagnostic-readback','#stream-default-order','#sqlite-affinity-csv-identifiers','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
+    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#dbt-seed-identifier-readback','#csv-quoted-tab-delimiter','#duckdb-csv-bom','#duckdb-parquet-footer-counts','#csv-wrong-field-count-after-multiline','#chronstream-diagnostic-readback','#stream-default-order','#sqlite-affinity-csv-identifiers','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe','#csv-parser-acceptance-receipt','#csv-excerpt-line-offset'],
     'csv-r-header-guide':['/collections/commerce/r-read-csv-duplicate-column-names.html','#reproduce','#readr','#header-only','#acceptance'],
     'refund-void-guide':['/collections/commerce/refund-and-void-credit-handoff.html','#shopify-allocation-readback','#refund-period-cutoff','#before-sending'],
@@ -528,7 +528,7 @@
   } catch (_) { return; }
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
-  const githubLandings = ['refund-void-guide','migration-status-guide','stripe-charge-guide','shopify-catalog-guide',
+  const githubLandings = ['spreadsheet-export-guide','refund-void-guide','migration-status-guide','stripe-charge-guide','shopify-catalog-guide',
     'redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
     'caption-preflight','srt-timing-guide','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',

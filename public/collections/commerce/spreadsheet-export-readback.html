@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>[data-kit-id="spreadsheet-export-guide"] pre{white-space:pre-wrap;overflow-wrap:anywhere}[data-kit-id="spreadsheet-export-guide"] code{overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-preview-save1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=duckdb-bom1"></script>
 <main data-kit-id="spreadsheet-export-guide" data-ga4>
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/commerce/">Commerce</a> › <span aria-current="page">Spreadsheet export handoff</span></nav>
   <p><a href="/invitations/">Browse more worked examples</a>.</p>
@@ -545,6 +545,7 @@ ORDER BY row_group_id;</code></pre>
   </ul>
   <p>We observed this on Linux with Python 3.11 and DuckDB 1.4.4 and 2.0.1, narrowing the <a href="https://github.com/duckdb/duckdb/issues/29246">reported example</a>. This is not a general rule about BOMs or a recommendation to skip headers or errors. Check your installed version, preserve the original bytes and compare actual values and counts before accepting an import.</p>
   <p><a href="/tools/duckdb-csv-bom-quoted-prefix-review/#input-heading">Check the two files locally</a> without running SQL. The browser only checks the first physical line within 8 KiB for the reported byte pattern. It cannot predict the imported row count.</p>
+  <p><strong>Try the interactive version:</strong> <a href="duckdb-bom-marimo.py" download>Download the marimo notebook</a>. With marimo and duckdb installed, run <code>marimo run duckdb-bom-marimo.py</code>. Toggle “Prepend a UTF-8 BOM” off, on and off again. On Linux with marimo 0.26.1 and DuckDB 2.0.1, the four row counts changed from 2, 2, 2, 2 to 2, 0, 0, 0 and back. The switch changes only the first three bytes. <a href="https://github.com/marimo-team/marimo/discussions/12388">Read the notebook code and discussion</a>.</p>
   <h3 id="duckdb-headerless-column-aliases">DuckDB: check generated names after combining headerless files</h3>
   <p>If a completed <code>union_by_name</code> import shows both <code>column09</code> and <code>column9</code>, export only <code>column_name</code> from that table's <code>information_schema.columns</code> listing, ordered by <code>ordinal_position</code>. The <a href="/tools/duckdb-csv-generated-column-alias-review/?via=kit-csv-guide#example">DuckDB generated-name check</a> includes an export query. In the fictional schema, <code>column09</code>/<code>column9</code> and <code>column10</code>/<code>column010</code> are two groups. Review the original field positions before merging anything: shared digits cannot establish shared meaning. Do not load the raw data export into this check.</p>
   <h3 id="csvw-positional-header">Check title aliases at the expected column positions</h3>
