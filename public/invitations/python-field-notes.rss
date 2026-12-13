@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>DuckDB read_csv: two expected rows, zero returned</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom</guid>
+      <pubDate>Sun, 13 Dec 2026 14:07:54 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description><![CDATA[<p>On a tiny CSV with a UTF-8 BOM and a first quoted field ending in a comma, setting just the quote character changed the result from two rows to zero with ignore_errors enabled. Compare four settings and a plain-file control in DuckDB 1.4.4 and 2.0.1.</p><p><a href="https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom">Get the Python script, both files and expected results</a>.</p>]]></description>
+    </item>
+    <item>
       <title>Which CSV amount gained an apostrophe after export?</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#new-negative-apostrophe</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#new-negative-apostrophe</guid>
