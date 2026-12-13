@@ -15,7 +15,14 @@
     el('approved-coverage-counts').textContent='';
     el('approved-coverage-save').hidden=!coverage?.details.length;
     if(!coverage)return;
-    const {counts,required}=coverage;
+    const {counts,required,pathsOnly}=coverage;
+    el('approved-coverage-title').textContent=pathsOnly?'Old path coverage only':'Coverage against the independently approved list';
+    if(pathsOnly){
+      el('approved-coverage-counts').textContent=counts.matched+' of '+required+' distinct old paths have one revised destination. '+
+        'Absent from both maps: '+counts.absent_both+'; dropped in revision: '+counts.dropped+
+        '; several revised destinations: '+counts.conflict+'. Destination correctness was not checked.';
+      return;
+    }
     el('approved-coverage-counts').textContent=counts.matched+' of '+required+' required paths match the approved destination. '+
       'Absent from both maps: '+counts.absent_both+'; dropped in revision: '+counts.dropped+
       '; different destination: '+counts.different+'; several revised destinations: '+counts.conflict+'.';
@@ -132,7 +139,7 @@
     const third=el('approved-inventory').files?.[0];
     el('status').textContent='Reading the selected files locally…';
     try{
-      const reads=await Promise.allSettled([read(a,'Baseline'),read(b,'Revised map'),third?read(third,'Approved inventory'):null]);
+      const reads=await Promise.allSettled([read(a,'Baseline'),read(b,'Revised map'),third?read(third,'Inventory'):null]);
       if(version===generation){
         if(reads[1].status==='fulfilled')revisionInput=reads[1].value;
         const unread=reads.find(result=>result.status==='rejected');
@@ -172,7 +179,9 @@
   }
   el('save').addEventListener('click',()=>download(report,'redirect-map-revision-review.csv'));
   el('approved-coverage-save').addEventListener('click',()=>{
-    if(active?.coverage&&!active.reversed)download(active.coverage.details,'approved-redirect-coverage.csv',RedirectQA.coverageReport);
+    if(!active?.coverage||active.reversed)return;
+    const {details,pathsOnly}=active.coverage;
+    download(details,pathsOnly?'old-path-coverage.csv':'approved-redirect-coverage.csv',rows=>RedirectQA.coverageReport(rows,pathsOnly));
   });
   el('revision-preflight-run').addEventListener('click',()=>{
     if(revisionInput===null||active?.reversed||el('revision-preflight').hidden)return;

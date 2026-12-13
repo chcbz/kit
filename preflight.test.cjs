@@ -253,3 +253,23 @@ test('local redirect command prints counts only and fails closed on unusable inp
   for(const invalid of [heading,'private-path,invalid\n',heading+'"/private-path,/b',Buffer.from([255]),Buffer.alloc(2097153,65)])
     runCli(invalid,2);
 });
+
+test('independent Old path CSV detects missing records without implying approved destinations',()=>{
+  const {requiredCoverage,coverageReport}=require('./public/redirect-desk/preflight.js');
+  const before='Redirect from,Redirect to\n/a,/original\n/b,/b2';
+  const after='Redirect from,Redirect to\n/a,/changed\n/c,/c1\n/c,/c2';
+  const result=requiredCoverage('\uFEFF"Old path"\r\n/a\n/b\n/c\n/A\n/A\n/a/',before,after);
+  assert.equal(result.pathsOnly,true);
+  assert.equal(result.required,5);
+  assert.deepEqual(result.counts,{matched:1,dropped:1,conflict:1,absent_both:2,different:0});
+  const output=coverageReport(result.details,true);
+  assert.match(output,/"absent_both","5 6",""/);
+  assert.match(output,/"conflict","4","3 4"/);
+  assert.doesNotMatch(output,/\/|approved/);
+  for(const bad of ['Old path','Old path\n/x,/y','Old path\n/x?query','Old path\n/../x','Old path\nhttps://example.org/a','Redirect from\n/a','Redirect from,Redirect to\n/a,']){
+    assert.throws(()=>requiredCoverage(bad,before,after),bad);
+  }
+  const strict=requiredCoverage(before,before,after);
+  assert.equal(strict.counts.different,1);
+  assert.equal(strict.pathsOnly,undefined);
+});

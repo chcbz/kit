@@ -424,8 +424,22 @@ const RedirectQA = (() => {
     return asCsv([['Change','Old path','Baseline targets','Revised targets'],...rows.map(r=>[r.kind,r.source,r.before.join('\n'),r.after.join('\n')])]);
   }
   function requiredCoverage(approved,before,after) {
-    const required=collectTargets(approved,'Approved inventory',true),
+    // Only the explicit one-column format opts out of target verification.
+    const pathsOnly=/^\uFEFF?(?:Old path|"Old path")(?:\r|\n|$)/i.test(approved);
+    const required=pathsOnly?new Map():collectTargets(approved,'Approved inventory',true),
       baseline=collectTargets(before,'Baseline',false),revision=collectTargets(after,'Revised map',true);
+    if(pathsOnly){
+      const rows=records(approved);
+      for(let i=1;i<rows.length;i++){
+        const [source]=rows[i];
+        if(rows[i].length===1&&!source.trim())continue;
+        if(rows[i].length!==1||!local(source)||dotSegment(source))
+          throw Error('Old path inventory: record '+(i+1)+' needs one store-relative path without dot segments, queries or fragments.');
+        if(!required.has(source))required.set(source,new Map([[null,[]]]));
+        required.get(source).get(null).push(i+1);
+      }
+      if(!required.size)throw Error('Old path inventory: include at least one path.');
+    }
     if(!required.size)throw Error('Approved inventory: include at least one approved path and destination.');
     const counts={matched:0,absent_both:0,dropped:0,different:0,conflict:0},details=[];
     for(const [source,intents] of required) {
@@ -433,16 +447,16 @@ const RedirectQA = (() => {
         [...intents.values()].flat().sort((a,b)=>a-b).slice(0,8).join(', ')+'. Decide the destination before checking coverage.');
       const [[wanted,records]]=intents,actual=revision.get(source);
       const state=!actual?(baseline.has(source)?'dropped':'absent_both'):
-        actual.size>1?'conflict':actual.has(wanted)?'matched':'different';
+        actual.size>1?'conflict':(pathsOnly||actual.has(wanted))?'matched':'different';
       counts[state]++;
       if(state!=='matched')details.push({
         state,approvedRecords:records,revisionRecords:actual?[...actual.values()].flat().sort((a,b)=>a-b):[]
       });
     }
-    return {required:required.size,counts,details};
+    return {required:required.size,counts,details,...(pathsOnly?{pathsOnly:true}:{})};
   }
-  function coverageReport(details) {
-    return asCsv([['finding','approved CSV records','revised CSV records'],
+  function coverageReport(details,pathsOnly=false) {
+    return asCsv([['finding',pathsOnly?'old path CSV records':'approved CSV records','revised CSV records'],
       ...details.map(d=>[d.state,d.approvedRecords.join(' '),d.revisionRecords.join(' ')])]);
   }
   function compareSourceReport(rows) {
