@@ -31,6 +31,7 @@
 <li><a href="#cloudflare-redirect-shadow">Cloudflare subpath redirects: keep an active child page live</a></li>
 <li><a href="#redirect-inventory-acceptance">Verify that every approved old URL is in the handoff</a></li>
 <li><a href="#index-html-versus-root">Both /index.html and / return 200: canonical or redirect?</a></li>
+<li><a href="#slash-query-loss">A 308 adds a trailing slash but drops search filters</a></li>
 <li><a href="#redirect-section-bookmark">Verify where a bookmarked section actually lands</a></li>
 </ul>
 </nav>
@@ -40,6 +41,22 @@
 <p>On a site you are authorized to test, open the Network panel, enable Preserve log and load the old path. Record the first status, the last document’s URL and its GET status. Inspect the final document and not a script, an image, or the HEAD response. If Google reported the issue, use the same URL in <a href="https://support.google.com/webmasters/answer/9012289">Search Console URL Inspection</a> and distinguish the live test from Google's earlier crawl.</p>
 <p>Capture the final suspect page, a known nonexistent path under the same route family, and a known working page. Keep the locale, login state and capture method the same. If a JavaScript app renders content after load, compare the rendered main text from all three instead of comparing one rendered page with two raw app shells.</p>
 <p>If your saved page yields more than 10,000 characters of extracted text, the checker keeps the existing field and does not silently shorten the new capture. Paste comparable sections that include the specific error or expected content. Avoid comparing only a shared introduction or app shell.</p>
+</section>
+<section id="slash-query-loss" aria-labelledby="slash-query-title">
+<h2 id="slash-query-title">Why did a trailing-slash redirect lose the query string?</h2>
+<p>A 308 can point to the right path but leave off the search terms. In <a href="https://github.com/aws-amplifygen3/amplifygen3/issues/163">one Astro adapter report</a>, adding or removing the final slash lost the query even though the destination returned 200. These fictional captures illustrate the symptom, not a test of that adapter.</p>
+<p>Copy one JSON array at a time into the <a href="/tools/http-redirect-captured-hop-linkage-review/" target="_blank" rel="noopener noreferrer">captured redirect checker</a> and select <strong>Run</strong>. The first chain links in order, but hop 1 drops the entire query. The second preserves the search term and both tag values.</p>
+<h3>Lost filters</h3>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:1em" id="slash-drop"><code>[
+  {"url":"https://demo.invalid/search?q=blue&amp;tag=a&amp;tag=b","status":308,"location":"/search/"},
+  {"url":"https://demo.invalid/search/","status":200}
+]</code></pre>
+<h3>Preserved filters</h3>
+<pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;padding:1em" id="slash-keep"><code>[
+  {"url":"https://demo.invalid/search?q=blue&amp;tag=a&amp;tag=b","status":308,"location":"/search/?q=blue&amp;tag=a&amp;tag=b"},
+  {"url":"https://demo.invalid/search/?q=blue&amp;tag=a&amp;tag=b","status":200}
+]</code></pre>
+<p>For your own capture, check that the next request matches the resolved Location first. The query note compares serialized query strings only when the origin stays the same and the path changes by one trailing slash. A different encoding or order can trigger a note without changing the search results. Verify the actual filters on the page. Do not blindly forward sensitive parameters.</p>
 </section>
 <section id="redirect-section-bookmark" aria-labelledby="redirect-section-bookmark-title">
 <h2 id="redirect-section-bookmark-title">A successful redirect can still lose the bookmarked section</h2>

@@ -1120,13 +1120,20 @@ globalThis.KitPack=[
    zhDesc:'本地核对已记录的 HTTP 重定向链，区分缺下一跳、Location 与下个请求不符、实际返回旧网址。不访问网址或读取 HAR。',
    evidence:[rfc(9110)+'10.2.2',rfc(9110)+'15.4'],
    fields:[['data','JSON array: {url,status,location}; location may be omitted for the final response',JSON.stringify([{url:'https://old-store.invalid/old-rug',status:301,location:'https://new-store.invalid/products/rug'},{url:'https://new-store.invalid/products/rug',status:200}],null,2),'area']],
+   isFictionalRun({data}){
+     try{
+       const rows=JSON.parse(data);
+       return Array.isArray(rows) && rows.length===2 && rows[0].url==='https://demo.invalid/search?q=blue&tag=a&tag=b' &&
+         ['https://demo.invalid/search/','https://demo.invalid/search/?q=blue&tag=a&tag=b'].includes(rows[1].url);
+     }catch{return false;}
+   },
    run({data}){
      if(typeof data!=='string'||!data.trim()||data.length>40000)throw Error('Paste a JSON capture of up to 40,000 characters.');
      const rows=JSON.parse(data),redirect=new Set([301,302,303,307,308]);
      if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('Use one to 100 document request records.');
      const requestKey=value=>{const u=new URL(value);u.hash='';return u.href;};
      for(const [i,r] of rows.entries())if(!r||typeof r.url!=='string'||!launchUrl(r.url)||!Number.isInteger(r.status)||r.status<100||r.status>599)throw Error('Hop '+(i+1)+' needs an absolute HTTP(S) URL and a numeric HTTP status.');
-     const issues=[],firstRequest=new Map();
+     const issues=[],firstRequest=new Map(),queryNotes=[];
      for(const [i,r] of rows.entries()){
        const next=rows[i+1],prefix='Hop '+(i+1)+': ';
        const current=requestKey(r.url);
@@ -1138,10 +1145,19 @@ globalThis.KitPack=[
        const destination=requestKey(resolved),earlier=firstRequest.get(destination);
        if(!next)issues.push(prefix+'next request was not captured'+(earlier?'; Location points back to request '+earlier:'')+'.');
        else if(destination!==requestKey(next.url))issues.push(prefix+'next request differs from the resolved Location.');
-       else if(earlier)issues.push(prefix+'next request '+(i+2)+' returns to an earlier request URL (request '+earlier+').');
+       else {
+         if(earlier)issues.push(prefix+'next request '+(i+2)+' returns to an earlier request URL (request '+earlier+').');
+         const from=new URL(current),to=new URL(destination);
+         const slashOnly=from.pathname+'/'===to.pathname || to.pathname+'/'===from.pathname;
+         if(slashOnly && from.origin===to.origin && from.search && from.search!==to.search){
+           queryNotes.push(prefix+'trailing-slash redirect '+(to.search?'changed':'dropped')+
+             ' the query string. Check whether this was intended; values are not shown.');
+         }
+       }
      }
      return 'Captured requests: '+rows.length+'.\n'+(issues.length?'Sequence needs review:\n'+issues.join('\n'):
-       'Captured requests link in order.\n'+(rows.length>1?'Worksheet status text: '+rows[0].status+' then final '+rows.at(-1).status+'.':'Single response status: '+rows[0].status+'.'));
+       'Captured requests link in order.\n'+(rows.length>1?'Worksheet status text: '+rows[0].status+' then final '+rows.at(-1).status+'.':'Single response status: '+rows[0].status+'.'))+
+       (queryNotes.length?'\nQuery review (separate from linkage):\n'+queryNotes.join('\n'):'');
    },expected:'Captured requests: 2.\nCaptured requests link in order.\nWorksheet status text: 301 then final 200.'},
   {id:'redirect-utm-hop-check',title:'UTM Redirect Hop Checker',zh:'跳转链 UTM 参数丢失核对',
    desc:'Find which HTTP redirect drops or changes UTM tags. Open one Chromium HAR or a local TSV and export findings to CSV without request URLs or tag values.',

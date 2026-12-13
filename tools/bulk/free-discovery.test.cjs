@@ -3802,3 +3802,24 @@ test('Payout offsets distinguish a partial cancellation from a bank difference',
   assert.doesNotMatch(t.run({src:src.replace('-1.95','-1.97')}),/Offsetting/);
   assert.equal(t.reviewCsv({src}),'source_line,issue\r\n2,calculated_net_above_reported\r\n3,calculated_net_below_reported\r\n4,calculated_net_above_reported\r\n');
 });
+
+test('Trailing-slash query review requires a verified same-origin hop; no values in output',()=>{
+  const id='http-redirect-captured-hop-linkage-review';
+  const check=(source,location,next=location)=>runJson(id,[{url:'https://shop.invalid'+source,status:308,location},
+    {url:new URL(next,'https://shop.invalid').href,status:200}]);
+  const out=check('/search?secret=demo&tag=a&tag=b','/search/');
+  assert.match(out,/link in order[\s\S]*Hop 1: trailing-slash redirect dropped the query/);
+  assert.doesNotMatch(out,/secret|demo|tag|shop\.invalid/);
+  assert.match(check('/search/?tag=b&tag=a','/search?tag=a&tag=b'),/changed the query/);
+  assert.match(check('/x?q=a+b','/x/?q=a%20b'),/changed the query/);
+  for(const args of [['/a?q=1','/a/?q=1#new'],['/a?q=1','/b/'],['/a?q=1','https://away.invalid/a/'],
+   ['/a?q=1','/a/','/a/?q=1'],['/a','/a/?new=1'],['/a#q=1','/a/']])
+    assert.doesNotMatch(check(...args),/Query review/);
+  assert.doesNotMatch(runJson(id,[{url:'https://shop.invalid/a?q=1',status:301,location:'/a/'}]),/Query review/);
+  const guide=fs.readFileSync(path.join(__dirname,'../../public/collections/commerce/soft-404-after-migration.html'),'utf8');
+  const captures=[...guide.matchAll(/<pre [^>]*id="slash-(?:drop|keep)"><code>([^<]+)<\/code>/g)].map(m=>m[1].replaceAll('&amp;','&'));
+  assert.equal(captures.length,2);
+  for(const data of captures)assert.equal(tools.get(id).isFictionalRun({data}),true);
+  assert.match(tools.get(id).run({data:captures[0]}),/dropped the query/);
+  assert.doesNotMatch(tools.get(id).run({data:captures[1]}),/Query review/);
+});
