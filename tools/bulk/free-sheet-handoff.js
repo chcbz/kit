@@ -12,24 +12,33 @@ function epochPairsAudit(input){
     const ms=Date.parse(s+'T00:00:00Z');
     return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s?ms:NaN;
   };
-  const findings=[],counts={valid:0,equal:0,epoch_signature_early:0,epoch_signature_late:0,other_day_difference:0,invalid_date_pair:0};
+  const offsets=new Set(),findings=[],counts={valid:0,equal:0,epoch_signature_early:0,epoch_signature_late:0,other_day_difference:0,invalid_date_pair:0};
   rows(input).forEach((raw,i)=>{
     const line=i===0?raw.replace(/^\uFEFF/,''):raw;
     if(line==='')return;
     const parts=line.split('\t');
     const delta=parts.length===2?(stamp(parts[1])-stamp(parts[0]))/86400000:NaN;
     const code=Number.isNaN(delta)?'invalid_date_pair':delta===-1462?'epoch_signature_early':delta===1462?'epoch_signature_late':delta===0?'equal':'other_day_difference';
-    if(code!=='invalid_date_pair')counts.valid++;
+    if(code!=='invalid_date_pair'){counts.valid++;offsets.add(delta);}
     counts[code]++;
-    if(code!=='equal')findings.push([i+1,code]);
+    if(code!=='equal')findings.push([i+1,code,delta]);
   });
   if(!counts.valid)throw Error('Provide at least one valid date pair. Use two tab-separated YYYY-MM-DD dates from 1900 to 9999, without a header.');
-  return {findings,counts};
+  return {findings,counts,offsets};
 }
 function epochPairsReport({pairs}){
-  const {findings,counts:c}=epochPairsAudit(pairs);
+  const {findings,counts:c,offsets}=epochPairsAudit(pairs);
+  const hint=offsets.size>1?'Mixed offsets: do not apply one correction to the whole column. Verify row alignment and check the source date systems.':
+    offsets.has(-1462)?'All comparable dates are early. Check whether 1904 serials were read using the 1900 system.':
+    offsets.has(1462)?'All comparable dates are late. Check whether 1900 serials were read using the 1904 system.':'';
+
   return ['Comparable pairs: '+c.valid+'; unchanged: '+c.equal+'; 1462 days early: '+c.epoch_signature_early+'; 1462 days late: '+c.epoch_signature_late+'; other difference: '+c.other_day_difference+'; invalid rows: '+c.invalid_date_pair+'.',
-    ...findings.slice(0,100).map(([i,reason])=>'Line '+i+': '+epochPairCodes[reason]+'.'),
+    ...(hint?[hint]:[]),
+    ...findings.slice(0,100).map(([i,reason,delta])=>{
+      const days=Math.abs(delta);
+      const distance=reason==='other_day_difference'?'; imported date is '+days+(days===1?' day ':' days ')+(delta<0?'earlier':'later'):'';
+      return 'Line '+i+': '+epochPairCodes[reason]+distance+'.';
+    }),
     ...(findings.length>100?['Showing the first 100 findings; CSV includes all findings.']:[]),
     'An exact shift suggests an epoch mismatch; it does not prove the cause. No workbook, timestamps, durations or keys were checked.'
   ].join('\n');
@@ -304,8 +313,8 @@ globalThis.KitPack=[
    fields:[f('pairs','Aligned TSV: expected date, imported date',''+epochPairs,'area')],fixture:epochPairs,repairedFixture:epochPairsControl,
    isFictionalRun({pairs}){const normalized=String(pairs??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n').filter(x=>x!=='').sort().join('\n');return [epochPairs,epochPairsControl].some(x=>x.trimEnd().split('\n').sort().join('\n')===normalized);},
    run:epochPairsReport,
-   reviewCsv({pairs}){return 'input_line,issue_code\r\n'+epochPairsAudit(pairs).findings.map(x=>x.join(',')+'\r\n').join('');},
-   expected:'Comparable pairs: 3; unchanged: 1; 1462 days early: 1; 1462 days late: 0; other difference: 1; invalid rows: 0.\nLine 1: imported date is 1,462 days earlier.\nLine 3: different calendar date without the 1,462-day signature.\nAn exact shift suggests an epoch mismatch; it does not prove the cause. No workbook, timestamps, durations or keys were checked.'},
+   reviewCsv({pairs}){return 'input_line,issue_code\r\n'+epochPairsAudit(pairs).findings.map(([line,code])=>line+','+code+'\r\n').join('');},
+   expected:'Comparable pairs: 3; unchanged: 1; 1462 days early: 1; 1462 days late: 0; other difference: 1; invalid rows: 0.\nMixed offsets: do not apply one correction to the whole column. Verify row alignment and check the source date systems.\nLine 1: imported date is 1,462 days earlier.\nLine 3: different calendar date without the 1,462-day signature; imported date is 1 day later.\nAn exact shift suggests an epoch mismatch; it does not prove the cause. No workbook, timestamps, durations or keys were checked.'},
   {id:'excel-export-sheet-capacity-split',title:'Excel export worksheet capacity split',zh:'Excel 导出工作表容量分拆',
    desc:'Plan how many worksheets a row-based export needs after reserving header rows on each. Counts the Excel worksheet row and column limits separately. Does not split or open the workbook.',
    zhDesc:'按每张表预留的表头行计算至少需要的工作表数，单独检查列上限。不打开或分拆工作簿。',
