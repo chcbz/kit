@@ -607,7 +607,8 @@ function page(t,theme,category,bundle,runner){
     '@context':'https://schema.org','@type':'BreadcrumbList',
     itemListElement:trail.map(([name,href],i)=>({'@type':'ListItem',position:i+1,name,item:'https://kit.chcbz.net'+href}))
   });
-  const image='https://kit.chcbz.net/portal-assets/share-card.png';
+  const card=require('./tool-share-cards.cjs')[t.id];
+  const image='https://kit.chcbz.net/portal-assets/'+(card?.file||'share-card.png');
   const structured=jsonData({
     '@context':'https://schema.org','@type':'WebApplication',name:t.title,url,description:t.desc,inLanguage:'en',
     applicationCategory:'UtilitiesApplication',applicationSubCategory:category,
@@ -2451,7 +2452,7 @@ function page(t,theme,category,bundle,runner){
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${title} · Kit"><meta property="og:description" content="${e(t.desc)}">
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery">
+<meta property="og:image:alt" content="${e(card?.alt||'Kit / CHCBZ browser tools for commerce, print and media delivery')}">
 ${t.id==='linear-barcode-quiet-zone-proof'?'<script defer src="barcode-result-focus-v1.js"></script>':''}
 ${t.id==='catalog-capture-product-link-review'?'<script defer src="catalog-capture-result-focus-v1.js"></script>':''}
 ${t.id==='pcb-placement-coordinate-readback'?'<script defer src="pcb-placement-result-focus-v1.js"></script>':''}
@@ -4732,6 +4733,9 @@ if(workflowStage){
   for(const [rel,html] of pages)write(rel,html);
   console.log('Staged '+pages.length+' workflow page(s) only, after validating '+report.length+' tool definitions.');
   process.exit(0);
+}
+for(const {file} of Object.values(require('./tool-share-cards.cjs'))){
+  if(!fs.existsSync(path.join(OUT,'portal-assets',file)))fail(OUT,'missing example preview: '+file);
 }
 if(!fs.existsSync(path.join(OUT,'portal-assets/share-card.png')))fail(OUT,'generate the social PNG with ops/build-share-card.cjs before building pages');
 for(const asset of ['tool.css','tool-runner.js','tool-analytics-v1.js','tool-analytics-frame-v1.html','tool-analytics-frame-v1.js'])artifacts.set('portal-assets/'+asset,fs.readFileSync(path.join(ROOT,'portal',asset)));

@@ -3,7 +3,9 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',image=site+'/portal-assets/share-card.png';
 const origin=process.env.KIT_TEST_ORIGIN||site;
+const cards=require('./tool-share-cards.cjs');
 const targets=[
+ ...Object.entries(cards).map(([id,c])=>['/tools/'+id+'/','website','','/portal-assets/'+c.file,c]),
  ['/print-size-check/','website','','/print-size-check/square-frame-fit.png'],
  ['/print-size-check/crop-guide.html','article','#compare-layouts','/print-size-check/portrait-frame-fit.png'],
  ['/print-size-check/metric-frame-guide.html','article','#nearest-vs-minimum'],
@@ -29,7 +31,7 @@ const targets=[
   });
   const titles=new Set(),descriptions=new Set();
   const images=new Set();
-  for(const [path,type,hash,customImage] of targets){
+  for(const [path,type,hash,customImage,card] of targets){
    const url=site+path;
    const response=await page.goto(origin+path+'?via=share-preview-test'+hash);
    assert.equal(response.status(),200,path);
@@ -45,7 +47,11 @@ const targets=[
    const expectedImage=customImage?site+customImage:image;
    images.add(new URL(expectedImage).pathname);
    for(const [key,want] of Object.entries({url,type,image:expectedImage,'site_name':'Kit / CHCBZ','image:type':'image/png','image:width':'1200','image:height':'630'}))assert.equal(await og(key),want,path+' og:'+key);
-   assert.match(await og('image:alt'),customImage&&path.startsWith('/print-size-check/')?/Print Size Check/:customImage?/Caption Preflight/:/Kit/);
+   if(card){
+    assert.equal(await og('image:alt'),card.alt);
+    const json=await page.locator('script[type="application/ld+json"]').allTextContents();
+    assert.equal(json.map(x=>JSON.parse(x)).find(x=>x['@type']==='WebApplication').image,expectedImage);
+   }else assert.match(await og('image:alt'),customImage&&path.startsWith('/print-size-check/')?/Print Size Check/:customImage?/Caption Preflight/:/Kit/);
    assert.equal(await only('meta[name="twitter:card"]','content'),'summary_large_image');
    const title=await og('title'),description=await og('description');
    assert.ok(title.length>12&&!titles.has(title),title);
@@ -59,6 +65,20 @@ const targets=[
    assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
    assert.equal(b.subarray(12,16).toString('ascii'),'IHDR');
    assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[1200,630]);
+  }
+  const demo=await browser.newPage({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
+  demo.setDefaultTimeout(6000);
+  await demo.route('**/*',r=>{
+   const u=new URL(r.request().url());
+   if(u.origin!==origin||r.request().method()!=='GET'||/analytics|^\/api\//.test(u.pathname))return r.abort();
+   return r.continue();
+  });
+  for(const [id,c] of Object.entries(cards)){
+   await demo.context().setOffline(false);
+   await demo.goto(origin+'/tools/'+id+'/#example');
+   await demo.context().setOffline(true);
+   await demo.locator('#tool-run').click();
+   assert.ok((await demo.locator('#tool-output').inputValue()).includes(c.proof),id);
   }
   console.log(targets.length+' sharing cards, bare canonical URLs with a query present, promoted anchors and PNG dimensions verified; no external preview service contacted.');
  }finally{await browser.close();}
