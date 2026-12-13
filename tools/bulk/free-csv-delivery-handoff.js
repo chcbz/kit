@@ -159,7 +159,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   // A parser may number logical records instead of physical lines.
   // Keep both interpretations explicit; never extract numbers from arbitrary logs.
   const pair=/^([0-9]{1,7})$/i.exec(lookup);
-  const diagnostic=/^Expected [0-9]{1,7} fields? in line ([0-9]{1,7}), saw [0-9]{1,7}\.?$/i.exec(lookup);
+  const diagnostic=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?Expected [0-9]{1,7} fields? in line ([0-9]{1,7}), saw [0-9]{1,7}\.?$/i.exec(lookup);
   const fastCsv=/^Record ([0-9]{1,7}) has [0-9]{1,7} fields?, but first record had [0-9]{1,7} fields?\.?$/i.exec(lookup);
   const compare=pair||diagnostic||fastCsv;
   const queries=compare?['line='+compare[1],'record='+compare[1]]:
@@ -2844,6 +2844,7 @@ globalThis.KitPack=[
    messageFixture:messageLocatorSample,rustFixture:rustLocatorSample,excelSeparatorFixture:lineLocatorExcelSample,
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
    quickDemos:{
+     pandasError:{data:lineLocatorSample+',extra',where:'pandas.errors.ParserError: Error tokenizing data. C error: Expected 2 fields in line 3, saw 3',delimiter:'comma',firstOriginalLine:''},
      fastOriginal:{data:blankRecordSample,where:'6',delimiter:'comma',firstOriginalLine:''},
      fastExtra:{data:blankRecordSample.replace('\n,\n','\n,,extra\n'),where:'Record 6 has 3 fields, but first record had 2 fields',delimiter:'comma',firstOriginalLine:''},
      messageRecords:{data:messageLocatorSample,where:'data=1,line=3,data=2',delimiter:'comma'},
@@ -2851,7 +2852,7 @@ globalThis.KitPack=[
      rapidcsvEmptyLines:{data:rapidcsvLocatorSample,where:'data=2,nonblank-data=2,line=3',delimiter:'comma'},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
