@@ -6,7 +6,7 @@ const anchors={
  '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved'],
  '/collections/commerce/csv-duplicate-header-case.html':['blank-amount-preview','pandas-literal-tsv-header'],
  '/collections/commerce/spreadsheet-export-readback.html':['dbt-seed-identifier-readback','csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order','sqlite-affinity-csv-identifiers'],
- '/caption-preflight/webvtt-for-html-video.html':['disabled-text-track','separate-numbered-webvtt-exports','literal-webvtt-punctuation','zero-duration']
+ '/caption-preflight/webvtt-for-html-video.html':['get-cue-by-id','disabled-text-track','separate-numbered-webvtt-exports','literal-webvtt-punctuation','zero-duration']
 };
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
