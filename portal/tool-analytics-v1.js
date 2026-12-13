@@ -214,6 +214,11 @@
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
     'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe','#csv-parser-acceptance-receipt','#csv-excerpt-line-offset'],
+    'csv-r-header-guide':['/collections/commerce/r-read-csv-duplicate-column-names.html','#reproduce','#readr','#header-only','#acceptance'],
+    'refund-void-guide':['/collections/commerce/refund-and-void-credit-handoff.html','#shopify-allocation-readback','#refund-period-cutoff','#before-sending'],
+    'migration-status-guide':['/collections/commerce/soft-404-after-migration.html','#wrangler-pages-query-redirect','#slash-query-loss','#redirect-section-bookmark','#wordpress-redirect-inventory','#cloudflare-bulk-redirect-csv','#cloudflare-redirect-shadow'],
+    'stripe-charge-guide':['/collections/commerce/stripe-charge-amount-handoff.html','#payout-total-matches-row-errors','#amount-scale','#capture-vs-intent','#refund-snapshots','#balance-fees','#dispute-balance-join','#payout-membership','#mixed-channel-payout','#zh-note'],
+    'shopify-catalog-guide':['/collections/commerce/variant-media-and-catalog-prices.html','#inventory-policy','#inventory-policy-restore','#variant-import-receipt','#supplier-variant-parent-review','#merchant-variant-image-handoff','#product-gallery-readback','#fixed-price-handoff','#product-csv-overwrite','#supplier-sku-child-probe'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#punctuation-headings','#ordered-csv-headers','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#reproduce','#papaparse-transform-header-suffix','#sqlite-join-output','#db4s-csv-column-order','#tabularis-csv-suffix'],
     'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
@@ -518,7 +523,8 @@
   } catch (_) { return; }
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
-  const githubLandings = ['redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
+  const githubLandings = ['refund-void-guide','migration-status-guide','stripe-charge-guide','shopify-catalog-guide',
+    'redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
     'caption-preflight','srt-timing-guide','csv-blank-record-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',
     'csv-record-physical-line-locator','csv-import-header-collision-review','csv-logical-record-width-review',
     'apng-animation-control-frame-count-review','bigquery-ndjson-physical-record-review',
