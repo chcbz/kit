@@ -204,7 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
-    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
+    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#tsv-commas','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html','#scope','#listing','#listing-handoff','#worksheet-template','#worksheet-brief','#choose-guide-format','#delivery-readback','#buyer-download','#listing-ratio-label'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
@@ -218,7 +218,7 @@
     'refund-void-guide':['/collections/commerce/refund-and-void-credit-handoff.html','#shopify-allocation-readback','#refund-period-cutoff','#before-sending'],
     'migration-status-guide':['/collections/commerce/soft-404-after-migration.html','#capture','#slash-query-loss','#slash-drop','#slash-keep','#redirect-section-bookmark','#fictional','#repair','#wordpress-redirect-inventory','#cutover-approved-statuses','#index-html-versus-root','#wordpress-redirect-query-locale','#wrangler-pages-query-redirect','#statamic-redirect-csv-handles','#cloudflare-bulk-redirect-csv','#cloudflare-redirect-shadow','#redirect-inventory-acceptance','#legacy-newsroom-cutover','#redirect-import-second-pass','#wiki-folder-move-link-audit','#backlink-cutover-audit','#search-console-redirect-validation','#old-domain-still-in-google','#next-checks','#zh-note'],
     'stripe-charge-guide':['/collections/commerce/stripe-charge-amount-handoff.html','#amount-scale','#capture-vs-intent','#zh-note','#refund-snapshots','#balance-fees','#dispute-balance-join','#payout-membership','#mixed-channel-payout','#payout-total-matches-row-errors'],
-    'shopify-catalog-guide':['/collections/commerce/variant-media-and-catalog-prices.html','#json-upsert-preview','#variant-import-receipt','#supplier-variant-parent-review','#supplier-sku-padding-hold','#merchant-variant-image-handoff','#product-gallery-readback','#variant-link-id','#fixed-price-handoff','#product-csv-overwrite','#product-csv-handoff','#country-price','#campaign-preview-parity','#gtin-sharing','#supplier-xml-sku-mapping','#supplier-sku-child-probe','#shipping-flag','#inventory-policy','#inventory-policy-restore','#product-visibility','#visibility-spot-check','#market-publication'],
+    'shopify-catalog-guide':['/collections/commerce/variant-media-and-catalog-prices.html','#json-upsert-preview','#variant-import-receipt','#supplier-variant-parent-review','#catalog-key-priority','#supplier-sku-padding-hold','#merchant-variant-image-handoff','#product-gallery-readback','#variant-link-id','#fixed-price-handoff','#product-csv-overwrite','#product-csv-handoff','#country-price','#campaign-preview-parity','#gtin-sharing','#supplier-xml-sku-mapping','#supplier-sku-child-probe','#shipping-flag','#inventory-policy','#inventory-policy-restore','#product-visibility','#visibility-spot-check','#market-publication'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#guard','#required-csv-headers','#pipe-delimited-header','#blank-amount-preview','#pandas-literal-tsv-header','#punctuation-headings','#ordered-csv-headers','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#reproduce','#papaparse-transform-header-suffix','#sqlite-join-output','#db4s-csv-column-order','#tabularis-csv-suffix'],
     'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
@@ -230,7 +230,7 @@
     'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-alignment-markers','#zero-duration-srt','#reversed-srt-time','#srt-blank-looking-separator','#thai-font-test'],
     'media-collection':['/collections/media/','#tools'],
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#verify-one-file','#mp4-sync-samples','#flac-stored-signature','#flac-comment-blocks','#flac-seek-table','#object-and-archive-readback','#checksum-copy-counts','#design-package','#tag-coverage','#payload-coverage'],
-    'redirect-desk-landing':['/redirect-desk/','#manual-review'],
+    'redirect-desk-landing':['/redirect-desk/','#manual-review','#redirect-template'],
     'redirect-signoff-verifier':['/redirect-desk/verify-signoff.html','#sheet'],
     'pdf-column-order-guide':['/collections/print/pdf-column-reading-order-proof.html','#worked-example','#single-column-stream-order','#table-continuation','#pdf-table-header-tags','#zh'],
     'browser-print-box-guide':['/print-size-check/asymmetric-bleed-guide.html','#browser-print-crop-marks','#unchanged-below-minimum','#bound-page','#proof-final-pdf','#all-page-review','#explicit-trim-not-fallback','#ink','#same-size-trim-origin','#dieline-versus-bleed','#wraparound-label-trim'],
@@ -343,6 +343,7 @@
     'bank-csv-amount-direction-preflight':['#debit-sign-test'],
     'geojson-antimeridian-bbox-readback':['#split-bbox'],
     'csv-logical-record-width-review':['#width-file'],
+    'csv-composite-key-integer-collision':['#catalog-keys','#integer-key-file'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],
@@ -370,7 +371,7 @@
     : receiptGuide
     ? (receiptFilterExample && (!location.search || entry !== null)) ||
       (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
-    : captureGuide ? ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
+    : captureGuide ? (!location.search && location.hash === '#check-screenshot-filenames') || ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup', '#migration-coverage'].includes(location.hash)
     : captionSample ? entry === 'kit_caption_results'
     : promotedGuide ? (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) ||
@@ -395,7 +396,7 @@
     : checker
     ? entry === 'kit_redirect_review' || (['#paste-csv','#query-split','#trace-redirect-loops','#local-redirect-summary','#find-redirect-conflicts','#shared-help'].includes(location.hash) && !location.search) ||
       (location.search === '?example=map-findings' && location.hash === '#finding-tools') ||
-      (location.search === '?example=query-split' && location.hash === '#result') ||
+      (['?example=query-split','?example=one-row-import','?example=map-findings','?example=map-reviewed'].includes(location.search) && location.hash === '#result') ||
       (['', '#signoff-next'].includes(location.hash) && ['', '?example=map-findings', '?example=map-findings&via=shopify-community'].includes(location.search))
     : signoff
     ? (!location.search && location.hash === '#one-old-path') || ['', '#run-title', '#preview-title'].includes(location.hash) && signoffSearch.includes(location.search)
