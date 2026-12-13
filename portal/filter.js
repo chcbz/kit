@@ -65,6 +65,9 @@
   if(/\bsqlite3?\b/.test(q)&&/\b(?:wrong columns?|(?:header|column) order|columns? by name|match by name|swapped columns?)\b|列顺序|列错位|错列|按列名/.test(q))return 'order';
   return '';
  }
+ const stacDateline=q=>q.length<=360&&/\bstac\b/.test(q)&&
+   /\b(?:bbox|bounding box|item search)\b|边界框|检索/.test(q)&&
+   /\b(?:antimeridian|date ?line|wrapped bbox)\b|日界线|日期变更线/.test(q);
  function importSymptom(q){
   if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
   if(fastCsvPosition(q))return 'csv-record-physical-line-locator';
@@ -95,6 +98,7 @@
      (/\b(?:glb|gltf|gltfloader)\b/.test(q)&&/\b(?:dracoloader|meshoptdecoder|ktx2loader)\b/.test(q)&&/报错|缺少|没有设置|未配置/.test(q))||
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
    return 'tools/gltf-required-extension-receiver-check';
+  if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
   if(/\b(?:pdf|pdfinfo)\b/.test(q)&&/\bbleed(?:box)?\b|出血/.test(q)&&
@@ -248,6 +252,9 @@
     /\b(?:stuck|stalls?|stalled|hangs?)\b|卡住|卡在/.test(q)&&
     /\b(?:saving|continue|review)\b|保存|继续|审核/.test(q)&&
     /\b(?:retest|reproduce|report|evidence)\b|复测|复现|报告|证据/.test(q)],
+  ['/tools/geojson-antimeridian-bbox-readback/#split-bbox',
+   'STAC Item Search: split a dateline bbox and merge the two result sets','STAC 跨日界线检索：拆分边界框，合并两组结果（英文）',
+   [],stacDateline],
   ['/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut',
    'Compare Turf point-in-polygon results with and without a wrapped bbox','对照 Turf 传入跨日界线边界框前后的点位结果（英文）',
    [],q=>/\bturf\b/.test(q)&&/\b(?:bbox|bounding box)\b|边界框/.test(q)&&

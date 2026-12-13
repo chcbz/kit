@@ -18,7 +18,8 @@ const cases=[
  ],['GLB 缺少 DRACOLoader','GLTFLoader 没有设置 MeshoptDecoder','GLB KTX2Loader 报错','GLB 不支持必需扩展','glTF 必需扩展和可选扩展']],
  ['commerce','tools/csv-import-header-collision-review',[
    'readr duplicate column names','readr name_repair unique','Power Query duplicate column names','Power Query renamed headers'
- ],['readr 列名重复','Power Query 重复列名','Power Query 表头自动改名']]
+ ],['readr 列名重复','Power Query 重复列名','Power Query 表头自动改名']],
+ ['print','tools/geojson-antimeridian-bbox-readback',['STAC Item Search across the antimeridian','STAC wrapped bbox'],['STAC 跨日界线检索','STAC 边界框 跨日期变更线']]
 ];
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3]});
@@ -49,11 +50,13 @@ const cases=[
    for(const query of (prefix==='/'?en:zh)){
     await input.fill(query);
     const first=await p.locator('.grid [data-tool]:visible').evaluateAll(a=>a[0]?.dataset.tool||'none');
+    if(query.startsWith('STAC '))assert.equal(await p.locator('#related-worked-guides a').first().getAttribute('href'),'/'+slug+'/#split-bbox');
     n++;if(first!==slug)miss.push([route,query,first]);
    }
   }
   if(!section){
    for(const [query,wrong] of [
+    ['STAC Item Search datetime',cases[2][1]],
     ['Excel hardware serial number',cases[0][1]],
     ['CSV duplicate header',cases[1][1]],
     ['GeoJSON split line at antimeridian',cases[2][1]],
