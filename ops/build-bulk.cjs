@@ -1367,6 +1367,9 @@ function page(t,theme,category,bundle,runner){
   const bboxManual=t.id==='geojson-antimeridian-bbox-readback'?`<section id="manual-bbox-example" aria-labelledby="manual-bbox-title"><h2 id="manual-bbox-title">Read the 5° example without JavaScript</h2>
 <p>Use <code>[177,-20,-178,-16]</code> in west, south, east, north order. East is less than west, so keep the two longitude ranges: 177° to 180° and −180° to −178°. The width is 3° + 2° = 5°, not 355°. Latitude must be between −20° and −16°, inclusive.</p>
 <ul><li><code>[-179,-18]</code>: inside, in the western hemisphere.</li><li><code>[179.5,-18]</code>: inside, in the eastern hemisphere.</li><li><code>[0,-18]</code>: outside, even though the latitude fits.</li><li><code>[-178,-16]</code>: on the box boundary.</li></ul>
+<h3 id="bbox-file-pair">Same two points, different search areas</h3>
+<p>Compare two fictional MultiPoint files: <a download href="fictional-wrapped.geojson">wrapped bbox (5°)</a> and <a download href="fictional-sorted.geojson">sorted bbox (355°)</a>. The coordinates are identical. Only the west and east bounds trade places.</p>
+<p>Leave the manual fields empty. <a href="#geojson-bbox-file">Open each file</a> and select Run. The wrapped file gives two search paths; the sorted file gives one that spans Greenwich. Try <code>[0,-18]</code> in the point field: outside the first box, inside the second. This checks the declared bbox, not the geometry.</p>
 <h3>Is a point at 1e-7 inside the box?</h3>
 <p>Keep the same longitude range but change the latitude limits to −0.0000001 and 0.0000001 degrees. At longitude 179°, <code>1e-7</code> is on the northern edge. At <code>101e-9</code> the point is one billionth of a degree outside. Rounding both values to seven decimal places would hide that difference.</p>
 <p><button type="button" data-kit-demo="bboxEdge" disabled>Test the northern edge</button> <button type="button" data-kit-demo="bboxOutside" disabled>Test just outside</button></p>
@@ -2844,6 +2847,12 @@ for(const [file,count,theme,category,zhCategory] of configs){
       const field=t.fields.find(f=>f[0]===edit.field);
       if(!field||field[2]!==edit.sample||typeof edit.help!=='string'||!/^[^<>\r\n]{45,250}$/.test(edit.help)||
          /https?:\/\/|www\./i.test(edit.help))fail(loc,'invalid or stale contextual input help');
+    }
+    if(t.id==='geojson-antimeridian-bbox-readback'){
+      for(const [name,data] of Object.entries(t.bboxSamples)){
+        t.validateJsonFile('geojson',data);
+        artifacts.set('tools/'+t.id+'/fictional-'+name+'.geojson',data+'\n');
+      }
     }
     if(Object.hasOwn(t,'inputCsvHeader')){
       const header=t.inputCsvHeader,csv=t.fields.find(f=>f[0]==='csv');

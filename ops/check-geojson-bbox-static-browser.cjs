@@ -114,6 +114,21 @@ const cases = [
           await page.locator('#tool-run').press('Enter');
           assert.match(await status.textContent(),/not both/);
           assert.ok(await output.isHidden());
+          const baseline=await page.evaluate(()=>window.demoRuns);
+          await page.fill('#f-bbox','');
+          for(const [kind,n,match] of [['wrapped',2,/outside the box/],['sorted',1,/inside or on the boundary/]]){
+            const name='fictional-'+kind+'.geojson';
+            assert.equal(await page.locator('a[download][href="'+name+'"]').count(),1);
+            await page.fill('#f-point','');
+            await open(fs.readFileSync(path.join(stage||path.resolve(__dirname,'../public'),toolPath,name),'utf8'));
+            await status.getByText(/loaded locally/).waitFor();
+            await page.locator('#tool-run').press('Enter');
+            assert.equal((await paths()).length,n);
+            await page.fill('#f-point','[0,-18]');
+            await page.locator('#tool-run').press('Enter');
+            assert.match(await output.inputValue(),match);
+          }
+          assert.equal(await page.evaluate(()=>window.demoRuns),baseline);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
         assert.deepEqual(blocked, []);

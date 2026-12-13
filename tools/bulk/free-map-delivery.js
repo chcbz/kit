@@ -255,7 +255,9 @@ globalThis.KitPack=[
      bboxEdge:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,1e-7]'},
      bboxOutside:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,101e-9]'}
    },
+   bboxSamples:{"wrapped":"{\"type\":\"MultiPoint\",\"bbox\":[177,-20,-178,-16],\"coordinates\":[[177,-20],[-178,-16]]}","sorted":"{\"type\":\"MultiPoint\",\"bbox\":[-178,-20,177,-16],\"coordinates\":[[177,-20],[-178,-16]]}"},
    isFictionalRun({geojson,bbox,point}){
+     if(!bbox&&Object.values(this.bboxSamples).includes(String(geojson).trim()))return true;
      return !geojson&&Object.values(this.quickDemos).some(d=>bbox===d.bbox&&point===d.point);
    },
    examplePeerFields:['bbox','point'],preserveEditedExamplePeers:true,
