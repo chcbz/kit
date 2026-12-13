@@ -34,21 +34,22 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
    if(['omit','deny','gpc','dnt'].includes(action)){assert.equal(await el.count(),0);return}
    const frame=await (await el.elementHandle()).contentFrame();
    const events=()=>frame.evaluate(()=>window.dataLayer.filter(e=>e[0]==='event').map(e=>[e[1],e[2]]));
-   await frame.waitForFunction(()=>window.dataLayer?.some(e=>e[0]==='event'));
+   // Cross-origin frames can be offscreen after scrolling to results; do not wait for a paint.
+   await frame.waitForFunction(()=>window.dataLayer?.some(e=>e[0]==='event'),null,{polling:60});
    if(action==='run'&&id===bbox){
     await page.click('[data-kit-demo=bboxEdge]');
     await page.fill('#f-bbox','[179.5,-17,-179.5,-16.5]');
     await page.fill('#f-point','[-179.75,-16.75]');
     await page.click('#tool-run');
     assert.match(await page.inputValue('#tool-output'),/Longitude span: 1°/);
-    await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'));
+    await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'),null,{polling:60});
    }else if(action==='run'){
     await page.selectOption('#meshopt-support','both');
     await page.fill('#f-manifest',JSON.stringify({asset:{version:'2.0',generator:'PRIVATE_INPUT'},extensionsUsed:['KHR_mesh_quantization']}));
     await page.fill('#f-support','-');
     await page.click('#tool-run');
     assert.match(await page.inputValue('#tool-output'),/KHR_mesh_quantization/);
-    await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'));
+    await frame.waitForFunction(()=>window.dataLayer.some(e=>e[1]==='kit_tool_run'),null,{polling:60});
    }
    if(action==='demo')await page.click('[data-kit-demo=pandasError]');
    if(action==='bboxDemo')await page.click('[data-kit-demo=bboxEdge]');
