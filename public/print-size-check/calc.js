@@ -112,6 +112,15 @@ const PrintMath=(()=>{
      'If the edges of the artwork must stay visible, could you suggest different dimensions or a border?'
    ].join('\n');
  }
+ function fillRequirement(w,h,min,frame) {
+   // Frame dimensions already reflect the chosen orientation and are in inches.
+   const {width,height}=pixelTarget(frame.width,frame.height,'in',min);
+   const gaps=[];
+   if(width>w)gaps.push((width-w)+' px in width');
+   if(height>h)gaps.push((height-h)+' px in height');
+   return 'Edge-to-edge minimum at '+min+' PPI: '+width+' × '+height+' px (width × height). '+
+     (gaps.length?'Short by '+gaps.join(' and ')+'.':'Enough pixels on both sides.');
+ }
  function buyerFrameReply(w,h,min,frame) {
    const fit=fitInside(w,h,frame), customFrame=frame.label.startsWith('Custom opening: ');
    const {unit}=frame, scale=unit==='cm'?2.54:unit==='mm'?25.4:1;
@@ -125,6 +134,7 @@ const PrintMath=(()=>{
    return [
      'For a '+opening+(customFrame?' visible opening':' print')+' (width × height) from this '+w+' × '+h+' px file:',
      'Fill edge to edge: '+resolution(frame.ppi)+'. '+centeredCrop(w,h,frame)+'.',
+     fillRequirement(w,h,min,frame),
      'Keep the whole image: artwork about '+size(fit.width,fit.height)+', centered. '+borders(frame,fit)+'. '+resolution(fit.ppi)+' for the artwork itself.',
      'Please confirm the visible opening and your lab’s preview before ordering. These estimates do not include bleed, mat overlap or printer margins.'
    ].join('\n');
@@ -138,6 +148,6 @@ const PrintMath=(()=>{
      (fit?'PPI applies to the fitted artwork, not the full print including borders. Confirm border placement and printer limitations before ordering. ':'Crop is the picture area lost to match the frame shape, not printer bleed. Check important details before cropping, or ask your printer about borders. ')+
      'This guide assumes pixels inside the final cut lines only; it does not verify the lab’s bleed, safe areas or margins. No upscaling assumed.'].join('\n');
  }
- return {report,custom,pixelTarget,pixelRounding,nativePrintLimit,crop,centeredCrop,sheet,framerNote,buyerFrameReply,fitInside,fitReport,borders};
+ return {report,custom,pixelTarget,pixelRounding,nativePrintLimit,crop,centeredCrop,sheet,framerNote,fillRequirement,buyerFrameReply,fitInside,fitReport,borders};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=PrintMath;

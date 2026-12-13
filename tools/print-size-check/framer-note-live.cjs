@@ -22,7 +22,7 @@ const origin='https://kit.chcbz.net';
   assert.match(await page.locator('#frame-reply').inputValue(),/^SAMPLE ONLY[\s\S]*225\.93 PPI[\s\S]*148\.25 source px[\s\S]*37\.5 × 50 cm[\s\S]*12\.5 mm on each side/);
   const resolution=page.locator('#selected-frame-resolution');
   await page.locator('#minimum').selectOption('240');
-  assert.equal(await resolution.textContent(),'Fill to the edges: 225 PPI (below 240 PPI target). Fit with possible borders: 240 PPI (meets 240 PPI target). Fit PPI applies only to the artwork, not the borders.');
+  assert.equal(await resolution.textContent(),'Fill to the edges: 225 PPI (below 240 PPI target). Fit with possible borders: 240 PPI (meets 240 PPI target). Fit PPI applies only to the artwork, not the borders. Edge-to-edge minimum at 240 PPI: 3780 × 4725 px (width × height). Short by 222 px in width.');
   async function replyDownload(mode,filename){
    const text=await page.locator('#'+mode+'-reply').inputValue();
    const [d]=await Promise.all([page.waitForEvent('download'),page.locator('#'+mode+'-reply-download').click()]);
@@ -46,7 +46,19 @@ const origin='https://kit.chcbz.net';
    const canvas=document.createElement('canvas');canvas.width=30;canvas.height=40;
    return canvas.toDataURL('image/png').split(',')[1];
   });
-  await (await chooseFromSample()).setFiles({name:'artwork-fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  // A memory-backed Playwright file emits an untrusted change event. Use a
+  // local path so Chromium exercises the same focus logic as a user selection.
+  async function selectPng(data){
+   const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'kit-frame-'));
+   const path=require('node:path').join(dir,'fixture.png');
+   try{
+    fs.writeFileSync(path,data);
+    await (await chooseFromSample()).setFiles(path);
+    await page.waitForFunction(()=>document.getElementById('summary').textContent.includes('Your artwork')&&
+      !document.getElementById('result').hidden||document.getElementById('error').textContent);
+   }finally{fs.unlinkSync(path);fs.rmdirSync(dir);}
+  }
+  await selectPng(Buffer.from(png,'base64'));
   await page.getByText(/Your artwork · 30 × 40 px/,{selector:'#summary'}).waitFor();
   assert.equal(await page.locator('#output-title').evaluate(el=>el===document.activeElement),true);
   assert.equal(await page.locator('#crop-size option:checked').textContent(),'40 × 50 cm');
@@ -55,7 +67,7 @@ const origin='https://kit.chcbz.net';
   assert.doesNotMatch(await page.locator('#frame-reply').inputValue(),/SAMPLE ONLY/);
   await replyDownload('frame','selected-frame-buyer-reply.txt');
   await page.reload();
-  await (await chooseFromSample()).setFiles({name:'broken.png',mimeType:'image/png',buffer:Buffer.from('not an image')});
+  await selectPng(Buffer.from('89504e470d0a1a0a','hex'));
   await page.getByText('Could not read that image. Enter its pixel dimensions instead.').waitFor();
   assert.equal(await page.locator('#error').evaluate(el=>el===document.activeElement),true);
   await page.reload();

@@ -285,7 +285,7 @@ function cropPreview(){
   const describe=(ppi,passes)=>Math.floor(ppi+1e-8)+' PPI ('+(passes?'meets':'below')+' '+min+' PPI target)';
   resolution.textContent='Fill to the edges: '+describe(r.ppi,r.passes)+
     '. Fit with possible borders: '+describe(fitted.ppi,fitted.ppi+1e-8>=min)+
-    '. Fit PPI applies only to the artwork, not the borders.';
+    '. Fit PPI applies only to the artwork, not the borders. '+PrintMath.fillRequirement(w,h,min,r);
   const reply=(sample?'SAMPLE ONLY — check your own artwork before sharing.\n\n':'')+PrintMath.buyerFrameReply(w,h,min,r);
   if($('frame-reply').value!==reply){$('frame-reply').value=reply;$('frame-reply-status').textContent='';}
   const areaW=fit?r.width:w, areaH=fit?r.height:h, scale=Math.min(340/areaW,260/areaH);
@@ -457,7 +457,7 @@ $('file').onchange=async e=>{
   const id=reset();setArtworkReading(id);$('file').value='';let url;
   $('width').value=$('height').value='';
   const focusFromArtwork=()=>trusted&&(document.activeElement===document.body||
-    $('artwork').contains(document.activeElement));
+    document.activeElement===$('sample-choose-file')||$('artwork').contains(document.activeElement));
   try {
     const artwork=await readArtworkBlob(file);
     if(id!==ticket)return;

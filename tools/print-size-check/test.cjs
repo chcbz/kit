@@ -199,3 +199,16 @@ test('a quarter turn is a separate resolution outcome, and size does not imply a
  a.deepEqual(at(3000,3600).shortfall,{width:0,height:0});
  a.match(at(3000,3600).fillCrop,/20\.0% cropped.*300 source px from the left and right/);
 });
+test('selected frame has an oriented pixel budget distinct from a fit with borders',()=>{
+ const {fillRequirement}=require('../../public/print-size-check/calc.js');
+ for(const [w,h,ppi,expected] of [
+   [2280,3000,300,'2400 × 3000 px (width × height). Short by 120 px in width.'],
+   [3000,2399,300,'3000 × 2400 px (width × height). Short by 1 px in height.'],
+   [1920,2400,240,'1920 × 2400 px (width × height). Enough pixels on both sides.']
+ ]){
+   const frame=report(w,h,ppi)[2],text=fillRequirement(w,h,ppi,frame);
+   a.ok(text.endsWith(expected));a.ok(buyerFrameReply(w,h,ppi,frame).includes(text));
+ }
+ const frame=custom(2362,3543,300,20,30,'cm');
+ a.match(fillRequirement(2362,3543,300,frame),/2363 × 3544 px .*Short by 1 px in width and 1 px in height/);
+});
