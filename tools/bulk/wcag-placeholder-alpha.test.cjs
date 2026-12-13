@@ -37,3 +37,14 @@ test('the gray-background controls vary just ink or just size and remain fiction
   assert.ok(old.isFictionalRun({...d.whiteLarge,text:'rgb(255 255 255)',size:'24'}));
   assert.ok(!old.isFictionalRun({...d.whiteLarge,size:'25px'}));
 });
+
+test('whole-percent opacity hint uses the original ink alpha and unrounded ratio',()=>{
+  assert.match(run({}),/above: 84% \(4\.547924:1\)/);
+  assert.match(run({opacity:'83%'}),/4\.443678:1[\s\S]*Below/);
+  assert.doesNotMatch(run({opacity:'84%'}),/First whole-percent/);
+  assert.match(run({ink:'#fff',back:'#000',opacity:'0'}),/above: 46%/);
+  assert.match(run({ink:'#000',back:'#fff',opacity:'0'}),/above: 54%/);
+  assert.match(run({ink:'rgb(118.656356 118.656356 118.656356)',opacity:'.9'}),/above: 100%/);
+  for(const ink of ['rgb(118.656357 118.656357 118.656357)','#0000','#777','rgba(0,0,0,.45)'])
+    assert.match(run({ink}),/No whole-percent opacity/);
+});

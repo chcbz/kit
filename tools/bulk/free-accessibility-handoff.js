@@ -55,10 +55,21 @@ const placeholderCase={ink:'rgba(0, 0, 0, 0.64)',back:'#ffffff',opacity:'0.5'};
 const placeholderControl={...placeholderCase,opacity:'1'};
 function placeholderContrast({ink,back,opacity}){
   const source=srgbColor(ink,true),surface=opaqueSrgb(back),glyph=unitAlpha(opacity,'Isolated placeholder opacity');
+  return blendPlaceholder(source,surface,glyph);
+}
+function blendPlaceholder(source,surface,glyph){
   const effective=source.alpha*glyph;
   const blended=source.rgb.map((channel,i)=>channel*effective+surface[i]*(1-effective));
   const a=fromSrgb(blended),b=fromSrgb(surface);
   return {source,surface,glyph,effective,blended,ratio:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)};
+}
+function opacityHint(source,surface){
+  // Search the whole percentage grid: mixed RGB channels need not vary monotonically.
+  for(let percent=1;percent<=100;percent++){
+    const {ratio}=blendPlaceholder(source,surface,percent/100);
+    if(ratio>=4.5)return 'First whole-percent ::placeholder opacity at 4.5:1 or above: '+percent+'% ('+ratio.toFixed(6)+':1). Recheck the rendered field.';
+  }
+  return 'No whole-percent opacity from 0% to 100% reaches 4.5:1. Change the ink color, its alpha or the field background.';
 }
 globalThis.KitPack=[
   {id:'wcag-text-contrast-size-threshold',title:'WCAG text contrast size threshold check',zh:'WCAG 文本对比度与字号核对',
@@ -93,13 +104,14 @@ globalThis.KitPack=[
      return source.alpha===0.64&&source.rgb.every(n=>n===0)&&surface.every(n=>n===1)&&[0.5,1].includes(glyph);
    },
    run(input){
-     const {effective,blended,ratio}=placeholderContrast(input);
+     const {source,surface,effective,blended,ratio}=placeholderContrast(input);
      return 'Effective ink alpha: '+format(effective)+'.\nComposited sRGB: rgb('+blended.map(n=>format(n*255)).join(' ')+').\n'+
        'Modeled contrast: '+ratio.toFixed(6)+':1 (display rounded).\n'+
        (ratio>=4.5?'Meets':'Below')+' the 4.5:1 threshold for normal text in this model.\n'+
+       (ratio<4.5?opacityHint(source,surface)+'\n':'')+
        'One isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.';
    },
-   expected:'Effective ink alpha: 0.32.\nComposited sRGB: rgb(173.4 173.4 173.4).\nModeled contrast: 2.233884:1 (display rounded).\nBelow the 4.5:1 threshold for normal text in this model.\nOne isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.'},
+   expected:'Effective ink alpha: 0.32.\nComposited sRGB: rgb(173.4 173.4 173.4).\nModeled contrast: 2.233884:1 (display rounded).\nBelow the 4.5:1 threshold for normal text in this model.\nFirst whole-percent ::placeholder opacity at 4.5:1 or above: 84% (4.547924:1). Recheck the rendered field.\nOne isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.'},
   {id:'wcag-rectangular-target-spacing-check',title:'WCAG rectangular target spacing check',zh:'WCAG 矩形交互目标间距核对',
    desc:'Screen one rectangular target and nearby rectangular click zones using WCAG 2.2 AA Target Size (Minimum). The radius-12 circle of an undersized target is tested against other targets and undersized circles. Not a browser audit or a check of other exceptions.',
    zhDesc:'按 WCAG 2.2 AA 目标最小尺寸核对被测矩形与附近可点击矩形：对较小目标比较半径 12 的圆是否与其他矩形或小目标圆重叠。不执行浏览器审查或判定其他例外。',
