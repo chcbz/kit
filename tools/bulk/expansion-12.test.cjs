@@ -16,7 +16,7 @@ test('barcode quiet zones preserve side-specific limits and exact millimetres',(
 test('same-width bwip-js EAN-13 samples differ at the exact left minimum',()=>{
  const t=tools.get('linear-barcode-quiet-zone-proof');
  assert.equal(t.run(t.quickDemos.ean13Symmetric),
-  'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
+  'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nFixed width: shift the symbol right 6 px without scaling. New margins: 33 px left, 22 px right. Remeasure the proof.\nImage proportions only; printed size and scanning were not verified.');
  assert.equal(t.run(t.quickDemos.ean13Redistributed),
   'Left: 33 px measured; 33 px required; meets supplied minimum\nRight: 22 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
  assert.equal(t.isFictionalRun({...t.quickDemos.ean13Redistributed,left:'33.0',uncertainty:''}),true);
@@ -39,7 +39,7 @@ test('barcode lengths accept leading-dot decimals without changing exact compari
 test('raster quiet zones use native pixels and do not infer physical size',()=>{
  const t=tools.get('linear-barcode-quiet-zone-proof');
  const bad={unit:'px',module:'3',left:'27',right:'28',minLeft:'11',minRight:'7',uncertainty:''};
- assert.equal(t.run(bad),'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nImage proportions only; printed size and scanning were not verified.');
+ assert.equal(t.run(bad),'Left: 27 px measured; 33 px required; 6 px short\nRight: 28 px measured; 21 px required; meets supplied minimum\nFixed width: shift the symbol right 6 px without scaling. New margins: 33 px left, 22 px right. Remeasure the proof.\nImage proportions only; printed size and scanning were not verified.');
  assert.equal(t.isFictionalRun(bad),true);
  assert.equal(t.isFictionalRun({...bad,left:'32'}),false);
  assert.match(t.run({...bad,left:'33',right:'22'}),/^Left: 33 px measured; 33 px required; meets supplied minimum/);
@@ -65,4 +65,16 @@ test('barcode measurement bound checks both margin and module; equality is inclu
  assert.match(t.run({...x,left:'3.390',uncertainty:'0.02'}),/^Left: .*inconclusive/);
  assert.match(t.run({...x,left:'3.389',uncertainty:'0.02'}),/^Left: .*short across bounds/);
  assert.throws(()=>t.run({...x,uncertainty:'0.33'}),/smaller than the measured module/);
+});
+
+test('quiet margins conserve width and respect whole pixels and uncertainty',()=>{
+ const t=tools.get('linear-barcode-quiet-zone-proof');
+ const run=(left,right,uncertainty='0')=>t.run({...t.quickDemos.ean13Symmetric,left,right,uncertainty});
+ assert.match(run('34','20'),/shift the symbol left 1 px .*33 px left, 21 px right/);
+ assert.match(run('32.1','22'),/shift the symbol right 1 px .*33.1 px left, 21 px right/);
+ assert.match(run('33.4','20.6'),/No whole-pixel shift fits/);
+ assert.match(run('32','20.999'),/Total clear space is 1.001 px short/);
+ assert.match(run('30','23'),/Shifting alone cannot fit/);
+ assert.doesNotMatch(run('33','21'),/Fixed width|Shifting/);
+ assert.doesNotMatch(run('27','28','0.1'),/Fixed width|Shifting/);
 });

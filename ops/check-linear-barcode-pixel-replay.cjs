@@ -48,6 +48,8 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
    assert.equal(await field('right').inputValue(),right);
    assert.ok((await result.inputValue()).split('\n')[0].endsWith(outcome));
    assert.match(await result.inputValue(),/printed size and scanning were not verified/);
+   if(left==='27')assert.match(await result.inputValue(),/shift the symbol right 6 px .*33 px left, 22 px right/);
+   else assert.doesNotMatch(await result.inputValue(),/shift the symbol/);
   }
   await field('left').fill('30');
   const keep=page.waitForEvent('dialog');

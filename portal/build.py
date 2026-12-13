@@ -631,7 +631,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/print-spot-plate-name-readback/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html':'2026-12-08',
-  'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/':'2026-12-08',
+  'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/':'2026-12-13',
   'https://kit.chcbz.net/tools/zip-delivery-case-collision-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/jpeg-icc-app2-segment-coverage/':'2026-12-06',
   'https://kit.chcbz.net/tools/csv-repeated-header-row-review/':'2026-12-10',

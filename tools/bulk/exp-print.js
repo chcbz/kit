@@ -473,15 +473,29 @@ globalThis.KitPack=(()=>{
    };
    const compare=(label,raw,minimum)=>{
     const measured=length(raw,label+' blank margin',true),count=units(minimum,label+' minimum'),required=width*count;
-    if(!bound)return label+': '+fmt(measured)+' '+unit+' measured; '+fmt(required)+' '+unit+' required; '+(measured<required?fmt(required-measured)+' '+unit+' short':'meets supplied minimum');
+    if(!bound)return {measured,required,text:label+': '+fmt(measured)+' '+unit+' measured; '+fmt(required)+' '+unit+' required; '+(measured<required?fmt(required-measured)+' '+unit+' short':'meets supplied minimum')};
     const low=Math.max(0,measured-bound),high=measured+bound;
     const min=(width-bound)*count,max=(width+bound)*count;
     const status=low>=max?'meets supplied minimum across bounds':high<min?'short across bounds':'inconclusive; remeasure before deciding';
-    return label+': '+fmt(low)+'–'+fmt(high)+' '+unit+' possible margin; '+fmt(min)+'–'+fmt(max)+' '+unit+' possible requirement; '+status;
+    return {text:label+': '+fmt(low)+'–'+fmt(high)+' '+unit+' possible margin; '+fmt(min)+'–'+fmt(max)+' '+unit+' possible requirement; '+status};
    };
-   return [compare('Left',left,minLeft),compare('Right',right,minRight),
+   const l=compare('Left',left,minLeft),r=compare('Right',right,minRight);
+   const lines=[l.text,r.text];
+   if(!bound){
+    // Thousandths of the selected unit. A positive offset moves the symbol right.
+    const lo=l.required-l.measured,hi=r.measured-r.required;
+    if(lo>hi)lines.push('Shifting alone cannot fit. Total clear space is '+fmt(lo-hi)+' '+unit+' short.');
+    else if(lo>0||hi<0){
+     const step=unit==='px'?1000:1;
+     const move=lo>0?Math.ceil(lo/step)*step:Math.floor(hi/step)*step;
+     if(move<lo||move>hi)lines.push('No whole-pixel shift fits both margins. Recheck the export at native resolution.');
+     else lines.push('Fixed width: shift the symbol '+(move>0?'right ':'left ')+fmt(Math.abs(move))+' '+unit+
+      ' without scaling. New margins: '+fmt(l.measured+move)+' '+unit+' left, '+fmt(r.measured-move)+' '+unit+' right. Remeasure the proof.');
+    }
+   }
+   return [...lines,
     ...(unit==='px'?['Image proportions only; printed size and scanning were not verified.']:[])].join('\n');
-  },expected:'Left: 3.5 mm measured; 3.63 mm required; 0.13 mm short\nRight: 3 mm measured; 2.31 mm required; meets supplied minimum'},
+  },expected:'Left: 3.5 mm measured; 3.63 mm required; 0.13 mm short\nRight: 3 mm measured; 2.31 mm required; meets supplied minimum\nFixed width: shift the symbol right 0.13 mm without scaling. New margins: 3.63 mm left, 2.87 mm right. Remeasure the proof.'},
  {id:'saddle-stitch-creep-shift-table',title:'Saddle-stitched booklet creep shift table',zh:'骑马订小册子逐张爬移复核表',
   desc:'Break a bindery-approved total two-page spread creep value into approximate per-page shifts. Uses the Adobe outer/inner anchor convention; does not estimate creep from paper stock.',
   zhDesc:'把装订方已确认的整跨页爬移量换算成逐张单页位移。采用 Adobe 外张／内张固定约定，不从纸厚推算爬移。',
