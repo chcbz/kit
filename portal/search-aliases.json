@@ -8,6 +8,7 @@
   "tools/dxf-insunits-handoff-review": "DXF $INSUNITS header text ASCII units inches mm unitless LibreCAD FreeCAD Deepnest wrong scale R12 nesting 图纸 单位 英寸 毫米 未声明",
   "tools/seopress-shopify-redirect-rule-review": "SEOPress Shopify URL redirect rules csv 9 columns WooCommerce WordPress migrate regex audience login queries 301 302 307 410 451 重定向 迁店 九列 正则",
   "tools/stl-binary-facet-length-review": "binary STL binary vs ASCII solid header triangle count facet file length size 84 50 truncated extra bytes print delivery 二进制 三角面 文件长度 截断 尾部",
+  "tools/gltf-required-extension-receiver-check": "glTF GLB extensionsUsed vs extensionsRequired KHR_draco_mesh_compression KHR_texture_basisu EXT_meshopt_compression KHR_meshopt_compression Three.js GLTFLoader setDRACOLoader setMeshoptDecoder setKTX2Loader 可选扩展 扩展支持列表",
   "tools/gltf-external-resource-path-review": "glTF .gltf separate external resource path missing buffer .bin textures sidecar directory folder case uppercase lowercase percent encoded file name 二进制 纹理 文件 缺失 大小写 路径",
   "tools/threemf-single-mesh-unit-envelope": "3MF mesh inches millimeters model unit default measuring dimensions bounds check scale import slicer 25.4 startpart 毫米 英寸 单位 单网格 尺寸 导入",
   "tools/h5p-library-version-presence-review": "H5P Moodle Lumi WordPress LMS h5p.json library.json missing required library wrong version major minor preloadedDependencies editorDependencies unpack 导入 缺少依赖 库版本 课程包",
