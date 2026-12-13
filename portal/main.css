@@ -35,3 +35,8 @@ nav.paths{display:block;margin:0 0 36px}.paths h2{font-size:1.35rem}.paths ul{di
 }
 .search>span[aria-hidden]{position:relative;display:block;flex:none;width:14px;height:14px;margin:0 6px 3px 0;font-size:0;border:2px solid var(--sub);border-radius:50%}
 .search>span[aria-hidden]::after{content:"";position:absolute;top:10px;left:9px;width:7px;height:2px;background:var(--sub);transform:rotate(45deg);transform-origin:left center}
+
+/* Wrap commands visually without adding line breaks to the copied text. */
+main code{overflow-wrap:anywhere}
+main pre{max-width:100%;overflow-x:auto}
+main pre>code{white-space:pre-wrap}

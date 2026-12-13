@@ -10,3 +10,8 @@
 #capture pre,#mbtiles-query pre,#large-asset-receipt pre,#source-tarball-member pre{white-space:pre-wrap;overflow-wrap:anywhere}
 #f-matching{max-width:100%}
 #manifest-sizes-icon{display:block;max-width:100%;font:inherit}
+
+main code{overflow-wrap:anywhere}
+main pre{max-width:100%;overflow-x:auto}
+main pre>code{white-space:pre-wrap}
+.board select{max-width:100%;min-width:0}

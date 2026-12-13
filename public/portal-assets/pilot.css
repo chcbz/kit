@@ -11,3 +11,7 @@ li+li{margin-top:.5rem}
 .cta{display:inline-block;background:#195a43;color:#fff;padding:.65rem 1rem;border-radius:.45rem;font-weight:700}
 .muted{color:#435c50}
 .kicker{font-size:.85rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+
+main{overflow-wrap:anywhere}
+main pre{max-width:100%;overflow-x:auto}
+main pre>code{white-space:pre-wrap}
