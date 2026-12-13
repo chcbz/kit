@@ -42,7 +42,8 @@ const RedirectQA = (() => {
   const sampleText = input => input.replace(/^\uFEFF/u,'').replace(/\r\n/gu,'\n').replace(/\n+$/u,'');
   const querySplitSample = 'Redirect from,Redirect to\n/index.php?p=about,/pages/about\n/index.php?p=contact,/pages/contact\n/index.php,/pages/home\n';
   const combinedMapSample = 'Redirect from,Redirect to\n/old-lamp,/products/lamp\n/old-rug,/products/rug';
-  const publicExamples = [combinedMapSample, querySplitSample, sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
+  const sharedSample='Redirect from,Redirect to\n/retired-lamp,/\n/old-returns,/\n/rug-red,/products/rug\n/rug-blue,/products/rug';
+  const publicExamples = [sharedSample, combinedMapSample, querySplitSample, sample, reviewedSample, seopressSample, shopifyLimitsSample, ...conflictSamples].map(sampleText);
   function isExample(input, extra) {
     if(input.length > 2048)return false;
     const text=sampleText(input);
@@ -120,6 +121,7 @@ const RedirectQA = (() => {
   const headingKey=cols=>JSON.stringify([...cols].sort());
   const merchantSheet='a merchant sign-off worksheet';
   const kitWorksheets = new Map([
+    ['shared target,distinct sources,source record,old path,reason to consolidate','a shared destination review worksheet'],
     ['seopress record,old path,rule to preserve or review,proposed shopify destination,decision,include in shopify csv','a migration decision worksheet'],
     ['old path,candidate destinations,source csv records,approved target,merchant notes',merchantSheet],
     ['level,rule,record,from,to,detail','a findings report'],
@@ -176,7 +178,7 @@ const RedirectQA = (() => {
     }
     return {header,body,a,b};
   }
-  function check(input) {
+  function check(input, options) {
     const {header,body,a,b}=readMap(input);
     const issues = [], groups = new Map(), excluded = new Set();
     const queryGroups = new Map();
@@ -319,7 +321,22 @@ const RedirectQA = (() => {
       }
     }
     issues.sort((x, y) => (x.level === 'Review') - (y.level === 'Review') || x.record - y.record);
-    return { count, issues };
+    if(!options?.sharedTargets)return { count, issues };
+    // Count distinct direct sources in the existing eligible graph, not CSV rows
+    // or resolved chain endings. This context does not change issue or offer counts.
+    const byTarget=new Map();
+    for(const r of edges.values()){
+      if(r.from===r.to)continue;
+      if(!byTarget.has(r.to))byTarget.set(r.to,[]);
+      byTarget.get(r.to).push(r);
+    }
+    const shared=[...byTarget.values()].filter(list=>list.length>1)
+      .sort((a,b)=>b.length-a.length||a[0].record-b[0].record);
+    return { count, issues, shared };
+  }
+  function sharedReport(shared){
+    return asCsv([['Shared target','Distinct sources','Source record','Old path','Reason to consolidate'],
+      ...shared.flatMap(list=>list.map(r=>[r.to,list.length,r.record,r.from,'']))]);
   }
 
   function asCsv(rows) {
@@ -421,7 +438,7 @@ const RedirectQA = (() => {
     if(incomplete) reasons.push(incomplete+' incomplete '+(incomplete===1?'record':'records')+' (both URL cells and matching column counts are required)');
     return {affected, incomplete, pilotFits: reasons.length===0, reasons};
   }
-  return { check, sample, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
+  return { check, sample, sharedSample, sharedReport, querySplitSample, reviewedSample, seopressSample, shopifyLimitsSample, conflictSamples, isExample, report, reviewScope, pilotLimitReasons, compare, compareReport, compareSourceReport, requiredCoverage, coverageReport,
     records, collectTargets, asCsv, comparableSource: source=>local(source)&&!dotSegment(source) };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RedirectQA;

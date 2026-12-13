@@ -110,6 +110,12 @@
   return '';
  }
  const guideMatches=[
+  ['/redirect-desk/check.html#shared-help',
+   'Review many old paths pointing to one Shopify destination','核对多个旧网址指向同一 Shopify 目标（英文）',
+   [],q=>/\bredirects?\b|跳转|重定向/.test(q)&&
+      /\b(?:many|multiple|all|shared|several)\b|多个|全部|批量/.test(q)&&
+      /\b(?:home ?page|(?:one|same|shared) (?:target|destination|url|page))\b|首页|同一目标|同一页面/.test(q)],
+
   ['/collections/commerce/csv-blank-records-pandas.html#fastcsv-line-numbers',
    'Reproduce a FastCSV field-count error in Java','用 Java 复现 FastCSV 字段数报错（英文）',
    [],fastCsvPosition],
@@ -533,6 +539,31 @@
  // Only fixed category names are shared. Free-text searches never enter the URL.
  function choose(category){filter=category;history.replaceState(history.state,'',categoryHashes[category]||'#tools');update();}
  function onHash(){filter=filterForHash();update();if(filter!=='all')directory.scrollIntoView();}
+ // First Enter selects a destination; activation stays native to the link.
+ const keyHelp=document.createElement('span');
+ keyHelp.id='search-key-help';keyHelp.className='sr';
+ keyHelp.textContent=isEnglish?'Enter focuses the first matching tool or guide. Escape returns to search.':'按回车键聚焦首个匹配的工具或指南，按 Escape 返回搜索。';
+ input.closest('label').after(keyHelp);
+ input.setAttribute('aria-describedby',keyHelp.id);
+ input.setAttribute('enterkeyhint','search');
+ const plainKey=e=>!composing&&!e.isComposing&&e.keyCode!==229&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey;
+ let jumpTarget=null;
+ input.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||!plainKey(event)||!input.value.trim())return;
+  const link=currentCards[0]?.node.querySelector('h3 a')||
+   (!related.hidden&&relatedList.querySelector('a'))||
+   (other&&!other.hidden&&otherList.querySelector('a'));
+  if(!link)return;
+  event.preventDefault();
+  jumpTarget=link;
+  link.focus();
+ });
+ directory.addEventListener('keydown',event=>{
+  if(!jumpTarget||event.target!==jumpTarget||!plainKey(event))return;
+  if(event.key==='Enter'&&event.repeat)event.preventDefault();
+  if(event.key==='Escape'){event.preventDefault();input.focus();}
+ });
+ directory.addEventListener('focusout',event=>{if(event.target===jumpTarget)jumpTarget=null;});
  input.addEventListener('compositionstart',()=>{composing=true;});
  input.addEventListener('compositionend',()=>{composing=false;update();});
  input.addEventListener('input',event=>{if(!composing&&!event.isComposing)update();});

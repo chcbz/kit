@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/OVv2mqewJst+6KEzzCsoCwOgjANQQX5zKbjt43eCsQ='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-au6L9JT/HuY3DoqF8GTOGdd1+1kicuOOQui5Yy4391U='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check a Shopify redirect CSV for loops, conflicting destinations and extra hops. Download free findings and a merchant sign-off CSV for conflicts. No upload or live URL checks.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -40,7 +40,7 @@
 <header><b>↱ Redirect Desk</b><small>LOCAL EDITION / 01</small></header>
 <p class="eyebrow">MIGRATION QA &nbsp;/&nbsp; SHOPIFY CSV</p>
 <h1>Check a Shopify redirect CSV before import</h1>
-<p class="intro">Spot loops and extra hops. Download findings for free, plus a merchant sign-off CSV when an old path has conflicting targets. Your CSV stays in this browser; live URLs are not tested.</p>
+<p class="intro">Spot loops, extra hops and <a href="#shared-help">many redirects to one destination</a>. Download findings for free, plus a merchant sign-off CSV when an old path has conflicting targets. Your CSV stays in this browser; live URLs are not tested.</p>
 <section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
 <noscript><p role="note">The CSV checker needs JavaScript to read your file locally. If you leave JavaScript off, <a href="sample-review.html">read a worked example and download its review packet</a>.</p></noscript>
 <div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,text/csv"><label for="file" class="file-label">Choose CSV</label><button id="demo">Try example</button></div>
@@ -60,6 +60,13 @@
 </section>
 <section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
+<div id="shared-panel" hidden>
+<h3>Shared destinations · review separately</h3>
+<p id="shared-summary"></p><ul id="shared-items" style="overflow-wrap:anywhere"></ul>
+<p class="fine">Each distinct old path counts once, using its first record. Only unambiguous, in-scope local first hops are counted. Self-redirects are omitted. A shared target is not automatically an error. Record why each move makes sense.</p>
+<button type="button" id="shared-download">Download shared destinations CSV</button>
+<p class="fine">For review only, not for Shopify import.</p>
+</div>
 <div id="offer" hidden><p class="fine" id="offer-scope"></p>
 <p>Need a second pair of eyes? A human review turns the findings into a short list of fixes and decisions for the store owner. It does not test or change the live store.</p>
 <p><a id="offerLink" href="/inquire/?tool=redirect-desk" aria-describedby="offer-privacy"></a></p>
@@ -98,6 +105,10 @@
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
 <p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
+<section id="shared-help"><h3>Should many old URLs redirect to the homepage?</h3>
+<p>Two retired rug variants might belong on one replacement product page. A lamp and a returns policy both pointing to <code>/</code> deserve a closer look. Compare the old page intent with the actual destination before approving either group. See <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google’s site move guidance</a>.</p>
+<button id="shared-demo" type="button">Compare two fictional destination groups</button>
+</section>
 <details id="query-split"><summary>Can I remove query strings from old redirect URLs?</summary>
 <p>Not if the query selects the page. Both <code>/index.php?p=about</code> and <code>/index.php?p=contact</code> become <code>/index.php</code> when stripped. A single path rule cannot express these two destinations.</p>
 <p><a href="?example=query-split#result" target="_blank" rel="noopener">Run the three-row query example in a new tab</a> or <a href="fictional-query-split.csv" download>download its CSV</a>. Expect two review findings under <strong>Query removal would merge routes</strong>. Record 4 is the bare path. Each original URL stays intact in the findings CSV; remove sensitive values before sharing it.</p>
@@ -108,11 +119,11 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=worksheet-order1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=shared-paths1"></script><script src="signoff/signoff.js?v=worksheet-name1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
-let current = [], decisions = [], turn = 0, fromFile = false, fromPaste = false, worksheetFilename = '';
+let current = [], shared = [], decisions = [], turn = 0, fromFile = false, fromPaste = false, worksheetFilename = '';
 const oneRowExample='Redirect from,Redirect to\n/old-rug,/products/rug';
 const dotExample='Redirect from,Redirect to\n/archive/../rug,/collections/rugs\n/old-rug,/products/%2e%2e/old-rug';
 const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
@@ -120,6 +131,7 @@ const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
 function reset() {
   el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
   pageStart=0; visibleIssues=[]; el('cap').textContent='';
+  shared=[]; el('shared-panel').hidden=true; el('shared-items').replaceChildren();
   turn++; current = []; decisions = []; fromFile = false; fromPaste = false; worksheetFilename = ''; el('result').hidden = true; el('signoff-next').hidden = true; el('offer').hidden = true;
   setReviewCounts();
   el('notice').textContent = ''; el('format-next').hidden=true; el('seopress-next').hidden=true; el('worksheet-next').hidden=true; el('rows').replaceChildren(); return turn;
@@ -169,7 +181,14 @@ for(const [id,step] of [['prev-page',-1],['next-page',1]]){
   };
 }
 function show(input, name, canOffer = false, sourceFilename = name) {
-  const {count, issues} = RedirectQA.check(input);
+  const {count, issues, shared:groups} = RedirectQA.check(input,{sharedTargets:true});
+  shared=groups;
+  el('shared-panel').hidden=!groups.length;
+  el('shared-summary').textContent='Shared targets: '+groups.length+'. '+(groups.length>8?'Showing the eight largest. ':'')+'The CSV includes every grouped source.';
+  el('shared-items').replaceChildren(...groups.slice(0,8).map(group=>{
+    const target=group[0].to;
+    return node('li',(target==='/'?'Homepage (/)':target)+' ← '+group.length+' distinct old paths');
+  }));
   current = issues;
   decisions = RedirectSignoff.group(issues);
   worksheetFilename = RedirectSignoff.worksheetName(canOffer ? sourceFilename : '', !canOffer);
@@ -244,6 +263,12 @@ function downloadCsv(csv, filename) {
   const a = document.createElement('a'); a.href = url; a.download = filename; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+el('shared-download').onclick=()=>{
+  if(shared.length)downloadCsv(RedirectQA.sharedReport(shared),'shared-destinations-review.csv');
+};
+el('shared-demo').onclick=()=>{
+  reset();el('file').value='';show(RedirectQA.sharedSample,'Fictional shared destinations');focusFindings();
+};
 el('download').onclick = () => { if (current.length) downloadCsv(RedirectQA.report(current), 'redirect-findings.csv'); };
 el('signoff-download').onclick = () => {
   if (!decisions.length) return;
@@ -273,6 +298,7 @@ if(location.search==='?example=tab-header'){
 }
 if(location.hash==='#csv-format-help')el('csv-format-help').open=true;
 if(location.search==='?example=query-split')show(RedirectQA.querySplitSample,'Fictional query split');
+if(location.hash==='#find-redirect-conflicts')el('find-redirect-conflicts').open=true;
 if(location.hash==='#query-split' || location.search==='?example=query-split')el('query-split').open=true;
 if(location.hash==='#trace-redirect-loops')el('trace-redirect-loops').open=true;
 if(location.search==='?example=map-findings' && location.hash==='#finding-tools'){

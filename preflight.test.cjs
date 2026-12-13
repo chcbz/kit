@@ -200,3 +200,20 @@ test('review exports keep their identity after columns move; only merchant sheet
     assert.throws(()=>check(h+'\n/a,/b'),/Expected one/);
   assert.equal(check('Redirect to,Redirect from\n/b,/a').count,1);
 });
+
+test('shared targets are review context, not errors or additional paid findings',()=>{
+  const qa=require('./public/redirect-desk/preflight.js');
+  const opts={sharedTargets:true};
+  const {issues,shared}=check(qa.sharedSample,opts);
+  assert.deepEqual(issues,[]);
+  assert.equal(qa.isExample(qa.sharedSample),true);
+  assert.deepEqual(shared.map(rows=>[rows[0].to,rows.length]),[['/',2],['/products/rug',2]]);
+  const csv=qa.sharedReport(shared);
+  assert.deepEqual(qa.records(csv)[1],['/','2','2','/retired-lamp','']);
+  assert.throws(()=>check(csv),e=>e.code==='REDIRECT_REVIEW_ARTIFACT');
+  const more=qa.sharedSample+'\n/rug-red,/products/rug\n/extra,/products/rug\n/a,/\n/a,/other\n/,/\n/query?q=1,/\n/b,/products/rug/\n/c,https://example.org\n/d,https://example.org';
+  const result=check(more,opts);
+  assert.deepEqual(result.issues,check(more).issues);
+  assert.deepEqual(result.shared.map(list=>list.map(x=>x.record)),[[4,5,7],[2,3]]);
+  assert.deepEqual(check('Redirect from,Redirect to\n/a,/b\n/b,/c',opts).shared,[]);
+});
