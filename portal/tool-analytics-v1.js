@@ -339,6 +339,7 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'parquet-row-group-count-tieout':['#empty-row-groups','#f-groups'],
     'bank-csv-amount-direction-preflight':['#debit-sign-test'],
     'geojson-antimeridian-bbox-readback':['#split-bbox'],
     'csv-logical-record-width-review':['#width-file'],
@@ -532,6 +533,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'parquet-row-group-count-tieout',
     'epub-toc-spine-coverage-review',
     'json-binary64-integer-precision-review',
     'json-pointer-exact-value-readback',

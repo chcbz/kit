@@ -37,6 +37,10 @@ globalThis.KitPack=[
    desc:'Compare exported row-group num_rows values with the declared file-level num_rows. Paste one nonnegative integer per line. Does not decode files, count individual values, or inspect partitions.',
    zhDesc:'逐行填已导出的行组 num_rows，与文件元数据的 num_rows 核对。不解码文件、不数列值或查看分区。',
    evidence:['https://github.com/apache/parquet-format/blob/master/src/main/thrift/parquet.thrift'],
+   quickDemos:{zeroGroups:{claimed:'0',groups:'[]'},oneEmptyGroup:{claimed:'0',groups:'0'}},
+   isFictionalRun({claimed,groups}){
+     return String(claimed).trim()==='0'&&['[]','0'].includes(String(groups).trim());
+   },
    fields:[f('claimed','File metadata num_rows','200000'),f('groups','Row group counts (one per line, or [] for no groups)','65536\n65536\n65536\n3389','area')],
    run({claimed,groups}){
      const total=integer(claimed,'Declared count'),s=String(groups??'');
