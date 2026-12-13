@@ -553,6 +553,23 @@
   return Object.assign(item,{names,aliases,tasks:prepareTasks(JSON.parse(node.dataset.taskPhrases||'[]')),
    text:normalize(node.dataset.tags+' '+names.join(' ')+' '+aliases+' '+node.textContent)});
  }
+ // Prepare only while a visitor is about to search. A paste or early
+ // keystroke can still finish the same cached items synchronously.
+ if(typeof window.requestIdleCallback==='function'){
+  let next=0, pending=null;
+  function warm(deadline){
+   pending=null;
+   if(document.activeElement!==input||input.value)return;
+   const end=performance.now()+Math.min(4,deadline.timeRemaining());
+   while(next<searchable.length&&performance.now()<end)prepareItem(searchable[next++]);
+   schedule();
+  }
+  function schedule(){
+   if(next<searchable.length&&!searchable[searchable.length-1].names&&pending===null&&!input.value)pending=window.requestIdleCallback(warm);
+  }
+  input.addEventListener('focus',schedule);
+  if(document.activeElement===input)schedule();
+ }
  let filter=filterForHash(), searchOrder=false, lastQuery=null, lastFilter=null, limit=pageSize, currentCards=[];
  let cachedQuery=null, cachedFilter=null, localMatches=[], otherMatches=0, composing=false;
  let visibleNodes=new Set(cards.filter(node=>!node.hidden));
