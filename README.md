@@ -42,6 +42,10 @@ The examples use fictional data and require no account. [Subscribe to Field Note
 
 ## CSV header guard for shell scripts
 
+Two columns called `price` can silently collapse into one dictionary key. CSV Header Guard checks the first record before you map values by name.
+
+[![CSV Header Guard rejects sku,price,price at column 3 (exit 1). With sale_price as the last heading, the same command passes (exit 0).](docs/csv-header-guard.png)](https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#guard)
+
 [Download the Python script](https://kit.chcbz.net/collections/commerce/csv-exact-header-guard.py) or use the [source in this repository](public/collections/commerce/csv-exact-header-guard.py). No site build, database or external package is required. From the repository root, run these examples separately:
 
 ```sh
