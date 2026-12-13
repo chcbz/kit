@@ -600,6 +600,10 @@ function metadata(t,theme,category,zhCategory){
     en:[category,'',t.desc,''],zh:[zhCategory,'',t.zhDesc,'']};
 }
 function publicCopy(t){
+  if(t.id==='mp4-tkhd-display-dimension-readback')t={...t,title:'MP4 tkhd width and height calculator',
+    desc:'Decode eight MP4 track header bytes as 16.16 width and height. Compare fractional dimensions with the coded frame size before rotation. No upload.'};
+  if(t.id==='wcag-placeholder-alpha-contrast-readback')t={...t,title:'CSS placeholder contrast checker: opacity and alpha',
+    desc:'Test CSS placeholder text against 4.5:1 for normal text. Combine color alpha and opacity over a solid sRGB field and preview changes locally.'};
   if(t.id==='webvtt-cue-identifier-uniqueness-review')t={...t,title:'WebVTT Duplicate Cue ID Checker',
     desc:'Find duplicate cue IDs in a .vtt file. Jump to both lines and export every repeated pair as CSV without sharing identifiers or captions. No upload.'};
   if(t.id==='clip-subtitle-extract')t={...t,title:'Trim an SRT File to a Video Clip',
@@ -613,10 +617,6 @@ function publicCopy(t){
 }
 function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
-  if(t.id==='mp4-tkhd-display-dimension-readback')t={...t,title:'MP4 tkhd width and height calculator',
-    desc:'Decode eight MP4 track header bytes as 16.16 width and height. Compare fractional dimensions with the coded frame size before rotation. No upload.'};
-  if(t.id==='wcag-placeholder-alpha-contrast-readback')t={...t,title:'CSS placeholder contrast checker: opacity and alpha',
-    desc:'Test CSS placeholder text against 4.5:1 for normal text. Combine color alpha and opacity over a solid sRGB field and preview changes locally.'};
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
