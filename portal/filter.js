@@ -129,6 +129,10 @@
   /\b(?:csv|bom|read csv)\b/.test(q)&&
   (/\b(?:(?:zero|no|0|missing|lost) rows?|ignore errors|bom|empty result)\b|零行|没有数据|丢行|空结果|导入为空|(?:^|\s|返回|导入)0\s*行/.test(q));
  const timedText=q=>q.length<=180&&/\b(?:srt|subtitles?|captions?)\b|字幕/.test(q);
+ const portraitCue=q=>q.length<=180&&/\b(?:srt|captions?|subtitles?)\b|字幕/.test(q)&&
+  /\b(?:9 16|vertical|portrait|shorts|reels|tiktok)\b|竖屏|短视频/.test(q)&&
+  /\b(?:safe zones?|safe areas?|preview|obscured|hidden behind|covered by|bottom controls)\b|安全区|遮挡|挡住|预览/.test(q)&&
+  !/\b(?:vtt|webvtt|ffmpeg|burn in|embed|export|download)\b|烧录|压制|导出/.test(q);
  const invalidCue=q=>timedText(q)&&
   /\b(?:(?:zero|0|negative|nonpositive) (?:cue )?(?:duration|length)|end(?: time)? (?:is )?(?:before|earlier than) (?:the )?start|start and end (?:times? )?(?:are )?(?:the )?same|reversed (?:srt )?timestamps?)\b|零时长|时长为?\s*0(?:秒|$)|负时长|结束(?:时间)?早于开始|起止时间相同/.test(q);
  const pastVideo=q=>timedText(q)&&
@@ -165,7 +169,7 @@
   if(duckCsvLoss(q))return 'tools/duckdb-csv-bom-quoted-prefix-review';
   if(importFixtures(q)||changedNote(q))return 'tools/csv-multiline-field-roundtrip-review';
   if(windowsZip(q))return 'tools/zip-delivery-case-collision-review';
-  if(cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
+  if(portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
@@ -227,6 +231,8 @@
    'Compare multiline notes across CSV, TSV and pipe exports','核对 CSV、TSV 和竖线分隔文件中的多行备注（英文）',[],changedNote],
   ['/tools/zip-delivery-case-collision-review/#windows-zip-names',
    'Check ZIP entries for reserved Windows names','检查 ZIP 里的 Windows 保留名称（英文）',[],windowsZip],
+  ['/caption-preflight/checklist-sample.html#burned-in-shorts',
+   'Preview an SRT cue against bottom and right controls in 9:16','预览 9:16 竖屏字幕是否被底部或右侧控件遮挡（英文）',[],portraitCue],
   ['/caption-preflight/?example=duration-errors#results',
    'Try an SRT with equal times and a cue ending 100 ms early','试查零时长和结束早于开始 100 毫秒的字幕（英文）',[],invalidCue],
   ['/caption-preflight/checklist-sample.html#ffprobe-srt-duration',
