@@ -25,6 +25,14 @@
 
 The examples use fictional data and require no account. [Subscribe to Field Notes](https://kit.chcbz.net/invitations/field-notes.rss) for more checks and downloadable examples.
 
+## When the row count matches but the delivery is wrong
+
+| Symptom | What to compare |
+| --- | --- |
+| Two CSV files become one after unzipping | [Check the ZIP file list](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#example) for duplicate paths and case differences such as `orders/Day.csv` and `orders/day.csv`. A collision warning is not a simulation of your filesystem. |
+| A long ID looks different after saving | [Compare the same rows by a separate key](https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/#identifier-scientific-notation). `00012300` and `1.23E+4` represent the same number, but not the same text key. |
+| Only some imported dates are four years off | [Run the three-row date example](https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/#example). Adding 1,462 days to every date would fix one row and break a correct one. |
+
 ## CSV header guard for shell scripts
 
 [Download the Python script](https://kit.chcbz.net/collections/commerce/csv-exact-header-guard.py) or use the [source in this repository](public/collections/commerce/csv-exact-header-guard.py). No site build, database or external package is required. From the repository root, run these examples separately:
