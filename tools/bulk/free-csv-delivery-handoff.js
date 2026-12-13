@@ -604,6 +604,10 @@ const multilineExactBefore='row_key,notes\r\na,"موعد, ""east""\ncall ahead"\
 const multilineExactAfter='notes,row_key\n"موعد, ""east""\r\ncall ahead",a\n';
 const multilineExactControl='notes,row_key\n"موعد, ""east""\ncall ahead",a\n';
 const multilineExactBareCR=multilineExactControl.replace('\ncall ahead','\rcall ahead');
+// All downloadable parser controls are fictional, including the one lost break.
+const parserPackSamples=[',',';','\t','|'].map(d=>
+  'row_key'+d+'notes\na'+d+'"café; east | ""gate"",\ncall\tahead"\nb'+d+'single');
+parserPackSamples.push(parserPackSamples[3].replace('\ncall',' call'));
 const multilineSemi='row_key;notes\r\na;"dock; east | ""gate""\ncall ahead"\r\nb;single\r\n';
  const multilinePipe='notes|row_key\nsingle|b\n"dock; east | ""gate""\ncall ahead"|a\n';
  const multilineSeparator=value=>value==='pipe'?'|':dialect(value);
@@ -2735,7 +2739,8 @@ globalThis.KitPack=[
    holdFailedFileInputs:true,failedFileLabels:{before:'original CSV',after:'re-exported CSV'},
    exactFixtures:{'semicolon-before':multilineSemi,'pipe-after':multilinePipe,'lf-before':multilineExactBefore,'crlf-after':multilineExactAfter,'lf-after':multilineExactControl,'bare-cr-after':multilineExactBareCR},
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
-   isFictionalRun:({before,after})=>[multilineBefore,multilineExactBefore,multilineSemi].some(s=>csvSampleMatch(before,s.replace(/\r\n?/g,'\n').replace(/\n$/,'')))||
+   isFictionalRun:({before,after})=>csvSampleMatch(before,...parserPackSamples)||csvSampleMatch(after,...parserPackSamples)||
+     [multilineBefore,multilineExactBefore,multilineSemi].some(s=>csvSampleMatch(before,s.replace(/\r\n?/g,'\n').replace(/\n$/,'')))||
      [multilineAfter,multilinePipe,multilineExactAfter,multilineExactControl,multilineExactBareCR].some(s=>csvSampleMatch(after,s.replace(/\r\n?/g,'\n').replace(/\n$/,''))),
    run:multilineReport,
    reviewCsv(input){

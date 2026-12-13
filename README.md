@@ -5,6 +5,7 @@
 ## Start with your own file
 
 - [Check a CSV or TSV for duplicate column names](https://kit.chcbz.net/tools/csv-import-header-collision-review/#csv-local-input). Inspect the first logical record before you import, including headers that wrap across lines.
+- [Test a CSV importer with 16 fixtures and a negative control](https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#csv-parser-fixtures). Compare the same table across four delimiters, LF/CRLF and UTF-8 BOM variants. [Build the pack](ops/build-csv-import-pack.py) with Python 3, or [download the ZIP](https://kit.chcbz.net/collections/commerce/csv-import-fixtures-v1.zip).
 - [Locate a CSV import error in the original file](https://kit.chcbz.net/tools/csv-record-physical-line-locator/#line-locator-file). Paste the final pandas field-count error or enter a number. [See why line 3 can point to record 3 on physical line 4](https://kit.chcbz.net/tools/csv-record-physical-line-locator/#pandas-parser-error). Export positions without cell values.
 - [Check a partial NDJSON or JSONL export](https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/#billing-log-completeness). Find a truncated last line or compare up to 1,200 objects with an independent count for that same excerpt. Valid JSON alone cannot rule out missing records.
 - [Check an image for a target print size](https://kit.chcbz.net/print-size-check/#pixel-target). Compare its two dimensions to a print size and resolution; the pixel check is not a lab approval.

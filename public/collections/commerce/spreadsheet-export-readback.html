@@ -204,6 +204,26 @@ order by row_key;</code></pre>
   <h4 id="csv-exact-line-endings">Check whether a quoted field changed from LF to CRLF</h4>
   <p><a href="/tools/csv-multiline-field-roundtrip-review/?via=kit-csv-guide#worked-example">Run both fictional comparisons in your browser</a>. Use the downloads below to compare the exact same files with another CSV reader.</p>
   <p>Download the <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-before.csv" download>original</a>, <a href="/tools/csv-multiline-field-roundtrip-review/fictional-crlf-after.csv" download>changed export</a>, and <a href="/tools/csv-multiline-field-roundtrip-review/fictional-lf-after.csv" download>preserving export</a>. In the <a href="/tools/csv-multiline-field-roundtrip-review/#example">multiline checker</a>, open the original and changed export rather than pasting them. Select <strong>Check exact CRLF, LF and CR inside fields</strong>. The quoted note keeps its Arabic text, comma and literal quotes, but its embedded LF becomes CRLF. Expect one finding. With the preserving export, expect zero even though the record separators and column order differ. The report does not include any note text.</p>
+  <section id="csv-parser-fixtures" aria-labelledby="csv-parser-fixtures-title">
+    <h3 id="csv-parser-fixtures-title">CSV parser test files: 16 valid inputs and one lost line break</h3>
+    <p><a href="csv-import-fixtures-v1.zip" download>Download the test ZIP (9.3 KiB)</a> · <a href="https://github.com/chcbz/kit/blob/main/ops/build-csv-import-pack.py">Rebuild from source</a>. Fictional data, MIT license. No installation needed.</p>
+    <p>Start with <code>cases/semicolon-crlf-plain.csv</code>. The semicolon inside the note is not a column boundary. There are four physical lines but only three records: a header and two rows. The note contains a quoted word, an embedded LF and a tab.</p>
+    <p>Test comma, semicolon, tab and pipe with LF or CRLF record endings, with and without a UTF-8 BOM. Each of the 16 inputs should decode to exactly the same table. Use the declared delimiter, not a guess. The manifest includes the expected rows in order and a SHA-256 digest for each input.</p>
+    <details><summary>Verify all 16 cases with the Python standard library</summary>
+<pre><code>import csv, hashlib, io, json, zipfile
+
+with zipfile.ZipFile("csv-import-fixtures-v1.zip") as pack:
+    spec = json.loads(pack.read("manifest.json"))
+    for case in spec["cases"]:
+        data = pack.read(case["path"])
+        assert hashlib.sha256(data).hexdigest() == case["sha256"]
+        text = io.StringIO(data.decode("utf-8-sig"), newline="")
+        rows = csv.reader(text, delimiter=case["delimiter"], strict=True)
+        assert list(rows) == spec["expected_rows"], case["path"]
+    print(len(spec["cases"]), "tables matched")</code></pre>
+    <p>Run from the download directory with ordinary Python 3, not optimized mode (which disables assertions). This tests one reader, not your production importer.</p></details>
+    <p><strong>Check the control:</strong> in the <a href="/tools/csv-multiline-field-roundtrip-review/#mixed-separators">multiline note checker</a>, open <code>cases/pipe-lf-bom.csv</code> and <code>controls/pipe-lf-bom-lost-break.csv</code>. Set the original separator to Pipe, keep the second the same, and run. The control still has two data rows but the LF in row <code>a</code> became a space. Expect one lost break, not a failed parse. The checker compares multiline fields by key; use the manifest for whole-table checks.</p>
+  </section>
   <section id="csv-redirected-output" aria-labelledby="csv-redirected-output-title">
     <h3 id="csv-redirected-output-title">Extra empty rows and a decode failure are separate checks</h3>
     <p>In <a href="https://github.com/simonw/sqlite-utils/issues/981">sqlite-utils issue #981</a> a Windows redirected export was reported to produce doubled carriage returns and, in another configuration, locale-encoded output. <a href="https://github.com/browser-use/browser-use/issues/6280">A separate Windows file writer report</a> also describes <code>CR CR LF</code> and extra empty rows.</p>
