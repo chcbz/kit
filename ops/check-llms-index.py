@@ -34,5 +34,5 @@ if __name__ == '__main__':
     root = Path(sys.argv[1] if len(sys.argv)>1 else 'public')
     sitemap = ElementTree.parse(root/'sitemap.xml')
     urls = links((root/'llms.txt').read_text(encoding='utf8'),
-                 {element.text for element in sitemap.iterfind('.//{*}loc')})
+                 {element.text for element in sitemap.iterfind('./{*}url/{*}loc')})
     print(f'llms.txt: {len(urls)} distinct canonical destinations')

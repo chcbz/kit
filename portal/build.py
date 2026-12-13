@@ -778,4 +778,26 @@ if manifest.exists() and not args.directories_only:
    if stamp is None: stamp=ET.SubElement(node,tag('lastmod'))
    # Static editorial pages may already carry a newer dated revision.
    stamp.text=max(stamp.text or '',updated)
+ # Only instructional images shown in the article, not social cards or uploads.
+ image_ns='http://www.google.com/schemas/sitemap-image/1.1'
+ ET.register_namespace('image',image_ns)
+ image_tag='{'+image_ns+'}image'
+ illustrations={
+  'https://kit.chcbz.net/print-size-check/':('square-frame-fit.png',),
+  'https://kit.chcbz.net/print-size-check/metric-frame-guide.html':(
+   'gimp-poster-metadata-only.png','gimp-poster-fill.png','gimp-poster-fit.png'),
+  'https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html':('kicad-rotation.png',),
+ }
+ for node in root:
+  page_url=node.findtext(tag('loc'))
+  if page_url not in illustrations: continue
+  for child in node.findall(image_tag): node.remove(child)
+  page=OUT/page_url.removeprefix('https://kit.chcbz.net/')
+  if page_url.endswith('/'): page=page/'index.html'
+  if not page.is_file(): continue
+  body=page.read_text(encoding='utf-8')
+  for name in illustrations[page_url]:
+   if f'<img src="{name}"' not in body or not (page.parent/name).is_file(): continue
+   entry=ET.SubElement(node,image_tag)
+   ET.SubElement(entry,'{'+image_ns+'}loc').text=urljoin(page_url,name)
  save('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n'+ET.tostring(root,encoding='unicode')+'\n')
