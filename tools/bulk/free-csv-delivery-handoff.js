@@ -1394,6 +1394,7 @@ const reportTsvExample=reportTsvHeader+'\nDEMO-001\t7\t0\texample';
 const normalizedHeaderExample='SKU," sku ",sku,Amount';
 const wordRunHeader='Channel 1,Channel_1,Channel-1,Aux,Aux+';
 const sqliteMapId='sqlite-csv-destination-column-review';
+const sqliteOrderDemo={data:'retail_price,sku',columns:'["sku","retail_price"]'};
 const sqliteMapExample='Name,name,Postal,Étage,étage,';
 const sqliteMapDest='["name","postal_code","Étage","étage"]';
 const sqliteFold=name=>name.replace(/[A-Z]/g,c=>c.toLowerCase());
@@ -2470,13 +2471,17 @@ globalThis.KitPack=[
    zhDesc:'按 SQLite 的 ASCII 大小写规则对照 CSV 首行与现有表列名，定位重复指向或不存在的列。不连接数据库。',
    evidence:['https://www.sqlite.org/c3ref/stricmp.html','https://www.sqlite.org/cli.html#csv','https://www.sqlite.org/pragma.html#pragma_table_xinfo','https://github.com/simonw/sqlite-utils/issues/986'],
    datasetteCase,acceptsJsonArray:true,holdFailedFileInputs:true,
+   quickDemos:{sqliteOrder:sqliteOrderDemo},
+   isFictionalRun(input){
+     return Object.entries(sqliteOrderDemo).every(([key,value])=>this.normalizeExample(key,input[key])===value);
+   },
    failedFileLabels:{data:'CSV header',columns:'JSON metadata'},
    clearExamplePeersWhen:(key,value)=>['data','columns'].includes(key)&&Boolean(value.trim()),
    clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
    examplePeerFields:['data','columns'],
    isFictionalField(key,value){
      const text=this.normalizeExample(key,value);
-     return [key==='data'?sqliteMapExample:sqliteMapDest,datasetteCase[key]]
+     return [key==='data'?sqliteMapExample:sqliteMapDest,datasetteCase[key],sqliteOrderDemo[key]]
        .some(example=>this.normalizeExample(key,example)===text);
    },
    examplePeerNotice:'The other example input was cleared. Supply the matching CSV header or SQLite metadata before running the check.',
@@ -2490,11 +2495,16 @@ globalThis.KitPack=[
    normalizeExample:(_key,value)=>String(value).replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').trimEnd(),
    run(input){
      const {source,dest,excluded,metadata,rows,blankWithEmptyDestination}=sqliteColumnMap(input);
+     // Each input emits one mapping, plus another row for every duplicate.
+     const complete=source===dest&&rows.length===source&&rows.every(([,target])=>target!=='');
+     const moved=complete?rows.filter(([pos,target])=>pos!==target):[];
+     const first=moved[0];
      const title={blank_source_header:'blank source heading',duplicate_source_exact:'exact duplicate of CSV column',
        duplicate_source_ascii_case:'ASCII-case duplicate of CSV column',no_destination_name:'no destination name',
        excluded_destination_name:'destination name exists but is excluded (hidden or generated)',
        exact_destination_name:'exact name match',ascii_case_destination_name:'ASCII-case name match'};
      return ['CSV columns: '+source+'; supplied destination columns: '+dest+'.',
+       ...(first?['Order warning: all names match, but '+moved.length+' positions differ. CSV column '+first[0]+' maps by name to destination '+first[1]+'. A positional import can put values in the wrong fields.']:[]),
        ...(metadata?['Metadata: '+excluded+' hidden or generated columns excluded. Positions count ordinary columns only, ordered by cid.']:[]),
        ...(blankWithEmptyDestination?['Empty CSV headings are flagged for review even when the supplied destination has an empty name.']:[]),
        ...rows.slice(0,80).map(([pos,target,prior,issue])=>'CSV column '+pos+': '+title[issue]+(prior?' '+prior:'')+(target?' (destination position '+target+')':'')+'.'),

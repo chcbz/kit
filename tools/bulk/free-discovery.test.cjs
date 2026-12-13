@@ -3922,3 +3922,18 @@ test('one-field CSV comparison checks all records without choosing or exporting 
  for(const text of ['"a;b"\n"x;y"','only\nname;value','a;b','a,b\n1;2','"a;b"\n"more\nwords"'])
   assert.doesNotMatch(tool.run({data:text,delimiter:'comma'}),/instead:/);
 });
+
+test('SQLite order warning needs a complete one-to-one name mapping and reads beyond the report preview',()=>{
+ const id='sqlite-csv-destination-column-review',t=tools.get(id),demo=t.quickDemos.sqliteOrder;
+ assert.match(run(id,demo),/Order warning: all names match, but 2 positions differ. CSV column 1 maps by name to destination 2/);
+ assert.ok(t.isFictionalRun(demo));
+ assert.ok(!t.isFictionalRun({...demo,data:'sku,retail_price'}));
+ assert.doesNotMatch(run(id,demo)+t.reviewCsv(demo),/retail_price|sku/);
+ for(const data of ['sku,retail_price','sku,SKU','missing,sku',',sku','retail_price'])
+   assert.doesNotMatch(run(id,{...demo,data}),/Order warning/);
+ const names=Array.from({length:84},(_,i)=>'item'+i),columns=JSON.stringify(names);
+ [names[80],names[83]]=[names[83],names[80]];
+ assert.match(run(id,{data:names.join(','),columns}),/CSV column 81 maps by name to destination 84/);
+ const meta=[{cid:2,name:'Sku',hidden:0},{cid:1,name:'total',hidden:3},{cid:0,name:'price',hidden:0}];
+ assert.match(run(id,{data:'SKU,price',columns:JSON.stringify(meta)}),/Order warning/);
+});
