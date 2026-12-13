@@ -143,6 +143,17 @@ test('Published 24 fps cue gaps reflect separately rounded boundaries',()=>{
 });
 test('worked example flags block 2 by all three checks',()=>{const r=q.check(q.sample);a.equal(r.count,3);a.equal(r.rows.length,3);a.deepEqual([...new Set(r.rows.map(i=>i.block))],[2]);a.deepEqual(rules(r),['Long line','Fast reading','Time overlap']);});
 test('counts code points, ignores simple tags/edge spaces/BOM/CRLF',()=>{const r=q.check('\uFEFF'+blk(1,tick(0),tick(1),' <i>é😃</i>  \r\nAb'),2,4);a.equal(r.rows.length,0);});
+test('reading budget uses integer milliseconds, not rounded CPS or cue numbers',()=>{
+ const cue=(duration,text)=>blk(1,tick(0),'00:00:00,'+duration,text);
+ const rows=q.check(cue('600','<i>Check Bay 4.</i>'),42,16).rows;
+ a.deepEqual(rows[0].reading,{characters:12,durationMs:600,capacity:9,requiredMs:750,extraMs:150});
+ a.equal(rows[0].note,'12 characters / 0.600 s exceeds 16 CPS.');
+ a.equal(q.check(cue('750','Check Bay 4.'),42,16).rows.length,0);
+ const edge=q.check(cue('333','🎤'),42,3).rows[0].reading;
+ a.deepEqual(edge,{characters:1,durationMs:333,capacity:0,requiredMs:334,extraMs:1});
+ a.equal(q.check(cue('000','text'),42,3).rows.some(row=>row.reading),false);
+ a.equal(q.check(cue('500','abc\ndef'),42,10).rows[0].reading.characters,6);
+});
 test('exact limit passes, above limit fails',()=>{const raw=blk(1,tick(0),tick(1),'a b');a.deepEqual(rules(q.check(raw,3,3)),[]);a.deepEqual(rules(q.check(raw,2,2)),['Long line','Fast reading']);});
 test('long-line findings contain up to five line positions and lengths, with a remainder count and no text',()=>{
  const r=q.check(blk(1,tick(0),tick(10),'hidden\na\n<i>abcd</i>\nwxyz\nefghi\nkiwi\npears'),3,20);

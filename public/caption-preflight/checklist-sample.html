@@ -57,6 +57,9 @@
 <section id="minimum-duration" class="box" aria-labelledby="minimum-duration-title"><h2 id="minimum-duration-title">A cue can read fast enough and still disappear too soon</h2>
 <p><a href="./?example=short-cue#results">Try the fictional 700 ms minimum</a>. Cue 2 lasts 600 ms and its 12 characters meet the 20 CPS setting exactly, but the cue falls 100 ms short of this separate duration rule. Cue 1 passes. A duration of exactly 700 ms passes this fictional rule.</p>
 <p>Use the client’s actual millisecond threshold. For comparison, <a href="https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements">Netflix’s general timed-text guide</a> gives a different minimum, five-sixths of a second (20 frames at 24 fps). This example is not a platform preset; verify any frame-based rule on the delivery timeline before adjusting timing.</p></section>
+<section class="box" id="cps-character-budget"><h2>How many characters fit in a 600 ms subtitle?</h2>
+<p>At 16 characters per second, 0.600 × 16 gives 9.6. Round down: only 9 whole characters fit. The 12 characters in “Check Bay 4.” need 750 ms, or 150 ms more. A line break alone does not buy time.</p>
+<p><a href="./?example=delivery-gap#results">Run the 16 CPS example</a> and select block 2 under Fast reading. Compare the two options before changing text or timing. These are speed limits only, not permission to extend the cue over the next one.</p></section>
 <section id="reading-gap-budget" class="box" aria-labelledby="reading-gap-budget-title">
 <h2 id="reading-gap-budget-title">Read back short cues when the next cue limits the edit</h2>
 <p>A word limit can leave a one-word cue on screen too briefly, even when it passes a reading-speed check. Adding a line break can fix an overlong written line without making the cue readable in the time available.</p>

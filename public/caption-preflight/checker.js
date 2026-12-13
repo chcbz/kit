@@ -222,7 +222,15 @@ const CaptionPreflight = (() => {
       if(overCount)flag('Long line',over.join('; ')+' (max '+chars+').'+
         (overCount>over.length?' '+(overCount-over.length)+' more '+(overCount-over.length===1?'line exceeds':'lines exceed')+' the limit.':''));
       if(maxLines && lines.length>maxLines) flag('Too many lines',lines.length+' written lines in this cue (max '+maxLines+').');
-      if(end>start && total*1000>speed*(end-start)) flag('Fast reading',total+' characters / '+((end-start)/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
+      if(end>start && total*1000>speed*(end-start)){
+        const duration=end-start, required=Math.ceil(total*1000/speed);
+        flag('Fast reading',total+' characters / '+(duration/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
+        // Keep the exported note stable. Only the local preview uses these numbers.
+        rows[rows.length-1].reading={
+          characters:total, durationMs:duration, capacity:Math.floor(speed*duration/1000),
+          requiredMs:required, extraMs:required-duration
+        };
+      }
     }
     cues.sort((a,b)=>a.start-b.start||a.block-b.block);
     // A min-heap of active end times. A later, shorter cue must not

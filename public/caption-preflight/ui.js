@@ -96,6 +96,8 @@ function hideBlockPreview(returnFocus=false){
   el('block-preview').hidden=true;
   el('block-preview-text').textContent='';
   el('block-preview-lines').textContent='';
+  el('reading-budget').hidden=true;
+  el('reading-budget').textContent='';
   if(returnFocus&&trigger?.isConnected)trigger.focus();
 }
 el('block-preview-close').onclick=()=>hideBlockPreview(true);
@@ -181,6 +183,22 @@ function renderFindings(){
       el('block-preview-title').textContent='Local SRT block '+v.block;
       el('block-preview-text').textContent=block.text;
       el('block-preview-lines').textContent='Physical '+CaptionPreflight.lineRange(block)+(last.fileEncoding?' in the selected file.':' in the checked text.');
+      const reading=v.reading||current.rows.find(item=>item.block===v.block&&item.reading)?.reading;
+      const budget=el('reading-budget');
+      budget.hidden=!reading;
+      budget.textContent='';
+      if(reading){
+        const {characters,durationMs,capacity,requiredMs,extraMs}=reading;
+        const rounded=(characters*1000/durationMs).toFixed(2);
+        const rate=Number(rounded)===current.speed?'just over '+current.speed:rounded;
+        const excess=characters-capacity;
+        const maxConflict=current.maxDuration&&requiredMs>current.maxDuration;
+        budget.textContent='Reading speed: '+rate+' CPS (limit '+current.speed+'). '+
+          'Keep timing: at most '+capacity+' counted '+(capacity===1?'character':'characters')+
+          ' ('+excess+' fewer). Keep text: at least '+requiredMs+' ms ('+extraMs+' ms more) for speed alone. '+
+          (maxConflict?'That exceeds the maximum cue duration. ':'')+
+          'Check sync, cue limits and the next gap before editing.';
+      }
       el('block-preview').hidden=false;
       el('block-preview-title').focus();
     };
