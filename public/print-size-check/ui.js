@@ -386,9 +386,18 @@ $('dims').onsubmit=e=>{
   e.preventDefault();
   if(pendingImage!==null)return;
   reset();
+  // Parse a copied pixel pair only when the second field is empty.
+  // Leave both drafts untouched until render accepts the entire pair.
+  const pair=/^([0-9,]+)\s*[xX×]\s*([0-9,]+)(?:\s*px)?$/i.exec($('width').value.trim());
+  if(pair && $('height').value.trim()){
+    $('width').setAttribute('aria-invalid','true');
+    $('error').textContent='Two heights supplied. Clear Height to use the pasted pair, or enter only the width in the first field.';
+    $('width').focus();
+    return;
+  }
   const checked=[];
   for(const [id,label] of [['width','Width'],['height','Height']]){
-    const field=$(id), raw=field.value.trim();
+    const field=pair?$('width'):$(id), raw=pair?pair[checked.length+1]:field.value.trim();
     const px=/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)$/.test(raw)?Number(raw.replaceAll(',','')):NaN;
     if(!Number.isSafeInteger(px)||px<1||px>1000000){
       field.setAttribute('aria-invalid','true');

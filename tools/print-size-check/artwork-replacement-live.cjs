@@ -41,6 +41,11 @@ const url='https://kit.chcbz.net/print-size-check/';
     assert.equal(await page.evaluate(()=>document.activeElement.id),'output-title');
     assert.equal(await page.evaluate(()=>printRuns),2);
     await open(Buffer.from('not a PNG'));
+    await page.waitForFunction(()=>document.querySelector('#error').textContent.includes('Choose a JPEG, PNG or WebP'));
+    assert.ok(await byId('result').isHidden());
+    assert.equal(await page.evaluate(()=>printRuns),2);
+    // A PNG signature alone passes the prefix test but cannot be decoded.
+    await open(Buffer.from('89504e470d0a1a0a','hex'));
     await page.waitForFunction(()=>document.querySelector('#error').textContent.includes('Could not read'));
     assert.equal(await byId('width').inputValue(),'');
     assert.equal(await byId('height').inputValue(),'');
