@@ -3733,6 +3733,18 @@ test('HLS timestamp conversion checks both sides of the 33-bit wrap and rejects 
   assert.match(run(id,{map:'X-TIMESTAMP-MAP=MPEGTS:8589934591,LOCAL:00:00.000',cue:'00:00.001'}),/^Mapped MPEGTS \(90 kHz, 33-bit\): 89\n/);
   assert.match(run(id,{map:'X-TIMESTAMP-MAP=LOCAL:00:00.001,MPEGTS:5',cue:'00:00.000'}),/8589934507/);
   assert.throws(()=>run(id,{cue:'00:60.000'}),/timestamp/);
+  for(const [base,local,cue,ticks,wraps] of [
+    [0,'00:00.000','00:00.000',0n,0n],
+    [8589934502,'00:01.000','00:01.001',90n,1n],
+    [0,'00:01.000','00:00.999',-90n,-1n],
+    [0,'00:00.000','54:00:00.000',17496000000n,2n],
+    [0,'54:00:00.000','00:00.000',-17496000000n,-3n],
+  ]){
+    const out=run(id,{map:'X-TIMESTAMP-MAP=LOCAL:'+local+',MPEGTS:'+base,cue});
+    assert.ok(out.startsWith('Mapped MPEGTS (90 kHz, 33-bit): '+(BigInt(base)+ticks-wraps*8589934592n)+'\n'));
+    assert.ok(out.includes('('+ticks+' ticks)'));
+    assert.ok(out.includes(wraps===0n?'No 33-bit boundary':'Relative wraps: '+(wraps>0n?'+':'')+wraps+' ('));
+  }
   assert.throws(()=>run(id,{map:'X-TIMESTAMP-MAP=MPEGTS:8589934592,LOCAL:00:00.000'}),/integer/);
 });
 test('plain WAV PCM compares a complete frame structure and guards header overflow',()=>{

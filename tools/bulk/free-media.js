@@ -147,11 +147,18 @@ globalThis.KitPack=[
       const m=/^X-TIMESTAMP-MAP=(?:LOCAL:([^,]+),MPEGTS:(\d+)|MPEGTS:(\d+),LOCAL:([^,]+))$/.exec(raw);
       requireThat(m,'Use one X-TIMESTAMP-MAP line with LOCAL and MPEGTS values.');
       const base=whole(m[2]||m[3],'MPEGTS anchor',modulus-1n);
-      const exact=base+(clock(String(cue??'').trim())-clock(m[1]||m[4]))*90n;
-      return 'Mapped MPEGTS (90 kHz, 33-bit): '+((exact%modulus+modulus)%modulus)+
-        (exact<0n||exact>=modulus?'\nThe calculation crosses the 33-bit boundary; verify the wrap epoch separately.':'');
+      const delta=clock(String(cue??'').trim())-clock(m[1]||m[4]);
+      const exact=base+delta*90n;
+      const mapped=(exact%modulus+modulus)%modulus;
+      const wraps=(exact-mapped)/modulus;
+      return 'Mapped MPEGTS (90 kHz, 33-bit): '+mapped+
+        '\nCue minus LOCAL: '+delta+' ms ('+delta*90n+' ticks)'+
+        '\nAnchor plus offset before wrapping: '+exact+
+        (wraps===0n?'\nNo 33-bit boundary crossed relative to this anchor.':
+          '\nThe calculation crosses the 33-bit boundary; verify the wrap epoch separately.'+
+          '\nRelative wraps: '+(wraps>0n?'+':'')+wraps+' (modulo 8589934592).');
     },
-    expected:'Mapped MPEGTS (90 kHz, 33-bit): 1012500'},
+    expected:'Mapped MPEGTS (90 kHz, 33-bit): 1012500\nCue minus LOCAL: 1250 ms (112500 ticks)\nAnchor plus offset before wrapping: 1012500\nNo 33-bit boundary crossed relative to this anchor.'},
   {id:'wav-pcm-header-consistency',title:'WAV PCM header consistency check',zh:'WAV PCM 头部字段一致性复核',
     desc:'Read a local classic PCM WAV or enter header readings manually. Check block alignment, average byte rate and optional data-chunk length for plain integer PCM (8, 16, 24 or 32 bits), not extensible or compressed formats.',
     zhDesc:'本地打开普通 PCM WAV 或手填头部字段，复核块对齐、平均字节率及可选数据块长度。支持 8、16、24、32 位，不验证扩展或压缩格式。',
