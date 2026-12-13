@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why 12 catalog rows should become six, not four or five</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-key-priority</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-key-priority</guid>
+      <pubDate>Sun, 13 Dec 2026 22:50:04 GMT</pubDate>
+      <description>Match supplier and store photos by the literal SKU and image address. SKU alone drops a second photo. Converting 00105 and 105 to the same number loses a different distinction. Try both checks, then reverse the row order and compare all six expected results, including the alt text taken from the supplier when the store left it blank.</description>
+      <category>Catalog imports</category>
+    </item>
+    <item>
       <title>Can a square print pass 300 PPI but still lose the edges?</title>
       <link>https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief</link>
       <guid isPermaLink="false">kit-print-sheet-paste-20261213</guid>
