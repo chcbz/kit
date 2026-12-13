@@ -11,6 +11,7 @@
 - [Check an image for a target print size](https://kit.chcbz.net/print-size-check/#pixel-target). Compare its two dimensions to a print size and resolution; the pixel check is not a lab approval.
 - [Compare trim and bleed in two PDF proofs](https://kit.chcbz.net/tools/pdf-proof-final-trim-bleed-review/#local-proof-pdfs). Read one corresponding page from each file locally and compare the final page boxes against your printer's bleed requirement. This does not inspect artwork coverage.
 - [Check one SRT subtitle file](https://kit.chcbz.net/caption-preflight/#caption-input-heading). See timing and layout findings without uploading the file. The check does not compare cues against audio.
+- [Run the offline WebVTT lab](https://github.com/chcbz/kit/releases/tag/webvtt-lab-v1.0.0). Compare duplicate cue IDs, then test your own track without uploading it. The [browser walkthrough](https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#find-all-cue-matches) explains why matching text and timing are not enough.
 
 ## Try a worked example
 

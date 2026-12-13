@@ -197,6 +197,7 @@ Part B caption</code></pre>
       <div id="cue-lookup-result" role="status" aria-atomic="true"></div>
       <p>This compares two fictional tracks in hidden mode, not video playback. For your own file, <a href="/tools/webvtt-cue-identifier-uniqueness-review/">find the lines with repeated cue IDs</a> before changing references.</p>
       <h4 id="find-all-cue-matches">How do I find every WebVTT cue with the same ID?</h4>
+      <p>For a workshop, <a href="https://github.com/chcbz/kit/releases/tag/webvtt-lab-v1.0.0">get the offline WebVTT lab (ZIP)</a>. Extract it and open <code>index.html</code>. Choose <strong>Compare repeated and distinct IDs</strong> for a one-click test, or use the included files to show that identical text and timing can hide a missing ID.</p>
       <p><a href="webvtt-native-text-smoke-test.txt" download="webvtt-native-text-smoke-test.html">Download the offline cue ID check (HTML)</a>. Open it locally, choose the repeated-ID track above and enter <code>1</code> under <strong>Look up a cue ID</strong>. Select <strong>Find matching cues</strong>. Expect positions 1 and 2, but only position 1 from <code>getCueById</code>. Try the same lookup in the renumbered track: only position 1 matches. No expected JSON or video is needed.</p>
       <p>In your own code, wait for the track to load in hidden or showing mode. Read <code>cues</code>, not <code>activeCues</code>, to include captions outside the current playback time:</p>
       <pre><code>const cues = trackElement.track.cues;
