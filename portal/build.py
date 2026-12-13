@@ -545,7 +545,7 @@ if manifest.exists() and not args.directories_only:
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
   'https://kit.chcbz.net/tools/srt-webvtt-export/':'2026-12-08',
-  'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-12',
+  'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-13',
   'https://kit.chcbz.net/collections/commerce/merchant-package-and-offer-readback.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/inventory-handoff.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html':'2026-12-08',
@@ -580,7 +580,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/tools/woo-csv-variation-parent-preflight/':'2026-12-07',
  'https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html':'2026-12-07',
   'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-12',
-  'https://kit.chcbz.net/caption-preflight/':'2026-12-11',
+  'https://kit.chcbz.net/caption-preflight/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-11',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-classroom.html':'2026-12-07',
   'https://kit.chcbz.net/caption-preflight/srt-delivery-student.html':'2026-12-07',
@@ -612,7 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/jpeg-icc-app2-segment-coverage/':'2026-12-06',
   'https://kit.chcbz.net/tools/csv-repeated-header-row-review/':'2026-12-10',
   'https://kit.chcbz.net/tools/csv-import-header-collision-review/':'2026-12-10',
-  'https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html':'2026-12-12',
+  'https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html':'2026-12-13',
   'https://kit.chcbz.net/tools/utf8-txt-hidden-character-locator/':'2026-12-06',
   'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-06',
   'https://kit.chcbz.net/caption-preflight/fix-srt-drift.html':'2026-12-06',

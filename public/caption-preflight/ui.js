@@ -28,6 +28,7 @@ function hideBlockPreview(returnFocus=false){
 }
 el('block-preview-close').onclick=()=>hideBlockPreview(true);
 function clear(){current=null;el('results').hidden=true;el('error').textContent='';el('rows').replaceChildren();
+  if(el('overlap-jump')){el('overlap-jump').hidden=true;el('overlap-first').textContent='';}
   hideBlockPreview();el('block-preview-help').hidden=true;
   el('title').textContent='Results';el('grid').hidden=true;
   findingPage=0;el('finding-filter').replaceChildren();el('finding-controls').hidden=true;el('finding-pages').hidden=true;el('download-filtered').hidden=true;
@@ -40,6 +41,12 @@ function setupFindings(rows){
   for(const {rule} of rows)counts.set(rule,(counts.get(rule)||0)+1);
   const options=[new Option('All findings ('+rows.length+')','')];
   for(const [rule,count] of counts)options.push(new Option(rule+' ('+count+')',rule));
+  const first=rows.find(row=>row.rule==='Time overlap');
+  if(first && el('overlap-jump')){
+    el('overlap-first').textContent='First overlap: block '+first.block+' at '+first.at+'. '+first.note;
+    el('inspect-overlap').textContent=counts.get('Time overlap')===1?'Review overlap':'Review overlaps ('+counts.get('Time overlap')+')';
+    el('overlap-jump').hidden=false;
+  }
   el('finding-filter').replaceChildren(...options);
   el('finding-controls').hidden=counts.size<2;
   renderFindings();
@@ -84,6 +91,13 @@ function renderFindings(){
     ? 'Showing '+(start+1)+'–'+(start+slice.length)+' of '+filtered.length+(rule?' matching findings ('+rows.length+' total)':' findings')+'. '+(rule?'The selected-type CSV includes every matching finding, not just this page. The QA CSV includes all findings.':'The QA CSV includes all findings and your selected limits.')
     : (current.utf8Gate?'No cue findings. See the separate file-encoding result above.':'No findings in the checks performed.')+' Content and sync were not reviewed.';
 }
+if(el('inspect-overlap'))el('inspect-overlap').onclick=()=>{
+  if(!current||el('overlap-jump').hidden)return;
+  el('finding-filter').value=el('finding-controls').hidden?'':'Time overlap';
+  findingPage=0;
+  renderFindings();
+  el('rows').querySelector('button')?.focus();
+};
 el('finding-filter').onchange=()=>{findingPage=0;renderFindings();};
 for(const [id,delta] of [['finding-prev',-1],['finding-next',1]])el(id).onclick=()=>{
   if(!current||el(id).disabled)return;

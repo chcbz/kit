@@ -28,18 +28,35 @@ def main():
     parser.add_argument("file", help="UTF-8 input, optionally with a BOM")
     separators = {"comma": ",", "tab": "\t", "semicolon": ";"}
     parser.add_argument("--separator", choices=separators, default="comma")
+    parser.add_argument("--required-from", metavar="FILE",
+                        help="require every first-record heading in this UTF-8 template (same separator); order and extra columns are allowed")
     args = parser.parse_args()
+    role = "input"
     try:
         with open(args.file, encoding="utf-8-sig", newline="") as stream:
             header, _ = checked_header(stream, separators[args.separator])
+        if args.required_from is not None:
+            role = "template"
+            with open(args.required_from, encoding="utf-8-sig", newline="") as stream:
+                required, _ = checked_header(stream, separators[args.separator])
+            available = set(header)
+            missing = [str(i) for i, label in enumerate(required, 1) if label not in available]
+            if missing:
+                print("Header rejected: missing required heading(s) at template position(s): "
+                      + ", ".join(missing), file=sys.stderr)
+                return 1
     except (OSError, UnicodeError, csv.Error) as error:
         # Do not print input cells, header labels, or a local path.
-        print(f"Cannot read the header ({type(error).__name__}).", file=sys.stderr)
+        prefix = "template header" if role == "template" else "header"
+        print(f"Cannot read the {prefix} ({type(error).__name__}).", file=sys.stderr)
         return 2
     except ValueError as error:
-        print(f"Header rejected: {error}", file=sys.stderr)
+        prefix = "Template header" if role == "template" else "Header"
+        print(f"{prefix} rejected: {error}", file=sys.stderr)
         return 1
     print(f"Header OK: {len(header)} nonblank, unique headings.")
+    if args.required_from is not None:
+        print(f"All {len(required)} required headings present (exact names, any order).")
     return 0
 
 

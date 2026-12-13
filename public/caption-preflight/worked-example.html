@@ -21,6 +21,10 @@ The camera pans across the empty square as morning breaks.</pre>
   <li><a href="./?example=srt-touching#results">Check the boundary control</a> or <a href="fictional-touching.srt" download>download the boundary control</a>. Only cue 2’s start moves to 3.000 s. Expect zero findings with the gap rule off. Set the minimum gap to 1 ms and it reports a short cue gap instead.</li>
 </ol>
 <p>Do not apply this timestamp change to a real file without checking playback, speech, and the requested gap in your editor. The files are fictional; the checker does not edit the SRT or verify platform acceptance.</p>
+<h3 id="fix-srt-overlap">How to fix an SRT overlap without creating a new timing error</h3>
+<p>In your subtitle editor, play both cues. If the first line finishes early, shorten its end. If the next line starts late, move its start. Keep intentional simultaneous dialogue if the delivery rules allow it.</p>
+<p>For a required 80 ms gap, moving the second start from 2.750 s to 3.000 s removes the overlap but still leaves a zero gap. With the first end fixed at 3.000 s, the earliest allowed start is <strong>3.080 s</strong>. That leaves 1.920 s before the second cue ends at 5.000 s. If your minimum duration is 2 s, this edit would fail it.</p>
+<p><a href="./?example=srt-overlap#results">Check the original two cues</a>, then try the revised times in a copy. Recheck the minimum gap, duration and reading speed, and listen again before delivery.</p>
 <h3 id="srt-nested-overlap">Why checking only adjacent cues misses some overlaps</h3>
 <p>Cue 1 runs from 1.000 to 5.000 s. Cue 2 fits inside it, from 2.000 to 2.500 s. Cue 3 starts at 3.000 s, after cue 2 ends, but still overlaps cue 1 for 2,000 ms. Keep the latest end time seen so far instead of comparing only with the preceding cue.</p>
 <p id="srt-overlap-report-scope"><strong>Read a finding as a cue to review, not a list of all pairs.</strong> If cue 2 instead ends at 4.000 s, cue 3 overlaps both cue 1 and cue 2. The report still flags cue 3 once and names cue 1, whose end time is later. Check all active cues in the editing timeline before trimming anything; overlapping speech may be intentional.</p>
