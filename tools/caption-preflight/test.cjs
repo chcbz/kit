@@ -338,3 +338,18 @@ test('v1 limits stay byte stable; v2 persists only the additional duration ceili
   a.throws(()=>q.decodeProfile(JSON.stringify(bad)));
  }
 });
+
+test('clock diagnostics isolate bad fields without quoting private captions',()=>{
+ const bad=blk(2,'00:60:00,000','01:00:60.000','Private text');
+ const data=blk(1,tick(0),tick(1))+'\n\n'+bad;
+ for(const sep of ['\n','\r','\r\n']){
+  a.throws(()=>q.check(data.replaceAll('\n',sep)),err=>{
+   a.match(err.message,/block 2 .*Timing line 6: Start minutes must be 00–59\. End seconds must be 00–59\. End milliseconds need a comma/);
+   a.doesNotMatch(err.message,/Private|00:60/);
+   return true;
+  });
+ }
+ a.throws(()=>q.check(blk(1,'00:00:60,000','01:99:00,000')),/Start seconds .* End minutes/);
+ a.throws(()=>q.check(blk(1,'00:00:00.000',tick(2))),/Start milliseconds need a comma/);
+ a.equal(q.check(blk(1,'00:59:59,999','01:00:00,000','00:60:00,000')).count,1);
+});

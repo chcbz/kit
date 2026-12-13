@@ -11,7 +11,7 @@
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=caption-public-cases-2"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=srt-clock-range1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Caption Preflight","item":"https://kit.chcbz.net/caption-preflight/"},{"@type":"ListItem","position":3,"name":"Upload errors","item":"https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html"}]}</script>
 <style>nav.kit-trail{display:block;font:500 .875rem/1.45 system-ui,sans-serif;overflow-wrap:anywhere}nav.kit-trail span[aria-hidden]{margin:0 .35em}nav.kit-trail [aria-current]{font-weight:650}@media print{nav.kit-trail{display:none}}</style>
 </head>
@@ -46,6 +46,15 @@
     <h2>3. It’s readable but a numbered block won’t parse</h2>
     <p>Basic SubRip has a cue number, a range such as <code>00:00:00,000 --&gt; 00:00:02,000</code>, subtitle text and a blank line between blocks. Check the block named in the error. In the fixture below, milliseconds use a period instead of a comma. Re-export from the editor rather than replacing punctuation throughout the file.</p>
     <p><a href="utf8/?example=bad-timecode#convert-title">Try the invalid-timecode sample</a>. It decodes as UTF-8, but fails the SubRip check in block 1.</p>
+    <h3 id="srt-clock-range">Why does an SRT timestamp with 60 minutes or seconds fail?</h3>
+    <p>In a numbered SubRip block, the minute and second fields each run from <strong>00 to 59</strong>. The timestamp is a position on the timeline, not a duration in total minutes. For example, one hour is <code>01:00:00,000</code>. A period before the milliseconds is also rejected by this strict SRT check.</p>
+    <p>Paste this fictional block into <a href="./">Caption Preflight</a>. The file is readable, but line 2 has two different clock errors.</p>
+    <pre style="overflow-x:auto"><code>1
+00:60:00,000 --&gt; 01:00:60,000
+Start the next chapter.</code></pre>
+    <details><summary>Which fields need attention?</summary>
+      <p>The start has 60 minutes and the end has 60 seconds. If the editor confirms a one-minute cue starting exactly one hour in, the line should be <code>01:00:00,000 --&gt; 01:01:00,000</code>. On a 30-second clip, neither endpoint would make sense. Check the timeline instead of automatically carrying the numbers forward.</p>
+    </details>
     <h3 id="blank-line-inside-srt-cue">A blank line inside an SRT cue can break the cue</h3>
     <p>If a wording correction leaves an empty line <em>inside</em> a cue, the next text line can be read as the start of a new block without a cue number or timestamp. <a href="./">Caption Preflight</a> now points to the blank-looking physical lines before that text. In your editor, check whether to rejoin text within the original cue or restore a separate cue header; keep intentional separators between cues. Re-export before checking again. <a href="https://github.com/golgeek/visualsubforge/issues/261">VisualSubForge documented this after a language correction</a>; an editor may refuse that save before an SRT exists.</p>
     <pre><code>1

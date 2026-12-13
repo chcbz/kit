@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why 60 minutes is not a valid SRT minute field</title>
+      <link>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#srt-clock-range</link>
+      <guid>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#srt-clock-range</guid>
+      <pubDate>Sun, 13 Dec 2026 23:15:56 GMT</pubDate>
+      <description>Find two clock errors on one timing line. Compare a cue intended for a one-hour timeline with a 30-second clip before deciding whether to carry a value forward.</description>
+      <category>SubRip</category>
+    </item>
+    <item>
       <title>Why do WebVTT subtitles show &lt;i&gt; instead of italics?</title>
       <link>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags</link>
       <guid>https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags</guid>

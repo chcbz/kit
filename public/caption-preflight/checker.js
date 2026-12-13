@@ -208,6 +208,17 @@ const CaptionPreflight = (() => {
           const gap={start:blocks[b-1].end+1,end:block.start-1};
           throw Error(message+' Text follows blank-looking '+lineRange(gap)+'. If it belongs to the preceding cue, remove the blank line inside that cue in your editor. Otherwise check the new cue number and time range. Re-export and check the whole track.');
         }
+        if(times && /^\d{1,10}$/.test(id)){
+          const problems=[];
+          for(const [side,value] of [['Start',times[1]],['End',times[2]]]){
+            const parts=/^\d{2,3}:(\d{2}):(\d{2})([,.])\d{3}$/.exec(value);
+            if(!parts)continue;
+            if(+parts[1]>59)problems.push(side+' minutes must be 00–59.');
+            if(+parts[2]>59)problems.push(side+' seconds must be 00–59.');
+            if(parts[3]==='.')problems.push(side+' milliseconds need a comma, not a period.');
+          }
+          if(problems.length)throw Error(message+' Timing line '+(block.start+1)+': '+problems.join(' ')+' Verify HH:MM:SS,mmm against the editor timeline.');
+        }
         throw Error(message+' Use numbered SRT blocks, HH:MM:SS,mmm timecodes, a blank line between cues, and no position settings.');
       }
       const start=ms(times[1]), end=ms(times[2]);
