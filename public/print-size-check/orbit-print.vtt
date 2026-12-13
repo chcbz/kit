@@ -1,0 +1,17 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+A square star chart has two red planets near the sides.
+Can a 300 PPI print still crop them out?
+
+00:00:04.000 --> 00:00:08.000
+Fern: 3,000 by 4,500 pixels matches an 8 by 12 inch
+print at 375 PPI. The entire leaf fits.
+
+00:00:08.000 --> 00:00:14.000
+Orbit: filling 8 by 10 inches trims 300 pixels from each side.
+The red planets are lost. The remaining 80% prints at 300 PPI.
+
+00:00:14.000 --> 00:00:20.000
+Center the full square at 8 by 8 inches and 375 PPI.
+Both planets return. Leave an inch above and below.
