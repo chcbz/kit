@@ -2671,6 +2671,18 @@ test('text contrast uses unrounded values and applies each rendered large-text b
     assert.throws(()=>run(id,{text}),/opaque sRGB/);
   for(const size of ['1em','16 px','100%'])assert.throws(()=>run(id,{size}),/Font size/);
 });
+test('WCAG CSS point sizes keep exact large-text boundaries without rounding',()=>{
+  const id='wcag-text-contrast-size-threshold',check=(size,bold='no')=>run(id,{size,bold});
+  assert.equal(check('12pt'),check('16px'));
+  assert.equal(check('18PT'),check('24px'));
+  assert.equal(check('14pt','yes'),check('24px'));
+  for(const [s,b] of [['13.999999pt','yes'],['18.66px','yes'],['14pt','no'],['17.999999pt','no']])
+    assert.match(check(s,b),/4\.5:1 \(non-large text\)\.\nBelow/);
+  for(const size of ['14 pt','14ptpx','768.001pt','0pt','14pt!','18.0000001pt'])
+    assert.throws(()=>check(size),/Font size/);
+  assert.ok(tools.get(id).isFictionalRun({text:'#fff',back:'#777',size:'18pt',bold:'no'}));
+});
+
 test('gray contrast controls separate the color-pair ratio from the size threshold',()=>{
   const id='wcag-text-contrast-size-threshold',tool=tools.get(id);
   const {whiteSmall,blackSmall,whiteLarge}=tool.quickDemos;
