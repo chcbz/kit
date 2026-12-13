@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="DejaVu Sans, sans-serif">
+<title>KiCad placement example: 359° to 1° is a 2° turn</title>
+<desc>On a magnified scale, the shorter path from 359 degrees to 1 degree passes through zero. It meets a 2 degree limit but exceeds a 1.99 degree limit.</desc>
+<rect width="1200" height="630" fill="#12332e"/>
+<g fill="#d5ee95" font-size="26" font-weight="bold"><text x="70" y="72" letter-spacing="3">KiCad  /  PLACEMENT CSV</text><text x="1128" y="72" text-anchor="end">Kit</text></g>
+<text x="66" y="163" fill="#fffef3" font-size="68" font-weight="bold">359° to 1° is a 2° turn</text>
+<rect x="68" y="203" width="1064" height="246" rx="20" fill="#f4f6ee"/>
+<text x="600" y="250" text-anchor="middle" fill="#3c6258" font-size="25">U1  ·  shortest path across zero</text>
+<path d="M132 326H1068" stroke="#a7b9b3" stroke-width="5"/>
+<path d="M200 315v22m800-22v22M300 317v18m200-18v18m200-18v18m200-18v18" stroke="#608179" stroke-width="4"/>
+<path d="M400 326H784" stroke="#07715c" stroke-width="10"/>
+<path d="M772 304l38 22-38 22z" fill="#07715c"/>
+<path d="M600 283v68" stroke="#12332e" stroke-width="5"/>
+<circle cx="400" cy="326" r="14" fill="#07715c"/>
+<g font-size="37" text-anchor="middle" font-weight="bold" fill="#12332e"><text x="400" y="393">359°</text><text x="600" y="393">0°</text><text x="800" y="393">1°</text></g>
+<g font-size="24" text-anchor="middle" fill="#07715c"><text x="500" y="307">1°</text><text x="700" y="307">1°</text></g>
+<g font-size="32" font-weight="bold"><text x="68" y="518" fill="#d5ee95">2° limit: within tolerance</text><text x="1128" y="518" text-anchor="end" fill="#ffbb89">1.99° limit: flagged</text></g>
+<path d="M68 549h1064" stroke="#55756d"/>
+<g fill="#bfd8ce" font-size="23"><text x="68" y="593">Rotation only · same board side</text><text x="1128" y="593" text-anchor="end">kit.chcbz.net</text></g>
+</svg>

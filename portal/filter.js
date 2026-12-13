@@ -68,6 +68,9 @@
  const stacDateline=q=>q.length<=360&&/\bstac\b/.test(q)&&
    /\b(?:bbox|bounding box|item search)\b|边界框|检索/.test(q)&&
    /\b(?:antimeridian|date ?line|wrapped bbox)\b|日界线|日期变更线/.test(q);
+ const placementAngle=q=>q.length<=360&&/\b(?:kicad|pcb)\b/.test(q)&&
+   /\b(?:rotation|angle|placement)\b|旋转|贴装|角度/.test(q)&&
+   /\b(?:359 (?:to )?1|across (?:zero|0)|wrap around|wraparound|shortest (?:turn|angle)|rotation tolerance)\b|跨零|跨过零|359 ?到 ?1|旋转容差/.test(q);
  function importSymptom(q){
   if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
   if(fastCsvPosition(q))return 'csv-record-physical-line-locator';
@@ -98,6 +101,7 @@
      (/\b(?:glb|gltf|gltfloader)\b/.test(q)&&/\b(?:dracoloader|meshoptdecoder|ktx2loader)\b/.test(q)&&/报错|缺少|没有设置|未配置/.test(q))||
      (/\bkhr meshopt compression\b/.test(q)&&/\bext meshopt compression\b/.test(q)))
    return 'tools/gltf-required-extension-receiver-check';
+  if(placementAngle(q))return 'tools/pcb-placement-coordinate-readback';
   if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
   const csv=importSymptom(q);
   if(csv)return 'tools/'+csv;
@@ -315,6 +319,9 @@
   ['/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff',
    'Share a CSV error position without sharing the file','只分享 CSV 报错行号，不发送原文件（英文）',
    ['share csv error line without sharing the file','csv importer error position without customer data','csv 报错行号不发原文件','只分享 csv 报错行号']],
+  ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-rotation-across-zero',
+   'KiCad rotation: compare 359° to 1° at two tolerances','KiCad 旋转跨零：对比两种容差下的 359° 到 1°（英文）',
+   [],placementAngle],
   ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-variant-pos-readback',
    'Check FIT and DNP references in a KiCad variant position export','核对 KiCad 变体贴装文件里的应装和不装位号（英文）',
    ['kicad variant pos still includes dnp','kicad variant position export missing fitted parts','kicad 变体贴装仍有不装元件','kicad 变体 pos 漏了应装元件']],

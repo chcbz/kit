@@ -3,12 +3,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCB assembly handoff: KiCad .pos, BOM and placement checks | Kit</title>
-<meta name="description" content="Check KiCad .pos exports against approved BOM intent without CSV conversion. Find included DNP parts or missing fitted parts, and verify variant exports.">
+<meta name="description" content="Check KiCad .pos exports against approved BOM intent without CSV conversion. Find DNP errors and compare placement CSV rotation across 0°.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html">
+<meta property="og:title" content="KiCad placement CSV: why 359° to 1° is a 2° change">
+<meta property="og:description" content="Compare two fictional placement exports. Check the shortest turn across zero, then see why the X shift still matters.">
+<meta property="og:image" content="https://kit.chcbz.net/collections/commerce/kicad-rotation.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="U1 rotates from 359° through zero to 1°. A 2° limit permits that change; 1.99° does not.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
-<main>
+<main style="overflow-wrap:anywhere">
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check what gets fitted before checking where it goes</h1>
+  <p>Reviewing a placement CSV? <a href="#kicad-rotation-across-zero">Check a 359° to 1° rotation across zero</a>.</p>
   <p>Running a named assembly variant? <a href="#kicad-variant-pos-readback">Check the KiCad 10 position export for both extra DNP and missing fitted parts</a>.</p>
   <section aria-labelledby="pcb-ready-to-check">
     <h2 id="pcb-ready-to-check">Already have the assembly files?</h2>
@@ -76,6 +87,10 @@ C1&#9;FIT</code></pre>
   </section>
   <h2>2. Compare a later export with an approved readback</h2>
   <p>In KiCad’s Component Placement export, choose <strong>CSV</strong> and <strong>millimetres</strong>. Export both files with the same origin, bottom-side X sign setting, and board/side scope. Then open the approved and later CSV in the tool. Try the fictional <a href="/tools/pcb-placement-coordinate-readback/fictional-kicad-plan.csv" download>KiCad approved CSV</a> and <a href="/tools/pcb-placement-coordinate-readback/fictional-kicad-observed.csv" download>KiCad later CSV</a>. The tool does not infer units, mirror coordinates, or compare part values.</p>
+  <h3 id="kicad-rotation-across-zero">KiCad placement rotation: why is 359° to 1° only 2°?</h3>
+  <p>On the same board side and with the same angle convention, compare the shorter path around the circle. Subtracting the numbers gives a magnitude of 358°, but going through zero takes just 1° to reach zero and another 1° to reach 1°.</p>
+  <p><a href="kicad-rotation.png" download><img src="kicad-rotation.png" width="1200" height="630" style="width:100%;max-width:760px;height:auto" loading="lazy" alt="U1: 359° to 0° to 1°. The 2° change passes a 2° limit but exceeds 1.99°."></a><br><a href="kicad-rotation.png" download>Download the rotation diagram (PNG)</a></p>
+  <p>For any two angles in degrees, first compute <code>d = abs(later - approved) % 360</code>, then use <code>min(d, 360 - d)</code>. This is a distance, not a clockwise or counterclockwise instruction. Do not use it to reconcile different bottom-side conventions.</p>
   <p><a href="/tools/pcb-placement-coordinate-readback/#example">Try the 359° to 1° example</a>, or download the <a href="/tools/pcb-placement-coordinate-readback/fictional-plan.tsv" download>approved TSV</a> and <a href="/tools/pcb-placement-coordinate-readback/fictional-observed.tsv" download>later TSV</a> to practise file import. Open the pair in the matching fields, then select Run.</p>
   <p>U1 moves 0.15 mm along X. Its 359° to 1° change is exactly 2°, so the example’s inclusive 2° threshold does not flag its rotation. Lower that threshold to 1.99° to see the rotation finding. D1’s 180° difference is flagged at either threshold; R1 changed sides, so its coordinates and angle were not compared.</p>
   <p><a href="/tools/pcb-placement-coordinate-readback/#kicad-csv-example">Open the same exercise with both native KiCad CSVs prefilled</a>. The TSV version above is still available.</p>
