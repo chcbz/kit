@@ -263,12 +263,12 @@ globalThis.KitPack=(()=>{
   };
   const typeAt=locate('type'),skuAt=locate('sku'),parentAt=locate('parent'),idAt=locate('id',false);
   if(!data.length)bail(name+': include at least one product record after the header.');
-  return data.map(({line,cells})=>{
+  return data.map(({line,endLine,cells})=>{
    if(cells.length!==labels.length)bail(name+' line '+line+': column count differs from the header.');
    const type=cells[typeAt].split(',').map(s=>s.trim().toLowerCase())
     .find(s=>s&&s!=='virtual'&&s!=='downloadable')||'simple';
    const sku=cells[skuAt],parent=cells[parentAt],id=cells[idAt]||'';
-   return {line,type,sku,parent,id};
+   return {line,endLine,type,sku,parent,id};
   });
  }
  function wooParentReview(raw){
@@ -303,7 +303,7 @@ globalThis.KitPack=(()=>{
    if(target.line>line){put('candidate_later_in_csv',target.line,1);continue;}
    earlier++;
   }
-  return {rows:records.length,variants,earlier,issues};
+  return {rows:records.length,variants,earlier,issues,records};
  }
  const wooParentExampleShape=raw=>JSON.stringify(wooParentRecords(raw).map(({type,sku,parent,id})=>[type,sku,parent,id]));
  const wooParentShapes=[wooParentExample,wooParentControl].map(wooParentExampleShape);
@@ -1342,13 +1342,28 @@ globalThis.KitPack=(()=>{
    holdFailedFileInputs:true,discardPriorOnFile:true,
    validateCsvFile(_key,raw){wooParentRecords(raw);},
    isFictionalRun({csv}){try{return wooParentShapes.includes(wooParentExampleShape(csv));}catch{return false;}},
-   run({csv}){
-    const {rows,variants,earlier,issues}=wooParentReview(csv);
+   run({csv}){return this.runWithLocalPositions({csv}).text;},
+   runWithLocalPositions({csv}){
+    const {rows,variants,earlier,issues,records}=wooParentReview(csv);
     const first=issues.slice(0,60).map(({line,issue,target,count})=>'Line '+line+': '+issue+'.'+
      (target?' First candidate line '+target+' ('+count+' matching '+(count===1?'row':'rows')+').':''));
-    return ['CSV product records: '+rows+'; variation records: '+variants+'.',
+    const text=['CSV product records: '+rows+'; variation records: '+variants+'.',
      'Variation records with one earlier variable candidate: '+earlier+'; records to review: '+issues.length+'.',
      ...first,...(issues.length>60?['Preview shows 60 issues; download the CSV for all positions.']:[]),wooParentScope].join('\n');
+    // Use the parser's physical spans, including embedded line breaks in quoted names.
+    const starts=[0],ends=[],positions=[];
+    for(const match of csv.matchAll(/\r\n?|\n/g)){
+     ends.push(match.index);
+     starts.push(match.index+match[0].length);
+    }
+    ends.push(csv.length);
+    const last=new Map(records.map(r=>[r.line,r.endLine]));
+    const add=(line,label)=>positions.push({field:'csv',line,label,from:starts[line-1],to:ends[last.get(line)-1]});
+    for(const {line,target,count} of issues.slice(0,60)){
+     add(line,'Variation at line '+line);
+     if(count===1&&target!==line)add(target,'Line '+line+' → candidate at '+target);
+    }
+    return {text,positions,summary:''};
    },
    reviewCsv({csv}){
     const {issues}=wooParentReview(csv);

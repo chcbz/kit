@@ -72,3 +72,21 @@ test('both fictional inputs stay excluded when imported with UTF-8 BOM, CRLF, or
  }
  assert.equal(tool.isFictionalRun({csv:fixture.replace('DEMO-NOT-IN-FILE','REAL-COUNTERPART')}),false);
 });
+test('source selector preserves multiline variations and candidates without copying identifiers',()=>{
+ const csv='\uFEFFName,SKU,Parent,Type\r\n"blue 😀\r\ncoat",PRIVATE,SECRET,variation\r\n\r\n"parent\r\ncoat",SECRET,,variable';
+ const {positions,text}=tool.runWithLocalPositions({csv});
+ assert.equal(text,run(csv));
+ assert.deepEqual(Array.from(positions,r=>[r.line,csv.slice(r.from,r.to)]),[
+  [2,'"blue 😀\r\ncoat",PRIVATE,SECRET,variation'],[5,'"parent\r\ncoat",SECRET,,variable']]);
+ assert.doesNotMatch(JSON.stringify(positions)+text+report(csv),/SECRET|PRIVATE|coat/);
+});
+test('no arbitrary target for ambiguous or self matches; clips navigation but not export',()=>{
+ const csv='Type,SKU,Parent\nvariable,a,\nvariable,a,\nvariation,b,a\nvariation,c,c';
+ const pick=csv=>tool.runWithLocalPositions({csv}).positions;
+ assert.deepEqual(Array.from(pick(csv),r=>r.line),[4,5]);
+ assert.equal(pick(control).length,0);
+ assert.deepEqual(Array.from(pick(fixture),r=>r.line),[4,5,9,6,8,7]);
+ const long='Type,SKU,Parent\n'+'variation,x,\n'.repeat(61);
+ assert.equal(pick(long).length,60);
+ assert.equal(report(long).trimEnd().split('\r\n').length,62);
+});
