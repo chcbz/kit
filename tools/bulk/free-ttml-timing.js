@@ -17,14 +17,20 @@ function timingParameters({base,rate,multiplier}){
     throw Error('Enter the TTML2 multiplier as two positive integers separated by whitespace (e.g. 1000 1001, or 1 1 for no scaling).');
   return {rateN:BigInt(nominal),numer:BigInt(ratio[1]),denom:BigInt(ratio[2])};
 }
+const hourDemos=Object.fromEntries([24,30].map(rate=>['hour'+rate,{
+  base:'media',rate:String(rate),multiplier:'1000 1001',times:(rate*3600)+'f\n01:00:00:00'
+}]));
 function run({base,rate,multiplier,times}){
   const {rateN,numer,denom}=timingParameters({base,rate,multiplier}),effective=rateN*numer;
   const input=String(times??'').replace(/^\uFEFF/,'').trimEnd();
-  if(!input.trim()||input.length>12000)throw Error('Enter time expressions within 12,000 characters.');
+  if(input.length>12000)throw Error('Enter time expressions within 12,000 characters.');
   const lines=input.split(/\r?\n/);
   if(lines.length>100)throw Error('Use at most 100 time expressions.');
   const divisor=gcd(effective,denom);
   const label='Effective frame rate: '+effective/divisor+'/'+denom/divisor+' fps.';
+  const scaled=(effective*2000000n+denom)/(2n*denom);
+  const fps='Decimal rate (rounded): '+scaled/1000000n+'.'+String(scaled%1000000n).padStart(6,'0')+' fps.';
+  if(!input.trim())return [label,fps,'Rate only. No time expressions checked.'].join('\n');
   const results=[];
   for(const [i,line] of lines.entries()){
     const value=line.trim();
@@ -46,7 +52,7 @@ function run({base,rate,multiplier,times}){
     const change=frames*(denom-numer);
     results.push('Line '+(i+1)+': '+millis(correct,divided)+' s relative to its time container; '+millis(change,divided,true)+' s vs ignoring multiplier.');
   }
-  return [label,...results,'Rounded to milliseconds; ancestor timing is not included.'].join('\n');
+  return [label,fps,...results,'Rounded to milliseconds; ancestor timing is not included.'].join('\n');
 }
 function tickParameters({base,tick,rate,multiplier,subframe}){
   if(String(base??'').trim()!=='media')throw Error('This check requires ttp:timeBase=media.');
@@ -105,8 +111,15 @@ globalThis.KitPack=[
    fields:[field('base','ttp:timeBase (media only)','media'),field('rate','Nominal ttp:frameRate','24'),
      field('multiplier','ttp:frameRateMultiplier: numerator denominator','1000 1001'),
      field('times','One TTML2 time expression per line','36f\n00:00:01:12\n24000f','area')],
+   quickDemos:hourDemos,
+   isFictionalRun({base,rate,multiplier,times}){
+     const norm=s=>String(s??'').trim().replace(/\s+/g,' ');
+     const sample=hourDemos['hour'+norm(rate)];
+     return !!sample && norm(base)===sample.base && norm(multiplier)===sample.multiplier &&
+       (!norm(times)||norm(times)===norm(sample.times));
+   },
    validateTimingParameters:timingParameters,
    run,
-   expected:'Effective frame rate: 24000/1001 fps.\nLine 1: 1.502 s relative to its time container; +0.002 s vs ignoring multiplier.\nLine 2: 1.501 s relative to its time container; +0.001 s vs ignoring multiplier.\nLine 3: 1001.000 s relative to its time container; +1.000 s vs ignoring multiplier.\nRounded to milliseconds; ancestor timing is not included.'}
+   expected:'Effective frame rate: 24000/1001 fps.\nDecimal rate (rounded): 23.976024 fps.\nLine 1: 1.502 s relative to its time container; +0.002 s vs ignoring multiplier.\nLine 2: 1.501 s relative to its time container; +0.001 s vs ignoring multiplier.\nLine 3: 1001.000 s relative to its time container; +1.000 s vs ignoring multiplier.\nRounded to milliseconds; ancestor timing is not included.'}
 ];
 })();

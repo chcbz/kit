@@ -720,6 +720,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/flac-vorbis-comment-block-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/':'2026-12-14',
+  'https://kit.chcbz.net/tools/ttml-media-frame-multiplier-readback/':'2026-12-14',
   'https://kit.chcbz.net/tools/purchase-uom-net-receipt-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/purchase-receipt-pack-label-quantity-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/':'2026-12-07',
