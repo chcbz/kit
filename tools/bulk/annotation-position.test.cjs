@@ -34,3 +34,10 @@ test('finds only unique exact quotes, including overlapping matches and suppleme
  assert.match(check('x'.repeat(1501),'x'.repeat(1500)+'y'),/No exact occurrence/);
  assert.throws(()=>check('abc','\uD800'),/complete Unicode/);
 });
+
+test('Quill 2 plain text retains the terminal LF and spans five code points',()=>{
+ const example=tool.quickDemos.quillRange;
+ assert.equal(example.source,'A😀\nB👋🏽z\n');
+ assert.deepEqual(tool.offsets(example.source,1,9),{start:1,end:6});
+ assert.match(tool.run(example),/exact match.*\nSelected code points: 5. UTF-16 range: \[1, 9\).*\nBoth endpoints on grapheme boundaries: yes/);
+});

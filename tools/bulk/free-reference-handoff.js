@@ -152,6 +152,7 @@ globalThis.KitPack=[
   desc:'Read a TextPositionSelector’s inclusive start and exclusive end from already normalized text. Counts Unicode code points, not JavaScript code units, and flags endpoints inside grapheme clusters.',zhDesc:'从已规范化文本按 Unicode 码位读回 TextPositionSelector 的左闭右开区间，提示端点是否切进字素簇。',evidence:[ann+'#text-position-selector',ann+'#text-quote-selector'],
   fields:[f('source','Prepared plain source text','a😀éz','area'),f('start','Start code-point position','1'),f('end','Exclusive end code-point position','3'),f('quote','Expected quotation (optional)','','area')],
   quickDemos:{
+   quillRange:{source:'A😀\nB👋🏽z\n',start:'1',end:'6',quote:'😀\nB👋🏽'},
    beforeEdit:{source:'ab cat',start:'3',end:'6',quote:'cat'},
    afterEdit:{source:'Xab cat',start:'3',end:'6',quote:'cat'},
    checkedEdit:{source:'Xab cat',start:'4',end:'7',quote:'cat'}
