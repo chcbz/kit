@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>RSS 2.0: is an empty title the same as a missing title?</title>
+      <link>https://kit.chcbz.net/tools/rss-item-title-description-coverage/#worked-example</link>
+      <guid>https://kit.chcbz.net/tools/rss-item-title-description-coverage/#worked-example</guid>
+      <pubDate>Mon, 14 Dec 2026 09:31:00 GMT</pubDate>
+      <description>Run the four-item XML example. Item 1 has only a title and item 2 only a description. Either field can stand alone. Item 3 has neither. Item 4 has an empty title, so a check for the tag alone misses the blank text. Try adding a description to item 4 and run again.</description>
+      <category>Feed publishing</category>
+    </item>
+    <item>
       <title>MP4: why removing three seconds of empty edit leaves the media start unchanged</title>
       <link>https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise</link>
       <guid>https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise</guid>
