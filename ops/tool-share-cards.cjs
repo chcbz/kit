@@ -1,6 +1,10 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ 'music-usage-cue-sheet':['Music cue sheet / elapsed time','How long does the track play?','30 s + 10 s','40 s logged','Two separate uses of the same track and composer.','Night Walk | Lee | 2 use(s) | 40 s'],
+ 'webvtt-cue-payload-arrow-review':['WebVTT / cue text','Is this arrow part of the dialogue?','Line 4','Raw -->','Escape literal arrows as --&gt; but keep timing arrows.','Line 4 (preceding block timing line 3): raw arrow inside the block;'],
+ 'epub-package-identifier-reference-readback':['EPUB / OPF metadata','Which ID matches pub-id?','2 IDs','0 matches','Neither identifier has the requested ID pub-id.','No supplied dc:identifier ID matches the package reference.'],
+ 'podcast-rss-duplicate-enclosure-urls':['Podcast RSS / enclosures','Which audio URL repeats?','3 episodes','Items 1 and 3','The URLs match exactly. The audio was not fetched.','Same URL: items 1, 3.'],
  'tilejson-vector-layer-zoom-check':['TileJSON / vector layers','Which layer exceeds maxzoom?','3 layers','1 conflict','Layer 1 goes beyond the tileset maximum zoom.','Layer position 1: Layer maxzoom is above the tileset maxzoom.'],
  'billing-time-entry-rounding-scope':['Billable time / 30-minute rounding','When does an hour become two?','Grouped: 60m','By entry: 120m','Three 10-minute entries plus one 30-minute entry.','Raw: 60m 00s; each entry: 120m 00s; after grouping: 60m 00s.'],
  'catalog-capture-product-link-review':['Product catalog / CSV','Can these rows be merged?','Lines 3 and 4','Same URL','Names or prices differ. Compare before combining.','Line 4 (group starts at 3): same exact URL but captured names or prices differ'],
