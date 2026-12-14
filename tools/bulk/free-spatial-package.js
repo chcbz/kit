@@ -198,12 +198,23 @@ globalThis.KitPack=[
        const cut=digits.replace(/0+$/,'');
        return (m.startsWith('-')?'-':'')+cut+'e'+(exp-b.length+digits.length-cut.length);
      }
-     const keys=r.map(key),groups=new Set(keys),unset=keys.filter(x=>x==='unset').length;
+     const keys=r.map(key),groups=new Map(),unset=keys.filter(x=>x==='unset').length;
+     keys.forEach((k,i)=>{
+       if(!groups.has(k))groups.set(k,[]);
+       const ranges=groups.get(k),last=ranges.at(-1);
+       if(last&&last[1]===i)last[1]=i+1;
+       else ranges.push([i+1,i+1]);
+     });
+     const detail=Array.from(groups.values(),ranges=>{
+       const first=ranges[0][0],label=r[first-1].trim();
+       return label+': '+(ranges.length===1&&ranges[0][1]===first?'band ':'bands ')+
+         ranges.map(([lo,hi])=>lo===hi?String(lo):lo+'–'+hi).join(', ');
+     });
      return 'Bands: '+r.length+'. Unset: '+unset+'. Distinct set values: '+(groups.size-(unset?1:0))+'.\n'+
        (unset===r.length?'No band requests a NoData tag.':groups.size===1?
          'All supplied bands request the same value. Check support for the sample type separately.':
-         'A single shared GDAL_NODATA tag cannot express the supplied per-band choices.');
-   },expected:'Bands: 3. Unset: 1. Distinct set values: 1.\nA single shared GDAL_NODATA tag cannot express the supplied per-band choices.'},
+         'A single shared GDAL_NODATA tag cannot express the supplied per-band choices.')+'\n'+detail.join('\n');
+   },expected:'Bands: 3. Unset: 1. Distinct set values: 1.\nA single shared GDAL_NODATA tag cannot express the supplied per-band choices.\n-9999: bands 1–2\nunset: band 3'},
   {id:'gdal-integer-nodata-value-fit',title:'GDAL integer NoData value fit',zh:'GDAL 整型栅格 NoData 值范围核对',
    desc:'Check whether one proposed raw NoData value fits a full-width GDAL integer band without rounding. Flags NaN, fractional values, range errors and integers that change through a Float64 conversion. Does not open a raster or validate its driver.',
    zhDesc:'检查一个原始 NoData 值是否能无舍入地放入 GDAL 全位宽整型波段，区分 NaN、小数、越界及经 Float64 后变值的整数。不打开栅格或验证驱动。',
