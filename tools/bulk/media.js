@@ -591,6 +591,10 @@ add('music-usage-cue-sheet','Music Usage Cue Sheet','配乐使用时长表','Sum
   }).join('\n');
 },'Night Walk | Lee | 2 use(s) | 40 s');
 list.at(-1).quickDemos={cueOverlap:{src:'Night Walk | Lee | 0:10 | 0:40\nNight Walk | Lee | 0:30 | 0:50'}};
+list.at(-1).isFictionalRun=function({src}){
+  const compact=s=>String(s).split(/\r\n?|\n/).map(row=>row.trim()).filter(Boolean).join('\n');
+  return [this.fields[0][2],this.quickDemos.cueOverlap.src].some(demo=>compact(src)===demo);
+};
 add('review-notes-by-owner','Review Notes by Owner','按负责人拆分审片意见','Split timecoded change requests into owner-specific punch lists; accepts mm:ss or hh:mm:ss.','将带时间和责任人的审片意见分成各人可执行的修改清单。',[a('src','Owner | program time | request','Audio | 0:12 | Raise dialogue\nColor | 1:03 | Match daylight\nAudio | 0:47 | Fade room tone')],({src})=>{
   const m=new Map();
   rows(src).forEach((r,i)=>{

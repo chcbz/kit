@@ -440,6 +440,10 @@ globalThis.KitPack=[
     fields:[field('src','Decoded enclosure URLs in RSS order (one per line)','https://audio.example/ep-001.mp3\nhttps://audio.example/ep-002.mp3\nhttps://audio.example/ep-001.mp3','area')],
     run:({src})=>enclosureInventory(src),
     reviewCsv:({src})=>enclosureInventory(src,true),
+    // The migration guide includes a repaired copy of the same three-item feed.
+    isFictionalRun({src}){
+      return String(src).trim().replace(/\r\n?/g,'\n')===this.fields[0][2].replace(/ep-001\.mp3$/,'ep-003.mp3');
+    },
     expected:'Items read: 3. Exact repeated URL groups: 1.\nSame URL: items 1, 3.\nMatches use exact URL text; redirects and audio contents were not checked.'},
   {id:enclosureHealthId,title:'Podcast RSS missing enclosure attributes check',zh:'播客 RSS 音频 enclosure 缺失字段检查',
     desc:'Find episodes missing enclosure URL, byte length or MIME type, or declaring more than one enclosure. Open a saved RSS locally and export item positions and codes, not source values.',
