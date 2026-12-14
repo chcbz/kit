@@ -45,3 +45,21 @@ test('collision count spans the full input but the example pairs are bounded',()
   assert.equal(out.match(/become the same Number/g).length,20);
   assert.equal(tool.reviewCsv({doc}).trim().split('\r\n').length,271);
 });
+test('selects both exact spans, not a quoted number or a repeated token',()=>{
+  const doc='["👀9007199254740992",9007199254740992,9007199254740992,\r\n9007199254740993,-9007199254740993,-9007199254740992]';
+  const {positions,text}=tool.runWithLocalPositions({doc});
+  assert.equal(text,tool.run({doc}));
+  assert.deepEqual(positions.map(p=>doc.slice(p.from,p.to)),['9007199254740992','9007199254740993','-9007199254740993','-9007199254740992']);
+  assert.equal(positions[0].from,doc.indexOf(',')+1);
+  assert.equal(positions[1].label,'Pair 1 B · line 2, column 1');
+  assert.doesNotMatch(JSON.stringify(positions),/900719925/);
+  assert.equal(tool.runWithLocalPositions({doc:'[9007199254740992,9007199254740992]'}).positions.length,0);
+});
+test('caps navigation at the same 20 pairs as the report',()=>{
+  const pairs=Array.from({length:25},(_,i)=>{const a=9007199254740992n+BigInt(i)*4n;return [a,a+1n];});
+  const doc='['+pairs.flat().join(',')+']';
+  const {positions,text}=tool.runWithLocalPositions({doc});
+  assert.match(text,/Finite Number collisions: 25/);
+  assert.equal(positions.length,40);
+  assert.equal(doc.slice(positions[39].from,positions[39].to),String(pairs[19][1]));
+});

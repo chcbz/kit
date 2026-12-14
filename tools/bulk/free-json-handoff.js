@@ -173,7 +173,7 @@ function integerReview(raw){
     const approx=Number(n.literal);
     if(Number.isSafeInteger(approx))return;
     const issue=!Number.isFinite(approx)?'out_of_range':BigInt(approx)!==BigInt(n.literal)?'rounded_integer':'unsafe_exact_integer';
-    const hit={at:n.start,issue};
+    const hit={at:n.start,end:n.start+n.literal.length,issue};
     hits.push(hit);
     // Distinct JSON integer tokens have unique spellings outside the safe range.
     // Keep one witness pair per finite result, not all O(n²) pairings.
@@ -275,10 +275,11 @@ globalThis.KitPack=[
      const source=serialize(unique(parse(doc,'Original JSON'),'Original JSON'));
      return [integerDemo,integerTextControl].some(example=>serialize(parse(example,'Example').value)===source);
    },
-   run({doc}){
+   run({doc}){return this.runWithLocalPositions({doc}).text;},
+   runWithLocalPositions({doc}){
      const {whole,strings,other,hits,collisions}=integerReview(doc);
      const position=h=>'line '+h.line+', column '+h.column;
-     return ['Bare integer tokens: '+whole+'; strings skipped: '+strings+'; decimal/exponent numbers skipped: '+other+'.',
+     const text=['Bare integer tokens: '+whole+'; strings skipped: '+strings+'; decimal/exponent numbers skipped: '+other+'.',
        'Findings: '+hits.length+'.',
        'Finite Number collisions: '+collisions.length+'.',
        ...collisions.slice(0,20).map(([a,b])=>'Different integers at '+position(a)+' and '+position(b)+' become the same Number.'),
@@ -286,6 +287,11 @@ globalThis.KitPack=[
        ...hits.slice(0,80).map(h=>'Line '+h.line+', column '+h.column+': '+integerLabels[h.issue]+'.'),
        ...(hits.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
        'JavaScript Number import only; spreadsheet conversion and already lost digits cannot be verified.'].join('\n');
+     const positions=collisions.slice(0,20).flatMap((pair,i)=>pair.map((h,k)=>({
+       field:'doc',line:h.line,from:h.at,to:h.end,
+       label:'Pair '+(i+1)+(k?' B':' A')+' · '+position(h)
+     })));
+     return {text,positions,summary:''};
    },
    reviewCsv({doc}){
      return ['line,column_utf16,character_utf16,issue_code',...integerReview(doc).hits.map(h=>[h.line,h.column,h.at+1,h.issue].join(','))].join('\r\n')+'\r\n';
