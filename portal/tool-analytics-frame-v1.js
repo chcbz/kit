@@ -314,6 +314,8 @@
       push('js', new Date());
       push('config', stream, { send_page_view:false, page_location:route, page_referrer:'',
         page_title:id, cookie_domain:'metrics.chcbz.net', cookie_prefix:'kit_tools',
+        // Project the existing verified label into acquisition reports; never forward the referrer.
+        ...(githubEntry ? {campaign_source:'github_origin',campaign_medium:'referral',campaign_name:'kit_external'} : {}),
         allow_google_signals:false, allow_ad_personalization_signals:false });
       const script = document.createElement('script');
       script.async = true;
