@@ -170,6 +170,32 @@
     return '\uFEFF'+[['swatch_row','name','cyan_percent','magenta_percent','yellow_percent','black_percent','total_percent','limit_percent','over_by_points'],
       ...rows.map(r=>[r.row,r.name,...[...r.values,r.sum,r.cap,r.over].map(inkNumber)])].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
   };
+  function sheetPlan(x){
+    const width=sheetMicros(x,'sheetW',true),height=sheetMicros(x,'sheetH',true),margin=sheetMicros(x,'margin');
+    const w=width-2n*margin,h=height-2n*margin,gap=sheetMicros(x,'gap');
+    const a=sheetMicros(x,'itemW',true),b=sheetMicros(x,'itemH',true);
+    need(w>0n&&h>0n,'Margins leave no printable area.');
+    const raw=String(x.pieces??'').trim();
+    need(!raw||(/^\d{1,12}$/.test(raw)&&BigInt(raw)>0n),'Order quantity: use a positive whole number of up to 12 digits.');
+    const order=raw?BigInt(raw):0n;
+    function layout(label,itemW,itemH){
+      const cols=(w+gap)/(itemW+gap),rows=(h+gap)/(itemH+gap);
+      return {label,itemW,itemH,cols,rows,total:cols*rows};
+    }
+    const upright=layout('Upright',a,b),rotated=layout('Rotated',b,a);
+    const preferred=rotated.total>upright.total?rotated:upright;
+    const lines=[upright,rotated].map(r=>r.label+': '+r.cols+' × '+r.rows+' = '+r.total);
+    lines.push('Best uniform yield: '+preferred.total+' per sheet');
+    if(order){
+      lines.push('Order: '+order+' pieces, before setup and spoilage.');
+      for(const {label,total} of [upright,rotated]){
+        if(!total){lines.push(label+': no fit.');continue;}
+        const sheets=(order+total-1n)/total,unused=sheets*total-order;
+        lines.push(label+': '+sheets+(sheets===1n?' sheet':' sheets')+'; last sheet uses '+(total-unused)+' of '+total+'; unused positions: '+unused+'.');
+      }
+    }
+    return {width,height,margin,gap,preferred,order,text:lines.join('\n')};
+  }
   globalThis.KitPack = [
     entry('asymmetric-bleed-artboard','Asymmetric bleed artboard','四边出血画板','Enter trim size and four bleed allowances in mm. Both trim corners use artboard coordinates: X from the left, Y from the top. No crop marks or safe zone.','输入成品尺寸及四边出血毫米数，得到画板和裁切框左上、右下位置；X 从画板左边向右，Y 从上边向下。不含裁切标记或安全区。',
       [num('w','Trim width (mm)',210),num('h','Trim height (mm)',297),num('left','Left bleed (mm)',3),num('right','Right bleed (mm)',5),num('top','Top bleed (mm)',4),num('bottom','Bottom bleed (mm)',3)],x=>{
@@ -178,14 +204,7 @@
       return 'Artboard: '+d(w+l+r)+' × '+d(h+t+b)+' mm\nTrim origin from artboard top left: ('+d(l)+', '+d(t)+') mm\nBottom-right trim corner (X from left, Y from top): ('+d(l+w)+', '+d(t+h)+') mm';
     },'Artboard: 218 × 304 mm\nTrim origin from artboard top left: (3, 4) mm\nBottom-right trim corner (X from left, Y from top): (213, 301) mm'),
     entry('rectangular-sheet-imposition','Cut-sheet layout comparison','矩形单张纸拼版','Compare upright vs 90° sheet layouts using finished item footprint, trim gutters and edge margin (mm). One orientation per sheet, no mixed nesting.','按单件占位、间隙及边距比较正放和旋转后的拼版数；不混排，出血须已计入占位。',
-      [num('sheetW','Sheet width (mm)',450),num('sheetH','Sheet height (mm)',320),num('itemW','Item width including bleed (mm)',95),num('itemH','Item height including bleed (mm)',60),num('gap','Gutter (mm)',3),num('margin','Margin on each edge (mm)',10)],x=>{
-      const m=sheetMicros(x,'margin'),w=sheetMicros(x,'sheetW',true)-2n*m,h=sheetMicros(x,'sheetH',true)-2n*m;
-      const a=sheetMicros(x,'itemW',true),b=sheetMicros(x,'itemH',true),g=sheetMicros(x,'gap');
-      need(w>0n&&h>0n,'Margins leave no printable area.');
-      const layout=(i,j)=>[(w+g)/(i+g),(h+g)/(j+g)];
-      const u=layout(a,b),r=layout(b,a),up=u[0]*u[1],rot=r[0]*r[1];
-      return 'Upright: '+u.join(' × ')+' = '+up+'\nRotated: '+r.join(' × ')+' = '+rot+'\nBest uniform yield: '+(up>rot?up:rot)+' per sheet';
-    },'Upright: 4 × 4 = 16\nRotated: 6 × 3 = 18\nBest uniform yield: 18 per sheet'),
+      [num('sheetW','Sheet width (mm)',450),num('sheetH','Sheet height (mm)',320),num('itemW','Item width including bleed (mm)',95),num('itemH','Item height including bleed (mm)',60),num('gap','Gutter (mm)',3),num('margin','Margin on each edge (mm)',10),txt('pieces','Order quantity in pieces (optional)','')],x=>sheetPlan(x).text,'Upright: 4 × 4 = 16\nRotated: 6 × 3 = 18\nBest uniform yield: 18 per sheet'),
     entry('label-pitch-drift','Label registration drift','标签累积偏差校正','Enter signed offsets at first/last label centres (mm) and current pitch. Positive means printed too far down. For linear drift only; verify a test sheet.','用首末标签中心的上下偏差估计节距和首标修正；只适用于线性漂移，须打样复查。',
       [num('labels','Labels measured, inclusive',11),num('pitch','Current centre-to-centre pitch (mm)',32),num('first','First printed offset (mm, + down)',0.4),num('last','Last printed offset (mm, + down)',2.4)],x=>{
       const n=val(x,'labels',2,10000,true),p=pos(x,'pitch'),f=val(x,'first',-1000,1000),l=val(x,'last',-1000,1000),d=(l-f)/(n-1);
@@ -536,6 +555,10 @@
        return 'Step: '+fmt(360/views,3)+'°\nViews: '+angles.map(v=>fmt(v,2)+'°').join(', ')+'\nOne loop: '+fmt(views/fps,3)+' s';
       },'Step: 45°\nViews: 0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°\nOne loop: 0.667 s')
   ];
+  const cutSheet=KitPack.find(x=>x.id==='rectangular-sheet-imposition');
+  cutSheet.plan=sheetPlan;
+  cutSheet.quickDemos={hundredPieces:{pieces:'100'}};
+  cutSheet.isFictionalRun=x=>cutSheet.fields.every(([k,,v])=>Number(x[k])===Number(k==='pieces'?100:v));
   KitPack.find(x=>x.id==='gallery-row-layout').reviewCsv=x=>[
     'frame,width_mm,left_from_wall_start_mm,centre_from_wall_start_mm,right_from_wall_start_mm,review_notes',
     ...galleryRowPlan(x).frames.map(row=>row.join(','))

@@ -36,3 +36,16 @@ test('cut-sheet reports independent axis capacity even when the complete yield i
  assert.equal(sheet.run({...x,itemW:500,itemH:400}),
   'Upright: 0 × 0 = 0\nRotated: 1 × 0 = 0\nBest uniform yield: 0 per sheet');
 });
+test('order counts use ceilings, not rounded sheet yields, for each orientation',()=>{
+ const x=Object.fromEntries(sheet.fields.map(([key,,value])=>[key,value]));
+ const plan=pieces=>sheet.plan({...x,pieces});
+ assert.equal(plan('100').preferred.label,'Rotated');
+ assert.match(plan('100').text,/Upright: 7 sheets; last sheet uses 4 of 16; unused positions: 12\./);
+ assert.match(plan('100').text,/Rotated: 6 sheets; last sheet uses 10 of 18; unused positions: 8\./);
+ assert.match(plan('18').text,/Rotated: 1 sheet; last sheet uses 18 of 18; unused positions: 0\./);
+ assert.equal(sheet.isFictionalRun({...x,pieces:'100'}),true);
+ assert.equal(sheet.isFictionalRun({...x,pieces:'101'}),false);
+ for(const pieces of ['0','1.2','-3','1234567890123','1e6'])assert.throws(()=>plan(pieces),/Order quantity/);
+ assert.match(sheet.run({...x,itemW:'500',itemH:'400',pieces:'100'}),/Upright: no fit.\nRotated: no fit./);
+ assert.equal(sheet.plan({...x,itemW:60,itemH:60}).preferred.label,'Upright');
+});
