@@ -22,12 +22,13 @@
       const candidates=children(item,'enclosure');
       if(candidates.length>1)return '!';
       const url=candidates[0]?.getAttribute('url')||'';
-      return url?(/[\r\n]/.test(url)?'invalid-url':url):'-';
+      return url?(url==='!'||url==='-'||/[\r\n]/.test(url)?'invalid-url':url):'-';
     }).join('\n');
   }
   picker.addEventListener('change',async()=>{
     const file=picker.files[0];
     if(!file)return;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
     const version=++generation;
     picker.value='';
     status.textContent='Reading RSS locally…';

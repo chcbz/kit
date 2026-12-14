@@ -141,21 +141,23 @@ function rangeCapture(value){
   if(!trailer)return {range:capture(text,'Range GET')};
   return {range:capture(text.slice(0,trailer.index),'Range GET'),body:trailer[1],exit:Number(trailer[2])};
 }
-function enclosureInventory(value){
+function enclosureInventory(value,csv=false){
   const text=String(value??'').replace(/^\uFEFF/,'').replace(/(?:\r?\n)+$/,'');
   need(text.length<=120000,'Use at most 120,000 characters.');
   const lines=text.split(/\r?\n/);
   need(lines.length<=1500&&text,'Use 1–1,500 rows, one row per RSS item.');
-  const matches=new Map(),linesOut=[];
+  const matches=new Map(),linesOut=[],findings=[];
   lines.forEach((url,i)=>{
     const n=i+1;
     if(url==='-'||url==='!'){
+      findings.push([n,url==='-'?'missing_url':'multiple_enclosures','']);
       linesOut.push('Item '+n+': '+(url==='-'?'missing enclosure URL.':'multiple enclosures; not compared.'));
       return;
     }
     let parsed;
     try{parsed=new URL(url);}catch{}
     if(!/^https?:\/\//i.test(url)||/[\s\u0000-\u001f\u007f\\]/u.test(url)||!parsed?.hostname||parsed.username||parsed.password){
+      findings.push([n,'invalid_url','']);
       linesOut.push('Item '+n+': expected a public HTTP(S) enclosure URL; not compared.');
       return;
     }
@@ -163,6 +165,10 @@ function enclosureInventory(value){
     matches.get(url).push(n);
   });
   const duplicates=[...matches.values()].filter(group=>group.length>1);
+  if(csv){
+    for(const group of duplicates)for(const item of group)findings.push([item,'repeated_url',group[0]]);
+    return 'item,finding,first_item_in_group\r\n'+findings.sort((a,b)=>a[0]-b[0]).map(row=>row.join(',')+'\r\n').join('');
+  }
   return ['Items read: '+lines.length+'. Exact repeated URL groups: '+duplicates.length+'.',
     ...duplicates.map(group=>'Same URL: items '+group.join(', ')+'.'),...linesOut,
     'Matches use exact URL text; redirects and audio contents were not checked.'].join('\n');
@@ -433,6 +439,7 @@ globalThis.KitPack=[
     evidence:[apple,rss+'#ltenclosuregtSubelementOfLtitemgt'],
     fields:[field('src','Decoded enclosure URLs in RSS order (one per line)','https://audio.example/ep-001.mp3\nhttps://audio.example/ep-002.mp3\nhttps://audio.example/ep-001.mp3','area')],
     run:({src})=>enclosureInventory(src),
+    reviewCsv:({src})=>enclosureInventory(src,true),
     expected:'Items read: 3. Exact repeated URL groups: 1.\nSame URL: items 1, 3.\nMatches use exact URL text; redirects and audio contents were not checked.'},
   {id:enclosureHealthId,title:'Podcast RSS missing enclosure attributes check',zh:'播客 RSS 音频 enclosure 缺失字段检查',
     desc:'Find episodes missing enclosure URL, byte length or MIME type, or declaring more than one enclosure. Open a saved RSS locally and export item positions and codes, not source values.',

@@ -4043,3 +4043,12 @@ test('SQLite order warning needs a complete one-to-one name mapping and reads be
  const meta=[{cid:2,name:'Sku',hidden:0},{cid:1,name:'total',hidden:3},{cid:0,name:'price',hidden:0}];
  assert.match(run(id,{data:'SKU,price',columns:JSON.stringify(meta)}),/Order warning/);
 });
+
+test('enclosure findings CSV groups interleaved copies without exporting private values',()=>{
+  const tool=tools.get('podcast-rss-duplicate-enclosure-urls');
+  const a='https://example.org/a?secret=1',b=a+'2',header='item,finding,first_item_in_group\r\n';
+  assert.equal(tool.reviewCsv({src:[a,b,'-',a,'!',b,'=secret',a].join('\n')}),header+
+    '1,repeated_url,1\r\n2,repeated_url,2\r\n3,missing_url,\r\n4,repeated_url,1\r\n5,multiple_enclosures,\r\n6,repeated_url,2\r\n7,invalid_url,\r\n8,repeated_url,1\r\n');
+  assert.equal(tool.reviewCsv({src:a+'\n'+b}),header);
+  assert.throws(()=>tool.reviewCsv({src:(a+'\n').repeat(1501)}),/1,500/);
+});
