@@ -177,6 +177,16 @@ function widthReview({data,delimiter,wanted}){
   return {total:rows.length,expected,findings,allSingle:rows.every(row=>row.fields===1)};
 }
 const lineLocatorChars=1000000, lineLocatorRecords=50000;
+function recordAtPhysicalLine(rows,line){
+  // Records are in ascending physical order, with no overlapping spans.
+  let lo=0,hi=rows.length;
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(rows[mid].end<line)lo=mid+1;
+    else hi=mid;
+  }
+  return lo<rows.length&&rows[lo].start<=line?lo:-1;
+}
 function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const raw=String(data??''),mode=String(delimiter??'');
   if(raw.includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
@@ -190,7 +200,10 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   // Go encoding/csv ErrFieldCount identifies the physical start of the record.
   const goWidth=/^record on line ([0-9]{1,7}): wrong number of fields$/.exec(lookup);
   const compare=pair||diagnostic||fastCsv;
-  const queries=goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
+  // An EOF tokenization diagnostic is a request to inspect the quoting,
+  // not a one-based lookup. A multiline field can put the opener on a later line.
+  const eof=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?EOF inside string starting at row [0-9]{1,12}\.?$/i.test(lookup);
+  const queries=eof?[]:goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
     lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
   const positions=queries.map(query=>{
@@ -213,6 +226,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
       {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
   }catch(error){
+    if(eof&&error.csvSyntaxPosition)error.message='Checked CSV quoting independently of the pandas row number. '+error.message;
     if(offset&&error.csvSyntaxPosition)error.message='In the excerpt: '+error.message;
     throw error;
   }
@@ -220,7 +234,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   if(headerExcluded&&a[0]?.blankLine)throw Error('Header-relative lookups require the header in source record 1, not a leading blank line.');
   const nonblank=positions.some(([kind])=>kind==='nonblank-data')?a.flatMap((row,i)=>i>0&&!row.blankLine?[i]:[]):[];
   const results=positions.map(([kind,n])=>{
-    const i=kind==='record'?n-1:kind==='data'?n:kind==='nonblank-data'?(nonblank[n-1]??-1):a.findIndex(x=>n-offset>=x.start&&n-offset<=x.end);
+    const i=kind==='record'?n-1:kind==='data'?n:kind==='nonblank-data'?(nonblank[n-1]??-1):recordAtPhysicalLine(a,n-offset);
     return {kind,n,record:i+1,row:a[i]};
   });
   const blanks=a.reduce((n,row)=>n+Number(row.blankLine),0);
@@ -233,9 +247,11 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     ' Physical lines: '+(a.at(-1)?.end??0)+'; records spanning multiple lines: '+multiline+'.'+
     (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'')+
     (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
-  return {results,summary,hasDirective:layout.lineOffset===1,offset};
+  return {results,summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. The pandas row number was not used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
 }
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
+const pandasEofSample='id,note,status\n1,"top\nbottom",done\n2,"left\nright","open\n3,done,ok';
+const pandasEofFixed=pandasEofSample.replace('"open\n','"open"\n');
 const copyEndSample='day,notes\n1,"top\nbottom"\n2,"done\nlate",extra';
 const lineLocatorSample='day,notes\n1,"top\nbottom"\n2,done';
 const offsetLocatorSample='2401,plain row\n2402,another row\n2403,"note starts here\ndiagnostic line inside the note\nnote ends here"\n2406,following row';
@@ -2929,6 +2945,7 @@ globalThis.KitPack=[
      if(text.length>lineLocatorChars)throw Error('Choose a CSV file or excerpt of at most 1,000,000 characters.');
      // Parse at Run so the user can choose the delimiter after opening the file.
    },
+   eofFixture:pandasEofSample,eofFixed:pandasEofFixed,
    messageFixture:messageLocatorSample,rustFixture:rustLocatorSample,excelSeparatorFixture:lineLocatorExcelSample,
    syntaxFixture:'id,notes\n1,"Fictional\nsecond line"x\n2,ready',
    quickDemos:{
@@ -2943,7 +2960,7 @@ globalThis.KitPack=[
      pipeDirective:{data:lineLocatorPipeSample,where:'line=1,data=1,line=4,record=3',delimiter:'excel-pipe',firstOriginalLine:''},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,copyEndSample,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,pandasEofSample,pandasEofFixed,copyEndSample,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
