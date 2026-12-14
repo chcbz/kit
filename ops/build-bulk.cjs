@@ -693,6 +693,9 @@ function publicCopy(t){
 function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
+  const notesFeed=t.id==='ttml-media-frame-multiplier-readback'?'caption-field-notes':
+    ['mp4-elst-leading-empty-edit-review','protobuf-wire-field-key-readback'].includes(t.id)?'field-notes':null;
+  const notesTitle=notesFeed==='caption-field-notes'?'Kit Field Notes: Caption Delivery':'Kit Field Notes';
   const preview={
     'pcb-placement-coordinate-readback':['KiCad pick-and-place CSV comparison: position and rotation','Compare two KiCad placement CSV files in mm. Flag X/Y shifts, rotation changes and side mismatches using your tolerances. Use the same origin for both files.'],
     'iiif-image-output-limit-check':['IIIF image size checker: maxWidth, maxHeight and maxArea','Check output dimensions against IIIF Image API 3 limits. Open a saved info.json or enter limits manually to see which dimension or pixel count is too large.'],
@@ -2652,7 +2655,7 @@ print(len(ids))</code></pre>
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'${measured.has(t.id)?"; frame-src https://metrics.chcbz.net":''}${pdfIntent||pdfBoxes||pdfScan||t.id==='pdf-page-trim-origin-outliers'||t.id==='pdf-proof-final-trim-bleed-review'||t.id==='pdf-page-label-catalog-readback'?"; worker-src 'self'":''}">
 <title>${t.id==='protobuf-wire-field-key-readback'?'Protobuf tag decoder: field number and wire type from hex':lrc?'LRC to SRT Converter':t.id==='ttml-media-frame-multiplier-readback'?'TTML frameRateMultiplier calculator: 23.976 and 29.97 fps':previewTitle} · Kit</title><meta name="description" content="${t.id==='protobuf-wire-field-key-readback'?'Decode a Protobuf field key in hex. See how each varint byte contributes to the tag, then split it into a field number and wire type. Runs locally.':t.id==='ttml-media-frame-multiplier-readback'?'Calculate the exact TTML frame rate from ttp:frameRate and frameRateMultiplier. Compare frame offsets with clock times and see drift when 1000 1001 is ignored.':previewDescription}"><link rel="canonical" href="${url}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="${url}">
+${notesFeed?`<link rel="alternate" type="application/rss+xml" title="${notesTitle}" href="https://kit.chcbz.net/invitations/${notesFeed}.rss">`:''}<meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${previewTitle} · Kit"><meta property="og:description" content="${previewDescription}">
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${e(card?.alt||'Kit / CHCBZ browser tools for commerce, print and media delivery')}">
@@ -2989,7 +2992,7 @@ ${medusaNotes}
 ${t.freeDiscovery?'<p>Public references: '+t.evidence.map((url,i)=>'<a href="'+e(url)+'">Source '+(i+1)+'</a>').join(' · ')+'</p>':''}
 ${mosaicWorkflow}${followupHTML}${t.id==='csv-composite-key-integer-collision'?'<section id="catalog-order-test" class="board"><h2>Why does reversing the CSV change the winning title?</h2><p>Try the fictional <code>00105</code> + <code>front.jpg</code> group. For title and alt text separately, take the first nonempty store value, then fall back to the supplier. This demo never uses your inputs.</p><fieldset hidden><legend>Compare order within one priority</legend><label><input type="checkbox" id="catalog-extra"> Add a second store title: Travel mug</label><label><input type="checkbox" id="catalog-reverse"> Reverse row order</label><p role="status"></p></fieldset><p>With two different store titles, the first one wins only because of row order. Both store rows lack alt text, so the supplier still supplies Front view. <a href="/collections/commerce/variant-media-and-catalog-prices.html#catalog-order-python">Test all six keys in Python</a>.</p></section><script defer src="/collections/commerce/catalog-key-order-v1.js"></script>':''}<nav class="breadcrumbs" aria-label="Breadcrumb"><ol>${trail.map(([name,href],i)=>i===trail.length-1?'<li aria-current="page">'+e(name)+'</li>':'<li><a href="'+e(href)+'">'+e(name)+'</a></li>').join('')}</ol></nav>
 <nav class="more-tools" aria-label="Chinese directory"><a href="/zh${collectionPath}" lang="zh-CN">${e(moreZh)}</a></nav>
-<footer>Inputs stay in this browser. No sign-up. <a href="/privacy.html">Privacy</a></footer></main></body></html>\n`;
+${notesFeed?`<p><a href="/invitations/${notesFeed}.rss">Subscribe to ${notesTitle} (RSS)</a></p>`:''}<footer>Inputs stay in this browser. No sign-up. <a href="/privacy.html">Privacy</a></footer></main></body></html>\n`;
   return {html,exampleFragment};
 }
 const slugs=new Set(), english=new Set(), chinese=new Set(), artifacts=new Map();

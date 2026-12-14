@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>MP4: why removing three seconds of empty edit leaves the media start unchanged</title>
+      <link>https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise</link>
+      <guid>https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise</guid>
+      <pubDate>Mon, 14 Dec 2026 09:03:54 GMT</pubDate>
+      <description>Run both fictional edit lists. The movie timeline shrinks from eight seconds to five. The first media edit still starts 24,000 ticks into a 48,000-tick-per-second track. Compare the two clocks before shifting any captions.</description>
+      <category>Media timing</category>
+    </item>
+    <item>
+      <title>Protobuf: AA 01 and A8 01 identify the same field, not the same wire type</title>
+      <link>https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/#example</link>
+      <guid>https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/#example</guid>
+      <pubDate>Mon, 14 Dec 2026 09:03:54 GMT</pubDate>
+      <description>Run AA 01 and then A8 01. Dividing the decoded tags 170 and 168 by eight gives the same quotient, 21, but the remainders are 2 and 0. Try AA 01 00 to see where the key stops and the length begins.</description>
+      <category>Protocol Buffers</category>
+    </item>
+    <item>
       <title>Why 12 catalog rows should become six, not four or five</title>
       <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-key-priority</link>
       <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-key-priority</guid>

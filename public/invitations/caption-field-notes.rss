@@ -3,9 +3,17 @@
   <channel>
     <title>Kit Field Notes: Caption Delivery</title>
     <link>https://kit.chcbz.net/invitations/#caption-field-notes</link>
-    <description>Worked SRT and WebVTT delivery checks for caption editors and video publishers. Fictional files and expected results, without uploads.</description>
+    <description>Worked SRT, WebVTT and TTML delivery checks for caption editors and video publishers. Fictional files and expected results, without uploads.</description>
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>TTML: why 86,400 frames can run 3.6 seconds longer than an hour</title>
+      <link>https://kit.chcbz.net/tools/ttml-media-frame-multiplier-readback/#example</link>
+      <guid>https://kit.chcbz.net/tools/ttml-media-frame-multiplier-readback/#example</guid>
+      <pubDate>Mon, 14 Dec 2026 09:03:54 GMT</pubDate>
+      <description>Choose Compare 86400f at 23.976 fps, then Run. With a nominal rate of 24 and a 1000 1001 multiplier, the frame offset lasts 3,603.6 seconds but the one-hour clock reads 3,600. Repeat at 30 with 108,000 frames. Both comparisons are relative to the time container, not playback timestamps.</description>
+      <category>Caption timing</category>
+    </item>
     <item>
       <title>Why 60 minutes is not a valid SRT minute field</title>
       <link>https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html#srt-clock-range</link>
