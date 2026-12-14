@@ -2453,12 +2453,15 @@ globalThis.KitPack=[
    importerHeaderExample,wordRunHeader,
    excelDirectiveExample:'sep=;\nItem;Item',
    quickDemos:{importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
+     trimBoth:{data:'" city","city "',delimiter:'comma',matching:'trim',observed:''},
+     extraOnly:{data:'city,extra,extra',delimiter:'comma',matching:'exact',observed:''},
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
    isFictionalRun:({data,delimiter,observed,observedDelimiter})=>
      csvSampleMatch(data,'sku|price|price','sku|price|sale_price','sku|"price|USD"|sale_price')||(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
      (delimiter==='comma'&&csvSampleMatch(data,'demo_id,demo_title,demo_quantity'))||
      (delimiter==='tab'&&csvSampleMatch(data,reportTsvHeader,reportTsvExample))||
+     (delimiter==='comma'&&!observed?.trim()&&csvSampleMatch(data,'" city","city "','city,extra,extra'))||
      (delimiter==='comma'&&csvSampleMatch(data,wordRunHeader))||
      (delimiter==='comma'&&csvSampleMatch(data,'Id,,Column 2','Id,,Column 3','Id,,Column 2\n1,first,second','Id,,Column 3\n1,first,second'))||
      (delimiter==='comma'&&importerHeaderMode({delimiter,observedDelimiter})==='comma'&&
