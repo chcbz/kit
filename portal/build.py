@@ -698,7 +698,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-13',
   'https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/':'2026-12-13',
-  'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-13',
+  'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-14',
   'https://kit.chcbz.net/redirect-desk/signoff/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/compare.html':'2026-12-13',

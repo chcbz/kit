@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-aRriNkKPX1Ab8cSf5axvJQBc2oCsObh5VK9vn+mGQT0='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bEVwyEWVpjtI4rDqPqsXzANmfzjv597e6808j+7NzT4='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -51,7 +51,7 @@
 <details id="paste-csv"><summary>Paste CSV text or spreadsheet cells</summary>
 <label for="paste-format">Paste format</label>
 <select id="paste-format" style="max-width:100%;font:inherit"><option value="csv">CSV (commas)</option><option value="tabs">Spreadsheet cells (tabs)</option><option value="semi">CSV (semicolons)</option></select>
-<label for="pasted-map">Redirect map</label><p class="fine" id="paste-help">Include the <code>Redirect from</code> and <code>Redirect to</code> headings. Copying cells from Excel or Google Sheets? Choose <strong>Spreadsheet cells (tabs)</strong>. Keep punctuation inside URLs. Only the pasted text is interpreted here; Shopify still expects a comma-separated CSV file.</p>
+<label for="pasted-map">Redirect map</label><p class="fine" id="paste-help">Include the <code>Redirect from</code> and <code>Redirect to</code> headings. Copying cells from Excel or Google Sheets? Choose <strong>Spreadsheet cells (tabs)</strong>. If you leave Commas selected, the checker offers a one-click retry for recognized tab or semicolon headers. Keep punctuation inside URLs. Only the pasted text is interpreted here; Shopify still expects a comma-separated CSV file.</p>
 <textarea id="pasted-map" rows="6" autocomplete="off" spellcheck="false" aria-describedby="paste-help"></textarea>
 <button id="check-pasted" type="button" disabled>Check pasted map</button></details>
 <p role="alert" id="notice" tabindex="-1"></p>
@@ -349,7 +349,8 @@ const format=el('paste-format');
 pasted.oninput=format.onchange=()=>{if(fromPaste)reset();updatePaste();};
 window.addEventListener('pageshow',updatePaste);
 updatePaste();
-checkPasted.onclick=event=>{
+checkPasted.onclick=checkPaste;
+function checkPaste(event){
   const input=pasted.value;
   if(!input.trim())return;
   reset();fromPaste=true;el('file').value='';
@@ -364,7 +365,18 @@ checkPasted.onclick=event=>{
     if(!example&&event.isTrusted)document.querySelector('main[data-kit-id="redirect-check"]').dispatchEvent(new Event('kit:real-tool-run'));
   }catch(e){
     const hint={REDIRECT_TAB_HEADER:'Spreadsheet cells (tabs)',REDIRECT_SEMICOLON_HEADER:'CSV (semicolons)'}[e.code];
-    if(hint)e.message='Choose “'+hint+'” in Paste format and check again. Do not replace punctuation inside URLs.';
+    if(hint&&format.value==='csv'){
+      const sep=e.code==='REDIRECT_TAB_HEADER'?'tabs':'semi';
+      e.message='The pasted headers use '+(sep==='tabs'?'tabs':'semicolons')+'. Retry without changing punctuation inside URLs. Export a comma CSV for Shopify.';
+      retryFile.textContent='Retry paste: '+hint;
+      retryFile.hidden=false;
+      const id=turn;
+      retryFile.onclick=click=>{
+        if(id!==turn||pasted.value!==input||format.value!=='csv')return;
+        format.value=sep;
+        checkPaste(click);
+      };
+    }
     showError(e);
   }
 };
