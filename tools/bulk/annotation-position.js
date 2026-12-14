@@ -5,8 +5,9 @@
   const form=el('tool-form'),source=el('f-source'),start=el('f-start'),end=el('f-end');
   const use=el('position-use'),highlight=el('position-highlight'),json=el('position-json'),box=el('position-result');
   if(!tool?.selection||!use||!highlight)return;
+  const status=el('position-quote-status'),quote=el('f-quote');
   let snapshot;
-  function reset(){snapshot=null;box.hidden=true;json.value='';}
+  function reset(){snapshot=null;status.hidden=true;status.textContent='';box.hidden=true;json.value='';}
   form.addEventListener('input',reset);
   document.addEventListener('kit:example-loaded',reset,true);
   use.disabled=false;
@@ -24,6 +25,10 @@
     reset();
     if(el('tool-result').hidden)return;
     snapshot=tool.selection({source:source.value,start:start.value,end:end.value});
+    if(quote.value){
+      status.textContent=tool.compareQuote(source.value,snapshot.from,snapshot.to,quote.value);
+      status.hidden=false;
+    }
     json.value=JSON.stringify({type:'TextPositionSelector',start:snapshot.i,end:snapshot.j});
     box.hidden=false;
   });

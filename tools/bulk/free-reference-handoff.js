@@ -150,7 +150,24 @@ globalThis.KitPack=[
   expected:'Exact occurrences: 2. Context matches: 1.\nResult: unique.\nCode-point ranges: [28, 32).'},
  {id:'annotation-text-position-selection-readback',title:'Annotation text position selection readback',zh:'文本注释码位区间回读',
   desc:'Read a TextPositionSelector’s inclusive start and exclusive end from already normalized text. Counts Unicode code points, not JavaScript code units, and flags endpoints inside grapheme clusters.',zhDesc:'从已规范化文本按 Unicode 码位读回 TextPositionSelector 的左闭右开区间，提示端点是否切进字素簇。',evidence:[ann+'#text-position-selector',ann+'#text-quote-selector'],
-  fields:[f('source','Prepared plain source text','a😀éz','area'),f('start','Start code-point position','1'),f('end','Exclusive end code-point position','3')],
+  fields:[f('source','Prepared plain source text','a😀éz','area'),f('start','Start code-point position','1'),f('end','Exclusive end code-point position','3'),f('quote','Expected quotation (optional)','','area')],
+  quickDemos:{
+   beforeEdit:{source:'ab cat',start:'3',end:'6',quote:'cat'},
+   afterEdit:{source:'Xab cat',start:'3',end:'6',quote:'cat'},
+   checkedEdit:{source:'Xab cat',start:'4',end:'7',quote:'cat'}
+  },
+  isFictionalRun(values){return Object.values(this.quickDemos).some(d=>Object.keys(d).every(k=>d[k]===values[k]));},
+  compareQuote(source,from,to,quote){
+   const exact=s(quote,'expected quotation',40000,true);
+   if(!exact)return '';
+   if(source.slice(from,to)===exact)return 'Expected quotation: exact match at the entered range.';
+   const first=source.indexOf(exact);
+   const status='Expected quotation: mismatch. ';
+   if(first<0)return status+'No exact occurrence in the prepared source.';
+   if(source.indexOf(exact,first+1)>=0)return status+'Multiple occurrences. Compare the surrounding text before changing the range.';
+   const {start,end}=this.offsets(source,first,first+exact.length);
+   return status+'One occurrence at code points ['+start+', '+end+'). Verify context before changing the range.';
+  },
   offsets(source,from,to){
    const x=s(source,'source');
    if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||from>=to||to>x.length)throw Error('Select some source text first.');
@@ -166,7 +183,8 @@ globalThis.KitPack=[
   run(input){
    const {i,j,from:pre,to:tail}=this.selection(input),x=String(input.source);
    const b=new Set([0,x.length]);for(const seg of new Intl.Segmenter('und',{granularity:'grapheme'}).segment(x))b.add(seg.index);
-   return 'Selected code points: '+(j-i)+'. UTF-16 range: ['+pre+', '+tail+').\nBoth endpoints on grapheme boundaries: '+(b.has(pre)&&b.has(tail)?'yes':'no')+'.\nText: '+readback(x.slice(pre,tail));},
+   const match=this.compareQuote(x,pre,tail,input.quote);
+   return (match?match+'\n':'')+'Selected code points: '+(j-i)+'. UTF-16 range: ['+pre+', '+tail+').\nBoth endpoints on grapheme boundaries: '+(b.has(pre)&&b.has(tail)?'yes':'no')+'.\nText: '+readback(x.slice(pre,tail));},
   expected:'Selected code points: 2. UTF-16 range: [1, 4).\nBoth endpoints on grapheme boundaries: no.\nText: "😀e"'},
  {id:'annotation-data-position-byte-readback',title:'Annotation data position byte readback',zh:'二进制注释字节区间回读',
   desc:'Read a DataPositionSelector against copied hexadecimal bytes. Slices the byte stream without text decoding; limits the displayed preview to 256 bytes.',zhDesc:'用粘贴的十六进制字节核对 DataPositionSelector，截取字节而不解码文本，预览最多 256 字节。',evidence:[ann+'#data-position-selector'],
