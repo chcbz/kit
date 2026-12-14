@@ -204,6 +204,7 @@
   const catalogCheck = id === 'catalog-capture-product-link-review';
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
+    'vod-package-guide':['/collections/media/vod-package-and-color-handoff.html','#byte-ranges','#audio-endpoints','#audio-order','#youtube-chapter-readiness','#black-frame-readback','#mp4-leading-edit','#mp4-media-clock-versus-edit-duration','#mp4-extended-uuid-header','#live-playlist-handoff','#subtitle-segment-coverage','#mpegts-wrap','#subtitle-anchor-alignment','#adjacent-subtitle-segments','#gif-loop-readback'],
     'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#quoted-empty-engines','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#tsv-commas','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html','#scope','#listing','#listing-handoff','#worksheet-template','#worksheet-brief','#choose-guide-format','#delivery-readback','#buyer-download','#listing-ratio-label'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
@@ -476,7 +477,7 @@
       (id === 'printed-qr-url-receipt-coverage-check' && location.hash === '#printed-scan-example') ||
       (id === 'wav-extensible-speaker-mask-readback' && location.hash === '#rear-side-example') ||
       (id === 'git-lfs-release-artifact-readback' && location.hash === '#source-tarball-member') ||
-      (id === 'xlsx-workbook-date-system-readback' && location.hash === '#written-date-declarations') ||
+      (id === 'xlsx-workbook-date-system-readback' && ['#written-date-declarations','#excel-dates-four-years-off'].includes(location.hash)) ||
       (id === 'canvas-imscc-question-bank-inventory' && location.hash === '#bank-inventory-example') ||
       (id === 'csv-saved-mapping-header-review' && location.hash === '#bagisto-example') ||
       (id === 'mp4-pasp-display-aspect-preview' && location.hash === '#square-pasp-example') ||
@@ -534,6 +535,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'vod-package-guide','protobuf-wire-field-key-readback',
     'canonical-header-html-conflict-check','pdf-all-page-bleed-minimum-review',
     'png-physical-placement-size-review','ifc-revision-globalid-inventory-review','xliff20-segment-inline-code-review',
     'parquet-row-group-count-tieout',

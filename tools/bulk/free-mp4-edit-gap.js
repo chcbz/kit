@@ -46,6 +46,7 @@ globalThis.KitPack=[{
  fields:[['movie','Movie timescale from mvhd','1000','text'],['media','Track media timescale from mdhd','48000','text'],['entries','Edit list as TSV',sample,'area']],
  validateTsvFile(_field,text){rows(text);},holdFailedFileInputs:true,
  editGapControl:control,
+ quickDemos:{withGap:{entries:sample},noGap:{entries:control}},
  isFictionalRun({entries,movie,media}){
   if(String(movie).trim()!=='1000'||String(media).trim()!=='48000')return false;
   try{

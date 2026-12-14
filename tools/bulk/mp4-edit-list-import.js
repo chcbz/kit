@@ -30,7 +30,7 @@
   }catch(error){if(step===request)status.textContent=error.message;}
  }
  fields.forEach(field=>field.addEventListener('input',()=>{if(!applying)reset();}));
- el('tool-example').addEventListener('click',reset);
+ picker.closest('main').addEventListener('kit:example-loaded',reset);
  el('tool-clear-example').addEventListener('click',reset);
  el('edit-list-tsv').addEventListener('change',reset);
  chooser.addEventListener('change',selected);

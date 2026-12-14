@@ -20,11 +20,12 @@
 <link rel="canonical" href="https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Media tools","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"Video delivery checks","item":"https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html"}]}</script>
 <link rel="stylesheet" href="/portal-assets/main.css">
-<main>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=vod-clock1"></script>
+<main data-kit-id="vod-package-guide" data-ga4>
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/media/">Media tools</a> › <span aria-current="page">Video delivery checks</span></nav>
   <p><a href="/invitations/">Worked examples</a></p>
   <h1>Check package timing separately from video color tags</h1>
-  <nav aria-label="Jump to a video delivery question"><a href="#byte-ranges">HLS byte offsets</a> · <a href="#mp4-extended-uuid-header">MP4 UUID box size</a> · <a href="#subtitle-segment-coverage">Subtitle cues across segments</a></nav>
+  <nav aria-label="Jump to a video delivery question"><a href="#mp4-media-clock-versus-edit-duration">MP4 edit timing</a> · <a href="#byte-ranges">HLS byte offsets</a> · <a href="#mp4-extended-uuid-header">MP4 UUID box size</a> · <a href="#subtitle-segment-coverage">Subtitle cues across segments</a></nav>
   <p>A valid-looking video report does not check the streaming playlist. A declared playlist duration does not tell you whether the picture is correctly tagged.</p>
   <h2>1. Read one finished HLS media playlist</h2>
   <p>Take the final variant playlist, not the master. In the fictional example the target is 4 s. One duration of 4.490 s rounds to 4 s, and 4.500 s rounds to 5 s under the tool’s half-up rule, so only the second is flagged.</p>
@@ -48,9 +49,16 @@
   <p>Use a fresh log name. Check that decoding finished successfully before reviewing its intervals. <a href="/tools/blackdetect-approved-interval-review/#example">Try the fictional log and download the exceptions CSV</a>. The approved middle portion of one interval splits the remainder into two playback checks. The report preserves original log lines, but omits filenames and log text. No detected interval, or an empty exceptions CSV, does not certify playback.</p>
   <h3 id="mp4-leading-edit">If black appears only at the start on one playback path</h3>
   <p>Before trimming, compare the same bytes via direct playback and your packaged Media Source Extensions path. <a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-movie-file">Read your MP4 or MOV headers locally</a> and choose the same video track. An entry with media time −1 can declare an interval before any media is scheduled; it does not prove a black frame was encoded. <a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise">Try the two edit-list specimens</a>: both start 0.5 seconds into the source track, but only one declares a 3-second movie gap. Record the exact player version and presentation path separately from this declaration.</p>
-  <h3 id="mp4-media-clock-versus-edit-duration">The same media length can have two different edit durations</h3>
+  <h3 id="mp4-media-clock-versus-edit-duration">Why do MP4 mdhd and elst durations differ?</h3>
+  <p><code>mdhd</code> describes media on the track clock. An <code>elst</code> entry uses two clocks: its duration is in movie ticks, but its media start is in track ticks. A media time of −1 means an empty edit, not a negative seek.</p>
+  <ol>
+    <li><strong>Media start:</strong> 24,000 ÷ 48,000 = 0.5 s into the source track.</li>
+    <li><strong>With an empty edit:</strong> (3,000 + 5,000) ÷ 1,000 = 8 s on the movie timeline. Media starts at movie time 3 s.</li>
+    <li><strong>Without it:</strong> 5,000 ÷ 1,000 = 5 s. Media starts at movie time 0 s, still from the same 0.5 s source position.</li>
+  </ol>
+  <p><a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise">Run the gap and no-gap examples</a> without downloading a video.</p>
   <p>In this fictional handoff, both revisions keep the version-0 track media header at <strong>4,320,123 ticks at 48,000 ticks/s</strong>. <a href="/tools/mp4-mdhd-media-duration-review/#example">Open the media-duration sample</a> and select Run: the track declares <strong>90.002562500 s of media</strong> in both revisions. Those fields come from the same track's <code>mdhd</code>; do not divide by the movie timescale from <code>mvhd</code>.</p>
-  <p><a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise">Compare the two edit lists separately</a>. Open either fictional TSV and use movie timescale <strong>1,000</strong> and media timescale <strong>48,000</strong>. Both select 5 seconds starting 0.5 seconds into that media. The list with a leading empty edit declares <strong>8 seconds</strong> on the movie timeline (3 empty + 5 selected); the control declares <strong>5 seconds</strong>. Neither edit changes the declared media duration. This is a comparison of saved declarations, not a claim about visible black frames or the actual player timeline.</p>
+  <p>To reproduce the comparison manually, open either fictional TSV in the edit-list tool and use movie timescale <strong>1,000</strong> and media timescale <strong>48,000</strong>. Both select 5 seconds starting 0.5 seconds into that media. The list with a leading empty edit declares <strong>8 seconds</strong> on the movie timeline (3 empty + 5 selected); the control declares <strong>5 seconds</strong>. Neither edit changes the declared media duration. This is a comparison of saved declarations, not a claim about visible black frames or the actual player timeline.</p>
   <p>To inspect the boxes directly, download the metadata-only <a href="leading-gap.mp4" download>leading-gap MP4</a> and <a href="no-gap.mp4" download>no-gap MP4</a>. Run <code>mp4ff-info -l all:1 leading-gap.mp4</code> and <code>mp4ff-info -l all:1 no-gap.mp4</code> (checked with mp4ff v0.64.0). Compare track 7: <code>mdhd</code> is identical, <code>mvhd</code> and <code>tkhd</code> duration are 8000 vs 5000 movie ticks, and only the first file has the <code>mediaTime=-1</code> edit. These synthetic files contain no playable samples.</p>
   <h3 id="mp4-extended-uuid-header">An extended UUID box has a 32-byte header, not 16</h3>
   <p>In this fictional top-level box, the first size word is <code>1</code>, so the 64-bit size follows the box type. Because the type is <code>uuid</code>, another 16 bytes of user type follow that size. The declared 40 bytes include all 32 header bytes, leaving 8 declared payload bytes.</p>
@@ -79,5 +87,6 @@
   <h2 id="gif-loop-readback">For an animated GIF derivative, check the loop declaration</h2>
   <p>If the same export plays once in one viewer but keeps replaying in another, <a href="/tools/gif-loop-extension-readback/#example">inspect the original GIF’s loop declaration locally</a>. The examples use identical image blocks with no loop extension, a stored zero, or a finite count. If the original already has the intended declaration, test that same file in the receiving app and record the app version. The file check cannot prove how the app will play it.</p>
   <p><a href="gif-loop-playback-troubleshooting.html#isolate-the-change">Use the export-versus-viewer troubleshooting steps and report template</a> when handing the problem to someone else.</p>
+  <p><a href="/privacy.html">Privacy and analytics preferences</a></p>
 </main>
 </html>

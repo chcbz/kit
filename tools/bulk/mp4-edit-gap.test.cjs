@@ -30,3 +30,13 @@ test('both downloadable tables, including BOM and CRLF variants, are not real us
   assert(tool.isFictionalRun({...base,entries:'\uFEFF'+entries.replaceAll('\n','\r\n')+'\r\n'}));
  assert(!tool.isFictionalRun({...base,entries:base.entries.replace('3000','3001')}));
 });
+
+test('gap controls keep the media origin fixed and are not user runs',()=>{
+ for(const [name,ticks] of [['withGap',8000],['noGap',5000]]){
+  const values={...base,...tool.quickDemos[name]};
+  assert(tool.isFictionalRun(values));
+  const report=tool.run(values);
+  assert(report.includes('24000 track ticks = 0.500000000 s into the media'));
+  assert(report.includes('Total declared edit duration: '+ticks+' movie ticks'));
+ }
+});
