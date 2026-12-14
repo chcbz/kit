@@ -1379,7 +1379,7 @@
     "field": "data",
     "sample": "vpAg",
     "steps": [
-      "Copy one four-letter chunk name from the inspected file exactly, preserving the capitalization of every letter.",
+      "Paste up to 100 four-letter chunk names separated by whitespace. Keep the exact case: vpAg and vpAG are different types.",
       "Use the readback to review handling of an unknown chunk, then check its specification separately before editing or copying it."
     ]
   },

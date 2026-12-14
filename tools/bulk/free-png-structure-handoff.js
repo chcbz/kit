@@ -45,7 +45,32 @@ add('png-chunk-byte-span-walk','PNG chunk byte span walk','PNG 块字节区间�
 add('png-single-chunk-crc32-readback','PNG single chunk CRC-32 readback','PNG 单块 CRC-32 核对','Compute PNG CRC-32 over a copied chunk type plus payload, then compare against its stored checksum.','按 PNG 算法计算块名和数据的 CRC-32，与记录值比较。','5CRC-algorithm','Length, chunk name, payload and CRC of one complete chunk (hex)',iend,bytes,a=>{
  if(a.length<12)throw Error('Incomplete chunk.');const d=new DataView(a.buffer),n=d.getUint32(0);if(n>2147483647||n!==a.length-12)throw Error('Length does not match a single chunk.');name(String.fromCharCode(...a.slice(4,8)));const actual=crc(a.subarray(4,n+8)),stored=d.getUint32(n+8);return 'Computed '+hx(actual)+'; stored '+hx(stored)+'. '+(actual===stored?'Match.':'Mismatch.');},'Computed AE426082; stored AE426082. Match.');
 add('png-critical-chunk-order-review','PNG critical chunk order review','PNG 关键块顺序检查','Review the extracted sequence for IHDR and IEND endpoints, required contiguous IDATs, and PLTE position. Does not validate ancillary ordering.','检查 IHDR 和 IEND 首尾、IDAT 连续以及 PLTE 位置，不校验辅助块顺序。','x5-6-chunk-ordering','Array of chunk names in stream order',['IHDR','IDAT','tEXt','IDAT','IEND'],json,x=>{const a=arr(x).map(name),out=[];for(const [k,ok] of [['IHDR',a[0]==='IHDR'],['IEND',a.at(-1)==='IEND']])if(!ok||a.filter(y=>y===k).length!==1)out.push(k+' must appear once at its required endpoint.');const i=a.indexOf('IDAT'),j=a.lastIndexOf('IDAT'),p=a.indexOf('PLTE');if(i<0)out.push('IDAT is absent.');else if(a.slice(i,j+1).some(y=>y!=='IDAT'))out.push('IDAT chunks must be contiguous.');if(p>=0&&(a.lastIndexOf('PLTE')!==p||i>=0&&p>i))out.push('PLTE may appear once, before IDAT.');return findings(out);},'Findings: 1.\nIDAT chunks must be contiguous.');
-add('png-chunk-type-property-bits','PNG chunk name property bits','PNG 块名称属性位读取','Derive critical, public, reserved and safe-to-copy bits from the capitalization of a chunk name. Does not check the chunk registry.','从名称大小写读取关键、公有、保留和可安全复制属性，不查询块注册表。','x5-4-chunk-naming-conventions','Four-letter chunk name','vpAg',x=>name(x.trim()),x=>{const a=[...x].map(c=>c===c.toLowerCase());return (a[0]?'Ancillary':'Critical')+'; '+(a[1]?'private':'public')+'; reserved bit '+Number(a[2])+'; '+(a[3]?'safe':'unsafe')+' to copy if unknown.';},'Ancillary; private; reserved bit 0; safe to copy if unknown.');
+function describeType(type){
+ const [ancillary,privateBit,reserved,copy]=[...type].map(c=>c===c.toLowerCase());
+ const lines=[type+': '+(ancillary?'Ancillary':'Critical')+'; '+(privateBit?'private':'public')+
+  '; reserved bit '+Number(reserved)+'; safe-to-copy bit '+Number(copy)+'.'];
+ if(reserved)lines.push('Nonconforming in PNG 3: the third letter must be uppercase.');
+ if(!ancillary){
+  if(copy)lines.push('Invalid critical type: the fourth letter must be uppercase.');
+  lines.push('If unrecognized, a PNG editor must stop. Do not copy or discard it and continue.');
+ }else if(!reserved){
+  lines.push(copy?'If unknown, it may be copied even after critical edits. Preserve ordering rules.':
+   'If unknown, do not copy after critical edits. Ancillary-only edits permit copying.');
+ }
+ return lines.join('\n');
+}
+function typeReport(text){
+ const types=text.trim().split(/\s+/);
+ if(types.length>100)throw Error('Use up to 100 chunk names.');
+ return types.map((t,i)=>{
+  if(!/^[A-Za-z]{4}$/.test(t))throw Error('Name '+(i+1)+': use four ASCII letters, preserving case.');
+  return describeType(t);
+ }).join('\n\n');
+}
+add('png-chunk-type-property-bits','PNG chunk name property bits','PNG 块名称属性位读取','Decode PNG chunk names and check what an editor should do if a type is unknown. No registry lookup or file validation.','按名称大小写解读 PNG 块类型和编辑规则，不查询注册表或验证文件。','x5-4-chunk-naming-conventions','Chunk names (four ASCII letters each, separated by spaces or new lines)','vpAg',x=>x,typeReport,describeType('vpAg'));
+const typeTool=pack.at(-1);
+typeTool.quickDemos={chunkFlags:{data:'vpAg\nvpAG\nVpAg\nVpaG'}};
+typeTool.isFictionalRun=({data})=>['vpAg','vpAg vpAG VpAg VpaG'].includes(String(data).trim().split(/\s+/).join(' '));
 add('png-noninterlaced-filtered-byte-budget','PNG non-interlaced filtered byte budget','PNG 非交错过滤后字节量','Compute uncompressed scanline storage including packed samples and the filter marker, for interlace method 0 only.','仅针对非交错图像计算解压后的逐行字节量，包括打包样本和过滤标记。','7Filtering','Object with width, height, color type and bits per sample',{width:13,height:2,type:0,bits:1},json,x=>{const n=BigInt(layout(x)),w=BigInt(int(x.width,2147483647,1)),h=BigInt(int(x.height,2147483647,1)),row=(w*n+7n)/8n;return 'Pixel bytes per row: '+row+'. Filtered bytes per row: '+(row+1n)+'. Total: '+(row+1n)*h+'.';},'Pixel bytes per row: 2. Filtered bytes per row: 3. Total: 6.');
 add('png-adam7-pass-coverage-review','PNG Adam7 pass coverage review','PNG Adam7 各遍尺寸核对','Compute pass dimensions and filtered byte totals using the seven Adam7 grids. Empty passes have no scanlines.','按七个 Adam7 网格计算各遍尺寸与过滤后字节量，空遍无扫描行。','x8-1-interlace-methods','Object with width, height, type and bits (interlaced PNG)',{width:2,height:2,type:0,bits:8},json,x=>{const b=BigInt(layout(x)),w=int(x.width,2147483647,1),h=int(x.height,2147483647,1),steps=[[0,0,8,8],[4,0,8,8],[0,4,4,8],[2,0,4,4],[0,2,2,4],[1,0,2,2],[0,1,1,2]];let total=0n;const out=steps.map(([ox,oy,sx,sy],i)=>{const a=Math.max(0,Math.ceil((w-ox)/sx)),z=Math.max(0,Math.ceil((h-oy)/sy)),n=a&&z?((BigInt(a)*b+7n)/8n+1n)*BigInt(z):0n;total+=n;return 'Pass '+(i+1)+': '+(n?a+'x'+z+', '+n+' bytes.':'empty.');});return out.join('\n')+'\nTotal: '+total+' bytes.';},'Pass 1: 1x1, 2 bytes.\nPass 2: empty.\nPass 3: empty.\nPass 4: empty.\nPass 5: empty.\nPass 6: 1x1, 2 bytes.\nPass 7: 2x1, 3 bytes.\nTotal: 7 bytes.');
 add('png-plte-entry-capacity-review','PNG PLTE entry capacity review','PNG PLTE 调色板容量核对','Compare PLTE payload length with RGB triplets and the indexed bit-depth capacity. Use null when PLTE is absent.','根据 RGB 三元组与索引位深核对 PLTE 数据长度；缺少 PLTE 用 null。','11PLTE','Object with type, bits and PLTE byte length or null',{type:3,bits:2,length:15},json,x=>{layout(x);if(x.length===null)return x.type===3?'Indexed color requires PLTE.':'PLTE is absent and not required.';const n=int(x.length);if(x.type===0||x.type===4)return 'PLTE is not allowed for this color type.';if(n<3||n>768||n%3)return 'PLTE must contain 1 through 256 complete RGB triplets.';const entries=n/3,cap=x.type===3?2**x.bits:256;return entries+' entries; capacity '+cap+'. '+(entries>cap?'Too many entries.':'Fits.');},'5 entries; capacity 4. Too many entries.');
