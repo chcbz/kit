@@ -371,7 +371,7 @@
     "field": "legacy",
     "sample": "31 32 33 34 35 36 37 38 39",
     "steps": [
-      "Copy the original filename bytes and the matching Unicode path body from the same entry as hexadecimal, without re-encoding the displayed name.",
+      "Open a local ZIP or paste the original name bytes and the matching Unicode Path body as hex from the same entry.",
       "Compare both CRC values and inspect the decoded name; stop using the alternate name if the CRC differs or the UTF-8 result needs review."
     ]
   },
