@@ -562,6 +562,13 @@ pack.at(-1).normalizeRawExample=(_key,raw)=>JSON.stringify(
  receivingRows(table(raw,receivingHeader,1)).map(r=>[r.line,r.ordered,r.good,r.damaged])
   .sort(([a],[b])=>a<b?-1:a>b?1:0)
 );
+const receivingTool=pack.at(-1);
+receivingTool.quickDemos={overReceived:{csv:receivingHeader+'\nA,10,9,3\nB,10,10,2'}};
+const overReceivedSample=receivingTool.normalizeRawExample('csv',receivingTool.quickDemos.overReceived.csv);
+receivingTool.isFictionalRun=({csv})=>{
+ try{return receivingTool.normalizeRawExample('csv',csv)===overReceivedSample;}
+ catch{return false;}
+};
 const supplierCaseHeader='sku,needed,case_pack';
 function supplierCaseRows(rows){
  return rows.map(([sku,a,b],i)=>{

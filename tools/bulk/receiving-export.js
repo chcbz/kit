@@ -4,7 +4,7 @@
  const tool=globalThis.KitPack?.find(t=>t.id==='purchase-order-receiving');
  const input=el('f-csv');
  if(!input||!tool?.normalizeRawExample)return;
- const samples=new Set([tool.fields[0][2],input.dataset.guideValue].filter(Boolean)
+ const samples=new Set([tool.fields[0][2],input.dataset.guideValue,tool.quickDemos?.overReceived?.csv].filter(Boolean)
   .map(csv=>tool.normalizeRawExample('csv',csv)));
  const summary=el('receiving-shortfall-summary'),preview=el('receiving-shortfall-preview');
  if(summary&&preview&&typeof tool.goodShortfallReview==='function')el('tool-form').addEventListener('submit',()=>{
@@ -16,7 +16,7 @@
    (review.count>review.preview.length?` Showing the first ${review.preview.length} lines; the CSV contains all ${review.count}.`:'');
   for(const row of review.preview){
    const item=document.createElement('li');
-   item.textContent=`Data row ${row.i} · ${row.line}: ${row.goodShortfall} good units short; ${row.missing} physically missing.`;
+   item.textContent=`Data row ${row.i} · ${row.line}: ${row.good} good of ${row.ordered} ordered; ${row.goodShortfall} short on good units. Received ${row.received} including ${row.damaged} damaged; ${row.extra ? row.extra+" extra" : row.missing+" physically missing"}.`;
    preview.append(item);
   }
  });
