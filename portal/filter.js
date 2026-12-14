@@ -289,7 +289,24 @@
    return 'caption-preflight';
   return '';
  }
+ const epubEncoding=q=>/\bmeta element in encoding declaration state\b/.test(q)||
+  /\b(?:epub(?:check)?|xhtml|rsc ?005)\b|电子书/.test(q)&&
+  (/\b(?:meta|http equiv)\b|元标签/.test(q)&&/\b(?:charset|encoding|utf 8|content type)\b|编码声明|字符集/.test(q)||
+   /\btext html charset utf 8\b/.test(q));
  const guideMatches=[
+  ['/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta',
+   'EPUBCheck RSC-005: compare the XHTML encoding declaration before and after repair','EPUBCheck RSC-005：对照 XHTML 编码声明修复前后的电子书（英文）',
+   [],epubEncoding],
+  ['/collections/print/epub-container-and-isbn-handoff.html#xml-characters',
+   'EPUBCheck RSC-016: locate forbidden XML characters','EPUBCheck RSC-016：定位非法 XML 字符（英文）',
+   [],q=>/\brsc ?016\b/.test(q)||/\bepub(?:check)?\b/.test(q)&&/\b(?:forbidden|invalid) xml characters?\b|非法字符|无效字符/.test(q)],
+  ['/collections/print/epub-container-and-isbn-handoff.html#navigation-broken-heading',
+   'EPUBCheck RSC-012: check a TOC target against its chapter heading','EPUBCheck RSC-012：核对目录链接与章节标题（英文）',
+   [],q=>/\brsc ?012\b/.test(q)&&/\b(?:toc|nav|table of contents)\b|目录/.test(q)],
+  ['/collections/media/podcast-migration-missing-episode.html#audio-recheck',
+   'Podcast migration: compare duplicate enclosure URLs before and after repair','播客迁移：对照修复前后的重复音频网址（英文）',
+   [],q=>/\b(?:podcasts?|rss)\b|播客/.test(q)&&/\b(?:duplicate|same|repeated|reused)\b|重复|相同|复用/.test(q)&&
+     /\b(?:enclosures?|audio urls?|audio links?|audio file)\b|音频(?:地址|链接|网址)/.test(q)],
   ["/redirect-desk/sku-audit-guide.html#destination-case-policy", "Compare case-sensitive SKU matching with a NOCASE destination", "核对大小写不同的 SKU 会不会被合并（英文）", ["sku case sensitive", "case insensitive sku", "sku case collision", "sku 大小写冲突", "sku 区分大小写"]],
   ["/collections/media/adr-point-label-handoff.html", "Import three ADR cue points and a line entry into Audacity", "在 Audacity 导入三个 ADR 提示点和一句台词的起点（英文）", ["adr point labels", "adr cue points", "audacity adr markers", "adr 提示点", "audacity 配音标记"]],
   ["/collections/media/pcm-storage-width.html", "Compare packed 24-bit WAV with 32-bit storage", "比较 24 位 WAV 紧凑存储与 32 位容器的体积（英文）", ["packed 24 bit wav", "24 bit wav file size", "24 bit wav in 32 bit", "24 位 wav 文件大小", "24 位音频 32 位容器"]],

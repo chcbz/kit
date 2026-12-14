@@ -338,6 +338,7 @@ def page(lang,selected=None):
  if selected=='print' and (OUT/'tools/svg-import-scale-review/index.html').is_file():
   guides.append(f'<a class="guide" href="/tools/svg-import-scale-review/#svg-90-vs-96"><small>SVG</small><span>{l("Why an SVG viewport imports larger at 90 rather than 96 px/in","排查 SVG 导入变大：90 与 96 像素每英寸（英文）")}</span><b aria-hidden="true">↗</b></a>')
  if selected=='print' and (OUT/'collections/print/epub-container-and-isbn-handoff.html').is_file():
+  guides.append(f'<a class="guide" href="/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta"><small>RSC-005</small><span>{l("Compare two EPUBs with one XHTML encoding declaration error","对照 XHTML 编码声明修复前后的电子书（英文）")}</span><b aria-hidden="true">↗</b></a>')
   guides.append(f'<a class="guide" href="/collections/print/epub-container-and-isbn-handoff.html#xml-characters"><small>RSC-016</small><span>{l("Find an invisible XML character in an EPUB export","定位 EPUB 导出中的不可见非法字符（英文）")}</span><b aria-hidden="true">↗</b></a>')
   guides.append(f'<a class="guide" href="/collections/print/epub-container-and-isbn-handoff.html"><small>EPUB</small><span>{l("Check an EPUB container prefix and assigned ISBN","复核 EPUB 封装开头和分销书号（英文）")}</span><b aria-hidden="true">↗</b></a>')
   guides.append(f'<a class="guide" href="/collections/print/epub-container-and-isbn-handoff.html#navigation-declarations"><small>OPF</small><span>{l("Troubleshoot a missing EPUB table of contents","排查 EPUB 缺目录（英文）")}</span><b aria-hidden="true">↗</b></a>')
