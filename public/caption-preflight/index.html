@@ -85,13 +85,19 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
   <p id="reading-budget" hidden></p>
   <p class="fine">Local preview only. Line endings are shown as line breaks; the source and exports are unchanged.</p>
   <pre id="block-preview-text" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+  <section id="overlap-pair" hidden aria-labelledby="overlap-pair-heading">
+    <h4 id="overlap-pair-heading">Compare the other block</h4>
+    <p id="overlap-window"></p>
+    <p class="fine" id="overlap-source"></p>
+    <pre id="overlap-text" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+  </section>
   <button id="block-portrait" aria-controls="portrait-preview" type="button" hidden>Preview this block in 9:16</button>
   <button id="block-preview-close" type="button">Close block and return to finding</button>
 </section>
 <div class="scroll" id="grid"><table><thead><tr><th>Block / cue</th><th>Start</th><th>Finding</th><th>Details</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="fine" id="block-preview-help" hidden>Select a block number to see the corresponding text on this device. For fast cues, compare the character budget with the time needed at your CPS limit. Repeated cue numbers point to different blocks.</p>
 <p class="fine" id="cap" role="status"></p>
-<p class="fine" id="overlap-report-scope">An overlap finding names one earlier block with the latest end time. It flags the affected cue, but does not list every overlapping pair. <a href="worked-example.html#srt-overlap-report-scope">See how to read overlap findings</a>.</p>
+<p class="fine" id="overlap-report-scope">Select a block number in a Time overlap row to compare both subtitles and their shared time range locally. An overlap finding names one earlier block with the latest end time. It flags the affected cue, but does not list every overlapping pair. <a href="worked-example.html#srt-overlap-report-scope">See how to read overlap findings</a>.</p>
 <div class="controls" id="finding-pages" hidden><button type="button" id="finding-prev">Previous page</button><button type="button" id="finding-next">Next page</button></div>
 <button id="copy-handoff" type="button">Copy handoff summary</button>
 <p class="fine">Summarizes the first 20 flagged blocks, grouped by cue. Includes timestamps, but no subtitle text or filename. Nothing is sent automatically.</p>
@@ -133,4 +139,4 @@ main:has(#results:not([hidden])) :is(#quick-results,#limits-results){display:inl
 <details><summary>Counting rules and limits</summary><p>Counts Unicode code points, including spaces and punctuation inside a line. Ignores outer whitespace, line breaks and plain SRT &lt;i&gt;, &lt;b&gt; and &lt;u&gt; tags. Other markup is counted literally. A long-line finding lists the first five over-limit lines in that cue and tells you how many more there are. If a minimum gap is set, compares each valid cue’s start with the latest preceding end in time order. Exact gaps pass; overlaps are reported separately, without a second gap flag. Frame-based rules and shot changes are not checked. No audio, video, translation, grapheme-specific rules or editorial checks are applied. The CSV omits subtitle text.</p></details>
 <section class="box"><h2>Have a house style sheet?</h2><p>Proposed pilot: US$19 for one reusable QA checklist based on a single English-language SRT delivery spec. Ask about scope before sending anything confidential. No automatic purchase or subtitle correction.</p><p><a href="checklist-sample.html">See a fictional client checklist, with automatic and manual checks separated →</a></p><a href="/inquire/?tool=caption-preflight">Ask about the checklist pilot →</a></section>
 <p><a href="/invitations/caption-field-notes.rss">Follow SRT and WebVTT examples (RSS)</a>. No signup.</p>
-</main><script src="checker.js?v=clock-range1"></script><script src="ui.js?v=srt-drop1"></script></body></html>
+</main><script src="checker.js?v=overlap-pair1"></script><script src="ui.js?v=overlap-pair1"></script></body></html>

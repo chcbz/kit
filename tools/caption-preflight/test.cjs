@@ -2,6 +2,16 @@ const {test} = require('node:test'), a=require('node:assert/strict'),q=require('
 const blk=(id,start,end,text='A')=>[id,start+' --> '+end,text].join('\n');
 const tick=n=>'00:00:'+String(n).padStart(2,'0')+',000';
 const rules=r=>r.rows.map(i=>i.rule);
+test('overlap preview uses physical blocks, not repeated IDs or file adjacency',()=>{
+ const source=[blk(7,tick(3),tick(6),'private-later'),blk(7,tick(2),tick(4),'private-middle'),
+   blk(7,tick(1),tick(5),'private-early')].join('\n\n');
+ const result=q.check(source);
+ const rows=result.rows.filter(r=>r.rule==='Time overlap');
+ a.deepEqual(rows.map(r=>[r.block,r.partnerBlock,r.at,r.pairUntil,r.pairMs,r.sharedMs]),[
+  [1,3,tick(3),tick(5),2000,1000],[2,3,tick(2),tick(4),2000,2000]]);
+ a.doesNotMatch(JSON.stringify(result)+q.report(result)+q.handoff(result),/private-/);
+ a.equal(q.check(q.touchingSample).rows.some(r=>r.partnerBlock),false);
+});
 test('published SRT timing downloads match the built-in examples and findings',()=>{
  const fs=require('node:fs'), path=require('node:path');
  for(const [file,embedded,expected] of [

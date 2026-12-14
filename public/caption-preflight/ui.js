@@ -88,7 +88,18 @@ if(returnToFinding)returnToFinding.onclick=()=>{
   portrait.open=false;
   hideBlockPreview(true);
 };
+function showOverlapPair(row){
+  const section=el('overlap-pair');
+  if(!section)return;
+  const other=row?.partnerBlock && last && CaptionPreflight.inspectBlockSpan(last.source,row.partnerBlock);
+  section.hidden=!other;
+  el('overlap-text').textContent=other?other.text:'';
+  el('overlap-source').textContent=other?'Block '+row.partnerBlock+' · physical '+CaptionPreflight.lineRange(other):'';
+  el('overlap-window').textContent=other?'Blocks '+row.partnerBlock+' and '+row.block+': '+row.at+' to '+row.pairUntil+
+    ' ('+row.pairMs+' ms).'+(row.priorActive>1?' All '+(row.priorActive+1)+' active blocks share '+row.sharedMs+' ms.':''):'';
+}
 function hideBlockPreview(returnFocus=false){
+  showOverlapPair(null);
   if(returnToFinding)returnToFinding.hidden=true;
   if(previewBlock)previewBlock.onclick=null;
   const trigger=blockPreviewTrigger;
@@ -182,6 +193,7 @@ function renderFindings(){
       }
       el('block-preview-title').textContent='Local SRT block '+v.block;
       el('block-preview-text').textContent=block.text;
+      showOverlapPair(v);
       el('block-preview-lines').textContent='Physical '+CaptionPreflight.lineRange(block)+(last.fileEncoding?' in the selected file.':' in the checked text.');
       const reading=v.reading||current.rows.find(item=>item.block===v.block&&item.reading)?.reading;
       const budget=el('reading-budget');

@@ -222,7 +222,7 @@ const CaptionPreflight = (() => {
         throw Error(message+' Use numbered SRT blocks, HH:MM:SS,mmm timecodes, a blank line between cues, and no position settings.');
       }
       const start=ms(times[1]), end=ms(times[2]);
-      const cue = {block:b+1, id, at:times[1], start, end};
+      const cue = {block:b+1, id, at:times[1], until:times[2], start, end};
       const flag=(rule,note)=>rows.push({block:b+1,id,at:cue.at,rule,note});
       if (seen.has(Number(id))) flag('Repeated cue number','Use block number to identify this occurrence.');
       seen.add(Number(id));
@@ -295,6 +295,8 @@ const CaptionPreflight = (() => {
           const sharedMs=ends[0]-cue.start;
           const note='Overlaps block '+latest.block+' (cue '+latest.id+') by '+Math.min(-gap,cue.end-cue.start)+' ms.';
           rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Time overlap',priorActive,sharedMs,
+            partnerBlock:latest.block,pairUntil:latest.end<cue.end?latest.until:cue.until,
+            pairMs:Math.min(latest.end,cue.end)-cue.start,
             note:priorActive>1?note+' '+priorActive+' prior cues still active at this start. These '+(priorActive+1)+' cues overlap for '+sharedMs+' ms.':note});
         }
         else if(gap<minGap) rows.push({block:cue.block,id:cue.id,at:cue.at,rule:'Short cue gap',gapMs:gap,note:gap+' ms after block '+latest.block+' (cue '+latest.id+'); minimum '+minGap+' ms.'});
