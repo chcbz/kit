@@ -55,7 +55,7 @@ globalThis.KitPack=[{
  desc:'Open a local PNG and compare its declared width and height in millimetres with a single-DPI import at scale 1. Unitless metadata never supplies a physical size.',
  zhDesc:'本地打开 PNG，核对横纵元数据声明的毫米尺寸与单 DPI、比例 1 的放置值；无单位不推算绝对尺寸。',
  evidence:['https://www.w3.org/TR/png-3/#11pHYs','https://github.com/storytold/pdfcraft/issues/2061','https://github.com/ImageMagick/ImageMagick/issues/8875'],
- fields:[['capture','Local PNG metadata',rawSample,'area'],['dpi','Optional single DPI at scale 1','254','text']],
+ fields:[['capture','Local PNG metadata',rawSample,'area'],['dpi','Optional single DPI at scale 1','254','text'],['placed','Optional final figure width in mm (e.g. 89 or 183)','','text']],
  offlineInvalidFile:'png-placement-file',
  async readLocal(file,cancel){
   if(file.size<45||file.size>limit)fail('Choose a complete PNG no larger than 32 MiB.');
@@ -69,7 +69,7 @@ globalThis.KitPack=[{
   try{const {width,height,phys}=capture(text);return width===100&&height===100&&
    (phys===null||phys[0]===10000&&phys[1]===5000);}catch{return false;}
  },
- run({capture:text,dpi}){
+ run({capture:text,dpi,placed}){
   const {width,height,phys}=capture(text),entered=String(dpi??'').trim();
   const dpiNumber=Number(entered);
   if(entered&&(!/^\d{1,5}(?:\.\d{1,4})?$/.test(entered)||dpiNumber<=0||dpiNumber>10000))
@@ -88,6 +88,17 @@ globalThis.KitPack=[{
    const guessed=[width*25.4/dpiNumber,height*25.4/dpiNumber];
    out.push('Single-DPI size at scale 1: '+pair(...guessed));
    if(declared)out.push('Single-DPI minus declared (X × Y): '+pair(...guessed.map((v,i)=>v-declared[i])));
+  }
+  const mm=String(placed??'').trim();
+  if(mm){
+   if(!/^\d{1,5}(?:\.\d{1,3})?$/.test(mm)||Number(mm)<=0||Number(mm)>10000)
+    fail('Enter a figure width above 0 and at most 10,000 mm, with up to three decimal places.');
+   // Round the width requirement up before comparing, not the displayed PPI.
+   const microns=Math.round(Number(mm)*1000);
+   const needed=Math.ceil(microns*300/25400);
+   out.push('Final width: '+fmt(Number(mm))+' mm. Effective horizontal resolution: '+fmt(width*25400/microns)+' PPI.',
+    'At 300 PPI: need at least '+needed+' px across; '+(needed>width?'short by '+(needed-width)+' px.':'width meets target.'),
+    'Uses the entire canvas, including blank margins. No cropping or resampling assumed.');
   }
   return [...out,'Metadata and arithmetic only. No pixel decode, physical print, or CAD placement verified.'].join('\n');
  },

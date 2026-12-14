@@ -24,3 +24,12 @@ test('single DPI is optional and labeled as scale-1 prediction',async()=>{
  assert.doesNotMatch(tool.run({capture,dpi:''}),/Single-DPI/);
  assert.throws(()=>tool.run({capture,dpi:'0'}),/positive decimal/);
 });
+test('final column width uses raw pixels, not a rounded PPI or the density tag',()=>{
+ const run=(width,placed,phys=null)=>tool.run({capture:JSON.stringify({width,height:100,phys}),placed});
+ assert.match(run(1051,'89'),/299\.948 PPI\.\nAt 300 PPI: need at least 1052 px across; short by 1 px/);
+ assert.match(run(1052,'89',[10000,5000,0]),/1052 px across; width meets/);
+ assert.match(run(2161,'183',[10000,5000,1]),/2162 px across; short by 1 px/);
+ assert.match(run(300,'25.400'),/300 px across; width meets/);
+ assert.doesNotMatch(run(100,' '),/Final width/);
+ for(const width of ['0','-1','1e2','10.0001','10000.01','NaN'])assert.throws(()=>run(100,width),/figure width/);
+});
