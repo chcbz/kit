@@ -26,6 +26,9 @@
   const input=value.trim();
   const format=formatTerms.get(input.normalize('NFKC').toLowerCase());
   if(format)return format;
+  if(input.length<=180&&input.includes('-->')&&!/^(?:\/|[a-z][a-z0-9+.-]*:\/\/)/i.test(input)&&
+     /\b(?:vtt|webvtt)\b/i.test(input)&&!/[0-9]:[0-9]/.test(input))
+   return normalize(input.replaceAll('-->',' raw arrow '));
   if(!input.startsWith('/')&&!/^[a-z][a-z0-9+.-]*:\/\//i.test(input))return normalize(input);
   // Only compare known tool paths; never navigate to, fetch, or retain the pasted URL.
   const match=/^(?:https:\/\/kit\.chcbz\.net)?(\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+(?:\/|\.html)?)$/i.exec(input.split(/[?#]/,1)[0]);
@@ -166,6 +169,9 @@
   /\b(?:9 16|vertical|portrait|shorts|reels|tiktok)\b|竖屏|短视频/.test(q)&&
   /\b(?:safe zones?|safe areas?|preview|obscured|hidden behind|covered by|bottom controls)\b|安全区|遮挡|挡住|预览/.test(q)&&
   !/\b(?:vtt|webvtt|ffmpeg|burn in|embed|export|download)\b|烧录|压制|导出/.test(q);
+ const vttArrow=q=>q.length<=200&&/\b(?:vtt|webvtt)\b/.test(q)&&
+  /\barrows?\b|箭头/.test(q)&&/\b(?:raw|literal|escape|escaping|text|dialogue|payload|truncated|disappears)\b|正文|文字|对白|转义|原始|截断/.test(q)&&
+  !/\b(?:srt|convert|position|timestamp|keyboard|keys?)\b|转换|时间戳|按键/.test(q);
  const vttFormat=q=>/\b(?:webvtt|vtt)\b/.test(q);
  const invalidCue=q=>timedText(q)&&!vttFormat(q)&&invalidCueTimes(q);
  const invalidCueTimes=q=>
@@ -201,6 +207,7 @@
   return '';
  }
  function taskPath(q){
+  if(vttArrow(q))return 'tools/webvtt-cue-payload-arrow-review';
   const parquet=parquetTask(q);
   if(parquet)return 'tools/parquet-'+parquet;
   if(q.length<=240){
@@ -413,6 +420,8 @@
   ['/caption-preflight/utf8/#thai-srt',
    'Preview Windows-874 Thai subtitles before converting to UTF-8','预览 Windows-874 泰文字幕并转为 UTF-8（英文）',
    ['windows 874 srt','windows 874 thai subtitles','cp874 srt','thai srt to utf 8','泰文字幕转 utf 8','windows 874 字幕','泰语字幕转码']],
+  ['/caption-preflight/webvtt-for-html-video.html#literal-timing-arrow',
+   'WebVTT: keep the timing arrow, escape the one in dialogue','WebVTT：保留时间轴箭头，转义对白中的箭头（英文）',[],vttArrow],
   ['/caption-preflight/webvtt-for-html-video.html#webvtt-italic-tags',
    'Why WebVTT shows literal tags instead of italics','检查 WebVTT 字幕为何显示斜体标签（英文）',
    ['subtitles show tags instead of italics','webvtt tags shown instead of formatting','webvtt italic tags','webvtt escaped italics','webvtt shows html tags','webvtt literal tags','字幕显示斜体标签','webvtt 标签显示在字幕里','webvtt 斜体标签','字幕显示 html 标签']],
@@ -643,7 +652,7 @@
  let lastGuideQuery=null,lastGuideInput='',lastBaseRSyntax=false,guideCount=0;
  function showRelatedGuides(query,raw){
   const textSearch=query&&!query.startsWith('/')&&query!=='!';
-  const guideInput=textSearch?normalize(raw.normalize('NFKC').replace(/(\d)\s*[x×]\s*(?=\d)/gi,'$1 x ')):'';
+  const guideInput=textSearch?searchKey(raw.normalize('NFKC').replace(/(\d)\s*[x×]\s*(?=\d)/gi,'$1 x ')):'';
   // The punctuation distinguishes base R read.csv from pandas read_csv.
   const baseRSyntax=Boolean(textSearch&&/\bread\s*\.\s*csv\b/i.test(raw.normalize('NFKC')));
   if(query===lastGuideQuery&&guideInput===lastGuideInput&&baseRSyntax===lastBaseRSyntax)return guideCount;
