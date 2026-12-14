@@ -57,6 +57,7 @@ const input=[header,...[['05','09:00','09:10'],['05','10:00','10:10'],['06','09:
   await grouping.selectOption('task');
   await run.click();
   assert.match(await output.inputValue(),/each entry: 120m 00s; after grouping: 105m 00s/);
+  assert.match(await output.inputValue(),/day: 90m 00s\ntask: 105m 00s\nproject: 90m 00s\ndescription: 120m 00s\nDetails and CSV: task grouping only/);
   assert.doesNotMatch(await output.inputValue(),/Internal phase|Other phase|Private|2026-01/);
   const [taskDownload]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download rounding comparison CSV'}).click()]);
   assert.match(await fs.readFile(await taskDownload.path(),'utf8'),/^first_csv_line[^\r]+\r\n2,3,4200,5400,4500,900\r\n5,1,960,1800,1800,0\r\n$/);
@@ -86,6 +87,7 @@ const input=[header,...[['05','09:00','09:10'],['05','10:00','10:10'],['06','09:
   assert.equal(await grouping.inputValue(),'task');
   assert.equal(await page.getByLabel('Rounding step (whole minutes)').inputValue(),'15');
   assert.match(await output.inputValue(),/each entry: 120m 00s; after grouping: 105m 00s/);
+  assert.match(await output.inputValue(),/day: 90m 00s\ntask: 105m 00s\nproject: 90m 00s\ndescription: 120m 00s\nDetails and CSV: task grouping only/);
   await file.setInputFiles({name:'renamed-task-example.csv',mimeType:'text/csv',buffer:bytes});
   await page.waitForFunction(()=>document.querySelector('#f-entries').value.includes('Package files'));
   // Select another valid policy; the downloaded fixture is still not real usage.

@@ -60,6 +60,7 @@
    throw Error('Choose the Solidtime Detailed Report CSV with its original English header, or the two-column TSV.');
   let breakCount=0,nonbillable=0;
   const entries=[];
+  const scopes={day:new Map(),task:new Map(),project:new Map(),description:new Map()};
   for(const {cells,line} of records){
    const [description,task,project,client,,start,end,duration,,billable,isBreak]=cells;
    if(cells.length!==12||!['Yes','No'].includes(billable)||!['Yes','No'].includes(isBreak))
@@ -75,11 +76,22 @@
     throw Error('CSV line '+line+' has a blank Task. Choose another grouping or assign approved billing groups in TSV.');
    const seconds=+clock[1]*3600 + +clock[2]*60 + +clock[3];
    if(seconds>31622400)throw Error('Duration exceeds the supported limit at CSV line '+line+'.');
-   const key=scope==='description'?[client,project,description]:scope==='task'?[client,project,task]:scope==='project'?[client,project]:[client,project,date];
-   entries.push({key:JSON.stringify(key),seconds,line});
+   const keys={
+    day:JSON.stringify([client,project,date]),
+    task:task.trim()?JSON.stringify([client,project,task]):null,
+    project:JSON.stringify([client,project]),
+    description:description.trim()?JSON.stringify([client,project,description]):null
+   };
+   for(const [name,key] of Object.entries(keys)){
+    // One unassigned entry invalidates the entire alternative, not just that row.
+    if(key===null)scopes[name]=null;
+    const totals=scopes[name];
+    if(totals)totals.set(key,(totals.get(key)||0)+seconds);
+   }
+   entries.push({key:keys[scope],seconds,line});
   }
   if(!entries.length)throw Error('No billable non-break entries found in the report.');
-  return {entries,source:scope==='description'
+  return {entries,scopes,source:scope==='description'
    ?'Solidtime Detailed Report: grouped by exact client, project and description across dates in this file.'
    :scope==='task'
    ?'Solidtime Detailed Report: grouped by exact client, project and task across dates in this file.'
@@ -116,13 +128,17 @@
    row.n++;row.raw+=seconds;row.per+=round(seconds);
    groups.set(key,row);
   }
-  return {source:input.source,nonbillable:input.nonbillable,breakCount:input.breakCount,
+  const comparison=input.scopes&&Object.entries(input.scopes).map(([name,totals])=>{
+   const value=totals?duration([...totals.values()].reduce((sum,n)=>sum+round(n),0)):'unavailable (blank '+name+')';
+   return name+': '+value;
+  });
+  return {comparison,source:input.source,nonbillable:input.nonbillable,breakCount:input.breakCount,
    rows:[...groups.values()].map(row=>({...row,after:round(row.raw),delta:row.per-round(row.raw)}))};
  }
  const duration=n=>Math.floor(n/60)+'m '+String(n%60).padStart(2,'0')+'s';
  const delta=n=>(n<0?'−':n>0?'+':'')+duration(Math.abs(n));
  function run(input){
-  const {rows,source,nonbillable,breakCount}=inspect(input),total=key=>rows.reduce((s,r)=>s+r[key],0);
+  const {rows,source,nonbillable,breakCount,comparison}=inspect(input),total=key=>rows.reduce((s,r)=>s+r[key],0);
   const differing=rows.filter(row=>row.delta!==0);
   const higher=differing.filter(row=>row.delta>0),lower=differing.filter(row=>row.delta<0);
   const unchanged=rows.length-differing.length;
@@ -132,6 +148,8 @@
    'Groups: '+rows.length+'; differing: '+differing.length+'.',
    'Raw: '+duration(total('raw'))+'; each entry: '+duration(total('per'))+'; after grouping: '+duration(total('after'))+'.',
    'Each entry minus after grouping: '+delta(total('delta'))+'.'];
+  if(comparison)out.push('Grouped totals within each client and project (summed):',
+   ...comparison,'Details and CSV: '+(input.csvScope||'day')+' grouping only.');
   if(higher.length&&lower.length){
    const sum=list=>list.reduce((seconds,row)=>seconds+row.delta,0);
    out.push('Offsets across groups: '+higher.length+' higher by a total of '+delta(sum(higher))+

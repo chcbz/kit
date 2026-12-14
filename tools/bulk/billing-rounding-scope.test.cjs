@@ -168,3 +168,24 @@ test('guide controls preserve the exact seconds, settings and demo exclusions',(
  A.match(t.reviewCsv(exactBoundary),/2,1,5399,5400,5400,0\r\n3,1,5400,5400,5400,0\r\n4,1,5401,6300,6300,0/);
  A.match(t.reviewCsv(offsetGroups),/2,2,60,120,60,60\r\n4,2,58,0,60,-60/);
 });
+test('one report compares each valid scope to its own detailed run without revealing keys',()=>{
+ const base=t.quickDemos.solidtimeTaskReport;
+ A.match(t.run(base),/day: 90m 00s\ntask: 105m 00s\nproject: 90m 00s\ndescription: 120m 00s/);
+ for(const direction of ['up','down','nearest'])for(const minutes of ['1','7','15','30']){
+  const x={...base,direction,minutes};
+  const result=t.run(x);
+  for(const csvScope of ['day','project','description','task']){
+   const detail=t.run({...x,csvScope}).match(/after grouping: (\d+m \d+s)/)[1];
+   A.ok(result.includes('\n'+csvScope+': '+detail+'\n'));
+  }
+  A.doesNotMatch(result,/Demo client|Example Site|Build page|2026-01/);
+ }
+ A.doesNotMatch(t.run(demo),/Grouped totals/);
+});
+test('blank alternative values never produce partial totals or alter the selected CSV',()=>{
+ const x={...t.quickDemos.solidtimeTaskReport,csvScope:'day'};
+ const blank={...x,entries:x.entries.replace('Draft,Build page,',',,')};
+ A.match(t.run(blank),/day: 90m 00s\ntask: unavailable \(blank task\)\nproject: 90m 00s\ndescription: unavailable/);
+ A.equal(t.reviewCsv(x),t.reviewCsv(blank));
+ A.throws(()=>t.run({...blank,csvScope:'task'}),/blank Task/);
+});
