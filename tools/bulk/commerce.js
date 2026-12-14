@@ -302,7 +302,23 @@ function imageAltFindings(rows){
  });
  return out;
 }
-csv('image-alt-backlog','Product image alt-text backlog','商品配图替代文本清单','List images marked non-decorative that are missing alt text in your export. Does not decide which images are decorative or test live pages.','找出导出表中已标记非装饰但缺少替代文本的商品图；不判断图片是否装饰，不检查线上页面。','sku,file,decorative,alt','K1,front.jpg,no,\nK1,divider.svg,yes,\nK2,side.jpg,no,Side view',rows=>imageAltFindings(rows).map(({sku,file})=>sku+': '+file).join('\n')||'No missing product-image alt text in rows marked non-decorative. Not an accessibility verdict.','K1: front.jpg');
+function imageAltReport(rows){
+ const seen=new Set(),repeated=new Set();
+ // Count all placements, including ones that already have text.
+ const key=(sku,file)=>JSON.stringify([sku,file]);
+ for(const [sku,file] of rows){
+  const id=key(sku,file);
+  if(seen.has(id))repeated.add(id);
+  seen.add(id);
+ }
+ return imageAltFindings(rows).map(({sku,file,row})=>sku+': '+file+
+  (repeated.has(key(sku,file))?' (data row '+row+')':'')).join('\n');
+}
+csv('image-alt-backlog','Product image alt-text backlog','商品配图替代文本清单','List images marked non-decorative that are missing alt text in your export. Does not decide which images are decorative or test live pages.','找出导出表中已标记非装饰但缺少替代文本的商品图；不判断图片是否装饰，不检查线上页面。','sku,file,decorative,alt','K1,front.jpg,no,\nK1,divider.svg,yes,\nK2,side.jpg,no,Side view',rows=>imageAltReport(rows)||'No missing product-image alt text in rows marked non-decorative. Not an accessibility verdict.','K1: front.jpg');
+const altPair='sku,file,decorative,alt\nP7,diagram.png,no,\nP7,diagram.png,no,';
+pack.at(-1).quickDemos={bothPlacements:{csv:altPair},onePlacement:{csv:altPair+'Sizing diagram for P7'}};
+pack.at(-1).isFictionalRun=({csv})=>Object.values(pack.find(t=>t.id==='image-alt-backlog').quickDemos)
+ .some(d=>d.csv===String(csv).replace(/\r\n?/g,'\n').trim());
 pack.at(-1).reviewCsv=({csv:raw})=>reviewTable([
  ['data_row','sku','file','proposed_alt_text','review_notes'],
  ...imageAltFindings(table(raw,'sku,file,decorative,alt')).map(r=>[r.row,r.sku,r.file,'',''])

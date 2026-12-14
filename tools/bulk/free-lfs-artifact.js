@@ -7,8 +7,9 @@ const asset='KIT fictional release asset v1.\n',limit=32*1024*1024;
 const basic='artifact: basic Git LFS pointer',unparsed='artifact: LFS-like header, unsupported or noncanonical pointer';
 const samplePointer=basic+' (fictional sample)';
 const receipt='size 32\nsha256 '+digest;
+const alteredReceipt='size 32\nsha256 d9fea63e1f5a44680199339f4251f529167e8493f7d7ed036feee71c9c9636f3';
 const fictionalField=(key,value)=>key==='expected'?String(value).trim()===pointer.trim():
-  [samplePointer,receipt].includes(String(value).trim());
+  [samplePointer,receipt,alteredReceipt].includes(String(value).trim());
 const max=9223372036854775807n;
 function size(raw){
   if(!/^(0|[1-9][0-9]{0,18})$/.test(raw)||BigInt(raw)>max)throw Error('Use an exact nonnegative decimal byte count within the Git LFS size range.');
@@ -45,6 +46,8 @@ globalThis.KitPack=[{
   evidence:['https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md','https://github.com/mapbox/mapbox-navigation-android/issues/7955','https://github.com/haruki7049/RIFF.zig/issues/147'],
   fields:[['expected','Expected basic v1 pointer from the intended commit (optional)',pointer,'area'],
     ['observed','Observed report: size N, then optional sha256 HASH',receipt,'area']],
+  quickDemos:{changedByte:{expected:pointer,observed:alteredReceipt},originalByte:{expected:pointer,observed:receipt}},
+  fixtureAltered:asset.replace('v1.', 'v2.'),
   fixtureAsset:asset,fixturePointer:pointer,discardPriorOnFile:true,holdFailedFileInputs:true,
   readLfsArtifact:readArtifact,
   validateTextFile(text){parsePointer(text.replace(/\r\n/g,'\n'),true);},

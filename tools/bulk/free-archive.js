@@ -142,6 +142,13 @@ globalThis.KitPack=[
     evidence:['https://www.rfc-editor.org/rfc/rfc8493.html#section-2.2.2'],
     fields:[field('tags','Paste bag-info.txt or its Payload-Oxum line','Bagging-Date: 2026-12-04\nPayload-Oxum: 600000.12','area'),
       field('observedBytes','Measured payload bytes','599950'),field('observedCount','Measured payload files','11')],
+    quickDemos:{
+      missingEmpty:{tags:'Payload-Oxum: 4.2',observedBytes:'4',observedCount:'1'},
+      withEmpty:{tags:'Payload-Oxum: 4.2',observedBytes:'4',observedCount:'2'}
+    },
+    isFictionalRun({tags,observedBytes,observedCount}){
+      return String(tags).trim()==='Payload-Oxum: 4.2'&&observedBytes==='4'&&['1','2'].includes(observedCount);
+    },
     run({tags,observedBytes,observedCount}){
       const raw=String(tags??'');
       if(!raw.trim()||raw.length>65536)throw Error('Provide nonempty bag-info text of at most 65,536 characters.');
