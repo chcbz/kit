@@ -240,6 +240,23 @@
    return 'tools/gltf-required-extension-receiver-check';
   if(placementAngle(q))return 'tools/pcb-placement-coordinate-readback';
   if(csvWriterBreak(q))return 'tools/csv-logical-record-width-review';
+  if(/\b(?:woo|woocommerce)\b/.test(q)&&/\bvariations?\b|变体/.test(q)&&
+     /\b(?:parents?|orphans?|orphaned)\b|父商品|父产品|孤立/.test(q)&&/\b(?:csv|import(?:ing|ed|s)?)\b|导入/.test(q))
+   return 'tools/woo-csv-variation-parent-preflight';
+  if(/\b(?:gettext|mo file|gnu mo|mo 文件)\b/.test(q)){
+   if(/\b(?:descriptor|hash|translation|original) tables?\b|\btable (?:bounds|overlap|offsets?)\b|描述符表|哈希表|表越界/.test(q))
+    return 'tools/gettext-mo-table-bounds-review';
+   if(/\b(?:magic (?:bytes|number|signature)|endianness|endian|byte order|mo revision|de 12 04 95|95 04 12 de)\b|字节序|大小端|魔数/.test(q))
+    return 'tools/gettext-mo-byte-order-revision';
+  }
+  if(/\bpdf\b/.test(q)&&/\bprev\b/.test(q)&&/\b(?:xref|chain|loop|cycle|pointer|offsets?)\b|交叉引用|循环|偏移/.test(q))
+   return 'tools/pdf-prev-xref-chain-review';
+  if(/\bepub\b/.test(q)&&/\b(?:spine|itemref)\b/.test(q)&&/\b(?:rendition layout|layout overrides?|pre paginated)\b|版式覆盖|固定版式/.test(q))
+   return 'tools/epub-spine-layout-override-review';
+  if(/\bass\b/.test(q)&&/\b(?:fonts?|typeface)\b|字体/.test(q)&&/\b(?:families|family|inventory|handoff)\b|字体族|字体清单/.test(q))
+   return 'tools/ass-style-font-family-handoff';
+  if(/\bzip\b/.test(q)&&/\b(?:0x7075|namecrc32|unicode path)\b/.test(q)&&/\b(?:crc|crc32|namecrc32|checksum)\b|校验/.test(q))
+   return 'tools/zip-unicode-path-name-crc-review';
   if(splitSubtitle(q))return 'caption-preflight';
   if(incompleteJsonLines(q))return 'tools/bigquery-ndjson-physical-record-review';
   if(stacDateline(q))return 'tools/geojson-antimeridian-bbox-readback';
