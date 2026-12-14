@@ -693,6 +693,13 @@ function publicCopy(t){
 function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
+  const preview={
+    'pcb-placement-coordinate-readback':['KiCad pick-and-place CSV comparison: position and rotation','Compare two KiCad placement CSV files in mm. Flag X/Y shifts, rotation changes and side mismatches using your tolerances. Use the same origin for both files.'],
+    'iiif-image-output-limit-check':['IIIF image size checker: maxWidth, maxHeight and maxArea','Check output dimensions against IIIF Image API 3 limits. Open a saved info.json or enter limits manually to see which dimension or pixel count is too large.'],
+    'idml-document-page-size-review':['InDesign IDML page size checker: find mixed page sizes','Compare each page in an IDML file or Spread XML with the approved width and height in mm, inches or points. Locate pages outside your tolerance.'],
+    'gltf-required-extension-receiver-check':['glTF and GLB extension checker: what does my viewer need?','Open a GLB or glTF JSON locally. Compare extensionsRequired and extensionsUsed with your viewer’s support list to find missing required extensions.']
+  }[t.id];
+  const previewTitle=preview?e(preview[0]):title,previewDescription=preview?e(preview[1]):e(t.desc);
   const runnerUrl=t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
   const collectionPath='/collections/'+collection+'/';
@@ -2644,9 +2651,9 @@ print(len(ids))</code></pre>
         ?all:tag+' data-clear-value="'+first+'"'+options);
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'${measured.has(t.id)?"; frame-src https://metrics.chcbz.net":''}${pdfIntent||pdfBoxes||pdfScan||t.id==='pdf-page-trim-origin-outliers'||t.id==='pdf-proof-final-trim-bleed-review'||t.id==='pdf-page-label-catalog-readback'?"; worker-src 'self'":''}">
-<title>${t.id==='protobuf-wire-field-key-readback'?'Protobuf tag decoder: field number and wire type from hex':lrc?'LRC to SRT Converter':t.id==='ttml-media-frame-multiplier-readback'?'TTML frameRateMultiplier calculator: 23.976 and 29.97 fps':title} · Kit</title><meta name="description" content="${t.id==='protobuf-wire-field-key-readback'?'Decode a Protobuf field key in hex. See how each varint byte contributes to the tag, then split it into a field number and wire type. Runs locally.':t.id==='ttml-media-frame-multiplier-readback'?'Calculate the exact TTML frame rate from ttp:frameRate and frameRateMultiplier. Compare frame offsets with clock times and see drift when 1000 1001 is ignored.':e(t.desc)}"><link rel="canonical" href="${url}">
+<title>${t.id==='protobuf-wire-field-key-readback'?'Protobuf tag decoder: field number and wire type from hex':lrc?'LRC to SRT Converter':t.id==='ttml-media-frame-multiplier-readback'?'TTML frameRateMultiplier calculator: 23.976 and 29.97 fps':previewTitle} · Kit</title><meta name="description" content="${t.id==='protobuf-wire-field-key-readback'?'Decode a Protobuf field key in hex. See how each varint byte contributes to the tag, then split it into a field number and wire type. Runs locally.':t.id==='ttml-media-frame-multiplier-readback'?'Calculate the exact TTML frame rate from ttp:frameRate and frameRateMultiplier. Compare frame offsets with clock times and see drift when 1000 1001 is ignored.':previewDescription}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="${url}">
-<meta property="og:title" content="${title} · Kit"><meta property="og:description" content="${e(t.desc)}">
+<meta property="og:title" content="${previewTitle} · Kit"><meta property="og:description" content="${previewDescription}">
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${e(card?.alt||'Kit / CHCBZ browser tools for commerce, print and media delivery')}">
 ${t.id==='linear-barcode-quiet-zone-proof'?'<script defer src="barcode-result-focus-v1.js"></script>':''}
