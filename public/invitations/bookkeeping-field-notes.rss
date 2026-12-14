@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two ten-cent errors, one correct total: a receipt reconciliation exercise</title>
+      <link>https://kit.chcbz.net/receipt-gap-review/month-end-receipt-exercise.html#offsetting-dimes</link>
+      <guid>https://kit.chcbz.net/receipt-gap-review/month-end-receipt-exercise.html#offsetting-dimes</guid>
+      <pubDate>Mon, 14 Dec 2026 02:09:41 GMT</pubDate>
+      <description>Both worksheets leave $123.80 open. Find the two wrong rows, compare the completed answer with three fictional bank payments and identify what evidence is still missing.</description>
+      <category>Month-end receipt review</category>
+    </item>
+    <item>
       <title>Two rows imported, but the bank balance is $50.50 too high</title>
       <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#bank-export-check</link>
       <guid>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#bank-export-check</guid>

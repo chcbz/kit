@@ -114,6 +114,11 @@
     <p>A balanced total does not prove the proposed matches are valid. This exercise is for review practice only, not ledger posting or approval.</p>
     <p class="print-note">Prepared by Hugh Chen, Kit maintainer.</p>
     <p class="screen-only"><a href="fictional-reply-review.csv" download>Download the completed example CSV</a>.</p>
+    <section class="screen-only" id="offsetting-dimes" aria-labelledby="offset-heading">
+      <h3 id="offset-heading">Can two wrong rows still leave $123.80 open?</h3>
+      <p>Yes. In the <a href="/tools/month-end-receipt-reply-control/#example">worksheet checker example</a>, payment 21 has $34.70 open instead of $34.80. Payment 27 has $89.10 instead of $89.00. The ten-cent differences cancel. Select Run: the total difference is zero, but CSV lines 3 and 4 fail. The header is line 1.</p>
+      <p>For a control, open the completed example CSV above in the checker. Under “Optional: compare against the original bank rows”, load the <a href="example-bank-payments.csv" download>three fictional bank payments</a> and run again. Expect three rows, zero mismatches and zero coverage or debit findings. The same $123.80 is still open. This verifies arithmetic, not the evidence behind each receipt.</p>
+    </section>
   </section>
   <p class="screen-only"><a href="/invitations/bookkeeping-field-notes.rss">Follow bookkeeping examples (RSS)</a>. No signup.</p>
 </main>

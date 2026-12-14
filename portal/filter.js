@@ -273,6 +273,13 @@
   return '';
  }
  const guideMatches=[
+  ["/redirect-desk/sku-audit-guide.html#destination-case-policy", "Compare case-sensitive SKU matching with a NOCASE destination", "核对大小写不同的 SKU 会不会被合并（英文）", ["sku case sensitive", "case insensitive sku", "sku case collision", "sku 大小写冲突", "sku 区分大小写"]],
+  ["/collections/media/adr-point-label-handoff.html", "Import three ADR cue points and a line entry into Audacity", "在 Audacity 导入三个 ADR 提示点和一句台词的起点（英文）", ["adr point labels", "adr cue points", "audacity adr markers", "adr 提示点", "audacity 配音标记"]],
+  ["/collections/media/pcm-storage-width.html", "Compare packed 24-bit WAV with 32-bit storage", "比较 24 位 WAV 紧凑存储与 32 位容器的体积（英文）", ["packed 24 bit wav", "24 bit wav file size", "24 bit wav in 32 bit", "24 位 wav 文件大小", "24 位音频 32 位容器"]],
+  ["/receipt-gap-review/month-end-receipt-exercise.html#instructor-debrief", "Try a ten-minute missing receipt exercise with an answer key", "练习月末缺失收据对账并核对参考答案（英文）", ["missing receipt exercise", "receipt reconciliation exercise", "bookkeeping receipt worksheet with answers", "缺失收据练习", "收据对账练习"]],
+  ["/collections/commerce/merchant-package-and-offer-readback.html#rate-fields", "Check Merchant Center package dimensions and shipping weight together", "核对 Merchant Center 包裹长宽高与运输重量（英文）", ["merchant center shipping dimensions", "merchant shipping weight mismatch", "merchant center mixed units", "商品运费尺寸单位混用", "商品运输重量不符"]],
+  ["/invitations/npm-package-file-handoff.html#worksheet", "Check missing files in a published npm tarball", "排查 npm 发布包里缺失的文件（英文）", ["npm package missing files", "npm tarball missing files", "file missing from npm package", "npm 发布包缺文件", "npm 打包后文件丢失"]],
+  ["/collections/commerce/shopify-sales-payout-bank-check.html#fictional-payout", "Trace a Shopify deposit that matches despite two wrong rows", "排查 Shopify 到账总额正确但两行差异互抵（英文）", ["shopify payout matches but", "shopify sales vs bank deposit", "shopify payout offsetting differences", "shopify 到账金额对不上", "shopify 销售额和银行到账"]],
   ['/tools/ffprobe-chapter-boundary-audit/#m4b-readback-example',
    'Compare detached chapter metadata with the final M4B audiobook','对照有声书章节元数据与最终 M4B 文件（英文）',[],chapterReadback],
   ['/collections/commerce/spreadsheet-export-readback.html#duckdb-csv-bom',
