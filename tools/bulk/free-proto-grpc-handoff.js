@@ -68,9 +68,14 @@ globalThis.KitPack=[
  {id:'protobuf-wire-field-key-readback',title:'Protocol Buffers wire field key readback',zh:'Protobuf 字段键与 wire type 读取',
   desc:'Decode one encoded field key into its field number, wire type and header width. Flags field numbers reserved for the implementation in schema definitions, without rejecting a copied message for using them.',zhDesc:'将单个编码字段键解为编号、wire type 和头宽，提示定义时的保留字段号，不单凭该号拒绝已抄出的消息。',evidence:[proto,guide],
   fields:[f('data','One field key varint in hexadecimal','AA 01','area')],
-  run({data}){const b=bytes(data),k=key(b,0);if(k.p!==b.length)err(k.p,'extra bytes after field key');
-   return 'Field number: '+k.field+'. Wire type: '+k.w+' ('+wire[k.w]+').\nKey bytes: '+k.n+'.'+(k.field>=19000&&k.field<=19999?'\nThis number is reserved for schema implementations.':'');},
-  expected:'Field number: 21. Wire type: 2 (length-delimited).\nKey bytes: 2.'},
+  quickDemos:{lengthKey:{data:'AA 01'},varintKey:{data:'A8 01'}},
+  isFictionalRun:({data})=>/^(AA|A8)01$/i.test(String(data).replace(/\s/g,'')),
+  run({data}){const b=bytes(data),k=key(b,0);if(k.p!==b.length)err(k.p,'extra bytes after field key. Keep only the first '+k.p+' byte(s) or use the complete message reader');
+   const parts=Array.from(b,(byte,i)=>i?(byte&127)+' × 128^'+i:String(byte&127));
+   const tag=k.field*8+k.w;
+   const math='\nTag: '+parts.join(' + ')+' = '+tag+'.\n'+tag+' = 8 × '+k.field+' + '+k.w+' (field × 8 + wire type).';
+   return 'Field number: '+k.field+'. Wire type: '+k.w+' ('+wire[k.w]+').\nKey bytes: '+k.n+'.'+(k.field>=19000&&k.field<=19999?'\nThis number is reserved for schema implementations.':'')+math;},
+  expected:'Field number: 21. Wire type: 2 (length-delimited).\nKey bytes: 2.\nTag: 42 + 1 × 128^1 = 170.\n170 = 8 × 21 + 2 (field × 8 + wire type).'},
  {id:'protobuf-wire-message-field-span-review',title:'Protobuf wire message field span review',zh:'Protobuf 消息顶层字段字节区间核对',
   desc:'Walk a copied binary message and list wire-level field intervals, including legacy groups. Length-delimited payload contents are not interpreted without a schema.',zhDesc:'遍历已拷贝消息的顶层字段区间，识别旧式 group。不在缺少模式时解释 length-delimited 载荷内容。',evidence:[proto],
   fields:[f('data','Complete protobuf wire message in hex','08 96 01 12 03 61 62 63','area')],
