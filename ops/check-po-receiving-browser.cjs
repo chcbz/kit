@@ -26,6 +26,8 @@ const origin='https://kit.chcbz.net';
   const run=page.locator('#tool-run'),input=page.locator('#f-csv'),result=page.locator('#tool-result');
   const buttons=[page.locator('#receiving-review-download'),page.locator('#receiving-reconciliation-download'),page.locator('#receiving-good-shortfall-download')];
   const readCsv=async (button,filename)=>{
+   // Space out successive browser downloads in this multi-export test.
+   await page.waitForTimeout(250);
    const [download]=await Promise.all([page.waitForEvent('download'),button.click()]);
    assert.equal(download.suggestedFilename(),filename);
    return readFile(await download.path(),'utf8');
