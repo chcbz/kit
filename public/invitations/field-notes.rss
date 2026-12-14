@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>EPUBCheck RSC-005: fix the XHTML encoding declaration, not the manifest</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta</guid>
+      <pubDate>Mon, 14 Dec 2026 10:16:00 GMT</pubDate>
+      <description>Compare two tiny EPUB 3 books. The chapter fails at line 7; removing one redundant meta element clears the specific encoding error in EPUBCheck 5.4.0 without changing the OPF media type.</description>
+      <category>Digital publishing</category>
+    </item>
+    <item>
       <title>RSS 2.0: is an empty title the same as a missing title?</title>
       <link>https://kit.chcbz.net/tools/rss-item-title-description-coverage/#worked-example</link>
       <guid>https://kit.chcbz.net/tools/rss-item-title-description-coverage/#worked-example</guid>
