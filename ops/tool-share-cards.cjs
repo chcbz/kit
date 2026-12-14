@@ -1,6 +1,11 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ 'ttml-media-frame-multiplier-readback':['TTML / frameRateMultiplier','Is 24 really 24 fps?','24 nominal','23.976024 fps','Multiply by 1000/1001 to get 24000/1001 fps.','Decimal rate (rounded): 23.976024 fps.'],
+ 'protobuf-wire-field-key-readback':['Protocol Buffers','Which field does AA 01 tag?','AA 01','Field 21','The two-byte key specifies wire type 2: length-delimited.','Field number: 21. Wire type: 2 (length-delimited).'],
+ 'pdf-all-page-bleed-minimum-review':['PDF / CropBox','How much bleed is left?','9 pt declared','4 pt left','On page 4, the crop cuts 5 pt off the right bleed.','Page 4 / right: bleed remaining inside MediaBox and CropBox is below the entered minimum (4 pt).'],
+ 'canonical-header-html-conflict-check':['SEO / canonical URLs','Do the canonical links agree?','3 declarations','2 targets','One HTML link disagrees with the HTTP Link header.','Comparable declarations: 3; distinct targets: 2.'],
+ 'csv-import-header-collision-review':['CSV / header row','Which column names need repair?','5 columns','2 findings','Column 4 repeats column 3. Column 5 has no name.','Column 4: exact duplicate of column 3.\nColumn 5: blank header.'],
  'mp4-tkhd-display-dimension-readback':['MP4 / tkhd','Why is the track wider?','1920 coded','1920.5 declared','The track header adds half a pixel before rotation.','Declared minus coded: width +0.5, height 0.'],
  'wcag-placeholder-alpha-contrast-readback':['CSS / ::placeholder','Does the placeholder reach 4.5:1?','50% opacity','2.23:1','64% black on white, then 50% placeholder opacity.','Modeled contrast: 2.233884:1 (display rounded).'],
  'clip-subtitle-extract':['SRT clip','Where does the first cue land?','11–13 s','0–1 s','A 12–19 s clip trims the cue and resets its clock.','00:00:00,000 --> 00:00:01,000\nOpening line.','worked-example'],
