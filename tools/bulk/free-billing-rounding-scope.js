@@ -138,7 +138,7 @@
     '; '+lower.length+' lower by a total of '+delta(sum(lower))+'. Review both directions even if the net difference is zero.');
   }
   if(limited)out.push('Showing '+Math.min(differing.length,80)+' of '+differing.length+' differing groups and '+Math.max(80-differing.length,0)+' of '+unchanged+' unchanged groups. Totals and CSV include every group; the CSV is in source order.');
-  for(const r of preview)out.push('Group starting on line '+r.line+': '+r.n+' entries; raw '+duration(r.raw)+'; each entry '+duration(r.per)+'; after grouping '+duration(r.after)+'; delta '+delta(r.delta)+'.');
+  for(const r of preview)out.push('Group starting on line '+r.line+': '+r.n+(r.n===1?' entry':' entries')+'; raw '+duration(r.raw)+'; each entry '+duration(r.per)+'; after grouping '+duration(r.after)+'; delta '+delta(r.delta)+'.');
   if(source)out.push(source+' Excluded '+nonbillable+' non-billable and '+breakCount+' break record(s).');
   return [...out,'Use unrounded, billable durations and your agreed groups. No policy, rates, taxes, rounding of timestamps or invoice amounts were inferred.'].join('\n');
  }

@@ -1,6 +1,10 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ 'tilejson-vector-layer-zoom-check':['TileJSON / vector layers','Which layer exceeds maxzoom?','3 layers','1 conflict','Layer 1 goes beyond the tileset maximum zoom.','Layer position 1: Layer maxzoom is above the tileset maxzoom.'],
+ 'billing-time-entry-rounding-scope':['Billable time / 30-minute rounding','When does an hour become two?','Grouped: 60m','By entry: 120m','Three 10-minute entries plus one 30-minute entry.','Raw: 60m 00s; each entry: 120m 00s; after grouping: 60m 00s.'],
+ 'catalog-capture-product-link-review':['Product catalog / CSV','Can these rows be merged?','Lines 3 and 4','Same URL','Names or prices differ. Compare before combining.','Line 4 (group starts at 3): same exact URL but captured names or prices differ'],
+ 'pdf-bound-interior-bleed-preflight':['PDF / bound interiors','Is the bleed on the wrong side?','Page 2 outside','0 pt','The outer edge needs 3 mm. The inner edge has 9 pt.','Page 2 / left (outside, PDF left): below the entered minimum (0 pt, limit 3 mm).'],
  'ttml-media-frame-multiplier-readback':['TTML / frameRateMultiplier','Is 24 really 24 fps?','24 nominal','23.976024 fps','Multiply by 1000/1001 to get 24000/1001 fps.','Decimal rate (rounded): 23.976024 fps.'],
  'protobuf-wire-field-key-readback':['Protocol Buffers','Which field does AA 01 tag?','AA 01','Field 21','The two-byte key specifies wire type 2: length-delimited.','Field number: 21. Wire type: 2 (length-delimited).'],
  'pdf-all-page-bleed-minimum-review':['PDF / CropBox','How much bleed is left?','9 pt declared','4 pt left','On page 4, the crop cuts 5 pt off the right bleed.','Page 4 / right: bleed remaining inside MediaBox and CropBox is below the entered minimum (4 pt).'],
