@@ -591,6 +591,7 @@ if manifest.exists() and not args.directories_only:
    ET.SubElement(ET.SubElement(root,tag('url')),tag('loc')).text=guide_url
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/tools/postgres-copy-csv-end-marker-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/proof-contact-sheet-index/':'2026-12-13',
   'https://kit.chcbz.net/tools/contact-sheet-layout/':'2026-12-13',
   'https://kit.chcbz.net/tools/delivery-serial-audit/':'2026-12-13',
