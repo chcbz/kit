@@ -150,8 +150,21 @@ globalThis.KitPack=[
   expected:'Exact occurrences: 2. Context matches: 1.\nResult: unique.\nCode-point ranges: [28, 32).'},
  {id:'annotation-text-position-selection-readback',title:'Annotation text position selection readback',zh:'文本注释码位区间回读',
   desc:'Read a TextPositionSelector’s inclusive start and exclusive end from already normalized text. Counts Unicode code points, not JavaScript code units, and flags endpoints inside grapheme clusters.',zhDesc:'从已规范化文本按 Unicode 码位读回 TextPositionSelector 的左闭右开区间，提示端点是否切进字素簇。',evidence:[ann+'#text-position-selector',ann+'#text-quote-selector'],
-  fields:[f('source','Prepared plain source text','a😀éz'),f('start','Start code-point position','1'),f('end','Exclusive end code-point position','3')],
-  run({source,start,end}){const x=s(source,'source'),a=[...x],[i,j]=interval(start,end,a.length),pre=a.slice(0,i).join('').length,tail=pre+a.slice(i,j).join('').length;
+  fields:[f('source','Prepared plain source text','a😀éz','area'),f('start','Start code-point position','1'),f('end','Exclusive end code-point position','3')],
+  offsets(source,from,to){
+   const x=s(source,'source');
+   if(!Number.isInteger(from)||!Number.isInteger(to)||from<0||from>=to||to>x.length)throw Error('Select some source text first.');
+   const prefix=s(x.slice(0,from),'prefix',40000,true),part=s(x.slice(from,to),'selection');
+   const start=[...prefix].length;
+   return {start,end:start+[...part].length};
+  },
+  selection({source,start,end}){
+   const x=s(source,'source'),a=[...x],[i,j]=interval(start,end,a.length);
+   const from=a.slice(0,i).join('').length,to=from+a.slice(i,j).join('').length;
+   return {i,j,from,to};
+  },
+  run(input){
+   const {i,j,from:pre,to:tail}=this.selection(input),x=String(input.source);
    const b=new Set([0,x.length]);for(const seg of new Intl.Segmenter('und',{granularity:'grapheme'}).segment(x))b.add(seg.index);
    return 'Selected code points: '+(j-i)+'. UTF-16 range: ['+pre+', '+tail+').\nBoth endpoints on grapheme boundaries: '+(b.has(pre)&&b.has(tail)?'yes':'no')+'.\nText: '+readback(x.slice(pre,tail));},
   expected:'Selected code points: 2. UTF-16 range: [1, 4).\nBoth endpoints on grapheme boundaries: no.\nText: "😀e"'},
