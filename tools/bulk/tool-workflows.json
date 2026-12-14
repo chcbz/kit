@@ -2411,7 +2411,7 @@
     "field": "data",
     "sample": "[\n  {\n    \"title\": true,\n    \"description\": false\n  },\n  {\n    \"title\": false,\n    \"description\": false\n  }\n]",
     "steps": [
-      "For each item in the exported feed, record whether the title and description elements exist, keeping the items in their original order.",
+      "Open a saved RSS 2.0 file or paste XML. If you already extracted Boolean flags, paste the JSON array in feed order instead.",
       "Use each reported item number to locate the original feed entry and resolve missing elements before publication; review their contents separately."
     ]
   },

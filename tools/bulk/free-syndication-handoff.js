@@ -17,7 +17,55 @@ add('atom-entry-alternate-link-fallback','Atom entry alternate link fallback','A
 add('atom-entry-summary-trigger','Atom content summary requirement','Atom 内容摘要要求核对','Check whether a summary is required given a copied src flag and the selected inline representation. Does not infer media type or decode content.','根据 src 标记和已确认的内联表示方式检查是否需要摘要，不推断媒体类型或解码。',atom+'#section-4.1.2','Object with hasSrc, inlineBase64 booleans and summary element count',{hasSrc:true,inlineBase64:false,summary:0},x=>{obj(x);if(typeof x.hasSrc!=='boolean'||typeof x.inlineBase64!=='boolean')throw Error('Use Boolean flags.');const n=uint(x.summary);return n>1?'More than one summary element.':x.hasSrc||x.inlineBase64?(n?'Required summary is present.':'Summary required but absent.'):'No summary required by these content conditions.';},'Summary required but absent.');
 add('atom-archive-previous-chain-review','Atom archive previous-link chain review','Atom 归档向前追溯链检查','Follow prev-archive links over a pasted inventory of exported pages; report loops and targets outside the inventory without fetching feeds.','仅在粘贴的页面清单中追踪 prev-archive，报告循环和清单外目标，不访问 Feed。',archive+'#section-4','Object with start URL and pages [{url,previous,base?}]. Use null at the end; base is the effective absolute XML link base, if different.',{start:'https://news.example/latest',pages:[{url:'https://news.example/latest',previous:'/old'},{url:'https://news.example/old',previous:null}]},x=>{obj(x);const map=new Map();for(const p of arr(x.pages)){obj(p);const u=url(p.url);if(map.has(u))throw Error('Duplicate page URL.');map.set(u,p.previous===null?null:url(p.previous,Object.hasOwn(p,'base')?url(p.base):u));}
  let at=url(x.start);const visited=new Set();while(at!==null){if(visited.has(at))return 'Archive loop after '+visited.size+' supplied page(s): '+at;if(!map.has(at))return 'URL not in inventory after '+visited.size+' supplied page(s): '+at;visited.add(at);at=map.get(at);}return 'Archive chain has '+visited.size+' supplied page(s) and stops at an omitted prev-archive link.';},'Archive chain has 2 supplied page(s) and stops at an omitted prev-archive link.');
-add('rss-item-title-description-coverage','RSS item title and description coverage','RSS 条目标题或描述覆盖检查','Flag extracted RSS item rows missing both title and description elements. Does not require both or evaluate body text.','找出同时缺少 title 和 description 元素的 RSS 条目；不要求同时具备，也不评价正文。',rss+'#hrelementsOfLtitemgt','Array of {title,description} element-present flags',[{title:true,description:false},{title:false,description:false}],x=>findings(arr(x).flatMap((v,i)=>{obj(v);if(typeof v.title!=='boolean'||typeof v.description!=='boolean')throw Error('Provide two Boolean flags per item.');return v.title||v.description?[]:['Item '+(i+1)+' has neither title nor description.'];})),'Findings: 1.\nItem 2 has neither title nor description.');
+add('rss-item-title-description-coverage','RSS item title and description coverage','RSS 条目标题或描述覆盖检查','Open RSS 2.0 XML locally to find items missing both title and description, or with only blank text. JSON presence flags also work.','找出同时缺少 title 和 description 元素的 RSS 条目；不要求同时具备，也不评价正文。',rss+'#hrelementsOfLtitemgt','Array of {title,description} element-present flags',[{title:true,description:false},{title:false,description:false}],x=>findings(arr(x).flatMap((v,i)=>{obj(v);if(typeof v.title!=='boolean'||typeof v.description!=='boolean')throw Error('Provide two Boolean flags per item.');return v.title||v.description?[]:['Item '+(i+1)+' has neither title nor description.'];})),'Findings: 1.\nItem 2 has neither title nor description.');
+const presence=pack.at(-1),checkFlags=presence.run;
+const presenceExample=`<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Fictional weekly</title>
+    <link>https://example.org/</link>
+    <description>Four item checks</description>
+    <item><title>Title alone</title></item>
+    <item><description>Description alone</description></item>
+    <item><guid isPermaLink="false">three</guid></item>
+    <item><title/></item>
+  </channel>
+</rss>`;
+function rssPresence(text){
+ if(text.length>1000000)throw Error('Use at most 1,000,000 characters.');
+ if(/<!DOCTYPE|<!ENTITY|\u0000/i.test(text))throw Error('Use RSS XML without DTDs or entity declarations.');
+ const doc=new DOMParser().parseFromString(text,'application/xml'),root=doc.documentElement;
+ if(doc.querySelector('parsererror')||root.localName!=='rss'||root.namespaceURI||root.getAttribute('version')!=='2.0')
+  throw Error('Open well-formed RSS 2.0 XML, not Atom, RSS 1.0 or a feed URL.');
+ const children=(node,name)=>Array.from(node.children).filter(el=>!el.namespaceURI&&el.localName===name);
+ const channels=children(root,'channel');
+ if(channels.length!==1)throw Error('Expected one direct RSS channel.');
+ const items=children(channels[0],'item');
+ if(!items.length||items.length>1000)throw Error('Use a feed with 1 to 1,000 direct channel items.');
+ const missing=[],blank=[];
+ items.forEach((item,i)=>{
+  const fields=[...children(item,'title'),...children(item,'description')];
+  if(!fields.length)missing.push(i+1);
+  else if(fields.every(el=>!el.textContent.trim()))blank.push(i+1);
+ });
+ const list=a=>a.slice(0,60).join(', ')+(a.length>60?' (first 60 shown)':'');
+ return ['RSS items checked: '+items.length+'.',
+  'Missing both title and description: '+missing.length+'.'+(missing.length?' Item numbers: '+list(missing)+'.':''),
+  'Present but only empty or whitespace text: '+blank.length+'.'+(blank.length?' Item numbers: '+list(blank)+'.':''),
+  'Item numbers start at 1. Text presence only; markup and feed validity are not checked.'].join('\n');
+}
+Object.assign(presence,{
+ maxInputChars:1000000,discardPriorOnFile:true,
+ quickDemos:{rssPresence:{data:presenceExample}},
+ isFictionalRun:({data})=>String(data).trim().replace(/\r\n?/g,'\n')===presenceExample,
+ validateTextFile:rssPresence,
+ run({data}){
+  const text=String(data??'');
+  if(/^\s*</.test(text))return rssPresence(text);
+  if(!/^\s*\[/.test(text))throw Error('Paste RSS 2.0 XML or an array of Boolean flags, not a URL.');
+  return checkFlags({data:text});
+ }
+});
 add('rss-skip-window-utc-readback','RSS skipDays and skipHours UTC readback','RSS 跳过日期与小时的 UTC 核对','Check whether one UTC instant falls in either feed skip hint. These hints are not a polling guarantee.','检查某个 UTC 时刻是否遇到按日或按小时的跳过提示；这不代表阅读器必然遵循。',rss+'#optionalChannelElements','Object with ISO UTC instant, English days array and hours array',{instant:'2026-01-05T09:31:00Z',days:['Sunday'],hours:[9,10]},x=>{obj(x);const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],iso=str(x.instant);if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(iso))throw Error('Use YYYY-MM-DDThh:mm:ssZ.');const d=new Date(iso);if(!Number.isFinite(+d)||d.toISOString().replace('.000','')!==iso)throw Error('Invalid UTC instant.');const days=arr(x.days),hours=arr(x.hours).map(h=>uint(h,23));if(days.some(w=>!names.includes(w)))throw Error('Use full English day names.');const day=names[d.getUTCDay()],hour=d.getUTCHours();return day+' '+String(hour).padStart(2,'0')+':00 UTC. Day hint: '+(days.includes(day)?'yes':'no')+'. Hour hint: '+(hours.includes(hour)?'yes':'no')+'.';},'Monday 09:00 UTC. Day hint: no. Hour hint: yes.');
 add('json-feed-item-body-coverage','JSON Feed item body coverage','JSON Feed 条目正文字段覆盖','Identify items with neither a string content_text nor a string content_html. Strings are not rendered.','找出没有字符串类型 content_text 或 content_html 的条目，不渲染内容。',jf,'JSON Feed document or excerpt with items array',{items:[{id:'a',content_text:'Hello'},{id:'b',summary:'Only a summary'}]},x=>findings(arr(obj(x).items).flatMap((v,i)=>{obj(v);const out=[];if(typeof v.content_html!=='string'&&typeof v.content_text!=='string')out.push('Item '+(i+1)+' needs content_html or content_text.');for(const k of ['content_html','content_text'])if(Object.hasOwn(v,k)&&typeof v[k]!=='string')out.push('Item '+(i+1)+' '+k+' must be a string.');return out;})),'Findings: 1.\nItem 2 needs content_html or content_text.');
 add('json-feed-attachment-metadata-review','JSON Feed attachment metadata review','JSON Feed 附件元数据核对','Check attachment URL, MIME type shape, and optional byte size and duration. Does not download attachments.','核对附件 URL、MIME 形式、可选的大小和时长，不下载文件。',jf,'Attachment array copied from one item',[{url:'https://audio.example/ep.ogg',mime_type:'audio/ogg',size_in_bytes:200,duration_in_seconds:0.5}],x=>findings(arr(x).flatMap((v,i)=>{obj(v);const out=[];try{url(v.url);}catch{out.push('Attachment '+(i+1)+' needs an absolute HTTP(S) URL for this check.');}if(typeof v.mime_type!=='string'||!/^[-\w!#$&^.+]+\/[-\w!#$&^.+]+(?:\s*;.*)?$/.test(v.mime_type))out.push('Attachment '+(i+1)+' needs a MIME type.');if(Object.hasOwn(v,'size_in_bytes')&&(!Number.isSafeInteger(v.size_in_bytes)||v.size_in_bytes<0))out.push('Attachment '+(i+1)+' byte size must be a nonnegative safe integer.');if(Object.hasOwn(v,'duration_in_seconds')&&(!Number.isFinite(v.duration_in_seconds)||v.duration_in_seconds<0))out.push('Attachment '+(i+1)+' duration must be a nonnegative number.');return out;})),'No findings for this check.');
