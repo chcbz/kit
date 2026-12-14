@@ -83,6 +83,21 @@ test('explicit empty header cells are findings on both sides, even when labels a
  assert.throws(()=>tool.run({data:'\nitem,price',delimiter:'comma'}),/not a blank line/);
  assert.doesNotMatch(tool.run({data:'sku',observed:'\n ',delimiter:'comma'}),/Observed importer header/);
 });
+test('leading blank records are not silently skipped; quoted commas do not split semicolon headers',async()=>{
+ const input={delimiter:'semicolon',data:'"Town, region";total'};
+ assert.match(tool.run(input),/Columns: 2; findings: 0/);
+ assert.match(tool.run({...input,data:'"Town, region\nname";total'}),/Columns: 2; findings: 0/);
+ for(const eol of ['\n','\r','\r\n']){
+  const data='\ufeff'+eol+input.data+eol+'Private;15';
+  for(const [field,side] of [['data','Source'],['observed','Importer']]){
+   const expected=new RegExp(side+' header: physical line 1 is empty.*No lines were skipped');
+   assert.throws(()=>tool.run({...input,[field]:data}),expected);
+   for(const encoding of ['utf8','utf16le'])
+    await assert.rejects(tool.readCsvHeader(new Blob([Buffer.from(data,encoding)]),input,field),expected);
+  }
+ }
+ await assert.rejects(tool.readCsvHeader(new Blob([]),input),/Supply the actual first header/);
+});
 test('leading Excel separator declaration needs explicit agreement and preserves physical selections',async()=>{
  const input={data:'\ufeffsep=;\r\n"Private\r\nLabel";"Private\nLabel"\r\n1;2',delimiter:'excel-semicolon',observed:'Alias;Alias'};
  const result=tool.runWithLocalPositions(input);

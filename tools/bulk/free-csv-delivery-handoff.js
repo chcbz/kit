@@ -1696,8 +1696,12 @@ function csvHeaderLayout(data,delimiter,allowPipe=false){
   if(!hasHeaderInput(header,sep))throw Error('The leading sep= directive is not followed by a header record.');
   return {data:header,sep,lineOffset:1};
 }
-function csvHeaderReview({data,delimiter,matching='exact'}){
+function blankFirstRecord(side){
+  throw Error(side+': physical line 1 is empty. Supply the actual first header record, not a blank line. If your importer skips empty lines, paste just the confirmed header, including its quotes. No lines were skipped.');
+}
+function csvHeaderReview({data,delimiter,matching='exact'},side='Source header'){
   if(!['exact','ascii','trim','trim-ascii','trim-generated-column','word-run-underscore'].includes(matching))throw Error('Choose an explicit header comparison rule.');
+  if(/^\ufeff?[\r\n]/.test(data))blankFirstRecord(side);
   const layout=csvHeaderLayout(data,delimiter,true);
   if(!hasHeaderInput(layout.data,layout.sep))throw Error('Supply the actual first header record, not a blank line.');
   let header;
@@ -1763,7 +1767,7 @@ function importHeaderReadback(input,source){
   const {observed}=input;
   const raw=String(observed??''),mode=importerHeaderMode(input);
   if(!hasHeaderInput(raw,mode==='tab'||mode==='excel-tab'?'\t':''))return null;
-  const {header,lineOffset,findings:observedIssues}=csvHeaderReview({data:raw,delimiter:mode,matching:'exact'});
+  const {header,lineOffset,findings:observedIssues}=csvHeaderReview({data:raw,delimiter:mode,matching:'exact'},'Importer header');
   const duplicates=observedIssues.filter(([, ,issue])=>issue==='duplicate_exact_header')
     .map(([column,first])=>[column,first,'observed_duplicate_exact_header']);
   const blanks=observedIssues.filter(([, ,issue])=>issue==='blank_header')
@@ -2468,6 +2472,7 @@ globalThis.KitPack=[
      const utf16=at(255,254)?'utf-16le':at(254,255)?'utf-16be':null;
      const source=utf16?bytes.subarray(2):bytes,encoding=utf16||'utf-8';
      const truncated=file.size>bytes.length,{text:first,next}=headerRecord(source,truncated,encoding);
+     if(first===''&&next>0)blankFirstRecord(field==='observed'?'Importer header':'Source header');
      let header=first;
      if(excelCsvDirective.test(first)){
        csvHeaderLayout(first+'\nplaceholder',delimiter,true);
