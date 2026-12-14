@@ -776,7 +776,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/atom-entry-summary-trigger/':'2026-12-13',
   'https://kit.chcbz.net/tools/webvtt-cue-payload-arrow-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/atom-archive-previous-chain-review/':'2026-12-13',
-  'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-05',
+  'https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html':'2026-12-14',
   'https://kit.chcbz.net/collections/print/pdf-form-tab-order-check.html':'2026-12-05',
   'https://kit.chcbz.net/collections/commerce/stripe-invoice-line-pagination.html':'2026-12-05',
   'https://kit.chcbz.net/collections/commerce/paypal-capture-fee-handoff.html':'2026-12-10',
