@@ -570,13 +570,27 @@ add('music-usage-cue-sheet','Music Usage Cue Sheet','配乐使用时长表','Sum
       const begin=sec(start), finish=sec(end);
       if(!Number.isSafeInteger(begin)||!Number.isSafeInteger(finish))bad('Program time is too large');
       if(finish<=begin)bad('Cue out must follow in');
-      const [count,previous]=groups.get(key)||[0,0], total=previous+(finish-begin);
+      const [count,previous,uses]=groups.get(key)||[0,0,[]], total=previous+(finish-begin);
       if(!Number.isSafeInteger(total))bad('Total program time is too large');
-      groups.set(key,[count+1,total]);
+      uses.push({begin,finish,line:i+1});
+      groups.set(key,[count+1,total,uses]);
     }catch(error){bad('Line '+(i+1)+': '+error.message+'.');}
   });
-  return [...groups].map(([key,[count,total]])=>key+' | '+count+' use(s) | '+total+' s').join('\n');
+  return [...groups].map(([key,[count,total,uses]])=>{
+    const summary=key+' | '+count+' use(s) | '+total+' s';
+    let covered=0, edge=null;
+    const pairs=[];
+    for(const use of uses.sort((a,b)=>a.begin-b.begin||b.finish-a.finish)){
+      if(edge&&use.begin<edge.finish)pairs.push(edge.line+'/'+use.line);
+      covered+=Math.max(0,use.finish-Math.max(use.begin,edge?.finish??0));
+      if(!edge||use.finish>edge.finish)edge=use;
+    }
+    if(!pairs.length)return summary;
+    return summary+' logged | '+covered+' s on timeline | '+(total-covered)+' s counted again'+
+      '\n  Review overlapping lines: '+pairs.slice(0,10).join(', ')+(pairs.length>10?' (first 10 shown)':'');
+  }).join('\n');
 },'Night Walk | Lee | 2 use(s) | 40 s');
+list.at(-1).quickDemos={cueOverlap:{src:'Night Walk | Lee | 0:10 | 0:40\nNight Walk | Lee | 0:30 | 0:50'}};
 add('review-notes-by-owner','Review Notes by Owner','按负责人拆分审片意见','Split timecoded change requests into owner-specific punch lists; accepts mm:ss or hh:mm:ss.','将带时间和责任人的审片意见分成各人可执行的修改清单。',[a('src','Owner | program time | request','Audio | 0:12 | Raise dialogue\nColor | 1:03 | Match daylight\nAudio | 0:47 | Fade room tone')],({src})=>{
   const m=new Map();
   rows(src).forEach((r,i)=>{
