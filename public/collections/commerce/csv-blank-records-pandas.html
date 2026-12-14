@@ -15,6 +15,7 @@
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
   <p><a href="/tools/csv-blank-record-count-review/#example">Try the nine-line CSV in your browser</a> and select <strong>Run</strong>. Or <a href="#quoted-empty-engines">compare the pandas C and Python engines</a> if one import lost a row.</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
+  <p>Import stops at EOF? <a href="#pandas-eof-engines">Trace an unclosed quote with both pandas engines</a>.</p>
   <p>Seeing a field count error instead? <a href="#source-field-counts">Find the original lines before skipping bad rows</a> or <a href="#missing-final-field">distinguish a missing field from an empty one</a>.</p>
   <p>Wrong separator? <a href="#quoted-header-separator">Test a semicolon inside a quoted CSV heading</a> or <a href="#tsv-commas">compare tabs and commas when both look valid</a>.</p>
   <p>Using Java? <a href="#fastcsv-line-numbers">Compare FastCSV record starts and error numbers</a> on the same input.</p>
@@ -116,6 +117,32 @@ bottom"
     _, err := csv.NewReader(strings.NewReader(source)).ReadAll()
     fmt.Println(err)
 }</code></pre>
+  <h2 id="pandas-eof-engines">pandas EOF inside string: where does the unclosed quote start?</h2>
+  <p>In this six-line CSV, the C engine reports <code>EOF inside string starting at row 2</code>. The Python engine reports <code>unexpected end of data</code>. Neither message names the physical line containing the opening quote. Both engines stop instead of returning a table.</p>
+  <p>Save <a href="/tools/csv-record-physical-line-locator/fictional-eof-open.csv" download>the broken CSV</a> and <a href="/tools/csv-record-physical-line-locator/fictional-eof-closed.csv" download>the corrected CSV</a> in your working directory. Run this with pandas 2.3.3:</p>
+  <pre><code>import csv
+import pandas as pd
+
+for name in ("fictional-eof-open.csv", "fictional-eof-closed.csv"):
+    for engine in ("c", "python"):
+        try:
+            print(engine, pd.read_csv(name, engine=engine).shape)
+        except pd.errors.ParserError as error:
+            print(engine, error)
+
+    with open(name, encoding="utf-8", newline="") as source:
+        rows = csv.reader(source, strict=True)
+        while True:
+            start = rows.line_num + 1
+            try:
+                next(rows)
+            except StopIteration:
+                break
+            except csv.Error:
+                print("Check lines", start, "through", rows.line_num)
+                break</code></pre>
+  <p>The strict reader prints <code>Check lines 4 through 6</code>. Record 1 is the header; record 2 spans lines 2–3. Record 3 starts on line 4. Its second field ends on line 5 and its third field opens on that same line. Without a closing quote, the parser consumes line 6 as part of the field.</p>
+  <p><a href="/tools/csv-record-physical-line-locator/#pandas-eof-quote">Select the opening line in the local CSV locator</a> using the broken file and either error. In the corrected example, both engines report <code>(3, 3)</code>: three data rows and three columns. Check whether a real export was truncated before editing it. A different delimiter, escape convention or excerpt boundary can change the diagnosis.</p>
   <h2 id="source-field-counts">pandas ParserError: which source lines have too many fields?</h2>
   <p>If an importer says “Expected 3 fields” but you cannot find the original row, count the fields in each complete CSV record. A quoted line break can make one record occupy two editor lines. <a href="https://github.com/pandas-dev/pandas/issues/61838">One pandas report</a> describes needing the source position when a custom repair cannot decide what to do.</p>
   <ol>

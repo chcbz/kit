@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>pandas EOF inside string: why row 2 points to a quote on line 5</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-eof-engines</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-eof-engines</guid>
+      <pubDate>Mon, 14 Dec 2026 10:29:00 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Run two six-line CSV exports through both pandas 2.3.3 engines. Use csv.reader with strict quoting to narrow the failure to lines 4–6, then inspect the opening line without uploading the file.</description>
+    </item>
+    <item>
       <title>Python CSV merge: six keys survive, but one title flips</title>
       <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-order-python</link>
       <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-order-python</guid>

@@ -202,7 +202,8 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const compare=pair||diagnostic||fastCsv;
   // An EOF tokenization diagnostic is a request to inspect the quoting,
   // not a one-based lookup. A multiline field can put the opener on a later line.
-  const eof=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?EOF inside string starting at row [0-9]{1,12}\.?$/i.test(lookup);
+  const eof=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?EOF inside string starting at row [0-9]{1,12}\.?$/i.test(lookup)||
+    /^(?:(?:(?:pandas\.errors\.)?ParserError|_?csv\.Error): )?unexpected end of data$/i.test(lookup);
   const queries=eof?[]:goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
     lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
@@ -226,7 +227,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
       {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
   }catch(error){
-    if(eof&&error.csvSyntaxPosition)error.message='Checked CSV quoting independently of the pandas row number. '+error.message;
+    if(eof&&error.csvSyntaxPosition)error.message='Checked CSV quoting independently of parser row numbers. '+error.message;
     if(offset&&error.csvSyntaxPosition)error.message='In the excerpt: '+error.message;
     throw error;
   }
@@ -247,7 +248,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     ' Physical lines: '+(a.at(-1)?.end??0)+'; records spanning multiple lines: '+multiline+'.'+
     (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'')+
     (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
-  return {results,summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. The pandas row number was not used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
+  return {results,summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. No parser row number was used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
 }
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
 const pandasEofSample='id,note,status\n1,"top\nbottom",done\n2,"left\nright","open\n3,done,ok';

@@ -63,6 +63,10 @@
    /\b(?:fragments?|bookmarks?|hash(?:es)?|anchors?)\b|片段|锚点|书签/.test(q)&&
    /\b(?:lose|loses|losing|lost|inherit\w*|strip\w*|drop\w*|replac\w*|clear\w*|empty|missing|preserv\w*|keep\w*|disappear\w*)\b|丢|保留|替换|清空|继承|缺失/.test(q);
  // Match only bounded diagnostic patterns. No typed text enters a link or request.
+ const pandasEof=q=>q.length<=360&&(
+  /\beof inside string starting at (?:row|line)\b/.test(q)||
+  (/\b(?:pandas|csv|read csv|parsererror)\b|表格/.test(q)&&
+   /\b(?:eof inside string|unexpected end of data|unclosed (?:double )?quote|unterminated quoted field)\b|引号未闭合|引号没有闭合/.test(q)));
  const goCsvWidth=q=>q.length<=240&&(
   /\brecord on line [1-9]\d{0,6} wrong number of fields$/.test(q)||
   /\b(?:go|golang|encoding) csv\b/.test(q)&&/\bwrong number of fields\b|(?:字段数|列数)(?:不一致|不匹配|错误)/.test(q));
@@ -100,7 +104,7 @@
  function importSymptom(q){
   if(quotedSeparator(q))return 'csv-logical-record-width-review';
   if(sqliteImportTask(q))return 'sqlite-csv-destination-column-review';
-  if(goCsvWidth(q)||fastCsvPosition(q))return 'csv-record-physical-line-locator';
+  if(pandasEof(q)||goCsvWidth(q)||fastCsvPosition(q))return 'csv-record-physical-line-locator';
   if(!q||q.length>360)return '';
   if(/\bexpected \d{1,7} fields? in line \d{1,7} saw \d{1,7}\b/.test(q))
    return 'csv-record-physical-line-locator';
@@ -354,6 +358,8 @@
   ['/collections/commerce/csv-duplicate-header-case.html#sqlite-metadata',
    'Copy column names from SQLite or Datasette as JSON','从 SQLite 或 Datasette 导出列名 JSON（英文）',
    [],q=>sqliteImportTask(q)==='metadata'],
+  ['/collections/commerce/csv-blank-records-pandas.html#pandas-eof-engines',
+   'Find an unclosed CSV quote: pandas row 2, physical line 5','定位 CSV 未闭合引号：pandas 报第 2 行，引号在物理第 5 行（英文）',[],pandasEof],
   ['/tools/csv-record-physical-line-locator/#go-csv-field-count',
    'Locate a Go CSV field-count error in the source file','定位 Go CSV 字段数报错的原始行（英文）',[],goCsvWidth],
   ['/caption-preflight/utf8/#invalid-byte',
@@ -365,7 +371,7 @@
    [],fastCsvPosition],
   ['/collections/commerce/csv-blank-records-pandas.html#source-field-counts',
    'Compare reported CSV line numbers with the original records','核对 CSV 报错行号和原始记录（英文）',
-   [],q=>!goCsvWidth(q)&&!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
+   [],q=>!pandasEof(q)&&!goCsvWidth(q)&&!fastCsvPosition(q)&&importSymptom(q)==='csv-record-physical-line-locator'],
   ['/collections/commerce/csv-blank-records-pandas.html#quoted-header-separator',
    'Check separators inside a quoted multiline CSV header','排查 CSV 跨行表头里的分隔符误判（英文）',[],quotedSeparator],
   ['/collections/commerce/csv-blank-records-pandas.html#missing-final-field',
