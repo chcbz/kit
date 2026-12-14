@@ -105,6 +105,17 @@ globalThis.KitPack=[
    evidence:[validation+'#name-dependentrequired'],
    fields:[f('data','Instance object JSON','{"billing":null,"ship":false,"street":"Example"}','area'),
      f('rules','dependentRequired object JSON','{"billing":["postcode","street"],"ship":["carrier"]}','area')],
+   quickDemos:{
+     presenceAbsent:{data:'{}',rules:'{"ship":["carrier"]}'},
+     presenceFalse:{data:'{"ship":false}',rules:'{"ship":["carrier"]}'},
+     presenceNull:{data:'{"ship":false,"carrier":null}',rules:'{"ship":["carrier"]}'},
+   },
+   isFictionalRun({data,rules}){
+     try{
+       const canonical=s=>JSON.stringify(Object.entries(JSON.parse(s)).sort(([a],[b])=>a.localeCompare(b)));
+       return Object.values(this.quickDemos).some(d=>canonical(d.data)===canonical(data)&&canonical(d.rules)===canonical(rules));
+     }catch{return false;}
+   },
    run({data,rules}){
      const o=record(parse(data,'instance'),'Instance'),d=record(parse(rules,'dependentRequired'),'dependentRequired'),list=Object.entries(d);
      if(list.length>500)throw Error('Use up to 500 trigger properties.');
