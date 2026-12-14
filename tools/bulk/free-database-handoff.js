@@ -89,11 +89,11 @@ function copyEndMarker({data}){
   }
   if(state==='quoted')throw Error('Supply a complete CSV data excerpt: a quoted field remains open.');
   return [
-    inline?'psql 18 inline COPY FROM STDIN: first marker at physical line '+inline+(inlineQuoted?' (inside a quoted CSV field).':'.'):
-      'psql 18 inline COPY FROM STDIN: no complete marker line in this excerpt.',
+    inline?'psql 18 and 19 inline or redirected COPY FROM STDIN: first marker at physical line '+inline+(inlineQuoted?' (inside a quoted CSV field).':'.'):
+      'psql 18 and 19 inline or redirected COPY FROM STDIN: no complete marker line in this excerpt.',
     legacy?'PostgreSQL 17 server reading a separate CSV file: first marker at physical line '+legacy+'.':
       'PostgreSQL 17 server reading a separate CSV file: no complete marker record in this excerpt.',
-    'PostgreSQL 18 server reading a separate CSV file: a marker is not an end-of-data signal.',
+    'PostgreSQL 18 and 19: a marker is not an end-of-data signal for a separate server CSV file or a named client CSV file in matching psql.',
     ...(!legacy&&lines.at(-1)===copyMarker?['Final line has no line ending in this excerpt; keep the original line ending when testing a marker.']:[]),
   ].join('\n');
 }
@@ -274,13 +274,13 @@ globalThis.KitPack=[
    expected:['Generated-style names checked: 6; numeric suffix groups to review: 2.',
     'Suffix 9: column09 (CSV line 3); column9 (CSV line 4).','Suffix 10: column10 (CSV line 5); column010 (CSV line 6).',duckOrdinalScope].join('\n')},
   {id:'postgres-copy-csv-end-marker-review',title:'PostgreSQL COPY CSV end marker check',zh:'PostgreSQL COPY CSV 提前结束标记核对',
-   desc:'Find the first standalone backslash-period in a comma CSV data excerpt. Compare PostgreSQL 17 file, PostgreSQL 18 file, and psql 18 inline behavior. Reports physical line numbers only.',
-   zhDesc:'在逗号 CSV 数据段中查找单独成行的反斜杠加句点。对比 PostgreSQL 17、18 文件导入和 psql 18 内联行为；只报告物理行号。',
+   desc:'Find standalone backslash-period lines in CSV. Compare PostgreSQL 17–19 server files, psql named files and STDIN. Check physical line numbers without uploading data.',
+   zhDesc:'查找 CSV 中单独成行的反斜杠加句点。对比 PostgreSQL 17–19 服务端文件、psql 指定文件与标准输入的行为，本地核对物理行号。',
    evidence:['https://www.postgresql.org/docs/17/sql-copy.html#SQL-COPY-CSV-FORMAT','https://www.postgresql.org/docs/18/sql-copy.html#SQL-COPY-CSV-FORMAT',
      'https://github.com/postgres/postgres/blob/REL_18_STABLE/src/bin/psql/copy.c','https://github.com/PediatricOpenTargets/OpenPedCan-api/issues/38'],
    fields:[f('data','Complete CSV data excerpt (no SQL wrapper or header; keep line breaks)',markerExample,'area')],
    offlineInvalid:{key:'data',value:'"not closed'},run:copyEndMarker,
-   expected:'psql 18 inline COPY FROM STDIN: first marker at physical line 2 (inside a quoted CSV field).\nPostgreSQL 17 server reading a separate CSV file: first marker at physical line 4.\nPostgreSQL 18 server reading a separate CSV file: a marker is not an end-of-data signal.'},
+   expected:'psql 18 and 19 inline or redirected COPY FROM STDIN: first marker at physical line 2 (inside a quoted CSV field).\nPostgreSQL 17 server reading a separate CSV file: first marker at physical line 4.\nPostgreSQL 18 and 19: a marker is not an end-of-data signal for a separate server CSV file or a named client CSV file in matching psql.'},
   {id:'postgres-copy-csv-null-review',title:'PostgreSQL COPY CSV NULL field review',zh:'PostgreSQL COPY CSV 空值列核对',
    desc:'Preview how PostgreSQL 18 COPY CSV reads one row with a NULL marker, FORCE_NULL and FORCE_NOT_NULL. Reports column positions, never the source values. No headers, DEFAULT options, type checks or imports.',
    zhDesc:'预检 PostgreSQL 18 COPY CSV 中 NULL 标记及 FORCE_NULL / FORCE_NOT_NULL 对一条记录的影响。只报告列位置，不回显源值；不处理表头、DEFAULT、字段类型或实际导入。',

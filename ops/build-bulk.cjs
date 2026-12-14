@@ -2849,9 +2849,12 @@ remaining</pre>
 <p>We tested these five lines with LF endings, one text column, no header and default CSV quoting. The input route changes the result:</p>
 <ul>
 <li><strong>PostgreSQL 17.12, server file:</strong> 1 row. The server keeps line 2 inside the field and stops at line 4, skipping <code>remaining</code>.</li>
-<li><strong>PostgreSQL 18.7, server file:</strong> 3 rows. Line 4 becomes a literal two-character value and the last row loads too.</li>
-<li><strong>psql 18.7, inline COPY FROM STDIN:</strong> the client stops at line 2. The server receives an incomplete first record and reports <code>unterminated CSV quoted field</code>.</li>
+<li><strong>PostgreSQL 18.7 and 19.0, server file:</strong> 3 rows. Line 4 becomes a literal two-character value and the last row loads too.</li>
+<li><strong>psql 18.7 and 19.0, inline COPY FROM STDIN:</strong> the client stops at line 2. The server receives an incomplete first record and reports <code>unterminated CSV quoted field</code>.</li>
 </ul>
+<h3>Does psql read a named CSV the same way as standard input?</h3>
+<p>No. On matching 18.7 and 19.0 client and server pairs, <code>&#92;copy demo FROM 'marker.csv' WITH (FORMAT csv)</code> read all three rows from a file on the client. With <code>psql -c</code> running <code>COPY demo FROM STDIN WITH (FORMAT csv)</code> and the same bytes redirected to standard input, line 2 still cut the first field short.</p>
+<p>Even without multiline fields, the difference can be silent. With three LF-terminated lines (<code>one</code>, <code>&#92;.</code>, <code>two</code>), the named client file loaded three rows but the redirected input loaded only one. Compare the reported row count with your expected records. See the <a href="https://www.postgresql.org/docs/19/sql-copy.html#SQL-COPY-CSV-FORMAT">PostgreSQL 19 CSV rules</a>.</p>
 <p>For a one-column row containing just those two characters, use <code>"&#92;."</code>. Between <code>one</code> and <code>two</code>, that quoted row loaded correctly in all three tests. It does not solve a marker inside a multiline field. For that case, keep the CSV separate from the SQL script and check the server version before importing.</p>
 <p>Never embed untrusted data in a psql script: text after a marker may run as SQL. Pasting can normalize line endings, so check the original file if the final newline matters.</p>
 </section>`:''}

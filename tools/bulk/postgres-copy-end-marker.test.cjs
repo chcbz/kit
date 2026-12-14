@@ -22,3 +22,9 @@ test('rejects invalid quoting, BOM, mixed line endings and partial quoted excerp
   for(const data of ['\ufeffa,b','a\nb\r\n','a\rb','"not closed','"x"extra,b','a"b,c'])
     assert.throws(()=>run(data),Error);
 });
+test('separate named client file from redirected standard input on 18 and 19',()=>{
+  const report=run('one\n\\.\ntwo\n');
+  assert.match(report,/psql 18 and 19 inline or redirected COPY FROM STDIN: first marker at physical line 2/);
+  assert.match(report,/PostgreSQL 18 and 19: a marker is not an end-of-data signal.*named client CSV file/);
+  assert.match(run('one\n"\\."\ntwo\n'),/no complete marker line/);
+});
