@@ -2165,9 +2165,9 @@ print(len(ids))</code></pre>
       return migration+'<div'+(list?' id="sitemap-audit-inputs"':'')+'><label for="'+picker+'">'+(list?'Open one sitemap urlset (.xml or .xml.gz)':'Open crawl capture TSV')+'</label><input id="'+picker+'" type="file" '+(list?'data-kit-sitemap-urlset accept=".xml,.gz,application/xml,text/xml,application/gzip"':'data-kit-tsv-field="capture" accept=".tsv,.txt,text/tab-separated-values,text/plain"')+' disabled><label for="f-'+key+'">'+e(label)+'</label><textarea id="f-'+key+'" data-field="'+key+'" rows="5" spellcheck="false"></textarea></div>';
     }
     if(t.id==='canonical-header-html-conflict-check'){
-      if(key==='url')return '<div id="canonical-inputs"><label for="f-url">'+e(label)+'</label><input id="f-url" data-field="url" type="text" spellcheck="false" autocomplete="off"></div>';
+      if(key==='url')return '<section id="canonical-query-demo"><h2>Should a canonical URL keep the query string?</h2><p>Try a product enquiry page where the intended canonical drops <code>?product=abc</code>. Both examples keep the same address in the browser and the same HTTP Link header. Only the HTML canonical changes.</p><button type="button" data-kit-demo="queryConflict" disabled>Run conflict: HTML keeps the query</button> <button type="button" data-kit-demo="queryAligned" disabled>Run comparison: both drop it</button><p>Two declarations point to two targets in the first case and one in the second. Agreement does not prove the target is right. If the parameter changes the main content, review the intended URL before removing it.</p><p lang="zh-CN">示例只改变 HTML 中的规范网址。两个声明指向同一目标，不代表该目标一定正确。</p></section><div id="canonical-inputs"><label for="f-url">'+e(label)+'</label><input id="f-url" data-field="url" type="text" spellcheck="false" autocomplete="off"></div>';
       const isHtml=key==='html',picker='canonical-file-'+key,status='canonical-status-'+key;
-      return '<div><label for="'+picker+'">'+(isHtml?'Open saved page-source HTML':'Open saved final HTTP 200 response headers')+'</label><input id="'+picker+'" type="file" accept="'+(isHtml?'.html,.htm,.txt,text/html,text/plain':'.txt,text/plain')+'" aria-describedby="'+status+'" disabled><p id="'+status+'" role="status"></p><label for="f-'+key+'">'+e(label)+'</label><textarea id="f-'+key+'" data-field="'+key+'" rows="4" spellcheck="false"></textarea></div>'+(isHtml?'':'<script defer src="canonical-local-import-v1.js"></script>');
+      return '<div><label for="'+picker+'">'+(isHtml?'Open saved page-source HTML':'Open saved final HTTP 200 response headers')+'</label><input id="'+picker+'" type="file" accept="'+(isHtml?'.html,.htm,.txt,text/html,text/plain':'.txt,text/plain')+'" aria-describedby="'+status+'" disabled><p id="'+status+'" role="status"></p><label for="f-'+key+'">'+e(label)+'</label><textarea id="f-'+key+'" data-field="'+key+'" rows="4" spellcheck="false"></textarea></div>'+(isHtml?'':'<script defer src="canonical-local-import-v2.js"></script>');
     }
     if(t.id==='google-noindex-header-meta-check'){
       const isHeader=key==='headers',picker='robots-file-'+key,status='robots-status-'+key;
@@ -4641,7 +4641,7 @@ for(const [file,count,theme,category,zhCategory] of configs){
     }
     if(t.id==='canonical-header-html-conflict-check'){
       const sample=Object.fromEntries(t.fields.map(([key,,value])=>[key,value]));
-      artifacts.set('tools/'+t.id+'/canonical-local-import-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/canonical-local-import.js')));
+      artifacts.set('tools/'+t.id+'/canonical-local-import-v2.js',fs.readFileSync(path.join(ROOT,'tools/bulk/canonical-local-import.js')));
       artifacts.set('tools/'+t.id+'/fictional-canonical-headers.txt','HTTP/2 200\nContent-Type: text/html\n'+sample.links+'\n');
       artifacts.set('tools/'+t.id+'/fictional-canonical-source.txt','<!doctype html><html lang="en"><head><title>Fictional canonical conflict</title>'+
         sample.html.split('\n').map(href=>'<link rel="canonical" href="'+esc(href)+'">').join('')+'</head><body>Fictional sample.</body></html>\n');

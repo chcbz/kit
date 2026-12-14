@@ -452,6 +452,14 @@ const canonicalExample={
  links:'Link: <https://shop.example/products/rug>; rel="canonical", </style.css>; rel=preload; title="CSS, stable"'
 };
 const normalizeCanonicalExample=(key,value)=>String(value).trim().replace(/\r\n/g,'\n');
+const enquiry='https://shop.example/product-enquiry',withProduct=enquiry+'?product=abc';
+const enquiryLink='<'+enquiry+'>; rel="canonical"';
+const canonicalDemos={
+  queryConflict:{url:withProduct,html:withProduct,links:enquiryLink},
+  queryAligned:{url:withProduct,html:enquiry,links:enquiryLink}
+};
+const canonicalSamples=[canonicalExample,...Object.values(canonicalDemos)];
+const isCanonicalSample=(key,value)=>canonicalSamples.some(sample=>normalizeCanonicalExample(key,value)===sample[key]);
 const httpToken="[!#$%&'*+.^_`|~0-9A-Za-z-]+";
 const relationParam=new RegExp('^;[ \\t]*('+httpToken+')(?:[ \\t]*=[ \\t]*("(?:[^"\\\\\\r\\n]|\\\\[^\\r\\n])*"|'+httpToken+'))?');
 function webTarget(ref,base){
@@ -1114,7 +1122,10 @@ globalThis.KitPack=[
    fields:[f('url','Final document URL (after any redirects)',canonicalExample.url),['html','HTML head canonical href values only, one per line',canonicalExample.html,'area'],
     ['links','Optional HTTP Link field values only, one per line',canonicalExample.links,'area']],
    normalizeExample:normalizeCanonicalExample,
-   clearExamplePeersWhen:(key,value)=>normalizeCanonicalExample(key,value)!==canonicalExample[key],
+   quickDemos:canonicalDemos,
+   isFictionalRun:values=>canonicalSamples.some(sample=>Object.keys(sample).every(k=>normalizeCanonicalExample(k,values[k])===sample[k])),
+   isFictionalField:isCanonicalSample,
+   clearExamplePeersWhen:(key,value)=>!isCanonicalSample(key,value),
    preserveEditedExamplePeers:true,
    examplePeerNotice:'Untouched fictional fields were cleared. Use the final URL and matching files from the same response.',
    run:values=>canonicalEvidence(values).text,

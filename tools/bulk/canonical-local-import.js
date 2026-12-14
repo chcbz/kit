@@ -61,8 +61,15 @@
     });
     picker.disabled=false;
   }
-  for(const id of ['tool-example','tool-clear-example'])el(id)?.addEventListener('click',()=>{
+  for(const demo of main.querySelectorAll('[data-kit-demo]')){
+    demo.addEventListener('click',event=>{
+      if(pending.size){event.preventDefault();event.stopImmediatePropagation();}
+    },true);
+  }
+  function resetImport(){
     pending.clear();run.disabled=false;
     for(const key of ['html','links'])el('canonical-status-'+key).textContent='';
-  });
+  }
+  main.addEventListener('kit:example-loaded',resetImport);
+  el('tool-clear-example')?.addEventListener('click',resetImport);
 })();
