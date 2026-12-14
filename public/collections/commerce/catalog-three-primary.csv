@@ -1,0 +1,4 @@
+source,sku,Image Src,title,alt
+primary,00105,https://example.invalid/front.jpg,White mug,Front view
+primary,00105,https://example.invalid/back.jpg,Mug,Rear view
+primary,105,https://example.invalid/front.jpg,Old cup,

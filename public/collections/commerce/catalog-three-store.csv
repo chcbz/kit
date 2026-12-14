@@ -1,0 +1,4 @@
+source,sku,Image Src,title,alt
+store,00105,https://example.invalid/front.jpg,Café mug,
+store,00105,https://example.invalid/back.jpg,,Maker mark
+store,105,https://example.invalid/front.jpg,Cup,

@@ -1,0 +1,5 @@
+source,sku,Image Src,title,alt
+backup,00105,https://example.invalid/front.jpg,Travel mug,Handle left
+backup,00105,https://example.invalid/back.jpg,"Mug, large",Handle right
+backup,105,https://example.invalid/front.jpg,Tea cup,Blue cup
+backup,9007199254740993,https://example.invalid/large.jpg,Tray,
