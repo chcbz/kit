@@ -4,6 +4,7 @@
   const picker=el('identifier-opf-file'),status=el('identifier-opf-status'),run=el('tool-run');
   const ref=el('f-ref'),ids=el('f-ids');
   if(!picker||!status||!run||run.disabled||!ref||!ids)return;
+  const tool=globalThis.KitPack.find(t=>t.id==='epub-package-identifier-reference-readback');
   const opf='http://www.idpf.org/2007/opf',dc='http://purl.org/dc/elements/1.1/';
   const elements=(node,ns,name)=>Array.from(node.children).filter(x=>x.namespaceURI===ns&&x.localName===name);
   const token=s=>s&&s.length<=160&&!/\s/.test(s);
@@ -19,10 +20,12 @@
     ref.value=ids.value='';
     ref.dispatchEvent(new Event('input',{bubbles:true}));
     run.disabled=true;
-    status.textContent='Reading the OPF locally…';
+    status.textContent='Reading package metadata locally…';
     try{
-      if(!file.size||file.size>524288)throw Error('Choose a nonempty UTF-8 OPF up to 512 KiB.');
-      const bytes=await file.arrayBuffer();
+      const zip=/\.epub$/i.test(file.name);
+      if(!file.size||(!zip&&file.size>524288))throw Error('Choose an EPUB or a nonempty UTF-8 OPF up to 512 KiB.');
+      let prefix='';
+      const bytes=zip?await tool.readIdentifierPackage(file,()=>current!==version,value=>{prefix=value;}):await file.arrayBuffer();
       if(current!==version)return;
       let xml;
       try{xml=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
@@ -35,7 +38,7 @@
         .some(ns=>doc.getElementsByTagNameNS(ns,'parsererror').length))
         throw Error('The OPF is not well-formed XML.');
       if(root.namespaceURI!==opf||root.localName!=='package'||!['2.0','3.0'].includes(root.getAttribute('version')))
-        throw Error('Choose an extracted EPUB 2 or 3 OPF, not a full EPUB archive.');
+        throw Error('Expected an EPUB 2 or 3 OPF package in the OPF namespace.');
       const metadata=elements(root,opf,'metadata');
       if(metadata.length!==1)throw Error('Expected one top-level OPF metadata element.');
       const key=root.getAttribute('unique-identifier');
@@ -50,11 +53,11 @@
       ref.value=key;ids.value=list.join('\n');
       run.disabled=false;
       const prefixed=identifiers.filter(x=>x.prefix&&x.prefix!=='dc').length;
-      status.textContent='OPF identifiers loaded locally. Package prefix: '+(root.prefix?'explicit':'default')+
+      status.textContent=(prefix?'Container prefix: '+prefix+'. ':'')+'OPF identifiers loaded locally. Package prefix: '+(root.prefix?'explicit':'default')+
         '. Dublin Core elements with IDs: '+list.length+'. Identifier elements with a prefix other than dc: '+prefixed+
         '. Other-namespace identifiers skipped: '+other+'. Select Run. Report lines refer to the extracted ID list, not XML line numbers.';
     }catch(error){
-      if(current===version)status.textContent=error.message+' Choose another OPF or enter the IDs manually.';
+      if(current===version)status.textContent=error.message+' Choose another EPUB or OPF, or enter the IDs manually.';
     }
   });
   picker.disabled=false;

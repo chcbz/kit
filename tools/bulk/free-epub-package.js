@@ -82,7 +82,7 @@ function epubMetadataRoot(data,label,allowSimpleHtmlDoctype=false,allowLegacyCom
     throw Error('The '+label+' is not well-formed XML.');
   return root;
 }
-function epubRootfile(data){
+function epubRootfile(data,onPrefix){
   const ns='urn:oasis:names:tc:opendocument:xmlns:container',root=epubMetadataRoot(data,'container.xml');
   const lists=elementChildren(root,'rootfiles',ns);
   if(root.localName!=='container'||root.namespaceURI!==ns||lists.length!==1)throw Error('Invalid EPUB container rootfile declaration.');
@@ -92,6 +92,7 @@ function epubRootfile(data){
   const path=files[0].getAttribute('full-path')||'';
   if(path.length>1024||/[\\\u0000-\u001F]/.test(path)||path.split('/').some(part=>!part||part==='.'||part==='..'))
     throw Error('Invalid package path in META-INF/container.xml.');
+  onPrefix?.(root.prefix?'explicit':'default');
   return path;
 }
 async function readOpfParts(file,canceled,includeDirectory=false,allowEpub2=false){
@@ -1439,8 +1440,11 @@ globalThis.KitPack=[
    run:spineLayout,
    expected:'Package layout: pre-paginated (declared).\nSupplied items: 3; reflowable: 1; pre-paginated: 1; unresolved: 1.\nItem 1: reflowable (overrides package)\nItem 2: pre-paginated (inherits package)\nItem 3: unresolved (multiple layout overrides)'},
   {id:'epub-package-identifier-reference-readback',title:'EPUB primary identifier reference readback',zh:'EPUB 主标识引用核对',
-   desc:'Open an extracted EPUB OPF locally or paste identifier IDs to find an absent or repeated primary identifier target. Checks the package reference, not ISBN registration or the rest of the book.',
-   zhDesc:'本地打开提取的 EPUB OPF，或粘贴 ID，核对主标识引用目标是否缺失或重复。不查书号注册，也不验证全书。',
+   readIdentifierPackage(file,canceled,onPrefix){
+     return globalThis.KitEpubZip(file,canceled,data=>epubRootfile(data,onPrefix));
+   },
+   desc:'Open an EPUB or extracted OPF locally or paste identifier IDs to find an absent or repeated primary identifier target. Checks the package reference, not ISBN registration or the rest of the book.',
+   zhDesc:'本地打开 EPUB 或提取的 OPF，或粘贴 ID，核对主标识引用目标是否缺失或重复。不查书号注册，也不验证全书。',
    evidence:[spec+'#attrdef-package-unique-identifier',spec+'#sec-opf-dcidentifier'],
    fields:[f('ref','Package unique-identifier value','pub-id'),f('ids','Exactly the dc:identifier element IDs','vendor-id\npublication-id','area')],
    run({ref,ids}){

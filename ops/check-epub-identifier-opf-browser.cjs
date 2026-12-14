@@ -1,7 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs/promises');
 const {chromium}=require(process.argv[2]||'playwright');
-const origin='https://kit.chcbz.net';
+const origin=process.env.KIT_TEST_ORIGIN||'https://kit.chcbz.net';
+const book=require('./epub-opf-fixture.cjs');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
  try{
@@ -39,6 +40,9 @@ const origin='https://kit.chcbz.net';
    assert.ok(xml.includes(variant));
    variants.push([xml,diagnostic]);
   }
+  const [archive]=await Promise.all([page.waitForEvent('download'),
+   page.getByRole('link',{name:'Download the prefixed container example'}).click()]);
+  const archived=await fs.readFile(await archive.path());
   await context.setOffline(true);
   const status=page.locator('#identifier-opf-status'),run=page.locator('#tool-run'),out=page.locator('#tool-output');
   const load=async(text,message)=>{
@@ -57,6 +61,33 @@ const origin='https://kit.chcbz.net';
    assert.equal(await page.inputValue('#f-ids'),'vendor-id\npublication-id');
    assert.equal(await page.evaluate(()=>window.runs),0);
   }
+  const openBook=async(buffer,message)=>{
+   await page.locator('#identifier-opf-file').setInputFiles({name:'PRIVATE.epub',mimeType:'application/epub+zip',buffer});
+   await status.getByText(message).waitFor();
+   assert.doesNotMatch(await status.innerText(),/PRIVATE|urn:kit/);
+  };
+  await openBook(archived,/Container prefix: explicit.*Package prefix: explicit.*other than dc: 2/);
+  await run.click();assert.match(await out.inputValue(),/No supplied/);
+  assert.equal(await page.evaluate(()=>window.runs),0);
+  for(const [data,message] of [
+   [book(fixture,{duplicate:true}),/duplicate ZIP/],
+   [book(fixture,{wrongCRC:true}),/CRC/],
+   [book(fixture,{listed:'absent.opf'}),/absent/],
+   [book(fixture,{listed:'../x.opf'}),/Invalid package path/],
+   [book('x'.repeat(524289)),/oversized/],
+   [book.zipMembers([['META-INF/container.xml','<container xmlns="urn:wrong"/>',0]]),/Invalid EPUB container/]
+  ]){
+   await openBook(data,message);
+   assert.equal(await page.inputValue('#f-ids'),'');
+   assert.equal(await page.inputValue('#f-ref'),'');
+   assert.ok(await run.isDisabled());
+   assert.ok(await page.locator('#tool-result').isHidden());
+  }
+  for(const stored of [false,true]){
+   await openBook(book(fixture.replace('version="3.0"','version="2.0"'),{stored}),/Container prefix: default/);
+   await run.click();assert.match(await out.inputValue(),/No supplied/);
+  }
+  assert.equal(await page.evaluate(()=>window.runs),0);
   await load(fixture.replace('http://purl.org/dc/elements/1.1/','urn:other'),/outside the Dublin Core namespace/);
   assert.equal(await page.inputValue('#f-ids'),'');
   assert.ok(await run.isDisabled());
@@ -78,6 +109,6 @@ const origin='https://kit.chcbz.net';
   await run.click();assert.match(await out.inputValue(),/No supplied dc:identifier ID/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
   assert.equal(denied,0);
-  console.log('Live 360px: guide and specimen, offline missing/matched/ambiguous, rejected malformed/DOCTYPE/no IDREF, stale result cleared and example restored.');
+  console.log('360px: prefixed OCF/OPF/DC, stored and compressed archives, ZIP failures, guide and specimen, offline missing/matched/ambiguous, rejected malformed/DOCTYPE/no IDREF, stale result cleared and example restored.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

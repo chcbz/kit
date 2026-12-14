@@ -6155,7 +6155,7 @@
     "field": "ref",
     "sample": "pub-id",
     "steps": [
-      "Open the extracted OPF locally, or copy its identifier reference and identifier IDs in source order, retaining their exact case.",
+      "Open an EPUB or its extracted OPF locally, or copy its identifier reference and identifier IDs in source order, retaining their exact case.",
       "Trace any reported line to the source and check other IDs separately; one reference match does not prove every identifier ID is unique."
     ]
   },
