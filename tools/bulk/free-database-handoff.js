@@ -259,7 +259,9 @@ globalThis.KitPack=[
    offlineInvalid:{key:'schema',value:'column_name\ncolumn09,customer'},holdFailedFileInputs:true,discardPriorOnFile:true,
    validateCsvFile(_key,raw){duckOrdinalReadback(raw);},
    normalizeExample:normalizeDuckOrdinalExample,
-   isFictionalRun({schema}){return [duckOrdinalExample,duckOrdinalControl].includes(normalizeDuckOrdinalExample('schema',schema));},
+   isFictionalRun({schema}){return [duckOrdinalExample,duckOrdinalControl,
+     "column_name\ncolumn0\ncolumn1\ncolumn2\ncolumn3\ncolumn4\ncolumn5\ncolumn6\ncolumn7\ncolumn8\ncolumn9\ncolumn00\ncolumn01\ncolumn02\ncolumn03\ncolumn04\ncolumn05\ncolumn06\ncolumn07\ncolumn08\ncolumn09\ncolumn10",
+     "column_name\ncolumn00\ncolumn01\ncolumn02\ncolumn03\ncolumn04\ncolumn05\ncolumn06\ncolumn07\ncolumn08\ncolumn09\ncolumn10"].includes(normalizeDuckOrdinalExample('schema',schema));},
    run({schema}){
      const {count,groups}=duckOrdinalReadback(schema);
      const detail=groups.slice(0,30).map(([ordinal,rows])=>'Suffix '+ordinal+': '+rows.slice(0,8).map(({suffix,line})=>'column'+suffix+' (CSV line '+line+')').join('; ')+
