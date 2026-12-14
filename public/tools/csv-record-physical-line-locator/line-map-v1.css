@@ -1,0 +1,8 @@
+#csv-line-map-figure {width:100%;max-width:32rem;border-spacing:2px;text-align:center}
+#csv-line-map-figure caption {font-weight:bold;padding:.5rem 0}
+#csv-line-map-figure :is(th,td) {padding:.4rem .2rem;color:#163738;background:#eff3f2}
+#csv-line-map-figure thead th {color:white;background:#183c3d}
+#csv-line-map-figure tbody tr:is(:nth-child(2),:nth-child(3)) > * {background:#c8efe3}
+#csv-line-map-figure tbody tr:last-child > * {background:#ffe2c7}
+#csv-line-map-figure code {font-size:.85rem;color:inherit;background:none;padding:0}
+#csv-line-map-figure strong {text-decoration:underline}

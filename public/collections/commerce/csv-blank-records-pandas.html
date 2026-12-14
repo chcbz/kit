@@ -90,6 +90,8 @@ Modified line 6: Record 6 has 3 fields, but first record had 2 fields</code></pr
   <p><a href="https://www.papaparse.com/docs#config">Papa Parse documents both <code>skipEmptyLines: true</code> and <code>'greedy'</code></a>; the latter can also skip empty-looking parsed content. Do not assume a pandas option with a similar name makes the same choice. Refer to the <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">pandas read_csv documentation</a> and reproduce your actual import. For review, share positions and issue codes, not the source values. Use the <a href="/tools/csv-record-physical-line-locator/#example">line locator</a> if an import log cites a physical line inside a quoted record.</p>
   <h2 id="pandas-line-three">Why does pandas report line 3 when the extra field is on line 4?</h2>
   <p>Run this four-line example in pandas 2.3.3 with default quoting. Record 2 wraps across two physical lines. Both engines report “Expected 2 fields in line 3, saw 3”, but only the C engine adds the tokenizing prefix.</p>
+  <img src="csv-line-vs-record.png" loading="lazy" decoding="async" width="1200" height="840" style="display:block;width:100%;max-width:600px;height:auto" alt="Line 1 is the header. Lines 2 and 3 are one quoted CSV record with two fields. Record 3 on line 4 has a third field named extra.">
+  <p><a href="/tools/csv-record-physical-line-locator/fictional-field-count-error.csv" download>Download the four-line CSV</a>. The extra field is intentional. Open it in a text editor to keep the quoted line break.</p>
   <pre style="max-width:100%;overflow:auto" tabindex="0" aria-label="Reproduce the pandas field count diagnostic"><code>from io import StringIO
 import pandas as pd
 
