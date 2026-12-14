@@ -74,3 +74,13 @@ test('spreadsheet clipboard preserves decimal commas, row offsets and private na
  assert.doesNotMatch(JSON.stringify(parsed)+api.reportCsv(parsed),/Private|Other/);
  assert.throws(()=>api.summarize(tsv+'\nA\t2400\t3000\t10\tin'),/Line 2/);
 });
+test('local pixel deficits round up per axis without changing CSV or inquiry fields',()=>{
+ const raw=[head,'inch,2399,3200,8,10,in','cm,2400,3000,20.32,25.401,cm','same,800,1000,8,10,in','pass,2400,3000,8,10,in'].join('\n');
+ const detailed=api.summarize(raw,true),base=api.summarize(raw);
+ assert.deepEqual(detailed.preview.map(x=>x.shortfall),[
+  {minW:2400,minH:3000,missingW:1,missingH:0},
+  {minW:2400,minH:3001,missingW:0,missingH:1},
+  {minW:2400,minH:3000,missingW:1600,missingH:2000},undefined]);
+ assert.equal(api.reportCsv(detailed),api.reportCsv(base));
+ assert.deepEqual(detailed.data,base.data);
+});

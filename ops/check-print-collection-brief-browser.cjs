@@ -50,6 +50,13 @@ const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sa
   assert.doesNotMatch(await p.locator('#collection-brief-text').inputValue(),/Private/);
   assert.equal(await p.locator('#collection-brief-continue').isEnabled(),true);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await paste.fill(header+'\nPrivate label\t2399\t3200\t20,32\t25,4\tcm');
+  await check.click();
+  const shortfall=await p.innerText('#collection-fit-rows');
+  assert.match(shortfall,/2400 × 3000 px before bleed; width short by 1 px\./);
+  assert.doesNotMatch(shortfall,/height short/);
+  assert.doesNotMatch(await p.inputValue('#collection-brief-text'),/2400|3000|short by/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
   await paste.fill('wrong');
   assert.equal(await p.locator('#collection-brief-continue').isDisabled(),true);
   assert.equal(await p.locator('#collection-fit-download').isDisabled(),true);

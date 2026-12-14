@@ -79,10 +79,19 @@
    const {count,data:brief,exampleRows,preview:findings}=parsed;
    const summary=brief?api.format(brief):count+' artworks checked locally. The US$15 pilot covers up to 10 artworks; this worksheet can’t be carried into an inquiry.';
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
-   for(const {line,sameShape,fillAt300,margins} of findings){
+   for(const {line,sameShape,fillAt300,margins,shortfall} of findings){
     const row=document.createElement('li');
     row.textContent=(pick?'CSV line ':event?'Selection line ':'Sample line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
+    if(shortfall){
+     const {minW,minH,missingW,missingH}=shortfall;
+     const gaps=[];
+     if(missingW)gaps.push('width short by '+missingW+' px');
+     if(missingH)gaps.push('height short by '+missingH+' px');
+     const note=document.createElement('div');
+     note.textContent='Target: at least '+minW+' × '+minH+' px before bleed; '+gaps.join(', ')+'.';
+     row.append(note);
+    }
     if(margins){
      const {wide,trimPx,border,unit}=margins;
      const amount=n=>n<0.001?'less than 0.001':'about '+(+n.toFixed(3));

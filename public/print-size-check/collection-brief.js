@@ -55,6 +55,10 @@
      const across=+px*height,down=+py*width;
      const finding={line:n,sameShape:across===down,
       fillAt300:+px*inch>=width*300&&+py*inch>=height*300};
+     if(includeMargins&&!finding.fillAt300){
+      const minW=Math.ceil(width*300/inch),minH=Math.ceil(height*300/inch);
+      finding.shortfall={minW,minH,missingW:Math.max(0,minW-px),missingH:Math.max(0,minH-py)};
+     }
      if(includeMargins&&!finding.sameShape){
       // With centered placement the lost fraction on one axis becomes
       // the blank fraction on the opposite axis when switching to fit.
