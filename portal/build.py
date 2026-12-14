@@ -730,7 +730,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/hls-webvtt-timestamp-map-readback/':'2026-12-13',
   'https://kit.chcbz.net/tools/csv-money-integer-scale-readback/':'2026-12-07',
   'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-13',
-  'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-13',
+  'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-14',
   'https://kit.chcbz.net/tools/csv-logical-record-width-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/csv-composite-key-integer-collision/':'2026-12-13',
   'https://kit.chcbz.net/tools/duckdb-csv-generated-column-alias-review/':'2026-12-07',

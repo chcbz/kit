@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When a single quoted empty field changes the pandas row count</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-empty-engines</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-empty-engines</guid>
+      <pubDate>Mon, 14 Dec 2026 01:32:18 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Change only line 5 of a nine-line CSV. The C engine keeps six rows and the Python engine five with skip_blank_lines enabled. Compare four cases in pandas 2.3.3 and 3.1.2.</description>
+    </item>
+    <item>
       <title>IfcOpenShell: a GlobalId set hides a second door</title>
       <link>https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html#ifcopenshell-csv</link>
       <guid>https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html#ifcopenshell-csv</guid>

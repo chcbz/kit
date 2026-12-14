@@ -2,10 +2,10 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Why blank-looking CSV lines change a pandas row count | Kit</title>
-<meta name="description" content="Reproduce a pandas CSV row-count difference on nine fictional lines. Distinguish physical blank lines, delimiter-only rows, quoted empties and space-only fields before changing an import.">
+<title>pandas read_csv: blank lines, quoted empties and row counts | Kit</title>
+<meta name="description" content="Why does pandas read_csv drop a row? Compare skip_blank_lines with the C and Python engines in pandas 2.3.3 and 3.1.2 using a nine-line CSV.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html">
-  <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html"><meta property="og:title" content="Why blank-looking CSV lines change a pandas row count"><meta property="og:description" content="Reproduce the row count on nine fictional lines. Separate blank lines from delimiter-only, quoted-empty and space-only rows before changing your import options."><meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html"><meta property="og:title" content="pandas read_csv: blank lines, quoted empties and row counts"><meta property="og:description" content="Reproduce the row count on nine fictional lines. Separate blank lines from delimiter-only, quoted-empty and space-only rows before changing your import options."><meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <script defer src="/portal-assets/tool-analytics-v1.js?v=csv-source-guide1"></script>
@@ -13,6 +13,7 @@
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="#zh-note" lang="zh-CN">中文速查</a></nav>
   <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
+  <p><a href="/tools/csv-blank-record-count-review/#example">Try the nine-line CSV in your browser</a> and select <strong>Run</strong>. Or <a href="#quoted-empty-engines">compare the pandas C and Python engines</a> if one import lost a row.</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
   <p>Seeing a field count error instead? <a href="#source-field-counts">Find the original lines before skipping bad rows</a> or <a href="#missing-final-field">distinguish a missing field from an empty one</a>.</p>
   <p>Wrong separator? <a href="#quoted-header-separator">Test a semicolon inside a quoted CSV heading</a> or <a href="#tsv-commas">compare tabs and commas when both look valid</a>.</p>
@@ -37,6 +38,41 @@ False True  6 6
 True  False 5 0
 True  True  5 4</code></pre>
   <p>Here, <code>skip_blank_lines=True</code> drops line 5, but not the empty-field records on lines 6–7, the space-containing record on line 8, or the multiline record on lines 2–4. <code>keep_default_na</code> changes how empty strings are represented, not the number of rows in this fixture. To test a different import, rerun with its real engine, version, delimiter and options; these results are not a cross-parser rule.</p>
+  <h2 id="quoted-empty-engines">Does pandas skip a row containing just <code>""</code>?</h2>
+  <p><strong>With <code>skip_blank_lines=True</code>, the engine matters.</strong> Change only line 5 of the <a href="/tools/csv-blank-record-count-review/fictional-blank-records.csv" download>nine-line CSV</a> from a blank line to <code>""</code>. The C engine returns six data rows; the Python engine returns five. The blank line inside the note on lines 2–4 stays in the note in both cases.</p>
+  <p>These results matched in pandas 2.3.3 and 3.1.2. Counts exclude the header. A single quoted empty field is not a complete two-field record.</p>
+  <div style="overflow:auto" role="region" aria-label="Row counts with blank lines skipped" tabindex="0">
+    <table><caption>Data rows with skip_blank_lines=True</caption>
+    <thead><tr><th scope="col">Line 5</th><th scope="col">C</th><th scope="col">Python</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Blank line</th><td>5</td><td>5</td></tr>
+      <tr><th scope="row"><code>""</code> (one field)</th><td>6</td><td>5</td></tr>
+      <tr><th scope="row"><code>,</code> (two fields)</th><td>6</td><td>6</td></tr>
+      <tr><th scope="row"><code>"",""</code> (two fields)</th><td>6</td><td>6</td></tr>
+    </tbody></table>
+  </div>
+  <p>With <code>skip_blank_lines=False</code>, all four cases return six rows in both engines. Equal counts do not prove equal cell values. Before changing the setting, check whether the exporter intended to write a record with two empty fields or no record at all.</p>
+  <details><summary>Run the four comparisons in Python</summary>
+  <p>Each list prints C with skipping on and off, then Python with skipping on and off. The assertion checks the embedded blank line.</p>
+  <pre style="max-width:100%;overflow:auto" tabindex="0"><code id="quoted-empty-repro">from io import StringIO
+import pandas as pd
+
+sample = 'id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done\n'
+print("pandas", pd.__version__)
+for line5 in ('', '""', ',', '"",""'):
+    lines = sample.split('\n')
+    lines[4] = line5
+    sizes = []
+    for engine in ('c', 'python'):
+        for skip in (True, False):
+            df = pd.read_csv(
+                StringIO('\n'.join(lines)), engine=engine,
+                dtype=str, keep_default_na=False, skip_blank_lines=skip,
+            )
+            assert df.iloc[0, 1] == 'start\n\nend'
+            sizes.append(len(df))
+    print(repr(line5), sizes)</code></pre></details>
+  <p>For your own export, <a href="/tools/csv-blank-record-count-review/">open the local blank-record checker</a>, choose the file and select <strong>Run</strong>. Download the findings CSV and compare <code>start_line</code> and <code>field_count</code> with the original file. The checker describes the source, not a simulation of either pandas engine.</p>
   <h2 id="fastcsv-line-numbers">FastCSV: does “Record 6” mean the sixth record?</h2>
   <p><a href="/tools/csv-record-physical-line-locator/?via=kit-csv-guide#fastcsv-lookup">Compare both fictional files in your browser</a> without downloading Java. Choose <strong>Check original CSV</strong>, then <strong>Check extra field</strong>. Only the line 6 count changes. The Java steps below test FastCSV itself.</p>
   <p>Not in this example. With Java 17 and <a href="https://github.com/osiegmar/FastCSV/releases/tag/v4.4.1">FastCSV 4.4.1</a>, the number in this field-count error is the record’s starting line. Counting calls to the iterator gives a different answer.</p>
