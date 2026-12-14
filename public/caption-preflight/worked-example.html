@@ -50,6 +50,10 @@ The camera pans across the empty square as morning breaks.</pre>
 <p><a href="./?example=srt-nested-overlap#results">Run the three-cue overlap example</a> or <a href="fictional-nested-overlap.srt" download>download the three-cue SRT</a>. Expect two findings: cue 2 overlaps cue 1 by 500 ms, and cue 3 overlaps cue 1 by 2,000 ms. The report flags each affected later cue against the earlier cue that ends latest; it is not a list of every overlapping pair.</p>
 <h3 id="srt-overlap-report-scope">How can I find three overlapping SRT cues?</h3>
 <p><a href="./?example=srt-stacked-overlap#results">Run the three-way overlap</a> or <a href="fictional-stacked-overlap.srt" download>download the stacked SRT</a>. Only cue 2 changes: it now ends at 4.000 s. When cue 3 starts at 3.000 s, both earlier cues are still active. All three coincide for one second, until cue 2 ends.</p>
+<figure style="margin:1rem 0">
+<img src="srt-three-cue-overlap.png" width="1200" height="800" loading="lazy" style="display:block;width:100%;height:auto" alt="SRT timeline: cue 1 spans 1–5 seconds, cue 2 spans 2–4 and cue 3 spans 3–6. All three are active from 3 to 4 seconds.">
+<figcaption>At 4 seconds, cue 2 disappears. Cues 1 and 3 stay together for another second. That is why their overlap lasts twice as long as the three-way overlap.</figcaption>
+</figure>
 <p>Choose <strong>2+ prior cues still active</strong> to isolate block 3 and download just that finding. Read both durations in the report or CSV: block 3 overlaps cue 1 for <strong>2,000 ms</strong>, but all three share only <strong>1,000 ms</strong> (3.000–4.000 s). The shared interval ends when the first of those cues disappears. A later cue starting inside that interval does not shorten it. The report counts each affected later cue once, not every pair. Review all active cues before trimming; overlapping speech may be intentional.</p>
 <p>For equal start times, file order breaks the tie. A cue ending exactly at the next start does not count. Cues with nonpositive duration are flagged separately and excluded from the count.</p>
 <h2 id="resolve-srt-blink">Why do subtitles blink between cues in DaVinci Resolve?</h2>

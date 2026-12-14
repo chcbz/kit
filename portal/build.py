@@ -611,7 +611,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/srt-paper-edit/':'2026-12-13',
   'https://kit.chcbz.net/tools/lyric-lrc-subtitles/':'2026-12-13',
   'https://kit.chcbz.net/tools/srt-webvtt-export/':'2026-12-13',
-  'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-13',
+  'https://kit.chcbz.net/caption-preflight/worked-example.html':'2026-12-14',
   'https://kit.chcbz.net/collections/commerce/merchant-package-and-offer-readback.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/inventory-handoff.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html':'2026-12-08',
@@ -784,6 +784,7 @@ if manifest.exists() and not args.directories_only:
  ET.register_namespace('image',image_ns)
  image_tag='{'+image_ns+'}image'
  illustrations={
+  'https://kit.chcbz.net/caption-preflight/worked-example.html':('srt-three-cue-overlap.png',),
   'https://kit.chcbz.net/print-size-check/':('square-frame-fit.png',),
   'https://kit.chcbz.net/print-size-check/metric-frame-guide.html':(
    'gimp-poster-metadata-only.png','gimp-poster-fill.png','gimp-poster-fit.png'),
