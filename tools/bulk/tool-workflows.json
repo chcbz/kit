@@ -3827,7 +3827,7 @@
     "field": "header",
     "sample": "de 12 04 95 00 00 00 00 02 00 00 00 1c 00 00 00 2c 00 00 00 00 00 00 00 00 00 00 00",
     "steps": [
-      "Extract the first 28 bytes from the compiled catalog as hexadecimal, preserving their original order and excluding file offsets.",
+      "Open a compiled .mo file locally or paste its first 28 bytes as hex in file order, without offsets.",
       "Compare the reported byte order, revision and count with the expected catalog; investigate a mismatch before using the file."
     ]
   },
@@ -3867,7 +3867,7 @@
     "field": "header",
     "sample": "de 12 04 95 00 00 00 00 02 00 00 00 1c 00 00 00 2c 00 00 00 00 00 00 00 00 00 00 00",
     "steps": [
-      "Extract the first 28 bytes in their original order and measure the total byte length of the same compiled catalog.",
+      "Open a compiled .mo file locally or enter its first 28 bytes as hex and the total byte length of that same file.",
       "Investigate any reported overlap or out-of-file table before using the catalog, and check its string offsets separately."
     ]
   },
