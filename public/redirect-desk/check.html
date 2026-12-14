@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bEVwyEWVpjtI4rDqPqsXzANmfzjv597e6808j+7NzT4='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xNyCd1/8zZzw8lR1BBIsGubJn6WDIfz9rOjOulIVOrE='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -67,6 +67,12 @@
 </section>
 <section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
+<aside id="demo-decisions" hidden aria-labelledby="demo-decision-title">
+<h3 id="demo-decision-title">Six flagged records. Which ones need the shop owner?</h3>
+<p>Records 6–7 send the same old rug URL to different places. Ask the owner: replacement product or collection? Records 8–9 repeat the same mug redirect. Keep one copy; no destination choice is needed.</p>
+<p><a href="sample-review.html#review-delivery-preview" target="_blank" rel="noopener noreferrer">See the fictional review packet</a> · <a href="reviewer-handoff-sample.csv" download>Download the four decisions (CSV)</a></p>
+<p><a href="#input-title">Check your own map for free</a>. An optional US$19 human review covers one complete map up to 500 records with up to 20 flagged. No live store access.</p>
+</aside>
 <p><button type="button" id="download-counts">Download counts (JSON)</button> <a href="#local-redirect-summary">No URLs · run in CI</a></p>
 <div id="query-panel" hidden>
 <h3>Test each original request</h3>
@@ -83,11 +89,11 @@
 <p class="fine">For review only, not for Shopify import.</p>
 </div>
 <div id="offer" hidden><p class="fine" id="offer-scope"></p>
-<p>Need a second pair of eyes? A human review turns the findings into a short list of fixes and decisions for the store owner. It does not test or change the live store.</p>
+<p><strong>What would a reviewer do?</strong> <span id="review-action"></span> You get a CSV with record numbers, owners and next steps, plus a short client note. No live store checks or changes. <a href="sample-review.html#review-delivery-preview" target="_blank" rel="noopener noreferrer">See a fictional delivery</a>.</p>
 <p><a id="offerLink" href="/inquire/?tool=redirect-desk" aria-describedby="offer-privacy"></a></p>
 <p class="fine" id="offer-privacy">Opening the inquiry carries over two editable counts and the scope result in this browser. It sends nothing. Please do not send client files or store URLs.</p>
-<details><summary>Preview the delivery or copy your counts</summary>
-<p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Preview a fictional review packet (opens in a new tab)</a>. Your findings stay in this tab.</p>
+<details><summary>Copy your counts or check the review limits</summary>
+<p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Review limits and examples (opens in a new tab)</a>. Your findings stay in this tab.</p>
 <div id="review-counts" hidden></div></details></div>
 <div id="finding-tools" hidden>
 <div id="rule-picker"><label for="by-rule">Show findings by type</label>
@@ -272,6 +278,15 @@ function show(input, name, canOffer = false, sourceFilename = name) {
   const errors = issues.filter(r => r.level === 'Error').length;
   const {affected, incomplete, pilotFits, reasons} = RedirectQA.reviewScope(count, issues);
   el('offer').hidden = !canOffer || affected === 0;
+  el('demo-decisions').hidden = canOffer || input !== RedirectQA.sample;
+  const hasRule = rule => issues.some(item => item.rule === rule);
+  el('review-action').textContent = incomplete
+    ? 'Identify missing information before quoting a review.'
+    : hasRule('Conflicting targets') ? 'Turn conflicting targets into a shortlist of choices for the shop owner.'
+    : hasRule('Redirect loop') ? 'Show which rules form a loop and ask which page should stay live.'
+    : hasRule('Another hop') ? 'Trace the extra hops and flag which final destinations need confirmation.'
+    : hasRule('Duplicate pair') ? 'Identify repeated pairs and mark which records to keep in a working copy.'
+    : 'Separate file corrections from decisions that need shop owner approval.';
   if (canOffer) setReviewCounts(count, affected, !pilotFits, incomplete > 0);
   el('signoff-next').hidden = decisions.length === 0;
   el('offerLink').textContent = pilotFits ? 'Ask about a $19 review of the flagged records'
