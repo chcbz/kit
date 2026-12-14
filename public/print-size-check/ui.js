@@ -533,7 +533,18 @@ artworkZone.addEventListener('drop',event=>{
   }
   openArtwork(files[0],event.isTrusted);
 });
-async function openArtwork(file,trusted){
+// Only handle a user paste into Width. Never read the clipboard in the background.
+$('width').addEventListener('paste',event=>{
+  const files=event.clipboardData?.files;
+  if(!files?.length)return; // Leave text and pixel-pair pastes to the native input.
+  event.preventDefault();
+  if(files.length!==1){
+    artworkStatus.textContent='Paste just one image at a time. No artwork was replaced.';
+    return;
+  }
+  openArtwork(files[0],event.isTrusted,'Pasted image (clipboard copies may be resized)');
+});
+async function openArtwork(file,trusted,source='Your artwork'){
   if(!file)return;
   const id=reset();setArtworkReading(id);$('file').value='';let url;
   $('width').value=$('height').value='';
@@ -545,7 +556,7 @@ async function openArtwork(file,trusted){
     const img=new Image();url=URL.createObjectURL(artwork);
     await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(Error('Could not read that image. Enter its pixel dimensions instead.'));img.src=url;});
     if(id!==ticket)return;
-    discardSampleOpening();sampleSize=null;render(img.naturalWidth,img.naturalHeight,'Your artwork');
+    discardSampleOpening();sampleSize=null;render(img.naturalWidth,img.naturalHeight,source);
     const photo=$('crop-photo');photo.src=url;photo.hidden=false;previewUrl=url;url=null;
     if(focusFromArtwork())$('output-title').focus();
     measurePrintRun(trusted,img.naturalWidth,img.naturalHeight,false);
