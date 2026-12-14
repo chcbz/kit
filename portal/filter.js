@@ -207,6 +207,14 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=200&&/\b(?:ttml2?|ttp (?:framerate(?:multiplier)?|tickrate|subframerate))\b/.test(q)&&
+     !/\b(?:smpte|srt|webvtt|vtt|drop frame|clock timebase)\b|丢帧|转格式/.test(q)){
+   // A declared tick rate overrides the fallback based on the frame rate.
+   if(/\b(?:ticks?|tickrate|subframerate|sub frame rate)\b|滴答|时基单位/.test(q))
+    return 'tools/ttml-media-tick-cue-readback';
+   if(/\b(?:frame ?rate(?: ?multiplier)?|fps|1000 1001|23 976|29 97)\b|帧率|帧速率/.test(q))
+    return 'tools/ttml-media-frame-multiplier-readback';
+  }
   if(vttArrow(q))return 'tools/webvtt-cue-payload-arrow-review';
   const parquet=parquetTask(q);
   if(parquet)return 'tools/parquet-'+parquet;
