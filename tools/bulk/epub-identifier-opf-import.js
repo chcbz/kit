@@ -40,13 +40,19 @@
       if(metadata.length!==1)throw Error('Expected one top-level OPF metadata element.');
       const key=root.getAttribute('unique-identifier');
       if(!token(key))throw Error('The package unique-identifier is missing or is not one ID.');
-      const list=elements(metadata[0],dc,'identifier').filter(x=>x.hasAttribute('id')).map(x=>x.getAttribute('id'));
+      const identifiers=elements(metadata[0],dc,'identifier');
+      const other=Array.from(metadata[0].children).filter(x=>x.localName==='identifier'&&x.namespaceURI!==dc).length;
+      if(!identifiers.length&&other)throw Error('Identifier elements found outside the Dublin Core namespace. Check the namespace URI, not just the prefix.');
+      const list=identifiers.filter(x=>x.hasAttribute('id')).map(x=>x.getAttribute('id'));
       if(!list.length)throw Error('No dc:identifier in metadata declares an ID for this reference.');
       if(list.length>1200||!list.every(token)||list.join('\n').length>60000)
         throw Error('The identifier ID list exceeds the supported size or contains an invalid ID.');
       ref.value=key;ids.value=list.join('\n');
       run.disabled=false;
-      status.textContent='OPF identifiers loaded locally. Select Run. Report lines refer to the extracted ID list, not XML line numbers.';
+      const prefixed=identifiers.filter(x=>x.prefix&&x.prefix!=='dc').length;
+      status.textContent='OPF identifiers loaded locally. Package prefix: '+(root.prefix?'explicit':'default')+
+        '. Dublin Core elements with IDs: '+list.length+'. Identifier elements with a prefix other than dc: '+prefixed+
+        '. Other-namespace identifiers skipped: '+other+'. Select Run. Report lines refer to the extracted ID list, not XML line numbers.';
     }catch(error){
       if(current===version)status.textContent=error.message+' Choose another OPF or enter the IDs manually.';
     }
