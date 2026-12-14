@@ -31,6 +31,13 @@ const root=process.env.KIT_TEST_PORTAL_OUT,origin='https://kit.chcbz.net',guide=
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    }
    await p.fill('#f-data','sku,Image Src\n008,draft');
+   const order=()=>p.innerText('#catalog-order-test [role=status]');
+   assert.match(await order(),/Café mug.*Front view.*No same-priority/);
+   await p.check('#catalog-reverse');assert.match(await order(),/Café mug.*Front view/);
+   await p.check('#catalog-extra');assert.match(await order(),/Travel mug.*Front view.*Conflicting/);
+   await p.uncheck('#catalog-reverse');assert.match(await order(),/Café mug.*Front view.*Conflicting/);
+   assert.equal(await p.inputValue('#f-data'),'sku,Image Src\n008,draft');
+   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
    let dismissed=false;p.once('dialog',async d=>{dismissed=true;await d.dismiss()});
    await p.click('[data-kit-demo="catalogSource"]');
    assert.ok(dismissed);assert.match(await p.inputValue('#f-data'),/008,draft/);

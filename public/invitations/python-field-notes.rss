@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Python CSV merge: six keys survive, but one title flips</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-order-python</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#catalog-order-python</guid>
+      <pubDate>Mon, 14 Dec 2026 02:15:57 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Reverse twelve fictional catalog rows, then add a second title at the same priority. Compare exact SKU and image keys, count changed fields and preserve leading zeros with the Python standard library.</description>
+    </item>
+    <item>
       <title>When a single quoted empty field changes the pandas row count</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-empty-engines</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#quoted-empty-engines</guid>
