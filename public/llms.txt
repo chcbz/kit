@@ -12,8 +12,9 @@ The directory is navigation only. Each tool has its own page. Read the input req
 - [PostgreSQL COPY end markers](https://kit.chcbz.net/tools/postgres-copy-csv-end-marker-review/): Compare PostgreSQL 17 and 18 server file imports with inline psql input when a marker occurs inside a multiline CSV field.
 - [Bank CSV overlap](https://kit.chcbz.net/tools/bank-csv-transaction-id-overlap-check/): Compare stable transaction IDs in two exports from the same account. Repeated IDs are review candidates, not instructions to delete transactions.
 
-## Website migrations
+## Website and podcast migrations
 
+- [Podcast feed migration](https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html): Separate missing episodes, changed GUIDs and reused enclosure URLs. Compare two fictional feeds and see how to report affected positions without disclosing signed URLs.
 - [Shopify redirect CSV checker](https://kit.chcbz.net/redirect-desk/check.html): Find redirect loops, conflicting destinations and extra hops before import.
 - [Redirect sign-off sheet](https://kit.chcbz.net/redirect-desk/signoff/): Group conflicting targets by old path for a merchant to review.
 - [Shopify redirect map comparison](https://kit.chcbz.net/redirect-desk/compare.html): Compare two maps with an independent old-path inventory. Separate paths dropped in a revision from paths missing in both.
@@ -21,13 +22,17 @@ The directory is navigation only. Each tool has its own page. Read the input req
 
 ## Captions and HTML video
 
+- [TTML frameRateMultiplier](https://kit.chcbz.net/tools/ttml-media-frame-multiplier-readback/): Compute the exact frame rate and see how ignoring a 1000/1001 multiplier changes the timing of a nominal hour.
 - [Caption Preflight](https://kit.chcbz.net/caption-preflight/): Check SRT timing, reading speed and line length against delivery limits. Review the words against the video separately.
 - [Overlapping SRT cues](https://kit.chcbz.net/caption-preflight/worked-example.html): Distinguish two cues overlapping for two seconds from three cues sharing just one second. Compare touching cues with short gaps.
 - [SRT to WebVTT](https://kit.chcbz.net/tools/srt-webvtt-export/): Convert chronological, numbered plain-text SRT cues to a downloadable WebVTT track.
 - [WebVTT troubleshooting](https://kit.chcbz.net/caption-preflight/webvtt-for-html-video.html): Test a four-second HTML video with a separate caption track. Check the response body, MIME type and cross-origin delivery.
 
-## Print files
+## Books and print files
 
+- [EPUBCheck troubleshooting](https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html): Reproduce an RSC-005 encoding declaration error with two fictional books. Distinguish it from a broken TOC target or a forbidden XML character.
+- [EPUB package identifier](https://kit.chcbz.net/tools/epub-package-identifier-reference-readback/): Open an EPUB or OPF to see whether the package identifier reference resolves to exactly one Dublin Core identifier. This does not verify ISBN ownership.
+- [EPUB table of contents coverage](https://kit.chcbz.net/tools/epub-toc-spine-coverage-review/): Find primary XHTML chapters present in the spine but absent from the EPUB 3 TOC. Intentional omissions are not automatically errors.
 - [Print Size Check](https://kit.chcbz.net/print-size-check/): Find minimum pixel dimensions at a target PPI or check the crop and effective resolution of an existing image.
 - [Batch print size worksheet](https://kit.chcbz.net/print-size-check/collection-guide-sample.html): Check up to 50 artworks from a CSV or pasted spreadsheet. See which dimension falls short at 300 PPI and how many pixels are missing.
 - [Metric and inch frame comparison](https://kit.chcbz.net/print-size-check/metric-frame-guide.html): Compare 30 × 40 cm with 12 × 16 inches and distinguish per-axis pixel minimums from exact 3:4 exports.

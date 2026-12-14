@@ -17,6 +17,8 @@
 
 ## Try a worked example
 
+- [Reproduce EPUBCheck RSC-005 on line 7](https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta). Compare two complete EPUBs. Only the XHTML encoding declaration changes; the manifest still uses `application/xhtml+xml`.
+- [Check two episodes that play the same audio](https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#audio-recheck). Compare the two RSS exports and download a findings CSV without private media URLs.
 - [Why did COPY load one row instead of three?](https://kit.chcbz.net/tools/postgres-copy-csv-end-marker-review/#copy-marker-case) Compare the same five CSV lines in PostgreSQL 17 and 18. The inline psql client stops on line 2, inside a quoted field.
 - [Read a three-cue SRT timeline](https://kit.chcbz.net/caption-preflight/worked-example.html#srt-overlap-report-scope). See why cues 1 and 3 overlap for two seconds while the three-way overlap lasts only one.
 - [Compare IFC revision inventories by authoring key](https://kit.chcbz.net/tools/ifc-revision-globalid-inventory-review/). Select **Load example**, then **Run**. One pair keeps its GlobalId; five rows need review. The [CSV exercise](https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html) explains why a missing row is not proof of deletion. This does not open IFC models. To reproduce the checks locally, run `node --test ops/ifc-revision-inventory.test.cjs`.
