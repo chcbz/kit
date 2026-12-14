@@ -2,6 +2,8 @@
 """Check same-origin HTML and Field Notes links, including virtual examples."""
 import base64
 import hashlib
+import html
+import json
 import re
 import sys
 from collections import Counter, deque
@@ -181,6 +183,31 @@ class Page(HTMLParser):
         return ALTERNATE.get(fragment) == self.tool and all('data-alternate-guide-value' in field for field in self.fields)
 
 
+def tool_breadcrumb_failures(source, name, url):
+    """Check both outputs of the generated tool template against its manifest."""
+    navs = re.findall(r'<nav class="breadcrumbs" aria-label="Breadcrumb">(.*?)</nav>', source, re.S)
+    visible = [html.unescape(label) for nav in navs
+               for label in re.findall(r'<li aria-current="page">([^<]*)</li>', nav)]
+    if len(navs) != 1 or visible != [name]:
+        yield 'visible tool breadcrumb differs from manifest'
+    trails = []
+    for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S):
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            yield 'invalid tool JSON-LD'
+            continue
+        if isinstance(data, dict) and data.get('@type') == 'BreadcrumbList':
+            items = data.get('itemListElement')
+            last = items[-1] if isinstance(items, list) and items else None
+            if not isinstance(last, dict):
+                yield 'invalid tool breadcrumb list'
+                continue
+            trails.append((last.get('name'), last.get('item')))
+    if trails != [(name, url)]:
+        yield 'structured tool breadcrumb differs from manifest'
+
+
 def main(root):
     pages = {path.relative_to(root).as_posix(): Page(path.read_text(encoding='utf-8'))
              for path in sorted(root.rglob('*.html'))}
@@ -190,6 +217,15 @@ def main(root):
     failures.update((rel, line, value, 'duplicate HTML id')
                     for rel, page in pages.items() for line, value in page.duplicate_ids)
     print(f'Hash-based inline script policies: {sum(len(p.script_hash_policies) for p in pages.values())} checked')
+    manifest = root / 'portal-assets/tools-manifest.json'
+    for item in json.loads(manifest.read_text(encoding='utf-8')):
+        key = item['slug'] + '/index.html'
+        if key not in pages:
+            failures.add((key, 0, '', 'missing generated tool page'))
+            continue
+        url = HOST + '/' + item['slug'] + '/'
+        reasons = tool_breadcrumb_failures((root / key).read_text(encoding='utf-8'), item['name'], url)
+        failures.update((key, 0, url, reason) for reason in reasons)
     for topic, entries in TOPIC_FEED_ENTRIES.items():
         feed = 'invitations/' + topic + '.rss'
         absolute = HOST + '/' + feed
