@@ -36,6 +36,35 @@ function dataRows(raw){
   if(!a.length||a.length>1000)throw Error('Supply between 1 and 1,000 label lines.');
   return a;
 }
+const itipExamples={
+ conflict:{pieces:'(8006)000123456789050102\n(8006)000123456789050203'},
+ complete:{pieces:'(8006)000123456789050102\n(8006)000123456789050202'},
+ repeated:{pieces:'(8006)000123456789050103\n(8006)000123456789050303\n(8006)000123456789050303'}
+};
+function itipReview({pieces}){
+ const rows=dataRows(pieces),seen=new Map(),out=[],csv=['piece,total,issue,line,first_line'];
+ const first=rows[0][1];
+ let key='',total=0;
+ for(const [s,i] of rows){
+   const m=/^(?:\(8006\)[ \t]*|8006)(\d{14})(\d{2})(\d{2})$/.exec(s);
+   if(!m||!checksum(m[1]))throw Error('Line '+i+' needs one (8006) or 8006 field, a 14-digit GTIN with a matching check digit, then four piece digits.');
+   const base=m[1],p=Number(m[2]),t=Number(m[3]);
+   if(!p||p>t)throw Error('Line '+i+' has a zero piece/total or a piece above its total.');
+   if(!key){key=base;total=t;}
+   if(base!==key||total!==t){
+     const why=[base!==key?'GTIN differs':'',total!==t?'total '+t+' vs '+total:''].filter(Boolean).join('; ');
+     throw Error('Line '+i+' uses a different GTIN or total from line '+first+' ('+why+'). Check the labels before counting coverage.');
+   }
+   if(seen.has(p)){
+     out.push('Line '+i+': repeats piece '+p+' from line '+seen.get(p)+'.');
+     csv.push([p,total,'repeated',i,seen.get(p)].join(','));
+   }else seen.set(p,i);
+ }
+ const missing=Array.from({length:total},(_,i)=>i+1).filter(p=>!seen.has(p));
+ for(const p of missing)csv.push([p,total,'missing','',''].join(','));
+ out.push('Coverage: '+seen.size+' of '+total+' pieces.'+(missing.length?' Missing: '+missing.join(', ')+'.':''));
+ return {summary:out.join('\n'),csv:csv.join('\r\n')+'\r\n'};
+}
 globalThis.KitPack=[
   {id:'gs1-kilogram-ai-readback',title:'GS1 shipment weight field readback',zh:'GS1 公斤重量字段核对',
    desc:'Decode a printed (310n) net or (330n) gross kilogram value. The last identifier digit sets the decimal places; exactly six data digits follow. Check the stated scope before comparing net to gross.',
@@ -102,23 +131,14 @@ globalThis.KitPack=[
    desc:'Check the label list for one assembled trade item using (8006) ITIP. Reviews one GTIN and total, then identifies missing or repeated piece numbers. Supply one printed value per line; this does not validate allocation, linkage, or shipment labels.',
    zhDesc:'用 (8006) ITIP 清单复核一件由多件组成的贸易品，检查 GTIN 与总件数是否一致，并列出缺失或重复件号。一行一标签，不验证分配或物流关联。',
    evidence:[source,'https://github.com/gs1/gs1-syntax-engine/blob/main/src/c-lib/syntax/lint_pieceoftotal.c'],
-   fields:[f('pieces','ITIP label values for one trade item','(8006)000123456789050103\n(8006)000123456789050303\n(8006)000123456789050303','area')],
-   run({pieces}){
-     const a=dataRows(pieces),seen=new Map(),out=[];
-     let key='',total=0;
-     for(const [s,i] of a){
-       const [ai,d]=label(s,18),base=d.slice(0,14),p=Number(d.slice(14,16)),t=Number(d.slice(16,18));
-       if(ai!=='8006'||d.length!==18||!checksum(base))throw Error('Line '+i+' needs (8006), 14 GTIN digits with a matching check digit, then four piece digits.');
-       if(!p||p>t)throw Error('Line '+i+' has a zero piece/total or a piece above its total.');
-       if(!key){key=base;total=t;}
-       if(base!==key||total!==t)throw Error('Line '+i+' uses a different GTIN or total; review one trade item at a time.');
-       if(seen.has(p))out.push('Line '+i+': repeats piece '+p+' from line '+seen.get(p)+'.');
-       else seen.set(p,i);
-     }
-     const missing=Array.from({length:total},(_,i)=>i+1).filter(p=>!seen.has(p));
-     out.push('Coverage: '+seen.size+' of '+total+' pieces.'+(missing.length?' Missing: '+missing.join(', ')+'.':''));
-     return out.join('\n');
+   fields:[f('pieces','One ITIP field per line: (8006) or 8006 followed by 18 digits',itipExamples.repeated.pieces,'area')],
+   quickDemos:itipExamples,
+   isFictionalRun({pieces}){
+     const normalize=s=>String(s).replace(/[ \t\r\n()]/g,'');
+     return Object.values(itipExamples).some(x=>normalize(x.pieces)===normalize(pieces));
    },
+   run(input){return itipReview(input).summary;},
+   reviewCsv(input){return itipReview(input).csv;},
    expected:'Line 3: repeats piece 3 from line 2.\nCoverage: 2 of 3 pieces. Missing: 2.'}
 ];
 })();
