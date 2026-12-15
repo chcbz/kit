@@ -209,6 +209,11 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=200&&(
+     /\bcolumn name mismatch in header line\b/.test(q)||
+     (/\b(?:postgres(?:ql)?|copy)\b/.test(q)&&
+      /\bheader match case (?:sensitive|mismatch)\b|\bcopy quoted column names\b|表头大小写不一致|copy *列名顺序/.test(q))))
+   return 'tools/postgres-copy-csv-header-match-review';
   if(q.length<=160&&!/\b(?:image|shipping|pixels?|file|photo|thumbnail)\b/.test(q)&&/\b(?:google merchant center|google shopping|merchant feed|gmc|item group id)\b|google 商品变体/.test(q)&&
      (/\bmissing (?:size|colou?r|material|gender|age group|pattern)\b|\bvariant attribute gaps?\b/.test(q)||
       /缺少(?:颜色|尺码|材质|性别|年龄组|图案)|(?:颜色|尺码|材质|性别|年龄组|图案)缺失/.test(q)))
