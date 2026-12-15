@@ -6,6 +6,7 @@ const head=[71,73,70,56,57,97,1,0,1,0,128,0,0,0,0,0,255,255,255];
 const frame=(pixel)=>[33,249,4,4,10,0,0,0,44,0,0,0,0,1,0,1,0,0,2,2,pixel,1,0];
 const loop=n=>[33,255,11,78,69,84,83,67,65,80,69,50,46,48,3,1,n&255,n>>8,0];
 const fixtures=[null,0,2].map(n=>[...head,...(n===null?[]:loop(n)),...frame(68),...frame(76),59]);
+fixtures.push([...head,...loop(0),...frame(68),...loop(2),...frame(76),59]);
 // 2×1 logical screen. Paint left white, paint it black, then paint right white.
 // Frame two either keeps black or restores the white underneath it.
 const tile=(x,pixel,method)=>{const bytes=frame(pixel);bytes[3]=method<<2;bytes[9]=x;return bytes;};
@@ -15,7 +16,7 @@ function inspect(b,readDisposal=false){
  const text=(i,n)=>String.fromCharCode(...b.subarray(i,i+n));
  const version=text(0,6);
  if(b.length<14||!['GIF87a','GIF89a'].includes(version))throw Error('Open a GIF87a or GIF89a file.');
- let i=13,images=0,invalid=0,pending=null;const counts=[],rectangles=[];
+ let i=13,images=0,invalid=0,pending=null;const counts=[],rectangles=[],locations=[];
  const word=j=>b[j]+256*b[j+1];
  function skip(n){if(i+n>b.length)throw Error('GIF ends inside a block.');i+=n;}
  function byte(){skip(1);return b[i-1];}
@@ -27,7 +28,7 @@ function inspect(b,readDisposal=false){
  const colorSize=flag=>flag&128?3*(2<<(flag&7)):0;
  skip(colorSize(b[10]));
  for(;;){
-   const marker=byte();
+   const offset=i,marker=byte();
    if(marker===59)break;
    if(marker===44){
      const start=i;
@@ -49,8 +50,10 @@ function inspect(b,readDisposal=false){
        if(!n)throw Error('GIF application extension has no identifier.');
        const data=sequence();
        if(name==='NETSCAPE2.0'||name==='ANIMEXTS1.0'){
-         if(data.parts!==1||data.length!==3||b[data.start]!==1)invalid++;
-         else counts.push(b[data.start+1]+256*b[data.start+2]);
+         const count=data.parts===1&&data.length===3&&b[data.start]===1?word(data.start+1):null;
+         locations.push({name,offset,images,count});
+         if(count===null)invalid++;
+         else counts.push(count);
          if(counts.length+invalid>128)throw Error('Use a GIF with up to 128 loop extensions.');
        }
      }else if(readDisposal&&label===249){
@@ -70,7 +73,7 @@ function inspect(b,readDisposal=false){
  }
  if(!images)throw Error('This GIF has no image blocks.');
  if(readDisposal)return {screen:[word(6),word(8)],rectangles,fictional:disposalFixtures.some(a=>a.length===b.length&&a.every((v,j)=>b[j]===v))};
- return {version,images,counts,invalid,trailing:b.length-i,
+ return {version,images,counts,invalid,locations,trailing:b.length-i,
    fictional:fixtures.some(a=>a.length===b.length&&a.every((v,j)=>b[j]===v))};
 }
 function summary(capture){
@@ -80,8 +83,14 @@ function summary(capture){
     !Array.isArray(s.counts)||!int(s.invalid,128)||s.counts.length+s.invalid>128||
     !s.counts.every(n=>int(n,65535))||!int(s.trailing,limit)||typeof s.fictional!=='boolean')
    throw Error('Invalid GIF summary. Open the file again.');
+ if(!Array.isArray(s.locations)||s.locations.length!==s.counts.length+s.invalid||
+    !s.locations.every(r=>r&&['NETSCAPE2.0','ANIMEXTS1.0'].includes(r.name)&&int(r.offset,limit-1)&&int(r.images,s.images)&&
+       (r.count===null||int(r.count,65535)))||
+    s.locations.filter(r=>r.count!==null).map(r=>r.count).join(',')!==s.counts.join(','))
+   throw Error('Invalid loop locations. Open the GIF again.');
  return s;
 }
+const loopExample=i=>({capture:JSON.stringify(inspect(Uint8Array.from(fixtures[i])))});
 const scope='Reads file declarations only; viewers may ignore or override them. Pixel data is not decoded.';
 const disposalNames=['unspecified (0)','keep (1)','restore to background (2)','restore to previous (3)'];
 const disposalScope='Reads GIF image blocks and their graphic control declarations. Does not decode pixels or predict a viewer.';
@@ -101,13 +110,14 @@ globalThis.KitPack=[{
  evidence:['https://github.com/expo/expo/issues/52011','https://github.com/UlanziTechnology/UlanziDeckPlugin-SDK/issues/9','https://www.w3.org/Graphics/GIF/spec-gif89a.txt','https://ffmpeg.org/ffmpeg-formats.html#gif-2'],
  fields:[['capture','Local GIF structure',JSON.stringify(inspect(Uint8Array.from(fixtures[1]))),'area']],
  fixtures,
+ quickDemos:{conflictingLoops:loopExample(3),oneLoopTag:loopExample(1)},
  async readLocal(file){
    if(!file.size||file.size>limit)throw Error('Choose one nonempty GIF up to 8 MiB.');
    return JSON.stringify(inspect(new Uint8Array(await file.arrayBuffer())));
  },
  isFictionalRun({capture}){try{return summary(capture).fictional;}catch{return false;}},
  run({capture}){
-   const {version,images,counts,invalid,trailing}=summary(capture),unique=new Set(counts);
+   const {version,images,counts,invalid,locations,trailing}=summary(capture),unique=new Set(counts);
    const state=invalid?'Not conclusive: '+invalid+' malformed recognized loop extension(s).'
      :unique.size>1?'Conflicting loop counts. No playback policy inferred.'
      :counts.length===0?'No recognized loop extension. This file does not declare a repeat count.'
@@ -115,9 +125,12 @@ globalThis.KitPack=[{
      :'Finite raw repeat count: '+counts[0]+'. This is the stored value, not a total plays guarantee.';
    return [version+'. Image blocks (not rendered frames): '+images+'.',state,
      ...(counts.length>1?['Multiple valid loop extensions: '+counts.join(', ')+'.']:[]),
+     ...locations.map(r=>r.name+' at byte '+r.offset+' (zero-based), '+
+       (r.images?'after image block '+r.images:'before the first image block')+': '+
+       (r.count===null?'malformed':'raw count '+r.count)+'.'),
      ...(trailing?['Bytes after the GIF trailer: '+trailing+'. Not inspected.']:[]),scope].join('\n');
  },
- expected:'GIF89a. Image blocks (not rendered frames): 2.\nZero: unlimited looping declared.\n'+scope
+ expected:'GIF89a. Image blocks (not rendered frames): 2.\nZero: unlimited looping declared.\nNETSCAPE2.0 at byte 19 (zero-based), before the first image block: raw count 0.\n'+scope
 },{
  id:'gif-frame-disposal-readback',title:'GIF frame disposal readback',zh:'GIF 帧保留与恢复方式核对',
  desc:'Read frame rectangles and GIF graphic control disposal methods. Find which frame keeps pixels or restores the background or previous pixels before the next frame. No upload.',

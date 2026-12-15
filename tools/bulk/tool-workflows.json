@@ -5433,7 +5433,7 @@
   },
   "gif-loop-extension-readback": {
     "field": "capture",
-    "sample": "{\"version\":\"GIF89a\",\"images\":2,\"counts\":[0],\"invalid\":0,\"trailing\":0,\"fictional\":true}",
+    "sample": "{\"version\":\"GIF89a\",\"images\":2,\"counts\":[0],\"invalid\":0,\"locations\":[{\"name\":\"NETSCAPE2.0\",\"offset\":19,\"images\":0,\"count\":0}],\"trailing\":0,\"fictional\":true}",
     "steps": [
       "Select the final exported GIF intended for delivery rather than an intermediate or one of the fictional comparison files.",
       "Stop if declarations conflict or are malformed; inspect the export settings and check playback in the intended viewer separately."
