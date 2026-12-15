@@ -24,6 +24,36 @@ function physicalLines(data){const a=text(data).replace(/\r\n/g,'\n').split('\n'
    });
    return {a,logical,out,ambiguous};
 }
+const nameCases={
+ foldedName:{format:'property',data:'item1.N;LANGUAGE=en:Public\\,\n  Jr.;Jane,Jean;;Dr.;PhD'},
+ splitName:{format:'property',data:'item1.N;LANGUAGE=en:Public,\n  Jr.;Jane,Jean;;Dr.;PhD'}
+};
+function nameValue(data,format){
+ if(format==='value'){
+  const value=text(data);
+  if(/[\r\n]/.test(value))throw Error('For folded lines choose Complete N property. Otherwise paste one unfolded N value.');
+  return value;
+ }
+ if(format!=='property')throw Error('Choose a name input format.');
+ const {logical,ambiguous}=physicalLines(data);
+ if(ambiguous||logical.length!==1)throw Error('Use only one N property, with a space or tab at the start of each continuation. Do not paste a whole contact.');
+ const line=logical[0];
+ const prefix=/^(?:[a-z0-9-]+\.)?N(?=[:;])/i.exec(line);
+ if(!prefix)throw Error('Expected N: or a grouped N property, not FN or a whole card.');
+ let at=prefix[0].length;
+ const seen=new Set();
+ while(line[at]===';'){
+  const param=/^;(LANGUAGE|ALTID|VALUE)=("[^"\r\n]+"|[^:;,"\s]+)/i.exec(line.slice(at));
+  if(!param)throw Error('Use LANGUAGE, ALTID or VALUE=text only. For other parameters paste the unfolded value alone.');
+  const key=param[1].toUpperCase(),value=param[2].replace(/^"|"$/g,'');
+  if(seen.has(key)||key==='VALUE'&&value.toLowerCase()!=='text')
+   throw Error('Use each supported parameter once and only text values.');
+  seen.add(key);
+  at+=param[0].length;
+ }
+ if(line[at]!==':')throw Error('Expected a colon before the structured name.');
+ return line.slice(at+1);
+}
 globalThis.KitPack=[
  {id:'vcard-folded-line-octet-readback',title:'vCard folded line octet readback',zh:'vCard 折行字节数与展开核对',
   desc:'Review the 75-octet physical width recommendation and unfold copies of valid UTF-8 text lines. Input in a textarea cannot attest the transport’s original CRLF bytes or detect broken raw byte sequences.',zhDesc:'核对已复制有效 UTF-8 文本的 75 字节建议并展开续行。文本框不能证明传输原始 CRLF，也不会检查原始损坏字节。',evidence:[v+'#section-3.2'],
@@ -47,9 +77,11 @@ globalThis.KitPack=[
    return 'Physical lines: '+a.length+'; logical lines: '+logical.length+'.\n'+issues(out)+'\nUnfolded lines (JSON): '+quoted(logical);},
   expected:'Physical lines: 3; logical lines: 2.\nFindings: 0.\nUnfolded lines (JSON): ["NOTE:Café contact notes","FN:Pat Example"]'},
  {id:'vcard-structured-name-component-readback',title:'vCard structured name component readback',zh:'vCard N 姓名结构及转义读取',
-  desc:'Decode one copied vCard 4.0 N property value into its five name components, including escaped punctuation and multi-valued component entries. Does not parse property parameters or a whole contact.',zhDesc:'将一个 vCard 4.0 N 值解析为五个姓名组件，处理标点转义及组件内多个值。不解析属性参数或整张名片。',evidence:[v+'#section-3.4',v+'#section-6.2.2'],
-  fields:[f('data','N property value only','Public\\, Jr.;Jane,Jean;;Dr.;PhD')],
-  run({data}){const s=text(data);if(/[\r\n]/.test(s))throw Error('Paste one unfolded N property value.');
+  desc:'Read five name components from a vCard 4.0 N value or one folded N property. Preserve escaped punctuation, lists and empty fields. Not a full contact importer.',zhDesc:'从 vCard 4.0 N 值或一条折行的 N 属性读取五个姓名组件，保留转义标点、多值及空字段。不导入整张名片。',evidence:[v+'#section-3.4',v+'#section-6.2.2'],
+  fields:[f('format','Name input format','value'),f('data','N property value or complete N property','Public\\, Jr.;Jane,Jean;;Dr.;PhD','area')],
+  quickDemos:nameCases,
+  isFictionalRun({data,format}){return Object.values(nameCases).some(d=>format===d.format&&String(data).replace(/\r\n/g,'\n')===d.data);},
+  run({data,format='value'}){const s=nameValue(data,format);
    const a=[[]];let u='';for(let i=0;i<s.length;i++){const c=s[i];
     if(c==='\\'){const x=s[++i];if(!['\\',',',';','n','N'].includes(x))throw Error('Unsupported or incomplete vCard text escape.');u+=x==='n'||x==='N'?'\n':x;}
     else if(c===','||c===';'){a.at(-1).push(u);u='';if(c===';')a.push([]);}

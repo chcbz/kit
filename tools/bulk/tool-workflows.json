@@ -787,7 +787,7 @@
     "field": "data",
     "sample": "Public\\, Jr.;Jane,Jean;;Dr.;PhD",
     "steps": [
-      "Unfold the exported name property first, then copy only its value while retaining escape characters and empty component positions.",
+      "Choose the format first. Paste just the unfolded value, or select Complete N property and include its continuation lines. Keep escapes and empty components.",
       "Compare each decoded component with the intended name before import; stop if a delimiter was lost or a value appears in the wrong component."
     ]
   },
