@@ -88,7 +88,9 @@ const defaultDemo=[
   'video.m3u8',
 ].join('\n');
 const correctedDefault=defaultDemo.replace('DEFAULT=YES,AUTOSELECT=NO','DEFAULT=NO,AUTOSELECT=NO');
-const isDefaultDemo=text=>[defaultDemo,correctedDefault].includes(String(text).trim().replace(/\r\n?/g,'\n'));
+const commentaryManual=correctedDefault.replace('NAME="Alt",LANGUAGE="fr"','NAME="Commentary",LANGUAGE="en"');
+const commentaryAuto=commentaryManual.replace('AUTOSELECT=NO','AUTOSELECT=YES');
+const isDefaultDemo=text=>[defaultDemo,correctedDefault,commentaryManual,commentaryAuto].includes(String(text).trim().replace(/\r\n?/g,'\n'));
 function defaultReview(playlist){
       const text=String(playlist??'').replace(/^\uFEFF/,'');
       requireThat(text.length<=100000,'Limit the playlist to 100,000 characters.');
@@ -101,10 +103,22 @@ function defaultReview(playlist){
         requireThat(['AUDIO','VIDEO','SUBTITLES','CLOSED-CAPTIONS'].includes(type)&&group&&name,'Missing or invalid TYPE, GROUP-ID or NAME on line '+n+'.');
         for(const key of ['DEFAULT','AUTOSELECT'])requireThat(!a.has(key)||['YES','NO'].includes(a.get(key)),'Invalid '+key+' on line '+n+'.');
         const key=JSON.stringify([type,group]);
-        if(!groups.has(key))groups.set(key,{names:new Map(),def:0});
+        if(!groups.has(key))groups.set(key,{names:new Map(),profiles:new Map(),def:0});
         const g=groups.get(key);
         if(g.names.has(name)){rows.push([n,type,'duplicate_name',g.names.get(name)]);out.push('Line '+n+': NAME duplicates line '+g.names.get(name)+' in the same rendition group.');
         }else g.names.set(name,n);
+        if(a.get('AUTOSELECT')==='YES'){
+          // RFC 8216 §4.3.4.1.1: SHOULD, not MUST. NAME and CHANNELS
+          // do not disambiguate this particular set of attributes.
+          const language=k=>a.get(k)?.toLowerCase()??null;
+          const traits=a.has('CHARACTERISTICS')?[...new Set(a.get('CHARACTERISTICS').split(','))].sort():null;
+          const profile=JSON.stringify([language('LANGUAGE'),language('ASSOC-LANGUAGE'),a.get('FORCED')??'NO',traits]);
+          if(g.profiles.has(profile)){
+            const earlier=g.profiles.get(profile);
+            rows.push([n,type,'autoselect_profile_advisory',earlier]);
+            out.push('Line '+n+': advisory — AUTOSELECT=YES matches the selection attributes on line '+earlier+' in this group.');
+          }else g.profiles.set(profile,n);
+        }
         if(a.get('DEFAULT')==='YES'){
           if(g.def){rows.push([n,type,'duplicate_default',g.def]);out.push('Line '+n+': DEFAULT=YES also appears on line '+g.def+' in this rendition group.');
           }else g.def=n;
@@ -113,7 +127,7 @@ function defaultReview(playlist){
         count++;
       });
       requireThat(count>0,'No EXT-X-MEDIA rendition tags found.');
-      return {rows,text:out.join('\n')||'No duplicate names, duplicate defaults or explicit default/autoselect conflicts in '+count+' rendition tags.'};
+      return {rows,text:out.join('\n')||'No duplicate names, duplicate defaults, matching AUTOSELECT profiles or explicit default/autoselect conflicts in '+count+' rendition tags.'};
 }
 
 globalThis.KitPack=[
@@ -147,6 +161,7 @@ globalThis.KitPack=[
     evidence:[rfc+'#section-4.3.4.1.1'],
     fields:[field('playlist','Master playlist or excerpt starting with #EXTM3U','#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="English, stereo",DEFAULT=YES\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="Alt",DEFAULT=YES,AUTOSELECT=NO','area')],
     defaultDemo,correctedDefault,discardPriorOnFile:true,
+    quickDemos:{commentaryAuto:{playlist:commentaryAuto},commentaryManual:{playlist:commentaryManual}},
     validateTextFile(playlist){defaultReview(playlist);},
     isFictionalRun({playlist}){return isDefaultDemo(playlist);},
     run({playlist}){return defaultReview(playlist).text;},

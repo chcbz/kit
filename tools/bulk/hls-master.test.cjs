@@ -31,3 +31,23 @@ test('do not silently select malformed, missing or media rates',()=>{
   assert.throws(()=>rates('#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1'));
   assert.throws(()=>rates('#EXTM3U\n#EXTINF:1,\na.ts'));
 });
+test('automatic commentary is an advisory, not a second default',()=>{
+ const {commentaryAuto:a,commentaryManual:b}=defaults.quickDemos;
+ assert.equal(defaults.reviewCsv(a),'playlist_line,rendition_type,issue,earlier_line\r\n3,AUDIO,autoselect_profile_advisory,2\r\n');
+ assert.match(defaults.run(a),/Line 3: advisory/);
+ assert.match(defaults.run(b),/^No duplicate/);
+ assert.ok(defaults.isFictionalRun(a)&&defaults.isFictionalRun(b));
+ assert.equal(a.playlist.replace('DEFAULT=NO,AUTOSELECT=YES','DEFAULT=NO,AUTOSELECT=NO'),b.playlist);
+});
+test('selection profile distinguishes other languages, forced tracks and characteristics by group',()=>{
+ const tag=(name,more='',group='a',type='SUBTITLES')=>'#EXT-X-MEDIA:TYPE='+type+',GROUP-ID="'+group+'",NAME="'+name+'",AUTOSELECT=YES,LANGUAGE="en"'+more;
+ const run=(...tags)=>defaults.reviewCsv({playlist:['#EXTM3U',...tags].join('\n')});
+ const a=tag('main');
+ for(const b of [tag('other',',ASSOC-LANGUAGE="de"'),tag('other',',FORCED=YES'),tag('other',',CHARACTERISTICS="private.accessibility"'),tag('other','','b'),tag('other','','a','AUDIO'),tag('other').replace('"en"','"en-US"')])
+  assert.doesNotMatch(run(a,b),/advisory/);
+ assert.match(run(a,tag('other',',FORCED=NO').replace('"en"','"EN"')),/advisory,2/);
+ const c=tag('first',',CHARACTERISTICS="org.a,org.b"');
+ const csv=run(c,tag('second',',CHARACTERISTICS="org.b,org.a"'),c.replace('first','third'));
+ assert.match(csv,/3,SUBTITLES,autoselect_profile_advisory,2\r\n4,SUBTITLES,autoselect_profile_advisory,2/);
+ assert.doesNotMatch(csv,/org[.]|first|third/);
+});
