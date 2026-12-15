@@ -484,7 +484,7 @@
       (id === 'stl-binary-facet-length-review' && location.hash === '#facet-length-example') ||
       (id === 'seopress-shopify-redirect-rule-review' && location.hash === '#rule-transfer-example') ||
       (id === 'dxf-insunits-handoff-review' && location.hash === '#unit-header-example') ||
-      (id === 'dxf-reference-line-length-review' && location.hash === '#reference-line-example') ||
+      (id === 'dxf-reference-line-length-review' && ['#reference-line-example','#dxf-length-tolerance'].includes(location.hash)) ||
       (id === 'exportify-playlist-track-count-compare' && location.hash === '#playlist-count-example') ||
       (id === 'webvtt-export-cue-preservation-review' && location.hash === '#cue-placement-example') ||
       (id === 'gltf-external-resource-path-review' && location.hash === '#sidecar-path-example') ||
@@ -550,6 +550,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'dxf-insunits-handoff-review','dxf-reference-line-length-review',
     'openapi-operation-parameter-override-review','openapi-response-code-precedence-review',
     'billing-time-entry-rounding-scope',
     'annotation-text-position-selection-readback',
