@@ -614,6 +614,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'amazon-listings-feed-issue-readback',
     'dns-srv-priority-group-readback',
     'pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review',
     'pcb-bom-placement-designator-check',
