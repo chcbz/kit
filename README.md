@@ -21,6 +21,7 @@
 
 ## Try a worked example
 
+- [Why can a pandas anti join drop both blank orders?](https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls) Try the [three CSV examples](https://kit.chcbz.net/tools/pandas-merge-null-key-preview/#null-anti-join), or run [the comparison script](docs/pandas-merge-check.py) with `uv run docs/pandas-merge-check.py` and Node.js 22. It checks missing-key counts, not total rows, across 75 cases and six join types.
 - [Reproduce a JavaScript timestamp rounding error](docs/protobuf-nanoseconds.md). See how two adjacent nanosecond integers land in the previous millisecond, then check the exact Protobuf fields.
 - [Make an FFmpeg contact sheet from ten numbered PNGs](docs/ffmpeg-contact-sheet.md). Run the standalone Python example to generate the frames, verify the grid pixel by pixel and locate frame 10 despite two empty slots.
 - [Check XSD decimal digit limits](https://kit.chcbz.net/tools/xsd-decimal-digit-facet-review/#quantity-digits). With three total digits and zero fractional digits, `120.00` passes, `1200.00` fails the total limit and `12.50` fails the fractional limit. Download the small XSD and three XML controls to reproduce the distinction with `xmllint`.
