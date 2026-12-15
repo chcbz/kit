@@ -1,4 +1,9 @@
 {
+  "tools/shopify-variant-id-drift-review": ["Shopify variant IDs changed after import", "Shopify 导入后变体编号变了"],
+  "tools/shopify-variant-link-id-readback": ["Shopify variant link selects wrong option", "Shopify 链接选错变体"],
+  "tools/python-compatible-release-prefix-review": ["Python compatible release trailing zero", "Python 兼容版本末尾零"],
+  "tools/python-wheel-filename-tag-match": ["pip debug compatible tags", "Python 安装包架构不匹配"],
+  "tools/podcast-enclosure-file-readback": ["RSS enclosure Content-Type mismatch", "播客音频类型不一致"],
   "tools/mp4-stts-decode-cadence-review": ["MP4 uneven frame intervals", "MP4 sample duration varies", "MP4 帧间隔不均匀", "MP4 采样间隔不同"],
   "tools/mp4-stts-decode-duration-tieout": ["MP4 sample count mismatch", "MP4 decode tick total", "MP4 解码时长对不上", "MP4 样本数量不符"],
   "tools/dxf-reference-line-length-review": ["DXF 3D length vs XY projection", "measure a line in DXF", "DXF 直线长度不对", "DXF 测量线长"],
@@ -172,7 +177,7 @@
   "tools/podcast-rss-release-date-migration-diff": ["compare old and new podcast RSS release dates", "podcast migration changed publication dates same GUID", "播客迁站后发布日期变了", "对照迁移前后两份 RSS 日期"],
   "tools/receipt-pilot-csv-capacity-check": ["count CSV records with quoted line breaks", "month end receipt exports under 100 rows", "are both CSV exports under 100 data rows for a receipt review", "count bank CSV and receipt index separately before a missing receipt review", "月结缺单检查 银行和票据两份CSV都不超过100行", "月结票据导出是否超过 100 行", "CSV 引号内换行如何统计记录"],
   "tools/receipt-close-export-scope-check": ["find bank payments outside the close month", "check mixed currencies in a bank CSV and a receipt index", "bank payments receipt index different currencies month end", "compare the billing currency of my bank export and receipt index", "月结 银行流水和票据索引 不是同币种", "月结付款日期跨月核对", "银行流水与票据索引币种不一致"],
-  "tools/podcast-rss-enclosure-attribute-check": ["podcast RSS enclosure missing length type URL", "episode listed but podcast audio missing no enclosure", "播客 RSS 音频标签缺少地址长度类型", "迁站后播客单集有标题没音频"],
+  "tools/podcast-rss-enclosure-attribute-check": ["podcast RSS enclosure missing length type URL", "episode listed but podcast audio missing no enclosure", "播客 RSS 音频标签缺少地址长度类型", "迁站后播客单集有标题没音频", "multiple enclosure tags in one episode", "同一集重复声明音频", "RSS enclosure missing length and type", "播客缺少长度和类型"],
   "tools/podcast-feed-move-301-check": ["podcast migration old rss redirect 301", "Apple Podcasts change feed itunes new feed url", "播客迁站旧 RSS 301 跳转错误", "苹果播客 新 feed 地址 new-feed-url"],
   "tools/podcast-rss-pubdate-order-check": ["podcast episodes out of order after host migration", "RSS pubDate timezone and release date inversion", "播客迁站后日期顺序乱了", "RSS pubDate 时区与发布时间倒序"],
   "tools/podcast-rss-serial-episode-number-review": ["serial podcast episode numbers missing after migration", "podcast RSS wrong order duplicate season episode number", "播客迁移后集号不见了", "播客 RSS 同季重号或连载集号缺失"],
@@ -214,8 +219,8 @@
   "tools/stripe-invoice-line-page-handoff": ["Stripe invoice lines missing after first page", "check Stripe invoice lines starting_after", "Stripe 发票明细分页漏行", "核对 Stripe 发票行分页", "Stripe duplicate invoice lines across pages", "Stripe invoice pagination overlap", "Stripe 发票分页重复", "Stripe 发票明细翻页重复"],
   "tools/stripe-charge-refund-cumulative-readback": ["compare Stripe cumulative refund snapshots", "Stripe partial refund webhook double counted", "核对 Stripe 累计退款快照", "Stripe 部分退款 webhook 重复入账"],
   "tools/stripe-charge-api-amount-readback": ["Stripe amount 100 times too high JPY", "compare Stripe integer amount with display price", "Stripe 日元金额多乘了100", "核对 Stripe 收款金额单位"],
-  "tools/podcast-rss-duplicate-enclosure-urls": ["find episodes using the same audio URL", "Apple Podcasts episode missing duplicate enclosure URL", "检查哪两集播客引用同一个音频链接", "播客 RSS 重复音频链接"],
-  "tools/podcast-enclosure-range-handoff": ["podcast episode will not seek after host migration", "Apple Podcasts enclosure byte range returned 200", "播客换托管后音频不能拖动", "Apple 播客音频分段请求返回 200"],
+  "tools/podcast-rss-duplicate-enclosure-urls": ["find episodes using the same audio URL", "Apple Podcasts episode missing duplicate enclosure URL", "检查哪两集播客引用同一个音频链接", "播客 RSS 重复音频链接", "episodes share the same enclosure URL", "多集播客共用音频地址"],
+  "tools/podcast-enclosure-range-handoff": ["podcast episode will not seek after host migration", "Apple Podcasts enclosure byte range returned 200", "播客换托管后音频不能拖动", "Apple 播客音频分段请求返回 200", "podcast 206 Content-Length is 2", "播客分段请求只有两个字节"],
   "tools/pdf-all-page-bleed-minimum-review": ["check bleed minimum on every PDF page", "find pages with insufficient PDF bleed", "批量检查 PDF 哪些页出血不足", "PDF 整份文件出血下限"],
   "tools/pdf-proof-final-trim-bleed-review": ["compare PDF proof and final bleed margins", "did final trim or bleed change after PDF proof", "核对 PDF 校样和正式成品出血", "正式印刷 PDF 和校样尺寸不一致"],
   "tools/shopify-inventory-level-page-handoff": ["Shopify inventoryLevels pagination repeats locations", "check Shopify inventory after cursor handoff", "Shopify 库存分页同一仓点重复", "检查 Shopify 仓点库存分页游标"],
@@ -226,12 +231,8 @@
   "tools/hls-webvtt-adjacent-segment-duplicate-review": [
     "why hls webvtt captions appear twice at the boundary", "check duplicate captions in adjacent segments", "HLS 相邻分片字幕重复显示", "WebVTT 分片边界字幕显示两遍"
   ],
-  "tools/hls-webvtt-align-to-presentation-anchor": [
-    "convert hls webvtt timestamp map to presentation time", "align hls subtitle segment to video time", "HLS 字幕分片对齐到播放时间轴", "把 MPEGTS 字幕映射转为播放时间"
-  ],
-  "tools/hls-webvtt-segment-cue-coverage": [
-    "webvtt cue cut at hls segment boundary", "missing subtitle crossing hls segments", "HLS 字幕在分片边界被截断", "WebVTT 跨分片字幕不完整"
-  ],
+  "tools/hls-webvtt-align-to-presentation-anchor": ["convert hls webvtt timestamp map to presentation time", "align hls subtitle segment to video time", "HLS 字幕分片对齐到播放时间轴", "把 MPEGTS 字幕映射转为播放时间", "WebVTT MPEGTS rollover", "字幕时间戳回绕"],
+  "tools/hls-webvtt-segment-cue-coverage": ["webvtt cue cut at hls segment boundary", "missing subtitle crossing hls segments", "HLS 字幕在分片边界被截断", "WebVTT 跨分片字幕不完整", "HLS subtitles clipped at segment start", "分片开头字幕被截断"],
   "tools/merchant-supplemental-feed-scope-review": [
     "same merchant id but different feed label", "supplemental feed content language does not match", "补充 Feed ID 相同但标签不同", "补充源内容语言对不上"
   ],
@@ -285,9 +286,7 @@
     "VTT repeated identifiers", "WebVTT joined captions duplicate IDs", "WebVTT 重复 ID 行号", "合并 VTT 后编号重复", "VTT 字幕重复标识符",
     "duplicate cue identifiers", "subtitle cue ids repeat", "字幕 cue 标识重复", "字幕标识符重复"
   ],
-  "tools/webvtt-cue-layout-setting-review": [
-    "captions ignore their WebVTT region", "webvtt region is ignored", "字幕区域设置不生效", "WebVTT 字幕位置不对"
-  ],
+  "tools/webvtt-cue-layout-setting-review": ["captions ignore their WebVTT region", "webvtt region is ignored", "字幕区域设置不生效", "WebVTT 字幕位置不对", "VTT line setting overrides region", "字幕区域被行位置覆盖"],
   "tools/delivery-hash-compare": [
     "checksums don't match", "checksums do not match", "same file count different checksum copies", "compare sha256 manifest copy counts ignoring file names", "发送与收到的校验和不同", "交付文件哈希对不上", "文件总数相同但有副本缺失"
   ],
