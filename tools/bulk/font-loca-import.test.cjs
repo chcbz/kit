@@ -41,3 +41,33 @@ test('bounded reads do not access outlines',async()=>{
   await read({size:b.size,slice:(a,z)=>{ranges.push([a,z]);return b.slice(a,z);}},'2');
   assert.deepEqual(ranges,[[0,12],[12,76],[126,128],[136,138],[144,148]]);
 });
+function withMetrics(count=2,size=10){
+  const b=Buffer.alloc(246);
+  font().copy(b,0,0,76);font().copy(b,32+76,76);b.writeUInt16BE(6,4);
+  for(let i=20;i<76;i+=16)b.writeUInt32BE(b.readUInt32BE(i)+32,i);
+  b.write('hhea',76);b.writeUInt32BE(200,84);b.writeUInt32BE(36,88);
+  b.write('hmtx',92);b.writeUInt32BE(236,100);b.writeUInt32BE(size,104);
+  b.writeUInt16BE(count,234);
+  b.writeUInt16BE(500,236);b.writeInt16BE(-3,238);
+  b.writeUInt16BE(651,240);b.writeInt16BE(0,242);b.writeInt16BE(-18,244);
+  return b;
+}
+test('an empty outline can have a nonzero advance',async()=>{
+  const r=await lookup(withMetrics(),'1');
+  assert.equal(r.start,r.end);
+  assert.deepEqual(r.metric,{advance:651,bearing:0,advanceGlyph:1});
+});
+test('the final short bearing reuses a preceding advance, not its bearing',async()=>{
+  const b=new Blob([withMetrics()]),ranges=[];
+  const r=await read({size:b.size,slice:(a,z)=>{ranges.push([a,z]);return b.slice(a,z);}},'2');
+  assert.deepEqual(r.metric,{advance:651,bearing:-18,advanceGlyph:1});
+  assert.deepEqual(ranges.slice(-3),[[234,236],[240,242],[244,246]]);
+  assert.deepEqual((await lookup(withMetrics(),'0')).metric,{advance:500,bearing:-3,advanceGlyph:0});
+});
+test('missing, impossible or short optional metrics never fabricate a zero advance',async()=>{
+  for(const b of [font(),withMetrics(0),withMetrics(4),withMetrics(2,9)]){
+    const r=await lookup(b);assert.equal(r.metric,undefined);assert.equal(r.end-r.start,6);
+  }
+  const zero=withMetrics();zero.writeUInt16BE(0,240);
+  assert.equal((await lookup(zero)).metric.advance,0);
+});

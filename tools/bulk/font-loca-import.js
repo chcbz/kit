@@ -44,7 +44,21 @@
     const hi=format?pair.getUint32(width):pair.getUint16(width);
     const scale=format?1:2;
     if(lo>hi||hi*scale>glyf.size)throw Error('This loca pair is reversed or extends beyond glyf.');
-    return {format,lo,hi,size:glyf.size,start:glyf.offset+lo*scale,end:glyf.offset+hi*scale};
+    const result={format,lo,hi,size:glyf.size,start:glyf.offset+lo*scale,end:glyf.offset+hi*scale};
+    // Horizontal metrics are optional for this range check. A missing metric is
+    // not a zero advance. Tail glyphs reuse only the last long metric's width.
+    const hhea=tables.get('hhea'),hmtx=tables.get('hmtx');
+    if(hhea?.size>=36&&hmtx){
+      const n=(await view(hhea.offset+34,2)).getUint16(0);
+      if(n>0&&n<=glyphs&&hmtx.size>=4*n+2*(glyphs-n)){
+        const advanceGlyph=Math.min(gid,n-1);
+        const metric=await view(hmtx.offset+4*advanceGlyph,gid<n?4:2);
+        const bearing=gid<n?metric.getInt16(2):
+          (await view(hmtx.offset+4*n+2*(gid-n),2)).getInt16(0);
+        result.metric={advance:metric.getUint16(0),bearing,advanceGlyph};
+      }
+    }
+    return result;
   }
   if(typeof module!=='undefined'){module.exports=readLoca;return;}
   const el=id=>document.getElementById(id);
@@ -88,7 +102,12 @@
       const values=await readLoca(file.files[0],gid.value.trim());
       if(token!==revision)return;
       fill(values);
-      status.textContent='Glyph '+gid.value.trim()+': file bytes ['+values.start+', '+values.end+'). Select Run for the range relative to glyf.';
+      const m=values.metric;
+      const details=m?'Stored advance: '+m.advance+' font units; left side bearing: '+m.bearing+
+        ' font units.'+(m.advanceGlyph<Number(gid.value)?' Width reused from glyph '+m.advanceGlyph+'.':''):
+        'Horizontal metrics unavailable.';
+      status.textContent='Glyph '+gid.value.trim()+': file bytes ['+values.start+', '+values.end+
+        '). '+(values.end-values.start)+' bytes in glyf. '+details+' Select Run for the range relative to glyf.';
     }catch(error){
       if(token===revision)status.textContent=error.message;
     }finally{if(token===revision)run.disabled=false;}
