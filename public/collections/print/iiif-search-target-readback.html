@@ -12,7 +12,19 @@
 <main data-kit-id="iiif-search-target-guide">
 <nav><a href="/collections/print/">Print and image tools</a> · <a href="/invitations/">Worked examples</a> · <a href="#zh">中文</a></nav>
 <h1>Can your IIIF viewer open all three kinds of search hits?</h1>
+<p><small>Updated 15 December 2026 · Hugh Chen maintains Kit. Codex assisted with development, writing and testing and handles resource nominations on the maintainer’s behalf.</small></p>
 <p>A correct result can point to a rectangle, an entire still canvas, or a time span on an audiovisual canvas. Before a migration handoff, send a test for each applicable target shape to the receiving viewer. An HTTP 200 only proves the search server returned a response.</p>
+<section id="viewer-worksheet">
+<h2>Can a reader get back to the evidence?</h2>
+<p>Imagine a maritime archive where a search for <em>ship</em> finds a word in a page scan, a whole photograph and a passage in an oral history. A migration dashboard reports three results before and after the move. That count can stay the same even when the recording now opens at the beginning instead of the relevant passage.</p>
+<p><a href="iiif-search-replay.tsv" download>Download the three-row viewer worksheet (TSV)</a>. It starts with <em>not tested</em> in both viewer columns. The rows use the same synthetic targets as the JSON below. The first two deliberately share a canvas: clear the previous highlight or open a fresh viewer before each test.</p>
+<ol>
+<li>Choose comparable records from a collection you can inspect. Replace the placeholder targets with the actual search results. Record the viewer versions and check the same query in each. If the collection does not have a matching format, mark that row not applicable, not passed.</li>
+<li>Open the result from the search list, not by manually navigating to the canvas. Record the canvas actually opened, whether a region was highlighted and the playback position if applicable. An unavailable recording is not evidence of a bad time selector.</li>
+<li>Compare your observations with the result target. For example, if the target still says <code>#t=10,15</code> but the reader lands at 0 seconds, keep the returned target and the playback observation separate. If the target itself lost the fragment, first check the search response. Neither observation alone identifies the faulty component.</li>
+</ol>
+<p>Keep the original response with your test notes. A passing example does not establish recall across a collection or prove that the transcription is correct. The sample below tests parsing only; it does not connect to a viewer.</p>
+</section>
 <section id="worked-example">
 <h2>Replay three fictional targets</h2>
 <p><a href="iiif-search-result-targets.json" download>Download the fictional Annotation Page</a>. Its example.org IDs are placeholders; no manifest, media or live endpoint is supplied. This file is a parser fixture, not a runnable viewer deployment.</p>

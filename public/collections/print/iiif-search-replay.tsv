@@ -1,0 +1,4 @@
+case	fictional_target	check	before_viewer	after_viewer	notes
+region	https://example.org/canvas/still#xywh=10,20,30,40	Check canvas, x=10 y=20 width=30 height=40	not tested	not tested	—
+whole	https://example.org/canvas/still	Check whole canvas, no inherited search rectangle	not tested	not tested	—
+time	https://example.org/canvas/av#t=10,15	Check AV canvas and time target 10 to 15 seconds	not tested	not tested	—
