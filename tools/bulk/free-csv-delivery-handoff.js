@@ -1229,6 +1229,7 @@ const bankIdNewSample='transaction_id,memo\n001,Same ID across exports\n004,Same
 const bankIdPriorComparison='ref,amount,memo\n001,-125.40,"Fictional\nprior amount"\n002,-25.10,Same amount\n003,-8.75,Incomplete pair\n004,-12.25,Repeated incoming ID';
 const bankIdNewComparison='transaction_id,posted_amount,memo\n001,-125.75,Amount text changed\n002,-25.10,Same amount\n003,,Missing value\n004,-12.25,First occurrence\n004,-12.25,Second occurrence';
 const bankIdOverlapId='bank-csv-transaction-id-overlap-check';
+const countPrior='ref\nTEST-A\nTEST-A\nTEST-B',countIncoming='transaction_id\nTEST-A\nTEST-B\nTEST-B';
 const bankIdExclusionLabels={missing_id:'missing ID',row_width:'wrong field count',id_outer_whitespace:'outer whitespace',id_control_character:'control character'};
 const bankIdFindingLabels={...bankIdExclusionLabels,cross_file_id:'same ID in both files',cross_file_with_repetition:'same ID in both files, repeated within one or both',repeated_within_file:'ID repeated within this file',selected_field_differs:'same ID, different selected field text',selected_field_empty:'same ID, blank selected field in at least one file'};
 function bankIdOverlap({prior,incoming,priorId,incomingId,delimiter='comma',priorField='',incomingField=''}){
@@ -1265,6 +1266,7 @@ function bankIdOverlap({prior,incoming,priorId,incomingId,delimiter='comma',prio
     });
     if(!checked[side])throw Error(side+': supply at least one nonblank data record.');
   }
+  const imbalances=[];
   let overlap=0,repeatedPrior=0,repeatedIncoming=0,group=0;
   for(const {prior,incoming} of groups.values()){
     const cross=prior.length>0&&incoming.length>0,repeat=prior.length>1||incoming.length>1;
@@ -1273,6 +1275,7 @@ function bankIdOverlap({prior,incoming,priorId,incomingId,delimiter='comma',prio
     if(incoming.length>1)repeatedIncoming++;
     if(!cross&&!repeat)continue;
     group++;
+    if(cross&&prior.length!==incoming.length)imbalances.push([group,prior.length,incoming.length]);
     let issue=cross?(repeat?'cross_file_with_repetition':'cross_file_id'):'repeated_within_file';
     if(cross&&fieldReview){
       if(repeat)fieldReview.repeated++;
@@ -1287,7 +1290,7 @@ function bankIdOverlap({prior,incoming,priorId,incomingId,delimiter='comma',prio
     for(const {position} of [...prior,...incoming])findings.push([...position,group,issue]);
   }
   findings.sort((a,b)=>a[0]===b[0]?a[1]-b[1]:a[0]==='prior'?-1:1);
-  return {checked,usable,overlap,repeatedPrior,repeatedIncoming,findings,fieldReview};
+  return {imbalances,checked,usable,overlap,repeatedPrior,repeatedIncoming,findings,fieldReview};
 }
 function bankIdCoverage(findings){
   const counts={prior:{},incoming:{}};
@@ -2071,6 +2074,8 @@ function crmIdReport({existing,incoming}){
 }
 const statementSample='posted_date,signed_amount\n2026-12-05,-84.10\n2026-12-09,20.00\n2026-12-12,-34.80\n2027-01-01,20.00';
 const statementHeader='posted_date,signed_amount';
+const signTrial=statementHeader+'\n2026-12-02,25.10\n2026-12-05,-30.00';
+const signTwin=signTrial+'\n2026-12-06,25.10';
 const splitStatementHeader='posted_date,deposit_amount,withdrawal_amount';
 const splitStatementSample=splitStatementHeader+'\n2026-12-05,,84.10\n2026-12-09,20.00,\n2026-12-12,,34.80\n2027-01-01,20.00,';
 const statementIdSample=statementHeader+',transaction_id\n2026-12-05,-84.10,DEMO-001\n2026-12-09,20.00,DEMO-002\n2026-12-12,-34.80,DEMO-001\n2027-01-01,20.00,DEMO-003';
@@ -2081,7 +2086,7 @@ const statementCurrencySample=statementHeader+',running_balance,account_currency
 const statementCurrencyWrongSample=statementCurrencySample.replace('signed_amount','account_amount').replace('local_amount','signed_amount');
 function statementExample(text){
   const normalized=String(text).replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').trim();
-  return [splitStatementSample,statementIdSample,statementRunningSample,statementSummarySample,statementCurrencySample,statementCurrencyWrongSample].includes(normalized)?statementSample:normalized;
+  return [signTrial,signTwin,splitStatementSample,statementIdSample,statementRunningSample,statementSummarySample,statementCurrencySample,statementCurrencyWrongSample].includes(normalized)?statementSample:normalized;
 }
 const postedDate=value=>{
   const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -2168,8 +2173,12 @@ function statementReadback({data,start,end,opening,closing,count}){
       expected=row.balance;span=false;
     }
   }
+  // Only suggest a one-row sign check for an independently matched count.
+  const gap=before+sum-after;
+  const signLines=gap!==0n&&rowCount===inPeriod&&!outside.length?
+    entries.filter(row=>row.amount*2n===gap).map(row=>row.line):[];
   const findings=[...outside.map(line=>[line,'outside_statement_period']),...idFindings,...running].sort((a,b)=>a[0]-b[0]);
-  return {inPeriod,outside,sum,computed:before+sum,difference:before+sum-after,rowCount,findings,hasIds,repeated,conflicts,missingIds:idFindings.filter(([,code])=>code==='missing_transaction_id').length,
+  return {inPeriod,outside,sum,computed:before+sum,difference:gap,signLines,rowCount,findings,hasIds,repeated,conflicts,missingIds:idFindings.filter(([,code])=>code==='missing_transaction_id').length,
     hasRunning,reverse,checked,breaks,missing};
 }
 const mailboxIndex='Message_ID,Subject,File\nfiction-a,"A, synthetic subject",1\nfiction-b,Second synthetic subject,2';
@@ -2453,6 +2462,7 @@ globalThis.KitPack=[
    fields:[f('data','Transaction CSV: signed or separate amounts',statementSample,'area'),f('start','Statement first posted date (YYYY-MM-DD)','2026-12-01'),
      f('end','Statement last posted date (YYYY-MM-DD)','2026-12-31'),f('opening','Statement opening balance','500.00'),
      f('closing','Statement closing balance','420.00'),f('count','Independent statement transaction count (optional)','4')],
+   quickDemos:{oneSign:{data:signTrial,closing:'444.90',count:'2'},twoSigns:{data:signTwin,closing:'470.00',count:'3'}},
    validateCsvFile:(_key,text)=>statementRows(text),
    normalizeExample:(_key,text)=>statementExample(text),
    clearExamplePeersWhen:(key,text)=>key==='data'&&statementExample(text)!==statementSample,
@@ -2464,6 +2474,9 @@ globalThis.KitPack=[
        'In-period signed movement: '+m(r.sum)+'.','Opening plus movement: '+m(r.computed)+'.',
        'Computed minus statement closing balance: '+m(r.difference)+'.',
        ...(r.rowCount===null?[]:['Rows minus independent statement count: '+(r.inPeriod-r.rowCount)+'.']),
+       ...(r.signLines.length?['Single sign reversal would close the gap at '+r.signLines.length+' candidate row(s). CSV lines: '+
+         r.signLines.slice(0,25).join(', ')+(r.signLines.length>25?' (first 25)':'')+'.',
+         'Each line is an alternative, not a correction. Verify debit or credit against the statement. No rows were changed.']:[]),
        ...(r.outside.length?['Outside-period CSV lines: '+r.outside.slice(0,25).join(', ')+(r.outside.length>25?' (first 25; download positions for all)':'')+'.']:[]),
        ...(r.hasIds?['In-period repeated ID groups: '+r.repeated+'; with a conflicting date or amount: '+r.conflicts+'; rows missing ID: '+r.missingIds+'.','All in-period rows are still included in the balance. Download findings for row positions.']:[]),
        ...(!r.hasRunning?[]:r.reverse?['Running balances not checked: posted dates go backwards at CSV line '+r.reverse.line+'. Keep oldest first and preserve the bank’s within-day order.']:[
@@ -3263,17 +3276,22 @@ globalThis.KitPack=[
    fields:[f('prior','Prior export CSV',bankIdPriorSample,'area'),f('priorId','Exact ID heading in the prior export','ref'),
      f('priorField','Optional comparison heading in prior export',''),f('incoming','Incoming export CSV',bankIdNewSample,'area'),
      f('incomingId','Exact ID heading in the incoming export','transaction_id'),f('incomingField','Optional comparison heading in incoming export',''),f('delimiter','CSV separator for both exports','comma')],
+   quickDemos:{swapCounts:{prior:countPrior,incoming:countIncoming},
+     checkAmounts:{prior:bankIdPriorComparison,incoming:bankIdNewComparison,priorField:'amount',incomingField:'posted_amount'}},
    compareSamples:{prior:bankIdPriorComparison,incoming:bankIdNewComparison},
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
    examplePeerFields:['prior','incoming'],clearExamplePeersOnCsv:true,
-   isFictionalField:(key,text)=>csvSampleMatch(text,...(key==='prior'?[bankIdPriorSample,bankIdPriorComparison]:[bankIdNewSample,bankIdNewComparison])),
-   clearExamplePeersWhen:(key,text)=>['prior','incoming'].includes(key)&&!csvSampleMatch(text,...(key==='prior'?[bankIdPriorSample,bankIdPriorComparison]:[bankIdNewSample,bankIdNewComparison])),
-   isFictionalRun:({prior,incoming})=>csvSampleMatch(prior,bankIdPriorSample,bankIdPriorComparison)&&csvSampleMatch(incoming,bankIdNewSample,bankIdNewComparison),
+   isFictionalField:(key,text)=>csvSampleMatch(text,...(key==='prior'?[bankIdPriorSample,bankIdPriorComparison,countPrior]:[bankIdNewSample,bankIdNewComparison,countIncoming])),
+   clearExamplePeersWhen:(key,text)=>['prior','incoming'].includes(key)&&!csvSampleMatch(text,...(key==='prior'?[bankIdPriorSample,bankIdPriorComparison,countPrior]:[bankIdNewSample,bankIdNewComparison,countIncoming])),
+   isFictionalRun:({prior,incoming})=>csvSampleMatch(prior,bankIdPriorSample,bankIdPriorComparison,countPrior)&&csvSampleMatch(incoming,bankIdNewSample,bankIdNewComparison,countIncoming),
    run(input){
-     const {checked,usable,overlap,repeatedPrior,repeatedIncoming,findings,fieldReview}=bankIdOverlap(input);
+     const {imbalances,checked,usable,overlap,repeatedPrior,repeatedIncoming,findings,fieldReview}=bankIdOverlap(input);
      const coverage=bankIdCoverage(findings), comparable=usable.prior>0&&usable.incoming>0;
      return ['Prior usable IDs: '+usable.prior+' of '+checked.prior+' rows; incoming usable IDs: '+usable.incoming+' of '+checked.incoming+' rows.',
        'Distinct IDs in both files: '+(comparable?overlap:'not evaluated')+'; repeated within prior: '+repeatedPrior+'; repeated within incoming: '+repeatedIncoming+'.',
+       ...(imbalances.length?['Shared ID groups with different row counts: '+imbalances.length+'. Compare occurrences before pairing rows.',
+         ...imbalances.slice(0,25).map(([n,a,b])=>'Group '+n+': prior '+a+', incoming '+b+'.'),
+         ...(imbalances.length>25?['First 25 shown. Count each group by file in the findings CSV for all occurrences.']:[])]:[]),
        ...(fieldReview?['Selected field for shared IDs: same text '+fieldReview.same+'; different text '+fieldReview.different+'; blank on at least one side '+fieldReview.blank+'; skipped due to repeated ID '+fieldReview.repeated+'.']:[]),
        ...coverage,
        ...(!comparable?['Cross-file comparison unavailable: both files need at least one usable ID. Repeats on the usable side are still shown.']:

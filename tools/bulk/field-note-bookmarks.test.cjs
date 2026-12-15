@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "bank-statement-export-balance-tieout": "#sign-gap",
+  "bank-csv-transaction-id-overlap-check": "#id-counts",
   "flac-streaminfo-md5-handoff-review": "#signature-difference",
   "flac-vorbis-comment-block-review": "#metadata-end",
   "flac-seektable-metadata-readback": "#frame-span",
