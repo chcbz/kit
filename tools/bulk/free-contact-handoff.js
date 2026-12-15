@@ -24,6 +24,35 @@ function physicalLines(data){const a=text(data).replace(/\r\n/g,'\n').split('\n'
    });
    return {a,logical,out,ambiguous};
 }
+const memberCases={
+ missingKind:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nMEMBER:mailto:a@example.org\nEND:VCARD'},
+ foldedGroup:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nKIND:group\nitem1.MEMB\n ER:mailto:a@example.org\nNOTE:MEMBER is not a property here\nEND:VCARD'}
+};
+function memberSummary(card){
+ const {logical,ambiguous}=physicalLines(card);
+ if(ambiguous||!/^BEGIN:VCARD$/i.test(logical[0])||!/^VERSION:4\.0$/i.test(logical[1])||!/^END:VCARD$/i.test(logical.at(-1)))
+  throw Error('Paste one vCard starting with BEGIN:VCARD and VERSION:4.0 and ending with END:VCARD, without blank lines.');
+ let count=0,kind;
+ for(const row of logical.slice(2,-1)){
+  const match=/^(?:[a-z0-9-]+\.)?([a-z0-9-]+)(?=[:;])/i.exec(row);
+  if(!match)throw Error('Check the property name or line folding.');
+  const key=match[1].toLowerCase();
+  if(['begin','end','version'].includes(key))throw Error('Use just one card with one VERSION line.');
+  let i=match[0].length,inQuotes=false;
+  for(;i<row.length;i++){
+   if(row[i]==='"')inQuotes=!inQuotes;
+   if(!inQuotes&&row[i]===':')break;
+  }
+  if(i===row.length)throw Error('Missing property colon or unclosed parameter quote.');
+  if(key==='kind'){
+   if(kind!==undefined)throw Error('Use only one KIND property.');
+   kind=row.slice(i+1);
+   if(!label.test(kind))throw Error('Expected a single nonempty KIND token.');
+  }
+  if(key==='member')count++;
+ }
+ return {count,kind};
+}
 const nameCases={
  foldedName:{format:'property',data:'item1.N;LANGUAGE=en:Public\\,\n  Jr.;Jane,Jean;;Dr.;PhD'},
  splitName:{format:'property',data:'item1.N;LANGUAGE=en:Public,\n  Jr.;Jane,Jean;;Dr.;PhD'}
@@ -111,8 +140,10 @@ globalThis.KitPack=[
   expected:'PREF 1: ["mobile"]\nPREF 10: ["desk","backup"]\nPREF 100: ["other"]\nPREF omitted: ["old"]'},
  {id:'vcard-kind-member-rule-review',title:'vCard KIND and MEMBER rule review',zh:'vCard KIND 与 MEMBER 约束核对',
   desc:'Review whether MEMBER declarations are allowed for the copied KIND and count. A group may contain no MEMBER rows. Does not inspect member identities or follow URI references.',zhDesc:'按摘出的 KIND 和数量判断是否允许 MEMBER 声明；群组可以没有 MEMBER。不检查成员数据或跟随 URI。',evidence:[v+'#section-6.1.4',v+'#section-6.6.5'],
-  fields:[f('count','Number of MEMBER properties','2'),f('kind','Declared KIND (blank for default)','org')],
-  run({count,kind}){const s=text(count).trim();if(!bounded(s,0,1000000))throw Error('Use a nonnegative MEMBER count up to 1,000,000.');
+  fields:[f('card','Optional: one vCard 4.0 (overrides both fields below)','','area'),f('count','Number of MEMBER properties','2'),f('kind','Declared KIND (blank for default)','org')],
+  quickDemos:memberCases,
+  isFictionalRun({card,count,kind}){return card?Object.values(memberCases).some(x=>x.card===card.replace(/\r\n/g,'\n')):String(count)==='2'&&kind==='org';},
+  run({count,kind,card}){if(card)({count,kind}=memberSummary(card));const s=text(count).trim();if(!bounded(s,0,1000000))throw Error('Use a nonnegative MEMBER count up to 1,000,000.');
    const k=String(kind??'').trim().toLowerCase()||'individual',n=Number(s);if(!label.test(k))throw Error('Use one KIND token.');
    return 'Effective KIND: '+k+'. MEMBER properties: '+n+'.\n'+(k==='group'?'MEMBER is allowed, not required.':n?'Finding: MEMBER is allowed only for KIND group.':'No MEMBER restriction triggered.');},
   expected:'Effective KIND: org. MEMBER properties: 2.\nFinding: MEMBER is allowed only for KIND group.'},

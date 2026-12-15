@@ -26,3 +26,16 @@ test('SORT-AS does not reorder the value or split on a quoted colon',()=>{
  assert.throws(()=>property('N;SORT-AS="a,b:Public;John;Quinlan;Mr.;Esq.'),/colon/);
  assert.throws(()=>property('N;SORT-AS="Koura,Osamu":Koura;Osamu;;'),/five name components/);
 });
+
+test('vCard group rule uses the card instead of manual values and never echoes member addresses',()=>{
+ const t=KitPack.find(x=>x.id==='vcard-kind-member-rule-review');
+ const check=card=>t.run({card,kind:'org',count:'2'});
+ const {missingKind,foldedGroup}=t.quickDemos;
+ assert(t.isFictionalRun(missingKind));
+ assert.match(check(missingKind.card),/^Effective KIND: individual\. MEMBER properties: 1\.\nFinding:/);
+ const group=foldedGroup.card.replace('KIND:group','x.Kind;X-A="a:b":GROUP').replaceAll('\n','\r\n');
+ assert.equal(check(group),'Effective KIND: group. MEMBER properties: 1.\nMEMBER is allowed, not required.');
+ assert.match(check(group.replace('item1.MEMB','item1.X-MEMB')),/properties: 0\.\nMEMBER is allowed/);
+ assert.equal(check(''),t.expected);
+ for(const bad of [group+'\r\n'+group,group.replace('GROUP',''),group.replace('FN:', 'KIND:org\r\nFN:'),group.replace('4.0','3.0'),group.repeat(1000)])assert.throws(()=>check(bad));
+});
