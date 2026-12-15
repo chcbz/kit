@@ -159,3 +159,20 @@ test('KiBot JLCPCB CPL is only accepted for membership, not coordinate compariso
  assert.throws(()=>refs.validateCsvFile('placement',cpl.replace('Mid X','Mid Y')),/exact KiCad/);
  assert.throws(()=>pos.validateCsvFile('plan',cpl),/exact KiCad placement/);
 });
+
+test('Grouped BOM checks every member and preserves the shared CSV start line',()=>{
+ const bom=refs.kicadGroupedFixture(),placement=refs.kicadMembershipFixture();
+ refs.validateCsvFile('bom',bom);
+ assert.ok(refs.isFictionalRun({bom,placement:'designator\nX1'}));
+ const text=refs.run({bom,placement});
+ assert.match(text,/Grouped BOM:[\s\S]*BOM references: 5 \(unambiguous FIT 3, DNP 2\)[\s\S]*Findings: 3\nR3: marked FIT[\s\S]*C1: marked DNP[\s\S]*TP1:/);
+ assert.equal(refs.detailCsv({bom:bom.replace('Demo','"a\nb"'),placement}),'bom_csv_start_lines,placement_csv_start_lines,issue_code\r\n2,,fit_missing\r\n4,4,dnp_in_placement\r\n,5,not_in_bom\r\n');
+ assert.match(refs.run({bom:bom.replace('R3','R1'),placement}),/R1: repeated BOM reference on lines 2, 2/);
+});
+test('Grouped BOM rejects ambiguous ranges, wrong counts and oversized groups at file selection and run',()=>{
+ const bom=refs.kicadGroupedFixture(),placement=refs.kicadMembershipFixture();
+ for(const bad of [bom.replace('3,\n','2,\n'),bom.replace('R1, R2, R3','R1-R3'),bom.replace('R2',''),bom.replace('R2','R2\n'),bom.replace('"R1, R2, R3"','R1,R2,R3'),bom.replace('R1, R2, R3',Array(2000).fill('R1').join(',')).replace(',3,\n',',2000,\n')]){
+  assert.throws(()=>refs.validateCsvFile('bom',bad));
+  assert.throws(()=>refs.run({bom:bad,placement}));
+ }
+});

@@ -641,10 +641,16 @@ globalThis.KitPack=(()=>{
   if(head?.line!==1||head.cells.length!==5||head.cells.join(',')!=='Refs,Value,Footprint,Qty,DNP')
    bail('BOM: use the KiCad CSV header Refs,Value,Footprint,Qty,DNP or the intent TSV template.');
   if(!records.length)bail('Provide at least one BOM designator.');
+  let expanded=0;
   return records.map(({line,cells})=>{
    const [id,,,qty,dnp]=cells;
-   if(cells.length!==5||qty!=='1'||!/^[A-Za-z0-9][A-Za-z0-9_.+]{0,63}$/.test(id))
-    bail('BOM line '+line+': use five columns, Qty 1 and one explicit reference. Use the intent TSV for grouped or hyphenated references.');
+   if(cells.length!==5)bail('BOM line '+line+': expected five columns. Quote a comma-separated Refs cell.');
+   const ids=id.split(/, */);
+   if(ids.some(ref=>!/^[A-Za-z0-9][A-Za-z0-9_.+]{0,63}$/.test(ref)))
+    bail('BOM line '+line+': list each reference explicitly, without ranges. Use the intent TSV for literal hyphens.');
+   if(qty!==String(ids.length))bail('BOM line '+line+': Qty must equal the number of explicit references ('+ids.length+').');
+   expanded+=ids.length;
+   if(expanded>2000)bail('Limit the BOM CSV to 2,000 references after expanding groups.');
    if(dnp!==''&&dnp!=='DNP')bail('BOM line '+line+': expected a blank or DNP. Use the intent TSV for other markers.');
    return {line,cells:[id,dnp||'FIT']};
   });
@@ -2245,6 +2251,9 @@ globalThis.KitPack=(()=>{
     return ['"Refs","Value","Footprint","Qty","DNP"',...['R1','R2','C1','U1'].map(id=>
      '"'+id+'","Fictional, only","Demo_Footprint","1","'+(id==='C1'?'DNP':'')+'"')].join('\n')+'\n';
    },
+   kicadGroupedFixture(){
+    return 'Refs,Value,Footprint,Qty,DNP\n"R1, R2, R3",Demo,Demo_Footprint,3,\n"C1,C2",Demo,Demo_Footprint,2,DNP\n';
+   },
    kicadMembershipFixture(){
     return placementCsvHeader+'\n'+this.fields[1][2].split('\n').slice(1)
       .map(id=>'"'+id+'","Fictional, only","Demo_Footprint",10,20,0,top').join('\n');
@@ -2273,7 +2282,8 @@ globalThis.KitPack=(()=>{
    isFictionalRun({placement,bom}){
     return this.normalizeExample('placement',placement)===this.normalizeExample('placement',this.fields[1][2])||
       this.normalizeExample('bom',bom)===this.normalizeExample('bom',this.fields[0][2])||
-      this.normalizeExample('bom',bom)===this.normalizeExample('bom',this.kicadBomFixture());
+      this.normalizeExample('bom',bom)===this.normalizeExample('bom',this.kicadBomFixture())||
+      this.normalizeExample('bom',bom)===this.normalizeExample('bom',this.kicadGroupedFixture());
    },
    run(values){return this.review(values).text;},
    reviewCsv(values){return pcbCsv(this.review(values));},
@@ -2338,7 +2348,8 @@ globalThis.KitPack=(()=>{
      if(byBOM.get(key)===id&&other)
       hints.push('Case-only difference (not matched): BOM line '+a.get(id)[0].line+' '+id+' vs placement line '+b.get(other)[0]+' '+other+'.');
     }
-    return {findings,text:[...(csvBom?['KiCad BOM CSV: blank DNP treated as FIT. Confirm the build variant.']:[]),'BOM references: '+a.size+' (unambiguous FIT '+fit+', DNP '+dnp+')','Placement references: '+b.size,
+    return {findings,text:[...(csvBom?['KiCad BOM CSV: blank DNP treated as FIT. Confirm the build variant.',
+      ...(bomRows.some(row=>row.cells[0].includes(','))?['Grouped BOM: every reference inherits its row’s DNP status. Verify all members share that intent.']:[])]:[]),'BOM references: '+a.size+' (unambiguous FIT '+fit+', DNP '+dnp+')','Placement references: '+b.size,
      'FIT references present exactly once: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
      ...hints,
      ...(findings.some(([,code])=>code==='dnp_in_placement')?[this.dnpReviewNote]:[])].join('\n')};
