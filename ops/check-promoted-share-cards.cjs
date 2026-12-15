@@ -22,19 +22,23 @@ const targets=[
  ['/redirect-desk/seopress-to-shopify.html','article','#source-host'],
 ];
 (async()=>{
- const browser=await chromium.launch({executablePath:process.argv[3]});
+ const launch=()=>chromium.launch({executablePath:process.argv[3],timeout:15000});
+ let browser=await launch();
  try{
   const page=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'});
+  page.setDefaultTimeout(10000);
+  // Metadata is in the document. Fetch preview PNGs separately, not all guide assets.
   await page.route('**/*',route=>{
    const r=route.request(),u=new URL(r.url());
-   if(u.origin===origin&&r.method()==='GET'&&!u.pathname.startsWith('/api/'))return route.continue();
+   if(r.resourceType()==='document'&&u.origin===origin&&r.method()==='GET'&&!u.pathname.startsWith('/api/'))return route.continue();
    return route.abort();
   });
   const titles=new Set(),descriptions=new Set();
   const images=new Set();
   for(const [path,type,hash,customImage,card] of targets){
+   if(process.env.KIT_CHECK_TRACE)console.log('head',path);
    const url=site+path;
-   const response=await page.goto(origin+path+'?via=share-preview-test'+hash);
+   const response=await page.goto(origin+path+'?via=share-preview-test'+hash,{waitUntil:'domcontentloaded'});
    assert.equal(response.status(),200,path);
    assert.equal(page.url(),origin+path+'?via=share-preview-test'+hash);
    if(hash)assert.equal(await page.locator(hash).count(),1,path);
@@ -60,13 +64,17 @@ const targets=[
    titles.add(title);descriptions.add(description);
   }
   for(const pathname of images){
-   const r=await page.request.get(origin+pathname,{maxRedirects:0}),b=await r.body();
+   if(process.env.KIT_CHECK_TRACE)console.log('PNG',pathname);
+   const r=await page.request.get(origin+pathname,{maxRedirects:0,timeout:10000}),b=await r.body();
    assert.equal(r.status(),200);
    assert.match(r.headers()['content-type'],/^image\/png(?:;|$)/i);
    assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
    assert.equal(b.subarray(12,16).toString('ascii'),'IHDR');
    assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],[1200,630]);
   }
+  // Release the first renderer and all retained PNG responses on small runners.
+  await browser.close();
+  browser=await launch();
   const demo=await browser.newPage({serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
   demo.setDefaultTimeout(6000);
   await demo.route('**/*',r=>{
@@ -75,6 +83,7 @@ const targets=[
    return r.continue();
   });
   for(const [id,c] of Object.entries(cards)){
+   if(process.env.KIT_CHECK_TRACE)console.log('demo',id);
    await demo.context().setOffline(false);
    await demo.goto(origin+'/tools/'+id+'/#'+c.fragment);
    await demo.context().setOffline(true);
