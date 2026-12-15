@@ -36,6 +36,8 @@ function utc(x){
 const citationDraft="{\"pandoc-api-version\":[1,23,1,2],\"meta\":{},\"blocks\":[{\"t\":\"Para\",\"c\":[{\"t\":\"Str\",\"c\":\"Check\"},{\"t\":\"Space\"},{\"t\":\"Cite\",\"c\":[[{\"citationId\":\"river2020\",\"citationPrefix\":[],\"citationSuffix\":[],\"citationMode\":{\"t\":\"NormalCitation\"},\"citationNoteNum\":1,\"citationHash\":0},{\"citationId\":\"Harbor2021\",\"citationPrefix\":[],\"citationSuffix\":[],\"citationMode\":{\"t\":\"NormalCitation\"},\"citationNoteNum\":1,\"citationHash\":0}],[{\"t\":\"Str\",\"c\":\"[@river2020;\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"@Harbor2021]\"}]]},{\"t\":\"Str\",\"c\":\".\"}]}]}";
 const citationFixed="{\"pandoc-api-version\":[1,23,1,2],\"meta\":{},\"blocks\":[{\"t\":\"Para\",\"c\":[{\"t\":\"Str\",\"c\":\"Check\"},{\"t\":\"Space\"},{\"t\":\"Cite\",\"c\":[[{\"citationId\":\"river2020\",\"citationPrefix\":[],\"citationSuffix\":[],\"citationMode\":{\"t\":\"NormalCitation\"},\"citationNoteNum\":1,\"citationHash\":0},{\"citationId\":\"harbor2021\",\"citationPrefix\":[],\"citationSuffix\":[],\"citationMode\":{\"t\":\"NormalCitation\"},\"citationNoteNum\":1,\"citationHash\":0}],[{\"t\":\"Str\",\"c\":\"[@river2020;\"},{\"t\":\"Space\"},{\"t\":\"Str\",\"c\":\"@harbor2021]\"}]]},{\"t\":\"Str\",\"c\":\".\"}]}]}";
 const citationLibrary="[{\"author\":[{\"family\":\"River\",\"given\":\"Ada\"}],\"id\":\"river2020\",\"issued\":{\"date-parts\":[[2020]]},\"title\":\"Fictional river notes\",\"type\":\"book\"},{\"author\":[{\"family\":\"Harbor\",\"given\":\"Ren\"}],\"id\":\"harbor2021\",\"issued\":{\"date-parts\":[[2021]]},\"title\":\"Fictional harbor notes\",\"type\":\"book\"}]";
+const citationDuplicate=JSON.stringify([...JSON.parse(citationLibrary),
+ {id:'river2020',type:'book',title:'Fictional river field guide'}]);
 function citationJson(raw,label){
  const text=String(raw??'').replace(/^\uFEFF/,'');
  if(!text.length||text.length>140000)throw Error('Use nonempty '+label+' JSON (up to 140,000 characters).');
@@ -77,8 +79,14 @@ function citationReview({draft,library},paths){
    if(known.has(id))hits.push(['library',i+1,known.get(id),'duplicate_id']);
    else known.set(id,i+1);
  }
- for(const [i,id] of ids.entries())if(!known.has(id))hits.push(['citation',i+1,'','missing_id']);
- return {citations:ids.length,entries:refs.length,hits};
+ const usage=new Map();
+ for(const [i,id] of ids.entries()){
+   if(!known.has(id)){hits.push(['citation',i+1,'','missing_id']);continue;}
+   const first=known.get(id);
+   if(!usage.has(first))usage.set(first,{position:i+1,count:0});
+   usage.get(first).count++;
+ }
+ return {citations:ids.length,entries:refs.length,hits,usage};
 }
 // JSON has already been validated. Index tokens on demand, using textarea
 // UTF-16 offsets and the same last-property-wins semantics as JSON.parse.
@@ -110,23 +118,31 @@ globalThis.KitPack=[
   fields:[f('draft','Pandoc JSON AST before citeproc',citationDraft,'area'),f('library','Separate bibliography in CSL JSON',citationLibrary,'area')],
   holdFailedFileInputs:true,failedFileLabels:{draft:'Pandoc AST',library:'CSL bibliography'},
   validateTextFileForField(data,key){if(key==='draft')citationAst(data);else citationEntries(data);},
-  citationFixtures:[citationDraft,citationFixed,citationLibrary],
-  quickDemos:{citationDraft:{draft:citationDraft,library:citationLibrary},citationFixed:{draft:citationFixed,library:citationLibrary}},
-  isFictionalRun({draft,library}){return [citationDraft,citationFixed].some(x=>sameCitationJson(draft,x))&&sameCitationJson(library,citationLibrary);},
-  run(args){const {citations,entries,hits}=citationReview(args);return [
+  citationFixtures:[citationDraft,citationFixed,citationLibrary,citationDuplicate],
+  quickDemos:{citationDuplicate:{draft:citationFixed,library:citationDuplicate},citationDraft:{draft:citationDraft,library:citationLibrary},citationFixed:{draft:citationFixed,library:citationLibrary}},
+  isFictionalRun({draft,library}){return [citationDraft,citationFixed].some(x=>sameCitationJson(draft,x))&&[citationLibrary,citationDuplicate].some(x=>sameCitationJson(library,x));},
+  run(args){const {citations,entries,hits,usage}=citationReview(args);return [
     'Body citation occurrences: '+citations+'. Bibliography entries: '+entries+'. Findings: '+hits.length+'.',
-    ...hits.slice(0,100).map(([side,pos,first])=>side==='citation'?'Citation '+pos+': missing exact ID in this library.':'Library entry '+pos+': duplicate ID (first at entry '+first+').'),
+    ...hits.slice(0,100).map(([side,pos,first])=>side==='citation'?'Citation '+pos+': missing exact ID in this library.':'Library entry '+pos+': duplicate ID (first at entry '+first+'). '+
+      (usage.has(first)?'Body occurrences: '+usage.get(first).count+'; first at citation '+usage.get(first).position+'.':'No exact match in body citations.')),
     ...(hits.length>100?['First 100 findings displayed; the CSV includes all findings.']:[]),citationBoundary].join('\n');},
   reviewCsv(args){return 'side,position,first_library_position,issue\r\n'+citationReview(args).hits.map(r=>r.join(',')+'\r\n').join('');},
   citationLocations(args){
-   const paths=[], {hits}=citationReview(args,paths), locations=[];
+   const paths=[], {hits,usage}=citationReview(args,paths), locations=[], located=new Set();
+   function selectCitation(pos,label){
+     const path=[];for(let node=paths[pos-1];node;node=node[1])path.push(node[0]);
+     locations.push({key:'draft',path,label:'Citation '+pos+' — '+label});
+   }
    for(const [side,pos,first] of hits.slice(0,100)){
      if(side==='citation'){
-       const path=[];for(let node=paths[pos-1];node;node=node[1])path.push(node[0]);
-       locations.push({key:'draft',path,label:'Citation '+pos+' — missing key'});
+       selectCitation(pos,'missing key');
      }else{
        locations.push({key:'library',path:['id',pos-1],label:'Library entry '+pos+' — repeated ID'});
        locations.push({key:'library',path:['id',first-1],label:'Library entry '+first+' — first ID for entry '+pos});
+       if(usage.has(first)&&!located.has(first)){
+         selectCitation(usage.get(first).position,'first body use of repeated ID at entry '+first);
+         located.add(first);
+       }
      }
    }
    return locations;
