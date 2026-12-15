@@ -144,16 +144,25 @@ function effectivePpi(list,target){
     if(type!=='image'){skipped++;continue;}
     images++;
     const code=x>0&&y>0?(x<threshold&&y<threshold?'below_both':x<threshold?'below_x':y<threshold?'below_y':x===threshold||y===threshold?'rounded_boundary':''):'unknown_resolution';
-    if(code)findings.push({page,num,code,x,y});else above++;
+    if(code)findings.push({page,num,code,x,y,width:+w,height:+h});else above++;
   }
   return {threshold,images,skipped,above,findings};
+}
+function printLimits(width,height,target){
+  // Width/height have at most nine digits. Integer thousandths fit exactly.
+  function side(pixels,scale){
+    const units=Math.floor(pixels*scale/target);
+    return units?String(units/1000):'<0.001';
+  }
+  const pair=scale=>side(width,scale)+' × '+side(height,scale);
+  return 'Full raster limits at '+target+' PPI: '+pair(1000)+' in ('+pair(25400)+' mm).';
 }
 function ppiReport({list,target}){
   const d=effectivePpi(list,target);
   const shown=v=>v>0?String(v):'unknown';
   return ['Raster image rows: '+d.images+'; above '+d.threshold+' PPI on both displayed axes: '+d.above+'; review: '+d.findings.length+'; masks / stencils skipped: '+d.skipped+'.',
     ...(!d.images?['No ordinary raster rows were listed. That is not a print-readiness finding.']:[]),
-    ...d.findings.slice(0,100).map(({page,num,x,y,code})=>'Page '+page+', image '+num+': '+shown(x)+' × '+shown(y)+' PPI; '+ppiLabel[code]+'.'),
+    ...d.findings.slice(0,100).map(({page,num,x,y,code,width,height})=>'Page '+page+', image '+num+': '+shown(x)+' × '+shown(y)+' PPI; '+ppiLabel[code]+'.\n'+printLimits(width,height,d.threshold)),
     ...(d.findings.length>100?['Showing the first 100 findings; CSV contains all flagged rows.']:[]),
     'Uses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'
   ].join('\n');
@@ -408,7 +417,7 @@ globalThis.KitPack=[
    isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600].some(s=>norm(list)===norm(s));},
    run:ppiReport,
    reviewCsv({list,target}){return 'physical_page,poppler_image_number,issue_code\r\n'+effectivePpi(list,target).findings.map(r=>[r.page,r.num,r.code].join(',')+'\r\n').join('');},
-   expected:'Raster image rows: 1; above 600 PPI on both displayed axes: 0; review: 1; masks / stencils skipped: 0.\nPage 1, image 0: 500 × 500 PPI; both displayed axes below target.\nUses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'},
+   expected:'Raster image rows: 1; above 600 PPI on both displayed axes: 0; review: 1; masks / stencils skipped: 0.\nPage 1, image 0: 500 × 500 PPI; both displayed axes below target.\nFull raster limits at 600 PPI: 10 × 10 in (254 × 254 mm).\nUses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'},
   {id:'pdf-page-label-catalog-readback',title:'PDF catalog navigation label readback',zh:'PDF 目录导航页标签读回',
    desc:'Read the navigation label number tree in a local PDF and export a TSV by physical page. Distinguishes no custom label tree from an explicitly blank label. Does not render, reorder or edit pages.',
    zhDesc:'本地读取 PDF 导航标签数字树，按物理页导出 TSV，区分没声明标签和明确留空。不渲染、不重排、不编辑。',
