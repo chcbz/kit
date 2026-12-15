@@ -1,0 +1,130 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs/promises');
+const {chromium}=require(process.argv[2]);
+const host='https://kit.chcbz.net',slug='tools/receipt-pilot-csv-capacity-check',path='/'+slug+'/';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const p=await browser.newPage({viewport:{width:360,height:640},acceptDownloads:true}),blocked=[];
+  p.setDefaultTimeout(9000);
+  await p.addInitScript(()=>Object.defineProperty(navigator,'doNotTrack',{value:'1'}));
+  await p.route('**/*',r=>{
+   const url=new URL(r.request().url());
+   if(url.origin===host&&r.request().method()==='GET'&&!url.pathname.startsWith('/api/'))return r.continue();
+   blocked.push(url.origin);return r.abort();
+  });
+  const guide='/receipt-gap-review/workflow-invite.html';
+  for(const [lang,q] of [['','count CSV records with quoted line breaks'],['/zh','月结票据导出是否超过 100 行']]){
+   await p.goto(host+lang+'/collections/commerce/');
+   await p.getByRole('searchbox').fill(q);
+   await p.locator('[data-tool="'+slug+'"]').waitFor({state:'visible'});
+   await p.locator('a[href="'+guide+'#receipt-index-template"]').click();
+   await p.waitForURL(host+guide+'#receipt-index-template');
+   const [index]=await Promise.all([p.waitForEvent('download'),p.getByRole('link',{name:'Download the blank receipt index template (CSV)'}).click()]);
+   assert.equal(index.suggestedFilename(),'receipt-index-template.csv');
+   assert.equal((await fs.readFile(await index.path(),'utf8')).trim(),
+    'document_source_row,document_date,vendor,document_total,currency,document_reference');
+  }
+  await p.goto(host+guide+'#blank-client-request');
+  assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),host+guide);
+  assert.equal(await p.title(),'Missing Receipt Request Template for Month-End Close · Kit');
+  assert.equal(await p.locator('meta[property="og:title"]').getAttribute('content'),await p.title());
+  assert.equal(await p.getByRole('heading',{level:1}).textContent(),'Missing Receipt Request Template for Month-End Close');
+  assert.match(await p.locator('article header').innerText(),/don’t need a separate receipt index.*known payment/);
+  assert.match(await p.locator('#worked-questions').innerText(),/separate US\$29 review.*bank CSV and an independent receipt or invoice index/);
+  assert.match(await p.locator('blockquote').textContent(),/send the receipt.*secure channel/);
+  const [message]=await Promise.all([p.waitForEvent('download'),p.getByRole('link',{name:'Download the blank client message (TXT)'}).click()]);
+  assert.match(await fs.readFile(await message.path(),'utf8'),/Subject: A few payments to confirm for \[month\]/);
+  await p.getByRole('link',{name:'Count the data records in both CSVs locally'}).click();
+  await p.waitForURL(host+path+'?via=kit-receipt-guide#receipt-capacity-inputs');
+  await p.locator('main[data-ga4]').evaluate(main=>{
+   window.realRuns=0;main.addEventListener('kit:real-tool-run',()=>window.realRuns++);
+  });
+  const download=async name=>{
+   const [file]=await Promise.all([p.waitForEvent('download'),p.getByRole('link',{name,exact:true}).click()]);
+   return fs.readFile(await file.path());
+  };
+  const sampleBank=await download('Download fictional Bank export CSV'),sampleIndex=await download('Download fictional Independent receipt index CSV');
+  await p.context().setOffline(true);
+  const load=async(key,buffer,note='loaded locally')=>{
+   await p.locator('#receipt-capacity-'+key).setInputFiles({name:'private.csv',mimeType:'text/csv',buffer:Buffer.from(buffer)});
+   await p.locator('#tool-status').getByText(note,{exact:false}).waitFor();
+  };
+  const run=async()=>{
+   await p.locator('#tool-run').click();
+   return p.locator('#tool-output').inputValue();
+  };
+  await load('bank',sampleBank);
+  await load('index',sampleIndex);
+  assert.match(await run(),/Bank CSV: 2 data records[\s\S]*Receipt index CSV: 1 data record/);
+  assert.equal(await p.evaluate(()=>realRuns),0);
+  assert.equal(await p.locator('#receipt-capacity-carry').isVisible(),false);
+  const unpaid=await fs.readFile('public/receipt-gap-review/fictional-unpaid-bill-index.csv');
+  await load('bank','date,note\n2026-11-30,fixture');
+  await load('index',unpaid);
+  assert.match(await run(),/Bank CSV: 1 data record[\s\S]*Receipt index CSV: 2 data records/);
+  assert.equal(await p.evaluate(()=>realRuns),0);
+  assert.equal(await p.locator('#receipt-capacity-carry').isVisible(),false);
+  await load('index',sampleIndex);
+  const actual='date,note\n'+'2026-11-30,"PRIVATE\non a second line"\n'.repeat(101);
+  await load('bank',actual);
+  assert.equal(await p.locator('#f-index').inputValue(),'');
+  await load('bank','date,note\n2026-11-30,"broken','The existing input was kept.');
+  assert.equal(await p.locator('#f-bank').inputValue(),actual);
+  await load('index','date,ref\n2026-11-30,PRIVATE-INDEX','replace or edit the bank export CSV input');
+  await load('bank',actual);
+  const result=await run();
+  assert.match(result,/101 data records; 1 over the 100-row limit/);
+  assert.doesNotMatch(result,/PRIVATE|2026-11-30/);
+  assert.equal(await p.evaluate(()=>realRuns),1);
+  assert.equal(await p.locator('#receipt-capacity-carry').isVisible(),false);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);
+  await load('bank','date,note\n2026-11-30,"PRIVATE\nonly two records"\n2026-11-29,PRIVATE');
+  assert.match(await run(),/Bank CSV: 2 data records; within/);
+  assert.equal(await p.locator('#receipt-capacity-carry').isVisible(),true);
+  await p.locator('#tool-result').evaluate(e=>e.scrollIntoView({block:'start',behavior:'instant'}));
+  const carryBox=await p.locator('#receipt-capacity-carry').boundingBox();
+  assert.ok(carryBox&&carryBox.y>=0&&carryBox.y+carryBox.height<=640,
+   'The optional pilot link must be visible when a mobile reader reaches the result: '+JSON.stringify(carryBox));
+  assert.equal(await p.locator('#tool-result #receipt-capacity-carry').count(),1);
+  await load('bank','date,note\n2026-11-30,"broken','The existing input was kept.');
+  assert.equal(await p.locator('#tool-result').isHidden(),true);
+  assert.equal(await p.locator('#receipt-capacity-carry').isHidden(),true);
+  await p.locator('#tool-run').click();
+  assert.equal(await p.locator('#tool-result').isHidden(),true,'A failed replacement must not re-run the old bank file');
+  assert.equal(await p.locator('#receipt-capacity-carry').isHidden(),true);
+  await p.locator('#receipt-capacity-index').setInputFiles({name:'private.csv',mimeType:'text/csv',buffer:Buffer.from('date,ref\n2026-11-30,NEW-INDEX')});
+  await p.locator('#tool-status').getByText('replace or edit the bank export CSV input',{exact:false}).waitFor();
+  await p.locator('#tool-run').click();
+  assert.equal(await p.locator('#tool-result').isHidden(),true,'Replacing the other CSV must not clear the failed bank selection');
+  await load('bank','date,note\n2026-11-30,"PRIVATE\nonly two records"\n2026-11-29,PRIVATE');
+  assert.match(await run(),/Bank CSV: 2 data records; within/);
+  assert.equal(await p.locator('#receipt-capacity-carry').isVisible(),true);
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('kit-receipt-capacity-counts-v1')),null);
+  await p.context().setOffline(false);
+  await p.locator('#receipt-capacity-carry').click();
+  await p.waitForURL(host+'/receipt-gap-review/?via=kit-receipt-capacity#interest');
+  await p.locator('#pilot-capacity-local-note').waitFor({state:'visible'});
+  assert.match(await p.locator('#pilot-capacity-local-note').textContent(),/Local count: 2 bank records and 1 receipt-index records/);
+  assert.doesNotMatch(await p.locator('#pilot-capacity-local-note').textContent(),/PRIVATE|2026-11/);
+  assert.equal(await p.locator('#price-intent').inputValue(),'');
+  assert.equal(await p.locator('#pilot-exports').inputValue(),'');
+  assert.equal(await p.locator('#price-intent').evaluate(x=>[...new FormData(x.form).keys()].some(k=>/count|bank|index/i.test(k))),false);
+  await p.reload();
+  assert.equal(await p.locator('#pilot-capacity-local-note').isVisible(),false);
+  await p.locator('#price-intent').selectOption('yes');
+  const opened=p.waitForEvent('popup');
+  await p.getByRole('link',{name:'Count the two exports in a new tab'}).click();
+  const counter=await opened;
+  await counter.waitForURL(host+path+'?via=kit-receipt-offer#receipt-capacity-inputs');
+  assert.equal(await counter.inputValue('#f-bank'),'');
+  assert.equal(await counter.inputValue('#f-index'),'');
+  await counter.close();
+  assert.equal(await p.inputValue('#price-intent'),'yes');
+  assert.equal(await p.locator('#pilot-reply').isVisible(),false);
+  await p.locator('#pilot-export-help summary').click();
+  assert.equal(await p.getByRole('link',{name:'Count both CSVs locally (opens in a new tab)'}).getAttribute('href'),path+'?via=kit-receipt-offer#receipt-capacity-inputs');
+  assert.deepEqual(blocked,[]);
+  console.log('Live 360px: bilingual discovery, real-file replacement, offline count and redaction, return to untouched pilot form.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
