@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "flac-seektable-metadata-readback": "#frame-span",
+  "flac-seekpoint-order-review": "#last-sample",
   "ical-nominal-duration-dst-readback": "#day-length",
   "ical-timed-exclusive-end-local-day-review": "#end-clock",
   "robots-txt-user-agent-group-check": "#selected-rules",

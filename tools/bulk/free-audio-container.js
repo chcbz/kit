@@ -29,7 +29,7 @@ const fictionalSignature='0123456789abcdef0123456789abcdef',zeroSignature='0'.re
 const fictionalRetagSignature='4f534c75916b39a1cc75669b0377c6f6';
 const seekTableExample={total:'9000',points:['0','4096','4096',String(uint64)]};
 const seekTableControl={total:'9000',points:['0','4096','8192',String(uint64)]};
-const seekExampleSignatures=[seekTableExample,seekTableControl].map(value=>JSON.stringify(value));
+const seekExampleSignatures=[seekTableExample,seekTableControl,...[808,809].map(n=>({...seekTableControl,frameSamples:[4096,4096,n,0]}))].map(value=>JSON.stringify(value));
 const commentExamples=[[[0,34],[4,8],[1,9],[4,39]],[[0,34],[1,9],[4,39]]].map(x=>JSON.stringify(x));
 async function localFlacCommentLayout(file,canceled){
   const head=await flacPrefix(file,8);
@@ -68,7 +68,7 @@ function flacCommentReport(capture){
 async function localSeekTable(file,canceled){
   const head=await flacPrefix(file,42);
   const [,,,total]=streamInfoAudioField(groupedHex(head.subarray(18,26)),'STREAMINFO');
-  let offset=42,last=(head[4]&128)!==0,points=null;
+  let offset=42,last=(head[4]&128)!==0,points=null,frameSamples;
   const read=async(start,size)=>{
     if(canceled?.())throw Error('The file input changed.');
     if(start+size>file.size)throw Error('A declared FLAC metadata block runs past the file end.');
@@ -89,20 +89,26 @@ async function localSeekTable(file,canceled){
       if(size/18>1000)throw Error('This checker supports up to 1,000 seek points.');
       const table=await read(offset,size);
       points=Array.from({length:size/18},(_,i)=>String(table.getBigUint64(i*18)));
+      const counts=points.map((_,i)=>table.getUint16(i*18+16));
+      if(counts.some(Boolean))frameSamples=counts;
     }
     offset+=size;
   }
-  return {total:String(total),points};
+  return {total:String(total),points,frameSamples};
 }
 function seekCapture(capture){
   let value;
-  if(String(capture??'').length<=26000)try{value=JSON.parse(capture);}catch{}
+  if(String(capture??'').length<=36000)try{value=JSON.parse(capture);}catch{}
   if(!value||typeof value.total!=='string'||!(value.points===null||Array.isArray(value.points)&&value.points.length<=1000&&value.points.every(p=>typeof p==='string')))
     throw Error('Open one native FLAC file or load the fictional example.');
-  return {total:number(value.total,'Declared total samples',0n,68719476735n),points:value.points?.map(p=>number(p,'Seek sample',0n,uint64))??null};
+  const counts=value.frameSamples;
+  if(counts!==undefined&&(!Array.isArray(counts)||counts.length!==value.points?.length||
+    !counts.every(n=>Number.isInteger(n)&&n>=0&&n<=65535)))
+    throw Error('Expected one unsigned 16-bit frame sample count per seek point.');
+  return {frameSamples:counts,total:number(value.total,'Declared total samples',0n,68719476735n),points:value.points?.map(p=>number(p,'Seek sample',0n,uint64))??null};
 }
 function seekReport(capture){
-  const {total,points}=seekCapture(capture), notes=[];
+  const {total,points,frameSamples}=seekCapture(capture), notes=[];
   let prev=null,placeholder=0,real=0;
   const seen=new Map();
   points?.forEach((sample,index)=>{
@@ -114,6 +120,10 @@ function seekReport(capture){
     if(prev!==null&&sample<prev)notes.push('Point '+row+': sample number decreases.');
     if(placeholder)notes.push('Point '+row+': real point follows a placeholder.');
     if(total!==0n&&sample>=total)notes.push('Point '+row+': sample is outside the declared stream.');
+    else if(total!==0n&&frameSamples?.[index]){
+      const excess=sample+BigInt(frameSamples[index])-total;
+      if(excess>0n)notes.push('Point '+row+': target frame exceeds the declared stream by '+excess+' sample(s).');
+    }
     prev=sample;
   });
   return [total===0n?'STREAMINFO total samples: unknown; bounds not checked.':'STREAMINFO total samples: '+total+'.',
@@ -299,19 +309,28 @@ globalThis.KitPack=[
    desc:'Check the sample-number column of one FLAC SEEKTABLE for duplicates, out-of-order points, and real points after placeholders. Supply one decimal sample number or the literal placeholder per line. This does not check byte offsets.',
    zhDesc:'复核 FLAC SEEKTABLE 样本序号列的重复、倒序和占位符后实际点。每行填十进制序号或 placeholder；不核查字节偏移。',
    evidence:[flac+'#section-8.5.1'],
-   fields:[f('points','One sample number or placeholder per line','0\n88200\n44100\n88200\nplaceholder\n120000','area')],
-   run({points}){
+   fields:[f('points','One sample number or placeholder per line','0\n88200\n44100\n88200\nplaceholder\n120000','area'),f('total','STREAMINFO total samples (optional; 0 means unknown)','')],
+   quickDemos:{
+     lastIndex:{points:'0\n8999\nplaceholder',total:'9000'},
+     firstOutside:{points:'0\n9000\nplaceholder',total:'9000'},
+     unknownCount:{points:'0\n9000\nplaceholder',total:'0'}
+   },
+   isFictionalRun({points,total}){return Object.values(this.quickDemos).some(x=>x.points===points&&x.total===total);},
+   run({points,total}){
+     const limit=String(total??'').trim()?number(total,'Total samples',0n,68719476735n):null;
      const a=rows(points),seen=new Map(),out=[];
      let last=null,placeholder=0;
      for(const [value,i] of a){
        const n=/^(?:placeholder|0xffffffffffffffff)$/i.test(value)?uint64:number(value,'Line '+i,0n,uint64);
        if(n===uint64){if(!placeholder)placeholder=i;continue;}
+       if(limit&&n>=limit)out.push('Line '+i+': outside the stream; last valid sample is '+(limit-1n)+'.');
        if(placeholder)out.push('Line '+i+': real point follows placeholder on line '+placeholder+'.');
        if(seen.has(n))out.push('Line '+i+': repeats sample number on line '+seen.get(n)+'.');
        else seen.set(n,i);
        if(last!==null&&n<last)out.push('Line '+i+': sample number decreases.');
        last=n;
      }
+     if(limit!==null)return (limit?'Valid sample range: 0 to '+(limit-1n)+'.':'Unknown total; bounds not checked.')+'\n'+(out.join('\n')||'No flags in the checks performed.');
      return out.join('\n')||'No ordering or duplicate flags in the supplied sample-number column.';
    },
    expected:'Line 3: sample number decreases.\nLine 4: repeats sample number on line 2.\nLine 6: real point follows placeholder on line 5.'},
