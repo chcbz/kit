@@ -1059,7 +1059,7 @@
     "field": "format",
     "sample": "0",
     "steps": [
-      "From the same font, copy the location format, the two adjacent raw entries for the selected glyph and the declared glyph table length.",
+      "Choose a TTF, enter a glyph ID and select Read glyph offsets. Alternatively, copy the format, two adjacent raw loca entries and glyf length from the same font.",
       "Use the reported range to locate the glyph bytes; if the offsets are unordered or exceed the table length, stop and recheck the source entries."
     ]
   },
