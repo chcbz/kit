@@ -80,6 +80,42 @@ function variantGroups(playlist){
   }
   return {variantCount:variants.length,checked,anyNone,findings};
 }
+const defaultDemo=[
+  '#EXTM3U',
+  '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="English, stereo",LANGUAGE="en",DEFAULT=YES,AUTOSELECT=YES,URI="main.m3u8"',
+  '#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="Alt",LANGUAGE="fr",DEFAULT=YES,AUTOSELECT=NO,URI="alt.m3u8"',
+  '#EXT-X-STREAM-INF:BANDWIDTH=2150000,AVERAGE-BANDWIDTH=1850000,AUDIO="mix"',
+  'video.m3u8',
+].join('\n');
+const correctedDefault=defaultDemo.replace('DEFAULT=YES,AUTOSELECT=NO','DEFAULT=NO,AUTOSELECT=NO');
+const isDefaultDemo=text=>[defaultDemo,correctedDefault].includes(String(text).trim().replace(/\r\n?/g,'\n'));
+function defaultReview(playlist){
+      const text=String(playlist??'').replace(/^\uFEFF/,'');
+      requireThat(text.length<=100000,'Limit the playlist to 100,000 characters.');
+      const lines=text.split(/\r\n?|\n/),groups=new Map(),out=[],rows=[];
+      requireThat(lines[0]==='#EXTM3U','The first line must be #EXTM3U.');
+      let count=0;
+      lines.forEach((line,index)=>{
+        if(!line.startsWith('#EXT-X-MEDIA:'))return;
+        const n=index+1,a=attributes(line.slice(13),n),type=a.get('TYPE'),group=a.get('GROUP-ID'),name=a.get('NAME');
+        requireThat(['AUDIO','VIDEO','SUBTITLES','CLOSED-CAPTIONS'].includes(type)&&group&&name,'Missing or invalid TYPE, GROUP-ID or NAME on line '+n+'.');
+        for(const key of ['DEFAULT','AUTOSELECT'])requireThat(!a.has(key)||['YES','NO'].includes(a.get(key)),'Invalid '+key+' on line '+n+'.');
+        const key=JSON.stringify([type,group]);
+        if(!groups.has(key))groups.set(key,{names:new Map(),def:0});
+        const g=groups.get(key);
+        if(g.names.has(name)){rows.push([n,type,'duplicate_name',g.names.get(name)]);out.push('Line '+n+': NAME duplicates line '+g.names.get(name)+' in the same rendition group.');
+        }else g.names.set(name,n);
+        if(a.get('DEFAULT')==='YES'){
+          if(g.def){rows.push([n,type,'duplicate_default',g.def]);out.push('Line '+n+': DEFAULT=YES also appears on line '+g.def+' in this rendition group.');
+          }else g.def=n;
+          if(a.get('AUTOSELECT')==='NO'){rows.push([n,type,'autoselect_conflict','']);out.push('Line '+n+': DEFAULT=YES conflicts with AUTOSELECT=NO.');}
+        }
+        count++;
+      });
+      requireThat(count>0,'No EXT-X-MEDIA rendition tags found.');
+      return {rows,text:out.join('\n')||'No duplicate names, duplicate defaults or explicit default/autoselect conflicts in '+count+' rendition tags.'};
+}
+
 globalThis.KitPack=[
   {id:'hls-variant-rendition-group-check',title:'HLS variant audio and subtitle group reference check',zh:'HLS 变体音轨与字幕分组引用核对',
     desc:'Open or paste one HLS multivariant playlist. Find missing or wrong-type rendition group references on EXT-X-STREAM-INF lines, and inconsistent CLOSED-CAPTIONS=NONE. No URL requests or playback tests.',
@@ -90,7 +126,7 @@ globalThis.KitPack=[
     validateTextFile(value){variantGroups(value);},discardPriorOnFile:true,
     isFictionalRun({playlist}){
       const value=playlist.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
-      return value===groupDemo||value===this.correctedExample;
+      return value===groupDemo||value===this.correctedExample||isDefaultDemo(value);
     },
     run({playlist}){
       const {variantCount,checked,anyNone,findings}=variantGroups(playlist);
@@ -110,31 +146,12 @@ globalThis.KitPack=[
     zhDesc:'粘贴 HLS 主播放列表，查同类型同分组多个默认项或重名，以及 DEFAULT=YES 与 AUTOSELECT=NO 的冲突。不联网或试播。',
     evidence:[rfc+'#section-4.3.4.1.1'],
     fields:[field('playlist','Master playlist or excerpt starting with #EXTM3U','#EXTM3U\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="English, stereo",DEFAULT=YES\n#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="mix",NAME="Alt",DEFAULT=YES,AUTOSELECT=NO','area')],
-    run({playlist}){
-      const text=String(playlist??'').replace(/^\uFEFF/,'');
-      requireThat(text.length<=100000,'Limit the playlist to 100,000 characters.');
-      const lines=text.split(/\r\n?|\n/),groups=new Map(),out=[];
-      requireThat(lines[0]==='#EXTM3U','The first line must be #EXTM3U.');
-      let count=0;
-      lines.forEach((line,index)=>{
-        if(!line.startsWith('#EXT-X-MEDIA:'))return;
-        const n=index+1,a=attributes(line.slice(13),n),type=a.get('TYPE'),group=a.get('GROUP-ID'),name=a.get('NAME');
-        requireThat(['AUDIO','VIDEO','SUBTITLES','CLOSED-CAPTIONS'].includes(type)&&group&&name,'Missing or invalid TYPE, GROUP-ID or NAME on line '+n+'.');
-        for(const key of ['DEFAULT','AUTOSELECT'])requireThat(!a.has(key)||['YES','NO'].includes(a.get(key)),'Invalid '+key+' on line '+n+'.');
-        const key=JSON.stringify([type,group]);
-        if(!groups.has(key))groups.set(key,{names:new Map(),def:0});
-        const g=groups.get(key);
-        if(g.names.has(name))out.push('Line '+n+': NAME duplicates line '+g.names.get(name)+' in the same rendition group.');
-        else g.names.set(name,n);
-        if(a.get('DEFAULT')==='YES'){
-          if(g.def)out.push('Line '+n+': DEFAULT=YES also appears on line '+g.def+' in this rendition group.');
-          else g.def=n;
-          if(a.get('AUTOSELECT')==='NO')out.push('Line '+n+': DEFAULT=YES conflicts with AUTOSELECT=NO.');
-        }
-        count++;
-      });
-      requireThat(count>0,'No EXT-X-MEDIA rendition tags found.');
-      return out.join('\n')||'No duplicate names, duplicate defaults or explicit default/autoselect conflicts in '+count+' rendition tags.';
+    defaultDemo,correctedDefault,discardPriorOnFile:true,
+    validateTextFile(playlist){defaultReview(playlist);},
+    isFictionalRun({playlist}){return isDefaultDemo(playlist);},
+    run({playlist}){return defaultReview(playlist).text;},
+    reviewCsv({playlist}){
+      return ['playlist_line,rendition_type,issue,earlier_line',...defaultReview(playlist).rows.map(r=>r.join(','))].join('\r\n')+'\r\n';
     },
     expected:'Line 3: DEFAULT=YES also appears on line 2 in this rendition group.\nLine 3: DEFAULT=YES conflicts with AUTOSELECT=NO.'},
   {id:'hls-webvtt-timestamp-map-readback',title:'HLS WebVTT timestamp map readback',zh:'HLS WebVTT 时间映射复核',
