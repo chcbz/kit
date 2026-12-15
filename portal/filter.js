@@ -209,6 +209,36 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=200){
+   if(/\bstripe\b/.test(q)&&!/\b(?:shopify|paypal)\b/.test(q)){
+    const payout=/\bpayouts?\b|打款|提现/.test(q);
+    const instant=/\binstant\b|即时|实时/.test(q);
+    // Only the itemized report check requires an automatic payout.
+    if(payout&&!instant&&/\b(?:huf|twd)\b|福林|台币/.test(q)&&
+       /\b(?:manual|remainder|divisible|fractional|whole units?)\b|手动|零头|整除/.test(q)&&
+       !/\bautomatic\b|自动/.test(q))
+     return 'tools/stripe-manual-payout-remainder';
+    if((payout&&/\bpaid\b|已支付|已打款/.test(q)&&/\bfailed\b|失败/.test(q))||
+       ((payout||/预计到账/.test(q))&&/\barrival date\b|到账日期/.test(q)&&/\b(?:changed|moved|changes?)\b|变了|变化|变更/.test(q)))
+     return 'tools/stripe-payout-status-snapshot-review';
+    if(payout&&!instant&&!/\bmanual\b|手动/.test(q)&&
+       /\b(?:itemized|report|csv|balance transaction id)\b|明细|余额交易/.test(q)&&
+       /\b(?:missing|duplicates?|repeated|absent|unassigned)\b|找不到|重复|缺失|未分配/.test(q))
+     return 'tools/stripe-payout-report-scope-check';
+   }
+   if(/\bifc\b/.test(q)&&/\b(?:global ?ids?|guids?)\b/.test(q)&&
+      /\b(?:duplicates?|changed|changes|revisions?|churn)\b|重复|变了|变更|变化/.test(q))
+    return 'tools/ifc-revision-globalid-inventory-review';
+   if(/\bdfxp\b/.test(q)&&/\b(?:frameratemultiplier|1000 1001)\b|帧率倍率/.test(q)&&
+      !/\b(?:convert|srt|webvtt|vtt|smpte)\b|转换|转格式/.test(q))
+    return 'tools/ttml-media-frame-multiplier-readback';
+   if(/\bpng\b/.test(q)&&/\bgam{1,2}a\b|伽马/.test(q)&&/\b(?:45455|hex|bytes?)\b|字节/.test(q)&&
+      !/\b(?:srgb|iccp|crc|precedence)\b|优先级/.test(q))
+    return 'tools/png-gama-fixed-point-readback';
+   if(/\bsoa\b/.test(q)&&/\bserial\b|序列号/.test(q)&&
+      /\b(?:half space|rollover|wraparound|undefined|rfc 1982)\b|半空间|回绕|未定义/.test(q))
+    return 'tools/dns-soa-serial-rollover-order';
+  }
   // Clip continuity is checked inside one SMIL member; totals come from OPF metadata.
   if(q.length<=200&&/\b(?:epub3?|smil|media overlays?)\b|电子书|媒体叠加/.test(q)&&
      !/\b(?:svg|animation|convert|mp4|subtitles?)\b|动画|转换|字幕/.test(q)){
