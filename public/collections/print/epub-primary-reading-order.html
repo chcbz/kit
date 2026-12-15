@@ -43,6 +43,7 @@
     </ol>
     <h3>Both chapters are linked, but the jump lands at the wrong section</h3>
     <p>Try the <a href="/tools/epub-toc-spine-coverage-review/fictional-wrong-section.epub" download>wrong-section book</a> with this <a href="/tools/epub-toc-spine-coverage-review/fictional-expected-destinations.txt" download>approved checklist</a> in the <a href="/tools/epub-toc-spine-coverage-review/#expected-toc-destinations">destination comparison</a>. Both chapter files are linked, yet only one of two destinations matches. The link ends in <code>#section-a</code>; the editor requested <code>#section-b</code>. Run the <a href="/tools/epub-toc-spine-coverage-review/fictional-correct-section.epub" download>corrected book</a> with the same checklist to see two matches.</p>
+    <p>A matching ID in the wrong chapter is not enough. In the wrong-case example below, chapter one has <code>section-b</code> but the link targets chapter two, which has <code>Section-B</code>. Compare this with two exact IDs in the target chapter. Both require review, for different reasons.</p>
     <p>The checklist compares link destinations, not the chapter contents. If the link looks right but does nothing, <a href="/tools/epub-toc-fragment-target-review/#stale-fragment-example">check for a missing or duplicate target ID</a>. Test the actual jump in the intended reader after conversion.</p>
   </section>
   <h2>Narration timing</h2>
