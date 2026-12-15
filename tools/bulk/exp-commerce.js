@@ -696,6 +696,10 @@ globalThis.KitPack=(()=>{
   }
   return result;
  }
+ const shippingCases=Object.fromEntries(['same','mixed','single'].map(key=>[key,{
+  plan:'sku,requires_shipping\nPICKUP-1,false',
+  observed:'SKU,Requires shipping\nPICKUP-1,false'+(key==='single'?'':'\nPICKUP-1,'+(key==='same'?'false':'true'))
+ }]));
  const shippingDemo={
   plan:'sku,kind\n001,digital\n002,physical\n003,digital',
   observed:'URL handle,Title,SKU,Requires shipping,Product image URL\npattern,Pattern,001,true,\nkit,Kit,002,true,\ncourse,Course,003,,'
@@ -840,6 +844,7 @@ globalThis.KitPack=(()=>{
    return groups;
   };
   const targets=group(a),captures=group(b);
+  const duplicateDetails=new Map();
   let matched=0,ignored=0;
   for(const row of a){
    const found=captures.get(row.sku)||[],one=found.length===1?found[0]:null;
@@ -849,6 +854,12 @@ globalThis.KitPack=(()=>{
     !['true','false'].includes(intended)?(explicit?'invalid_planned_flag':'invalid_kind'):!found.length?'missing_export_sku':
     !one?'duplicate_export_sku':!flag?'missing_shipping_flag':!['true','false'].includes(flag)?'invalid_shipping_flag':
     flag!==intended?'shipping_flag_mismatch':null;
+   if(issue==='duplicate_export_sku'){
+    const flags=new Set(found.map(record=>record.value.toLowerCase()));
+    const state=[...flags].some(flag=>flag!=='true'&&flag!=='false')?'blank or invalid flag present':
+     flags.size===1?'same flags':'conflicting flags';
+    duplicateDetails.set(row.line,{lines:found.map(record=>record.line),state});
+   }
    if(issue)notes.push([row.line,one?.line||'',issue]);else matched++;
   }
   for(const row of b){
@@ -859,7 +870,7 @@ globalThis.KitPack=(()=>{
   const coverage=!b.length?'No variant rows were available in the export. Export the intended products again.':
    !captures.size?'Export variant rows have no usable SKU. No shipping flags could be compared. Do not fill down SKUs.':
    !sharedSku?'No exact SKU is shared by the plan and export. Check shop, variant scope, case and leading zeros.':'';
-  return {total:a.length,matched,ignored,gallery,notes,coverage};
+  return {total:a.length,matched,ignored,gallery,notes,coverage,duplicateDetails};
  }
  const captureHeader='product_name,price,product_url';
  const captureExample=captureHeader+'\nBlue mug,USD 12.00,https://store.example/mug?variant=blue\nRed mug,USD 14.00,https://store.example/mug?variant=red\nRed mug,USD 15.00,https://store.example/mug?variant=red\nNotebook,,/notebook';
@@ -1969,21 +1980,39 @@ globalThis.KitPack=(()=>{
    fields:[['plan','Approved CSV: sku,kind or sku,requires_shipping',shippingDemo.plan,'area'],['observed','Shopify Product CSV with SKU and Requires shipping',shippingDemo.observed,'area']],
    evidence:['https://help.shopify.com/en/manual/products/import-export/using-csv.md','https://github.com/cardshellz/Echelon/pull/1323','https://github.com/shopifypartners/product-csvs/tree/045fb432d85dc59d558717208399176d62bf106d'],
    validateCsvFile:(key,raw)=>shippingRows(raw,key==='plan'),
+   quickDemos:shippingCases,
+   isFictionalField(key,raw){
+    return [shippingDemo,...Object.values(shippingCases)].some(sample=>this.normalizeExample(key,raw)===this.normalizeExample(key,sample[key]));
+   },
+   isFictionalRun(input){
+    return Object.values(shippingCases).some(sample=>['plan','observed'].every(key=>this.normalizeExample(key,input[key])===this.normalizeExample(key,sample[key])));
+   },
    clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
    normalizeExample:(key,raw)=>String(raw).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
    clearExamplePeersWhen(key,raw){
-    if(this.normalizeExample(key,raw)===this.normalizeExample(key,shippingDemo[key]))return false;
+    if(this.isFictionalField(key,raw))return false;
     return shippingRows(raw,key==='plan').records.length>0;
    },
    run(input){
-    const {total,matched,ignored,gallery,notes,coverage}=shippingReadback(input);
+    const {total,matched,ignored,gallery,notes,coverage,duplicateDetails}=shippingReadback(input);
     return ['Planned rows: '+total+' · Exact flag matches: '+matched+' · Planned rows to review: '+(total-matched),
      'Export rows outside plan: '+ignored+' · Image-only rows skipped: '+gallery,
      ...(coverage?[coverage]:[]),
-     ...notes.slice(0,80).map(([a,b,code])=>[a?'Plan line '+a:'',b?'Export line '+b:''].filter(Boolean).join(' / ')+': '+shippingIssues[code]+'.'),
+     ...notes.slice(0,80).map(([a,b,code])=>{
+      const label=[a?'Plan line '+a:'',b?'Export line '+b:''].filter(Boolean).join(' / ')+': '+shippingIssues[code]+'.';
+      const detail=duplicateDetails.get(a);
+      if(!detail)return label;
+      const {lines,state}=detail;
+      return label+' Export lines '+lines.slice(0,12).join(', ')+(lines.length>12?' (first 12 of '+lines.length+'; CSV includes all)':'')+'; '+state+'.';
+     }),
      ...(notes.length>80?['First 80 findings shown; download the CSV for all findings.']:[])].join('\n');
    },
-   reviewCsv(input){return ['plan_line,export_line,issue',...shippingReadback(input).notes.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+   reviewCsv(input){
+    const {notes,duplicateDetails}=shippingReadback(input);
+    return ['plan_line,export_line,issue',...notes.flatMap(([a,b,code])=>{
+     const detail=duplicateDetails.get(a);
+     return (detail?detail.lines:[b]).map(line=>[a,line,code].join(','));
+    })].join('\r\n')+'\r\n';},
    expected:'Planned rows: 3 · Exact flag matches: 1 · Planned rows to review: 2\nExport rows outside plan: 0 · Image-only rows skipped: 0\nPlan line 2 / Export line 2: explicit flag does not match the approved plan.\nPlan line 4 / Export line 4: shipping flag is blank; no default inferred.'},
   {id:'shopify-variant-image-readback',title:'Shopify variant image CSV comparison',zh:'Shopify 变体配图 CSV 对照',
    desc:'Open Shopify Product CSVs or prepared TSVs to find missing or changed variant image assignments. No uploads, image requests or guesses from gallery order.',

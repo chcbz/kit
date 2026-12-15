@@ -713,6 +713,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/toml-dotted-assignment-collision-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/apng-animation-control-frame-count-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/tilejson-layer-id-delta-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/shopify-requires-shipping-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/press-colour-station-count/':'2026-12-15',
   'https://kit.chcbz.net/tools/stripe-monthly-anchor-day-preview/':'2026-12-15',
   'https://kit.chcbz.net/tools/filename-title-fit-preserve-extension/':'2026-12-15',
