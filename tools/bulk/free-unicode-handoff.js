@@ -6,6 +6,7 @@ const ucd='https://www.unicode.org/Public/17.0.0/ucd/PropList.txt';
 const f=(key,label,value,type='text')=>[key,label,value,type];
 const forms=['NFC','NFD','NFKC','NFKD'];
 const isolated=/[\uD800-\uDFFF]/u;
+const utf8Width=p=>p<=0x7F?1:p<=0x7FF?2:p<=0xFFFF?3:4;
 const cp=s=>'U+'+s.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
 const hx=(v,k=2)=>v.toString(16).toUpperCase().padStart(k,'0');
 function plain(raw,label,allowEmpty=false){
@@ -238,7 +239,7 @@ globalThis.KitPack=[
   fields:[f('data','Text used by both systems','aé😀z'),f('unit','Source offset unit: utf16 or utf8','utf8'),f('offset','Zero-based offset','4')],
   run({data,unit,offset}){const s=plain(data,'text'),n=whole(offset,'Offset');if(!['utf16','utf8'].includes(unit))throw Error('Select utf16 or utf8.');
    const k=unit==='utf16'?0:1;let a=[0,0],prev=a;
-   for(const c of s){if(a[k]>=n)break;prev=a;const p=c.codePointAt(0);a=[a[0]+c.length,a[1]+(p<=0x7F?1:p<=0x7FF?2:p<=0xFFFF?3:4)];}
+   for(const c of s){if(a[k]>=n)break;prev=a;const p=c.codePointAt(0);a=[a[0]+c.length,a[1]+utf8Width(p)];}
    const fmt=([x,y])=>'UTF-16 '+x+' ↔ UTF-8 '+y;
    if(a[k]<n)throw Error('Offset exceeds the text length in the source unit.');
    return a[k]===n?'Scalar boundary: '+fmt(a)+'.':'Offset splits a scalar.\nBefore: '+fmt(prev)+'.\nAfter: '+fmt(a)+'.';},
@@ -268,10 +269,20 @@ globalThis.KitPack=[
   fields:[f('data','One paragraph encoded as a JSON string','"Order \\u2067ABC\\u2069 / \\u2069 item \\u2068end"','area')],
   run({data}){let s;try{s=JSON.parse(plain(data,'JSON text'));}catch(_){throw Error('Use a JSON string for one paragraph.');}
    if(typeof s!=='string'||/[\n\r\v\f\u001C-\u001E\u0085\u2028\u2029]/.test(s))throw Error('Use a JSON string for a single-line paragraph.');
-   const a=plain(s,'paragraph'),stack=[],bad=[];let i=0,pairs=0;
-   for(const c of a){if(c>='\u2066'&&c<='\u2068')stack.push([i,c]);if(c==='\u2069'){if(stack.length){stack.pop();pairs++;}else bad.push([i,c]);}i+=c.length;}
-   bad.push(...stack);bad.sort((x,y)=>x[0]-y[0]);return 'Matched isolate pairs: '+pairs+'. Unmatched controls: '+bad.length+'.'+bad.map(([i,c])=>'\nUTF-16 offset '+i+': '+cp(c)+'.').join('');},
-  expected:'Matched isolate pairs: 1. Unmatched controls: 2.\nUTF-16 offset 14: U+2069.\nUTF-16 offset 21: U+2068.'},
+   const a=plain(s,'paragraph'),stack=[],bad=[],names=['LRI','RLI','FSI','PDI'];
+   let i=0,bytes=0,pairs=0;
+   for(const c of a){
+    const p=c.codePointAt(0);
+    if(p>=0x2066&&p<=0x2068)stack.push([i,c,bytes]);
+    else if(p===0x2069){
+     if(stack.length){stack.pop();pairs++;}else bad.push([i,c,bytes]);
+    }
+    i+=c.length;bytes+=utf8Width(p);
+   }
+   bad.push(...stack);
+   return 'Matched isolate pairs: '+pairs+'. Unmatched controls: '+bad.length+'.'+bad.map(([pos,c,offset])=>
+    '\nUTF-16 offset '+pos+': '+cp(c)+'. '+names[c.codePointAt(0)-0x2066]+'; UTF-8 byte offset '+offset+'.').join('');},
+  expected:'Matched isolate pairs: 1. Unmatched controls: 2.\nUTF-16 offset 14: U+2069. PDI; UTF-8 byte offset 18.\nUTF-16 offset 21: U+2068. FSI; UTF-8 byte offset 27.'},
  {id:'unicode-whitespace-inventory-review',title:'Unicode whitespace inventory review',zh:'Unicode 空白字符种类清点',
   desc:'Count Unicode White_Space characters by code point in a JSON string. Distinguishes spaces, no-break variants and line separators. Does not remove characters or count zero-width format controls as whitespace.',zhDesc:'按码位清点 JSON 字符串中的 Unicode White_Space，区分普通空格、禁止换行的空格和段落行隔符。不会删除字符，也不把零宽格式符当作空白。',evidence:[ucd],
   fields:[f('data','Input as a JSON string','"price 10\\u00a0USD\\trows\\nnext\\u202fitem"','area')],
