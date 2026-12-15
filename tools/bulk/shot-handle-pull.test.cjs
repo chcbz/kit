@@ -28,3 +28,17 @@ test('passes only the inclusive pull range and stops at the sequence checker spa
  assert.equal(tool.pullRange({src:'0,100000',cut:'0,100000',h:'0'}),'0,100000');
  assert.throws(()=>tool.pullRange({src:'0,100001',cut:'0,100001',h:'0'}),/Split the range/);
 });
+
+test('OTIO exclusive end is not an extra cut frame in the report, CSV or transfer',()=>{
+ const {otioThree,otioEdge}=tool.quickDemos;
+ for(const [demo,cut,range] of [[otioThree,'1004,1006','1003,1007'],[otioEdge,'1008,1010','1007,1010']]){
+  assert(tool.isFictionalRun(demo));
+  assert.equal(tool.pullRange(demo),range);
+  assert.equal(tool.reviewCsv(demo),tool.reviewCsv({...demo,cut}));
+ }
+ assert.match(tool.run(otioThree),/1004–1006 inclusive; exclusive end 1007/);
+ assert.match(tool.run(otioEdge),/1 tail requested/);
+ const json=otioThree.cut;
+ assert.equal(tool.pullRange({...otioThree,cut:json.replace('3.0','1.0'),h:0}),'1004,1004');
+ for(const cut of [json.replace('3.0','0'),json.replace('3.0','1.000000000000001'),json.replace('24.0','25'),json.replace('24.0','0'),json.replace('3.0','"3"'),json.replace('3.0','3,"value":3'),json.replace('TimeRange','Clip'),json.replace('1004','1010'),json.slice(0,-1)])assert.throws(()=>tool.run({...otioThree,cut}));
+});

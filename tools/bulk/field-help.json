@@ -142,7 +142,7 @@
   "shot-handle-pull": {
     "field": "cut",
     "sample": "1005,1050",
-    "help": "Enter the first and last cut frame numbers, separated by a comma. Both endpoints are included and must lie within the source range."
+    "help": "Enter inclusive first,last or paste a single OTIO TimeRange.1 JSON object. Use source frame numbers, not timeline positions."
   },
   "slate-take-filenames": {
     "field": "ext",
