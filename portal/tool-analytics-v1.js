@@ -346,6 +346,9 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'json-schema-required-presence-review':['#required-case'],
+    'unicode-normalized-key-collision-review':['#nfkc-width'],
+    'odoo-external-id-model-scope-review':['#duplicate-registry'],
     'xlsx-sheet-dimension-bounds-review':['#openpyxl-read-only'],
     'png-gama-fixed-point-readback':['#gamma-bytes'],
     'dns-soa-serial-rollover-order':['#half-space'],
