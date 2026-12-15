@@ -622,7 +622,7 @@ const supplierCaseHeader='sku,needed,case_pack';
 function supplierCaseRows(rows){
  return rows.map(([sku,a,b],i)=>{
   const row=i+1;
-  singleLineId(sku,'SKU',i);
+  unpaddedId(sku,'SKU',i);
   const needed=receivingQuantity(a,'Needed',row), packSize=receivingQuantity(b,'Case pack',row);
   ok(packSize>0,'Case pack at data row '+row+' must be at least one unit.');
   const cases=Math.ceil(needed/packSize), orderUnits=cases*packSize;
@@ -630,18 +630,40 @@ function supplierCaseRows(rows){
  });
 }
 function supplierMixedPacks(input){
- const rows=supplierCaseRows(table(input,supplierCaseHeader)), packs=new Map();
+ const rows=supplierCaseRows(table(input,supplierCaseHeader,1)), packs=new Map();
  for(const {sku,packSize} of rows){
   if(!packs.has(sku))packs.set(sku,new Set());
   packs.get(sku).add(packSize);
  }
  return rows.filter(({sku})=>packs.get(sku).size>1);
 }
-csv('supplier-case-order','Supplier case rounding','供应商整箱补货','Round each unit request up to whole supplier cases and show excess units.','将采购需求进位到供应商整箱，并列多余件数。',supplierCaseHeader,'MUG,25,12\nPIN,10,5',rows=>supplierCaseRows(rows).map(r=>
- r.sku+': '+r.cases+(r.cases===1?' case; ':' cases; ')+r.extra+' extra units').join('\n'),'MUG: 3 cases; 11 extra units\nPIN: 2 cases; 0 extra units');
+function caseReview(rows){
+ const requests=supplierCaseRows(rows),groups=new Map(),comparisons=[];
+ for(const r of requests){
+  if(!groups.has(r.sku))groups.set(r.sku,[]);
+  groups.get(r.sku).push(r);
+ }
+ for(const group of groups.values()){
+  const {packSize}=group[0];
+  if(group.length<2||group.some(r=>r.packSize!==packSize))continue;
+  const needed=group.reduce((total,r)=>total+r.needed,0);
+  const separate=group.reduce((total,r)=>total+r.cases,0);
+  const together=Math.ceil(needed/packSize);
+  if(together===separate)continue;
+  comparisons.push('Data rows '+group.map(r=>r.row).join(', ')+': '+separate+' cases separately vs '+together+
+   (together===1?' case':' cases')+' together; extra units: '+(separate*packSize-needed)+' vs '+(together*packSize-needed)+'.');
+ }
+ const result=requests.map(r=>r.sku+': '+r.cases+(r.cases===1?' case; ':' cases; ')+r.extra+' extra units');
+ if(comparisons.length)result.push('','What if these requests can share cases? Confirm supplier, destination and dates first. CSV rows remain separate.',...comparisons);
+ return result.join('\n');
+}
+csv('supplier-case-order','Supplier case rounding','供应商整箱补货','Round each unit request up to whole supplier cases and show excess units.','将采购需求进位到供应商整箱，并列多余件数。',supplierCaseHeader,'MUG,25,12\nPIN,10,5',caseReview,'MUG: 3 cases; 11 extra units\nPIN: 2 cases; 0 extra units',[],1);
+const caseExamples={splitRequests:{csv:supplierCaseHeader+'\nPEN,5,12\nPEN,7,12'},combinedRequest:{csv:supplierCaseHeader+'\nPEN,12,12'}};
+pack.at(-1).quickDemos=caseExamples;
+pack.at(-1).isFictionalRun=({csv})=>Object.values(caseExamples).some(x=>x.csv===String(csv).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());
 pack.at(-1).reviewCsv=({csv:raw},surplusOnly=false)=>reviewTable([
  ['data_row','sku','units_needed','units_per_case','cases_to_review','units_in_cases','extra_units','review_notes'],
- ...supplierCaseRows(table(raw,supplierCaseHeader)).filter(r=>!surplusOnly||r.extra>0)
+ ...supplierCaseRows(table(raw,supplierCaseHeader,1)).filter(r=>!surplusOnly||r.extra>0)
    .map(r=>[r.row,r.sku,r.needed,r.packSize,r.cases,r.orderUnits,r.extra,''])
 ]);
 pack.at(-1).mixedPackCount=({csv})=>new Set(supplierMixedPacks(csv).map(row=>row.sku)).size;
