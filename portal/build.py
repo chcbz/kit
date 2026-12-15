@@ -994,6 +994,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/purchase-order-receiving/':'2026-12-14',
   'https://kit.chcbz.net/tools/csv-saved-mapping-header-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/xlsx-shared-string-index-bounds/':'2026-12-15',
+  'https://kit.chcbz.net/tools/json-schema-no-additional-property-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/toml-single-line-string-escape-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/unicode-normalized-concatenation-seam/':'2026-12-15',
   'https://kit.chcbz.net/tools/odf-encrypted-entry-size-metadata-review/':'2026-12-15',

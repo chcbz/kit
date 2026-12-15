@@ -8,6 +8,17 @@ from pathlib import Path
 Page = runpy.run_path(str(Path(__file__).with_name('check-public-links.py')))['Page']
 
 
+class ExampleStructureTest(unittest.TestCase):
+    def test_rejects_truncated_example_before_footer(self):
+        page = Page('<section><pre><code>import openpyxl as xl\n<footer>Kit</footer>')
+        self.assertEqual(len(page.example_errors), 3)
+        self.assertTrue(Page('<pre><code>x</pre></code>').example_errors)
+
+    def test_real_code_text_and_nested_sections(self):
+        page = Page('<section><section><pre class="sample"><code>&lt;code&gt;\nprint(1)</code></pre></section></section>')
+        self.assertEqual(page.example_errors, [])
+
+
 def signed(body, algorithm='sha256'):
     return algorithm + '-' + base64.b64encode(hashlib.new(algorithm, body.encode()).digest()).decode()
 

@@ -67,9 +67,14 @@ class Page(HTMLParser):
         self.inline_script = None
         self.noindex = False
         self.active_content = False
+        self.example_stack = []
+        self.example_errors = []
         self.feed(source)
+        self.example_errors.extend((line, 'unclosed <' + tag + '>') for tag, line in self.example_stack)
 
     def handle_starttag(self, tag, attrs):
+        if tag in ('section', 'pre', 'code'):
+            self.example_stack.append((tag, self.getpos()[0]))
         attrs = dict(attrs)
         self.active_content |= tag in {'script', 'iframe', 'object', 'embed', 'img', 'form'}
         if self.in_head and tag not in {'html', 'head', 'base', 'title', 'meta', 'link', 'style', 'script', 'noscript', 'template'}:
@@ -136,6 +141,11 @@ class Page(HTMLParser):
             self.inline_script[1].append(data)
 
     def handle_endtag(self, tag):
+        if tag in ('section', 'pre', 'code'):
+            if self.example_stack and self.example_stack[-1][0] == tag:
+                self.example_stack.pop()
+            else:
+                self.example_errors.append((self.getpos()[0], 'unexpected </' + tag + '>'))
         if tag == 'script' and self.inline_script is not None:
             position, parts = self.inline_script
             self.inline_scripts.append((position, ''.join(parts)))
@@ -216,7 +226,7 @@ def main(root):
              for path in sorted(root.rglob('*.html'))}
     checked = 0
     failures = {(rel, line, '', reason) for rel, page in pages.items()
-                for line, reason in page.inline_hash_failures()}
+                for line, reason in [*page.inline_hash_failures(), *page.example_errors]}
     failures.update((rel, line, value, 'duplicate HTML id')
                     for rel, page in pages.items() for line, value in page.duplicate_ids)
     print(f'Hash-based inline script policies: {sum(len(p.script_hash_policies) for p in pages.values())} checked')

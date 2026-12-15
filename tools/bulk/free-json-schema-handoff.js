@@ -132,12 +132,40 @@ globalThis.KitPack=[
    desc:'Check extra keys when one subschema has explicit properties and additionalProperties:false, without patternProperties. Does not combine property sets from other subschemas or evaluate property values.',
    zhDesc:'核对同一个子 Schema 里只有显式 properties、additionalProperties:false 且无 patternProperties 时的额外键。不合并其他子 Schema 或检查属性值。',
    evidence:[core+'#name-additionalproperties'],
-   fields:[f('data','Instance object JSON','{"order":"A17","note":null,"debug":true}','area'),f('allowed','Explicit properties of this same subschema as a JSON array','["order","note"]')],
-   run({data,allowed}){
-     const o=record(parse(data,'instance'),'Instance'),s=new Set(names(parse(allowed,'explicit properties'),'Explicit properties')),keys=Object.keys(o);
+   fields:[f('data','Instance JSON document','{"order":"A17","note":null,"debug":true}','area'),
+     f('pointer','Object to check: JSON Pointer (blank for root, e.g. /profile)',''),
+     f('allowed','Explicit property names for the selected object as a JSON array','["order","note"]')],
+   quickDemos:{
+     root:{data:'{"profile":{"mode":"fast","debug":true}}',pointer:'',allowed:'["profile"]'},
+     nested:{data:'{"profile":{"mode":"fast","debug":true}}',pointer:'/profile',allowed:'["mode"]'},
+     fixed:{data:'{"profile":{"mode":"fast"}}',pointer:'/profile',allowed:'["mode"]'}
+   },
+   isFictionalRun(input){
+     return Object.values(this.quickDemos).some(d=>Object.keys(d).every(k=>input[k]===d[k]));
+   },
+   run({data,allowed,pointer=''}){
+     let value=parse(data,'instance');
+     if(pointer!==''){
+       if(pointer.length>2048||!pointer.startsWith('/')||/~(?![01])/.test(pointer))
+         throw Error('Use a plain JSON Pointer starting with / (up to 2,048 characters). Escape ~ as ~0 and / as ~1.');
+       const parts=pointer.slice(1).split('/');
+       for(const [i,part] of parts.entries()){
+         const key=part.replace(/~1/g,'/').replace(/~0/g,'~');
+         if(Array.isArray(value)&&!/^(?:0|[1-9][0-9]*)$/.test(key))
+           throw Error('Pointer step '+(i+1)+' needs a zero-based array index without leading zeros.');
+         if(!value||typeof value!=='object'||!Object.hasOwn(value,key))
+           throw Error('Pointer step '+(i+1)+' does not exist in the instance.');
+         value=value[key];
+       }
+     }
+     const o=record(value,pointer?'Selected value':'Instance');
+     const s=new Set(names(parse(allowed,'explicit properties'),'Explicit properties')),keys=Object.keys(o);
      const ex=keys.filter(k=>!s.has(k));
-     return 'Checked instance properties: '+keys.length+'; additionalProperties findings: '+ex.length+'.'+(ex.length?'\nAdditional names: '+describe(ex)+'.':'');
-   },expected:'Checked instance properties: 3; additionalProperties findings: 1.\nAdditional names: "debug".'},
+     const path=ex.length?pointer+'/'+ex[0].replace(/~/g,'~0').replace(/\//g,'~1'):'';
+     return (pointer?'Selected object: '+JSON.stringify(pointer)+'\n':'')+
+       'Checked instance properties: '+keys.length+'; additionalProperties findings: '+ex.length+'.'+
+       (ex.length?'\nAdditional names: '+describe(ex)+'.\nFirst unexpected property (JSON Pointer): '+JSON.stringify(path):'');
+   },expected:'Checked instance properties: 3; additionalProperties findings: 1.\nAdditional names: "debug".\nFirst unexpected property (JSON Pointer): "/debug"'},
   {id:'json-schema-unevaluated-property-coverage',title:'JSON Schema unevaluated property coverage',zh:'JSON Schema 属性评估覆盖核对',
    desc:'Compare an instance with property annotations from successful schema evaluation. See why a property named only in a failed anyOf branch can be unevaluated. Does not run a schema or infer annotations.',
    zhDesc:'对照实例与成功求值的属性注解。用 anyOf 样例核对只在失败分支声明的属性。不会执行 Schema 或推导注解。',
