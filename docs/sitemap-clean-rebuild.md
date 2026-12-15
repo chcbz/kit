@@ -61,3 +61,5 @@ Expected: a lost date for /a/ and an older one for /b/. Neither URL disappeared.
 - Kept a [separate release check](../ops/check-sitemap-release.py) against a saved production baseline. Two builds can agree with each other and still both lose history.
 
 An omitted date is not an XML error. Review removals against the editorial record; if a previously published date was wrong, correct it rather than preserving an inaccurate claim. [Google’s sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) calls for the last significant change to each page. Neither passing these checks nor submitting a sitemap guarantees crawling, indexing or ranking.
+
+Related: [a split next-sitemap release with four entries but only three unique URLs](next-sitemap-split.md).
