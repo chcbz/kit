@@ -1,0 +1,11 @@
+[
+  {"case":"Maps: x=1 then x=42","hex":"A1 61 78 01 A1 61 78 18 2A","ranges":[[0,4],[4,9]]},
+  {"case":"Same maps, EOF before the argument byte","hex":"A1 61 78 01 A1 61 78 18","ranges":[[0,4]],"tail":4,"error":"truncated argument"},
+  {"case":"Whole second map removed: valid shorter sequence","hex":"A1 61 78 01","ranges":[[0,4]]},
+  {"case":"Arrays: [1] then [42]","hex":"81 01 81 18 2A","ranges":[[0,2],[2,5]]},
+  {"case":"Array with no closing break","hex":"81 01 9F 18 2A","ranges":[[0,2]],"tail":2,"error":"missing container break"},
+  {"case":"Indefinite array then a text string containing é","hex":"9F 01 FF 62 C3 A9","ranges":[[0,3],[3,6]]},
+  {"case":"Truncated text payload","hex":"9F 01 FF 62 C3","ranges":[[0,3]],"tail":3,"error":"truncated string payload"},
+  {"case":"Complete payload length but malformed UTF-8 followed by a plausible integer: do not resync","hex":"9F 01 FF 62 C3 00 01","ranges":[[0,3]],"tail":3,"error":"invalid UTF-8"},
+  {"case":"A break outside an indefinite container is not a record separator","hex":"FF 01","ranges":[],"tail":0,"error":"unexpected break"}
+]
