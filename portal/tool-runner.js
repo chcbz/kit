@@ -746,6 +746,10 @@
     fields[0]?.focus();
   });
   function isExample(entries){
+    if(tool.id==='concat-list-builder'){
+      const list=String(Object.fromEntries(entries).src||'').trim().replace(/\r\n?/g,'\n');
+      if(list==='SC12A_SHB_T04_CAMA.mov\nSC12A_SHB_T03_CAMA.mov'||list==='SC12A_SHB_T03_CAMA.mov\nSC12A_SHB_T04_CAMA.mov')return true;
+    }
     if(fictionalAllDayFile&&entries.every(([key,value])=>fictionalAllDayFile[key]===value))return true;
     if(tool.isFictionalRun?.(Object.fromEntries(entries)))return true;
     const normalize=value=>String(value).replace(/\r\n?/g,'\n').trim();
@@ -915,7 +919,7 @@
     if(el('tool-result').hidden || !result.value)return;
     try {
       const drift=tool.id==='caption-drift-two-anchor';
-      const normalizedSampleNames=['perfect-bind-cover-spine','purchase-order-receiving',
+      const normalizedSampleNames=['concat-list-builder','perfect-bind-cover-spine','purchase-order-receiving',
         'weighted-mat-borders','poster-tube-clearance','lyric-lrc-subtitles','label-pitch-drift','print-run-paper-mass'];
       const example=drift||tool.id==='podcast-feed-guid-continuity'||normalizedSampleNames.includes(tool.id)?isExample(fields.map(input=>[input.dataset.field,input.value])):
         fields.every(input=>input.value===exampleByField.get(input.dataset.field));
@@ -924,14 +928,16 @@
       const srt=drift || page.dataset.exportFormat==='srt';
       const chapters=page.dataset.exportFormat==='ffmetadata';
       const labels=page.dataset.exportFormat==='audacity-labels';
+      const concat=tool.id==='concat-list-builder' && page.dataset.exportFormat==='ffconcat';
       const link=document.createElement('a');
-      const blob=new Blob([srt||vtt||chapters||labels?result.value+'\n':result.value],{type:vtt?'text/vtt;charset=utf-8':'text/plain;charset=utf-8'});
+      const blob=new Blob([srt||vtt||chapters||labels||concat?result.value+'\n':result.value],{type:vtt?'text/vtt;charset=utf-8':'text/plain;charset=utf-8'});
       link.href=URL.createObjectURL(blob);
       link.download=drift?(example?'retimed-example.srt':'retimed.srt'):
         alignedVtt?(example?'aligned-hls-review-example.vtt':'aligned-hls-review.vtt'):
         vtt?(example?'captions-example.vtt':'captions.vtt'):
         srt?tool.id+(example?'-example.srt':'-result.srt'):
         chapters?(example?'chapters-example.ffmetadata':'chapters.ffmetadata'):
+        concat?(example?'assembly-example.ffconcat':'assembly.ffconcat'):
         labels?(example?'audacity-labels-example.txt':'audacity-labels.txt'):
         tool.id==='sku-case-collision'?(example?'sku-audit-example.txt':'sku-audit-report.txt'):
         tool.id+(example?'-example.txt':'-result.txt');
