@@ -861,7 +861,34 @@ csv('wholesale-tier-order','Wholesale tier quote','批发阶梯价试算',
   return out.join('\n');
  },'Tier 12+: 8.00 each\nMerchandise total: 160.00\nThreshold 12: 11 units = 104.50; 12 units = 96.00. Total drops by 8.50.\nThreshold 48: 47 units = 376.00; 48 units = 348.00. Total drops by 28.00.',
  [field('qty','Order quantity','20')]);
-csv('discount-stack-audit','Coupon stacking replay','优惠叠加复算','Apply percentage and fixed coupons in row order to one subtotal; round each step to cents and floor at zero.','按行顺序叠加百分比和固定额优惠，每步四舍五入到分，金额不低于零。','code,type,value','WELCOME,percent,10\nGIFT,fixed,5',(rows,{subtotal})=>{let bal=money(subtotal,'Subtotal');const out=[];for(const [c,t,v] of rows){req(c,'Code');if(t==='percent'){const bp=money(v,'Percentage');ok(bp<=10000,'Percentage must be ≤100.');bal-=Math.round(bal*bp/10000)}else if(t==='fixed')bal=Math.max(0,bal-money(v,'Discount'));else fail('Use percent or fixed.');out.push(c+': remaining '+cash(bal))}return out.join('\n')},'WELCOME: remaining 45.00\nGIFT: remaining 40.00',[field('subtotal','Starting merchandise subtotal','50.00')]);
+csv('discount-stack-audit','Coupon stacking replay','优惠叠加复算','Apply percentage and fixed coupons in row order to one subtotal; round each step to cents and floor at zero.','按行顺序叠加百分比和固定额优惠，每步四舍五入到分，金额不低于零。','code,type,value','WELCOME,percent,10\nGIFT,fixed,5',(rows,{subtotal})=>{
+ const start=money(subtotal,'Subtotal');
+ const coupons=rows.map(([c,t,v])=>{
+  req(c,'Code');
+  ok(t==='percent'||t==='fixed','Use percent or fixed.');
+  const amount=money(v,t==='percent'?'Percentage':'Discount');
+  if(t==='percent')ok(amount<=10000,'Percentage must be ≤100.');
+  return {code:c,type:t,amount};
+ });
+ function replay(order){
+  let bal=start;
+  const lines=[];
+  for(const {code,type,amount} of order){
+   const off=type==='percent'?Math.round(bal*amount/10000):amount;
+   bal=Math.max(0,bal-off);
+   lines.push(code+': remaining '+cash(bal));
+  }
+  return {bal,lines};
+ }
+ const entered=replay(coupons);
+ if(rows.length===1)return entered.lines.join('\n');
+ const reverse=replay(coupons.reverse());
+ const diff=reverse.bal-entered.bal;
+ return ['Entered: '+cash(entered.bal)+' | Reversed: '+cash(reverse.bal),
+  diff===0?'Same final subtotal.':'Reversing the order makes the subtotal '+cash(Math.abs(diff))+(diff>0?' higher.':' lower.'),
+  'Entered order',...entered.lines,'Reversed order',...reverse.lines,
+  'Assumes every coupon applies in both orders. Excludes shipping and tax.'].join('\n');
+},'Entered: 40.00 | Reversed: 40.50\nReversing the order makes the subtotal 0.50 higher.\nEntered order\nWELCOME: remaining 45.00\nGIFT: remaining 40.00\nReversed order\nGIFT: remaining 45.00\nWELCOME: remaining 40.50\nAssumes every coupon applies in both orders. Excludes shipping and tax.',[field('subtotal','Starting merchandise subtotal','50.00')]);
 const returnsHeader='line,ordered,previously_returned,requested';
 function returnGuardRows(rows){
  const seen=new Map();
