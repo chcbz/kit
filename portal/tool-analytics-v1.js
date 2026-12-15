@@ -355,6 +355,7 @@
     'json-schema-contains-match-count-review':['#contains-bounds'],
     'json-schema-prefixitem-type-review':['#tuple-length'],
     'annotation-text-quote-context-locator':['#quote-space'],
+    'xsd-decimal-digit-facet-review':['#quantity-digits'],
     'mp4-stts-decode-duration-tieout':['#same-totals'],
     'mp4-stts-decode-cadence-review':['#same-average'],
     'supplier-case-order':['#split-requests'],
@@ -555,6 +556,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',
     'openapi-operation-parameter-override-review','openapi-response-code-precedence-review',
     'billing-time-entry-rounding-scope',

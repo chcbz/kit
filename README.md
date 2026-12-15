@@ -18,6 +18,7 @@
 
 ## Try a worked example
 
+- [Check XSD decimal digit limits](https://kit.chcbz.net/tools/xsd-decimal-digit-facet-review/#quantity-digits). With three total digits and zero fractional digits, `120.00` passes, `1200.00` fails the total limit and `12.50` fails the fractional limit. Download the small XSD and three XML controls to reproduce the distinction with `xmllint`.
 - [Check OpenAPI 3.0.4 and 3.1.1 parameter overrides](https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/#query-required). Compare two resolved arrays to see why a required query parameter becomes optional. [Test 404 vs 4XX vs default](https://kit.chcbz.net/tools/openapi-response-code-precedence-review/#status-range) on a list of response keys. These focused checks do not validate a whole API description or contact a server.
 - [Reproduce EPUBCheck RSC-005 on line 7](https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta). Compare two complete EPUBs. Only the XHTML encoding declaration changes; the manifest still uses `application/xhtml+xml`.
 - [Check two episodes that play the same audio](https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#audio-recheck). Compare the two RSS exports and download a findings CSV without private media URLs.

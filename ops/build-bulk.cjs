@@ -835,6 +835,7 @@ function page(t,theme,category,bundle,runner){
    :t.id==='seopress-shopify-redirect-rule-review'?'<button id="tool-review-csv" type="button">Download decisions CSV</button><p class="muted">Only source-record numbers and fixed findings. This is not a Shopify import file and includes no URLs.</p>'
    :t.id==='gltf-external-resource-path-review'?'<button id="tool-review-csv" type="button">Download path findings CSV</button><p class="muted">Only buffer/image array positions and fixed result codes. No paths, filenames or URLs.</p>'
    :t.id==='mp4-stts-decode-duration-tieout'?'<button id="tool-review-csv" type="button">Download decode runs CSV</button><p>One row per input run, in supplied order. Sample numbers start at 1. Tick offsets start at 0 and exclude the end tick. Use original run order for positions, not a histogram. Import large integers as text.</p>'
+   :t.id==='xsd-decimal-digit-facet-review'?'<button id="tool-review-csv" type="button">Download digit checks CSV</button><p>Reports digit counts, limits and outcomes, not the decimal itself. An invalid combination is not a usable schema, even if the individual value checks fit.</p>'
    :t.id==='pdf-page-size-outliers'?'<button id="tool-review-csv" type="button">Download outlier deltas CSV</button><p class="muted">One row per outlier. Deltas are displayed size minus target in mm. The last column names the axes outside tolerance. A header alone means no outliers in the supplied rows.</p>'
    :t.id==='srt-missing-cue-separator-review'?'<button id="tool-review-csv" type="button">Download line positions CSV</button><p class="muted">Only physical number and timing line positions and issue codes. No dialogue, timing values or filename.</p>'
    :t.id==='srt-import-header-numbering-review'?'<button id="tool-review-csv" type="button">Download redacted positions CSV</button><p class="muted">Only physical source lines and fixed codes, not numbering values, dialogue, filenames or timestamps.</p>'
@@ -1804,6 +1805,8 @@ print(len(ids))</code></pre>
     if(spine&&key==='pdfWidth')return '<label for="f-pdfWidth">'+e(label)+'</label><input id="f-pdfWidth" data-field="pdfWidth" data-guide-value="" data-alternate-guide-value="" type="number" step="any" inputmode="decimal" aria-describedby="export-width-help" autocomplete="off">';
     if(spine&&key==='outerBleed')return '<h3 id="export-width-check">Optional: compare the full cover PDF width</h3><p id="export-width-help">Use the same edition and the binder’s spine width. Sum only the left and right outer bleed, in mm. Do not include marks, hinges or flaps. Enter the exported full width, not the TrimBox width. <a href="/tools/pdf-production-box-audit/#local-audit-pdf">Inspect PDF page boxes locally</a> when the export app does not identify the box. Check the provider template and height separately. Leave both fields blank for trim-only calculations.</p><p>With the <a href="#binder-width-example">fictional 1.2 mm spine</a>, enter 6.35 mm total outer bleed and 297.2 mm exported width: it is short by 6.35 mm. Enter 303.55 mm to check the matching control.</p><label for="f-outerBleed">'+e(label)+'</label><input id="f-outerBleed" data-field="outerBleed" data-guide-value="" data-alternate-guide-value="" type="number" min="0" step="any" inputmode="decimal" aria-describedby="export-width-help" autocomplete="off">';
     if(t.heicMarkers&&key==='capture')return '<textarea id="f-capture" data-field="capture" data-guide-value="" hidden readonly></textarea>';
+    if(t.id==='xsd-decimal-digit-facet-review'&&key==='value')
+      return '<section id="quantity-digits"><h2>Why does 1200.00 fail totalDigits but pass fractionDigits?</h2><p>With <code>totalDigits="3"</code> and <code>fractionDigits="0"</code>, the decimal value 1200 needs four integer digits. The zeros after the decimal point add no fractional places. In contrast, 12.50 needs one fractional place, even though it fits three total digits.</p><p><button type="button" data-kit-demo="integerTooLong" disabled>Run 1200.00</button> <button type="button" data-kit-demo="integerFits" disabled>Run 120.00</button> <button type="button" data-kit-demo="fractionFails" disabled>Run 12.50</button></p><details><summary>Reproduce with xmllint and a minimal XSD</summary><p>Save <a href="quantity.xsd" download>quantity.xsd</a> and these fictional XML files together: <a href="quantity-1200.00.xml" download>1200.00</a> (total fails), <a href="quantity-120.00.xml" download>120.00</a> (valid), <a href="quantity-12.50.xml" download>12.50</a> (fraction fails).</p><p><code>xmllint --nonet --noout --schema quantity.xsd quantity-120.00.xml</code></p><p>Change only the XML filename to test the other values. This schema checks a decimal value, not an exact number of printed decimal places. A receiving system may also apply a pattern.</p></details></section><label for="f-value">'+e(label)+'</label><input id="f-value" data-field="value" type="text" data-kit-text-limit="160000" autocomplete="off">';
     if(t.id==='pdf-page-size-outliers'&&key==='pages')
       return '<section id="trim-tolerance"><h2>Does a 0.05 mm trim difference count as an outlier?</h2><p>For an A4 target of 210 × 297 mm, a 210.05 × 297.05 mm page is exactly at a 0.05 mm limit on both axes. Do not add the differences. Tightening only the limit to 0.049 mm flags both axes.</p><p><button type="button" data-kit-demo="trimEdge" disabled>Run at 0.05 mm</button> <button type="button" data-kit-demo="trimStrict" disabled>Run at 0.049 mm</button></p></section><label for="trim-file">Open a UTF-8 trim inventory (TSV, not a PDF)</label><input id="trim-file" type="file" accept=".tsv,.txt,text/tab-separated-values,text/plain" data-kit-tsv-field="pages" disabled><p>Use the <a href="fictional-trim.tsv" download>three-page template</a>. Supply unrotated TrimBox dimensions and the rotation in degrees. A 90° or 270° turn swaps the axes. Use the job tolerance and verify the source PDF before approval.</p><label for="f-pages">'+e(label)+'</label><textarea id="f-pages" data-field="pages" data-kit-text-limit="160000" rows="5" autocomplete="off" spellcheck="false"></textarea>';
     if(t.id==='voided-label-credit-followup'&&['voids','credits'].includes(key)){
@@ -4759,6 +4762,23 @@ for(const [file,count,theme,category,zhCategory] of configs){
     if(t.id==='stripe-charge-refund-cumulative-readback'){
       for(const [key,,sample] of t.fields)
         artifacts.set('tools/'+t.id+'/fictional-'+key+'.json',sample+'\n');
+    }
+    if(t.id==='xsd-decimal-digit-facet-review'){
+      const folder='tools/'+t.id+'/';
+      artifacts.set(folder+'quantity.xsd',`<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="quantity">
+    <xs:simpleType>
+      <xs:restriction base="xs:decimal">
+        <xs:totalDigits value="3"/>
+        <xs:fractionDigits value="0"/>
+      </xs:restriction>
+    </xs:simpleType>
+  </xs:element>
+</xs:schema>
+`);
+      for(const {value} of Object.values(t.quickDemos))
+        artifacts.set(folder+'quantity-'+value+'.xml','<quantity>'+value+'</quantity>\n');
     }
     if(t.id==='pdf-page-size-outliers')artifacts.set('tools/'+t.id+'/fictional-trim.tsv',t.fields[3][2]+'\n');
     if(t.id==='voided-label-credit-followup'){

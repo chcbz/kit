@@ -768,6 +768,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/catalog-gtin-export-preservation-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/voided-label-credit-followup/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/refund-and-void-credit-handoff.html':'2026-12-15',
+  'https://kit.chcbz.net/tools/xsd-decimal-digit-facet-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/mp4-stts-decode-duration-tieout/':'2026-12-15',
   'https://kit.chcbz.net/tools/mp4-stts-decode-cadence-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/dxf-reference-line-length-review/':'2026-12-15',

@@ -4,6 +4,24 @@ const xml='https://www.w3.org/TR/xml/';
 const ns='https://www.w3.org/TR/xml-names/';
 const xsd='https://www.w3.org/TR/xmlschema11-1/';
 const dt='https://www.w3.org/TR/xmlschema11-2/';
+function decimalReview({value,total,fraction}){
+     const s=trim(value),m=/^[+-]?(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(s);
+     if(!m||s.length>5000)throw Error('Use a plain decimal value without exponent (up to 5,000 characters).');
+     const i=(m[1]||'').replace(/^0+/,'')||'0',q=(m[2]??m[3]??'').replace(/0+$/,''),scale=q.length;
+     const digits=Math.max(scale,(i+q).replace(/^0+/,'').length,1);
+     const p=trim(total)?uint(total,'totalDigits',5000n):null,fr=trim(fraction)?uint(fraction,'fractionDigits',5000n):null;
+     if(p===null&&fr===null||p===0n)throw Error('Supply at least one facet; totalDigits must be positive.');
+     const r=['Minimum totalDigits: '+digits+'; minimum fractionDigits: '+scale+'.'];
+     if(p!==null&&fr!==null&&fr>p)r.push('Facet combination is invalid: fractionDigits exceeds totalDigits.');
+     if(p!==null)r.push('totalDigits: '+(digits<=p?'fits.':'exceeded.'));
+     if(fr!==null)r.push('fractionDigits: '+(scale<=fr?'fits.':'exceeded.'));
+     const verdict=(n,limit)=>limit===null?'not_set':n<=limit?'fits':'exceeded';
+     const combo=p!==null&&fr!==null&&fr>p?'invalid':'ok';
+     const csv='minimum_total_digits,minimum_fraction_digits,total_limit,fraction_limit,facet_combination,total_result,fraction_result\r\n'+
+       [digits,scale,p??'',fr??'',combo,verdict(digits,p),verdict(scale,fr)].join(',')+'\r\n';
+     return {text:r.join('\n'),csv};
+}
+const quantities={integerTooLong:'1200.00',integerFits:'120.00',fractionFails:'12.50'};
 const f=(key,label,value,type='text')=>[key,label,value,type];
 const ws=/[ \t\r\n]+/;
 const trim=s=>String(s??'').replace(/^[ \t\r\n]+|[ \t\r\n]+$/g,'');
@@ -169,18 +187,10 @@ globalThis.KitPack=[
    zhDesc:'按值空间而非显示格式检查小数精度。小数末尾多余零不计，小数前导零仍计入小数位数。不验证完整 Schema 或 pattern。',
    evidence:[dt+'#cvc-totalDigits-valid',dt+'#cvc-fractionDigits-valid'],
    fields:[f('value','Value in plain xs:decimal lexical form','-000.001200'),f('total','totalDigits (optional)','3'),f('fraction','fractionDigits (optional)','4')],
-   run({value,total,fraction}){
-     const s=trim(value),m=/^[+-]?(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(s);
-     if(!m||s.length>5000)throw Error('Use a plain decimal value without exponent (up to 5,000 characters).');
-     const i=(m[1]||'').replace(/^0+/,'')||'0',q=(m[2]??m[3]??'').replace(/0+$/,''),scale=q.length;
-     const digits=Math.max(scale,(i+q).replace(/^0+/,'').length,1);
-     const p=trim(total)?uint(total,'totalDigits',5000n):null,fr=trim(fraction)?uint(fraction,'fractionDigits',5000n):null;
-     if(p===null&&fr===null||p===0n)throw Error('Supply at least one facet; totalDigits must be positive.');
-     const r=['Minimum totalDigits: '+digits+'; minimum fractionDigits: '+scale+'.'];
-     if(p!==null&&fr!==null&&fr>p)r.push('Facet combination is invalid: fractionDigits exceeds totalDigits.');
-     if(p!==null)r.push('totalDigits: '+(digits<=p?'fits.':'exceeded.'));
-     if(fr!==null)r.push('fractionDigits: '+(scale<=fr?'fits.':'exceeded.'));
-     return r.join('\n');
+   quickDemos:Object.fromEntries(Object.entries(quantities).map(([key,value])=>[key,{value,total:'3',fraction:'0'}])),
+   isFictionalRun({value,total,fraction}){return Object.values(quantities).includes(trim(value))&&trim(total)==='3'&&trim(fraction)==='0';},
+   reviewCsv(input){return decimalReview(input).csv;},
+   run(input){return decimalReview(input).text;
    },expected:'Minimum totalDigits: 4; minimum fractionDigits: 4.\nFacet combination is invalid: fractionDigits exceeds totalDigits.\ntotalDigits: exceeded.\nfractionDigits: fits.'},
   {id:'xsd-particle-occurrence-count-review',title:'XSD particle occurrence count review',zh:'XSD 元素粒子出现次数核对',
    desc:'Compare an observed count for one already matched particle with minOccurs and maxOccurs. Blank uses the schema defaults. Does not resolve choices, nested model groups or actual element matching.',
