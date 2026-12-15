@@ -173,6 +173,8 @@
   /\barrows?\b|箭头/.test(q)&&/\b(?:raw|literal|escape|escaping|text|dialogue|payload|truncated|disappears)\b|正文|文字|对白|转义|原始|截断/.test(q)&&
   !/\b(?:srt|convert|position|timestamp|keyboard|keys?)\b|转换|时间戳|按键/.test(q);
  const vttFormat=q=>/\b(?:webvtt|vtt)\b/.test(q);
+ const sameStart=q=>timedText(q)&&!vttFormat(q)&&
+  /\b(?:same start(?: time)?|start(?:ing|s)? at (?:the )?same time|identical start times?)\b|同时开始|开始时间相同|相同起点/.test(q);
  const invalidCue=q=>timedText(q)&&!vttFormat(q)&&invalidCueTimes(q);
  const invalidCueTimes=q=>
   /\b(?:(?:zero|0|negative|nonpositive) (?:cue )?(?:duration|length)|end(?: time)? (?:is )?(?:before|earlier than) (?:the )?start|start and end (?:times? )?(?:are )?(?:the )?same|reversed (?:srt )?timestamps?)\b|零时长|时长为?\s*0(?:秒|$)|负时长|结束(?:时间)?早于开始|起止时间相同/.test(q);
@@ -244,7 +246,7 @@
   if(srtByteIssue(q))return 'caption-preflight/utf8';
   if(offlineCueLookup(q)||cueLookup(q))return 'tools/webvtt-cue-identifier-uniqueness-review';
   if(q.length<=180&&vttFormat(q)&&invalidCueTimes(q))return 'tools/webvtt-cue-time-order-review';
-  if(readingBudget(q)||portraitCue(q)||cueCeiling(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
+  if(readingBudget(q)||portraitCue(q)||cueCeiling(q)||sameStart(q)||invalidCue(q)||pastVideo(q)||cueBoundary(q))return 'caption-preflight';
   if(redirectCounts(q)||redirectSheet(q))return 'redirect-desk';
   if(redirectChoices(q))return 'redirect-desk/signoff';
   if(paperPixels(q))return 'print-size-check';
@@ -351,6 +353,8 @@
    'Check how much text fits a 600 ms SRT cue at 16 CPS','计算 600 毫秒的字幕按每秒 16 字符能放多少字（英文）',[],readingBudget],
   ['/caption-preflight/checklist-sample.html#burned-in-shorts',
    'Preview an SRT cue against bottom and right controls in 9:16','预览 9:16 竖屏字幕是否被底部或右侧控件遮挡（英文）',[],portraitCue],
+  ['/caption-preflight/srt-upload-troubleshooting.html#reversed-srt-time',
+   'Check two SRT cues that start together after MKV extraction','排查 MKV 导出后两条 SRT 字幕同时开始（英文）',[],sameStart],
   ['/caption-preflight/?example=duration-errors#results',
    'Try an SRT with equal times and a cue ending 100 ms early','试查零时长和结束早于开始 100 毫秒的字幕（英文）',[],invalidCue],
   ['/caption-preflight/checklist-sample.html#ffprobe-srt-duration',
