@@ -31,6 +31,13 @@
     <li><a href="/tools/gif-loop-extension-readback/fictional-finite-loop.gif" download>Stored count of two</a>: a finite raw repeat count, not a promise of two total plays.</li>
   </ul>
   <p><a href="/tools/gif-loop-extension-readback/#example">Inspect the samples or your own file locally</a>. The checker reads the GIF structure without decoding pixels or sending the file. If you already use Gifsicle, <code>gifsicle --info ./delivered.gif</code> is a read-only cross-check. The <a href="https://www.lcdf.org/gifsicle/man.html">Gifsicle manual</a> describes a finite value as repeats after the first run, and explicitly distinguishes <code>--no-loopcount</code> from <code>--loopcount=0</code>.</p>
+  <h2 id="two-counts">What if the file contains two loop counts?</h2>
+  <p>Try this <a href="/tools/gif-loop-extension-readback/fictional-conflicting-loop.gif" download>104-byte conflict sample</a>. It keeps the same black and white images but adds a second NETSCAPE2.0 extension between them. <a href="/tools/gif-loop-extension-readback/#loop-offsets">Read both offsets in the checker</a> or compare these bytes in a hex editor:</p>
+  <ul>
+    <li>Offset 19 (0x13): the first extension ends in <code>03 01 00 00 00</code>. Its count is zero (unlimited).</li>
+    <li>Offset 61 (0x3D): the second ends in <code>03 01 02 00 00</code>. Its count is two, stored low byte first.</li>
+  </ul>
+  <p>The offsets point to extension markers, not the count bytes. Report both values and their order instead of picking a winner from one playback test. If the original export has only one tag, compare it to the delivered copy before changing the animation.</p>
   <h2 id="isolate-the-change">Find where the behavior changes</h2>
   <ol>
     <li>Open the exported file locally. If a site converts it, also obtain the actual served GIF through the normal download interface, when available. Do not assume those two files are the same.</li>
