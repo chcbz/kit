@@ -1,0 +1,26 @@
+EPUB SMIL Lab 1.0.0 | Kit
+
+Extract the entire ZIP, then open index.html in a recent desktop Chromium
+browser. No server or internet connection is required. The lab contains no
+analytics script. It does not play or modify your book.
+
+1. Choose fictional-overlay-selection.epub. This is a metadata-only exercise,
+   not a playable book. Select the first SMIL member, then Run.
+2. Expect a 0.2 s gap and a 0.25 s overlap. Download clip positions CSV.
+   Rows identify adjacent par positions, not file names or text. Save each
+   report before moving on. Next unchecked SMIL loads but does not run.
+3. Run the second member. Expect zero findings. The progress indicator
+   counts reviewed members, not successful playback tests.
+4. Open fictional-clip-missing-end.smil separately. Run: zero findings,
+   but one unverified boundary. Compare fictional-clip-contiguous.smil.
+   The original two findings are in fictional-clip-timing.smil.
+
+For your own work, open an EPUB 3 or an extracted UTF-8 SMIL file. Check
+adjacent sibling par elements pointing to the same literal relative audio
+source. No comparison across chapters. Unsupported declarations may be
+skipped. Check the status and listen to the audio before making changes.
+Reloading, opening a new file or selecting a sample resets review progress.
+
+Online walkthrough and updates (optional):
+https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries
+https://github.com/chcbz/kit
