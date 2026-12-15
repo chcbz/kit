@@ -460,7 +460,7 @@
       (id === 'bank-csv-payment-multiplicity-review' && ['#amount-spelling','#non-ascii-payee-demo'].includes(location.hash)) ||
       (id === 'zip-delivery-case-collision-review' && ['#report-archive-case','#expected-archive-paths'].includes(location.hash)) ||
       (id === 'json-pointer-exact-value-readback' && location.hash === '#report-dot-path') ||
-      (id === 'csv-import-header-collision-review' && ['#report-tsv-example','#importer-readback','#word-run-headings'].includes(location.hash)) ||
+      (id === 'csv-import-header-collision-review' && ['#report-tsv-example','#importer-readback','#word-run-headings','#one-hot-csv'].includes(location.hash)) ||
       (id === 'pandas-merge-null-key-preview' && location.hash === '#different-keys-example') ||
       (id === 'sku-leading-zero-match-review' && location.hash === '#qsv-example') ||
       (id === 'order-shipment-balance' && location.hash === '#loqmetra-dispatch-example') ||

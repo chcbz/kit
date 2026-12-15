@@ -1493,6 +1493,9 @@ function blankRecordAudit({data,delimiter='comma',header='yes'}){
   return {count:all.length-skip,counts,findings};
 }
 const headerExample='order_id,"Product, title",price,"price",';
+const oneHotRaw='sales_us_east,sales_west,sales_us_east,sales_us_west';
+const oneHotReload='sales_us_east,sales_west,sales_us_east.1,sales_us_west';
+const oneHotControl='region_us_east,region_west,office_east,office_west';
 const importerHeaderExample='order_id,"Product, title",price,price.1,Unnamed: 4';
 const reportTsvHeader='seller-sku\tfulfillable-quantity\t FULFILLABLE-QUANTITY \tnew-field';
 const reportTsvExample=reportTsvHeader+'\nDEMO-001\t7\t0\texample';
@@ -2489,12 +2492,17 @@ globalThis.KitPack=[
    normalizedHeaderExample,exampleIgnoreFields:['matching','observed','observedDelimiter'],
    importerHeaderExample,wordRunHeader,
    excelDirectiveExample:'sep=;\nItem;Item',
-   quickDemos:{importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
+   quickDemos:{
+     oneHot:{data:oneHotRaw,delimiter:'comma',matching:'exact',observed:oneHotReload,observedDelimiter:'source'},
+     oneHotSafe:{data:oneHotControl,delimiter:'comma',matching:'exact',observed:oneHotControl,observedDelimiter:'source'},
+     importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
      trimBoth:{data:'" city","city "',delimiter:'comma',matching:'trim',observed:''},
      extraOnly:{data:'city,extra,extra',delimiter:'comma',matching:'exact',observed:''},
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
    isFictionalRun:({data,delimiter,observed,observedDelimiter})=>
+     (delimiter==='comma'&&csvSampleMatch(data,oneHotRaw,oneHotControl)&&
+      (!observed?.trim()||csvSampleMatch(observed,oneHotReload,oneHotControl)))||
      csvSampleMatch(data,'sku|price|price','sku|price|sale_price','sku|"price|USD"|sale_price')||(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||
      (delimiter==='comma'&&csvSampleMatch(data,'demo_id,demo_title,demo_quantity'))||
      (delimiter==='tab'&&csvSampleMatch(data,reportTsvHeader,reportTsvExample))||

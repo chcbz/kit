@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why read_csv adds .1 after get_dummies</title>
+      <link>https://kit.chcbz.net/tools/csv-import-header-collision-review/#one-hot-csv</link>
+      <guid>https://kit.chcbz.net/tools/csv-import-header-collision-review/#one-hot-csv</guid>
+      <pubDate>Tue, 15 Dec 2026 02:16:46 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Two different features become sales_us_east before the CSV is written. Compare columns 1 and 3, then rerun the pandas example with distinct prefixes to keep the names unique without changing the values.</description>
+    </item>
+    <item>
       <title>CSV headers match but progress resets: a two-file Python check</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</guid>
