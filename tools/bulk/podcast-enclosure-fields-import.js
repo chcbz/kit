@@ -8,6 +8,7 @@
  let revision=0,pending=false;
  const reset=()=>{revision++;pending=false;status.textContent='';};
  field.addEventListener('input',reset);
+ document.addEventListener('kit:example-loaded',reset,true);
  for(const id of ['tool-example','tool-quick-example','tool-clear-example'])get(id)?.addEventListener('click',reset);
  picker.form.addEventListener('submit',event=>{
   if(!pending)return;
@@ -32,15 +33,13 @@
    if(channels.length!==1)throw Error('Expected one RSS channel.');
    const items=children(channels[0],'item');
    if(!items.length||items.length>1500)throw Error('Choose a feed with 1–1,500 items.');
-   const rows=items.map(item=>{
-    const enclosures=children(item,'enclosure');
-    return enclosures.length===0?'0,-,-,-':enclosures.length>1?'many,-,-,-':
-      tool.projectEnclosure(...['url','length','type'].map(name=>enclosures[0].getAttribute(name)));
-   });
+   const rows=tool.projectItems(items.map(item=>children(item,'enclosure').map(element=>
+     ['url','length','type'].map(name=>element.getAttribute(name)))));
    const projection=['enclosure_count,url,length,type',...rows].join('\n');
    const generators=children(channels[0],'generator');
-   field.value=generators.length===1&&generators[0].textContent==='Kit fictional migration lab 2026-12-05'
-     ?tool.markEnclosureLab(projection):projection;
+   const generator=generators.length===1?generators[0].textContent:'';
+   field.value=generator==='Kit fictional migration lab 2026-12-05'?tool.markEnclosureLab(projection):
+     generator==='Kit fictional enclosure cases 2026-12-15'?tool.markExampleFeed(projection):projection;
    field.dispatchEvent(new Event('input',{bubbles:true}));
    status.textContent='RSS read locally. Select Run to check the item positions.';
   }catch(error){if(request===revision)status.textContent=error.message+' Previous input kept.';}

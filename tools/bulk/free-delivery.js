@@ -185,19 +185,52 @@ function enclosureDeclaration(url,length,type){
   const typeState=state(type,value=>/^[!#$%&'*+.^_`|~0-9A-Za-z-]+\/[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(value)&&!value.includes('*'));
   return ['1',urlState,lengthState,typeState].join(',');
 }
+const enclosureCases={
+  reuse:'enclosure_count,url,length,type\n1,ok,missing,missing\nmany,same,-,-\n1,ok,ok,ok\n1,repeat:3,ok,ok',
+  repaired:'enclosure_count,url,length,type\n1,ok,ok,ok\n1,ok,ok,ok\n1,ok,ok,ok\n1,ok,ok,ok'
+};
+const caseSuffix='\n#kit-fictional-enclosure';
+function isEnclosureCase(value){
+  return Object.values(enclosureCases).some(rows=>value===rows+caseSuffix);
+}
+function projectItems(groups){
+  const seen=new Map();
+  return groups.map((entries,index)=>{
+    if(!entries.length)return '0,-,-,-';
+    const url=entries[0][0];
+    if(entries.length>1){
+      const same=entries.every(row=>row[0]===url)&&enclosureDeclaration(...entries[0]).startsWith('1,ok,');
+      return same?'many,same,-,-':'many,-,-,-';
+    }
+    const row=enclosureDeclaration(...entries[0]);
+    if(!row.startsWith('1,ok,'))return row;
+    if(seen.has(url))return row.replace('1,ok,','1,repeat:'+seen.get(url)+',');
+    seen.set(url,index+1);
+    return row;
+  });
+}
 function enclosureHealth(value){
   const normalized=String(value??'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').trimEnd();
-  const text=normalized===enclosureLab?normalized.slice(0,normalized.lastIndexOf('\n')):normalized;
+  const text=normalized===enclosureLab||isEnclosureCase(normalized)?normalized.slice(0,normalized.lastIndexOf('\n')):normalized;
   const lines=text.split('\n');
   need(text.length<=50000&&lines.shift()==='enclosure_count,url,length,type'&&lines.length>=1&&lines.length<=1500,
     'Open a saved RSS feed, or use the example projection with 1–1,500 item rows.');
   const names=['url','length','type'],issues=[];
   for(const [index,line] of lines.entries()){
     const item=index+1,[count,...states]=line.split(',');
-    if(count==='0'||count==='many'){
+    if(line==='many,same,-,-'){
+      issues.push([item,'enclosure_multiple_same_url']);
+    }else if(count==='0'||count==='many'){
       need(states.join(',')==='-,-,-','Invalid enclosure projection on item '+item+'.');
       issues.push([item,count==='0'?'enclosure_missing':'enclosure_multiple']);
     }else{
+      const repeat=/^repeat:([1-9]\d{0,3})$/.exec(states[0]);
+      if(repeat){
+        const first=Number(repeat[1]);
+        need(first<item&&lines[first-1].startsWith('1,ok,'),'Invalid first item on item '+item+'.');
+        issues.push([item,'url_reused_from_item_'+first]);
+        states[0]='ok';
+      }
       need(count==='1'&&states.length===3&&states.every(state=>['ok','missing','invalid'].includes(state)),'Invalid enclosure projection on item '+item+'.');
       for(const [col,state] of states.entries())if(state!=='ok')issues.push([item,names[col]+'_'+state]);
     }
@@ -494,7 +527,10 @@ globalThis.KitPack=[
     zhDesc:'打开本地播客 RSS，定位缺少音频地址、字节数、MIME 类型或拥有多条 enclosure 的节目；报告仅含条目位置和代码。',
     evidence:[apple,rss+'#ltenclosuregtSubelementOfLtitemgt'],
     fields:[field('src','Local item-status projection',enclosureHealthDemo,'area')],
-    projectEnclosure:enclosureDeclaration,
+    projectEnclosure:enclosureDeclaration,projectItems,
+    markExampleFeed(rows){return isEnclosureCase(rows+caseSuffix)?rows+caseSuffix:rows;},
+    quickDemos:Object.fromEntries(Object.entries(enclosureCases).map(([name,rows])=>[name,{src:rows+caseSuffix}])),
+    isFictionalRun:({src})=>isEnclosureCase(String(src).replace(/\r\n?/g,'\n').trimEnd()),
     markEnclosureLab:rows=>(rows+'\n#kit-fictional-migration'===enclosureLab?enclosureLab:rows),
     normalizeExample:(_key,value)=>value===enclosureLab?enclosureHealthDemo:value,
     run({src}){
