@@ -233,6 +233,8 @@ globalThis.KitPack=[
    zhDesc:'核对复制的 t=s 单元格索引是否落在已实数的 si 条目范围内。索引从零开始，请填实际条目数，而非可选 sst count 属性。',
    evidence:['https://learn.microsoft.com/en-us/office/open-xml/spreadsheet/working-with-the-shared-string-table',learn('spreadsheet.sharedstringtable')],
    fields:[f('entries','Actual number of si entries','7'),f('rows','One A1 cell and its integer shared index per line','B2 0\nB3 6\nB4 7','area')],
+   quickDemos:{"broken": {"entries": "2", "rows": "A1 0\nA2 1\nA3 2"}, "valid": {"entries": "2", "rows": "A1 0\nA2 1\nA3 0"}},
+   isFictionalRun(input){return Object.values(this.quickDemos).some(d=>Object.entries(d).every(([k,v])=>input[k]===v));},
    run({entries,rows}){
      const n=number(entries,'Entry count',0,4294967295),checks=lines(rows,'cell',1500);
      if(!checks.length)throw Error('Supply at least one t=s cell row.');

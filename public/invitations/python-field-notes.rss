@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why three cells can overflow a two-string table in openpyxl</title>
+      <link>https://kit.chcbz.net/tools/xlsx-shared-string-index-bounds/#worked-example</link>
+      <guid>https://kit.chcbz.net/tools/xlsx-shared-string-index-bounds/#worked-example</guid>
+      <pubDate>Tue, 15 Dec 2026 19:54:00 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>XLSX</category>
+      <description>Load two fictional files with openpyxl 3.1.5. A single edited index turns East into a list index error. Inspect the two XML parts and compare both cases without uploading a workbook.</description>
+    </item>
+    <item>
       <title>Why a pandas left anti join drops two blank orders</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls</guid>
