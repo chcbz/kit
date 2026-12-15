@@ -82,6 +82,18 @@ function timingSummary(capture){
   throw Error('Invalid WebP timing readback. Open the file again.');
  return s;
 }
+const timingExample=i=>({capture:JSON.stringify(inspect(Uint8Array.from(timingFixtures[i]),'timing'))});
+function frameTimeline(capture){
+ const {durations}=timingSummary(capture);
+ let declaredEnd=0,modelEnd=0;
+ return durations.map((ms,i)=>{
+  const modelMs=ms<=10?100:ms;
+  const row=[i+1,declaredEnd,ms,declaredEnd+ms,modelEnd,modelMs,modelEnd+modelMs];
+  declaredEnd+=ms;
+  modelEnd+=modelMs;
+  return [...row,modelEnd-declaredEnd];
+ });
+}
 const rectangleScope='Frame headers only. Check actual compositing and frame pixels in the destination viewer.';
 function rectangleSummary(capture){
  let s;try{s=JSON.parse(capture);}catch{throw Error('Open a local WebP or use the fictional example.');}
@@ -132,20 +144,24 @@ globalThis.KitPack=[{
   'https://chromium.googlesource.com/chromium/src/+/HEAD/third_party/blink/renderer/platform/graphics/deferred_image_decoder.cc'],
  fields:[['capture','Local WebP frame timing',JSON.stringify(inspect(Uint8Array.from(timingFixtures[0]),'timing')),'area']],
  fixtures:timingFixtures,
+ quickDemos:{tenMs:timingExample(0),elevenMs:timingExample(1)},
+ reviewCsv({capture}){
+  const header='frame,declared_start_ms,declared_hold_ms,declared_end_ms,model_start_ms,model_hold_ms,model_end_ms,cumulative_delay_ms';
+  return [header,...frameTimeline(capture).map(row=>row.join(','))].join('\r\n')+'\r\n';
+ },
  readLocal:file=>readWebp(file,'timing'),
  isFictionalRun({capture}){try{return timingSummary(capture).fictional;}catch{return false;}},
  run({capture}){
-  const {animated,durations}=timingSummary(capture);
-  if(!animated)return 'Static WebP structure. No ANMF durations declared.\n'+timingScope;
-  let stored=0,model=0,short=0;
-  const frames=durations.map((ms,i)=>{
-   stored+=ms;
-   const flagged=ms<=10;
-   model+=flagged?100:ms;
+  const rows=frameTimeline(capture);
+  if(!rows.length)return 'Static WebP structure. No ANMF durations declared.\n'+timingScope;
+  const [,,,stored,,,model]=rows.at(-1);
+  let short=0;
+  const frames=rows.map(([number,,ms,,,modelMs])=>{
+   const flagged=modelMs!==ms;
    if(flagged)short++;
-   return 'Frame '+(i+1)+': '+ms+' ms'+(flagged?' (short)':'');
+   return 'Frame '+number+': '+ms+' ms'+(flagged?' (short)':'');
   });
-  return 'Frames: '+durations.length+'. Short holds (0–10 ms): '+short+'.\n'+
+  return 'Frames: '+rows.length+'. Short holds (0–10 ms): '+short+'.\n'+
    'Declared duration per cycle: '+stored+' ms.\n'+
    'Model: '+model+' ms per cycle ('+(model>stored?'+':'')+(model-stored)+' ms).\n'+
    timingScope+'\n\n'+frames.join('\n');

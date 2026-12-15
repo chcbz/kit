@@ -51,3 +51,19 @@ test('WebP disposal distinguishes a full-canvas declaration and rejects a trunca
   header.writeUInt32LE(payload.length+4,4);
   assert.match(disposal.run({capture:await read(Buffer.concat([header,payload]),disposal)}),/Static WebP structure/);
 });
+test('timeline controls reproduce file reads and separate model from declaration',async()=>{
+ for(const [i,demo] of [tool.quickDemos.tenMs,tool.quickDemos.elevenMs].entries()){
+  assert.equal(demo.capture,await read(tool.fixtures[i]));
+  assert(tool.isFictionalRun(demo));
+  const csv=tool.reviewCsv(demo);
+  assert.equal(csv.trim().split('\r\n').length,5);
+  assert.equal(csv.trim().split('\r\n').at(-1),i?'4,100,11,111,100,11,111,0':'4,100,10,110,100,100,200,90');
+ }
+});
+test('zero holds, accumulated delay, static and maximum cycles',()=>{
+ const csv=durations=>tool.reviewCsv({capture:JSON.stringify({durations,animated:!!durations.length,fictional:false})});
+ assert.match(csv([0,10,11]),/3,10,11,21,200,11,211,190\r\n$/);
+ assert.equal(csv([]).trim().split('\n').length,1);
+ assert.match(csv(Array(5000).fill(0xffffff)),/,83886075000,0\r\n$/);
+ assert.throws(()=>csv([0x1000000]),/Invalid WebP timing/);
+});
