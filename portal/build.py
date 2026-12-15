@@ -866,7 +866,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/localization-export-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/gettext-po-source-duplicate-key-review/':'2026-12-07',
   'https://kit.chcbz.net/collections/commerce/dispatch-receipt-cutoff-proof.html':'2026-12-07',
-  'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-13',
+  'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-15',
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-08',
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-13',
   'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-14',
@@ -904,6 +904,8 @@ if manifest.exists() and not args.directories_only:
  ET.register_namespace('image',image_ns)
  image_tag='{'+image_ns+'}image'
  illustrations={
+  'https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html':('wms-bbox-axis-order.png',),
+  'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':('offsetting-ledger-splits.png',),
   'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':('csv-line-vs-record.png',),
   'https://kit.chcbz.net/caption-preflight/worked-example.html':('srt-three-cue-overlap.png',),
   'https://kit.chcbz.net/print-size-check/':('square-frame-fit.png',),

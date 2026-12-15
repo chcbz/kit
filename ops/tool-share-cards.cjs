@@ -1,6 +1,12 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ "bank-confirmed-ledger-split-check":["Bank vs ledger", "Do matching totals prove a match?", "3 payments", "2 differences", "A shortfall and an excess cancel each other out.", "Batch totals agree, but group differences cancel out."],
+ "wms-epsg4326-bbox-axis-preview":["WMS / EPSG:4326", "Which coordinate comes first?", "1.1.1: longitude", "1.3.0: latitude", "Swap both coordinate pairs when changing versions.", "BBOX=40.5,-74.1,40.9,-73.7"],
+ "pcb-bom-placement-designator-check":["KiCad / assembly", "Which references need review?", "4 BOM refs", "3 findings", "One DNP placement, one missing FIT, one extra reference.", "Findings: 3"],
+ "woff2-header-length-readback":["WOFF2 / file size", "Is the download shorter?", "20,480 bytes", "20,452 bytes", "The saved copy is 28 bytes shorter than declared.", "Header minus measured length: +28 bytes."],
+ "yaml-core-literal-scalar-key-collision":["YAML 1.2 / Core", "Why do 0xB and 11 collide?", "5 keys", "2 groups", "The plain integers match. The quoted 11 stays a string.", "Key rows: 5. Collision groups: 2."],
+ "http-cache-corrected-age-readback":["HTTP / RFC 9111", "How old is the cached response?", "24 s corrected", "26 s conservative", "Apparent age is 6 s. Corrected age value is 4 s.", "Current age using conservative initial age: 26 s."],
  'music-usage-cue-sheet':['Music cue sheet / elapsed time','How long does the track play?','30 s + 10 s','40 s logged','Two separate uses of the same track and composer.','Night Walk | Lee | 2 use(s) | 40 s'],
  'webvtt-cue-payload-arrow-review':['WebVTT / cue text','Is this arrow part of the dialogue?','Line 4','Raw -->','Escape literal arrows as --&gt; but keep timing arrows.','Line 4 (preceding block timing line 3): raw arrow inside the block;'],
  'epub-package-identifier-reference-readback':['EPUB / OPF metadata','Which ID matches pub-id?','2 IDs','0 matches','Neither identifier has the requested ID pub-id.','No supplied dc:identifier ID matches the package reference.'],
