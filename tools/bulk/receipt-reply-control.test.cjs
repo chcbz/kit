@@ -227,3 +227,25 @@ test('the size control and scope check use identical fictional tables without a 
  assert.equal(scope.runWithOffer(scopeFixture).showOffer,false);
  assert.match(scope.reviewCsv(scopeFixture),/bank,3,outside_close_month\r\nindex,3,different_currency/);
 });
+
+test('unassigned receipts are coverage notes, not overpayments; partial payments count',()=>{
+ const {omitted,partial,excess}=cap.quickDemos;
+ const header='receipt_csv_line,allocation_csv_line,issue\r\n';
+ for(const x of [omitted,partial,excess])assert(cap.isFictionalRun(x));
+ assert.match(cap.run(omitted),/checked: 1; over total: 0; finding rows: 0\.[\s\S]*Receipt CSV lines: 3\./);
+ assert.equal(cap.reviewCsv(omitted),header+'3,,no_allocation_supplied\r\n');
+ assert.match(cap.run(partial),/checked: 2; over total: 0/);
+ assert.equal(cap.reviewCsv(partial),header);
+ assert.equal(cap.reviewCsv(excess),header+'3,3,over_document_total\r\n3,4,over_document_total\r\n');
+});
+test('unassigned coverage respects physical lines, duplicate keys, export privacy and limits',()=>{
+ const {bills,allocations}=cap.quickDemos.omitted;
+ const x={allocations,bills:bills+'\nB,USD,8.00\n\n'+Array.from({length:21},(_,i)=>'Private'+i+',USD,2.00').join('\n')};
+ assert(!cap.isFictionalRun(x));
+ assert.match(cap.run(x),/Coverage: 21[\s\S]*first 20/);
+ assert.doesNotMatch(cap.run(x)+cap.reviewCsv(x),/Private/);
+ const csv=cap.reviewCsv(x);
+ assert.equal(csv.match(/no_allocation_supplied/g).length,21);
+ assert.match(csv,/3,,duplicate_receipt_key\r\n4,,duplicate_receipt_key\r\n6,,no_allocation_supplied/);
+ assert.ok(csv.endsWith('26,,no_allocation_supplied\r\n'));
+});

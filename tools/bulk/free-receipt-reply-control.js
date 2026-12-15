@@ -226,6 +226,13 @@ globalThis.KitPack=(()=>{
   });
   return {items,currency};
  }
+ const coverageBills=billHeader+'\nA,USD,10.00\nB,USD,8.00';
+ const firstOnly=allocationHeader+'\n18,A,USD,10.00';
+ const coverageTrials={
+  omitted:{bills:coverageBills,allocations:firstOnly},
+  partial:{bills:coverageBills,allocations:firstOnly+'\n21,B,USD,3.00'},
+  excess:{bills:coverageBills,allocations:firstOnly+'\n21,B,USD,3.00\n22,B,USD,6.00'}
+ };
  function allocationAudit({bills,allocations}){
   const index=allocationRows(bills,true),assignments=allocationRows(allocations,false);
   if(index.currency!==assignments.currency)throw Error('Both files must use the same currency.');
@@ -259,7 +266,11 @@ globalThis.KitPack=(()=>{
     for(const row of assigns)add(doc.line,row.line,'over_document_total');
    }
   }
-  return {checked,over,findings};
+  const uncovered=[];
+  for(const [key,records] of documents){
+   if(records.length===1&&!groups.has(key))uncovered.push([records[0].line,'','no_allocation_supplied']);
+  }
+  return {checked,over,findings,uncovered};
  }
  const splitHeaders={bank:'bank_key,currency,outgoing_amount',ledger:'bank_key,ledger_key,currency,posted_amount'};
  const splitDemo={
@@ -468,21 +479,29 @@ globalThis.KitPack=(()=>{
   zhDesc:'本地对照票据金额表和已确认的分摊 CSV，找出累计分摊超过票据总额的单据；按票据键归组，不猜测匹配。',
   evidence:['https://www.freelancer.com/api/projects/0.1/projects/40838502/?full_description=true','https://www.zoho.com/us/books/help/bills/other-actions.html#export'],
   fields:[['bills','Receipt totals CSV',billExample,'area'],['allocations','Confirmed allocations CSV',allocationExample,'area']],
+  quickDemos:coverageTrials,
+  isFictionalRun(input){
+   return Object.values(coverageTrials).some(trial=>Object.keys(trial).every(key=>this.normalizeExample(key,input[key])===trial[key]));
+  },
   validateCsvFile:(key,input)=>allocationRows(input,key==='bills'),
   normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
   clearExamplePeersWhen:(key,input)=>String(input).trimEnd()!==(key==='bills'?billExample:allocationExample),
   clearExamplePeersOnCsv:true,
   preserveEditedExamplePeers:true,
   run(input){
-   const {checked,over,findings}=allocationAudit(input);
+   const {checked,over,findings,uncovered}=allocationAudit(input);
    const messages={duplicate_receipt_key:'duplicate receipt key; not compared',receipt_not_in_index:'receipt key not in index',
     ambiguous_receipt:'receipt key is ambiguous; not compared',repeated_bank_receipt_pair:'repeated bank/receipt pair; confirm before combining',
     over_document_total:'part of a group above its receipt total'};
    return ['Receipt groups checked: '+checked+'; over total: '+over+'; finding rows: '+findings.length+'.',
+    ...(uncovered.length?['Coverage: '+uncovered.length+' unique receipt(s) without a supplied allocation. Not checked against the cap; not proof of nonpayment.',
+     'Receipt CSV lines: '+uncovered.slice(0,20).map(row=>row[0]).join(', ')+(uncovered.length>20?' (first 20; see CSV for all).':'.')]:[]),
     ...findings.slice(0,100).map(([a,b,code])=>'Receipt CSV line '+(a||'—')+' / allocation CSV line '+(b||'—')+': '+messages[code]+'.'),
     ...(findings.length>100?['First 100 findings shown; download the CSV for the full list.']:[])].join('\n');
   },
-  reviewCsv(input){return ['receipt_csv_line,allocation_csv_line,issue',...allocationAudit(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+  reviewCsv(input){
+   const {findings,uncovered}=allocationAudit(input);
+   return ['receipt_csv_line,allocation_csv_line,issue',...findings.concat(uncovered).map(row=>row.join(','))].join('\r\n')+'\r\n';},
   expected:'Receipt groups checked: 3; over total: 1; finding rows: 2.\nReceipt CSV line 3 / allocation CSV line 4: part of a group above its receipt total.\nReceipt CSV line 3 / allocation CSV line 5: part of a group above its receipt total.'
  }];
 })();

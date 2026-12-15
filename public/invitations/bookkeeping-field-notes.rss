@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two receipts, zero overpayments: was the second receipt checked?</title>
+      <link>https://kit.chcbz.net/tools/receipt-installment-allocation-cap/</link>
+      <guid>https://kit.chcbz.net/tools/receipt-installment-allocation-cap/</guid>
+      <pubDate>Tue, 15 Dec 2026 20:52:00 GMT</pubDate>
+      <category>Bookkeeping</category>
+      <description>Compare a missing allocation, a partial payment and two installments totaling $9 on an $8 receipt. Export only row numbers and review codes.</description>
+    </item>
+    <item>
       <title>How to ask for the missing part of a receipt without requesting it twice</title>
       <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#partial-receipt-email</link>
       <guid>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#partial-receipt-email</guid>
