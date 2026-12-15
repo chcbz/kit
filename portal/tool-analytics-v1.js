@@ -443,6 +443,7 @@
       (location.hash === '#artwork' && location.search === '?size=poster-36x48') ||
       entry === 'kit_designer_news'
     : (!location.search || entry !== null) && (!location.hash || ['#example','#worked-example'].includes(location.hash) ||
+      (!location.search && route === '/tools/' + id + '/' && location.hash === '#input-heading') ||
       (!location.search && Object.hasOwn(ownedBareBookmarks,id) && ownedBareBookmarks[id].includes(location.hash)) ||
       (id === 'campaign-tag-coverage' && ['#campaign-csv-input','#umami-campaign-example'].includes(location.hash)) ||
       (id === 'epub-nav-page-list-declaration-review' && location.hash === '#readest-page-list-example') ||

@@ -5160,6 +5160,23 @@ function ownedLandingMessage(href,id){
       createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
   return JSON.stringify(messages);
 }
+// Public links to the Inputs heading must not disable page and run reporting.
+// Only the exact untagged bookmark on an already measured tool is eligible.
+const inputLinks=new Set();
+for(const dir of fs.readdirSync(path.join(ROOT,'public/tools'))){
+  const html=path.join(ROOT,'public/tools',dir,'index.html');
+  if(!fs.existsSync(html))continue;
+  for(const [,id] of fs.readFileSync(html,'utf8').matchAll(/href="\/tools\/([a-z0-9-]+)\/#input-heading"/g)){
+    if(measured.has(id))inputLinks.add(id);
+  }
+}
+for(const id of inputLinks){
+  const base='/tools/'+id+'/',hash='#input-heading';
+  if(ownedLandingMessage(base+hash,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']])||
+     [base+'?private=x'+hash,base+hash+'-private'].some(href=>ownedLandingMessage(href,id)!=='[]'))
+    fail(id,'check the exact public input heading and private negative controls');
+}
+console.log('Verified input-heading bookmarks:',inputLinks.size);
 // These first-party case links are navigable without adding new tracked bookmarks.
 const unmeasuredOwnedGuideBookmarks=new Set([
   '/collections/commerce/spreadsheet-export-readback.html#csv-cleanup-removed-row',
