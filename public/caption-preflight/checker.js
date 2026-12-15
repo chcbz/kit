@@ -29,6 +29,7 @@ const CaptionPreflight = (() => {
   const japaneseLine = '1\n00:00:01,000 --> 00:00:03,000\n展示の準備が終わったら、入口の案内を交換し、来場者用の照明を点けてください。';
   const japaneseWrapped = japaneseLine.replace('交換し、来場者','交換し、\n来場者');
   const collapsedDurationSample = '1\n00:00:01,000 --> 00:00:02,000\nStart.\n\n2\n00:00:03,000 --> 00:00:03,000\nCheck.';
+  const sameStartReversed = "1\n00:00:02,000 --> 00:00:01,999\nFirst voice.\n\n2\n00:00:02,000 --> 00:00:05,000\nSecond voice.\n\n3\n00:00:07,000 --> 00:00:08,000\nLater.";
   const mixedDurationSample = collapsedDurationSample+'\n\n3\n00:00:05,000 --> 00:00:04,900\nReview.';
   const positiveDurationSample = collapsedDurationSample.replace('--> 00:00:03,000','--> 00:00:04,000');
   const readingGapSample = '1\n00:00:00,000 --> 00:00:00,250\nYes.\n\n2\n00:00:01,250 --> 00:00:01,800\nThe Beacon Gate indicator is green.\n\n3\n00:00:01,900 --> 00:00:03,000\nStand by.';
@@ -47,7 +48,7 @@ const CaptionPreflight = (() => {
     emojiJoined,
     '1\n00:00:01,000 --> 00:00:03,000\nASCII TEST 123\n\n2\n00:00:04,000 --> 00:00:06,000\nทดสอบภาษาไทย',
     ceilingSample, sample, encodingSample, replacementSample, lateAccentSample, checklistSample, checklistRevised, lineCountSample, lineCountRevised, repeatedBlockSample, japaneseLine, japaneseWrapped,
-    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,mixedDurationSample,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
+    separatorExample,separatorExample.replace('Bonjour.\n\n','Bonjour.\n'),collapsedDurationSample,positiveDurationSample,mixedDurationSample,sameStartReversed,readingGapSample,readingGapRevised,frameGapRoundingSample,overlapSample,touchingSample,blinkGapSample,nestedOverlapSample,stackedSample,
     '1\n00:00:00,000 --> 00:00:02,000\nCafé — €5.',
     '1\n00:00:00,000 --> 00:00:02,000\nمرحبًا بالعالم.'
   ].map(sampleText));
@@ -192,7 +193,7 @@ const CaptionPreflight = (() => {
     if (!blocks.length) throw Error('Choose a non-empty SRT or try the example.');
     if(blocks.length>MAX_BLOCKS) throw Error('Please split the file into batches of at most 5,000 cues.');
     const rows = [], cues = [], seen = new Set();
-    let prior = -1;
+    let prior = -1, priorShortfall;
     for (let b=0;b<blocks.length;b++) {
       const block=blocks[b],lines=block.text.split('\n'), id=lines.shift().trim(), time=lines.shift() || '';
       const times=/^\s*(\S+)\s+-->\s+(\S+)\s*$/.exec(time);
@@ -227,10 +228,15 @@ const CaptionPreflight = (() => {
       if (seen.has(Number(id))) flag('Repeated cue number','Use block number to identify this occurrence.');
       seen.add(Number(id));
       if (start < prior) flag('Out-of-order start','This cue starts before the preceding file block.');
+      if(priorShortfall && start===prior){
+        priorShortfall.note+=' Block '+(b+1)+' (timing line '+(block.start+1)+') starts at the same time. Check whether the exporter cut the first cue to 1 ms before the next start. Compare both source end times.';
+      }
+      priorShortfall=undefined;
       prior=start;
       if(end<=start){
         flag('Nonpositive duration','Timing line '+(block.start+1)+': '+(end===start?'start and end are equal':'end is earlier than start by '+(start-end)+' ms')+'. CPS and overlap not evaluated for this cue.');
         rows[rows.length-1].durationMs=end-start;
+        if(start-end===1)priorShortfall=rows[rows.length-1];
       }
       else cues.push(cue);
       if(end>start && end-start<minDuration) flag('Cue duration too short',(end-start)+' ms on screen; minimum '+minDuration+' ms.');

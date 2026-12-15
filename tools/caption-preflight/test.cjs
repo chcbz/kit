@@ -363,3 +363,20 @@ test('clock diagnostics isolate bad fields without quoting private captions',()=
  a.throws(()=>q.check(blk(1,'00:00:00.000',tick(2))),/Start milliseconds need a comma/);
  a.equal(q.check(blk(1,'00:59:59,999','01:00:00,000','00:60:00,000')).count,1);
 });
+
+test('a one-ms reversal can identify a same-start neighbor without inferring a repair',()=>{
+ const raw=require('node:fs').readFileSync(__dirname+'/../../public/caption-preflight/fictional-same-start-reversed.srt','utf8');
+ const result=q.check(raw);
+ a.equal(q.isExample(raw),true);
+ a.equal(result.rows.length,1);
+ a.match(result.rows[0].note,/Timing line 2: .*earlier than start by 1 ms.*Block 2 \(timing line 6\) starts at the same time/);
+ a.match(q.report(result),/Compare both source end times/);
+ a.doesNotMatch(q.report(result),/First voice|Second voice/);
+ for(const control of [raw.replace('01,999','01,998'),raw.replace('01,999','02,000'),
+     raw.replace('02,000 --> 00:00:05','02,001 --> 00:00:05'),
+     raw.replace('01,999','05,000'),raw.split('\n\n')[0]]){
+   a.doesNotMatch(q.report(q.check(control)),/same time|exporter cut/);
+ }
+ const chain=raw.replace('05,000','01,999').replace('07,000','02,000');
+ a.equal(q.check(chain).rows.filter(r=>r.note.includes('exporter cut')).length,2);
+});
