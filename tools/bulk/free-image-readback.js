@@ -35,7 +35,7 @@ function* webpWalk(size){
     if(length%2){
       if(next===stop){notes.push('Missing odd-length pad at byte '+next+'.');break;}
       const pad=yield [next,1];
-      if(pad[0]!==0)notes.push('Nonzero odd-length pad at byte '+next+'.');
+      if(pad[0]!==0)notes.push('Nonzero odd-length pad at byte '+next+'. Expected 00, found '+riffHex(pad)+' (hex). Chunk header at byte '+offset+'.');
     }
     offset=next+length%2;
   }
@@ -53,6 +53,11 @@ globalThis.KitPack=[
    evidence:[webpRiffSpec+'#section-2.3',webpRiffSpec+'#section-2.4','https://github.com/Comfy-Org/ComfyUI_frontend/pull/8527','https://github.com/phierru/SnapRescale/issues/92'],
    fields:[field('capture','Local RIFF byte readback',JSON.stringify(riffExample),'area')],
    offlineInvalidFile:'riff-webp-file',
+   isFictionalRun({capture}){
+     const headers=riffExample.reads.slice(0,2);
+     return capture===JSON.stringify({size:22,reads:[...headers,'00']})||
+       capture===JSON.stringify({size:21,reads:headers});
+   },
    async readLocal(file,canceled=()=>false){
      const reads=[],walk=webpWalk(file.size);
      let step=walk.next();
@@ -78,7 +83,7 @@ globalThis.KitPack=[
      if(i!==record.reads.length)throw Error('Extra records outside the RIFF readback.');
      return step.value;
    },
-   expected:'Declared file length: 22 bytes; observed: 22 bytes.\nTop-level chunk headers examined: 1.\nNonzero odd-length pad at byte 21.\nNo image, metadata payload or nested ANMF structure validated.'},
+   expected:'Declared file length: 22 bytes; observed: 22 bytes.\nTop-level chunk headers examined: 1.\nNonzero odd-length pad at byte 21. Expected 00, found 01 (hex). Chunk header at byte 12.\nNo image, metadata payload or nested ANMF structure validated.'},
   {id:'png-ihdr-sample-depth-readback',title:'PNG color type and bit depth check',zh:'PNG 色彩类型与位深组合',
    desc:'Check the numeric IHDR color type and bit depth from a PNG inspector against the PNG specification. Use the reported depth, not total bits per pixel. Does not open or validate the file.',
    zhDesc:'按 PNG 规范核对检查器读出的 IHDR 色彩类型和位深组合。位深不是每像素总位数；不读取或校验文件。',
