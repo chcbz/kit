@@ -47,6 +47,10 @@
       <p>Keep the same earlier invoice and cursor. Replace only the following file with the <a href="/tools/stripe-invoice-line-page-handoff/fictional-empty.json" download>empty next-page sample</a>. It says <code>has_more: false</code> and has no rows. The checker marks this handoff unverified rather than treating the earlier rows as complete.</p>
       <p>Before using your own empty capture, verify the request path, account and mode, the cursor actually sent, and whether the captures were made against the same invoice state. No cause is proven by these two files alone.</p>
     </section>
+    <section>
+      <h2>Are you missing a line, or expecting the wrong renewal day?</h2>
+      <p>Complete pagination tells you which lines are present, not when the next cycle starts. For a fixed monthly anchor of 31, February 28, 2027 can be followed by March 31, not March 28. <a href="/tools/stripe-monthly-anchor-day-preview/">Compare two anchor days across a short month</a> before investigating a date mismatch. Check the actual subscription settings separately.</p>
+    </section>
     <section id="zh-note" lang="zh-CN">
       <h2>中文摘要</h2>
       <p>发票外层的 <code>lines.has_more</code> 为 true 时，内嵌明细还不完整。先导入虚构发票和正常下一页，填入游标 <code>il_KitDemoB</code>；保持游标不变，换成重叠样本会报告一条重复，换成<a href="#empty-next-page">空页样本</a>则不能确认衔接。使用实际请求记录，不要补写一个能对上的游标。</p>

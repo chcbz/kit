@@ -708,6 +708,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/unicode-normalized-key-collision-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-reflow-overflow-readback/':'2026-12-08',
   'https://kit.chcbz.net/tools/json-locale-dotted-key-collision-review/':'2026-12-06',
+  'https://kit.chcbz.net/tools/stripe-monthly-anchor-day-preview/':'2026-12-15',
   'https://kit.chcbz.net/tools/filename-title-fit-preserve-extension/':'2026-12-15',
   'https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-opf-cover-declaration-review/':'2026-12-15',

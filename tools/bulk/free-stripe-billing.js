@@ -360,6 +360,26 @@ function tierReview({quantity,tiers}){
      }
      return {volume,graduated,edges};
 }
+const anchorDemos={
+ february:{start:'2027-02',day:'30',months:'2',compare:'31'},
+ leap:{start:'2028-02',day:'28',months:'2',compare:'31'},
+ april:{start:'2027-04',day:'30',months:'1',compare:'31'}
+};
+function monthlyRows({start,day,months,compare}){
+ const m=/^([1-9]\d{3})-(0[1-9]|1[0-2])$/.exec(start);
+ if(!m)throw Error('Start month must be YYYY-MM with a four-digit year from 1000.');
+ const a=Number(whole(day,'Anchor day',1n,31n)),n=Number(whole(months,'Months',1n,24n));
+ const b=String(compare??'').trim()?Number(whole(compare,'Second anchor day',1n,31n)):null;
+ const pad=x=>String(x).padStart(2,'0');
+ const rows=Array.from({length:n},(_,i)=>{
+   const first=new Date(Date.UTC(+m[1],+m[2]-1+i,1)),y=first.getUTCFullYear(),mon=first.getUTCMonth();
+   if(y>9999)throw Error('Calendar preview exceeds year 9999.');
+   const last=new Date(Date.UTC(y,mon+1,0)).getUTCDate(),month=y+'-'+pad(mon+1);
+   const date=d=>month+'-'+pad(Math.min(d,last));
+   return {month,last,left:date(a),right:b===null?'':date(b)};
+ });
+ return {a,b,rows};
+}
 globalThis.KitPack=[
   {id:balanceTool,title:'Stripe balance transaction fee and net tie-out',zh:'Stripe 余额交易手续费与净额核对',
    desc:'Open saved Stripe Balance Transaction JSON. Check amount minus fee against net, and compare signed fee details with the total fee. No Stripe requests, credentials or bank reconciliation.',
@@ -479,17 +499,27 @@ globalThis.KitPack=[
    desc:'Preview nominal renewal dates from a calendar month and a fixed day_of_month, retaining the requested day after shorter months. Not a first-invoice, UTC time, trial, or proration calculator.',
    zhDesc:'按起始月份和固定 day_of_month 预览续费日，短月取末日，长月恢复原锚定日。不计算首次账单、UTC 具体时间、试用或按比例折算。',
    evidence:[docs+'billing/subscriptions/billing-cycle'],
-   fields:[field('start','First month to display (YYYY-MM)','2028-01'),field('day','Anchor day of month','31'),field('months','Months to display (1–24)','4')],
-   run({start,day,months}){
-     const m=/^([1-9]\d{3})-(0[1-9]|1[0-2])$/.exec(start);
-     if(!m)throw Error('Start month must be YYYY-MM with a four-digit year from 1000.');
-     const d=Number(whole(day,'Anchor day',1n,31n)),n=Number(whole(months,'Months',1n,24n));
-     return Array.from({length:n},(_,i)=>{
-       const first=new Date(Date.UTC(+m[1],+m[2]-1+i,1)),y=first.getUTCFullYear(),mon=first.getUTCMonth();
-       if(y>9999)throw Error('Calendar preview exceeds year 9999.');
-       const last=new Date(Date.UTC(y,mon+1,0)).getUTCDate(),pad=n=>String(n).padStart(2,'0');
-       return y+'-'+pad(mon+1)+'-'+pad(Math.min(d,last))+(d>last?' (clamped to month end)':'');
-     }).join('\n');
+   fields:[field('start','First month to display (YYYY-MM)','2028-01'),field('day','Anchor day of month','31'),field('months','Months to display (1–24)','4'),field('compare','Compare with another anchor day (optional, 1–31)','')],
+   quickDemos:anchorDemos,
+   isFictionalRun(v){
+     return Object.values(anchorDemos).some(d=>Object.keys(d).every(k=>String(v[k]??'').trim()===d[k]));
+   },
+   run(input){
+     const {a,b,rows}=monthlyRows(input);
+     const label=(date,d,last)=>date+(d>last?' (clamped to month end)':'');
+     if(b===null)return rows.map(r=>label(r.left,a,r.last)).join('\n');
+     const diff=rows.filter(r=>r.left!==r.right);
+     return ['Anchor A: '+a+'. Anchor B: '+b+'. Different dates: '+diff.length+' of '+rows.length+'.',
+       diff.length?'First difference: '+diff[0].month+'.':
+       a===b?'The selected anchor days are identical.':'Same dates in this window only. Extend the preview to a 31-day month.',
+       ...rows.map(r=>label(r.left,a,r.last)+' | '+label(r.right,b,r.last)+(r.left===r.right?' [same]':' [different]'))
+     ].join('\n');
+   },
+   reviewCsv(input){
+     const {a,b,rows}=monthlyRows(input);
+     return ['month,anchor_a,date_a,clamped_a,anchor_b,date_b,clamped_b,comparison',
+       ...rows.map(r=>[r.month,a,r.left,a>r.last,b??'',r.right,b===null?'':b>r.last,
+         b===null?'':r.left===r.right?'same':'different'].join(','))].join('\r\n')+'\r\n';
    },expected:'2028-01-31\n2028-02-29 (clamped to month end)\n2028-03-31\n2028-04-30 (clamped to month end)'},
   {id:'stripe-raw-meter-aggregation-preview',title:'Stripe raw billing meter event aggregation preview',zh:'Stripe 原始计量事件汇总预览',
    desc:'Compare sum, count and last for raw meter events already selected for one customer and one billing period. Enter Unix seconds and a nonnegative integer value per row. Equal timestamps are retained; tied latest times with different values are not resolved. No invoice, ingestion, adjustments or API access.',
