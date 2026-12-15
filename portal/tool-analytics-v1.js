@@ -350,6 +350,7 @@
     'json-schema-prefixitem-type-review':['#tuple-length'],
     'annotation-text-quote-context-locator':['#quote-space'],
     'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
+    'subtitle-millisecond-rounding-collapse-review':['#one-ms-tie'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],

@@ -24,3 +24,12 @@ test('rejects unit ambiguity and accepts BOM CRLF variants as examples',()=>{
  assert.equal(t.isFictionalRun({source:'\uFEFF'+fixture.replaceAll('\n','\r\n')+'\r\n'}),true);
  assert.equal(t.isFictionalRun({source:fixture.replace('1400','1401')}),false);
 });
+
+test('one millisecond can collapse at two half-even endpoints',()=>{
+ const source=require('node:fs').readFileSync(__dirname+'/../../public/caption-preflight/fictional-half-ms.tsv','utf8');
+ assert(t.isFictionalRun({source}));
+ assert(!t.isFictionalRun({source:source.replace('2500','2501')}));
+ assert.match(t.run({source,mode:'half-even'}),/Line 3: .*same even millisecond/);
+ assert.equal(t.reviewCsv({source,mode:'half-even'}),'source_line,issue_code\r\n3,rounding_collapses\r\n');
+ for(const mode of ['floor','half-up'])assert.match(t.run({source,mode}),/findings: 0/);
+});

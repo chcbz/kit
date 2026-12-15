@@ -26,7 +26,7 @@ function check({source,mode}){
   for(const [line,start,end] of rows){
     const issue=end<start?'source_reversed':end===start?'source_equal':
       millisecond(start,mode)===millisecond(end,mode)?'rounding_collapses':null;
-    if(issue)issues.push([line,issue]);
+    if(issue)issues.push([line,issue,issue==='rounding_collapses'&&end-start===1000n]);
   }
   return {count:rows.length,issues};
 }
@@ -41,18 +41,21 @@ globalThis.KitPack=[{
  validateTsvFile(_key,raw){parsed(raw);},
  holdFailedFileInputs:true,
  isFictionalRun({source}){
-   try{return parsed(source).map(row=>row.slice(1).join('/')).join(',')===parsed(sample).map(row=>row.slice(1).join('/')).join(',');}
+   try{const pairs=text=>parsed(text).map(row=>row.slice(1).join('/')).join(',');
+     const key=pairs(source);
+     return key===pairs(sample)||key==='500/1500,1500/2500';}
    catch{return false;}
  },
  run(input){
    const {count,issues}=check(input);
    return ['Source intervals: '+count+'; findings: '+issues.length+'.',
-     ...issues.slice(0,80).map(([line,issue])=>'Line '+line+': '+messages[issue]+'.'),
+     ...issues.slice(0,80).map(([line,issue,tie])=>'Line '+line+': '+messages[issue]+'.'+
+       (tie?' Both half-millisecond endpoints round to the same even millisecond.':'')),
      ...(issues.length>80?['First 80 findings shown; download the CSV for all positions.']:[]),
      'Only models the selected rounding rule. Does not validate exported files, timing policy or playback.'].join('\n');
  },
  reviewCsv(input){
-   return 'source_line,issue_code\r\n'+check(input).issues.map(row=>row.join(',')+'\r\n').join('');
+   return 'source_line,issue_code\r\n'+check(input).issues.map(([line,issue])=>[line,issue].join(',')+'\r\n').join('');
  },
  expected:'Source intervals: 4; findings: 3.\nLine 2: positive source interval becomes zero at millisecond precision.\nLine 3: positive source interval becomes zero at millisecond precision.\nLine 5: source start and end are already equal.\nOnly models the selected rounding rule. Does not validate exported files, timing policy or playback.'
 }];
