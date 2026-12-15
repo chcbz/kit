@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Is a WAV with a data size of 0xFFFFFFFF truncated?</title>
+      <link>https://kit.chcbz.net/tools/wav-riff-data-extent-review/#wav-stream</link>
+      <guid>https://kit.chcbz.net/tools/wav-riff-data-extent-review/</guid>
+      <pubDate>Tue, 15 Dec 2026 21:38:00 GMT</pubDate>
+      <description>Compare the same 800 silent frames written through an FFmpeg pipe and to a regular file. Both use 1,644 bytes. A third download is one frame short. See the difference between an unknown length and a two-byte shortfall.</description>
+    </item>
+    <item>
       <title>Why three GS1 ITIP labels may cover only two pieces</title>
       <link>https://kit.chcbz.net/tools/gs1-itip-piece-coverage-review/#worked-example</link>
       <guid>https://kit.chcbz.net/tools/gs1-itip-piece-coverage-review/#worked-example</guid>
