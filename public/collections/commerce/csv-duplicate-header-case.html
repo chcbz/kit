@@ -9,7 +9,7 @@
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
-<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-task-progress1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-months1"></script>
 <main data-kit-id="csv-duplicate-header-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/spreadsheet-export-readback.html">Spreadsheet export readback</a></nav>
   <article>
@@ -38,6 +38,29 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p><a href="/tools/csv-import-header-collision-review/?via=kit-csv-guide#importer-readback">Compare both headers in the local checker</a>. Select “Load the fictional Pandera example” and run. The original duplicate and blank remain visible, alongside the two differing positions. With your own data, reproduce the import with a disposable file or export its observed header; do not assume matching width proves preservation of labels or values.</p>
     <p>Matching headers can still be unusable: paste <code>sku,,quantity</code> on both sides. The report shows zero changed positions but separately marks column 2 as blank in the source and importer readback. The CSV export distinguishes <code>blank_header</code> from <code>observed_blank_header</code> and does not include column names.</p>
     <p>Use <strong>Columns cited in the findings</strong> in the checker to select the original field on either side. In the five-column example, compare source column 4 with importer column 4; source column 5 is empty, so selecting it places the caret at the missing name. The download still contains only column positions and issue codes.</p>
+    <h3 id="pandas-concat-columns">Why does pandas raise “DataFrame object has no attribute str” after concatenating CSV files?</h3>
+    <p>Check whether the same column changed case between months. In pandas 2.3.3, these two headers are each unique. But <code>pd.concat</code> aligns columns by their original names. If you lowercase the result, <code>df["amount"]</code> selects two columns, not a Series. The next <code>.str</code> operation fails.</p>
+    <pre tabindex="0">January:   order_id,amount,date
+February:  order_id,Amount,date
+Combined:  order_id,amount,date,Amount
+Lowercase: order_id,amount,date,amount</pre>
+    <p><strong>Across files:</strong> if the fields mean the same thing, normalize each header before concatenation. <strong>Within one file:</strong> stop if two names would collapse. Inspect the original header first because <code>read_csv</code> can rename an exact duplicate to <code>amount.1</code>.</p>
+    <pre tabindex="0">import csv
+import pandas as pd
+
+def read_month(path):
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        names = [s.strip().lower() for s in next(csv.reader(f), [])]
+    if not names or "" in names or len(set(names)) != len(names):
+        raise ValueError("Blank or duplicate heading")
+    if not {"order_id", "amount", "date"} &lt;= set(names):
+        raise ValueError("Missing order column")
+    return pd.read_csv(path, header=0, names=names,
+                       dtype=str, encoding="utf-8-sig")
+
+df = pd.concat([read_month(p) for p in ("jan.csv", "feb.csv")],
+               ignore_index=True)</pre>
+    <p>This example assumes comma-separated files with a header on the first record. It does not deduplicate orders. For a quick check of a single export, <a href="/tools/csv-import-header-collision-review/#csv-local-input">open the original header locally</a> and choose “Trim edges and ignore ASCII letter case”. That option covers the ASCII names above, not every Unicode mapping in Python. See <a href="https://pandas.pydata.org/docs/user_guide/duplicates.html">pandas on duplicate labels</a>.</p>
     <h3 id="pandas-literal-tsv-header">pandas: read a TSV header without converting names to numbers or missing values</h3>
     <p>Checking an already-parsed set of labels can miss duplicates the importer renamed. Reading just one record as data avoids automatic renaming, but pandas can still infer types and missing values. In the <a href="https://github.com/PEtab-dev/libpetab-python/issues/653">PEtab duplicate-column report</a>, one proposed approach is to inspect the first record before pandas assigns names. This example tests that pandas operation on a fictional TSV, not PEtab itself.</p>
     <p>With <code>sep="\t", header=None, nrows=1</code> in pandas 2.3.3, the literal headings <code>NA</code>, <code>NULL</code>, <code>001</code>, <code>1</code> become two missing values and two numeric ones. A duplicate check reports positions 2 and 4 even though the original headings are distinct. Add <code>dtype=str, keep_default_na=False</code> to preserve all four labels in this example, or inspect the first logical record with <code>csv.reader</code> configured for the same separator and quoting rules.</p>
