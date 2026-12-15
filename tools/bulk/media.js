@@ -435,7 +435,23 @@ list.at(-1).reviewCsv=input=>{
  return report.join('\r\n')+'\r\n';
 };
 const wh=s=>{const m=/^(\d+)\s*[xX:]\s*(\d+)$/.exec(req(s));if(!m)bad('Use width x height or ratio a:b');return [int(m[1],1,100000),int(m[2],1,100000)]};
-add('center-crop-window','Center Crop Coordinates','居中裁切坐标','Find the largest integer-pixel centered crop at an exact target aspect ratio; square pixels.','方形像素源画面上计算目标比例的最大整数居中裁切框。',[f('source','Source size','1920x1080'),f('ratio','Target ratio','1:1')],({source,ratio})=>{let [x,y]=wh(ratio);const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(x,y);x/=g;y/=g;const [w,h]=wh(source),k=Math.floor(Math.min(w/x,h/y));if(!k)bad('Target ratio cannot fit');return 'x='+Math.floor((w-k*x)/2)+', y='+Math.floor((h-k*y)/2)+', width='+k*x+', height='+k*y},'x=420, y=0, width=1080, height=1080');
+add('center-crop-window','Center Crop Coordinates','居中裁切坐标','Find the largest integer-pixel centered crop at an exact target aspect ratio; square pixels.','方形像素源画面上计算目标比例的最大整数居中裁切框。',[f('source','Source size','1920x1080'),f('ratio','Target ratio','1:1')],({source,ratio})=>{
+ const [rx,ry]=wh(ratio),[w,h]=wh(source);
+ const gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(rx,ry),x=rx/g,y=ry/g;
+ const k=Math.floor(Math.min(w/x,h/y));
+ if(!k)bad('Target ratio cannot fit');
+ const box=(left,top,scale)=>'x='+left+', y='+top+', width='+scale*x+', height='+scale*y;
+ const left=Math.floor((w-k*x)/2),top=Math.floor((h-k*y)/2);
+ const first=box(left,top,k);
+ if((left|top|k*x|k*y)%2===0)return first;
+ // At least one component of a reduced ratio is odd. An even scale is
+ // necessary and sufficient for both dimensions to be multiples of two.
+ const even=k-k%2;
+ if(!even)return first+'\nNo exact-ratio crop fits a 2x2 grid.';
+ const origin=margin=>2*Math.floor((margin+1)/4);
+ return first+'\n2x2 grid, same ratio: '+box(origin(w-even*x),origin(h-even*y),even)+
+  '\nNearest even origin in the source frame; ties go left or up.';
+},'x=420, y=0, width=1080, height=1080');
 add('anamorphic-display-ratio','Anamorphic Display Ratio','变形像素显示比例','Compute reduced display aspect ratio from stored raster and sample aspect ratio; no clean aperture.','根据存储分辨率和采样宽高比计算显示比例，不处理净图像孔径。',[f('raster','Stored raster','720x576'),f('sar','Sample aspect ratio','16:15')],({raster,sar})=>{const [w,h]=wh(raster),[a,b]=wh(sar),x=w*a,y=h*b,gcd=(a,b)=>b?gcd(b,a%b):a,g=gcd(x,y);return 'DAR '+x/g+':'+y/g},'DAR 4:3');
 function budgetDuration(raw){
  const input=req(raw,'Runtime is required.');
