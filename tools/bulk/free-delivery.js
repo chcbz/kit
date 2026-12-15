@@ -324,6 +324,18 @@ function opmlAddressFindings(rows){
   }
   return {count:lines.length,findings};
 }
+const enclosureDemo=type=>({
+  feedSize:'9000',feedType:'audio/mpeg',fileSize:'9000',
+  serverType:'HTTP/2 200\nContent-Length: 9000\nContent-Type: '+type
+});
+const byteDemo=type=>({
+  feed:'9000',head:'HTTP/2 200\nContent-Type: audio/mpeg\nContent-Length: 9000',
+  range:'HTTP/2 206\nContent-Type: '+type+'\nContent-Range: bytes 0-1/9000\nContent-Length: 2',received:'2'
+});
+function enclosureExample(input){
+  return Object.values(this.quickDemos).some(demo=>Object.entries(demo).every(([key,value])=>
+    String(input[key]??'').replace(/\r\n?/g,'\n').trim()===value));
+}
 globalThis.KitPack=[
   {id:'podcast-rss-episode-art-preflight',title:'Apple Podcasts RSS episode artwork preflight',zh:'Apple Podcasts RSS 单集封面预检',
     desc:'Open the PNG or JPEG actually served as episode artwork. Check square dimensions, the 1400–3000 pixel Apple Podcasts RSS range and declared PNG transparency. No RSS fetching, upload or pixel decode.',
@@ -392,11 +404,24 @@ globalThis.KitPack=[
     zhDesc:'将 RSS enclosure 的字节数和 MIME 类型与实际完整音频文件及 Content-Type 对比。不接受部分响应的字节数，不联网、不验证音频。',
     evidence:[rss+'#ltenclosuregtSubelementOfLtitemgt',apple],
     fields:[field('feedSize','RSS enclosure length (bytes)','4182200'),field('feedType','RSS enclosure type (for example audio/mpeg)','audio/mpeg'),
-      field('fileSize','Full published file length (bytes)','4182900'),field('serverType','Published file Content-Type','audio/mp4; charset=binary')],
+      field('fileSize','Full published file length (bytes)','4182900'),field('serverType','Published Content-Type or final full GET response headers','audio/mp4; charset=binary','area')],
+    quickDemos:{typeDiff:enclosureDemo('audio/mp4'),typeSame:enclosureDemo('audio/mpeg')},
+    isFictionalRun:enclosureExample,
     run(v){
       const expected=bytes(v.feedSize,'RSS length'),actual=bytes(v.fileSize,'Full file length');
-      const a=mediaType(v.feedType,'RSS type',false),b=mediaType(v.serverType,'File Content-Type',true);
       const out=[];
+      let served=String(v.serverType??'').trim();
+      if(/^HTTP\//.test(served)){
+        const {status,headers}=capture(served,'Full GET');
+        need(status===200&&!headers.has('content-range'),'Use the final full GET 200 headers, not a redirect or partial response.');
+        need(!headers.has('content-encoding')||headers.get('content-encoding').toLowerCase()==='identity',
+          'Use a response without content encoding. Request identity before comparing bytes.');
+        served=headers.get('content-type');
+        need(served,'Full GET is missing Content-Type.');
+        if(headers.has('content-length')&&bytes(headers.get('content-length'),'GET Content-Length')!==actual)
+          out.push('GET Content-Length differs from the measured full file size. Verify the download before changing the feed.');
+      }else need(!/[\r\n]/.test(served),'Use a single media type or a complete final GET header block.');
+      const a=mediaType(v.feedType,'RSS type',false),b=mediaType(served,'File Content-Type',true);
       if(expected!==actual)out.push('Full file is '+(actual>expected?(actual-expected)+' bytes larger':(expected-actual)+' bytes smaller')+' than RSS length.');
       if(a!==b)out.push('Media type mismatch: RSS '+a+' vs file '+b+'.');
       return out.join('\n')||'Enclosure length and base media type agree with the supplied file readings.';
@@ -410,6 +435,8 @@ globalThis.KitPack=[
       field('head','Final HEAD response headers','HTTP/2 200\ncontent-type: audio/mpeg\ncontent-length: 4182200\naccept-ranges: bytes','area'),
       field('range','Final GET headers or the complete Kit curl output','HTTP/2 206\ncontent-type: audio/mpeg\ncontent-range: bytes 0-1/4182210\ncontent-length: 2','area'),
       field('received','Measured GET body bytes (leave blank with Kit curl output)','2')],
+    quickDemos:{rangeDiff:byteDemo('audio/mp4'),rangeSame:byteDemo('audio/mpeg')},
+    isFictionalRun:enclosureExample,
     run(v){
       const full=bytes(v.feed,'RSS enclosure length'),head=capture(v.head,'HEAD'),{range,body,exit}=rangeCapture(v.range);
       const received=String(v.received??'').trim();
@@ -424,6 +451,9 @@ globalThis.KitPack=[
       for(const [name,headers] of [['HEAD',h],['Range GET',r]])
         if(headers.has('content-encoding')&&headers.get('content-encoding').toLowerCase()!=='identity')
           out.push(name+' uses a content encoding; repeat both requests with Accept-Encoding: identity.');
+      if(hs===200&&rs===206&&h.has('content-type')&&r.has('content-type')&&
+          mediaType(h.get('content-type'),'HEAD Content-Type',true)!==mediaType(r.get('content-type'),'Range GET Content-Type',true))
+        out.push('HEAD and range GET report different base media types. Verify the full GET Content-Type for this episode.');
       if(hs===200){
         if(!h.has('content-length'))out.push('HEAD omitted Content-Length; it does not independently confirm the RSS length.');
         else if(length(h.get('content-length'),'HEAD Content-Length')!==full)out.push('HEAD Content-Length does not match RSS enclosure length.');
