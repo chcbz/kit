@@ -200,7 +200,7 @@
       <link>https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/#example</link>
       <guid>https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/#example</guid>
       <pubDate>Mon, 14 Dec 2026 09:03:54 GMT</pubDate>
-      <description>Run AA 01 and then A8 01. Dividing the decoded tags 170 and 168 by eight gives the same quotient, 21, but the remainders are 2 and 0. Try AA 01 00 to see where the key stops and the length begins.</description>
+      <description>Run AA 01 and then A8 01. Dividing the decoded tags 170 and 168 by eight gives the same quotient, 21, but the remainders are 2 and 0. Try AA 01 00 to see where the key stops and the length begins. Reverse the calculation in the tag encoder: compare fields 15 and 16 with wire type 0 to see the first two-byte key.</description>
       <category>Protocol Buffers</category>
     </item>
     <item>

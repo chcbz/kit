@@ -814,7 +814,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-schema-contains-match-count-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-schema-prefixitem-type-review/':'2026-12-15',
-  'https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/':'2026-12-14',
+  'https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/purchase-uom-net-receipt-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/purchase-receipt-pack-label-quantity-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/':'2026-12-07',
