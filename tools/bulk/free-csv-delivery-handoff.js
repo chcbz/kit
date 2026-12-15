@@ -1133,6 +1133,9 @@ function bankCentsReader(decimal){
     return (BigInt(m[2])*100n+BigInt((m[3]??'').padEnd(2,'0')))*(m[1]==='-'?-1n:1n);
   };
 }
+const monthTrial=(amount)=>({data:'posted;amount\n04/05/2026;25.00\n05/04/2026;'+amount,
+  dateColumn:'posted',amountColumn:'amount',delimiter:'semicolon',decimal:'dot'});
+const monthTrials={equalSwap:monthTrial('25.00'),centSwap:monthTrial('25.01')};
 function readMonthlyShift({data,dateColumn,amountColumn,delimiter='semicolon',decimal='dot'}){
   if(String(data??'').includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
   const readCents=bankCentsReader(decimal);
@@ -1147,11 +1150,15 @@ function readMonthlyShift({data,dateColumn,amountColumn,delimiter='semicolon',de
   const dateIndex=locate(dateColumn),amountIndex=locate(amountColumn);
   const groups=new Map(),findings=[];
   let checked=0,excluded=0,skipped=0,moved=0,net=0n;
-  const add=(year,month,side,cents)=>{
+  const add=(year,month,side,cents,row,changesMonth)=>{
     const key=year+'-'+month;
-    if(!groups.has(key))groups.set(key,{count:[0,0],net:[0n,0n]});
+    if(!groups.has(key))groups.set(key,{count:[0,0],net:[0n,0n],out:0,lines:[]});
     const group=groups.get(key);
     group.count[side]++;group.net[side]+=cents;
+    if(changesMonth&&side===0){
+      group.out++;
+      if(group.lines.length<5)group.lines.push(row.start===row.end?String(row.start):row.start+'–'+row.end);
+    }
   };
   rows.forEach((row,i)=>{
     if(row.blankLine){skipped++;return;}
@@ -1167,7 +1174,7 @@ function readMonthlyShift({data,dateColumn,amountColumn,delimiter='semicolon',de
     const [first,second,year]=date.split('/');
     if(first!==second)moved++;
     net+=cents;
-    add(year,second,0,cents);add(year,first,1,cents);
+    add(year,second,0,cents,row,first!==second);add(year,first,1,cents,row,false);
   });
   if(!checked)throw Error('Supply at least one data record after the header.');
   return {groups,findings,checked,excluded,skipped,moved,net};
@@ -3197,7 +3204,8 @@ globalThis.KitPack=[
    evidence:['https://github.com/issaczerubbabela/L-Edgar/issues/121','https://github.com/OfinTech/ofinTech-Desk/issues/47','https://www.rfc-editor.org/rfc/rfc3339.html#section-5.6',rfc+'#section-2'],
    fields:[f('data','CSV with slash dates and signed amounts',bankDateMonthlySample,'area'),f('dateColumn','Exact posting date heading','posted'),f('amountColumn','Exact signed amount heading','amount'),f('delimiter','CSV field separator','semicolon'),f('decimal','Amount decimal mark','dot')],
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,bankDateMonthlySample),
+   quickDemos:monthTrials,
+   isFictionalRun:({data})=>csvSampleMatch(data,bankDateMonthlySample,...Object.values(monthTrials).map(x=>x.data)),
    run(input){
      const {groups,findings,checked,excluded,skipped,moved,net}=readMonthlyShift(input);
      const header='Records checked: '+checked+'; physically empty records skipped: '+skipped+'.';
@@ -3206,8 +3214,12 @@ globalThis.KitPack=[
        ...(findings.length>80?['Showing the first 80 findings; the CSV includes all findings.']:[])].join('\n');
      const sorted=[...groups].sort(([a],[b])=>a.localeCompare(b));
      const changed=sorted.filter(([,g])=>g.count[0]!==g.count[1]||g.net[0]!==g.net[1]).length;
+     const hidden=sorted.filter(([,g])=>g.out&&g.count[0]===g.count[1]&&g.net[0]===g.net[1]);
      return [header,'Rows that change month: '+moved+'; months with a different count or net: '+changed+'.',
        'Both grand totals: '+monthShiftSigned(net)+'.',
+       ...(hidden.length?['Same count and net, different rows: '+hidden.length+' month(s). Switching from day-first to month-first:',
+         ...hidden.slice(0,20).map(([month,g])=>month+': '+g.out+' out, '+g.out+' in. Outgoing physical lines: '+g.lines.join(', ')+(g.out>5?' (first 5).':'.')),
+         ...(hidden.length>20?['Showing the first 20 affected months.']:[])]:[]),
        ...sorted.slice(0,120).map(([month,{count,net}])=>month+': day-first '+count[0]+' row(s), '+monthShiftSigned(net[0])+'; month-first '+count[1]+' row(s), '+monthShiftSigned(net[1])+'.'),
        ...(sorted.length>120?['Showing the earliest 120 months. Summary counts and grand totals include all months.']:[]),
        'This is a comparison, not a determination of the correct date order.'].join('\n');
