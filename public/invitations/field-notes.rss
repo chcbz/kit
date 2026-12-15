@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Ten thumbnails, twelve slots: where does frame 10 land?</title>
+      <link>https://kit.chcbz.net/tools/contact-sheet-layout/#example</link>
+      <guid>https://kit.chcbz.net/tools/contact-sheet-layout/</guid>
+      <pubDate>Tue, 15 Dec 2026 11:35:58 GMT</pubDate>
+      <category>Video delivery</category>
+      <description>Make a proof from ten numbered 320 × 180 PNGs. Four columns, 8 px gutters and 16 px margins give a 1336 × 588 canvas. Frame 10 starts at x=344, y=392; the two slots to its right stay blank. Run the example to copy the FFmpeg tile filter, then change the number of columns and compare the final frame position before handing off a selection list.</description>
+    </item>
+    <item>
       <title>Both tracks last 30 seconds. Why is the audio still 60 ms late?</title>
       <link>https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html#audio-endpoints</link>
       <guid>https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html#audio-endpoints</guid>
