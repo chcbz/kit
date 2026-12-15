@@ -38,6 +38,7 @@
         <ul id="example-hits"></ul>
       </div>
       <script defer src="find-examples-v1.js"></script>
+      <p><a href="#field-note-archive">Browse more examples by topic</a></p>
       <nav aria-label="Start with a symptom">
         <ul>
           <li><a href="#xml-namespace-duplicate-attribute">XML parser says duplicate attribute but the prefixes differ</a></li>
@@ -99,6 +100,7 @@
       </nav>
       <h3>More free handoff examples</h3>
       <ul>
+        <li id="coupon-replay"><strong>Coupon stacking:</strong> <a href="/tools/discount-stack-audit/#coupon-order-example">Compare percentage and fixed discounts in reverse order</a>. See why a 50.00 subtotal ends at 40.00 or 40.50.</li>
         <li id="bank-statement-cutover-handoff"><strong>Bank statement cutover:</strong> <a href="/tools/bank-statement-period-bridge-check/?via=kit-invitations#example">Run the one-day overlap example</a>. The stated balances match, but the local result shows exactly which printed dates are shared. The handoff CSV gives a reviewer the source line numbers without exposing dates or balances.</li>
         <li id="chronstream-framing-handoff"><strong>JSON Lines handoff:</strong> <a href="/tools/bigquery-ndjson-physical-record-review/?via=kit-invitations#chronstream-framing">Run the two OpenChronology controls</a>. A split event fails the line check, but a second header can be a complete object in the wrong position. Use the tool for physical framing, not stream validation.</li>
         <li id="supplier-xml-sku-mapping"><strong>Supplier XML handoff:</strong> <a href="/tools/xml-namespace-expanded-name-readback/?via=kit-invitations#example">Run three SKU fields from one fictional item</a>. An unprefixed attribute, a metadata attribute and a child element look alike but have different expanded names. <a href="/collections/commerce/variant-media-and-catalog-prices.html#supplier-sku-child-probe">Change only the child value to check which field your importer selects</a> in a test catalog.</li>
@@ -122,7 +124,7 @@
         <li id="xliff-native-data"><strong>XLIFF 2.0 native data:</strong> <a href="/tools/xliff20-segment-inline-code-review/?via=kit-invitations#native-data-reference-example">Compare a changed payload with a control</a>. Only different resolved text raises a change flag; a different reference ID alone does not.</li>
         <li id="h5p-library-version"><strong>Moving an H5P activity to another LMS:</strong> <a href="/tools/h5p-library-version-presence-review/?via=kit-invitations#version-presence-example">Compare two fictional package inventories</a>. One bundles the wrong widget version and omits an editor library; the other provides both exact versions.</li>
         <li id="threemf-dimensions"><strong>3MF size before slicing:</strong> <a href="/tools/threemf-single-mesh-unit-envelope/?via=kit-invitations#unit-size-example">Compare two calibration blocks that use the same coordinates</a>. An inch declaration makes one block 25.4 times larger than a block using default millimeters. <a href="/tools/threemf-single-mesh-unit-envelope/print-handoff-record.txt" download>Record the file, slicer and physical print checks separately</a>.</li>
-        <li id="stl-length"><strong>Binary STL handoff:</strong> <a href="/tools/stl-binary-facet-length-review/?via=kit-invitations#facet-length-example">Compare short, matching, padded and solid-header samples</a>. The test reads just the header and file length, not the triangles.</li>
+        <li id="stl-length"><strong>Binary STL handoff:</strong> <a href="/tools/stl-binary-facet-length-review/?via=kit-invitations#facet-length-example">Compare short, matching, padded and solid-header samples</a>. Check up to 50 STL files in a batch and export the findings by file number. The test reads the header and file length, not the triangles.</li>
         <li id="seopress-rules"><strong>SEOPress → Shopify:</strong> <a href="/tools/seopress-shopify-redirect-rule-review/?via=kit-invitations#rule-transfer-example">Find redirect rules that need an explicit decision</a>. Separate a literal 301 from login, pattern and query behavior before making an import worksheet.</li>
         <li id="dxf-unit-header"><strong>Text DXF handoff:</strong> <a href="/tools/dxf-insunits-handoff-review/?via=kit-invitations#unit-header-example">Read what the drawing actually declares for units</a>. Compare missing, explicitly unitless, inch and millimeter headers.</li>
         <li id="dxf-reference-line"><strong>DXF reference geometry:</strong> <a href="/tools/dxf-reference-line-length-review/?via=kit-invitations#reference-line-example">Check the reference LINE separately from the header</a>. Reproduce 13 drawing units in 3D and 5 in XY.</li>
@@ -234,6 +236,7 @@
     <section aria-labelledby="feed-publishing-heading" id="feed-publishing">
       <h2 id="feed-publishing-heading">Feed publishing: check entries and pagination before delivery</h2>
       <p><a href="/collections/media/json-feed-release-readback.html">Try a JSON Feed release with conflicting bylines and a pagination loop</a>. Learn which field takes precedence and how to tell a loop from a missing snapshot.</p>
+      <p><a href="/collections/media/json-feed-release-readback.html#audio-attachment">Diagnose missing episode notes and a negative podcast duration</a> using one JSON Feed excerpt.</p>
       <p><a href="/tools/atom-entry-author-fallback/#example">Locate the effective Atom author</a>, <a href="/tools/rss-item-title-description-coverage/#example">find RSS items without a title or description</a>, or <a href="/tools/json-feed-pagination-next-url-loop/#example">trace a JSON Feed pagination loop</a>. These examples do not request live feeds.</p>
     </section>
     <section aria-labelledby="png-structure-heading" id="png-structure">
@@ -892,6 +895,90 @@
       <p>Before chasing a receipt, <a href="/receipt-gap-review/workflow-invite.html?via=kit-invitations#paid-bill-filter">compare a simulated unpaid-only export with the broader bill index</a>. Zero candidates can mean the export hid both rows, not that the receipt is missing.</p>
       <p><a href="/tools/receipt-installment-allocation-cap/#example">Check whether two payments overuse the same receipt</a>. Fictional installments totaling US$148 pass; applying a second copy of the full US$84.10 on another receipt does not.</p>
     </section>
+<!-- More RSS examples -->
+<section id="field-note-archive">
+<h2>More worked examples by topic</h2>
+<details><summary>Media (10)</summary><ul>
+<li><a href="/tools/subsampled-crop-grid-review/#example">Check a crop before sending a subsampled export</a></li>
+<li><a href="/tools/flac-vorbis-comment-block-review/#flac-comment-examples">Count FLAC comment blocks without reading the tags</a></li>
+<li><a href="/tools/webvtt-cue-time-order-review/#example">Find out-of-order cues after joining WebVTT exports</a></li>
+<li><a href="/tools/subtitle-offset-copy/#worked-example">Fix a constant subtitle offset without pushing cues before zero</a></li>
+<li><a href="/tools/lufs-meter-verdict-compare/#example">Flag different loudness verdicts on the same clip</a></li>
+<li><a href="/tools/blackdetect-approved-interval-review/#example">Keep intentional black out of a video exception handoff</a></li>
+<li><a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise">MP4: why removing three seconds of empty edit leaves the media start unchanged</a></li>
+<li><a href="/tools/sdh-voiceover-marker-review/#example">Review SDH voice-generation cues without editing the master</a></li>
+<li><a href="/tools/mp4-stts-decode-duration-tieout/#same-totals">Two MP4 tracks average 30 samples per second. Does sample 3 start at the same tick?</a></li>
+<li><a href="/collections/media/portrait-mp4-orientation-handoff.html">Two vertical-looking MP4s can store different frame sizes</a></li>
+</ul></details>
+<details><summary>Print and design (19)</summary><ul>
+<li><a href="/tools/pdf-trim-overlay-origin-review/#example">Align the trim before interpreting a PDF overlay shift</a></li>
+<li><a href="/tools/poster-seam-artwork-review/#example">Check a tiled poster seam near lettering</a></li>
+<li><a href="/tools/pdf-all-page-bleed-minimum-review/#example">Check a uniform PDF bleed minimum across every page</a></li>
+<li><a href="/tools/panorama-tile-budget/#capture-check">Check the camera move before stitching a flat artwork</a></li>
+<li><a href="/tools/pdf-print-crop-media-size-readback/#local-label-pdf">Check whether a label PDF silently became A4</a></li>
+<li><a href="/tools/pdf-proof-final-trim-bleed-review/#example">Compare a print PDF with the proof: the top bleed changed</a></li>
+<li><a href="/tools/maplibre-geojson-feature-id-check/#example">Compare top-level and promoted GeoJSON IDs before a MapLibre update</a></li>
+<li><a href="/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries">EPUB read-aloud: a 200 ms gap, a 250 ms overlap and an unknown boundary</a></li>
+<li><a href="/tools/pdf-page-size-outliers/#example">Find odd trim sizes after page rotation</a></li>
+<li><a href="/tools/docx-table-cell-grid-preferred-width-review/#example">How one twip can hide a Word table width mismatch</a></li>
+<li><a href="/tools/iiif-image-output-limit-check/#client-service-limit-proof">IIIF delivery: server area and client side limits can disagree</a></li>
+<li><a href="/tools/iiif-image-output-limit-check/#maintenance-workflow">IIIF output sizing: a maxArea limit is not a width limit</a></li>
+<li><a href="/tools/scan-removed-page-reference-map/#example">Keep old scan references usable after removing blank backs</a></li>
+<li><a href="/tools/two-pass-scan-stacking-plan/#example">Pair separately scanned fronts and reversed backs</a></li>
+<li><a href="/tools/shapefile-dbf-cpg-encoding-readback/#cpg-sidecar-example">Same Shapefile DBF, different text-encoding declaration</a></li>
+<li><a href="/tools/geojson-antimeridian-bbox-readback/#split-bbox">Split a 5° GeoJSON search box without turning it into a 355° search</a></li>
+<li><a href="/tools/epub-toc-spine-coverage-review/#example">The chapter is in the ebook but not in the table of contents</a></li>
+<li><a href="/tools/epub-toc-spine-coverage-review/#expected-toc-destinations">The EPUB TOC links the right chapter but the wrong section</a></li>
+<li><a href="/collections/print/pptx-slide-size-and-notes-preview.html">Two 16:9 PowerPoint exports can have different slide sizes</a></li>
+</ul></details>
+<details><summary>Commerce and data (44)</summary><ul>
+<li><a href="/tools/odoo-external-id-model-scope-review/#example">A duplicate Odoo External ID can look safe after deduplication</a></li>
+<li><a href="/collections/commerce/shopify-discount-code-triage.html#fictional-controls">A missing Shopify discount field is not a rejected code</a></li>
+<li><a href="/tools/openapi-server-variable-substitution-review/#example">A valid region override cannot fix an invalid OpenAPI default</a></li>
+<li><a href="/tools/zip-delivery-case-collision-review/#expected-archive-paths">A ZIP with no duplicate names can still be missing a file</a></li>
+<li><a href="/tools/csv-bank-date-order-preflight/#impossible-date-evidence">April 31 is an error, not evidence for day-first dates</a></li>
+<li><a href="/tools/atom-archive-previous-chain-review/#archive-xml-base">Atom prev-archive: resolve the link against its XML base</a></li>
+<li><a href="/tools/wholesale-tier-order/#threshold-check">Can 20 units cost less than 19 on a wholesale quote?</a></li>
+<li><a href="/tools/bank-csv-payment-multiplicity-review/#non-ascii-payee-demo">Can a CSV import collapse two different non-ASCII payees?</a></li>
+<li><a href="/tools/zip-delivery-case-collision-review/#report-archive-case">Can a ZIP contain two CSV members with the same folded name?</a></li>
+<li><a href="/tools/woo-disabled-variation-axis-audit/#example">Catch a disabled parent attribute still referenced by variants</a></li>
+<li><a href="/tools/shopify-inventory-change-from-quantity-review/#example">Check Shopify inventory old-value guards against a saved readback</a></li>
+<li><a href="/tools/shopify-on-hand-inventory-state-tieout/#example">Check Shopify on-hand units against six inventory states</a></li>
+<li><a href="/tools/merchant-identifier-exists-readback/#example">Check why a product feed says it has no identifier</a></li>
+<li><a href="/tools/merchant-availability-ship-day-readback/#example">Compare a backorder feed’s ship date with the storefront</a></li>
+<li><a href="/tools/printed-qr-url-receipt-coverage-check/#printed-scan-example">Compare already printed URLs with saved migration tests</a></li>
+<li><a href="/tools/merchant-supplemental-id-match-review/#example">Compare supplemental Merchant IDs before applying a feed update</a></li>
+<li><a href="/tools/csvw-composite-primary-key-duplicates/#conversation-billing-repeats">Duplicate conversation IDs: matching, conflicting and missing billing fields</a></li>
+<li><a href="/tools/parquet-row-group-count-tieout/#empty-row-groups">Empty Parquet: zero row groups is not one empty group</a></li>
+<li><a href="/tools/csv-signed-amount-format-preflight/#example">Find bank CSV amount-format errors without sharing amounts</a></li>
+<li><a href="/tools/gettext-po-source-duplicate-key-review/#example">Find the original PO lines behind a duplicate gettext key</a></li>
+<li><a href="/tools/json-schema-oneof-branch-outcome-review/#oneof-number">JSON Schema: why 2 fails oneOf but 2.5 passes</a></li>
+<li><a href="/tools/csv-multiline-field-roundtrip-review/#quoted-bare-cr">One byte in a quoted CSV note can change the value without changing the record count</a></li>
+<li><a href="/tools/protobuf-wire-field-key-readback/#example">Protobuf: AA 01 and A8 01 identify the same field, not the same wire type</a></li>
+<li><a href="/tools/merchant-sale-price-window-readback/#example">Read a Merchant Center sale window before changing the price</a></li>
+<li><a href="/tools/shopify-inventory-level-page-handoff/#example">Review a Shopify inventory page handoff without contacting the store</a></li>
+<li><a href="/tools/sku-leading-zero-match-review/#qsv-example">Review SKU matches that would drop leading zeros</a></li>
+<li><a href="/tools/catalog-shared-product-url-variant-review/#example">Send back the rows that share a product link, not the links themselves</a></li>
+<li><a href="/tools/shopify-product-csv-variant-target-review/#example">Send Shopify CSV exceptions without sharing product data</a></li>
+<li><a href="/tools/bank-csv-payment-multiplicity-review/#amount-spelling">Separate formatting changes from changed payment counts</a></li>
+<li><a href="/tools/lot-expiry-window/#worked-example">Share an expiry review before deciding what to do with dated stock</a></li>
+<li><a href="/tools/shopify-product-csv-blank-overwrite-review/#example">Shopify CSV: leaving a field blank is not leaving the column out</a></li>
+<li><a href="/tools/bank-csv-monthly-date-shift-review/#example">The bank CSV total ties, but the months change</a></li>
+<li><a href="/tools/bank-csv-payment-multiplicity-review/#example">Three bank rows before and after can still hide a lost payment</a></li>
+<li><a href="/redirect-desk/compare.html?example=new-conflicts#results">Trace each new redirect conflict back to the original CSV</a></li>
+<li><a href="/tools/ustar-path-field-split-review/#equal-byte-paths">Two 256-byte paths, only one fits plain ustar</a></li>
+<li><a href="/tools/xlsx-worksheet-literal-cell-storage-review/#xlsx-display-storage">Two Excel cells display 00125. Only one stores the zeros.</a></li>
+<li><a href="/tools/csv-bank-date-order-preflight/#example">When a bank CSV date is valid in the wrong month</a></li>
+<li><a href="/tools/shopify-variant-link-id-readback/#example">When a Shopify link and the selected variant disagree</a></li>
+<li><a href="/tools/csv-debit-credit-column-preflight/#example">When both debit and credit are filled on one bank CSV row</a></li>
+<li><a href="/tools/postgres-copy-writer-column-order-review/#example">When PostgreSQL COPY succeeds but swaps two text columns</a></li>
+<li><a href="/tools/bank-csv-posted-date-cutoff-review/#example">When the posted date crosses the statement cutoff</a></li>
+<li><a href="/tools/bank-csv-transaction-id-overlap-check/#example">When two bank CSV exports cover the same transactions</a></li>
+<li><a href="/tools/postgres-copy-csv-default-marker-review/#example">Which PostgreSQL CSV field is asking for a column default?</a></li>
+<li><a href="/tools/xlsx-worksheet-literal-cell-storage-review/#example">Why setting a damaged Excel value back to Text does not restore it</a></li>
+</ul></details>
+</section>
+<!-- End RSS examples -->
   </article>
   <footer><a href="field-notes.rss">Subscribe to worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
 </main>

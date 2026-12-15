@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why does reversing two coupons change the total by 50 cents?</title>
+      <link>https://kit.chcbz.net/tools/discount-stack-audit/#coupon-order-example</link>
+      <guid isPermaLink="false">kit-coupon-order-20261215</guid>
+      <pubDate>Tue, 15 Dec 2026 06:10:34 GMT</pubDate>
+      <category>Store promotions</category>
+      <description>Start with 50.00. Take 10% off, then subtract 5.00: the customer pays 40.00. Swap the coupons and the percentage applies to just 45.00. Run both orders side by side and check the remaining balance after each step. This assumes both codes still qualify.</description>
+    </item>
+    <item>
       <title>Why can the 16th seat reduce the total by 900 minor units?</title>
       <link>https://kit.chcbz.net/tools/stripe-volume-graduated-tier-comparison/</link>
       <guid>https://kit.chcbz.net/tools/stripe-volume-graduated-tier-comparison/</guid>
