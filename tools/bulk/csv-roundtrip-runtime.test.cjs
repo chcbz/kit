@@ -22,6 +22,18 @@ for(const [id,[,project]] of Object.entries(roundtripRuntimes)){
     assert.ok(gzipSync(code).length<gzipSync(source).length/10);
     const sample=Object.fromEntries(original.fields.map(([key,,value])=>[key,value]));
     const variants=[{},...Object.values(original.quickDemos||{})];
+    if(original.privatePayoutTsv){
+      for(const report of [original.cleanPayoutSample,original.channelPayoutSample]){
+        const input={...sample,report};
+        assert.equal(tool.privatePayoutTsv(input),original.privatePayoutTsv(input));
+        variants.push({report});
+      }
+    }
+    if(id==='ifc-revision-globalid-inventory-review'){
+      const stable=sample.before.replace('A,IfcWall','K,IfcWall');
+      variants.push({before:stable,after:stable});
+      assert.throws(()=>tool.validateCsvFile('before',sample.before.replace(/0{21}1/,'12345678-1234-1234-1234-123456789abc')),/UUID/);
+    }
     if(original.repairedFixture)variants.push({after:original.repairedFixture});
     if(original.collisionFixtures){
       const [before,after]=original.collisionFixtures;

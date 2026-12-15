@@ -69,6 +69,14 @@ const width='csv-logical-record-width-review';
 const repeated='csv-repeated-header-row-review';
 const endings='csv-record-terminator-review';
 const roundtripRuntimes={
+  'ifc-revision-globalid-inventory-review':['ifc-inventory',source=>projectRuntime(source,
+    'ifc-revision-globalid-inventory-review','bug-report-evidence-handoff-review',[
+      ...csvCommon,['const ifcHead=','const edgeAfter='],
+    ],'  ifcTool,')],
+  'stripe-payout-report-scope-check':['stripe-scope',source=>projectRuntime(source,
+    'stripe-payout-report-scope-check','csvw-positional-header-title-review',[
+      ...csvCommon,['const payoutScopeId=','const naMarkerSample='],
+    ],'  {id:payoutScopeId,')],
   [width]:['csv-width',source=>projectRuntime(source,width,repeated,[
     ...csvCommon,['const meta=','const rfc='],['function uint(','function json('],
     ['const widthExample=','const lineLocatorChars='],
