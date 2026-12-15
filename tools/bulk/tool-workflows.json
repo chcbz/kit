@@ -5771,7 +5771,7 @@
     "field": "capture",
     "sample": "{\"positions\":5,\"clips\":5,\"checked\":3,\"unresolved\":0,\"findings\":[[1,2,\"gap\",\"200000000\"],[2,3,\"overlap\",\"-250000000\"]],\"fictional\":true}",
     "steps": [
-      "Extract the relevant SMIL file from the final EPUB export and keep its associated audio available for an editorial check.",
+      "Open the final EPUB 3 or an extracted SMIL file. Review each member separately; this does not test timing across chapters. Keep the audio available for listening.",
       "Listen around reported boundaries and investigate unsupported timings before deciding whether a pause or overlap needs correction."
     ]
   },
