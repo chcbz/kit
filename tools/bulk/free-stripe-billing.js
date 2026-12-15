@@ -336,6 +336,30 @@ function compareSubscriptionCaptures({before,after}){
   return [report(a,'Before'),report(b,'After'),verdict+comparison,
     'This is a field readback, not proof of payment or entitlement.'].join('\n');
 }
+function tierReview({quantity,tiers}){
+     const q=whole(quantity,'Quantity'),list=rows(tiers,'a tier table');
+     if(list.length>100||list.at(-1)[0]!=='inf')throw Error('Use at most 100 tiers and end with an inf tier.');
+     const edges=[];
+     let lastVolume=0n,through=0n,prev=0n,graduated=0n,volume=null;
+     for(const [i,row] of list.entries()){
+       if(row.length!==3)throw Error('Tier '+(i+1)+' needs limit, unit amount and flat amount.');
+       const high=i===list.length-1?null:whole(row[0],'Tier '+(i+1)+' limit',prev+1n);
+       const unit=whole(row[1],'Unit amount'),flat=whole(row[2],'Flat amount');
+       if(i>0){
+         const next=(prev+1n)*unit+flat;
+         edges.push([prev,prev+1n,lastVolume,next,next-lastVolume,through,through+unit+flat,unit+flat]);
+       }
+       if(high!==null){
+         lastVolume=high*unit+flat;
+         through+=(high-prev)*unit+flat;
+       }
+       const upto=high===null||q<high?q:high;
+       if(upto>prev||(i===0&&q===0n))graduated+=(upto-prev)*unit+flat;
+       if(volume===null&&(high===null||q<=high))volume=q*unit+flat;
+       if(high!==null)prev=high;
+     }
+     return {volume,graduated,edges};
+}
 globalThis.KitPack=[
   {id:balanceTool,title:'Stripe balance transaction fee and net tie-out',zh:'Stripe 余额交易手续费与净额核对',
    desc:'Open saved Stripe Balance Transaction JSON. Check amount minus fee against net, and compare signed fee details with the total fee. No Stripe requests, credentials or bank reconciliation.',
@@ -438,21 +462,19 @@ globalThis.KitPack=[
    zhDesc:'对同一阶梯表分别算整量与累进价格，包含固定费。每行输入上限、单价、固定费，末行上限用 inf。只预览整数最小货币单位，不生成发票。',
    evidence:[docs+'subscriptions/pricing-models/tiered-pricing#add-a-flat-rate'],
    fields:[field('quantity','Quantity','12'),field('tiers','One tier per line: limit, unit amount, flat amount','5,500,1000\n10,400,2000\n15,300,3000\ninf,100,5000','area')],
-   run({quantity,tiers}){
-     const q=whole(quantity,'Quantity'),list=rows(tiers,'a tier table');
-     if(list.length>100||list.at(-1)[0]!=='inf')throw Error('Use at most 100 tiers and end with an inf tier.');
-     let prev=0n,graduated=0n,volume=null;
-     for(const [i,row] of list.entries()){
-       if(row.length!==3)throw Error('Tier '+(i+1)+' needs limit, unit amount and flat amount.');
-       const high=i===list.length-1?null:whole(row[0],'Tier '+(i+1)+' limit',prev+1n);
-       const unit=whole(row[1],'Unit amount'),flat=whole(row[2],'Flat amount');
-       const upto=high===null||q<high?q:high;
-       if(upto>prev||(i===0&&q===0n))graduated+=(upto-prev)*unit+flat;
-       if(volume===null&&(high===null||q<=high))volume=q*unit+flat;
-       if(high!==null)prev=high;
-     }
-     return 'Volume subtotal: '+volume+' minor units.\nGraduated subtotal: '+graduated+' minor units.\nGraduated minus volume: '+(graduated-volume)+' minor units.';
-   },expected:'Volume subtotal: 6600 minor units.\nGraduated subtotal: 11100 minor units.\nGraduated minus volume: 4500 minor units.'},
+   run(input){
+     const {volume,graduated,edges}=tierReview(input);
+     const summary='Volume subtotal: '+volume+' minor units.\nGraduated subtotal: '+graduated+' minor units.\nGraduated minus volume: '+(graduated-volume)+' minor units.';
+     if(!edges.length)return summary+'\nOne tier: no quantity thresholds.';
+     return summary+'\nAll tier crossings: '+edges.length+'. Volume subtotal drops: '+edges.filter(e=>e[4]<0n).length+'.\n'+
+       edges.map(([a,b,v,w,d,g,h])=>a+' → '+b+': volume '+v+' → '+w+(d<0n?' (drop '+(-d)+')':'')+'; graduated '+g+' → '+h+'.').join('\n');
+   },
+   reviewCsv(input){
+     const {edges}=tierReview(input);
+     return ['quantity_before,quantity_after,volume_before_minor,volume_after_minor,volume_delta_minor,graduated_before_minor,graduated_after_minor,graduated_delta_minor,volume_drops',
+       ...edges.map(e=>e.join(',')+','+(e[4]<0n?'yes':'no'))].join('\r\n')+'\r\n';
+   },
+   expected:'Volume subtotal: 6600 minor units.\nGraduated subtotal: 11100 minor units.\nGraduated minus volume: 4500 minor units.\nAll tier crossings: 3. Volume subtotal drops: 1.\n5 → 6: volume 3500 → 4400; graduated 3500 → 5900.\n10 → 11: volume 6000 → 6300; graduated 7500 → 10800.\n15 → 16: volume 7500 → 6600 (drop 900); graduated 12000 → 17100.'},
   {id:'stripe-monthly-anchor-day-preview',title:'Stripe monthly billing anchor day preview',zh:'Stripe 月度账单锚定日预览',
    desc:'Preview nominal renewal dates from a calendar month and a fixed day_of_month, retaining the requested day after shorter months. Not a first-invoice, UTC time, trial, or proration calculator.',
    zhDesc:'按起始月份和固定 day_of_month 预览续费日，短月取末日，长月恢复原锚定日。不计算首次账单、UTC 具体时间、试用或按比例折算。',
