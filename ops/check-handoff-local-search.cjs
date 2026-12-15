@@ -20,7 +20,18 @@ const cases=[
  ['media','openexr-display-data-window-check','Compare EXR pixelAspectRatio across frames','EXR 批量核对像素宽高比'],
  ['media','openexr-display-data-window-check','OpenEXR dataWindow displayWindow mismatch','OpenEXR 数据窗口与显示窗口'],
  ['media','podcast-rss-duplicate-enclosure-urls','Podcast enclosure URL query variants','播客音频网址查询参数不同'],
- ['media','podcast-rss-duplicate-enclosure-urls','Podcast RSS signed audio links','播客签名音频链接']
+ ['media','podcast-rss-duplicate-enclosure-urls','Podcast RSS signed audio links','播客签名音频链接'],
+ ['commerce','jcard-property-group-placement-review','jCard group parameter uppercase','jCard 分组参数大小写'],
+ ['commerce','jcard-property-group-placement-review','RDAP vcardArray group prefix','RDAP 联系人分组前缀'],
+ ['commerce','jcard-version-first-property-review','RDAP vcardArray version must be first','RDAP 版本行顺序'],
+ ['commerce','jcard-version-first-property-review','jCard duplicate version property','jCard 版本重复'],
+ ['commerce','json-schema-no-additional-property-review','JSON Schema additionalProperties nested object','JSON Schema 嵌套对象额外字段'],
+ ['commerce','json-schema-no-additional-property-review','jsonschema additional properties are not allowed','jsonschema 不允许额外属性'],
+ ['commerce','unicode-normalized-concatenation-seam','NFC after concatenation','NFC 字符串拼接'],
+ ['commerce','toml-single-line-string-escape-readback','TOML unescaped backslash','TOML 反斜杠转义'],
+ ['print','odf-encrypted-entry-size-metadata-review','ODF encrypted manifest size','ODF 加密条目大小'],
+ ['print','xlsx-shared-string-index-bounds','openpyxl shared strings list index out of range','openpyxl 共享字符串索引越界'],
+ ['print','xlsx-shared-string-index-bounds','XLSX sharedStrings.xml index error','XLSX 共享字符串数量']
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
@@ -48,6 +59,10 @@ const cases=[
     if(best!=='/tools/'+id+'/')misses.push([q,best]);
    }
    if(!section)for(const [q,id] of [
+    ['RDAP domain status',cases[18][1]],['vCard group membership',cases[18][1]],
+    ['jCard version converter',cases[20][1]],['jsonschema required key missing',cases[22][1]],
+    ['NFC duplicate keys',cases[24][1]],['TOML table name',cases[25][1]],
+    ['ODF manifest list',cases[26][1]],['openpyxl row index out of range',cases[27][1]],
     ['Webhook delivery retry',cases[10][1]],['OpenAPI callback signature verification',cases[10][1]],
     ['Sitemap gzip size limit',cases[12][1]],['EXR compression settings',cases[14][1]],
     ['Podcast enclosure MIME type',cases[16][1]],['RSS signature verification',cases[16][1]],

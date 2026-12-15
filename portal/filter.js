@@ -259,6 +259,27 @@
    if(/\bpodcast\b|播客/.test(q)&&/\b(?:enclosures?|audio (?:urls?|links?))\b|音频(?:网址|链接|地址)/.test(q)&&
       /\b(?:query (?:strings?|variants?|parameters?)|signed)\b|查询参数|签名/.test(q))
     return 'tools/podcast-rss-duplicate-enclosure-urls';
+   // Error terms must identify both the format and the check.
+   if(/\b(?:jcard|vcardarray|rdap)\b/.test(q)){
+    if(/\bversion\b|版本/.test(q)&&/\b(?:first|order|duplicate|repeated)\b|顺序|重复|首行/.test(q))
+     return 'tools/jcard-version-first-property-review';
+    if(/\bgroup\b|分组/.test(q)&&/\b(?:parameter|prefix|uppercase|lowercase)\b|参数|前缀|大小写/.test(q))
+     return 'tools/jcard-property-group-placement-review';
+   }
+   if(/\bjson ?schema\b/.test(q)&&/\badditional ?properties\b|额外(?:字段|属性)/.test(q)&&
+      !/\b(?:unevaluatedproperties|patternproperties)\b/.test(q))
+    return 'tools/json-schema-no-additional-property-review';
+   if(/\bnfk?[cd]\b/.test(q)&&/\b(?:concat(?:enat(?:e|ion|ing|ed))?|joining|joined)\b|拼接/.test(q))
+    return 'tools/unicode-normalized-concatenation-seam';
+   if(/\btoml\b/.test(q)&&/\b(?:backslash|invalid escape|unknown escape)\b|反斜杠|无效转义/.test(q)&&
+      !/\b(?:multiline|multi line)\b|多行/.test(q))
+    return 'tools/toml-single-line-string-escape-readback';
+   if(/\b(?:odt|ods|odp|odf|opendocument)\b/.test(q)&&/\b(?:encrypted|ciphertext)\b|加密|密文/.test(q)&&
+      /\b(?:size|bytes|length)\b|大小|长度/.test(q))
+    return 'tools/odf-encrypted-entry-size-metadata-review';
+   if(/\b(?:xlsx|openpyxl|excel)\b/.test(q)&&/\bshared ?strings?\b|共享字符串/.test(q)&&
+      /\b(?:index|indexerror|count|uniquecount|bounds)\b|索引|越界|数量/.test(q))
+    return 'tools/xlsx-shared-string-index-bounds';
    // Match the multi-method warning without routing every OpenAPI query here.
    if(/\boperation ?ids?\b|操作 *id\b/.test(q)&&
       /\b(?:duplicat(?:e|ed)|repeated|must be unique|not unique)\b|重复|必须唯一/.test(q))
