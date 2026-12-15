@@ -75,6 +75,30 @@ function scanCues(source,visit,{allowEmpty=false,inspectPayload=false,inspectSet
   if(!cues&&!allowEmpty)throw Error('No supported cue blocks found.');
   return cues;
 }
+const inlineTrials={
+ rewind:'00:01.000 --> 00:05.000\n<00:04.000>A <00:02.000>B <00:03.000>C',
+ crowded:'00:01.000 --> 00:01.002\n<00:01.001>A <00:01.001>B',
+ fits:'00:01.000 --> 00:01.003\n<00:01.001>A <00:01.002>B',
+ rawAngle:inlineAngleRaw.slice(8),escapedAngle:inlineAngleEscaped.slice(8)
+};
+const cueTrials=Object.fromEntries(Object.entries(inlineTrials).map(([k,block])=>[k,{block}]));
+const trackTrials=Object.fromEntries(Object.entries(inlineTrials).map(([k,block])=>[k,{source:'WEBVTT\n\n'+block}]));
+function capacityIssue(count,start,end){
+  const slots=end-start-1n;
+  if(BigInt(count)>slots)return count+' timestamps but only '+slots+' distinct millisecond slot'+(slots===1n?'':'s')+' inside the cue. Check cue boundaries or tag count before retiming.';
+}
+function* inlineCandidates(lines){
+  let open=false;
+  for(const [i,line] of lines.entries()){
+    for(const match of line.matchAll(/<([^<>]*)(>|(?=<|$))|>/g)){
+      const [,value,close]=match;
+      if(value===undefined){open=false;continue;}
+      const nested=open;
+      open=!close;
+      if(/^[0-9+-]/.test(value))yield {i,col:match.index+1,value,close,nested};
+    }
+  }
+}
 const inlineTrackMessages={
   timestamp_not_inside:'timestamp must be strictly inside the cue',
   timestamp_not_increasing:'timestamp must exceed all earlier timestamps in this cue',
@@ -83,20 +107,14 @@ const inlineTrackMessages={
 };
 function inlineTrackReview(source){
   let tags=0;
-  const findings=[];
+  const findings=[],crowded=[];
   const cues=scanCues(source,c=>{
     if(c.end<=c.start)throw Error('End must be later than start at timing line '+c.line+'.');
     if(c.payload.includes('-->'))throw Error('A raw timing arrow inside the cue body may hide a cue boundary near timing line '+c.line+'.');
-    let max=null,open=false;
-    c.payload.split('\n').forEach((line,i)=>{
-      for(const match of line.matchAll(/<([^<>]*)(>|(?=<|$))|>/g)){
-        const [,value,close]=match;
-        if(value===undefined){open=false;continue;}
-        const nested=open;
-        open=!close;
-        if(!/^[0-9+-]/.test(value))continue;
+    let max=null,parsed=0;
+    for(const {i,col,value,close,nested} of inlineCandidates(c.payload.split('\n'))){
         tags++;
-        const add=key=>findings.push([c.line,c.line+i+1,match.index+1,key]);
+        const add=key=>findings.push([c.line,c.line+i+1,col,key]);
         // Report the ambiguous position without treating it as a usable time for later order checks.
         if(nested){add('timestamp_after_unclosed_angle');continue;}
         let valueMs;
@@ -106,11 +124,13 @@ function inlineTrackReview(source){
         }catch{add('timestamp_malformed');continue;}
         if(valueMs<=c.start||valueMs>=c.end)add('timestamp_not_inside');
         if(max!==null&&valueMs<=max)add('timestamp_not_increasing');
+        parsed++;
         if(max===null||valueMs>max)max=valueMs;
-      }
-    });
+    }
+    const hint=capacityIssue(parsed,c.start,c.end);
+    if(hint)crowded.push('Cue timing line '+c.line+': '+hint);
   },{inspectPayload:true});
-  return {cues,tags,findings};
+  return {cues,tags,findings,crowded};
 }
 const regionRefFixture='WEBVTT\n\nREGION\nid:lower width:80% lines:2\n\n00:00.000 --> 00:02.000 region:Lower\nFictional caption';
 const regionRefFixed=regionRefFixture.replace('region:Lower','region:lower');
@@ -849,13 +869,14 @@ globalThis.KitPack=[
    zhDesc:'本地检查完整 WebVTT 文件，定位等于或越出字幕边界、非严格递增或格式异常的卡拉 OK 行内时间标签。报告只含位置，不应用 HLS 偏移、不校验其他标记、不测试播放。',
    evidence:[vtt+'#webvtt-cue-timestamp','https://github.com/Zelenov/capt-rust/issues/3','https://github.com/afterlab/bloom/issues/776'],
    fields:[f('source','Complete WebVTT track (up to 120,000 characters)',inlineTrackDemo,'area')],
-   repairedFixture:inlineTrackControl,
+   quickDemos:trackTrials,repairedFixture:inlineTrackControl,
    angleFixtures:{raw:inlineAngleRaw,escaped:inlineAngleEscaped},
-   isFictionalRun({source}){return [inlineTrackDemo,inlineTrackControl,inlineAngleRaw,inlineAngleEscaped].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''));},
+   isFictionalRun({source}){return [inlineTrackDemo,inlineTrackControl,...Object.values(trackTrials).map(x=>x.source)].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''));},
    validateVttFile(source){inlineTrackReview(source);},discardPriorOnFile:true,offlineInvalid:{key:'source',value:'not a VTT'},
    run({source}){
      const r=inlineTrackReview(source);
      return ['Cues: '+r.cues+'. Timestamp candidates: '+r.tags+'. Findings: '+r.findings.length+'.',
+       ...r.crowded.slice(0,20),...(r.crowded.length>20?['Showing capacity hints for the first 20 affected cues.']:[]),
        ...r.findings.slice(0,80).map(([timing,line,col,key])=>'Line '+line+', column '+col+' (cue timing line '+timing+'): '+inlineTrackMessages[key]+'.'),
        ...(r.findings.length>80?['Showing the first 80; download the CSV for all positions.']:[])].join('\n');
    },
@@ -868,7 +889,8 @@ globalThis.KitPack=[
    fields:[f('block','Paste one cue block (optional; overrides manual fields)','','area'),
      f('start','Manual cue start','00:10.000'),f('end','Manual cue end','00:13.000'),
      f('inline','Manual inline timestamps in appearance order','<00:10.000>\n<00:12.000>\n<00:11.900>','area')],
-   isFictionalRun({block}){return String(block??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd()===inlineCueDemo;},
+   quickDemos:cueTrials,
+   isFictionalRun({block}){return [inlineCueDemo,...Object.values(inlineTrials)].includes(String(block??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
    run({start,end,inline,block}){
      const raw=String(block??'');
      if(raw.length>50000)throw Error('Paste at most 50,000 characters for one cue.');
@@ -884,15 +906,14 @@ globalThis.KitPack=[
        if(lines.length<=offset||lines.slice(offset).some(line=>!line.trim()||line.includes('-->')))
          throw Error('Paste one cue with text and no internal blank lines or additional timing lines.');
        [,start,end]=timing;
-       for(let i=offset;i<lines.length;i++){
-         for(const match of lines[i].matchAll(/<([^<>]*)(>|(?=<|$))/g)){
-           const [,value,close]=match;
-           if(!/^[\d+-]/.test(value))continue;
-           const label='Line '+(i+1)+', column '+(match.index+1);
+       for(const {i,col,value,close,nested} of inlineCandidates(lines.slice(offset))){
+         const label='Line '+(offset+i+1)+', column '+col;
+         if(nested){entries.push([null,label]);}
+         else{
            if(!close||value!==value.trim())throw Error(label+' needs a complete WebVTT timestamp tag.');
            entries.push([value,label]);
-           if(entries.length>1000)throw Error('Check at most 1,000 inline timestamps in one cue.');
          }
+         if(entries.length>1000)throw Error('Check at most 1,000 inline timestamps in one cue.');
        }
      }else{
        for(const [line,i] of rows(inline))entries.push([/^<[^>]+>$/.test(line)?line.slice(1,-1):line,'Line '+i]);
@@ -900,13 +921,17 @@ globalThis.KitPack=[
      const a=cue(start,'Cue start'),b=cue(end,'Cue end');
      if(b<=a)throw Error('Cue end must be later than start.');
      const issues=[];
-     let last=null;
+     let last=null,parsed=0;
      for(const [value,label] of entries){
+       if(value===null){issues.push(label+': '+inlineTrackMessages.timestamp_after_unclosed_angle+'.');continue;}
+       parsed++;
        const t=cue(value,label);
        if(t<=a||t>=b)issues.push(label+': timestamp is not strictly inside the cue.');
        if(last!==null&&t<=last)issues.push(label+': timestamp does not increase.');
-       last=t;
+       if(last===null||t>last)last=t;
      }
+     const hint=capacityIssue(parsed,a,b);
+     if(hint)issues.unshift(hint);
      if(!entries.length)return 'No inline timestamp tags found in the pasted cue.';
      return issues.join('\n')||'All '+entries.length+' supplied inline timestamps increase within the cue.';
    },

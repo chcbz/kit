@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "webvtt-track-inline-timestamp-review": "#tag-capacity",
+  "webvtt-inline-timestamp-window": "#earlier-tags",
   "ffprobe-audio-order-handoff": "#track-map",
   "ffprobe-av-endpoint-review": "#duration-gap",
   "catalog-product-gallery-readback": "#featured-swap",
