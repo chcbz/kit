@@ -219,7 +219,7 @@
     'refund-void-guide':['/collections/commerce/refund-and-void-credit-handoff.html','#shopify-allocation-readback','#refund-period-cutoff','#before-sending'],
     'migration-status-guide':['/collections/commerce/soft-404-after-migration.html','#capture','#slash-query-loss','#slash-drop','#slash-keep','#redirect-section-bookmark','#fictional','#repair','#wordpress-redirect-inventory','#cutover-approved-statuses','#index-html-versus-root','#wordpress-redirect-query-locale','#wrangler-pages-query-redirect','#statamic-redirect-csv-handles','#cloudflare-bulk-redirect-csv','#cloudflare-redirect-shadow','#redirect-inventory-acceptance','#legacy-newsroom-cutover','#redirect-import-second-pass','#wiki-folder-move-link-audit','#backlink-cutover-audit','#search-console-redirect-validation','#old-domain-still-in-google','#next-checks','#zh-note'],
     'stripe-charge-guide':['/collections/commerce/stripe-charge-amount-handoff.html','#amount-scale','#capture-vs-intent','#zh-note','#refund-snapshots','#balance-fees','#dispute-balance-join','#payout-membership','#mixed-channel-payout','#payout-total-matches-row-errors'],
-    'shopify-catalog-guide':['/collections/commerce/variant-media-and-catalog-prices.html','#json-upsert-preview','#variant-import-receipt','#supplier-variant-parent-review','#catalog-key-priority','#supplier-sku-padding-hold','#merchant-variant-image-handoff','#product-gallery-readback','#variant-link-id','#fixed-price-handoff','#product-csv-overwrite','#product-csv-handoff','#country-price','#campaign-preview-parity','#gtin-sharing','#supplier-xml-sku-mapping','#supplier-sku-child-probe','#shipping-flag','#inventory-policy','#inventory-policy-restore','#product-visibility','#visibility-spot-check','#market-publication'],
+    'shopify-catalog-guide':['/collections/commerce/variant-media-and-catalog-prices.html','#json-upsert-preview','#variant-import-receipt','#supplier-variant-parent-review','#catalog-key-priority','#three-catalog-files','#supplier-sku-padding-hold','#merchant-variant-image-handoff','#product-gallery-readback','#variant-link-id','#fixed-price-handoff','#product-csv-overwrite','#product-csv-handoff','#country-price','#campaign-preview-parity','#gtin-sharing','#supplier-xml-sku-mapping','#supplier-sku-child-probe','#shipping-flag','#inventory-policy','#inventory-policy-restore','#product-visibility','#visibility-spot-check','#market-publication'],
     'csv-duplicate-header-guide':['/collections/commerce/csv-duplicate-header-case.html','#guard','#required-csv-headers','#pipe-delimited-header','#blank-amount-preview','#pandas-literal-tsv-header','#punctuation-headings','#ordered-csv-headers','#preset-review-handoff','#generated-heading','#postgres-copy-default-fixture','#reproduce','#papaparse-transform-header-suffix','#sqlite-join-output','#db4s-csv-column-order','#tabularis-csv-suffix'],
     'srt-timing-guide':['/caption-preflight/worked-example.html','#resolve-srt-blink','#srt-overlap','#srt-overlap-video','#fix-srt-overlap','#srt-nested-overlap','#srt-overlap-report-scope','#caption-qa-vs-audio-sync','#japanese-line-break'],
     'srt-revision-guide':['/collections/media/srt-revision-handoff.html','#overlap-shortened','#translated-track'],
@@ -344,7 +344,12 @@
     'bank-csv-amount-direction-preflight':['#debit-sign-test'],
     'geojson-antimeridian-bbox-readback':['#split-bbox'],
     'csv-logical-record-width-review':['#width-file'],
-    'csv-composite-key-integer-collision':['#catalog-keys','#integer-key-file'],
+    'csv-composite-key-integer-collision':['#catalog-keys','#integer-key-file','#cast-exclusions'],
+    'json-schema-oneof-branch-outcome-review':['#oneof-number'],
+    'json-schema-contains-match-count-review':['#contains-bounds'],
+    'json-schema-prefixitem-type-review':['#tuple-length'],
+    'annotation-text-quote-context-locator':['#quote-space'],
+    'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],
@@ -562,6 +567,8 @@
     try {
       const ref = new URL(document.referrer);
       if (ref.protocol === 'https:' && ref.origin === 'https://github.com') observedEntry = 'github_origin';
+      else if (id === 'csv-duplicate-header-guide' && location.hash === '#guard' &&
+               ref.origin === 'https://www.tinytooltown.com') observedEntry = 'tinytooltown_origin';
       else if (id === 'geojson-antimeridian-bbox-readback' && ref.protocol === 'https:' &&
                ref.origin === 'https://stacindex.org') observedEntry = 'stac_index_origin';
       else if (id === 'gltf-required-extension-receiver-check' && ref.protocol === 'https:' &&

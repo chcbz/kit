@@ -294,8 +294,9 @@
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const stacEntry=entry==='stac_index_origin'&&id==='geojson-antimeridian-bbox-readback';
     const khronosEntry=entry==='khronos_origin'&&id==='gltf-required-extension-receiver-check';
+    const townEntry=entry==='tinytooltown_origin'&&id==='csv-duplicate-header-guide';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !townEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&
@@ -321,7 +322,7 @@
       push('config', stream, { send_page_view:false, page_location:route, page_referrer:'',
         page_title:id, cookie_domain:'metrics.chcbz.net', cookie_prefix:'kit_tools',
         // Project the existing verified label into acquisition reports; never forward the referrer.
-        ...(githubEntry ? {campaign_source:'github_origin',campaign_medium:'referral',campaign_name:'kit_external'} : {}),
+        ...(githubEntry || townEntry ? {campaign_source:githubEntry?'github_origin':'tinytooltown_origin',campaign_medium:'referral',campaign_name:'kit_external'} : {}),
         allow_google_signals:false, allow_ad_personalization_signals:false });
       const script = document.createElement('script');
       script.async = true;
