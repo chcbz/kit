@@ -11,6 +11,28 @@ const scope=pack.find(entry=>entry.id==='receipt-close-export-scope-check');
 const scopeFixture=Object.fromEntries(scope.fields.map(([key,,value])=>[key,value]));
 const split=pack.find(entry=>entry.id==='bank-confirmed-ledger-split-check');
 const splitFixture=Object.fromEntries(split.fields.map(([key,,value])=>[key,value]));
+test('Both alternate split examples stay fictional when one source changes',()=>{
+ for(const pair of Object.values(split.quickDemos)){
+  assert.equal(split.isFictionalRun({...pair,bank:'different'}),true);
+  assert.equal(split.isFictionalRun({...pair,ledger:'different'}),true);
+ }
+ assert.match(split.run(split.quickDemos.splitFixed),/All supplied payment groups balance/);
+ assert.match(split.run(split.quickDemos.splitReused),/Batch comparison incomplete/);
+});
+test('Split summary requires complete coverage and keeps raw keys and amounts out',()=>{
+ const check=ledger=>split.run({...splitFixture,ledger});
+ const l=splitFixture.ledger;
+ assert.match(check(l.replace('34.70','34.69')),/total is below/);
+ assert.match(check(l.replace('34.70','34.71')),/total exceeds/);
+ assert.match(check(l.replace('34.70','34.80').replace('59.10','59.00')),/All supplied payment groups balance/);
+ for(const input of [l+'\nX,UNLINKED,USD,2.00',l.replace('L-03','L-02'),l.replace('B-20','B-30')]){
+  const report=check(input);
+  assert.match(report,/Batch comparison incomplete/);
+  assert.doesNotMatch(report,/cancel out|UNLINKED|B-20|34\.70/);
+ }
+ assert.match(check(l.replace('L-03','L-99')),/Ledger CSV lines: 5, 6/);
+ assert.doesNotMatch(check(l),/B-10|84\.10|L-03|34\.70/);
+});
 test('one bank payment to multiple ledger rows: exact match and two offsetting exceptions',()=>{
  assert.equal(split.run(splitFixture),split.expected);
  assert.equal(split.reviewCsv(splitFixture),'source,physical_line,issue\r\nbank,3,ledger_below_bank\r\nbank,4,ledger_above_bank\r\n');

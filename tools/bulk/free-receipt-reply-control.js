@@ -282,9 +282,15 @@ globalThis.KitPack=(()=>{
   });
   return {entries,currency,signature:JSON.stringify([currency,entries.map(({bank,id,amount})=>[bank,id,String(amount)]).sort()])};
  }
+ const splitPairs={
+  splitOffset:splitDemo,
+  splitFixed:{...splitDemo,ledger:splitDemo.ledger.replace('34.70','34.80').replace('59.10','59.00')},
+  splitReused:{...splitDemo,ledger:splitDemo.ledger.replace('L-03','L-01')}
+ };
+ const extraLedgerSignatures=new Set([splitPairs.splitFixed,splitPairs.splitReused].map(pair=>splitRows(pair.ledger,'ledger').signature));
  const splitSignatures=Object.fromEntries(Object.entries(splitDemo).map(([key,input])=>[key,splitRows(input,key).signature]));
  function isSplitDemo(key,input){
-  try{return splitRows(input,key).signature===splitSignatures[key];}catch{return false;}
+  try{const signature=splitRows(input,key).signature;return signature===splitSignatures[key]||(key==='ledger'&&extraLedgerSignatures.has(signature));}catch{return false;}
  }
  const splitLabels={
   duplicate_bank_key:'bank key appears more than once',
@@ -302,7 +308,8 @@ globalThis.KitPack=(()=>{
   const push=(m,key,value)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(value);};
   for(const row of b.entries)push(index,row.bank,row);
   for(const row of l.entries){push(assign,row.bank,row);push(usage,row.id,row);}
-  let checked=0,matched=0;
+  let checked=0,matched=0,net=0n;
+  const sources=new Map();
   for(const row of l.entries){
    if(!index.has(row.bank))findings.push(['ledger',row.line,'unknown_bank_key']);
    if(usage.get(row.id).length>1)findings.push(['ledger',row.line,'reused_ledger_key']);
@@ -314,9 +321,16 @@ globalThis.KitPack=(()=>{
    if(lines.some(line=>usage.get(line.id).length>1)){findings.push(['bank',row.line,'group_not_compared']);continue;}
    const total=lines.reduce((sum,line)=>sum+line.amount,0n);
    checked++;
+   net+=total-row.amount;
+   if(total!==row.amount)sources.set(row.line,lines.map(item=>item.line));
    if(total===row.amount)matched++;else findings.push(['bank',row.line,total<row.amount?'ledger_below_bank':'ledger_above_bank']);
   }
-  return {bankRows:b.entries.length,checked,matched,findings};
+  const complete=checked===b.entries.length&&l.entries.every(row=>index.has(row.bank));
+  const summary=!complete?'Batch comparison incomplete. Resolve unlinked or ambiguous rows first.':
+    matched===checked?'All supplied payment groups balance.':
+    net===0n?'Batch totals agree, but group differences cancel out.':
+    net<0n?'Combined ledger total is below the bank total.':'Combined ledger total exceeds the bank total.';
+  return {bankRows:b.entries.length,checked,matched,findings,summary,sources};
  }
  return [{
   id:'bank-confirmed-ledger-split-check',title:'One bank payment to several ledger rows check',zh:'一笔银行付款对应多条已确认分录核对',
@@ -324,6 +338,7 @@ globalThis.KitPack=(()=>{
   zhDesc:'本地逐笔核对已确认的过账分录合计是否等于对应银行付款；识别少计、多计和分录重复使用，即使整批总额相等。',
   evidence:['https://github.com/OfinTech/ofinTech-Desk/issues/49','https://github.com/avuny/books/issues/678'],
   fields:[['bank','Posted bank payments CSV',splitDemo.bank,'area'],['ledger','Confirmed posted ledger rows CSV',splitDemo.ledger,'area']],
+  quickDemos:splitPairs,
   validateCsvFile:(key,input)=>splitRows(input,key),
   normalizeExample:(key,input)=>isSplitDemo(key,input)?splitDemo[key]:capacityNorm(key,input),
   isFictionalRun:input=>Object.keys(splitDemo).some(key=>isSplitDemo(key,input[key])),
@@ -332,15 +347,20 @@ globalThis.KitPack=(()=>{
   maxInputChars:160000,discardPriorOnFile:true,holdFailedFileInputs:true,
   failedFileLabels:{bank:'posted bank payments CSV',ledger:'confirmed ledger rows CSV'},
   run(input){
-   const {bankRows,checked,matched,findings}=splitAudit(input);
+   const {bankRows,checked,matched,findings,summary,sources}=splitAudit(input);
    return ['Bank rows supplied: '+bankRows+'; compared: '+checked+'; matching sums: '+matched+'.',
     'Findings: '+findings.length+'.',
-    ...findings.slice(0,100).map(([side,line,issue])=>(side==='bank'?'Bank':'Ledger')+' CSV line '+line+': '+splitLabels[issue]+'.'),
+    summary,
+    ...findings.slice(0,100).map(([side,line,issue])=>{
+     const rows=side==='bank'&&sources.get(line);
+     const trace=rows?' Ledger CSV lines: '+rows.slice(0,12).join(', ')+(rows.length>12?' and '+(rows.length-12)+' more':'')+'.':'';
+     return (side==='bank'?'Bank':'Ledger')+' CSV line '+line+': '+splitLabels[issue]+'.'+trace;
+    }),
     ...(findings.length>100?['First 100 findings shown; download the CSV for the full list.']:[]),
     'Checks assigned amounts only. Does not suggest matches, verify posting or approve reconciliation.'].join('\n');
   },
   reviewCsv(input){return ['source,physical_line,issue',...splitAudit(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
-  expected:'Bank rows supplied: 3; compared: 3; matching sums: 1.\nFindings: 2.\nBank CSV line 3: confirmed ledger sum is below the bank amount.\nBank CSV line 4: confirmed ledger sum exceeds the bank amount.\nChecks assigned amounts only. Does not suggest matches, verify posting or approve reconciliation.'
+  expected:'Bank rows supplied: 3; compared: 3; matching sums: 1.\nFindings: 2.\nBatch totals agree, but group differences cancel out.\nBank CSV line 3: confirmed ledger sum is below the bank amount. Ledger CSV lines: 4.\nBank CSV line 4: confirmed ledger sum exceeds the bank amount. Ledger CSV lines: 5, 6.\nChecks assigned amounts only. Does not suggest matches, verify posting or approve reconciliation.'
  },{
   id:'receipt-pilot-csv-capacity-check',title:'Month-end receipt pilot CSV row-count check',zh:'月结票据试点 CSV 行数核对',
   desc:'Count data records in a bank export and a separate receipt-index CSV before the 100-row-per-file pilot. Quoted multiline fields count as one record. Files stay in the browser.',

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Both exports total 266.90. Why do two payments still disagree?</title>
+      <link>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</link>
+      <guid>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:15:49 GMT</pubDate>
+      <category>Bookkeeping</category>
+      <description>Try a fictional bank CSV with three outgoing payments and five linked ledger rows. Trace two offsetting ten-cent errors to their source lines. Then reuse a ledger key to see why the batch can no longer be compared reliably.</description>
+    </item>
+    <item>
       <title>Two WOFF2 files, the same size, one changed byte</title>
       <link>https://kit.chcbz.net/tools/woff2-header-length-readback/</link>
       <guid>https://kit.chcbz.net/tools/woff2-header-length-readback/</guid>
