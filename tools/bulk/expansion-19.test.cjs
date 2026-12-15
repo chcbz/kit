@@ -29,6 +29,19 @@ test('Amazon verifies seller and receipt ID, observes coverage without inferring
  assert.match(result,/Coverage alert/);
  assert.match(result,/Summary alert/);
 });
+test('Amazon CSV counts top-level issues once per linked position, never exposing SKU, ID, code or message',()=>{
+ const x=sample(amazon),a=JSON.parse(x.submission),r=JSON.parse(x.report);
+ a.messages[0].sku='=private';a.messages[0].messageId=81;
+ r.issues.push({messageId:2,severity:'WARNING',message:'private'},
+  {messageId:81,severity:'INFO',message:'private'},
+  {messageId:81,severity:'INFO',sku:'wrong',message:'private'},
+  {messageId:44,severity:'ERROR',message:'private'});
+ const read=()=>amazon.reviewCsv({...x,submission:JSON.stringify(a),report:JSON.stringify(r)});
+ const header='scope,submission_position,errors,warnings,info\r\n';
+ assert.equal(read(),header+'linked,1,0,0,1\r\nlinked,2,1,1,0\r\nfeed_level,,0,1,0\r\nunattributed,,1,0,1\r\n');
+ r.issues=[];assert.equal(read(),header);
+ r.header.feedId='other';assert.throws(read,/seller must match/);
+});
 test('eBay uses exact localized names and ignores value enforcement and optional fields',()=>{
  const x=sample(ebay);
  assert.equal(ebay.run(x),ebay.expected);

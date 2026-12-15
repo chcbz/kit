@@ -1230,6 +1230,51 @@ globalThis.KitPack=(()=>{
  const variantCsvDemo=Object.fromEntries(Object.entries(imageDemo).map(([key,tsv])=>[key,
   ['URL handle,SKU,Variant image URL,Product image URL',...tsv.split('\n').slice(1).map(line=>line.replace(/\t/g,',')+','),
    'tee,,,https://cdn.example/gallery.jpg'].join('\n')]));
+ const amazonIssues=({feed,submission,report})=>{
+    const read=(value,label)=>{
+     const raw=String(value??'').replace(/^\uFEFF/,'');
+     if(!raw||raw.length>160000)bail(label+': supply JSON up to 160,000 characters.');
+     try{return JSON.parse(raw);}catch{bail(label+': paste valid JSON.');}
+    };
+    const id=String(feed??'').trim(),a=read(submission,'Submission'),b=read(report,'Report');
+    const safeText=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max&&s===s.trim()&&!/[\u0000-\u001f\u007f]/.test(s);
+    if(!safeText(id,100)||a?.header?.version!=='2.0'||b?.header?.version!=='2.0')bail('Provide an exact feed ID and v2.0 submission and report headers.');
+    if(!safeText(a.header.sellerId,100)||a.header.sellerId!==b.header.sellerId||b.header.feedId!==id)bail('The report feed ID and seller must match the submission context.');
+    if(!Array.isArray(a.messages)||a.messages.length<1||a.messages.length>2000||!Array.isArray(b.issues)||b.issues.length>2000)bail('Use up to 2,000 submitted messages and 2,000 top-level issues.');
+    const byId=new Map(),count=x=>Number.isSafeInteger(x)&&x>=0,positive=x=>count(x)&&x>0;
+    for(const m of a.messages){
+     if(!positive(m?.messageId)||!safeText(m.sku,160)||byId.has(m.messageId))bail('Each submitted message needs a unique positive integer messageId and a SKU.');
+     byId.set(m.messageId,m.sku);
+    }
+    const s=b.summary;
+    if(!['errors','warnings','messagesProcessed','messagesAccepted','messagesInvalid'].every(k=>count(s?.[k])))bail('Use the v2 summary with five nonnegative integer counts.');
+    const notes=[],linked=new Map();
+    const counts=()=>({ERROR:0,WARNING:0,INFO:0}),feedLevel=counts(),unknown=counts();
+    let global=0,unattributed=0;
+    if(s.messagesProcessed!==byId.size)notes.push('Coverage alert: reported processed count differs from the supplied submission count.');
+    if(BigInt(s.messagesAccepted)+BigInt(s.messagesInvalid)!==BigInt(s.messagesProcessed))notes.push('Summary alert: accepted plus invalid does not equal processed.');
+    for(const [i,x] of b.issues.entries()){
+     if(!['ERROR','WARNING','INFO'].includes(x?.severity)||typeof x.message!=='string'||!x.message.trim()||(x.messageId!==undefined&&!positive(x.messageId)))bail('Issue '+(i+1)+': use a v2 severity, message and optional positive integer messageId.');
+     const tag='Issue '+(i+1)+' '+x.severity+(/^[A-Za-z0-9_-]{1,40}$/.test(typeof x.code==='string'?x.code:'')?' ['+x.code+']':'');
+     if(x.messageId===undefined){global++;feedLevel[x.severity]++;notes.push(tag+': feed-level (no message ID)');continue;}
+     const sku=byId.get(x.messageId);
+     if(!sku||x.sku!==undefined&&x.sku!==sku){
+      unattributed++;unknown[x.severity]++;notes.push(tag+': message '+x.messageId+(sku?' has a different report SKU; not attributed':' is not in the supplied submission'));continue;
+     }
+     if(!linked.has(x.messageId))linked.set(x.messageId,counts());
+     linked.get(x.messageId)[x.severity]++;notes.push(tag+': message '+x.messageId+', SKU '+JSON.stringify(sku));
+    }
+    const csv=['scope,submission_position,errors,warnings,info'];
+    const add=(scope,position,c)=>csv.push([scope,position,c.ERROR,c.WARNING,c.INFO].join(','));
+    a.messages.forEach(({messageId},i)=>{if(linked.has(messageId))add('linked',i+1,linked.get(messageId));});
+    if(global)add('feed_level','',feedLevel);
+    if(unattributed)add('unattributed','',unknown);
+    return {csv:csv.join('\r\n')+'\r\n',text:['Submitted messages in supplied file: '+byId.size,'Reported processed / accepted / invalid: '+s.messagesProcessed+' / '+s.messagesAccepted+' / '+s.messagesInvalid,
+     'Reported errors / warnings: '+s.errors+' / '+s.warnings,'Submitted messages linked to issues: '+linked.size,'Feed-level / unattributed issues: '+global+' / '+unattributed,
+     'Silence is not a per-message acceptance or publication verdict.',...notes].join('\n')};
+ };
+ const amazonExampleSubmission="{\"header\":{\"sellerId\":\"DEMO\",\"version\":\"2.0\"},\"messages\":[{\"messageId\":7,\"sku\":\"BOX\"}]}";
+ const amazonExampleReports=["{\"header\":{\"feedId\":\"F1\",\"sellerId\":\"DEMO\",\"version\":\"2.0\"},\"issues\":[{\"message\":\"First issue\",\"messageId\":7,\"severity\":\"ERROR\"},{\"message\":\"Second issue\",\"messageId\":7,\"severity\":\"WARNING\"}],\"summary\":{\"errors\":1,\"messagesAccepted\":0,\"messagesInvalid\":1,\"messagesProcessed\":1,\"warnings\":1}}", "{\"header\":{\"feedId\":\"F1\",\"sellerId\":\"DEMO\",\"version\":\"2.0\"},\"issues\":[{\"message\":\"First issue\",\"messageId\":7,\"severity\":\"ERROR\"}],\"summary\":{\"errors\":1,\"messagesAccepted\":0,\"messagesInvalid\":1,\"messagesProcessed\":1,\"warnings\":0}}"];
  return [
   {id:'sku-inbound-coverage-gap',title:'SKU coverage before inbound arrival',zh:'单个 SKU 到货前库存覆盖',
    desc:'Estimate whether one SKU’s sellable stock covers the days before its next confirmed receipt, using observed average daily demand. Not a demand forecast.',
@@ -2140,41 +2185,12 @@ globalThis.KitPack=(()=>{
     ['submission','Original JSON_LISTINGS_FEED body (v2.0)','{"header":{"sellerId":"DEMO","version":"2.0"},"messages":[{"messageId":1,"sku":"PARENT","operationType":"DELETE"},{"messageId":2,"sku":"CHILD","operationType":"DELETE"}]}','area'],
     ['report','Downloaded processing report JSON (v2.0)','{"header":{"sellerId":"DEMO","version":"2.0","feedId":"90001"},"issues":[{"messageId":2,"severity":"ERROR","code":"BAD_REQUEST","message":"Invalid payload."},{"severity":"WARNING","message":"Feed warning."}],"summary":{"errors":1,"warnings":1,"messagesProcessed":2,"messagesAccepted":1,"messagesInvalid":1}}','area']],
    normalizeRawExample:(key,input)=>normalizeJsonSample(['submission','report'],key,input),
-   run({feed,submission,report}){
-    const read=(value,label)=>{
-     const raw=String(value??'').replace(/^\uFEFF/,'');
-     if(!raw||raw.length>160000)bail(label+': supply JSON up to 160,000 characters.');
-     try{return JSON.parse(raw);}catch{bail(label+': paste valid JSON.');}
-    };
-    const id=String(feed??'').trim(),a=read(submission,'Submission'),b=read(report,'Report');
-    const safeText=(s,max)=>typeof s==='string'&&s.length>0&&s.length<=max&&s===s.trim()&&!/[\u0000-\u001f\u007f]/.test(s);
-    if(!safeText(id,100)||a?.header?.version!=='2.0'||b?.header?.version!=='2.0')bail('Provide an exact feed ID and v2.0 submission and report headers.');
-    if(!safeText(a.header.sellerId,100)||a.header.sellerId!==b.header.sellerId||b.header.feedId!==id)bail('The report feed ID and seller must match the submission context.');
-    if(!Array.isArray(a.messages)||a.messages.length<1||a.messages.length>2000||!Array.isArray(b.issues)||b.issues.length>2000)bail('Use up to 2,000 submitted messages and 2,000 top-level issues.');
-    const byId=new Map(),count=x=>Number.isSafeInteger(x)&&x>=0,positive=x=>count(x)&&x>0;
-    for(const m of a.messages){
-     if(!positive(m?.messageId)||!safeText(m.sku,160)||byId.has(m.messageId))bail('Each submitted message needs a unique positive integer messageId and a SKU.');
-     byId.set(m.messageId,m.sku);
-    }
-    const s=b.summary;
-    if(!['errors','warnings','messagesProcessed','messagesAccepted','messagesInvalid'].every(k=>count(s?.[k])))bail('Use the v2 summary with five nonnegative integer counts.');
-    const notes=[],linked=new Set();
-    let global=0,unattributed=0;
-    if(s.messagesProcessed!==byId.size)notes.push('Coverage alert: reported processed count differs from the supplied submission count.');
-    if(BigInt(s.messagesAccepted)+BigInt(s.messagesInvalid)!==BigInt(s.messagesProcessed))notes.push('Summary alert: accepted plus invalid does not equal processed.');
-    for(const [i,x] of b.issues.entries()){
-     if(!['ERROR','WARNING','INFO'].includes(x?.severity)||typeof x.message!=='string'||!x.message.trim()||(x.messageId!==undefined&&!positive(x.messageId)))bail('Issue '+(i+1)+': use a v2 severity, message and optional positive integer messageId.');
-     const tag='Issue '+(i+1)+' '+x.severity+(/^[A-Za-z0-9_-]{1,40}$/.test(typeof x.code==='string'?x.code:'')?' ['+x.code+']':'');
-     if(x.messageId===undefined){global++;notes.push(tag+': feed-level (no message ID)');continue;}
-     const sku=byId.get(x.messageId);
-     if(!sku||x.sku!==undefined&&x.sku!==sku){
-      unattributed++;notes.push(tag+': message '+x.messageId+(sku?' has a different report SKU; not attributed':' is not in the supplied submission'));continue;
-     }
-     linked.add(x.messageId);notes.push(tag+': message '+x.messageId+', SKU '+JSON.stringify(sku));
-    }
-    return ['Submitted messages in supplied file: '+byId.size,'Reported processed / accepted / invalid: '+s.messagesProcessed+' / '+s.messagesAccepted+' / '+s.messagesInvalid,
-     'Reported errors / warnings: '+s.errors+' / '+s.warnings,'Submitted messages linked to issues: '+linked.size,'Feed-level / unattributed issues: '+global+' / '+unattributed,
-     'Silence is not a per-message acceptance or publication verdict.',...notes].join('\n');
+   run(input){return amazonIssues(input).text;},
+   reviewCsv(input){return amazonIssues(input).csv;},
+   isFictionalRun({feed,submission,report}){
+    if(String(feed).trim()!=='F1')return false;
+    const norm=x=>normalizeJsonSample(['sample'],'sample',x);
+    return norm(submission)===norm(amazonExampleSubmission)&&amazonExampleReports.includes(norm(report));
    },expected:'Submitted messages in supplied file: 2\nReported processed / accepted / invalid: 2 / 1 / 1\nReported errors / warnings: 1 / 1\nSubmitted messages linked to issues: 1\nFeed-level / unattributed issues: 1 / 0\nSilence is not a per-message acceptance or publication verdict.\nIssue 1 ERROR [BAD_REQUEST]: message 2, SKU "CHILD"\nIssue 2 WARNING: feed-level (no message ID)'},
   {id:'ebay-required-aspects-presence-check',title:'eBay required item specifics presence check',zh:'eBay 必填商品属性漏填复核',
    desc:'Check listing rows for the aspect names explicitly required in one supplied eBay Taxonomy category response. Does not validate chosen values, variations or publication.',
