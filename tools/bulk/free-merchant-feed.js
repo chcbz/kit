@@ -207,12 +207,22 @@ globalThis.KitPack=[
    zhDesc:'对 Feed 商品比较显式下线时刻与上次成功刷新后 30 天，给出较早边界。用带时区时间；不保证实际移除时刻，不用于手动添加。',
    evidence:[source('12471622')],
    fields:[f('refresh','Last successful refresh with timezone','2026-12-01T09:30+0800'),f('expiry','Explicit expiration with timezone (optional)','2027-01-05T17:00Z')],
-   run({refresh,expiry}){
-     const a=instant(refresh,'Last refresh')+30*86400000,b=String(expiry??'').trim()?instant(expiry,'Explicit expiration'):Infinity,c=Math.min(a,b);
-     return 'Earlier modeled cutoff (UTC): '+new Date(c).toISOString()+'.\n'+
-       (a===b?'Explicit expiration and 30-day refresh boundary tie.':a<b?'The 30-day refresh boundary controls.':'The explicit expiration controls.');
+   isFictionalRun({refresh,expiry}){
+     return refresh.trim()==='2026-12-01T00:00Z'&&['2026-12-31T01:00+0200','2026-12-31T01:00Z'].includes(expiry.trim());
    },
-   expected:'Earlier modeled cutoff (UTC): 2026-12-31T01:30:00.000Z.\nThe 30-day refresh boundary controls.'},
+   run({refresh,expiry}){
+     const last=instant(refresh,'Last refresh'),a=last+30*86400000;
+     const b=String(expiry??'').trim()?instant(expiry,'Explicit expiration'):Infinity;
+     const utc=value=>new Date(value).toISOString();
+     const lines=['Earlier modeled cutoff (UTC): '+utc(Math.min(a,b))+'.',
+       a===b?'Explicit expiration and 30-day refresh boundary tie.':a<b?'The 30-day refresh boundary controls.':'The explicit expiration controls.',
+       '30-day refresh boundary (UTC): '+utc(a)+'.',
+       b===Infinity?'No explicit expiration supplied.':'Explicit expiration (UTC): '+utc(b)+'.'];
+     if(b!==Infinity&&a!==b)lines.push('Gap between boundaries: '+Math.abs(a-b)/60000+' minutes.');
+     if(b<=last)lines.push('Check the dates: explicit expiration is at or before the last refresh.');
+     return lines.join('\n');
+   },
+   expected:'Earlier modeled cutoff (UTC): 2026-12-31T01:30:00.000Z.\nThe 30-day refresh boundary controls.\n30-day refresh boundary (UTC): 2026-12-31T01:30:00.000Z.\nExplicit expiration (UTC): 2027-01-05T17:00:00.000Z.\nGap between boundaries: 8130 minutes.'},
   {id:'merchant-cogs-currency-tieout',title:'Merchant COGS currency and gross-profit readback',zh:'Merchant 商品成本币种与毛利试核',
    desc:'Compare cost_of_goods_sold and the conversion price for one product before gross-profit reporting. Calculate the simple difference only if the currency codes match. No FX, taxes, refunds, or aggregate profitability analysis.',
    zhDesc:'比较单个商品的 cost_of_goods_sold 与转化价格，只有币种码一致才算简单毛利差额。不换汇，不综合税费、退款或总毛利。',
