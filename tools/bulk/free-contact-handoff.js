@@ -14,17 +14,36 @@ const bounded=(s,min,max)=>/^\d+$/.test(s)&&Number(s)>=min&&Number(s)<=max;
 const pref=x=>x===null||(str(x)||Number.isInteger(x))&&/^\d{1,3}$/.test(String(x))&&bounded(String(x),1,100)&&(String(x).length<3||String(x)==='100');
 const absentOrText=x=>x===null||str(x);
 function validNamePart(x){return /^[a-z0-9-]+$/i.test(x);}
+function physicalLines(data){const a=text(data).replace(/\r\n/g,'\n').split('\n');if(a.at(-1)==='')a.pop();
+   if(a.length>1000||a.some(s=>s.includes('\r')))throw Error('Use up to 1,000 LF or CRLF physical lines.');
+   let ambiguous=false;
+   const e=new TextEncoder(),logical=[],out=[];
+   a.forEach((s,i)=>{const n=e.encode(s).length;if(n>75)out.push('Physical line '+(i+1)+': '+n+' octets exceeds 75.');
+    if(/^[ \t]/.test(s)){if(!logical.length||s.length===1){ambiguous=true;out.push('Physical line '+(i+1)+': blank or orphan continuation.');}else logical[logical.length-1]+=s.slice(1);}
+    else if(!s){ambiguous=true;out.push('Physical line '+(i+1)+': empty physical line.');}else logical.push(s);
+   });
+   return {a,logical,out,ambiguous};
+}
 globalThis.KitPack=[
  {id:'vcard-folded-line-octet-readback',title:'vCard folded line octet readback',zh:'vCard 折行字节数与展开核对',
   desc:'Review the 75-octet physical width recommendation and unfold copies of valid UTF-8 text lines. Input in a textarea cannot attest the transport’s original CRLF bytes or detect broken raw byte sequences.',zhDesc:'核对已复制有效 UTF-8 文本的 75 字节建议并展开续行。文本框不能证明传输原始 CRLF，也不会检查原始损坏字节。',evidence:[v+'#section-3.2'],
   fields:[f('data','Physical lines pasted from a vCard','NOTE:Café contact\n  notes\nFN:Pat Example','area')],
-  run({data}){const a=text(data).replace(/\r\n/g,'\n').split('\n');if(a.at(-1)==='')a.pop();
-   if(a.length>1000||a.some(s=>s.includes('\r')))throw Error('Use up to 1,000 LF or CRLF physical lines.');
-   const e=new TextEncoder(),logical=[],out=[];
-   a.forEach((s,i)=>{const n=e.encode(s).length;if(n>75)out.push('Physical line '+(i+1)+': '+n+' octets exceeds 75.');
-    if(/^[ \t]/.test(s)){if(!logical.length||!s.slice(1).length)out.push('Physical line '+(i+1)+': blank or orphan continuation.');else logical[logical.length-1]+=s.slice(1);}
-    else if(!s)out.push('Physical line '+(i+1)+': empty physical line.');else logical.push(s);
-   });
+  refold(data){
+   const {logical,ambiguous}=physicalLines(data);
+   if(ambiguous)throw Error('Fix empty lines and blank or orphan continuations before exporting.');
+   const output=[];
+   for(const line of logical){
+    let chunk='',width=0;
+    for(const c of line){
+     const cp=c.codePointAt(0),bytes=cp<128?1:cp<2048?2:cp<65536?3:4;
+     if(width+bytes>75){output.push(chunk);chunk=' ';width=1;}
+     chunk+=c;width+=bytes;
+    }
+    output.push(chunk);
+   }
+   return output.join('\r\n')+'\r\n';
+  },
+  run({data}){const {a,logical,out}=physicalLines(data);
    return 'Physical lines: '+a.length+'; logical lines: '+logical.length+'.\n'+issues(out)+'\nUnfolded lines (JSON): '+quoted(logical);},
   expected:'Physical lines: 3; logical lines: 2.\nFindings: 0.\nUnfolded lines (JSON): ["NOTE:Café contact notes","FN:Pat Example"]'},
  {id:'vcard-structured-name-component-readback',title:'vCard structured name component readback',zh:'vCard N 姓名结构及转义读取',
