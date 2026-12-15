@@ -291,6 +291,11 @@ function parseRobotsGroups(source){
  }
  return {groups,orphans};
 }
+const robotsGroupDemos={
+ sharedBot:{agent:'Googlebot',source:'User-agent: *\nSitemap: https://example.org/sitemap.xml\nUser-agent: Googlebot\nDisallow: /'},
+ separateBot:{agent:'Googlebot',source:'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /'},
+ emptyBot:{agent:'Googlebot',source:'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nDisallow:'}
+};
 function robotsGroupReview({agent,source}){
  const token=String(agent??'').trim().toLowerCase();
  if(!/^[a-z_-]{1,100}$/.test(token))throw Error('Enter one crawler product token, such as Googlebot, not a full User-Agent header or wildcard.');
@@ -300,7 +305,18 @@ function robotsGroupReview({agent,source}){
  const describe=(kind,chosen)=>kind+(chosen.length?': '+chosen.map(g=>'group at line '+g.agents[0].n).join(', ')+'.':': none.');
  const lines=[describe(specific.length?'Selected specific groups':'Selected wildcard fallback',specific.length?specific:fallback),
   describe('Wildcard fallback for an unnamed crawler',fallback)];
- if(specific.length&&fallback.length)lines.push('Specific groups do not inherit rules from a separate wildcard group.');
+ const selected=specific.length?specific:fallback;
+ const chosen=selected.flatMap(g=>g.rules);
+ const positions=rules=>rules.map(r=>r.n).join(', ')||'none';
+ if(selected.length){
+  lines.push('Selected nonempty rules: Allow lines '+positions(chosen.filter(r=>r.kind==='allow'&&r.value))+
+    '; Disallow lines '+positions(chosen.filter(r=>r.kind==='disallow'&&r.value))+'.');
+  const empty=chosen.filter(r=>!r.value);
+  if(empty.length)lines.push('Empty rule lines '+positions(empty)+' supply no path pattern.');
+  if(!chosen.some(r=>r.value))lines.push('No nonempty path rules in the selected groups.');
+ }
+ if(specific.some(g=>fallback.includes(g)))lines.push('The selected token and wildcard share a group. Its rules apply to both.');
+ if(specific.length&&fallback.some(g=>!specific.includes(g)))lines.push('Specific groups do not inherit rules from a separate wildcard group.');
  for(const g of new Set([...specific,...fallback])){
   const nums=g.agents.map(a=>a.n),seen=new Set(g.agents.map(a=>a.product));
   lines.push('Group at line '+nums[0]+': user-agent lines '+nums.join(', ')+'; '+(g.rules.length?'rule lines '+g.rules.map(r=>r.n).join(', '):'no Allow or Disallow lines')+'.');
@@ -1096,8 +1112,14 @@ globalThis.KitPack=[
    zhDesc:'查看 robots.txt 中 Googlebot 与通配爬虫选中哪些组，定位被 Sitemap 或 Crawl-delay 隔开的 User-agent 为何仍合并。',
    evidence:[robotsGroupDocs,'https://www.rfc-editor.org/rfc/rfc9309.html#name-the-allow-and-disallow-line','https://github.com/google/robotstxt/issues/90','https://github.com/crawler-commons/crawler-commons/issues/631'],
    fields:[f('agent','Crawler product token (e.g. Googlebot)',robotsGroupFixture.agent),['source','Saved robots.txt body, not a URL',robotsGroupFixture.source,'area']],
+   quickDemos:robotsGroupDemos,
+   validateTsvFile(_key,text){parseRobotsGroups(text);},
+   isFictionalRun({source}){
+    const body=String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd();
+    return [robotsGroupFixture,...Object.values(robotsGroupDemos)].some(x=>x.source===body);
+   },
    run:robotsGroupReview,
-   expected:'Selected specific groups: group at line 1.\nWildcard fallback for an unnamed crawler: group at line 4.\nSpecific groups do not inherit rules from a separate wildcard group.\nGroup at line 1: user-agent lines 1; rule lines 2.\nGroup at line 4: user-agent lines 4, 8; rule lines 9.\nOther directives on lines 5, 6 did not split this shared group.\nShared wildcard group contains Disallow: / on line(s) 9. Check whether the block was intended for every agent in this group.\nGroup review only. Does not match a URL path, check rule precedence for a path, fetch robots.txt, or predict indexing.'},
+   expected:'Selected specific groups: group at line 1.\nWildcard fallback for an unnamed crawler: group at line 4.\nSelected nonempty rules: Allow lines 2; Disallow lines none.\nSpecific groups do not inherit rules from a separate wildcard group.\nGroup at line 1: user-agent lines 1; rule lines 2.\nGroup at line 4: user-agent lines 4, 8; rule lines 9.\nOther directives on lines 5, 6 did not split this shared group.\nShared wildcard group contains Disallow: / on line(s) 9. Check whether the block was intended for every agent in this group.\nGroup review only. Does not match a URL path, check rule precedence for a path, fetch robots.txt, or predict indexing.'},
   {id:'googlebot-robots-path-match',title:'Robots.txt Allow or Disallow Checker for Googlebot',zh:'Googlebot robots.txt 路径匹配核对',
    desc:'Find which robots.txt rule wins for Googlebot, or compare before and after a release to catch newly blocked sitemap URLs. Opens saved files locally.',
    zhDesc:'离线匹配 Googlebot 规则，或比较发布前后两份 robots.txt，找出新挡住的站点地图网址。',

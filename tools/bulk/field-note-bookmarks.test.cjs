@@ -13,6 +13,7 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "robots-txt-user-agent-group-check": "#selected-rules",
   "csv-composite-key-integer-collision": "#catalog-order-test",
   "webvtt-region-reference-review": "#layout-case",
   "hls-webvtt-align-to-presentation-anchor": "#segment-case",

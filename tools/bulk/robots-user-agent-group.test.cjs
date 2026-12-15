@@ -29,3 +29,20 @@ test('does not repeat paths or unknown directive values; invalid captures fail c
  assert.throws(()=>run('HTTP/2 200\nUser-agent: *'),/Line 1/);
  assert.throws(()=>run('User-agent: *\nDisalow: /'),/standard spelling/);
 });
+
+test('differentiate shared, separate and empty groups without echoing paths',()=>{
+ const {sharedBot,separateBot,emptyBot}=tool.quickDemos;
+ assert.match(tool.run(sharedBot),/Allow lines none; Disallow lines 4\.\nThe selected token and wildcard share/);
+ assert.doesNotMatch(tool.run(sharedBot),/do not inherit/);
+ assert.match(tool.run(separateBot),/Allow lines 4; Disallow lines none/);
+ assert.match(tool.run(emptyBot),/Empty rule lines 4.*\nNo nonempty path rules/);
+ for(const demo of Object.values(tool.quickDemos))assert.ok(tool.isFictionalRun({source:demo.source.replace(/\n/g,'\r\n')+'\r\n'}));
+});
+test('aggregate selected rule line numbers only, including mixed shared and separate groups',()=>{
+ const out=run('User-agent: *\nDisallow: /private\nUser-agent: *\nUser-agent: Googlebot\nAllow: /x\nUser-agent: Googlebot\nDisallow: /y');
+ assert.match(out,/Allow lines 5; Disallow lines 7/);
+ assert.match(out,/share a group/);
+ assert.match(out,/do not inherit/);
+ assert.doesNotMatch(out,/private|\/x|\/y/);
+ assert.throws(()=>tool.validateTsvFile('source','<html>error</html>'),/Line 1/);
+});
