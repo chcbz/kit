@@ -316,12 +316,18 @@ globalThis.KitPack=[
    zhDesc:'解读 gAMA 数据的四个大端字节得到图像伽马，与预期 gAMA 整数比对。只读文件元数据，不是显示器伽马，也不意味着 gAMA 优先生效。',
    evidence:[png+'11gAMA'],
    fields:[f('data','Four gAMA data bytes in hex','00 00 b1 8f'),f('wanted','Expected encoded gAMA integer','45455')],
+   quickDemos:{gammaMatch:{data:'00 00 b1 8f',wanted:'45455'},gammaSwap:{data:'00 00 8f b1',wanted:'45455'}},
+   isFictionalRun:({data,wanted})=>Number(wanted)===45455&&['0000b18f','00008fb1'].includes(String(data).replace(/\s/g,'').toLowerCase()),
    run({data,wanted}){
-     const value=u32(hex(data,4,'gAMA data')),expected=uint(wanted,'Expected gamma',1,2147483647);
+     const bytes=hex(data,4,'gAMA data'),value=u32(bytes),expected=uint(wanted,'Expected gamma',1,2147483647);
      if(!value||value>2147483647)throw Error('gAMA must be a positive PNG four-byte integer (at most 2147483647).');
+     const target=[24,16,8,0].map(shift=>(expected>>>shift)&255);
+     const diff=target.flatMap((v,i)=>v===bytes[i]?[]:[i+1]);
      return 'Encoded gAMA integer: '+value+'.\nImage gamma: '+fmt(value/100000)+'.\n'+
-       (value===expected?'Matches the expected encoded value.':'Encoded value differs by '+(value-expected)+'.');
-   },expected:'Encoded gAMA integer: 45455.\nImage gamma: 0.45455.\nMatches the expected encoded value.'},
+       (value===expected?'Matches the expected encoded value.':'Encoded value differs by '+(value-expected)+'.')+
+       '\nExpected gAMA bytes: '+target.map(v=>v.toString(16).padStart(2,'0')).join(' ')+'.'+
+       (diff.length?'\nDiffering positions (1-based): '+diff.join(', ')+'.':'');
+   },expected:'Encoded gAMA integer: 45455.\nImage gamma: 0.45455.\nMatches the expected encoded value.\nExpected gAMA bytes: 00 00 b1 8f.'},
   {id:'png-chrm-chromaticity-readback',title:'PNG cHRM chromaticity pair readback',zh:'PNG cHRM 白点与色度坐标读回',
    desc:'Read the eight cHRM integers already extracted from a PNG inspector, in white/red/green/blue order. Shows exact decimal x,y values and flags unusual points with a negative implied z. Does not calculate a color matrix or judge competing color chunks.',
    zhDesc:'按白、红、绿、蓝的顺序读已从检查器提取的八个 cHRM 整数，输出十进制 x,y；隐含 z 为负时标注复核。不算色彩矩阵或判定哪个色彩块生效。',

@@ -346,6 +346,8 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'png-gama-fixed-point-readback':['#gamma-bytes'],
+    'dns-soa-serial-rollover-order':['#half-space'],
     'mbtiles-xyz-tms-row-readback':['#zoom-zero'],
     'stripe-payout-report-scope-check':['#missing-payout'],
     'parquet-row-group-count-tieout':['#empty-row-groups','#f-groups'],
