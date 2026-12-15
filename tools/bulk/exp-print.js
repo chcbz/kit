@@ -57,15 +57,10 @@ globalThis.KitPack=(()=>{
    if(!a.has(key))finding(title(right),'',right.firstLine,'side_unplanned','observed side not in approved plan');
   return {batch,approved:a.size,checked,missingSides,findings};
  }
- return [{id:'pdf-page-size-outliers',title:'PDF trim size and rotation outliers',zh:'PDF 裁切页尺寸与旋转异页',
-  desc:'Compare a multi-page trim-size inventory to the requested upright size after page rotation. Uses measurements you enter, not the PDF itself.',
-  zhDesc:'将逐页裁切尺寸按页面旋转换算，再与要求的成品方向和尺寸对比；不读取 PDF。',
-  evidence:['https://github.com/pdfcpu/pdfcpu/issues/809','https://manpages.debian.org/trixie/poppler-utils/pdfinfo.1.en.html'],
-  fields:[['width','Expected displayed trim width (mm)','210','number'],['height','Expected displayed trim height (mm)','297','number'],
-   ['tolerance','Allowed difference per axis (mm)','0.05','number'],['pages','Tab-separated: page, trim_width_mm, trim_height_mm, rotate','page\ttrim_width_mm\ttrim_height_mm\trotate\n1\t210.01\t297\t0\n2\t297\t210.01\t90\n3\t420\t297\t0','area']],
-  run({width,height,tolerance,pages}){
+ const trimEdge={width:'210',height:'297',tolerance:'0.05',pages:'page\ttrim_width_mm\ttrim_height_mm\trotate\n1\t210.05\t297.05\t0'};
+ function trimReview({width,height,tolerance,pages}){
    const w=mm(width,'Expected width'),h=mm(height,'Expected height'),limit=mm(tolerance,'Tolerance',true);
-   const rows=String(pages??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/),seen=new Set(), notes=[];
+   const rows=String(pages??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/),seen=new Set(), notes=[],csv=['page,width_delta_mm,height_delta_mm,outside_tolerance'];
    if(rows.shift()!=='page\ttrim_width_mm\ttrim_height_mm\trotate'||rows.length>2001)fail('Use the sample tab-separated header and at most 2,000 pages.');
    for(const [i,row] of rows.entries()){
     if(!row.trim())continue;
@@ -76,11 +71,26 @@ globalThis.KitPack=(()=>{
     if(!['0','90','180','270','-90','-180','-270'].includes(rotation))fail('Page '+page+': use a quarter-turn rotation in degrees.');
     let a=mm(fields[1],'Page '+page+' width'),b=mm(fields[2],'Page '+page+' height');
     if(Number(rotation)%180!==0)[a,b]=[b,a];
-    if(Math.abs(a-w)>limit||Math.abs(b-h)>limit)notes.push('Page '+page+': '+fmt(a)+' × '+fmt(b)+' mm after rotation');
+    const wide=Math.abs(a-w)>limit,tall=Math.abs(b-h)>limit;
+    if(wide||tall)csv.push([page,fmt(a-w),fmt(b-h),wide&&tall?'both':wide?'width':'height'].join(','));
+    if(wide||tall)notes.push('Page '+page+': '+fmt(a)+' × '+fmt(b)+' mm after rotation');
     seen.add(page);
    }
    if(!seen.size)fail('Enter at least one page.');
-   return ['Pages checked: '+seen.size,'Outliers: '+notes.length,...notes].join('\n');
+   return {csv:csv.join('\r\n')+'\r\n',text:['Pages checked: '+seen.size,'Outliers: '+notes.length,...notes].join('\n')};
+ }
+ return [{id:'pdf-page-size-outliers',title:'PDF trim size and rotation outliers',zh:'PDF 裁切页尺寸与旋转异页',
+  desc:'Compare a multi-page trim-size inventory to the requested upright size after page rotation. Uses measurements you enter, not the PDF itself.',
+  zhDesc:'将逐页裁切尺寸按页面旋转换算，再与要求的成品方向和尺寸对比；不读取 PDF。',
+  evidence:['https://github.com/pdfcpu/pdfcpu/issues/809','https://manpages.debian.org/trixie/poppler-utils/pdfinfo.1.en.html'],
+  fields:[['width','Expected displayed trim width (mm)','210','number'],['height','Expected displayed trim height (mm)','297','number'],
+   ['tolerance','Allowed difference per axis (mm)','0.05','number'],['pages','Tab-separated: page, trim_width_mm, trim_height_mm, rotate','page\ttrim_width_mm\ttrim_height_mm\trotate\n1\t210.01\t297\t0\n2\t297\t210.01\t90\n3\t420\t297\t0','area']],
+  quickDemos:{trimEdge,trimStrict:{...trimEdge,tolerance:'0.049'}},
+  isFictionalRun({pages}){return [trimEdge.pages,this.fields[3][2]].includes(plateSampleText(pages));},
+  validateTsvFile(key,text){trimReview({...trimEdge,pages:text});},
+  holdFailedFileInputs:true,failedFileLabels:{pages:'trim inventory'},
+  reviewCsv(input){return trimReview(input).csv;},
+  run(input){return trimReview(input).text;
   },expected:'Pages checked: 3\nOutliers: 1\nPage 3: 420 × 297 mm after rotation'},
  {id:'poster-seam-artwork-review',title:'Tiled poster seam and artwork clearance review',zh:'拼贴海报接缝与关键图文避让复核',
   desc:'Check supplied final tile seams against lettering or other no-seam zones, allowing an optional safety margin. Does not predict printer seams or generate tiles.',

@@ -767,6 +767,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/catalog-gtin-export-preservation-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/voided-label-credit-followup/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/refund-and-void-credit-handoff.html':'2026-12-15',
+  'https://kit.chcbz.net/tools/pdf-page-size-outliers/':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/zip-unicode-path-name-crc-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/woo-media-attachment-reregistration-review/':'2026-12-07',
