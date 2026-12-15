@@ -443,13 +443,19 @@ globalThis.KitPack=[
    zhDesc:'把 XYZ 瓦片地址翻成 MBTiles 的 zoom、列号与 TMS 行号，可填实读数据库行比较。不访问库，不转换地理坐标。',
    evidence:['https://github.com/mapbox/mbtiles-spec/blob/master/1.3/spec.md#tiles'],
    fields:[f('z','XYZ zoom','11'),f('x','XYZ x column','327'),f('y','XYZ y row','791'),f('readback','Observed TMS row (optional)','791')],
+   quickDemos:{tmsWorld:{z:'0',x:'0',y:'0',readback:'0'},tmsNorth:{z:'1',x:'0',y:'0',readback:'0'}},
+   isFictionalRun(input){
+     return Object.values(this.quickDemos).some(d=>Object.keys(d).every(k=>d[k]===String(input[k]??'').trim()));
+   },
    run({z,x,y,readback}){
      const zoom=whole(z,'Zoom',0n,31n),limit=(1n<<zoom)-1n,col=whole(x,'XYZ column',0n,limit),row=whole(y,'XYZ row',0n,limit);
      const key=limit-row,s=String(readback??'').trim(),obs=s?whole(s,'Observed TMS row',0n,limit):null;
      return 'Expected MBTiles key (zoom, column, row): '+zoom+', '+col+', '+key+'.'+
-       (obs===null?'':obs===key?'\nObserved row matches.':'\nObserved row differs; use the TMS orientation when checking the export.');
+       (obs===null?'':obs===key?'\nObserved row matches.':'\nObserved row differs; use the TMS orientation when checking the export.')+
+       (zoom===0n?'\nAt zoom 0 both orientations use row 0. Test a higher zoom to distinguish them.':'')+
+       '\nSQLite lookup (run separately):\nSELECT COUNT(*) AS matching_tiles FROM tiles WHERE zoom_level = '+zoom+' AND tile_column = '+col+' AND tile_row = '+key+';';
    },
-   expected:'Expected MBTiles key (zoom, column, row): 11, 327, 1256.\nObserved row differs; use the TMS orientation when checking the export.'},
+   expected:'Expected MBTiles key (zoom, column, row): 11, 327, 1256.\nObserved row differs; use the TMS orientation when checking the export.\nSQLite lookup (run separately):\nSELECT COUNT(*) AS matching_tiles FROM tiles WHERE zoom_level = 11 AND tile_column = 327 AND tile_row = 1256;'},
   {id:'mbtiles-zoom-coverage-readback',title:'MBTiles metadata vs stored zoom levels',zh:'MBTiles 缩放元数据与实存层级核对',
    desc:'Compare minzoom, maxzoom and the optional default-view zoom with a complete grouped export of the tiles table. Flag missing levels or extra stored levels before delivery. No upload, database rewrite or tile coverage test.',
    zhDesc:'用 tiles 表的完整分组查询核对 minzoom、maxzoom 和可选默认视图级别，找出空缺或声明范围外的实存层。不上传或改写数据库，不核对空间覆盖。',
