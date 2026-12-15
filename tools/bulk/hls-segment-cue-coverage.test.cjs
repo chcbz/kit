@@ -61,3 +61,34 @@ test('a cue touching the boundary is not a crossing; out-of-side cues are identi
  assert.doesNotMatch(adjacent.run(input),/PRIVATE/);
  assert.throws(()=>adjacent.run({...input,right:'WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:0'}),/not applied here/);
 });
+test('a cue spanning both boundaries may lose only one end',()=>{
+ const {cutStart,cutEnd,intact}=tool.quickDemos;
+ for(const [input,kind] of [[cutStart,'start'],[cutEnd,'end']]){
+   assert.equal(tool.reviewCsv(input),'source_timing_line,segment_timing_line,issue\r\n3,3,clipped_'+kind+'_only\r\n');
+   assert(tool.isFictionalRun(input));
+ }
+ assert.match(tool.run(intact),/Exact matches: 1. Findings: 0/);
+ const both={...cutStart,segment:cutStart.segment.replace('16.000','15.000')};
+ assert.match(tool.reviewCsv(both),/3,3,clipped_at_boundary/);
+ const moved={...cutStart,segment:cutStart.segment.replace('16.000','15.999')};
+ assert.doesNotMatch(tool.reviewCsv(moved),/clipped/);
+});
+test('do not pair ambiguous repeated or empty payloads as clipped',()=>{
+ const {cutStart}=tool.quickDemos;
+ for(const text of ['','   ']){
+   const blank=Object.fromEntries(Object.entries(cutStart).map(([k,v])=>[k,v.replace('Fictional crossing',text)]));
+   assert.match(tool.run(blank),/Findings: 2/);
+ }
+ const both=Object.fromEntries(Object.entries(demo).map(([key,value])=>[key,value.replace('Inside the segment','Across the start')]));
+ assert.match(tool.run(both),/Exact matches: 1. Findings: 2/);
+ assert.doesNotMatch(tool.reviewCsv(both),/clipped/);
+});
+test('33-bit rollover shifts inline times; malformed timestamps stop conversion',()=>{
+ const {wrapExample}=align.quickDemos;
+ assert(align.isFictionalRun(wrapExample));
+ assert.match(align.run(wrapExample),/00:00:10\.501 --> 00:00:11\.501\nA <00:00:11\.001>line/);
+ for(const tag of ['<00:01.00>','<00:01.000','<broken <00:01.000>']){
+   assert.throws(()=>align.run({...anchor,source:anchor.source.replace('<00:01.000>',tag)}),/Invalid inline timestamp at line 6/);
+ }
+ assert.equal(align.run({...anchor,source:anchor.source.split('\n\n')[0]}),'WEBVTT');
+});

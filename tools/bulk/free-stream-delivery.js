@@ -350,12 +350,16 @@ function timedSegment(raw){
 }
 function alignedWebVtt({source,reference,elapsed}){
   const {lines,at,cues,local,pts}=timedSegment(source);
+  if(cues.length){
+    const first=inlineTrackReview(source).findings[0];
+    if(first)throw Error('Invalid inline timestamp at line '+first[1]+', column '+first[2]+': '+inlineTrackMessages[first[3]]+'.');
+  }
   const ref=int(reference,'Reference MPEGTS',ptsModulus-1n),origin=cue(elapsed,'Reference presentation time');
   const forward=(pts-ref+ptsModulus)%ptsModulus;
   const offset=forward>=ptsHalf?forward-ptsModulus:forward;
   const absolute=x=>x<0n?-x:x;
   if(absolute(offset)>withinSixHours)throw Error('The map anchor is more than 6 hours from the reference on its nearest wrap. Use a nearby reference in the same continuous section.');
-  if(offset%90n)throw Error('The anchor offset falls between WebVTT milliseconds. This tool does not round timestamps.');
+  if(offset%90n)throw Error('The anchor offset falls between WebVTT milliseconds ('+offset+' ticks; 90 ticks per ms). This tool does not round timestamps.');
   const convert=(ts,label)=>{
     const ticks=offset+(ts-local)*90n;
     if(absolute(ticks)>withinSixHours)throw Error(label+' is more than 6 hours from the reference.');
@@ -450,15 +454,21 @@ function segmentCoverage({start,end,source,segment}){
     }
     return map;
   };
-  const left=byText(missing),right=byText(extras),clipped=new Set(),findings=[];
+  // A repeated payload remains ambiguous even if an exact match consumed another copy.
+  const left=byText(expected),right=byText(observed),clipped=new Set(),findings=[];
   for(const c of missing){
-    const candidate=right.get(c.payload),crosses=c.start<a||c.end>b;
-    const other=candidate?.[0];
-    if(crosses&&left.get(c.payload).length===1&&candidate?.length===1&&
-        other.start===(c.start<a?a:c.start)&&other.end===(c.end>b?b:c.end)){
-      clipped.add(other);
-      findings.push([c.line,other.line,'clipped_at_boundary']);
-    }else findings.push([c.line,'','missing_full_cue']);
+    const candidates=right.get(c.payload),other=candidates?.[0];
+    if(c.payload.trim()&&left.get(c.payload).length===1&&candidates?.length===1&&!segmentUsed.has(other)){
+      const cutStart=c.start<a&&other.start===a,cutEnd=c.end>b&&other.end===b;
+      if((cutStart||cutEnd)&&(cutStart||other.start===c.start)&&(cutEnd||other.end===c.end)){
+        clipped.add(other);
+        const spansBoth=c.start<a&&c.end>b;
+        const code=spansBoth&&cutStart!==cutEnd?(cutStart?'clipped_start_only':'clipped_end_only'):'clipped_at_boundary';
+        findings.push([c.line,other.line,code]);
+        continue;
+      }
+    }
+    findings.push([c.line,'','missing_full_cue']);
   }
   for(const c of extras)if(!clipped.has(c))findings.push(['',c.line,'extra_or_changed_cue']);
   return {expected:expected.length,matched:segmentUsed.size,findings};
@@ -577,6 +587,16 @@ function layoutReport(raw,file=false){
   if(rows.length>60)messages.push('Only the first 60 findings are shown.');
   return {rows,text:[summary,...messages].join('\n')};
 }
+const wrapExample={
+  reference:'8589934502',elapsed:'00:10.000',
+  source:'WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:0\n\n00:00.500 --> 00:01.500\nA <00:01.000>line'
+};
+const crossingTrack='WEBVTT\n\n00:09.000 --> 00:16.000\nFictional crossing';
+const crossingExamples=Object.fromEntries([
+  ['cutStart',crossingTrack.replace('00:09.000','00:10.000')],
+  ['cutEnd',crossingTrack.replace('00:16.000','00:15.000')],
+  ['intact',crossingTrack]
+].map(([key,segment])=>[key,{start:'00:10.000',end:'00:15.000',source:crossingTrack,segment}]));
 globalThis.KitPack=[
   {id:'hls-webvtt-adjacent-segment-duplicate-review',title:'HLS WebVTT adjacent segment duplicate review',zh:'HLS WebVTT 相邻分片重复字幕复核',
    desc:'Compare two normalized WebVTT segments from one rendition. Separate expected cross-boundary copies from repeated timing and text inside a file, and flag crossings missing from one side and possible split cues.',
@@ -611,6 +631,8 @@ globalThis.KitPack=[
    fields:[f('reference','Known MPEGTS reference (90 kHz ticks)','900000'),f('elapsed','Presentation time of that reference','00:10.000'),
     f('source','Segment WebVTT with explicit X-TIMESTAMP-MAP','WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:900000\n\nintro\n00:00.500 --> 00:01.500 align:start\nA <00:01.000>line','area')],
    offlineInvalid:{key:'source',value:'WEBVTT'},
+   quickDemos:{wrapExample},
+   isFictionalRun({source}){return String(source).replace(/\r\n?/g,'\n').trim()===wrapExample.source;},
    validateVttFile:timedSegment,
    run:alignedWebVtt,
    expected:'WEBVTT\n\nintro\n00:00:10.500 --> 00:00:11.500 align:start\nA <00:00:11.000>line'},
@@ -621,11 +643,15 @@ globalThis.KitPack=[
    fields:[f('start','Segment start on the shared timeline','00:10.000'),f('end','Segment end on the shared timeline','00:15.000'),
     f('source','Normalized source WebVTT','WEBVTT\n\n00:09.000 --> 00:11.000\nAcross the start\n\n00:12.000 --> 00:14.000\nInside the segment\n\n00:15.000 --> 00:16.000\nNext segment','area'),
     f('segment','Normalized delivered segment WebVTT','WEBVTT\n\n00:10.000 --> 00:11.000\nAcross the start\n\n00:12.000 --> 00:14.000\nInside the segment','area')],
+   quickDemos:crossingExamples,
+   isFictionalRun({source}){return String(source).replace(/\r\n?/g,'\n').trim()===crossingTrack;},
    offlineInvalid:{key:'segment',value:'NOT WEBVTT'},
    validateVttFile(raw,key){coverageCues(raw,key==='segment'?'Segment':'Source');},
    run(input){
      const {expected,matched,findings}=segmentCoverage(input);
      const msg={clipped_at_boundary:'source line $a: clipped at the segment boundary (segment line $b).',
+       clipped_start_only:'source line $a: start clipped at the segment boundary; end retained (segment line $b).',
+       clipped_end_only:'source line $a: end clipped at the segment boundary; start retained (segment line $b).',
        missing_full_cue:'source line $a: full cue is missing.',extra_or_changed_cue:'segment line $b: unexpected or altered cue.'};
      return ['Expected overlapping cues: '+expected+'. Exact matches: '+matched+'. Findings: '+findings.length+'.',
        ...findings.slice(0,80).map(([a,b,issue])=>msg[issue].replace('$a',a).replace('$b',b)),
