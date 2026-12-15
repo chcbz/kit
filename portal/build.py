@@ -623,6 +623,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/csv-field-edge-space-roundtrip-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/discount-stack-audit/':'2026-12-15',
   'https://kit.chcbz.net/tools/dns-name-wire-octet-budget/':'2026-12-15',
+  'https://kit.chcbz.net/tools/dns-srv-priority-group-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/docx-section-body-twip-budget/':'2026-12-15',
   'https://kit.chcbz.net/tools/docx-table-grid-width-tieout/':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-toc-fragment-target-review/':'2026-12-15',

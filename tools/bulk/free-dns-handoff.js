@@ -28,6 +28,26 @@ function records(raw,width,label,parse){
   }
   return [...found.values()];
 }
+const mixedSrv='_sip._tcp.example. 300 IN SRV 0 0 0 .\n_sip._tcp.example. 300 IN SRV 10 50 5060 sip.example.';
+function srvRecords(raw){
+  const text=String(raw??'').trim();
+  if(text.length>160000)throw Error('Use at most 160,000 characters.');
+  const width=text.split(/\r?\n/,1)[0].split(/\s+/).length===8?8:4;
+  let owner;
+  return records(text,width,'SRV',cols=>{
+    if(width===8){
+      const [name,ttl,cls,type]=cols;
+      if(!/^in$/i.test(cls)||!/^srv$/i.test(type))throw Error('Use only IN SRV answer rows, without comments or headings.');
+      if(name==='.'||!name.endsWith('.')||!cols[7].endsWith('.'))throw Error('Full rows require absolute owner and target names ending in a dot.');
+      uint(ttl,'TTL in seconds',2147483647);
+      const current=domain(name,'Owner').name;
+      if(owner&&owner!==current)throw Error('Different SRV owners found. Review one service owner per check.');
+      owner=current;
+    }
+    const [p,w,port,t]=cols.slice(-4);
+    return [uint(p,'Priority',65535),uint(w,'Weight',65535),uint(port,'Port',65535),domain(t,'Target').name];
+  });
+}
 const svcNames=['mandatory','alpn','no-default-alpn','port','ipv4hint','ech','ipv6hint'];
 function keys(raw,label){
   const s=String(raw??'').trim();
@@ -88,8 +108,12 @@ globalThis.KitPack=[
    desc:'Group copied SRV rows for one service owner by numeric priority and show the first group to consider. Weight applies only within a group; no random selection, DNS query or reachability test.',
    zhDesc:'把同一服务所有者的 SRV 记录按优先级分组并列出优先考虑的一组。权重只在组内起作用；不随机选取、不解析或探测主机。',
    evidence:[rfc(2782)],fields:[f('rows','Priority weight port absolute-target, one row per line','20 0 443 backup.example.\n10 30 443 east.example.\n10 10 443 west.example.','area')],
+   isFictionalRun({rows}){
+     const clean=s=>String(s).trim().replace(/\s+/g,' ').toLowerCase();
+     return [mixedSrv,...mixedSrv.split('\n'),'0 0 0 .','0 0 0 . 10 50 5060 sip.example.',this.fields[0][2]].some(s=>clean(s)===clean(rows));
+   },
    run({rows}){
-     const set=records(rows,4,'SRV',([p,w,port,t])=>[uint(p,'Priority',65535),uint(w,'Weight',65535),uint(port,'Port',65535),domain(t,'Target').name]);
+     const set=srvRecords(rows);
      if(set.some(([, , ,t])=>t==='.'))return set.length===1?'One distinct SRV record with root target: service explicitly unavailable.':'Root target is mixed with other SRV records. Check the published RRset before selecting a target.';
      const best=Math.min(...set.map(r=>r[0])),group=set.filter(r=>r[0]===best);
      return 'First priority group: '+best+'. Other records: '+(set.length-group.length)+'.\n'+

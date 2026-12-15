@@ -2359,6 +2359,18 @@ test('DNS Null MX is distinct from absence or a root exchange at another prefere
   assert.match(run(id,{rows:'0 .\n00 .'}),/explicit no-mail service/);
   assert.match(run(id,{rows:'10 .'}),/not a valid Null MX/);
 });
+test('SRV full answer rows retain one owner and reject mixed layouts',()=>{
+  const id='dns-srv-priority-group-readback',owner='_sip._tcp.example.';
+  const a=owner+' 300 IN SRV 0 0 0 .',b=owner.toUpperCase()+' 300 in srv 10 50 5060 sip.example.';
+  const check=rows=>run(id,{rows});
+  assert.equal(check(b),check('10 50 5060 sip.example.'));
+  assert.match(check(a+'\n'+b),/mixed/);
+  assert.match(check(a+'\n'+a.replace('300','299')),/explicitly unavailable/);
+  assert.equal(tools.get(id).isFictionalRun({rows:a+'\r\n'+b}),true);
+  assert.throws(()=>check(a+'\n'+b.replace('_TCP','_UDP')),/Different SRV owners/);
+  for(const bad of [b+'\n0 0 0 .','0 0 0 .\n'+b,b.slice(0,-1),b.replace('EXAMPLE.','EXAMPLE'),b.replace('300','-2'),b.replace('300','2147483648'),b.replace(' in ',' ch '),b.replace(' srv ',' mx '),b+' ; comment',Array(501).fill(b).join('\n')])
+    assert.throws(()=>check(bad));
+});
 test('DNS SRV does not pool weights across priorities or resolve a mixed root target',()=>{
   const id='dns-srv-priority-group-readback';
   assert.match(run(id,{rows:'0 0 0 .'}),/explicitly unavailable/);
