@@ -2,10 +2,16 @@
 'use strict';
 const requireThat=(value,message)=>{if(!value)throw new Error(message)};
 const field=(id,label,sample,type='text')=>[id,label,sample,type];
-function inches(value,label){
-  const match=/^(\d{1,4})(?:\.(\d{1,6}))?$/.exec(String(value??'').trim());
-  requireThat(match,label+' must be decimal inches with up to six fractional digits.');
-  return Number(match[1])*1000000+Number((match[2]||'').padEnd(6,'0'));
+// Compare in tenths of a nanometre; no rounding to thousandths of an inch.
+function measure(value,label,stock=false){
+  const m=/^((?:\d{1,4}(?:\.\d{1,6})?|\.\d{1,6}))\s*(in|mm|mils?|")?$/i.exec(String(value??'').trim());
+  requireThat(m,label+' needs decimal inches or mm'+(stock?' or mils':'')+' (up to six fractional digits).');
+  const unit=(m[2]||'in').toLowerCase(),mil=unit.startsWith('mil');
+  requireThat(!mil||stock,'Use mils for thickness only.');
+  const [whole,part='']=m[1].split('.');
+  requireThat(!mil||part.length<=3,'Use up to three decimal places for mils.');
+  const micro=Number(whole)*1000000+Number(part.padEnd(6,'0'));
+  return mil?micro/1000*254:micro*(unit==='mm'?10:254);
 }
 function lines(value,label){
   const text=String(value??'').replace(/^\uFEFF/,'');
@@ -99,16 +105,16 @@ globalThis.KitPack=[
   {id:'usps-postcard-dimension-screen',title:'USPS postcard dimension screen',zh:'美国邮寄明信片尺寸初筛',
     desc:'Screen the length, height, thickness and aspect ratio of one privately printed USPS postcard, not a stamped card or double card. Length is measured parallel to the address as printed. Confirm stock, corners, addressing and postage separately.',
     zhDesc:'核对单张自印明信片的长、高、厚度和长宽比，不适用 USPS 预印邮资卡或双联卡。长度沿地址文字方向，材质、边角及邮资需另核。',
-    evidence:['https://pe.usps.com/text/dmm300/201.htm'],
-    fields:[field('length','Length parallel to address (inches)','7'),field('height','Height (inches)','5'),field('thickness','Thickness of finished card (inches)','0.008')],
+    evidence:['https://pe.usps.com/text/dmm300/201.htm','https://postalpro.usps.com/mailing/mailpiece-design-analyst-mda-customer-service-help-desk'],
+    fields:[field('length','Length parallel to address (bare numbers are inches; 6 or 152.4 mm)','7'),field('height','Height (e.g. 4 or 101.6 mm)','5'),field('thickness','Finished thickness (e.g. .008 in, 0.2032 mm or 8 mil)','0.008')],
     run({length,height,thickness}){
-      const l=inches(length,'Length'),h=inches(height,'Height'),t=inches(thickness,'Thickness');
-      const flags=[],large=l>6000000||h>4250000,minThick=large?9000:7000;
-      if(l<5000000||l>9000000)flags.push('Length: must be 5–9 in.');
-      if(h<3500000||h>6000000)flags.push('Height: must be 3.5–6 in.');
-      if(t<minThick||t>16000)flags.push('Thickness: must be '+(large?'0.009':'0.007')+'–0.016 in for these dimensions.');
+      const l=measure(length,'Length'),h=measure(height,'Height'),t=measure(thickness,'Thickness',true);
+      const flags=[],large=l>6000000*254||h>4250000*254,minThick=large?9000*254:7000*254;
+      if(l<5000000*254||l>9000000*254)flags.push('Length: must be 5–9 in.');
+      if(h<3500000*254||h>6000000*254)flags.push('Height: must be 3.5–6 in.');
+      if(t<minThick||t>16000*254)flags.push('Thickness: must be '+(large?'0.009':'0.007')+'–0.016 in for these dimensions.');
       if(l*10<h*13||l*2>h*5){
-        if(l===5500000&&h===4250000)flags.push('Aspect ratio: confirm the exception for four identical cards cut from one 11 × 8.5 in sheet.');
+        if(l===5500000*254&&h===4250000*254)flags.push('Aspect ratio: confirm the exception for four identical cards cut from one 11 × 8.5 in sheet.');
         else flags.push('Aspect ratio: length ÷ height must be 1.3–2.5.');
       }
       return flags.join('\n')||'Supplied dimensions meet the screened limits. Other mailing requirements were not checked.';
