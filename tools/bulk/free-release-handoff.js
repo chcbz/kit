@@ -94,8 +94,9 @@ globalThis.KitPack=[
    desc:'Expand a final-release Python ~= clause into its lower floor and dotted prefix. Compare the effect of keeping or dropping a trailing zero. Supports normalized final release segments only; no epochs, suffixes, prereleases or package resolution.',
    zhDesc:'把仅含稳定发布段的 Python ~= 子句展开成下限与点号前缀。对照是否省略末尾零造成的匹配范围变化。不做 epoch、后缀、预发布或依赖解析。',
    evidence:[pack+'version-specifiers/#compatible-release'],
-   fields:[f('clause','Compatible-release clause','~= 2.2.0'),f('other','Clause to compare','~= 2.2')],
-   run({clause,other}){
+   fields:[f('clause','Compatible-release clause','~= 2.2.0'),f('other','Clause to compare','~= 2.2'),
+           f('candidate','Candidate final release (optional)','2.3.0')],
+   run({clause,other,candidate}){
      function parse(raw){
        const s=String(raw??'').trim();
        if(s.length>160)throw Error('Use a short normalized final release.');
@@ -105,9 +106,26 @@ globalThis.KitPack=[
      }
      const [a,p]=parse(clause),[b,q]=parse(other);
      const prefix=(p,q)=>p.length<q.length&&p.every((n,i)=>n===q[i]);
+     const value=String(candidate??'').trim();
+     let verdict='';
+     if(value){
+       if(value.length>160||!/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))*$/.test(value))
+         throw Error('Use a normalized numeric final release such as 2.3.0, or leave the candidate blank.');
+       const parts=value.split('.');
+       function check(floor,branch){
+         const lower=floor.split('.');
+         for(let i=0;i<Math.max(parts.length,lower.length);i++){
+           const order=cmp(BigInt(parts[i]??0),BigInt(lower[i]??0));
+           if(order<0)return 'no (below floor)';
+           if(order>0)break;
+         }
+         return branch.every((n,i)=>n===(parts[i]??'0'))?'yes':'no (outside prefix)';
+       }
+       verdict='\nCandidate '+value+' — first: '+check(a,p)+'; second: '+check(b,q)+'.';
+     }
      return 'First: >= '+a+', == '+p.join('.')+'.*\nSecond: >= '+b+', == '+q.join('.')+'.*\n'+
-       (p.join('.')===q.join('.')?'Matching prefixes are the same. Floors may differ.':prefix(q,p)?'First prefix is narrower.':prefix(p,q)?'Second prefix is narrower.':'Prefixes select different release branches.');
-   },expected:'First: >= 2.2.0, == 2.2.*\nSecond: >= 2.2, == 2.*\nFirst prefix is narrower.'},
+       (p.join('.')===q.join('.')?'Matching prefixes are the same. Floors may differ.':prefix(q,p)?'First prefix is narrower.':prefix(p,q)?'Second prefix is narrower.':'Prefixes select different release branches.')+verdict;
+   },expected:'First: >= 2.2.0, == 2.2.*\nSecond: >= 2.2, == 2.*\nFirst prefix is narrower.\nCandidate 2.3.0 — first: no (outside prefix); second: yes.'},
   {id:'python-wheel-filename-tag-match',title:'Python wheel filename tag match',zh:'Python wheel 文件名兼容标签核对',
    desc:'Expand the compressed tags in one wheel filename and compare them with an ordered list of target environment tags. Reports the first exact match. Does not infer the target environment or validate metadata, dependencies or wheel content.',
    zhDesc:'展开单个 wheel 文件名的压缩兼容标签，并与目标环境按优先级给出的标签逐条比对，返回首个精确匹配。不推断环境，不验元数据、依赖或文件内容。',
