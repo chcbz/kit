@@ -95,6 +95,11 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
       <li><a href="docx-table-readback-flattened.docx" download>Download the flattened text</a>: the same nine strings in the same order, but in paragraphs. Search can find everything; there is no editable table.</li>
       <li><a href="docx-table-readback-unpadded.docx" download>Download the table with changed cell text</a>: the three columns survive, but both B2 cells read <code>7</code>. A row and column count alone misses the change.</li>
     </ol>
+    <h3>Did PDF to Word preserve an editable borderless table?</h3>
+    <p>Convert <a href="text-proof-table.pdf" download>the one-page borderless PDF</a> with your own converter. Save the result as <code>exported.docx</code>. Download <a href="check-table-export.py" download>the offline Python check</a> to the same folder. With Python 3.10 or newer, run:</p>
+    <pre style="max-width:100%;overflow:auto" tabindex="0"><code>python3 check-table-export.py exported.docx</code></pre>
+    <p>Try the three controls above in place of <code>exported.docx</code>. The intact table passes (exit 0). The flattened version reports zero tables. The unpadded version flags B3 and C3, the last two cells of the third row. Both require review (exit 1). Exit 2 means the document could not be checked.</p>
+    <p>This test compares the nine expected cell texts by position, joining split text runs within one paragraph. It expects one simple, unmerged Word table, not tabs or positioned paragraphs. Use only trusted local exports of this fixture. The script reports positions without printing cell text. It does not check fonts, rendering, edit permissions or the rest of the document.</p>
     <p>Reopen the delivered file rather than checking only the converter preview. Verify that the table can be edited as cells, then compare each value with the approved source. Do not infer missing zeros in a real handoff; confirm whether the source treats a value as a number or exact text.</p>
   </section>
   <section id="excel-table-readback">
