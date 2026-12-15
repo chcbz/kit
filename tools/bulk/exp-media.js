@@ -79,6 +79,10 @@ globalThis.KitPack=(()=>{
   {time_base:'1/1000',start:0,end:1250},
   {time_base:'1/1000',start:1250,end}
  ]},null,2)});
+ const nestedChapters=end=>({duration:'12',src:JSON.stringify({chapters:[
+  {time_base:'1/1',start:0,end},{time_base:'1/1',start:2,end:3},{time_base:'1/1',start:5,end:6}
+ ]},null,2)});
+ const overlapTrials={nestedLong:nestedChapters(10),nestedShort:nestedChapters(4),nestedTouch:nestedChapters(2)};
  const m4bDemos={detachedMetadata:m4bReadback(3250),finalM4b:m4bReadback(3000)};
  const chapterTimingSignature=src=>chapterRows(src).map(({start,end})=>start.join('/')+':'+end.join('/')).join(',');
  const mixedChapterSample=({duration,src})=>{
@@ -256,8 +260,14 @@ globalThis.KitPack=(()=>{
    zhDesc:'按最终音轨时长检查 ffprobe JSON 的导出章节，标出重叠或超出音轨，不改写媒体。',
    evidence:['https://github.com/itsbryanman/bookbot/pull/10','https://github.com/Borewit/music-metadata/pull/2994','https://ffmpeg.org/ffprobe-all.html'],
    fields:[['duration','Final audio duration, seconds (up to six decimal places)','42.242','number'],['src','Paste ffprobe -show_chapters -of json output',JSON.stringify({chapters:[{time_base:'1/1000',start:0,end:7079},{time_base:'1/1000',start:7079,end:21181},{time_base:'1/1000',start:21060,end:42325}]},null,2),'area']],
-   quickDemos:m4bDemos,
+   quickDemos:{...m4bDemos,...overlapTrials},
    isFictionalRun({duration,src}){
+    if(/^12(?:\.0{1,6})?$/.test(String(duration))){
+     try{
+      const signature=chapterTimingSignature(src);
+      return Object.values(overlapTrials).some(trial=>chapterTimingSignature(trial.src)===signature);
+     }catch{return false;}
+    }
     if(mixedChapterSample({duration,src}))return true;
     if(!/^3(?:\.0{1,6})?$/.test(String(duration)))return false;
     try{return m4bDemoSignatures.has(chapterTimingSignature(src));}catch{return false;}

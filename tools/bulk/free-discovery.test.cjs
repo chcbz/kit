@@ -1315,6 +1315,11 @@ test('JSON Schema string length respects Unicode characters but not grapheme com
 });
 test('JSON Schema multipleOf compares negative and scientific exact decimals without float',()=>{
   const id='json-schema-exact-multipleof-preview';
+  const tool=tools.get(id),{negativeInstance,negativeStep,notDivisible}=tool.quickDemos;
+  for(const demo of Object.values(tool.quickDemos))assert(tool.isFictionalRun(demo));
+  assert.match(tool.run(negativeInstance),/passes/);
+  assert.match(tool.run(notDivisible),/fails/);
+  assert.throws(()=>tool.run(negativeStep),/greater than zero/);
   assert.match(run(id,{value:'-3e-400',step:'1e-400'}),/multipleOf passes/);
   assert.match(run(id,{value:'9007199254740993',step:'2'}),/multipleOf fails/);
   assert.throws(()=>run(id,{step:'-0.1'}),/greater than zero/);

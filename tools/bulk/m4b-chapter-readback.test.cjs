@@ -27,3 +27,13 @@ test('both fixture files stay out of real use counts even when padded or tagged'
  }
  assert.equal(tool.isFictionalRun({duration:'3',src:'not JSON'}),false);
 });
+
+test('earlier chapter can still overlap after its immediate successor ends',()=>{
+ const {nestedLong,nestedShort,nestedTouch}=tool.quickDemos;
+ for(const trial of [nestedLong,nestedShort,nestedTouch])assert(tool.isFictionalRun(trial));
+ assert(!tool.isFictionalRun({...nestedLong,duration:'13'}));
+ assert.match(tool.run(nestedLong),/Findings: 2\nChapter 2: overlaps chapter 1\nChapter 3: overlaps chapter 1$/);
+ assert.match(tool.run(nestedShort),/Findings: 1\nChapter 2: overlaps chapter 1$/);
+ assert.match(tool.run(nestedTouch),/Findings: 0$/);
+ assert.match(tool.reviewCsv(nestedLong),/3,overlap,1,5,6,1,12000000\r\n$/);
+});

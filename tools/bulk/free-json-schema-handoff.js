@@ -227,6 +227,8 @@ globalThis.KitPack=[
    zhDesc:'判断输入数值除以正数 multipleOf 是否为整数。支持小数与科学记数法，不做浮点近似或字符串强制转换。',
    evidence:[validation+'#name-multipleof'],
    fields:[f('value','Instance number as a JSON number literal','0.3'),f('step','Positive multipleOf number','0.1')],
+   quickDemos:{negativeInstance:{value:'-0.75',step:'0.25'},notDivisible:{value:'-0.75',step:'0.2'},negativeStep:{value:'-0.75',step:'-0.25'}},
+   isFictionalRun({value,step}){return Object.values(this.quickDemos).some(x=>x.value===value&&x.step===step);},
    run({value,step}){
      const v=new ExactNumber(value,'Instance number'),s=new ExactNumber(step,'multipleOf');
      if(s.m<=0n)throw Error('multipleOf must be greater than zero.');

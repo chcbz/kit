@@ -31,3 +31,13 @@ test('plain HTTP is a compatibility warning, not an invalid address',()=>{
   assert.match(tool.run({rows}),/Address findings: 0\.\nSeparate HTTP compatibility warnings: 103\./);
   assert.match(tool.reviewCsv({rows}),/outline 103,http\r\n$/);
 });
+
+test('zero extracted feeds is not a checked feed with zero findings',()=>{
+ const empty={rows:'-'},one={rows:'1\tready'};
+ assert.match(tool.run(empty),/checked: 0[\s\S]*No feed outlines detected/);
+ assert.equal(tool.reviewCsv(empty),header+',no_feed_outlines\r\n');
+ assert.match(tool.run(one),/checked: 1\. Address findings: 0/);
+ assert.equal(tool.reviewCsv(one),header);
+ assert(tool.isFictionalRun(empty));
+ assert(!tool.isFictionalRun(one));
+});

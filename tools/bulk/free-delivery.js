@@ -422,18 +422,20 @@ globalThis.KitPack=[
     evidence:['https://opml.org/spec2.opml','https://github.com/AntennaPod/AntennaPod/issues/6896','https://github.com/jubishop/podhaven/pull/835'],
     fields:[field('rows','Extracted outline positions and URL status (no feed addresses)',opmlSample,'area')],
     quickDemos:{opmlBroken:{rows:opmlSample},opmlCorrected:{rows:opmlCorrected},opmlHttp:{rows:opmlHttp}},
-    isFictionalRun({rows}){return [opmlSample,opmlCorrected,opmlHttp].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
+    isFictionalRun({rows}){return ['-',opmlSample,opmlCorrected,opmlHttp].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
     run({rows}){
       const {count,findings}=opmlAddressFindings(rows);
       const http=findings.filter(([,state])=>state==='http').length;
       return ['Feed outlines checked: '+count+'. Address findings: '+(findings.length-http)+'.',
+        ...(!count?['No feed outlines detected. Zero findings does not confirm a subscription was checked. Compare this export with the original subscription list.']:[]),
         ...(http?['Separate HTTP compatibility warnings: '+http+'. Confirm the published HTTPS feed with the provider; do not just change the scheme.']:[]),
         ...findings.slice(0,100).map(([path,state])=>'Outline '+path+': '+opmlAddressLabels[state]),
         ...(findings.length>100?[http?'Showing the first 100 findings and warnings combined. Download the CSV for all positions.':'Showing the first 100 findings. Download the CSV for all positions.']:[]),
         'Positions count outline siblings from 1, including folders. No URLs were fetched.'].join('\n');
     },
     reviewCsv({rows}){
-      const {findings}=opmlAddressFindings(rows);
+      const {count,findings}=opmlAddressFindings(rows);
+      if(!count)return 'outline_position,issue\r\n,no_feed_outlines\r\n';
       // A text prefix keeps the spreadsheet from collapsing outline 1.10 into 1.1.
       return 'outline_position,issue\r\n'+findings.map(([path,state])=>'outline '+path+','+state+'\r\n').join('');
     },
