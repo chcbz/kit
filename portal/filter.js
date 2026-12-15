@@ -209,6 +209,11 @@
   return '';
  }
  function taskPath(q){
+  // Match the SQLite diagnostic and variable-number constants, not all SQL limits.
+  if(q.length<=200&&!/\b(?:postgres(?:ql)?|mysql|mariadb|sql server)\b/.test(q)&&(
+     /\btoo many sql variables\b|\bsqlite (?:limit|max) variable number\b/.test(q)||
+     (/\bsqlite3?\b/.test(q)&&/\binsert batch size\b|批量插入参数上限|变量太多/.test(q))))
+   return 'tools/sqlite-bind-parameter-batch-plan';
   if(q.length<=200){
    if((/\b(?:limited edition|art print edition)\b/.test(q)&&/\b(?:numbering slips?|numbers? pdf|numbered slips?)\b/.test(q))||
       /限量版(?:画)?编号(?:签|打印| *pdf)/.test(q))
