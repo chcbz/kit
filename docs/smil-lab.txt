@@ -1,4 +1,4 @@
-EPUB SMIL Lab 1.0.0 | Kit
+EPUB SMIL Lab (source build) | Kit
 
 Extract the entire ZIP, then open index.html in a recent desktop Chromium
 browser. No server or internet connection is required. The lab contains no
@@ -11,6 +11,11 @@ analytics script. It does not play or modify your book.
    report before moving on. Next unchecked SMIL loads but does not run.
 3. Run the second member. Expect zero findings. The progress indicator
    counts reviewed members, not successful playback tests.
+   Download member summary CSV to compare counts across this EPUB.
+   Manifest positions are not spine order. An unchecked member has blank
+   counts; omitted declarations have no rows. Repeating a check does not
+   add a row. No filenames or paths are exported. Use the individual
+   clip positions report for details before moving to another member.
 4. Open fictional-clip-missing-end.smil separately. Run: zero findings,
    but one unverified boundary. Compare fictional-clip-contiguous.smil.
    The original two findings are in fictional-clip-timing.smil.

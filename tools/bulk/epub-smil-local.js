@@ -8,8 +8,23 @@
   const chooser=el('epub-smil-member'),choiceGroup=el('epub-smil-member-choice');
   const capture=el('f-capture'),run=el('tool-run');
   let source=0,operation=0,book;
-  const checked=new Set(),progress=el('smil-progress'),next=el('smil-next');
+  const summary=el('smil-summary');
+  const checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
+  summary.addEventListener('click',()=>{
+    if(!book||!checked.size)return;
+    const rows=['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries'];
+    for(const [i,member] of book.choices.entries()){
+      const counts=checked.get(String(i));
+      rows.push(member.position+','+(counts?'checked,'+counts.join(','):'unchecked,,,,,,'));
+    }
+    const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');
+    link.download='smil-member-summary.csv';link.href=url;
+    document.body.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  });
   function showProgress(){
+    summary.disabled=!book||!checked.size;
     if(!book){progress.textContent='';next.disabled=true;return;}
     const count=book.choices.length;
     progress.textContent=checked.size+' of '+count+' available members checked in this session.'+
@@ -22,7 +37,10 @@
     if(event.target!==el('tool-form')||!book||!chooser.value||!capture.value||
        run.disabled||el('tool-result').hidden||!el('tool-output').value)return;
     if(!checked.has(chooser.value)){
-      checked.add(chooser.value);
+      // The successful report has validated this projection. Retain counts only.
+      const {clips,checked:pairs,findings,unresolved}=JSON.parse(capture.value);
+      const count=kind=>findings.filter(row=>row[2]===kind).length;
+      checked.set(chooser.value,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved]);
       const item=chooser.selectedOptions[0];
       item.textContent='Checked · '+item.textContent;
     }
