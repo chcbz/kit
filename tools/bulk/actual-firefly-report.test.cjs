@@ -32,3 +32,21 @@ test('Sparse known plan kinds may be zero; ignored data never reappears',()=>{
   assert.match(tool.run({baseline:current,current}),/0 changed[\s\S]*do not establish identical/);
   assert.equal(tool.reviewCsv({baseline:current,current}),'counter_code,direction\r\n');
 });
+test('v0.1.1 warnings are independent of 18 counters and stay out of CSV',()=>{
+ const demo=tool.quickDemos.warningOnly;
+ assert.ok(tool.isFictionalRun(demo));
+ assert.match(tool.run(demo),/0 changed of 18[\s\S]*Reference warnings: none listed[\s\S]*Candidate warnings: WAL companion missing: 1/);
+ const candidate=modify(demo.current,d=>d.warnings.push('Orphan transfer row SECRET: paired row OTHER not found; importing as a regular transaction.', 'private account'));
+ const pair={baseline:demo.baseline,current:candidate};
+ assert.match(tool.run(pair),/orphan transfer: 1; other: 1/);
+ assert.doesNotMatch(tool.run(pair),/SECRET|OTHER|private account/);
+ assert.equal(tool.reviewCsv(pair),'counter_code,direction\r\n');
+ assert.ok(!tool.isFictionalRun(pair));
+});
+test('missing or malformed warning lists are not zero',()=>{
+ for(const warnings of [null,1,'secret',[{secret:1}],['text',null]]){
+  const report=tool.run({baseline,current:modify(current,d=>d.warnings=warnings)});
+  assert.match(report,/Reference warnings: not provided\.\nCandidate warnings: invalid warning list\./);
+  assert.doesNotMatch(report,/secret/);
+ }
+});

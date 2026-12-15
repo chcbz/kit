@@ -11,8 +11,22 @@ const fireflyFixture=(complete)=>JSON.stringify({currency:'USD',dry_run:true,
     starting_balance_rows:2,transfer_rows:5,split_parent_rows:1,split_child_rows:2,dual_role_payees_detected:1},
   planned_transactions:{total:complete?11:10,regular:complete?7:6,transfer:1,self_transfer:2,split:1},
   skipped:{rules:1,schedules:1,zero_budget_limits:1}},null,2);
+const walWarning='SQLite header indicates WAL mode without a companion -wal file;';
+const warningFixture=warnings=>JSON.stringify({...JSON.parse(fireflyFixture(true)),warnings},null,2);
+const warningDemo={baseline:warningFixture([]),current:warningFixture([walWarning+' fictional dry run'])};
+function summarizeWarnings(d){
+ if(!Object.hasOwn(d,'warnings'))return 'not provided';
+ if(!Array.isArray(d.warnings)||!d.warnings.every(w=>typeof w==='string'))return 'invalid warning list';
+ if(!d.warnings.length)return 'none listed';
+ let wal=0,orphan=0;
+ for(const text of d.warnings){
+  if(text.startsWith(walWarning))wal++;
+  else if(text.startsWith('Orphan transfer row '))orphan++;
+ }
+ return 'WAL companion missing: '+wal+'; orphan transfer: '+orphan+'; other: '+(d.warnings.length-wal-orphan);
+}
 function fireflyExample(raw){
-  try{return [true,false].some(mode=>JSON.stringify(JSON.parse(raw))===JSON.stringify(JSON.parse(fireflyFixture(mode))));}
+  try{return [fireflyFixture(true),fireflyFixture(false),...Object.values(warningDemo)].some(example=>JSON.stringify(JSON.parse(raw))===JSON.stringify(JSON.parse(example)));}
   catch{return false;}
 }
 function fireflyDryRun(raw,side){
@@ -34,18 +48,20 @@ function fireflyDryRun(raw,side){
   const source=counts(d.actual_summary,fireflySummary),plan=counts(d.planned_transactions,['total',...fireflyGroups],fireflyGroups);
   if(Object.keys(d.planned_transactions).some(k=>k!=='total'&&!fireflyGroups.includes(k))||plan[0]!==plan.slice(1).reduce((a,b)=>a+b,0n))
     throw Error(side+': group totals disagree or an unsupported planned transaction kind is present.');
-  return {currency:d.currency,counts:[...source,...plan,...counts(d.skipped,fireflySkipped)]};
+  return {currency:d.currency,warnings:summarizeWarnings(d),counts:[...source,...plan,...counts(d.skipped,fireflySkipped)]};
 }
 const fireflyCodes=[...fireflySummary.map(k=>'actual_'+k),...['total',...fireflyGroups].map(k=>'planned_'+k),...fireflySkipped.map(k=>'skipped_'+k)];
 function fireflyCompare({baseline,current}){
   const a=fireflyDryRun(baseline,'Baseline'),b=fireflyDryRun(current,'Candidate');
   if(a.currency!==b.currency)throw Error('Currencies differ. Use dry runs made with the same settings and scope.');
-  return fireflyCodes.flatMap((key,i)=>a.counts[i]===b.counts[i]?[]:[[key,a.counts[i],b.counts[i]]]);
+  const changes=fireflyCodes.flatMap((key,i)=>a.counts[i]===b.counts[i]?[]:[[key,a.counts[i],b.counts[i]]]);
+  return {changes,a:a.warnings,b:b.warnings};
 }
 const fireflyBoundary='Count comparison only. Equal counts do not establish identical transactions, balances, source scope, or a safe migration.';
 function fireflyReport(input){
-  const changes=fireflyCompare(input);
-  return [changes.length+' changed of '+fireflyCodes.length+' report counters.',
+  const {changes,a,b}=fireflyCompare(input);
+  const warnings=['Reference warnings: '+a+'.','Candidate warnings: '+b+'.'];
+  return [changes.length+' changed of '+fireflyCodes.length+' report counters.',...warnings,
     ...changes.map(([k,a,b])=>k+': '+a+' → '+b+' ('+(b>a?'+':'')+(b-a)+').'),fireflyBoundary].join('\n');
 }
 function integer(raw,label,lo=0n,hi=999999999999999999n){
@@ -424,8 +440,9 @@ globalThis.KitPack=[
   {id:'actual-firefly-dry-run-report-compare',title:'Actual-to-Firefly dry-run report comparison',zh:'Actual 到 Firefly 迁移预演报告对照',
    desc:'Compare two saved actual-to-firefly dry-run JSON reports locally. Find changed source rows, planned transaction groups and skipped counters, even when both preflights succeeded.',
    zhDesc:'在本地对照两份 actual-to-firefly 预演 JSON，区分源交易行、计划分组与跳过计数，两次均成功也能发现差异。',
-   evidence:[fireflyRef,'https://github.com/firefly-iii/firefly-iii/discussions/13368#discussioncomment-20175985','https://www.sqlite.org/wal.html','https://www.sqlite.org/backup.html'],
+   evidence:[fireflyRef,'https://github.com/JacobYZ/actual-to-firefly/blob/2dfbdc13d94ff8292eb7876bff89ecbce2973df4/src/actual_to_firefly/migrator.py#L129-L143','https://github.com/firefly-iii/firefly-iii/discussions/13368#discussioncomment-20175985','https://www.sqlite.org/wal.html','https://www.sqlite.org/backup.html'],
    fields:[f('baseline','Reference dry-run report JSON',fireflyFixture(true),'area'),f('current','Candidate dry-run report JSON',fireflyFixture(false),'area')],
+   quickDemos:{warningOnly:warningDemo},
    fireflyDryRunFixtures:[fireflyFixture(true),fireflyFixture(false)],discardPriorOnFile:true,preserveImportedExamplePeers:true,preserveEditedExamplePeers:true,holdFailedFileInputs:true,
    validateJsonFile(key,text){fireflyDryRun(text,key==='baseline'?'Baseline':'Candidate');},
    clearExamplePeersWhen(_key,raw){return Boolean(raw.trim())&&!fireflyExample(raw);},
@@ -434,8 +451,8 @@ globalThis.KitPack=[
    offlineInvalid:{key:'current',value:'{"dry_run":false}'},
    normalizeExample(_k,raw){try{return JSON.stringify(JSON.parse(raw));}catch{return String(raw).trim();}},
    isFictionalRun({baseline,current}){return [baseline,current].every(fireflyExample);},
-   run:fireflyReport,reviewCsv(input){return 'counter_code,direction\r\n'+fireflyCompare(input).map(([k,a,b])=>k+','+(b>a?'increased':'decreased')+'\r\n').join('');},
-   expected:'3 changed of 18 report counters.\nactual_transactions_active_rows: 16 → 15 (-1).\nplanned_total: 11 → 10 (-1).\nplanned_regular: 7 → 6 (-1).\n'+fireflyBoundary},
+   run:fireflyReport,reviewCsv(input){return 'counter_code,direction\r\n'+fireflyCompare(input).changes.map(([k,a,b])=>k+','+(b>a?'increased':'decreased')+'\r\n').join('');},
+   expected:'3 changed of 18 report counters.\nReference warnings: not provided.\nCandidate warnings: not provided.\nactual_transactions_active_rows: 16 → 15 (-1).\nplanned_total: 11 → 10 (-1).\nplanned_regular: 7 → 6 (-1).\n'+fireflyBoundary},
   {id:'sqlite-wal-frame-size-readback',title:'SQLite WAL physical frame size readback',zh:'SQLite WAL 物理帧长度核对',
    desc:'From a measured WAL length and decoded WAL page size, calculate whole physical frame slots and trailing bytes after the 32-byte header. Does not read checksums, salts, commit markers, or claim frames are valid.',
    zhDesc:'按实测 WAL 文件长度和已解码的页大小，算出 32 字节文件头后的完整物理帧槽及尾部余数。不核对校验和、salt、提交标识或帧有效性。',

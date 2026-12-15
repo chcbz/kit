@@ -707,6 +707,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/caption-preflight/utf8/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-15',
   'https://kit.chcbz.net/tools/subtitle-millisecond-rounding-collapse-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/actual-firefly-dry-run-report-compare/':'2026-12-15',
   'https://kit.chcbz.net/tools/webp-animation-frame-disposal-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/webp-riff-padding-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/edition-number-slips/':'2026-12-15',
