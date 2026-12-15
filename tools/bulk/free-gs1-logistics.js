@@ -6,6 +6,19 @@ function decimal(digits,n){
   const s=String(BigInt(digits)).padStart(n+1,'0');
   return n?s.slice(0,-n)+'.'+s.slice(-n):s;
 }
+function pricePerKg(digits,places,net){
+  const [ai,weightDigits]=label(net,6);
+  if(!/^310[0-5]$/.test(ai)||weightDigits.length!==6)
+    throw Error('Use one net kilogram field (3100)–(3105) with six digits, not a gross or shipping weight.');
+  const raw=BigInt(weightDigits);
+  if(raw===0n)throw Error('A price per kg needs a positive net weight.');
+  const scale=BigInt(ai[3]);
+  // Round the exact ratio only once, to four decimal places for comparison.
+  const top=BigInt(digits)*10n**(scale+4n),bottom=raw*10n**BigInt(places);
+  const units=(2n*top+bottom)/(2n*bottom);
+  const amount=top>0n&&units===0n?'less than 0.0001':decimal(units,4);
+  return 'Net weight: '+decimal(weightDigits,Number(scale))+' kg.\nImplied price per kg: '+amount+' (same price units, rounded half up to 4 decimals).';
+}
 function checksum(s){
   let sum=0,w=3;
   for(let i=s.length-2;i>=0;i--){sum+=w*Number(s[i]);w=4-w;}
@@ -29,6 +42,7 @@ globalThis.KitPack=[
    zhDesc:'解读物流标签印出的 (310n) 净重或 (330n) 毛重公斤值。标识末位指定小数位，后接六位数据；比较毛重与净重前先确认对象。',
    evidence:[source],
    fields:[f('weight','One weight text such as (3103)000785','(3303)012345')],
+   isFictionalRun({weight}){return /^\(310[23]\)\s*000650$/.test(String(weight).trim());},
    run({weight}){
      const [ai,s]=label(weight,6);
      if(!/^(310|330)[0-5]$/.test(ai)||s.length!==6)throw Error('Use AI (3100)–(3105) or (3300)–(3305) and six data digits.');
@@ -39,17 +53,25 @@ globalThis.KitPack=[
    desc:'Decode printed (392n) or (393n) variable-measure price data. 393n starts with a three-digit currency code; provide a code to compare if desired. Does not verify the ISO list, tax, or the rest of the barcode.',
    zhDesc:'解读 (392n) 或 (393n) 变量度量价格；393n 先带三位数字币种码，可选比较预期码。不检查 ISO 名录、税项或其他条码。',
    evidence:[source],
-   fields:[f('price','One printed price field','(3932)978001235'),f('wanted','Expected numeric currency code (optional)','840')],
-   run({price,wanted}){
+   fields:[f('price','One printed price field','(3932)978001235'),f('wanted','Expected numeric currency code (optional)','840'),
+     f('net','Same item: net kg field (310n), optional','')],
+   isFictionalRun({price,wanted,net}){
+     return String(price).trim()==='(3932)978001235'&&['840','978',''].includes(String(wanted??'').trim())&&
+       ['','(3103)000650'].includes(String(net??'').trim());
+   },
+   run({price,wanted,net}){
      const [ai,s]=label(price,18),w=String(wanted??'').trim();
      if(!/^39[23]\d$/.test(ai))throw Error('Use AI (3920)–(3929) or (3930)–(3939).');
      if(w&&!/^\d{3}$/.test(w))throw Error('Expected currency must be three digits when provided.');
      const explicit=ai.startsWith('393');
      const currency=explicit?s.slice(0,3):'',digits=explicit?s.slice(3):s;
      if(!digits||digits.length>15)throw Error('A price needs 1–15 digits after any currency code.');
-     return 'Declared price: '+decimal(digits,Number(ai[3]))+'.\n'+
+     const result='Declared price: '+decimal(digits,Number(ai[3]))+'.\n'+
        (currency?'Numeric currency code: '+currency+(w?(w===currency?' (matches expected).':' (differs from '+w+').'):'.'):
          'This AI has no explicit currency field; no currency was inferred.');
+     if(!String(net??'').trim())return result;
+     if(w&&currency!==w)return result+'\nPrice per kg not calculated: expected currency was not confirmed.';
+     return result+'\n'+pricePerKg(digits,ai[3],net);
    },
    expected:'Declared price: 12.35.\nNumeric currency code: 978 (differs from 840).'},
   {id:'gs1-logistic-content-count-pair',title:'GS1 homogeneous case contents and count review',zh:'GS1 同品物流箱内件数核对',
