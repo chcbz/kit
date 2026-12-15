@@ -12,6 +12,10 @@ const terminal=[
 const demo=[header,...terminal.map(r=>r.join('\t'))].join('\n');
 const norm=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
 const variant=value=>/^[1-9][0-9]{0,19}$/.test(value);
+const evidenceId=value=>/^(?:gid:\/\/shopify\/ProductVariant\/)?([1-9][0-9]{0,19})$/.exec(value)?.[1];
+const selection='9007199254740993';
+const captureExample=param=>({capture:header+'\n'+selection+'\t'+root+'?variant='+param+'\tgid://shopify/ProductVariant/'+selection});
+const quickDemos={lastDigit:captureExample('9007199254740992'),sameId:captureExample(selection)};
 function rows(raw){
  const text=norm(raw);
  if(text.length>160000)throw Error('Use at most 160,000 characters.');
@@ -19,16 +23,16 @@ function rows(raw){
  if(lines[0]!==header||lines.length<2||lines.length>1001)throw Error('Use the exact three-column header and 1–1,000 rows.');
  return lines.slice(1).map((line,i)=>{
   const at=i+2,cols=line.split('\t'),[expected,link,observed]=cols;
-  if(cols.length!==3||!variant(expected)||(observed!==''&&!variant(observed)))
-   throw Error('Line '+at+': use a numeric expected variant ID and a numeric or empty observed variant ID.');
+  if(cols.length!==3||!evidenceId(expected)||(observed!==''&&!evidenceId(observed)))
+   throw Error('Line '+at+': use numeric IDs or ProductVariant GIDs; only the observed ID may be blank.');
   let url;
   try{url=new URL(link);}catch{}
   if(!url||!/^https?:\/\/[^/?#]/i.test(link)||url.username||url.password||/[\s\\\x00-\x1f\x7f]/.test(link)||
     !/\/products\/[^/]+\/?$/.test(url.pathname))throw Error('Line '+at+': use a full HTTP(S) Shopify-style product URL without credentials or whitespace.');
-  return {at,expected,observed,variants:url.searchParams.getAll('variant'),options:url.searchParams.has('option_values')};
+  return {at,expected:evidenceId(expected),observed:evidenceId(observed),variants:url.searchParams.getAll('variant'),options:url.searchParams.has('option_values')};
  });
 }
-function run({capture}){
+function run({capture},report=[]){
  const entries=rows(capture),issues=[];
  let matches=0,selectorIssues=0,selectionMismatch=0,noObserved=0;
  for(const {at,expected,observed,variants,options} of entries){
@@ -41,6 +45,7 @@ function run({capture}){
   if(linkIssue){selectorIssues++;codes.push(linkIssue);}
   if(!observed){noObserved++;codes.push('NO_OBSERVED_ID');}
   else if(observed!==expected){selectionMismatch++;codes.push('OBSERVED_ID_DIFFERS');}
+  for(const code of codes)report.push([at,code]);
   if(codes.length)issues.push('Line '+at+': '+codes.join('; ')+'.');else matches++;
  }
  return [`Rows: ${entries.length}; link and observed ID both agree: ${matches}; link issues: ${selectorIssues}; observed ID differs: ${selectionMismatch}; observed ID absent: ${noObserved}.`,
@@ -53,8 +58,14 @@ globalThis.KitPack=[{
  evidence:['https://shopify.dev/docs/storefronts/themes/product-merchandising/variants','https://github.com/telegraphprotocol/bounties/issues/239','https://github.com/Shopify/hydrogen-v1/issues/2282'],
  fields:[['capture','Expected IDs, product URLs and observed IDs',demo,'area']],
  validateTsvFile(_key,raw){rows(raw);},
- isFictionalRun:({capture})=>norm(capture)===demo,
- run,
+ quickDemos,
+ isFictionalRun:({capture})=>norm(capture)===demo||Object.values(quickDemos).some(x=>norm(capture)===x.capture),
+ run(input){return run(input);},
+ reviewCsv(input){
+  const report=[];
+  run(input,report);
+  return ['capture_line,issue',...report.map(row=>row.join(','))].join('\r\n')+'\r\n';
+ },
  expected:'Rows: 7; link and observed ID both agree: 1; link issues: 4; observed ID differs: 2; observed ID absent: 2.\nLine 3: LINK_ID_DIFFERS; OBSERVED_ID_DIFFERS.\nLine 4: OBSERVED_ID_DIFFERS.\nLine 5: REPEATED_VARIANT_PARAMETER.\nLine 6: OPTION_VALUES_ONLY; NO_OBSERVED_ID.\nLine 7: NO_OBSERVED_ID.\nLine 8: MULTIPLE_SELECTOR_TYPES.\nAgreement describes supplied evidence only. No product page was opened, and price, availability and cart behavior were not checked.',
 }];
 })();
