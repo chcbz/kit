@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require(process.argv[2]),origin='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
 const anchors={
+ '/collections/commerce/csv-blank-records-pandas.html':['pandas-anti-nulls'],
  '/collections/commerce/bank-csv-import-checklist.html':['amount-direction-fixture','import-banner-vs-saved'],
  '/collections/commerce/csv-duplicate-header-case.html':['guard','required-csv-headers','pipe-delimited-header','blank-amount-preview','pandas-literal-tsv-header'],
  '/collections/commerce/spreadsheet-export-readback.html':['dbt-seed-identifier-readback','csv-quoted-tab-delimiter','duckdb-parquet-footer-counts','csv-wrong-field-count-after-multiline','chronstream-diagnostic-readback','stream-default-order','sqlite-affinity-csv-identifiers'],
@@ -56,7 +57,7 @@ const anchors={
   await p.goto('about:blank');
  }
  await p.goto(origin+Object.keys(anchors)[0]+'?deny-test');
- await p.goto(origin+Object.keys(anchors)[0]+'#amount-direction-fixture');
+ await p.goto(origin+Object.keys(anchors)[0]+'#'+Object.values(anchors)[0][0]);
  assert.equal(await p.locator('.kit-analytics-frame').count(),0);
  console.log(n+' guide links, false matches, restricted samples and opt-out checked. Collection stubbed.');
  }finally{await browser.close();}
