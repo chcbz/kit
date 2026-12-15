@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>CSV headers match but progress resets: a two-file Python check</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</guid>
+      <pubDate>Tue, 15 Dec 2026 01:17:00 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Both schedules pass the ordered header check. Use csv.reader and a unique key to find two changed progress values, then compare a quoted task name with a six-field row. Includes two fictional downloads.</description>
+    </item>
+    <item>
       <title>Verify a three-supplier CSV merge with Python: 10 rows, four keys</title>
       <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#three-catalog-files</link>
       <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#three-catalog-files</guid>

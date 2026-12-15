@@ -9,7 +9,7 @@
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <link rel="stylesheet" href="/collections/commerce/csv-duplicate-header-case.css">
-<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-header-order1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=csv-task-progress1"></script>
 <main data-kit-id="csv-duplicate-header-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/spreadsheet-export-readback.html">Spreadsheet export readback</a></nav>
   <article>
@@ -65,6 +65,40 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.2.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
     <p>Save the script beside your UTF-8 file and run <code>python3 csv-exact-header-guard.py export.csv</code>. For <code>sku,price,price</code> it exits 1: column 3 repeats column 2. No packages or uploads required. <a href="#pipe-delimited-header">Seeing only one column? Check the delimiter.</a></p>
     <p>Importing into a system that ignores ASCII case? <a href="#normalized-header">Check for columns like Salinity and salinity before import</a>.</p>
+    <h3 id="csv-task-progress">Why did CSV progress reset when the headers still match?</h3>
+    <p>A successful header check says nothing about the values below it. In this fictional schedule, both files have five columns. The second file replaces 60 and 25 with zero. The quoted comma in <code>"Draft, revise"</code> is valid and is not the cause of that change.</p>
+    <ol>
+      <li>Save <a href="fictional-task-original.csv" download>the original CSV</a> and <a href="fictional-task-reset.csv" download>the reset CSV</a> beside the Python script above.</li>
+      <li>Run the ordered check below. It exits 0 because the names and positions match.</li>
+      <li>Run the Python example in the same folder. It flags source records 2 and 3 without printing task names. Use the original file on both sides as a control: no output.</li>
+    </ol>
+    <pre tabindex="0" aria-label="Compare the two schedule headers"><code>python3 csv-exact-header-guard.py fictional-task-reset.csv --ordered-from fictional-task-original.csv</code></pre>
+    <pre tabindex="0" aria-label="Compare schedule progress by unique task" id="task-progress-python"><code>import csv
+
+def read_tasks(path):
+    with open(path, encoding=&quot;utf-8-sig&quot;, newline=&quot;&quot;) as f:
+        rows = csv.reader(f, strict=True)
+        if next(rows, None) != [&quot;task&quot;, &quot;start&quot;, &quot;end&quot;, &quot;days&quot;, &quot;progress&quot;]:
+            raise ValueError(&quot;Unexpected headings&quot;)
+        result = {}
+        for record, row in enumerate(rows, 2):
+            if len(row) != 5:
+                raise ValueError(f&quot;Check field count at record {record}&quot;)
+            task = row[0]
+            if not task.strip() or task in result:
+                raise ValueError(f&quot;Check task key at record {record}&quot;)
+            result[task] = (record, row[4])
+        return result
+
+before = read_tasks(&quot;fictional-task-original.csv&quot;)
+after = read_tasks(&quot;fictional-task-reset.csv&quot;)
+if before.keys() != after.keys():
+    raise ValueError(&quot;Task keys changed&quot;)
+for task, (record, value) in before.items():
+    if after[task][1] != value:
+        print(f&quot;Progress changed: source record {record}&quot;)</code></pre>
+    <p>Here the fictional task names are stable, unique keys. For a real export, use an immutable task ID instead. Row order may change. This compares progress as text (so 60 and 60.0 differ), not dates, durations or the cause of a reset.</p>
+    <p>Seeing six fields instead? <a href="/tools/csv-logical-record-width-review/#quoted-task">Compare the quoted and unquoted task in the browser</a>. Check quoting before comparing values.</p>
     <h3 id="header-parse-error">CSV header error: unclosed quote or a valid line break?</h3>
     <p>With the current standalone script, save these two physical lines as <code>labels.csv</code> and run <code>python3 csv-exact-header-guard.py labels.csv</code>:</p>
     <pre tabindex="0" aria-label="Unfinished CSV heading"><code>sku,"display
