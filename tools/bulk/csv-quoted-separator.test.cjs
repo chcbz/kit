@@ -49,3 +49,20 @@ test('commas in TSV values do not change the chosen delimiter or exported rows',
   }
  }
 });
+test('compare quote-aware widths with raw splitting without reporting valid cells as errors',()=>{
+ const {taskQuoted:q,taskUnquoted:u}=t.quickDemos;
+ assert.ok(t.isFictionalRun(q)&&t.isFictionalRun(u));
+ assert.match(t.run(q),/different width: 0\.[\s\S]*record 2 \(line 2\). Parsed fields: 5; splitting on every separator gives 6/);
+ assert.equal(t.reviewCsv(q).trim().split('\n').length,1);
+ assert.match(t.reviewCsv(u),/2,2,2,5,6,too_many_fields/);
+ assert.doesNotMatch(t.run(u),/splitting/);
+ for(const [delimiter,sep] of [['comma',','],['semicolon',';'],['tab','\t']]){
+  for(const eol of ['\r','\n','\r\n']){
+   const data='\ufeff'+['a,b','"x,y','z",2','"secret,""c"",d",3','4,"e,f"'].join(eol).replaceAll(',',sep);
+   const text=t.run({data,delimiter});
+   assert.match(text,/quoted separators: 2\. First: record 3 \(line 4\). Parsed fields: 2; splitting on every separator gives 4/);
+   assert.doesNotMatch(text,/secret/);
+   assert.throws(()=>t.run({data:data.slice(0,-1),delimiter}),/not closed/);
+  }
+ }
+});

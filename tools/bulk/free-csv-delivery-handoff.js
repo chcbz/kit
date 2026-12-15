@@ -24,7 +24,7 @@ function dialect(raw){
   return {comma:',',semicolon:';',tab:'\t'}[d];
 }
 function records(raw,d=',',capture=false,headerOnly=false,spanColumn=0,preserveBreaks=false,limit=140000,
-                 {recordLimit=5000,trackBlankLines=false,trackSyntaxPosition=false,firstPhysicalLine=1,onBreak}={}){
+                 {recordLimit=5000,trackBlankLines=false,trackSyntaxPosition=false,firstPhysicalLine=1,onBreak,onQuotedSeparator}={}){
   const source=String(raw??'');
   const s=firstPhysicalLine===1?source.replace(/^\ufeff/,''):source;
   if(!s.length||s.length>limit)throw Error('Paste a nonempty CSV excerpt of at most '+limit.toLocaleString('en-US')+' characters.');
@@ -60,7 +60,7 @@ function records(raw,d=',',capture=false,headerOnly=false,spanColumn=0,preserveB
     if(state===2){
       if(x==='"'){if(s[i+1]==='"'){append('"');i++;}else state=3;}
       else if(eol){const crlf=x==='\r'&&s[i+1]==='\n';onBreak?.(crlf?'CRLF':x==='\r'?'CR':'LF',line,rows.length+1,true);append(preserveBreaks?(crlf?'\r\n':x):'\n');if(crlf)i++;line++;lineOffset=i+1;}
-      else append(x);
+      else {if(x===d)onQuotedSeparator?.(rows.length);append(x);}
       continue;
     }
     if(eol){
@@ -144,6 +144,8 @@ function widthAlternatives(data,delimiter){
   return '\nEach record has one field with the selected separator.\n'+hints.join('\n')+
     '\nConfirm the separator with the exporter.\nSelect it and run again to update the exceptions CSV.';
 }
+const quotedTask='task,start,end,days,progress\n"Draft, revise",2027-02-01,2027-02-03,2,60\nPrint,2027-02-04,2027-02-05,1,25';
+const unquotedTask=quotedTask.replaceAll('"','');
 const quotedHeading='"plan; region\ncode",visits,orders\nA,12,3\nB,16,4';
 const quotedMemo='code,memo\n7,"pack; seal;\nlabel; weigh;\nscan; ship;"\n8,done';
 function widthSeparatorHints(data,selected,wanted){
@@ -161,10 +163,13 @@ function widthSeparatorHints(data,selected,wanted){
   return hints;
 }
 function widthReview({data,delimiter,wanted}){
-  const selected=dialect(delimiter);
+  const selected=dialect(delimiter),inside=[];
   let rows;
   try{
-    rows=records(data,selected,false,false,0,false,140000,{trackSyntaxPosition:true});
+    rows=records(data,selected,false,false,0,false,140000,{
+      trackSyntaxPosition:true,
+      onQuotedSeparator(i){inside[i]=(inside[i]||0)+1;}
+    });
   }catch(error){
     // Keep the chosen dialect authoritative. A failed parse never becomes an export.
     if(!error.csvSyntaxPosition)throw error;
@@ -174,7 +179,13 @@ function widthReview({data,delimiter,wanted}){
   }
   const expected=String(wanted??'').trim()?uint(wanted,'Expected fields',1,100000):rows[0].fields;
   const findings=rows.flatMap(({start,end,fields},i)=>fields===expected?[]:[{record:i+1,start,end,fields}]);
-  return {total:rows.length,expected,findings,allSingle:rows.every(row=>row.fields===1)};
+  // A literal split is comparable to a whole record only on one physical line.
+  const affected=rows.flatMap((r,i)=>inside[i]&&r.start===r.end?[i]:[]);
+  const first=affected[0],sample=rows[first];
+  const splitHint=sample?'\nSingle-line records with quoted separators: '+affected.length+
+    '. First: record '+(first+1)+' (line '+sample.start+'). Parsed fields: '+sample.fields+
+    '; splitting on every separator gives '+(sample.fields+inside[first])+'. Use a quote-aware reader.':'';
+  return {total:rows.length,expected,findings,splitHint,allSingle:rows.every(row=>row.fields===1)};
 }
 const lineLocatorChars=1000000, lineLocatorRecords=50000;
 function recordAtPhysicalLine(rows,line){
@@ -2863,16 +2874,18 @@ globalThis.KitPack=[
      if(text.length>140000)throw Error('Use at most 140,000 characters.');
    },
    quickDemos:{
+     taskQuoted:{data:quotedTask,delimiter:'comma',wanted:'5'},
+     taskUnquoted:{data:unquotedTask,delimiter:'comma',wanted:'5'},
      quotedHeading:{data:quotedHeading,delimiter:'comma',wanted:'3'},
      quotedMemo:{data:quotedMemo,delimiter:'comma',wanted:'2'},
      widthComma:{data:oneColumnExercise,delimiter:'comma',wanted:''},
      widthSemicolon:{data:oneColumnExercise,delimiter:'semicolon',wanted:''}
    },
-   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,quotedHeading,quotedMemo,
+   isFictionalRun:({data})=>csvSampleMatch(data,widthExample,oneColumnExercise,quotedHeading,quotedMemo,quotedTask,unquotedTask,
      "sku\tstyle\ttag\nA,one\tblue,red\tprivate\nB,two\tblue,red\tother","sku,name\tstyle,color\ttag\nA,one\tblue,red\tprivate\nB,two\tblue,red\tother",
      'order,notes,units\nA14,"late,\ncustomer called",2\nA15,ready'),
    run(input){
-     const {total,expected,findings,allSingle}=widthReview(input);
+     const {total,expected,findings,allSingle,splitHint}=widthReview(input);
      let hint=allSingle?widthAlternatives(String(input.data),input.delimiter):'';
      if(!allSingle&&total>1){
        const alternatives=widthSeparatorHints(input.data,dialect(input.delimiter),findings.length?input.wanted:expected);
@@ -2885,7 +2898,7 @@ globalThis.KitPack=[
      }
      const notes=findings.map(({record,start,end,fields})=>'Record '+record+' (physical '+
        (start===end?'line '+start:'lines '+start+'–'+end)+'): '+fields+' fields.');
-     return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+hint+
+     return 'Logical records: '+total+'. Expected fields: '+expected+'. Records with different width: '+findings.length+'.'+hint+splitHint+
        (notes.length?'\n'+notes.join('\n'):'');
    },
    reviewCsv(input){
