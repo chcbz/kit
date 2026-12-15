@@ -26,3 +26,15 @@ test('does not equate added or deleted URLs; reports only positions and rejects 
  assert.doesNotMatch(report,/private\.invalid/);
  assert.throws(()=>run(tsv(row('a',''),row('a','')),tsv(row('a',''))),/Before line 3: repeated/);
 });
+
+test('clean builds distinguish lost dates, older dates and absent URLs without echoing targets',()=>{
+ const {rollback,restored}=tool.quickDemos;
+ assert.match(tool.run(rollback),/dates removed: 1; dates added: 0; moved backward: 1/);
+ assert.equal(tool.reviewCsv(rollback),'before_row,after_row,change_code\r\n2,2,lastmod_removed\r\n3,3,lastmod_older\r\n');
+ assert.equal(tool.reviewCsv(restored),'before_row,after_row,change_code\r\n');
+ assert(tool.isFictionalRun(restored));
+ const before=tsv(row('gone',''),row('a',''),row('b','2026-01-01'),row('c','invalid'));
+ const after=tsv(row('b','2026-01-02'),row('a','2026-01-02'),row('c',''),row('new',''));
+ const result=tool.reviewCsv({before,after,unchanged:'https://private.invalid/b'});
+ assert.equal(result.split('\r\n').slice(1).join('|'),'2,,url_removed|4,2,lastmod_advanced|4,2,changed_on_unchanged_page|3,3,lastmod_added|5,4,not_comparable|,5,url_added|');
+});

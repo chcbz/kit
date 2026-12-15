@@ -128,6 +128,8 @@ On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the s
 
 To check public search delivery without signing in, run `node ops/check-search-public-serve.cjs`. It compares a small set of live pages, robots.txt, and the sitemap across ordinary and search crawler User-Agent headers. This does not check actual crawler visits, indexing, or rankings.
 
+[Case study: how a clean build lost or rolled back 117 lastmod values without losing a URL](docs/sitemap-clean-rebuild.md).
+
 Every build checks that a fresh sitemap and an incremental one agree on URLs,
 editorial dates and image references. To run just this check after building,
 use `python3.11 ops/check-sitemap-rebuild.py`. Record material changes in

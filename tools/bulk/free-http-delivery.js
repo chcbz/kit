@@ -597,7 +597,13 @@ function readLastmodSitemap(xml){
  readLastmodRows(out,'Sitemap extract');
  return out;
 }
-function reviewLastmod({before,after,unchanged}){
+const rebuildDates=(a,b)=>[lastmodHeader,'https://snapshot.example/one\t'+a,'https://snapshot.example/two\t'+b,'https://snapshot.example/three\t2026-12-10'].join('\n');
+const publishedDates=rebuildDates('2026-12-14','2026-12-15');
+const rebuildTrials={
+ rollback:{before:publishedDates,after:rebuildDates('','2026-12-07'),unchanged:''},
+ restored:{before:publishedDates,after:publishedDates,unchanged:''}
+};
+function reviewLastmod({before,after,unchanged},changes=[]){
  const old=readLastmodRows(before,'Before'),next=readLastmodRows(after,'After'),same=new Set();
  const notes=String(unchanged??'');
  if(notes.length>160000||notes.split(/\r?\n/).length>2001)throw Error('Use up to 2,000 independently verified unchanged URLs.');
@@ -609,23 +615,33 @@ function reviewLastmod({before,after,unchanged}){
  }
  let shared=0,changed=0,unverified=0,unchangedChanged=0,advanced=0,absentBoth=0;
  const findings=[],newValues=new Set();
+ let lost=0,gained=0,older=0;
+ for(const [key,a] of old)if(!next.has(key))changes.push([a.line,'','url_removed']);
  for(const [key,b] of next){
   const a=old.get(key);
-  if(!a)continue;
+  if(!a){changes.push(['',b.line,'url_added']);continue;}
+  const record=code=>changes.push([a.line,b.line,code]);
   shared++;
   const label='Before line '+a.line+' / after line '+b.line+': ';
   if(!a.value&&!b.value){absentBoth++;continue;}
   const first=parseSitemapLastmod(a.value),last=parseSitemapLastmod(b.value);
-  if(!first||!last||first.kind!==last.kind){unverified++;findings.push(label+'missing, unsupported or different-precision lastmod; change direction not verified.');continue;}
+  if(!first||!last||first.kind!==last.kind){
+   unverified++;
+   if(first&&!b.value){lost++;record('lastmod_removed');findings.push(label+'lastmod removed; URL still present.');}
+   else if(!a.value&&last){gained++;record('lastmod_added');findings.push(label+'lastmod added to an existing URL.');}
+   else {record('not_comparable');findings.push(label+'unsupported or different-precision lastmod; change direction not verified.');}
+   continue;
+  }
   if(first.value===last.value)continue;
   changed++;
-  if(last.value>first.value)advanced++;
-  else findings.push(label+'lastmod moved backward.');
+  if(last.value>first.value){advanced++;record('lastmod_advanced');}
+  else {older++;record('lastmod_older');findings.push(label+'lastmod moved backward.');}
   newValues.add(last.kind+':'+last.value);
-  if(same.has(key)){unchangedChanged++;findings.push(label+'lastmod changed on a URL supplied as content-unchanged.');}
+  if(same.has(key)){unchangedChanged++;record('changed_on_unchanged_page');findings.push(label+'lastmod changed on a URL supplied as content-unchanged.');}
  }
  const out=['Shared URLs: '+shared+'; changed comparable dates: '+changed+'; not comparable: '+unverified+'; changed despite unchanged evidence: '+unchangedChanged+'.',
   'Before-only URLs: '+(old.size-shared)+'; after-only URLs: '+(next.size-shared)+'.'];
+ if(lost||gained||older)out.push('Shared URLs: dates removed: '+lost+'; dates added: '+gained+'; moved backward: '+older+'.');
  if(absentBoth)out.push('Shared URLs without lastmod in either snapshot: '+absentBoth+'.');
  if(advanced>=3&&advanced===shared&&newValues.size===1)
   out.push('Every shared URL advanced to one lastmod value. Check for a deploy timestamp; uniform dates alone are not proof.');
@@ -1053,7 +1069,13 @@ globalThis.KitPack=[
    clearExamplePeersWhen(key,value){return this.normalizeExample(key,value)!==this.normalizeExample(key,lastmodExample[key]);},
    preserveEditedExamplePeers:true,
    examplePeerNotice:'Untouched fictional fields were cleared. Use two captured versions of the same sitemap.',
-   run:reviewLastmod,
+   quickDemos:rebuildTrials,
+   isFictionalRun(values){return Object.values(rebuildTrials).some(x=>Object.keys(x).every(k=>this.normalizeExample(k,values[k])===x[k]));},
+   run:values=>reviewLastmod(values),
+   reviewCsv(values){
+    const changes=[];reviewLastmod(values,changes);
+    return ['before_row,after_row,change_code',...changes.map(row=>row.join(','))].join('\r\n')+'\r\n';
+   },
    expected:'Shared URLs: 3; changed comparable dates: 3; not comparable: 0; changed despite unchanged evidence: 2.\nBefore-only URLs: 0; after-only URLs: 0.\nEvery shared URL advanced to one lastmod value. Check for a deploy timestamp; uniform dates alone are not proof.\nBefore line 2 / after line 2: lastmod changed on a URL supplied as content-unchanged.\nBefore line 3 / after line 3: lastmod changed on a URL supplied as content-unchanged.\nCompares saved snapshots only. Change significance and index behavior are not inferred.'},
   {id:'sitemap-hreflang-return-link-check',title:'Sitemap Hreflang Return Link Checker',zh:'Sitemap hreflang 双向回链检查',
    desc:'Open a saved multilingual sitemap to find missing hreflang return links, missing self-references, and alternate targets not included in the capture.',
