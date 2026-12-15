@@ -1493,6 +1493,15 @@ function blankRecordAudit({data,delimiter='comma',header='yes'}){
   return {count:all.length-skip,counts,findings};
 }
 const headerExample='order_id,"Product, title",price,"price",';
+const rHeaders=(data,observed)=>({data,observed,delimiter:'comma',matching:'exact',observedDelimiter:'source'});
+const rAmountSource='sku,Amount,Amount,Amount.1';
+const rAmountOutput='sku,Amount,Amount.2,Amount.1';
+const rRepairs={
+  rAmount:rHeaders(rAmountSource,rAmountOutput),
+  rLiteral:rHeaders(rAmountSource,rAmountSource),
+  rBase:rHeaders('x,x','x,x.1'),
+  rReadr:rHeaders('x,x','x...1,x...2')
+};
 const oneHotRaw='sales_us_east,sales_west,sales_us_east,sales_us_west';
 const oneHotReload='sales_us_east,sales_west,sales_us_east.1,sales_us_west';
 const oneHotControl='region_us_east,region_west,office_east,office_west';
@@ -2493,6 +2502,7 @@ globalThis.KitPack=[
    importerHeaderExample,wordRunHeader,
    excelDirectiveExample:'sep=;\nItem;Item',
    quickDemos:{
+     ...rRepairs,
      oneHot:{data:oneHotRaw,delimiter:'comma',matching:'exact',observed:oneHotReload,observedDelimiter:'source'},
      oneHotSafe:{data:oneHotControl,delimiter:'comma',matching:'exact',observed:oneHotControl,observedDelimiter:'source'},
      importer:{data:headerExample,delimiter:'comma',matching:'exact',observed:importerHeaderExample},
@@ -2501,6 +2511,9 @@ globalThis.KitPack=[
      wordRun:{data:wordRunHeader,delimiter:'comma',matching:'word-run-underscore',observed:''}},
    reportTsvHeader,reportTsvExample,
    isFictionalRun:({data,delimiter,observed,observedDelimiter})=>
+     (delimiter==='comma'&&importerHeaderMode({delimiter,observedDelimiter})==='comma'&&
+       (Object.values(rRepairs).some(pair=>csvSampleMatch(data,pair.data)&&csvSampleMatch(observed,pair.observed))||
+        (csvSampleMatch(data,rAmountSource)&&csvSampleMatch(observed,'"sku","Amount","Amount.2","Amount.1"'))))||
      (delimiter==='comma'&&csvSampleMatch(data,oneHotRaw,oneHotControl)&&
       (!observed?.trim()||csvSampleMatch(observed,oneHotReload,oneHotControl)))||
      csvSampleMatch(data,'sku|price|price','sku|price|sale_price','sku|"price|USD"|sale_price')||(delimiter==='excel-semicolon'&&csvSampleMatch(data,'sep=;\nItem;Item','sep=;\nItem;Item\nbox;case'))||

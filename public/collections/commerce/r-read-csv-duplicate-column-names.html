@@ -29,8 +29,9 @@
     <article>
       <header>
         <h1>Why R read.csv renames duplicate column names</h1>
-        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time> · Updated <time datetime="2026-12-13">December 13, 2026</time></p>
+        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time> · Updated <time datetime="2026-12-15">December 15, 2026</time></p>
         <p>If a CSV contains <code>Amount,Amount,Amount.1</code>, base R can import those three columns as <code>Amount,Amount.2,Amount.1</code>. The suffix is not a column number. Both original amounts survive the import, but a lookup by name can still choose the wrong column for your report.</p>
+        <p><a href="/tools/csv-import-header-collision-review/#r-name-repair">Compare all four example headers in your browser</a> without typing them. The checker compares fixed results; the R code below verifies the values.</p>
       </header>
       <section aria-labelledby="reproduce">
         <h2 id="reproduce">Reproduce it in base R</h2>
@@ -70,7 +71,7 @@ names(read.csv(text = tiny))
 # Requires the readr package:
 names(readr::read_csv(I(tiny), show_col_types = FALSE))
 # "x...1" "x...2"</code></pre>
-        <p>One duplicate does not necessarily mean one changed name. Comparing against the original, expect one changed position in base R and two in readr. Neither result implies a dropped value.</p>
+        <p>One duplicate does not necessarily mean one changed name. Comparing against the original, expect one changed position in base R and two in readr. Neither result implies a dropped value. <a href="/tools/csv-import-header-collision-review/#r-name-repair">Try the two x,x cases and export the changed positions</a>.</p>
       </section>
       <section aria-labelledby="header-only">
         <h2 id="header-only">Copy just the imported header from R</h2>
