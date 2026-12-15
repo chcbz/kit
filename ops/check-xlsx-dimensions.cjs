@@ -20,19 +20,19 @@ const {chromium}=require(process.argv[2]||'playwright');
   assert.match(await p.title(),/openpyxl reads only A1/);
   await p.context().setOffline(true);
   await p.evaluate(()=>{window.runs=0;document.addEventListener('kit:real-tool-run',()=>window.runs++,true)});
-  for(const [demo,message] of [['dimShort','Outside dimension: C1, B3.'],['dimFull','All listed cells fit']]){
+  for(const [demo,message] of [['dimShort','Outside dimension: C1, B3.'],['dimFull','All listed cells fit'],['dimReverse','C1 before A1']]){
    await p.click('[data-kit-demo='+demo+']');
    const value=await p.inputValue('#tool-output');
    assert(value.includes(message),value);
-   assert(value.endsWith('Bounding range of listed cells only: A1:C3.'));
+   assert(value.includes('Bounding range of listed cells only: A1:C3.'));
    assert(await p.evaluate(()=>window.runs===0&&document.documentElement.scrollWidth<=innerWidth));
   }
-  await p.fill('#f-observed','Z1,AA2,XFD1048576,z1');
+  await p.fill('#f-observed','Z1,z1,AA2,XFD1048576');
   await p.click('#tool-run');
   const output=await p.inputValue('#tool-output');
   assert.match(output,/distinct cells: 3/);
   assert(output.endsWith('Z1:XFD1048576.'),output);
   assert.equal(await p.evaluate(()=>window.runs),1);
-  console.log('320px: range link, both offline samples, duplicate and max-grid address passed.');
+  console.log('320px: range link, three offline samples, duplicate and max-grid address passed.');
  }finally{await browser.close()}
 })();

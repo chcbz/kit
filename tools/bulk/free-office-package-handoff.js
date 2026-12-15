@@ -233,9 +233,9 @@ globalThis.KitPack=[
    zhDesc:'按可选 dimension ref 查出复制的工作表单元格哪些超出范围。带格式单元格也可能算作已用，命中不证明范围最紧或清单完整。',
    evidence:[learn('spreadsheet.sheetdimension'),'https://support.microsoft.com/en-us/office/excel-specifications-and-limits-1672b34d-7043-467e-8e27-269d656771c3'],
    fields:[f('ref','Worksheet dimension ref (A1 or A1:Z99)','A1:D12'),f('observed','Observed plain A1 references, comma-separated','A1,D12,E8,C13')],
-   quickDemos:{dimShort:{ref:'A1:A1',observed:'A1,C1,B3'},dimFull:{ref:'A1:C3',observed:'A1,C1,B3'}},
+   quickDemos:{dimShort:{ref:'A1:A1',observed:'A1,C1,B3'},dimFull:{ref:'A1:C3',observed:'A1,C1,B3'},dimReverse:{ref:'A1:C3',observed:'C1,A1,B3'}},
    isFictionalRun:({ref,observed})=>['A1:A1','A1:C3'].includes(String(ref).trim().toUpperCase())&&
-     String(observed).replace(/\s/g,'').toUpperCase()==='A1,C1,B3',
+     ['A1,C1,B3','C1,A1,B3'].includes(String(observed).replace(/\s/g,'').toUpperCase()),
    run({ref,observed}){
      const a=String(ref??'').trim().split(':').map(cell);
      if(a.length>2)throw Error('Supply a single cell or one rectangular A1 range.');
@@ -243,7 +243,13 @@ globalThis.KitPack=[
      if(p.row>q.row||p.col>q.col)throw Error('The first reference must be the top-left corner.');
      const input=String(observed??'').split(',');
      if(input.length>2000)throw Error('Use up to 2,000 observed cells.');
-     const items=Array.from(new Map(input.map(x=>{const c=cell(x);return [c.ref,c];})).values());
+     const cells=input.map(cell),lastInRow=new Map(),reversals=[];
+     for(const c of cells){
+       const prior=lastInRow.get(c.row);
+       if(prior&&prior.col>c.col)reversals.push(prior.ref+' before '+c.ref);
+       lastInRow.set(c.row,c);
+     }
+     const items=Array.from(new Map(cells.map(c=>[c.ref,c])).values());
      const bad=items.filter(c=>c.col<p.col||c.col>q.col||c.row<p.row||c.row>q.row);
      const cols=items.map(c=>c.col),rows=items.map(c=>c.row);
      function address(col,row){
@@ -254,7 +260,8 @@ globalThis.KitPack=[
      const first=address(Math.min(...cols),Math.min(...rows)),last=address(Math.max(...cols),Math.max(...rows));
      return 'Dimension covers '+(q.col-p.col+1)+' columns × '+(q.row-p.row+1)+' rows.\nObserved distinct cells: '+items.length+'.\n'+
        (bad.length?'Outside dimension: '+bad.map(c=>c.ref).join(', ')+'.':'All listed cells fit inside the dimension.')+
-       '\nBounding range of listed cells only: '+first+':'+last+'.';
+       '\nBounding range of listed cells only: '+first+':'+last+'.'+
+       (reversals.length?'\nColumn order reversals: '+reversals.length+' (first: '+reversals[0]+'). If copied in XML order, check the row before resetting dimensions.':'');
    },expected:'Dimension covers 4 columns × 12 rows.\nObserved distinct cells: 4.\nOutside dimension: E8, C13.\nBounding range of listed cells only: A1:E13.'},
   {id:'docx-section-body-twip-budget',title:'DOCX section body twip budget',zh:'DOCX 节页面正文缇宽高预算',
    desc:'Subtract four nonnegative base margins from the stored page dimensions. Report a base rectangle in twips and mm, ignoring headers, footers, gutters, mirrored pages and section layout.',
