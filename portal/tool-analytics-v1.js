@@ -613,6 +613,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'pcb-bom-placement-designator-check',
     'shot-handle-pull',
     'odoo-external-id-model-scope-review',
     'openexr-display-data-window-check','openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
