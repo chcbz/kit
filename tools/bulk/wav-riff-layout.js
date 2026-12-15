@@ -27,7 +27,14 @@
    if(++walked>1024){add('walk_capped');break;}
    if(at+8>boundary){add('short_chunk_header');break;}
    const chunk=await bytes(at,8),kind=chunk.getUint32(0),n=chunk.getUint32(4,true),start=at+8,data=kind===0x64617461;
+   // Header-only mode does not inspect format payloads. Report when a
+   // conventional 16-byte PCM header would cross its own declared extent.
+   if(!pcm&&kind===0x666d7420){
+    if(++fmtCount>1)add('duplicate_fmt');
+    if(n<16)add('short_fmt');
+   }
    if(data){
+    if(!pcm&&!fmtCount)add('data_before_fmt');
     if(seenData){add('duplicate_data');result.data=result.available=null;break;}
     seenData=true;
     if(n!==slot){result.data=n;result.available=Math.min(n,boundary-start);}

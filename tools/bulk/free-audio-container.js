@@ -162,12 +162,21 @@ function millis(samples,rate){
   const n=(2n*samples*1000n+rate)/(2n*rate);
   return n/1000n+'.'+String(n%1000n).padStart(3,'0');
 }
-const wavExtentLabels={riff_size_placeholder:'RIFF size is 0xFFFFFFFF; final form length is unknown.',riff_header_too_short:'RIFF declares less than the WAVE form type.',
+const wavExtentLabels={
+ short_fmt:'The fmt chunk declares fewer than 16 bytes. Do not read a 16-byte PCM header across the chunk boundary.',
+ duplicate_fmt:'Multiple top-level fmt chunks. The intended format is ambiguous.',
+ data_before_fmt:'No fmt chunk was found before data. Do not assume a standard PCM layout.',
+ riff_size_placeholder:'RIFF size is 0xFFFFFFFF; final form length is unknown.',riff_header_too_short:'RIFF declares less than the WAVE form type.',
  riff_extends_past_file:'RIFF end is past physical EOF.',trailing_outside_riff:'Physical bytes follow the declared RIFF end; they are not counted as audio.',
  short_chunk_header:'A complete next chunk header is not available inside both boundaries.',chunk_size_placeholder:'A non-data chunk has a placeholder length; cannot continue the walk.',
  data_size_placeholder:'The data length is 0xFFFFFFFF; audio length is unknown.',chunk_crosses_riff:'A declared chunk payload crosses the RIFF boundary.',
  chunk_crosses_eof:'A declared chunk payload extends past physical EOF.',missing_chunk_pad:'An odd-length chunk has no pad position within both boundaries.',
  duplicate_data:'Multiple top-level data chunks; this single-data check is inconclusive.',missing_data:'No top-level data chunk was found before the walk stopped.',walk_capped:'Stopped after 1,024 top-level chunks.'};
+const wavHeaderCases={
+ 'fictional-header-control.wav':{physical:48,riffEnd:48,data:4,available:4,flags:[]},
+ 'fictional-header-overrun.wav':{physical:48,riffEnd:48,data:16,available:4,flags:['chunk_crosses_riff','chunk_crosses_eof']},
+ 'fictional-header-short.wav':{physical:44,riffEnd:44,data:4,available:4,flags:['short_fmt']}
+};
 const wavExample={physical:61,riffEnd:62,data:6,available:5,flags:['riff_extends_past_file','chunk_crosses_eof']};
 const wavControl={physical:62,riffEnd:62,data:6,available:6,flags:[]};
 const padExamples={
@@ -198,7 +207,7 @@ globalThis.KitPack=[
    quickDemos:Object.fromEntries(Object.entries({...padExamples,...streamExamples}).map(([key,result])=>[key,{capture:JSON.stringify({...result,example:true})}])),
    async readLocal(file,canceled){
     const {result}=await globalThis.KitWavRiff.read(file,canceled);
-    const known={...Object.fromEntries(Object.entries(streamExamples).map(([key,result])=>['fictional-stream-'+key+'.wav',result])),'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl,...Object.fromEntries(Object.entries(padExamples).map(([key,result])=>['fictional-pad-'+key+'.wav',result]))};
+    const known={...wavHeaderCases,...Object.fromEntries(Object.entries(streamExamples).map(([key,result])=>['fictional-stream-'+key+'.wav',result])),'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl,...Object.fromEntries(Object.entries(padExamples).map(([key,result])=>['fictional-pad-'+key+'.wav',result]))};
     return JSON.stringify({...result,example:Object.hasOwn(known,file.name)&&JSON.stringify(result)===JSON.stringify(known[file.name])});
    },
    isFictionalRun({capture}){try{return wavCapture(capture).example===true;}catch{return false;}},

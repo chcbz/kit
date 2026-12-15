@@ -44,4 +44,11 @@ function streamCases(){
  return {piped:wave([fmt,chunk('data',data,0xffffffff)],0xffffffff),
    finalized,cut:finalized.subarray(0,-2)};
 }
-module.exports={streamCases,padCases,wave,chunk,pcm,sample,speakerSample,bwfSample};
+function headerCases(){
+ const fmt=streamCases().finalized.subarray(12,36),samples=Buffer.alloc(4);
+ const control=wave([fmt,chunk('data',samples)]);
+ const overrun=Buffer.from(control);overrun.writeUInt32LE(16,40);
+ const short=wave([chunk('fmt ',fmt.subarray(8,20)),chunk('data',samples)]);
+ return {control,overrun,short};
+}
+module.exports={headerCases,streamCases,padCases,wave,chunk,pcm,sample,speakerSample,bwfSample};

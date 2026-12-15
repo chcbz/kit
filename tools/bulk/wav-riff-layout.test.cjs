@@ -37,3 +37,27 @@ test('refuses duplicate data, unsupported RF64, and stale reads',async()=>{
  assert.equal((await read(input(wave([pcm({tag:65534}),z])),()=>false,true)).format,null);
  assert.equal((await read(input(wave([z,pcm()])),()=>false,true)).format,null);
 });
+test('RIFF size alone cannot detect a data overrun or a short fmt payload',async()=>{
+ const cases=require('../../ops/wav-riff-fixture.cjs').headerCases();
+ assert.deepEqual([...cases.control.keys()].filter(i=>cases.control[i]!==cases.overrun[i]),[40]);
+ for(const [key,b] of Object.entries(cases)){
+  const parts=[],file={size:b.length,name:'fictional-header-'+key+'.wav',slice(a,z){
+   parts.push([a,z]);return input(b.subarray(a,z));
+  }};
+  const capture=await tool.readLocal(file);
+  assert.deepEqual(parts,[[0,12],[12,20],[b.length-12,b.length-4]]);
+  assert.equal(b.readUInt32LE(4)+8,b.length);
+  assert(tool.isFictionalRun({capture}));
+  const report=tool.run({capture});
+  assert.match(report,key==='short'?/fewer than 16/:key==='overrun'?/shortfall within the checked boundaries: 12 bytes/:/No supported size/);
+  if(key==='short')assert.equal((await read(input(b),()=>false,true)).format,null);
+ }
+});
+test('report missing or repeated format headers only in header mode',async()=>{
+ const z=chunk('data',Buffer.alloc(2));
+ for(const [items,flag] of [[[z],'data_before_fmt'],[[z,pcm()],'data_before_fmt'],[[pcm(),pcm(),z],'duplicate_fmt']]){
+  const file=input(wave(items));
+  assert.deepEqual((await read(file)).result.flags,[flag]);
+  assert.equal((await read(file,()=>false,true)).format,null);
+ }
+});
