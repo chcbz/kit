@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>JSON Feed release checks: authors and a looping next_url · Kit</title>
-  <meta name="description" content="Use fictional JSON Feed samples to distinguish legacy author conflicts, missing pagination snapshots, and real loops before a publisher migration.">
+  <meta name="description" content="Use fictional JSON Feed samples to distinguish author conflicts, pagination loops, missing item bodies and invalid audio attachment metadata before a publisher migration.">
   <!-- Kit guide share -->
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Kit">
@@ -40,6 +40,23 @@
         <h2>2. Separate a loop from missing evidence</h2>
         <p><a href="/tools/json-feed-pagination-next-url-loop/#example">Open the pagination example and select Run</a>. <code>/feed</code> points to <code>/page2</code>, which points back to <code>/feed</code>. The tool reports a loop after two supplied pages. Remove the second page entry and rerun: the tool now reports a missing supplied page, not a loop. Restore it and remove its <code>next_url</code> to see a normal end.</p>
         <p>To repeat the check with sanitized material, use the actual retrieval URL for each page and place the copied JSON object in its <code>feed</code> field. If you already have a link inventory, use <code>next_url</code> directly instead. Use absolute HTTP(S) pagination URLs. A clean result does not prove that caches, redirects or real readers will follow the same chain.</p>
+      </section>
+      <section id="audio-attachment">
+        <h2>3. The episode has a player but no description</h2>
+        <p>Copy this fictional excerpt into both checks. It omits the feed header so you can focus on the two items.</p>
+        <pre><code>{
+  "items": [
+    {"id":"1", "content_text":"News"},
+    {"id":"2", "summary":"Interview",
+     "attachments":[{
+       "url":"https://a.example/2.mp3",
+       "mime_type":"audio/mpeg",
+       "duration_in_seconds":-1
+     }]}
+  ]
+}</code></pre>
+        <p><a href="/tools/json-feed-item-body-coverage/#input-heading">Check the item bodies</a>. Item 2 has a summary, but neither <code>content_text</code> nor <code>content_html</code>. An attachment does not replace the body. Add the actual episode notes as <code>content_text</code> and check again.</p>
+        <p><a href="/tools/json-feed-attachment-metadata-review/#input-heading">Check the audio metadata</a> with the same excerpt. Item 1 has no attachment, which is allowed. Item 2, attachment 1 has a negative duration. If the exporter uses −1 for unknown, omit the optional duration field and its preceding comma rather than guessing a length. Rerun to confirm the finding clears. Test playback separately: neither check fetches the audio.</p>
       </section>
       <p>Source: <a href="https://www.jsonfeed.org/version/1.1/">JSON Feed Version 1.1</a>, including the <code>next_url</code>, item attribution and legacy <code>author</code> provisions.</p>
     </article>
