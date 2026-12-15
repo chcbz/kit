@@ -54,3 +54,7 @@ main pre>code{white-space:pre-wrap}
 @media (scripting: enabled) and (max-width:760px){
  #tools .filters[hidden]{display:grid!important}
 }
+
+/* Keep all navigation destinations reachable with user text spacing overrides. */
+.bar{flex-wrap:wrap;gap:6px 12px;padding-block:8px}
+.bar>nav{flex-wrap:wrap;max-width:100%;margin-inline-start:auto;justify-content:flex-end}
