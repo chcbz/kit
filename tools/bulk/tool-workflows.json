@@ -2721,7 +2721,7 @@
   },
   "json-feed-attachment-metadata-review": {
     "field": "data",
-    "sample": "[\n  {\n    \"url\": \"https://audio.example/ep.ogg\",\n    \"mime_type\": \"audio/ogg\",\n    \"size_in_bytes\": 200,\n    \"duration_in_seconds\": 0.5\n  }\n]",
+    "sample": "{\n  \"items\": [\n    {\n      \"id\": \"1\",\n      \"content_text\": \"News\"\n    },\n    {\n      \"id\": \"2\",\n      \"summary\": \"Interview\",\n      \"attachments\": [\n        {\n          \"url\": \"https://a.example/2.mp3\",\n          \"mime_type\": \"audio/mpeg\",\n          \"duration_in_seconds\": -1\n        }\n      ]\n    }\n  ]\n}",
     "steps": [
       "Paste a JSON Feed with up to 500 items and 500 attachment entries total, or just one attachment array. Item and attachment numbers start at 1. Missing attachments are optional.",
       "Resolve each reported metadata finding in the source feed, then verify the actual file and its availability separately before publication."
