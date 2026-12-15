@@ -5468,7 +5468,7 @@
     "sample": "billing_group\tduration_seconds\nA\t600\nA\t600\nA\t600\nB\t1800",
     "steps": [
       "Assign short nonidentifying group keys to the entries covered by each agreed billing group, then choose the contractual rounding step and direction.",
-      "Use the first source line to trace any differing group back to its entries, and confirm the agreed rounding policy before using either total."
+      "Use the entry positions CSV to find all source lines in a differing group, then confirm the agreed rounding policy before using either total."
     ]
   },
   "mdzip-combine-heading-id-review": {

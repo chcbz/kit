@@ -649,7 +649,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/supplier-case-order/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html':'2026-12-08',
   'https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html':'2026-12-13',
-  'https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/':'2026-12-14',
+  'https://kit.chcbz.net/tools/billing-time-entry-rounding-scope/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/timesheet-export-discrepancy-preview.html':'2026-12-13',
   'https://kit.chcbz.net/tools/clip-subtitle-extract/':'2026-12-13',
   'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-13',

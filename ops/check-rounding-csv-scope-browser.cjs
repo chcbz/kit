@@ -69,6 +69,12 @@ const input=[header,...[['05','09:00','09:10'],['05','10:00','10:10'],['06','09:
   await page.getByRole('button',{name:'Run the Solidtime CSV example'}).click();
   assert.equal(await grouping.inputValue(),'day');
   assert.match(await output.inputValue(),/Excluded 1 non-billable and 1 break/);
+  assert.match(await output.inputValue(),/Entry lines: 2, 3, 5\./);
+  const [positions]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-detail-csv').click()]);
+  assert.equal(positions.suggestedFilename(),'billing-time-entry-rounding-scope-example-positions.csv');
+  assert.equal(await fs.readFile(await positions.path(),'utf8'),
+    'source_line,first_csv_line,raw_seconds,per_entry_seconds,per_entry_minus_raw_seconds\r\n'+
+    '2,2,600,1800,1200\r\n3,2,600,1800,1200\r\n5,2,600,1800,1200\r\n6,6,1800,1800,0\r\n');
   await page.goto(host+tool+'#task-rounding-example',{waitUntil:'domcontentloaded'});
   await page.reload({waitUntil:'domcontentloaded'});
   const example=page.getByRole('button',{name:'Run the task rounding example',exact:true});

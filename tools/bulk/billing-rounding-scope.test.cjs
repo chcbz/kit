@@ -189,3 +189,26 @@ test('blank alternative values never produce partial totals or alter the selecte
  A.equal(t.reviewCsv(x),t.reviewCsv(blank));
  A.throws(()=>t.run({...blank,csvScope:'task'}),/blank Task/);
 });
+test('positions join interleaved groups to the original summary without leaking group names',()=>{
+ const x=data(['PrivateA\t30','PrivateB\t29','PrivateA\t30','PrivateB\t29'],{minutes:'1',direction:'nearest'});
+ A.equal(t.detailExportSuffix,'positions');
+ A.equal(t.detailCsv(x),'source_line,first_tsv_line,raw_seconds,per_entry_seconds,per_entry_minus_raw_seconds\r\n'+
+  '2,2,30,60,30\r\n3,3,29,0,-29\r\n4,2,30,60,30\r\n5,3,29,0,-29\r\n');
+ A.match(t.run(x),/Entry lines: 2, 4\./);
+ A.match(t.run(x),/Entry lines: 3, 5\./);
+});
+test('Solidtime positions count physical lines across quoted newlines and omit excluded work',()=>{
+ const x={...demo,entries:t.csvDemo.replaceAll('\n','\r\n')};
+ A.equal(t.detailCsv(x),'source_line,first_csv_line,raw_seconds,per_entry_seconds,per_entry_minus_raw_seconds\r\n'+
+ '2,2,600,1800,1200\r\n3,2,600,1800,1200\r\n5,2,600,1800,1200\r\n6,6,1800,1800,0\r\n');
+ A.match(t.run(x),/Entry lines: 2, 3, 5\./);
+ A.match(t.detailCsv({...x,csvScope:'project'}),/\r\n6,2,1800,1800,0\r\n$/);
+ A.throws(()=>t.detailCsv({...x,csvScope:'task'}),/blank Task/);
+});
+test('positions include all 1000 entries regardless of preview or rounding direction',()=>{
+ const x=data(Array.from({length:1000},(_,i)=>'row'+(i%120)+'\t91'),{direction:'down',minutes:'1'});
+ const rows=t.detailCsv(x).trimEnd().split('\r\n');
+ A.equal(rows.length,1001);
+ A.equal(rows.at(-1),'1001,41,91,60,-31');
+ A.match(t.run(x),/Showing 80/);
+});
