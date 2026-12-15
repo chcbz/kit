@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>One subtitle end, two equally close cuts: why the sign flips</title>
+      <link>https://kit.chcbz.net/tools/srt-shot-edge-distance/</link>
+      <guid>https://kit.chcbz.net/tools/srt-shot-edge-distance/</guid>
+      <pubDate>Tue, 15 Dec 2026 10:44:02 GMT</pubDate>
+      <category>Caption timing</category>
+      <description>Try the 40 ms tie. A subtitle ending at 1.960 s is 40 ms after one cut and 40 ms before the next. Move the end just 1 ms later and only the second cut is nearest, at −39 ms. Compare both reports before using a signed CSV offset to retime a cue.</description>
+    </item>
+    <item>
       <title>Why 4 → 2 → 3 seconds has two WebVTT timestamp errors</title>
       <link>https://kit.chcbz.net/tools/webvtt-inline-timestamp-window/#earlier-tags</link>
       <guid>https://kit.chcbz.net/tools/webvtt-inline-timestamp-window/#earlier-tags</guid>

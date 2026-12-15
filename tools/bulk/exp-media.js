@@ -146,6 +146,11 @@ globalThis.KitPack=(()=>{
    zhDesc:'列出接近但未对齐同一时间轴剪辑点的字幕边界；不分析视频，不套用帧规则，不改字幕。',
    evidence:['https://github.com/SubtitleEdit/subtitleedit/issues/17149','https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617-Timed-Text-Style-Guide-General-Requirements'],
    fields:[['src','SRT on the same elapsed timeline',note,'area'],['cuts','Cut timecodes, one HH:MM:SS,mmm per line','00:00:02,000\n00:00:04,000','area'],['window','Flag nonzero distances up to this many ms','40','number']],
+   quickDemos:{
+    betweenCuts:{src:'1\n00:00:01,000 --> 00:00:01,960\nBetween cuts',cuts:'00:00:01,920\n00:00:02,000',window:'40'},
+    laterCut:{src:'1\n00:00:01,000 --> 00:00:01,961\nOne millisecond later',cuts:'00:00:01,920\n00:00:02,000',window:'40'}
+   },
+   isFictionalRun({src,cuts}){return Object.values(this.quickDemos).some(x=>x.src===src&&x.cuts===cuts);},
    shotChangeExample:{
     src:'1\n00:00:01,000 --> 00:00:01,960\nEarlier line\n\n2\n00:00:02,000 --> 00:00:03,000\nNew shot',
     cuts:'00:00:02,000',window:'40'
@@ -155,7 +160,9 @@ globalThis.KitPack=(()=>{
    run(values){
     const {edges,exact,found}=this.review(values);
     return ['Edges checked: '+edges,'Exact cut matches: '+exact,'Nearby offsets: '+found.length,
-      ...found.map(({position,edge,delta})=>'Cue position '+position+' '+edge+': '+(delta>0?'+':'')+delta+' ms from nearest cut')].join('\n');
+      ...found.map(({position,edge,delta,tied})=>'Cue position '+position+' '+edge+': '+(tied
+       ?'tie: +'+delta+' ms from earlier cut / -'+delta+' ms from later cut (CSV uses earlier cut)'
+       :(delta>0?'+':'')+delta+' ms from nearest cut'))].join('\n');
    },
    reviewCsv(values){
     return ['cue_position,edge,offset_ms',...this.review(values).found.map(({position,edge,delta})=>[position,edge,delta].join(','))].join('\r\n')+'\r\n';
@@ -173,7 +180,7 @@ globalThis.KitPack=(()=>{
      const before=lo>0?times[lo-1]:-Infinity, after=lo<times.length?times[lo]:Infinity;
      const delta=x-(x-before<=after-x?before:after);
      if(delta===0)exact++;
-     else if(Math.abs(delta)<=Number(window))found.push({position:i+1,edge,delta});
+     else if(Math.abs(delta)<=Number(window))found.push({position:i+1,edge,delta,tied:x-before===after-x});
     }
     return {edges:2*cues.length,exact,found};
    },expected:'Edges checked: 4\nExact cut matches: 1\nNearby offsets: 1\nCue position 1 end: +20 ms from nearest cut'},
