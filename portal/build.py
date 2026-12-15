@@ -600,6 +600,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/client-selects-reconcile/':'2026-12-13',
   'https://kit.chcbz.net/tools/http-shared-cache-freshness-precedence/':'2026-12-13',
   'https://kit.chcbz.net/tools/xliff20-segment-inline-code-review/':'2026-12-13',
+  'https://kit.chcbz.net/tools/opentype-style-flag-agreement-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/pdfimages-effective-ppi-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/xlsx-sheet-dimension-bounds-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/png-gama-fixed-point-readback/':'2026-12-15',
