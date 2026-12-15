@@ -1,0 +1,60 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require(process.argv[2]||'playwright');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.argv[3]});
+ try{
+  const p=await browser.newPage({viewport:{width:320,height:710},serviceWorkers:'block',extraHTTPHeaders:{DNT:'1'}});
+  const host='https://kit.chcbz.net',stage=process.argv[4];
+  p.setDefaultTimeout(4500);
+  await p.route('**/*',route=>{
+   const u=new URL(route.request().url());
+   if(u.origin!==host||/analytics|\/api\//.test(u.pathname))return route.abort();
+   const f=stage+u.pathname+(u.pathname.endsWith('/')?'index.html':'');
+   return stage&&fs.existsSync(f)?route.fulfill({path:f}):route.continue();
+  });
+  p.on("pageerror",console.error);
+  await p.goto(host+'/tools/sfnt-directory-search-field-review/');
+  const path='/tools/woff2-header-length-readback/';
+  await p.click('a[href="'+path+'"]');
+  await p.waitForURL(host+path);
+  await p.context().setOffline(true);
+  const picker=p.locator('#woff-file:enabled'),status=p.locator('#woff-status');
+  const font=fs.readFileSync(process.argv[5]);
+  assert.equal(font.readUInt32BE(8),font.length);
+  await p.evaluate(()=>{window.runs=0;document.addEventListener('kit:real-tool-run',()=>window.runs++,true)});
+  async function select(buffer){
+    await picker.setInputFiles({name:'test.woff2',mimeType:'font/woff2',buffer});
+  }
+  for(const [buffer,delta] of [[font,'0'],[font.subarray(0,-28),'+28'],[Buffer.concat([font,Buffer.alloc(4)]),'-4']]){
+    await select(buffer);
+    await status.filter({hasText:'loaded locally'}).waitFor();
+    assert.equal(await p.inputValue('#f-compressed'),String(font.readUInt32BE(20)));
+    assert.equal(await p.inputValue('#f-observed'),String(buffer.length));
+    await p.click('#tool-run');
+    assert((await p.inputValue('#tool-output')).includes('length: '+delta+' bytes.'));
+  }
+  assert.equal(await p.evaluate(()=>window.runs),3);
+  for(const [bytes,msg] of [[font.subarray(0,47),'Incomplete'],[Buffer.alloc(60),'signature']]){
+    await select(bytes);
+    await status.filter({hasText:msg}).waitFor();
+    assert(await p.isDisabled('#tool-run'));
+    assert.equal(await p.inputValue('#f-length'),String(font.length));
+    assert.equal(await p.inputValue('#tool-output'),'');
+  }
+  await p.fill('#f-length','123');
+  assert(await p.isEnabled('#tool-run'));
+  await p.evaluate(()=>{
+    const read=Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer=function(){return new Promise(resolve=>{window.release=()=>resolve(read.call(this));});};
+  });
+  await select(font);
+  await p.waitForFunction(()=>!!window.release);
+  await p.fill('#f-length','456');
+  await p.evaluate(()=>window.release());
+  await p.waitForTimeout(100);
+  assert.equal(await p.inputValue('#f-length'),'456');
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  console.log('WOFF2 offline, intact/short/extra, invalid and stale reads passed');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
