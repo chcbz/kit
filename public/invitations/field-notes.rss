@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>EPUB read-aloud: a 200 ms gap, a 250 ms overlap and an unknown boundary</title>
+      <link>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries</link>
+      <guid>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries</guid>
+      <pubDate>Tue, 15 Dec 2026 01:05:00 GMT</pubDate>
+      <category>EPUB</category>
+      <description>Compare three fictional SMIL files. Subtract adjacent timestamps within one recording, then remove a clipEnd to see why zero confirmed findings can still leave a transition unverified. No book upload required.</description>
+    </item>
+    <item>
       <title>JSON Schema: why 2 fails oneOf but 2.5 passes</title>
       <link>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</link>
       <guid>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</guid>

@@ -355,6 +355,7 @@
     'json-schema-contains-match-count-review':['#contains-bounds'],
     'json-schema-prefixitem-type-review':['#tuple-length'],
     'annotation-text-quote-context-locator':['#quote-space'],
+    'epub-smil-audio-clip-continuity-review':['#clip-boundaries'],
     'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
     'subtitle-millisecond-rounding-collapse-review':['#one-ms-tie'],
     'openapi-operation-parameter-override-review':['#query-required'],
