@@ -27,6 +27,11 @@
       const size=view.getInt32(i,true);i+=4;
       if(size<0)throw Error('Negative EXR attribute length.');
       need(i+size);
+      if(key==='pixelAspectRatio'){
+        const ratio=type==='float'&&size===4?view.getFloat32(i,true):NaN;
+        // Preserve independent window evidence if this attribute is unusable.
+        result.aspect=!Object.hasOwn(result,'aspect')&&Number.isFinite(ratio)&&ratio>0?ratio:null;
+      }
       if(key==='displayWindow'||key==='dataWindow'){
         const field=key==='dataWindow'?'data':'display';
         if(type!=='box2i'||size!==16||result[field])throw Error('Expected one box2i for '+key+'.');
@@ -46,6 +51,8 @@
   let revision=0;
   const cancel=()=>{revision++;run.disabled=false;status.textContent='';};
   for(const field of fields)field.addEventListener('input',cancel);
+  for(const button of el('exr-import').querySelectorAll('[data-kit-demo]'))
+    button.addEventListener('click',cancel,true);
   for(const id of ['tool-example','tool-clear-example'])el(id)?.addEventListener('click',cancel);
   file.addEventListener('change',async()=>{
     const pick=file.files[0];
@@ -59,7 +66,11 @@
       if(ticket!==revision)return;
       const result=windows(new Uint8Array(bytes));
       for(const field of fields)field.value=result[field.dataset.field];
-      status.textContent='Both windows loaded. Select Run to compare them.';
+      const ratio=result.aspect;
+      const aspect=ratio===undefined?'pixelAspectRatio not found; no ratio assumed.':
+        ratio===null?'Invalid or duplicate pixelAspectRatio; ratio unknown.':
+        'Pixel width / height: '+ratio+' ('+(ratio===1?'square':ratio>1?'wider than tall':'taller than wide')+').';
+      status.textContent='Both windows loaded. '+aspect+' Select Run to compare them.';
     }catch(e){if(ticket===revision)status.textContent=e.message;}
     finally{if(ticket===revision)run.disabled=false;}
   });

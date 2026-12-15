@@ -28,3 +28,24 @@ test('reject incomplete, duplicate, over-limit and unsupported headers',()=>{
  const huge=header(Buffer.from('x\0opaque\0'),Buffer.from('ffff1f00','hex'),a,b);
  assert.throws(()=>windows(huge),/1 MiB/);
 });
+test('same rectangles can carry different pixel aspects; invalid values do not hide the windows',()=>{
+ const aspect=n=>{
+  const bytes=Buffer.alloc(8);bytes.writeUInt32LE(4);bytes.writeFloatLE(n,4);
+  return Buffer.concat([Buffer.from('pixelAspectRatio\0float\0'),bytes]);
+ };
+ for(const n of [1,1.5,2/3,NaN,Infinity,0,-1]){
+  const value=windows(header(a,aspect(n),b));
+  assert.equal(value.aspect,Number.isFinite(n)&&n>0?Math.fround(n):null);
+  assert.match(tool.run(value),/Shared pixels: 119301 .*Inclusive bounds: 1,1,399,299/);
+ }
+ assert.equal(windows(header(aspect(1),a,b,aspect(2))).aspect,null);
+ assert.equal(windows(header(a,b)).aspect,undefined);
+});
+test('inclusive corners, disjoint windows and exact full 32-bit coordinate area',()=>{
+ assert.match(tool.run(tool.quickDemos.corner),/Shared pixels: 1 .*Inclusive bounds: 399,299,399,299/);
+ assert.match(tool.run(tool.quickDemos.disjoint),/No shared pixels/);
+ for(const example of Object.values(tool.quickDemos))assert.ok(tool.isFictionalRun(example));
+ const all='-2147483648,-2147483648,2147483647,2147483647';
+ assert.match(tool.run({display:all,data:all}),/Shared pixels: 18446744073709551616 /);
+ assert.equal(tool.run({display:'0,0,1919,1079',data:'-10,0,1909,1079'}),tool.expected);
+});
