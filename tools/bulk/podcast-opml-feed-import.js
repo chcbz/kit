@@ -60,4 +60,26 @@
     finally{if(token===generation)run.disabled=false;}
   });
   picker.disabled=false;
+  const inside=el('opml-nested'),beside=el('opml-siblings');
+  if(!inside||!beside)return;
+  function compare(nested){
+    const a='<outline text="A" type="rss" xmlUrl="https://example.org/a">';
+    const b='<outline text="B" type="rss" xmlUrl="https://example.org/b"/>';
+    const xml=['<opml version="2.0">','  <head/>','  <body>','    '+a,
+      ...(nested?['      '+b,'    </outline>']:['    </outline>','    '+b]),
+      '  </body>','</opml>'].join('\n');
+    const rows=extract(xml);
+    const report=tool.run({rows});
+    el('opml-layout').textContent=xml;
+    el('opml-comparison').textContent=report.split('\n')[0]+' '+(
+      tool.reviewCsv({rows}).includes(',nested_under_feed')
+        ? 'B is at 1.1 under feed A. One nesting warning: a reader may skip B.'
+        : 'B is at 2, alongside A. No nesting warning.');
+    inside.setAttribute('aria-pressed',String(nested));
+    beside.setAttribute('aria-pressed',String(!nested));
+  }
+  inside.addEventListener('click',()=>compare(true));
+  beside.addEventListener('click',()=>compare(false));
+  compare(true);
+  inside.disabled=beside.disabled=false;
 })();
