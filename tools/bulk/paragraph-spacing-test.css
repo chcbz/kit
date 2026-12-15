@@ -1,0 +1,9 @@
+/* Temporary WCAG 1.4.12 exercise for plain paragraphs.
+   Add class="spacing-test" to a test wrapper. Remove after inspection.
+   Check computed values, adjacent margins, nested text and clipping. */
+.spacing-test p {
+  line-height: 1.5 !important;
+  margin-block-end: 2em !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}

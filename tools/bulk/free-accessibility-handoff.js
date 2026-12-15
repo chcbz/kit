@@ -180,14 +180,19 @@ globalThis.KitPack=[
    desc:'Calculate WCAG 2.2 text-spacing test values in CSS pixels from a measured font size. Compare the applied line height, paragraph spacing, letter spacing and word spacing before performing a visual loss-of-content check. Does not require these as default styles.',
    zhDesc:'用实测字号换算 WCAG 2.2 文本间距测试的 CSS 像素值，核对实际覆写后的行高、段后距、字距和词距，再人工查内容或功能损失。不要求页面默认采用这些值。',
    evidence:[doc+'text-spacing.html'],
-   fields:[f('size','Font size, CSS px','16'),f('line','Applied line height, CSS px','24'),f('para','Applied spacing following paragraphs, CSS px','24'),
-     f('letter','Applied letter spacing, CSS px','1.92'),f('word','Applied word spacing, CSS px','2.56')],
+   fields:[f('size','Font size, CSS px','16'),f('line','Applied line height, CSS px (optional)','24'),f('para','Applied spacing following paragraphs, CSS px (optional)','24'),
+     f('letter','Applied letter spacing, CSS px (optional)','1.92'),f('word','Applied word spacing, CSS px (optional)','2.56')],
    run({size,line,para,letter,word}){
-     const n=number(size,'Font size',0.001,1024);
+     const pixels=(value,label,min,max)=>number(String(value??'').trim().replace(/px$/i,''),label,min,max);
+     const n=pixels(size,'Font size',0.001,1024);
      const rows=[['Line height',1.5,line],['Paragraph spacing',2,para],['Letter spacing',0.12,letter],['Word spacing',0.16,word]];
      return rows.map(([label,factor,raw])=>{
-       const min=n*factor,v=number(raw,label,-1000);
-       return label+': target '+format(min)+' px; measured '+format(v)+' px ('+(v+1e-9>=min?'at least target':'below target')+').';
+       // Six decimal places of input and two of multiplier can require eight for the target.
+       const min=Number((n*factor).toFixed(8));
+       const target=label+': target '+min+' px; ';
+       if(!String(raw??'').trim())return target+'not measured.';
+       const v=pixels(raw,label,-1000);
+       return target+'measured '+format(v)+' px ('+(v>=min?'at least target':'below target')+').';
      }).join('\n')+'\nConfirm visually that content and function are not lost.';
    },expected:'Line height: target 24 px; measured 24 px (at least target).\nParagraph spacing: target 32 px; measured 24 px (below target).\nLetter spacing: target 1.92 px; measured 1.92 px (at least target).\nWord spacing: target 2.56 px; measured 2.56 px (at least target).\nConfirm visually that content and function are not lost.'},
   {id:'wcag-reflow-overflow-readback',title:'WCAG reflow cross-axis overflow readback',zh:'WCAG 重排跨轴溢出核对',
