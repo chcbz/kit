@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two WOFF2 files, the same size, one changed byte</title>
+      <link>https://kit.chcbz.net/tools/woff2-header-length-readback/</link>
+      <guid>https://kit.chcbz.net/tools/woff2-header-length-readback/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:11:01 GMT</pubDate>
+      <category>Web typography</category>
+      <description>A header length check cannot detect a byte substitution. Compare a saved font response against the original build locally. Distinguish an early end from a changed byte and see its offset without decoding or uploading the font.</description>
+    </item>
+    <item>
       <title>One resistor, two findings: R1 in the BOM and r1 in placement</title>
       <link>https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/</link>
       <guid>https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/</guid>
