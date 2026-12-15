@@ -71,3 +71,39 @@ test('missing, impossible or short optional metrics never fabricate a zero advan
   const zero=withMetrics();zero.writeUInt16BE(0,240);
   assert.equal((await lookup(zero)).metric.advance,0);
 });
+function mappedFont(kind=4,offset=0){
+  const original=font(),b=Buffer.alloc(184+12+(kind===4?34:28));
+  original.copy(b,0,0,76);original.copy(b,92,76);
+  b.writeUInt16BE(5,4);
+  for(let p=20;p<76;p+=16)b.writeUInt32BE(b.readUInt32BE(p)+16,p);
+  b.write('cmap',76);b.writeUInt32BE(184,84);b.writeUInt32BE(b.length-184,88);
+  const map=b.subarray(184);
+  map.writeUInt16BE(1,2);map.writeUInt16BE(3,4);
+  map.writeUInt16BE(kind===4?1:10,6);map.writeUInt32BE(12,8);
+  const sub=map.subarray(12);
+  if(kind===4){
+    [4,34,0,4,4,1,0,32,65535,0,32,65535,offset?1:65505,1,offset,0,1]
+      .forEach((v,i)=>sub.writeUInt16BE(v,2*i));
+  }else{
+    sub.writeUInt16BE(12);sub.writeUInt32BE(28,4);sub.writeUInt32BE(1,12);
+    sub.writeUInt32BE(0x1f600,16);sub.writeUInt32BE(0x1f601,20);sub.writeUInt32BE(1,24);
+  }
+  return b;
+}
+test('Unicode cmap 4: direct delta, pointer with delta and missing entry',async()=>{
+  assert.equal((await lookup(mappedFont(),'U+0020')).glyph,1);
+  const b=mappedFont(4,4);
+  assert.equal((await lookup(b,'u+0020')).glyph,2);
+  b.writeUInt16BE(0,b.length-2);
+  await assert.rejects(lookup(b,'U+0020'),/No nonzero/);
+  await assert.rejects(lookup(mappedFont(4,6),'U+0020'),/Malformed/);
+  await assert.rejects(lookup(mappedFont(),'U+0041'),/No nonzero/);
+});
+test('Unicode cmap 12: supplementary group and invalid scalar or table',async()=>{
+  const b=mappedFont(12);
+  assert.equal((await lookup(b,'U+1F601')).glyph,2);
+  for(const value of ['U+D800','U+110000'])await assert.rejects(lookup(b,value),/scalar/);
+  b.writeUInt32BE(2,208);
+  await assert.rejects(lookup(b,'U+1F600'),/Malformed/);
+  assert.equal((await lookup(b,'1')).lo,2);
+});

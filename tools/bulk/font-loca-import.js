@@ -1,9 +1,63 @@
 'use strict';
 (()=>{
+  // Read one nominal Unicode mapping, not a shaped glyph run. Prefer a
+  // full-repertoire map and never silently fall back to glyph zero.
+  function unicodeGlyph(map,cp){
+    function check(ok){if(!ok)throw Error('Malformed Unicode cmap table.');}
+    const u16=i=>map.getUint16(i),u32=i=>map.getUint32(i);
+    const count=u16(2),header=4+8*count;
+    check(u16(0)===0&&header<=map.byteLength);
+    let best=0,base=0,format=0;
+    for(let i=4;i<header;i+=8){
+      const platform=u16(i),encoding=u16(i+2),start=u32(i+4);
+      if(!(platform===0&&encoding<=4||platform===3&&(encoding===1||encoding===10)))continue;
+      check(start>=header&&start+2<=map.byteLength);
+      const kind=u16(start);
+      if(kind!==12&&(kind!==4||cp>0xffff))continue;
+      if(platform===3&&encoding!==(kind===12?10:1))continue;
+      const rank=(kind===12?4:1)+(platform===3?1:0);
+      if(rank>best){best=rank;base=start;format=kind;}
+    }
+    if(!best)throw Error('No supported Unicode cmap for this code point. Try a decimal glyph ID.');
+    let previous=-1,glyph=0;
+    if(format===12){
+      check(base+16<=map.byteLength);
+      const groups=u32(base+12),length=u32(base+4);
+      check(u16(base+2)===0&&16+12*groups===length&&base+length<=map.byteLength);
+      for(let i=base+16;i<base+length;i+=12){
+        const start=u32(i),end=u32(i+4);
+        check(previous<start&&start<=end&&end<=0x10ffff);
+        if(start<=cp&&cp<=end)glyph=u32(i+8)+(cp-start);
+        previous=end;
+      }
+    }else{
+      check(base+16<=map.byteLength);
+      const length=u16(base+2),n=u16(base+6)/2;
+      check(n>0&&Number.isInteger(n)&&16+8*n<=length&&base+length<=map.byteLength);
+      for(let j=0;j<n;j++){
+        const pos=base+14+2*j,end=u16(pos),start=u16(pos+2+2*n);
+        check(previous<start&&start<=end);
+        previous=end;
+        if(cp<start||cp>end)continue;
+        const delta=u16(pos+2+4*n),pointer=pos+2+6*n,offset=u16(pointer);
+        if(!offset)glyph=(cp+delta)&65535;
+        else{
+          const address=pointer+offset+2*(cp-start);
+          check(offset%2===0&&address>=base+16+8*n&&address+2<=base+length);
+          const raw=u16(address);
+          glyph=raw?(raw+delta)&65535:0;
+        }
+      }
+      check(previous===65535);
+    }
+    if(!glyph)throw Error('No nonzero glyph mapping for this code point. Try a different code point.');
+    return glyph;
+  }
   async function readLoca(file,id){
     if(!file)throw Error('Choose a local TrueType font first.');
-    if(!/^\d{1,5}$/.test(id))throw Error('Enter a decimal glyph ID, not a character or Unicode code point.');
-    const gid=Number(id);
+    const unicode=/^U\+([0-9a-f]{4,6})$/i.exec(id);
+    if(!unicode&&!/^\d{1,5}$/.test(id))throw Error('Enter a decimal glyph ID or a Unicode value such as U+0020.');
+    let gid=Number(id);
     async function view(start,length){
       if(start+length>file.size)throw Error('Truncated TrueType file.');
       const bytes=await file.slice(start,start+length).arrayBuffer();
@@ -37,6 +91,13 @@
     if(format!==0&&format!==1)throw Error('Invalid head.indexToLocFormat.');
     const glyphs=(await view(maxp.offset+4,2)).getUint16(0);
     if(!glyphs)throw Error('No glyphs declared.');
+    if(unicode){
+      const cp=parseInt(unicode[1],16);
+      if(cp>0x10ffff||(cp>=0xd800&&cp<=0xdfff))throw Error('Enter a Unicode scalar value.');
+      const cmap=requireTable('cmap',4);
+      if(cmap.size>4*1024*1024)throw Error('For cmap tables over 4 MiB use a decimal glyph ID.');
+      gid=unicodeGlyph(await view(cmap.offset,cmap.size),cp);
+    }
     if(gid>=glyphs)throw Error('Glyph ID must be between 0 and '+(glyphs-1)+'.');
     const width=format?4:2,loca=requireTable('loca',(glyphs+1)*width);
     const pair=await view(loca.offset+gid*width,width*2);
@@ -45,6 +106,7 @@
     const scale=format?1:2;
     if(lo>hi||hi*scale>glyf.size)throw Error('This loca pair is reversed or extends beyond glyf.');
     const result={format,lo,hi,size:glyf.size,start:glyf.offset+lo*scale,end:glyf.offset+hi*scale};
+    if(unicode)result.glyph=gid;
     // Horizontal metrics are optional for this range check. A missing metric is
     // not a zero advance. Tail glyphs reuse only the last long metric's width.
     const hhea=tables.get('hhea'),hmtx=tables.get('hmtx');
@@ -104,9 +166,10 @@
       fill(values);
       const m=values.metric;
       const details=m?'Stored advance: '+m.advance+' font units; left side bearing: '+m.bearing+
-        ' font units.'+(m.advanceGlyph<Number(gid.value)?' Width reused from glyph '+m.advanceGlyph+'.':''):
+        ' font units.'+(m.advanceGlyph<(values.glyph??Number(gid.value))?' Width reused from glyph '+m.advanceGlyph+'.':''):
         'Horizontal metrics unavailable.';
-      status.textContent='Glyph '+gid.value.trim()+': file bytes ['+values.start+', '+values.end+
+      const label=values.glyph?gid.value.trim().toUpperCase()+' → glyph '+values.glyph:'Glyph '+gid.value.trim();
+      status.textContent=label+': file bytes ['+values.start+', '+values.end+
         '). '+(values.end-values.start)+' bytes in glyf. '+details+' Select Run for the range relative to glyf.';
     }catch(error){
       if(token===revision)status.textContent=error.message;
