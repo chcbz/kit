@@ -431,6 +431,9 @@
   (/\b(?:meta|http equiv)\b|元标签/.test(q)&&/\b(?:charset|encoding|utf 8|content type)\b|编码声明|字符集/.test(q)||
    /\btext html charset utf 8\b/.test(q));
  const guideMatches=[
+  ['/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case',
+   'EPUBCheck RSC-001: check a missing chapter for a ZIP path case mismatch','EPUBCheck RSC-001：核对章节路径大小写（英文）',
+   [],q=>/\brsc ?001\b/.test(q)||/\bepub(?:check)?\b|电子书/.test(q)&&/\b(?:file|chapter|path|zip)\b|章节|路径|文件/.test(q)&&/\b(?:case mismatch|case sensitive|filename case|path case|file not found)\b|大小写|找不到文件/.test(q)],
   ['/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta',
    'EPUBCheck RSC-005: compare the XHTML encoding declaration before and after repair','EPUBCheck RSC-005：对照 XHTML 编码声明修复前后的电子书（英文）',
    [],epubEncoding],

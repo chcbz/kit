@@ -2,6 +2,8 @@
 const {chromium}=require(process.argv[2]||'playwright'),assert=require('node:assert/strict');
 const site=process.env.KIT_GUIDE_ORIGIN||'https://kit.chcbz.net';
 const tests=[
+ ['print','rsc-001-case','EPUBCheck RSC-001','RSC-001 章节缺失'],
+ ['print','rsc-001-case','EPUB ZIP path case mismatch','电子书 章节路径 大小写'],
  ['print','rsc-005-meta','The meta element in encoding declaration state must have the value "text/html; charset=utf-8"','EPUBCheck RSC-005 meta 编码声明'],
  ['print','rsc-005-meta','RSC-005 text/html; charset=utf-8','电子书 元标签 编码声明'],
  ['print','navigation-broken-heading','RSC-012 TOC target missing','RSC-012 目录链接无效'],
@@ -29,9 +31,9 @@ const tests=[
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),q);
     n++;
    }
-   for(const q of ['RSC-005 bad attribute','EPUBCheck RSC-012 missing chapter anchor','CSV UTF-8 charset','RSS duplicate GUID','播客标题重复']){
+   for(const q of ['RSC-005 bad attribute','EPUBCheck RSC-012 missing chapter anchor','CSV UTF-8 charset','ZIP case mismatch','RSC-0012','RSS duplicate GUID','播客标题重复']){
     await box.fill(q);
-    assert.equal(await p.locator('#related-worked-guides a:is([href$="#rsc-005-meta"],[href$="#audio-recheck"],[href$="#navigation-broken-heading"],[href$="#xml-characters"])').count(),0,q);
+    assert.equal(await p.locator('#related-worked-guides a:is([href$="#rsc-001-case"],[href$="#rsc-005-meta"],[href$="#audio-recheck"],[href$="#navigation-broken-heading"],[href$="#xml-characters"])').count(),0,q);
    }
    if(kind){
     const [,hash,en,zh]=tests.find(x=>x[0]===kind);
@@ -41,6 +43,6 @@ const tests=[
    }
   }
  }
- console.log(site,n,'matches, 30 negatives, 4 guide clicks');
+ console.log(site,n,'matches, 42 negatives, 4 guide clicks');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
