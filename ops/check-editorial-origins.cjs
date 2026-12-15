@@ -51,7 +51,7 @@ const [gis,geo,news,r,font]=[
    assert.doesNotMatch(JSON.stringify(entries),/private-path|private-ref|913721|#nodata-per-band|gisuser\.com|geospatial\.directory|opennews\.org|rweekly\.org|typedesignresources\.com/);
   }finally{await p.close()}
  }
- for(const id of ['pcb-bom-placement-designator-check','openexr-display-data-window-check','shot-handle-pull','odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
+ for(const id of ['pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review','pcb-bom-placement-designator-check','openexr-display-data-window-check','shot-handle-pull','odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
   const item=['/tools/'+id+'/','','github.com','github_origin'];
   await check(item);
   if(!process.env.KIT_REF_BASELINE){
