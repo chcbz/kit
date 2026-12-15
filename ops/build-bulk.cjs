@@ -695,6 +695,7 @@ function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const notesFeed={
+    'webvtt-inline-timestamp-window':'caption-field-notes',
     'sqlite-bind-parameter-batch-plan':'python-field-notes',
     'xlsx-sheet-dimension-bounds-review':'python-field-notes',
     'bank-statement-period-bridge-check':'bookkeeping-field-notes',

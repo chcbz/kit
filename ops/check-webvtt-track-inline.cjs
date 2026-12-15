@@ -130,7 +130,7 @@ async function verify(){
     assert.ok(feed.includes('<link>'+guideUrl+'</link>'));
     await tagged.goto(guideUrl);
     for(const [name,label] of [['raw','raw bracket track'],['escaped','escaped control']]){
-      const [file]=await Promise.all([tagged.waitForEvent('download'),tagged.getByRole('link',{name:label,exact:true}).click()]);
+      const [file]=await Promise.all([tagged.waitForEvent('download'),tagged.locator('#inline-timestamp-before-remux').getByRole('link',{name:label,exact:true}).click()]);
       assert.equal(await readFile(await file.path(),'utf8'),angle[name]+'\n');
     }
     await tagged.goto(rssUrl);
