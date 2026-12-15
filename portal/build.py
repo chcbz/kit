@@ -609,7 +609,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/png-physical-placement-size-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/postgres-copy-csv-end-marker-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/proof-contact-sheet-index/':'2026-12-13',
-  'https://kit.chcbz.net/tools/contact-sheet-layout/':'2026-12-13',
+  'https://kit.chcbz.net/tools/contact-sheet-layout/':'2026-12-15',
   'https://kit.chcbz.net/tools/delivery-serial-audit/':'2026-12-13',
   'https://kit.chcbz.net/tools/client-selects-reconcile/':'2026-12-13',
   'https://kit.chcbz.net/tools/http-shared-cache-freshness-precedence/':'2026-12-13',

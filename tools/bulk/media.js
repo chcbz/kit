@@ -750,7 +750,17 @@ list.at(-1).audacityPoints=({start})=>adrMarkers(start).map(([t,label])=>{
   return seconds+'\t'+seconds+'\t'+label;
 }).join('\n')+'\n';
 add('slate-take-filenames','Slate Log to Take Filenames','场记转镜次文件名','Produce unique scene/shot/take/camera basenames from a slate log; ASCII identifiers only. Does not rename files.','将场、镜、次及机位转成唯一英文文件名；不会修改原文件。',[a('src','Scene | shot | take | camera','12A | B | 3 | A\n12A | B | 4 | A'),f('ext','Extension','mov')],({src,ext})=>{if(!/^[a-z\d]{1,8}$/i.test(ext))bad('Invalid extension');const fs=rows(src).map(v=>{const [scene,shot,take,cam]=pair(v,4);if(![scene,shot,cam].every(z=>/^[a-z\d-]+$/i.test(z)))bad('Use ASCII slate IDs');return 'SC'+scene+'_SH'+shot+'_T'+pad(int(take,1,9999))+'_CAM'+cam+'.'+ext});if(new Set(fs.map(s=>s.toLowerCase())).size!==fs.length)bad('Duplicate take basename');return fs.join('\n')},'SC12A_SHB_T03_CAMA.mov\nSC12A_SHB_T04_CAMA.mov');
-add('contact-sheet-layout','Contact Sheet Layout','联系表缩略图排版','Plan pixel canvas size for fixed-size thumbnails, gutters and outer margin; no image upload.','按缩略图、列数、间距和边距计算联系表画布大小，不需上传图片。',[n('count','Number of frames','10'),n('cols','Maximum columns','4'),f('thumb','Thumbnail dimensions','320x180'),n('gap','Gutter px','8'),n('margin','Outer margin px','16')],({count,cols,thumb,gap,margin})=>{const k=int(count,1,10000),c=Math.min(k,int(cols,1,10000)),r=Math.ceil(k/c),[w,h]=wh(thumb),g=int(gap,0,10000),m=int(margin,0,10000);return c+' columns × '+r+' rows; canvas '+(c*w+(c-1)*g+2*m)+' × '+(r*h+(r-1)*g+2*m)+' px; empty cells '+(c*r-k)},'4 columns × 3 rows; canvas 1336 × 588 px; empty cells 2');
+add('contact-sheet-layout','Contact Sheet Layout','联系表缩略图排版','Plan pixel canvas size for fixed-size thumbnails, gutters and outer margin; no image upload.','按缩略图、列数、间距和边距计算联系表画布大小，不需上传图片。',[n('count','Number of frames','10'),n('cols','Maximum columns','4'),f('thumb','Thumbnail dimensions','320x180'),n('gap','Gutter px','8'),n('margin','Outer margin px','16')],({count,cols,thumb,gap,margin})=>{
+  const k=int(count,1,10000),c=Math.min(k,int(cols,1,10000)),r=Math.ceil(k/c);
+  const [w,h]=wh(thumb),g=int(gap,0,10000),m=int(margin,0,10000);
+  const width=c*w+(c-1)*g+2*m,height=r*h+(r-1)*g+2*m,last=(k-1)%c;
+  const plan=c+(c===1?' column':' columns')+' × '+r+(r===1?' row':' rows')+'; canvas '+width+' × '+height+' px; empty cells '+(c*r-k)+
+    '\nFrame '+k+': row '+r+', column '+(last+1)+'; top-left pixel x='+(m+last*(w+g))+', y='+(m+(r-1)*(h+g))+' (zero-based).';
+  if(g>1024||m>1024)return plan+'\nNo FFmpeg filter: tile padding and margin must each be at most 1024 px.';
+  if(width*height>32000000)return plan+'\nLayout only: over 32 megapixels. Use smaller thumbnails or split the sheet before rendering.';
+  return plan+'\nFFmpeg filter for successive '+w+' × '+h+' px input frames (no resizing):\n'+
+    'format=rgb24,tile=layout='+c+'x'+r+':nb_frames='+k+':margin='+m+':padding='+g;
+},'4 columns × 3 rows; canvas 1336 × 588 px; empty cells 2\nFrame 10: row 3, column 2; top-left pixel x=344, y=392 (zero-based).\nFFmpeg filter for successive 320 × 180 px input frames (no resizing):\nformat=rgb24,tile=layout=4x3:nb_frames=10:margin=16:padding=8');
 add('shutter-angle-exposure','Shutter Angle Exposure Time','快门角曝光时间','Convert capture FPS and shutter angle into exposure time for a camera report; no mains-flicker guarantee.','从拍摄帧率与快门角计算场记所需曝光时间，不保证消除频闪。',[n('fps','Capture frames per second','24'),n('angle','Shutter angle (degrees)','180')],({fps,angle})=>{
   const s=(num(angle,0.001,360)/360)/num(fps,0.001,100000);
   const rounded=value=>Number(value.toPrecision(8)).toString();
