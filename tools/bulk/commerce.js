@@ -408,6 +408,12 @@ csv('stock-count-variance','Cycle count variance sheet','盘点差异清单','Co
  if(zero.length)out.push('', 'Zero net across entered bins; still recheck bin differences (not proof of transfer):', ...zero.map(([sku])=>JSON.stringify(sku)));
  return out.join('\n')||'No count variances.';
 },'A1 / CUP: -2\nC1 / PEN: +1',[],2);
+function pairedCsvDemos(t,demos){
+ t.quickDemos=demos;
+ t.isFictionalRun=({csv})=>Object.values(demos).some(x=>x.csv===String(csv).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());
+}
+const stockCase=sku=>({csv:stockVarianceHeader+'\nA1,CUP,2,1\nB1,'+sku+',1,2'});
+pairedCsvDemos(pack.at(-1),{differentCase:stockCase('cup'),sameCase:stockCase('CUP')});
 pack.at(-1).stockVarianceReview=({csv:raw})=>stockVarianceRows(table(raw,stockVarianceHeader,2));
 function pickWaveLine([order,bin,sku,qty],i){
   unpaddedId(order,'Order',i);unpaddedId(bin,'Bin',i);unpaddedId(sku,'SKU',i);
@@ -1122,6 +1128,8 @@ csv('product-feed-enum-audit','Merchant feed attribute audit','商品 Feed 枚�
  const out=feedFindings(rows).map(({row,id,bad})=>'Data row '+row+' · '+JSON.stringify(id)+': '+bad.map(b=>b.text).join('; '));
  return out.join('\n')||'No flags in the supported fields. Feed approval not checked.';
 },'Data row 2 · "P2": missing availability date\nData row 3 · "P3": invalid condition');
+const feedCase=condition=>({csv:feedHeader+'\nSAMPLE-7,'+condition+',in_stock,'});
+pairedCsvDemos(pack.at(-1),{capitalNew:feedCase('New'),lowerNew:feedCase('new')});
 pack.at(-1).reviewCsv=({csv:raw})=>['data_row,field,issue',...feedFindings(table(raw,feedHeader)).flatMap(({row,bad})=>
  bad.map(({field,issue})=>[row,field,issue].join(',')))].join('\r\n')+'\r\n';
 

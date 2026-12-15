@@ -38,3 +38,10 @@ test('cycle count refuses to change identifiers or treat a missing count as zero
   assert.match(run(header+valid),/007.*0002.*-4/);
  }
 });
+
+test('two bin differences offset only when the SKUs match exactly',()=>{
+ const t=stockCountTool,{differentCase,sameCase}=t.quickDemos;
+ assert.equal(t.run(differentCase),'A1 / CUP: -1\nB1 / cup: +1');
+ assert.match(t.run(sameCase),/Zero net across entered bins/);
+ assert(t.isFictionalRun(differentCase));assert(t.isFictionalRun(sameCase));
+});

@@ -27,3 +27,10 @@ test('separates missing date, bad calendar date and bad timestamp syntax by row'
  assert.match(out,/Data row 3 · "C": invalid condition; invalid availability date/);
  assert.match(out,/Data row 4 · "D": invalid availability date/);
 });
+
+test('condition case controls preserve a blank final availability date',()=>{
+ const {capitalNew,lowerNew}=tool.quickDemos;
+ assert.equal(tool.run(capitalNew),'Data row 1 · "SAMPLE-7": invalid condition');
+ assert.equal(tool.run(lowerNew),'No flags in the supported fields. Feed approval not checked.');
+ assert(tool.isFictionalRun(capitalNew));assert(tool.isFictionalRun(lowerNew));
+});

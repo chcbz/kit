@@ -719,6 +719,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/csv-bank-date-order-preflight/':'2026-12-15',
   'https://kit.chcbz.net/tools/postgres-sequence-setval-next-preview/':'2026-12-15',
   'https://kit.chcbz.net/tools/sqlite-wal-header-checksum-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/stock-count-variance/':'2026-12-15',
+  'https://kit.chcbz.net/tools/product-feed-enum-audit/':'2026-12-15',
   'https://kit.chcbz.net/tools/text-plain-line-fragment-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/text-plain-fragment-length-integrity-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/annotation-text-position-selection-readback/':'2026-12-15',
