@@ -26,6 +26,15 @@ const rectangleFixtures=[2,3].map(flags=>riff([
  ...chunk('ANMF',[0,0,0,0,0,0,1,0,0,1,0,0,100,0,0,flags,...frames[0]]),
  ...chunk('ANMF',[1,0,0,0,0,0,1,0,0,1,0,0,100,0,0,0,...frames[1]])
 ]));
+// Lossless solid-color VP8L chunks from WebPEncodeLosslessRGBA. The final
+// transparent frame differs only in its ANMF blend flag, not in its pixels.
+const blendFixtures=[0,2].map(last=>riff([
+ ...chunk('VP8X',[18,0,0,0,5,0,0,3,0,0]),
+ ...chunk('ANIM',[0,0,0,0,1,0]),
+ ...chunk('ANMF',[0,0,0,0,0,0,5,0,0,3,0,0,100,0,0,2,...hex('5650384c110000002f05c000000750ac92d4b4ff8188e87f0000')]),
+ ...chunk('ANMF',[1,0,0,1,0,0,1,0,0,1,0,0,100,0,0,3,...hex('5650384c110000002f0140000007d0b3d697a4ff8188e87f0000')]),
+ ...chunk('ANMF',[0,0,0,0,0,0,5,0,0,3,0,0,100,0,0,last,...hex('5650384c0d0000002f05c00010071011118888fe0700')])
+]));
 function inspect(b,mode='loop'){
  const at=i=>String.fromCharCode(...b.subarray(i,i+4));
  if(b.length<20||at(0)!=='RIFF'||at(8)!=='WEBP')throw Error('Open a RIFF WebP file.');
@@ -61,7 +70,7 @@ function inspect(b,mode='loop'){
  }
  if(animated&&(!frameCount||loop===null||still))throw Error('Animation flag, frames and top-level image chunks do not agree.');
  if(!animated&&!still)throw Error('No top-level static image or complete animation structure found.');
- const fictional=[...fixtures,...timingFixtures,...rectangleFixtures].some(f=>f.length===b.length&&f.every((v,i)=>b[i]===v));
+ const fictional=[...fixtures,...timingFixtures,...rectangleFixtures,...blendFixtures].some(f=>f.length===b.length&&f.every((v,i)=>b[i]===v));
  if(mode==='rectangles')return {canvas:animated?canvas:null,rectangles,fictional};
  return mode==='timing'?{animated,durations,fictional}:{loop,frameCount,fictional};
 }
@@ -105,6 +114,20 @@ function rectangleSummary(capture){
       r.slice(0,2).every(n=>range(n,0,0x1fffffe)&&n%2===0)&&r.slice(2,4).every(n=>range(n,1,0x1000000))&&range(r[4],0,3)))
   throw Error('Invalid WebP frame rectangle readback. Open the file again.');
  return s;
+}
+const blendDemo=i=>({capture:JSON.stringify(inspect(Uint8Array.from(blendFixtures[i]),'rectangles'))});
+function transitions({canvas,rectangles}){
+ if(!canvas)return [];
+ const [cw,ch]=canvas;
+ return rectangles.map(([x,y,w,h,flags],i)=>{
+  const next=rectangles[i+1];
+  const fits=x+w<=cw&&y+h<=ch;
+  const partial=w<cw||h<ch;
+  const review=fits&&partial&&(flags&1)&&next&&next[0]===0&&next[1]===0&&
+    next[2]===cw&&next[3]===ch&&!(next[4]&2);
+  return {x,y,w,h,flags,fits,partial,remaining:review?cw*ch-w*h:null,
+    right:Math.max(0,x+w-cw),bottom:Math.max(0,y+h-ch)};
+ });
 }
 async function readWebp(file,mode){
  if(!file.size||file.size>limit)throw Error('Choose one nonempty WebP up to 8 MiB.');
@@ -176,24 +199,32 @@ globalThis.KitPack=[{
    'https://github.com/image-rs/image-webp/issues/225','https://github.com/SDWebImage/SDWebImage/issues/3558'],
  fields:[['capture','Local WebP frames',JSON.stringify(inspect(Uint8Array.from(rectangleFixtures[1]),'rectangles')),'area']],
  fixtures:rectangleFixtures,readLocal:file=>readWebp(file,'rectangles'),
+ blendFixtures,quickDemos:{blendAfterClear:blendDemo(0),replaceAfterClear:blendDemo(1)},
+ reviewCsv({capture}){
+  const rows=transitions(rectangleSummary(capture));
+  return ['frame,x,y,width,height,blend,disposal,right_overrun_px,bottom_overrun_px,next_full_blend_outside_px',
+    ...rows.map(({x,y,w,h,flags,right,bottom,remaining},i)=>[i+1,x,y,w,h,flags&2?'replace':'alpha',
+      flags&1?'background':'keep',right,bottom,remaining].join(','))].join('\r\n')+'\r\n';
+ },
  isFictionalRun({capture}){try{return rectangleSummary(capture).fictional;}catch{return false;}},
  run({capture}){
   const {canvas,rectangles}=rectangleSummary(capture);
   if(!canvas)return 'Static WebP structure. No animation frame rectangles.\n'+rectangleScope;
   const [cw,ch]=canvas;
   let partialClear=0,overflow=0;
-  const lines=rectangles.map(([x,y,w,h,flags],i)=>{
-   const fits=x+w<=cw&&y+h<=ch;
+  const pairs=[];
+  const lines=transitions({canvas,rectangles}).map(({x,y,w,h,flags,fits,partial,right,bottom,remaining},i)=>{
+   if(remaining!==null)pairs.push('Frames '+(i+1)+' → '+(i+2)+': partial clear then full-canvas alpha blend. '+remaining+' px outside the cleared rectangle.');
    if(!fits)overflow++;
-   const full=fits&&x===0&&y===0&&w===cw&&h===ch;
    const clears=Boolean(flags&1);
-   if(fits&&!full&&clears)partialClear++;
+   if(fits&&partial&&clears)partialClear++;
    return 'Frame '+(i+1)+': ('+x+', '+y+'), '+w+' × '+h+' px; '+(flags&2?'replace':'alpha-blend')+
-    '; '+(clears?'dispose this rectangle to background':'keep after display')+(fits?'':'; outside canvas')+'.';
+    '; '+(clears?'dispose this rectangle to background':'keep after display')+(fits?'':'; outside canvas (right '+right+' px, bottom '+bottom+' px)')+'.';
   });
   return 'Canvas: '+cw+' × '+ch+' px. Frames: '+rectangles.length+'.\n'+
    'In-bounds partial rectangles set to clear: '+partialClear+'. Outside canvas: '+overflow+'.\n'+
-   rectangleScope+'\n\n'+lines.join('\n');
+   (cw*ch>4294967295?'VP8X canvas area exceeds 4294967295 pixels.\n':'')+
+   (pairs.length?pairs.join('\n')+'\n':'')+rectangleScope+'\n\n'+lines.join('\n');
  },
  expected:'Canvas: 4 × 2 px. Frames: 2.\nIn-bounds partial rectangles set to clear: 1. Outside canvas: 0.\n'+
   rectangleScope+'\n\nFrame 1: (0, 0), 2 × 2 px; replace; dispose this rectangle to background.\n'+

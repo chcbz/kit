@@ -67,3 +67,25 @@ test('zero holds, accumulated delay, static and maximum cycles',()=>{
  assert.match(csv(Array(5000).fill(0xffffff)),/,83886075000,0\r\n$/);
  assert.throws(()=>csv([0x1000000]),/Invalid WebP timing/);
 });
+test('partial clear then full blend differs from replacement by a single bit',async()=>{
+ const [a,b]=disposal.blendFixtures;
+ assert.deepEqual(a.map((v,i)=>v^b[i]).filter(Boolean),[2]);
+ for(const [i,demo] of [disposal.quickDemos.blendAfterClear,disposal.quickDemos.replaceAfterClear].entries()){
+  assert.equal(await read(disposal.blendFixtures[i],disposal),demo.capture);
+  assert.equal(disposal.isFictionalRun(demo),true);
+  const report=disposal.run(demo);
+  assert.equal(report.includes('Frames 2 → 3: partial clear then full-canvas alpha blend. 20 px'),!i);
+  const rows=disposal.reviewCsv(demo).trim().split('\r\n');
+  assert.equal(rows.length,4);
+  assert.equal(rows[2],'2,2,2,2,2,replace,background,0,0,'+(i?'':'20'));
+ }
+});
+test('partial clear review requires an adjacent covering blend, not a wrap or overflow',()=>{
+ const partial=[2,2,2,2,1],full=[0,0,6,4,0];
+ const input=(rectangles,canvas=[6,4])=>({capture:JSON.stringify({canvas,rectangles,fictional:false})});
+ for(const frames of [[full,partial],[partial],[partial,[0,0,5,4,0]],[partial,[2,0,6,4,0]],[[0,0,6,4,1],full],[[2,2,2,2,0],full],[[4,2,3,3,1],full]])
+  assert.doesNotMatch(disposal.run(input(frames)),/partial clear then/);
+ assert.match(disposal.run(input([[4,2,3,3,1]])),/right 1 px, bottom 1 px/);
+ assert.match(disposal.run(input([partial],[65536,65536])),/area exceeds/);
+ assert.equal(disposal.reviewCsv(input([],null)).trim().split('\n').length,1);
+});
