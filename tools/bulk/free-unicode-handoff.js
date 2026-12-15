@@ -190,22 +190,27 @@ globalThis.KitPack=[
   evidence:[grapheme+'#Grapheme_Cluster_Boundaries',utf8+'#section-3','https://github.com/morfredus/ant-renamer-qt/discussions/64#discussioncomment-20170471'],
   fields:[f('title','Title stem only (without extension)',epubTitle),f('extension','Extension to keep (for example .epub or .tar.gz)','.epub'),
    f('temporary','Temporary suffix to reserve (optional, for example .part)',''),f('limit','Known UTF-8 limit for one filename','255'),
+   f('counter','Duplicate suffix before the extension (optional, e.g. -1)','','text'),
    f('existing','Other names in the same folder (optional, one per line)','','area')],
   quickDemos:{
-   transfer:{title:'A界B',extension:'.txt',temporary:'.part',limit:'12',existing:''},
-   direct:{title:'A界B',extension:'.txt',temporary:'',limit:'12',existing:''},
-   occupied:{title:epubTitle,extension:'.epub',temporary:'',limit:'255',existing:'界'.repeat(83)+'.epub'}
+   transfer:{title:'A界B',extension:'.txt',temporary:'.part',limit:'12',existing:'',counter:''},
+   direct:{title:'A界B',extension:'.txt',temporary:'',limit:'12',existing:'',counter:''},
+   occupied:{title:epubTitle,extension:'.epub',temporary:'',limit:'255',existing:'界'.repeat(83)+'.epub',counter:''},
+   ninth:{title:'abcdefghijk_'+'界'.repeat(80),extension:'.jpg',temporary:'',limit:'255',existing:'',counter:'-9'},
+   tenth:{title:'abcdefghijk_'+'界'.repeat(80),extension:'.jpg',temporary:'',limit:'255',existing:'',counter:'-10'}
   },
   isFictionalRun({title,extension,temporary,limit,existing}){
-   return title===epubTitle||title==='A界B'&&extension==='.txt'&&String(limit)==='12'&&(!temporary||temporary==='.part')&&!existing;
+   return title===epubTitle||title==='abcdefghijk_'+'界'.repeat(80)||title==='A界B'&&extension==='.txt'&&String(limit)==='12'&&(!temporary||temporary==='.part')&&!existing;
   },
-  run({title,extension,temporary,limit,existing=''}){
+  run({title,extension,temporary,limit,existing='',counter=''}){
    const stem=plain(title,'title'),cap=whole(limit,'Filename byte limit');
    if(!stem.trim()||/[\/\\:\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(stem))throw Error('Use a title stem without paths or control characters.');
    if(!/^(?:\.[A-Za-z0-9]+)+$/.test(extension)||extension.length>48)throw Error('Use a dot-led ASCII extension, such as .epub or .tar.gz (up to 48 characters).');
    if(temporary&&(!/^(?:\.[A-Za-z0-9_-]+)+$/.test(temporary)||temporary.length>48))throw Error('Leave the temporary suffix empty or supply a dot-led ASCII suffix of up to 48 characters.');
    if(cap<1||cap>65535)throw Error('Use a filename limit from 1 to 65,535 bytes.');
-   const encoder=new TextEncoder(),reserve=extension.length+(temporary||'').length;
+   if(counter&&!/^-[0-9]{1,12}$/.test(counter))throw Error('Use a hyphen and 1 to 12 digits for the duplicate suffix, or leave it empty.');
+   const ending=counter+extension;
+   const encoder=new TextEncoder(),reserve=ending.length+(temporary||'').length;
    const parts=segments(stem);let n=0,end=0,next=0;
    for(const {segment,index} of parts){
     const size=encoder.encode(segment).length;
@@ -220,10 +225,10 @@ globalThis.KitPack=[
    if(names.some(({name})=>!name.trim()||/[\/\\\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(name)))throw Error('Supply plain filenames only, without folders, blank spaces alone or control characters.');
    const original=encoder.encode(stem).length+reserve;
    const notes=[];
-   if(temporary)notes.push('Original with reserve: '+original+' bytes. Over limit by: '+Math.max(0,original-cap)+' bytes.');
+   if(counter||temporary)notes.push('Original with reserve: '+original+' bytes. Over limit by: '+Math.max(0,original-cap)+' bytes.');
    if(next)notes.push('Spare bytes: '+(cap-n-reserve)+'. Next complete grapheme needs '+next+' bytes. Minimum limit to include it: '+(n+reserve+next)+' bytes.');
    if(names.length){
-    for(const [label,candidate] of [['Final',prefix+extension],...(temporary?[['Temporary',prefix+extension+temporary]]:[])]){
+    for(const [label,candidate] of [['Final',prefix+ending],...(temporary?[['Temporary',prefix+ending+temporary]]:[])]){
      const normalized=candidate.normalize('NFC'),exact=[],equivalent=[];
      for(const {name,line} of names){
       if(name===candidate)exact.push(line);
@@ -234,9 +239,9 @@ globalThis.KitPack=[
      if(!exact.length&&!equivalent.length)notes.push(label+': no exact or NFC match in the supplied list.');
     }
    }
-   return ['Suggested filename (JSON string): '+jsonString(prefix+extension),
+   return ['Suggested filename (JSON string): '+jsonString(prefix+ending),
     'Original filename: '+(encoder.encode(stem).length+extension.length)+' bytes.',
-    'Suggested filename: '+(n+extension.length)+' bytes. With reserve: '+(n+reserve)+' of '+cap+' bytes.',
+    'Suggested filename: '+(n+ending.length)+' bytes. With reserve: '+(n+reserve)+' of '+cap+' bytes.',
     'Title shortened: '+(end===stem.length?'no':'yes')+'.',
     ...notes,
     names.length?'Case-sensitive comparisons only. No reserved-name or filesystem checks.':'No collision, reserved-name or filesystem checks.'].join('\n');

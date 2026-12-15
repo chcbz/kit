@@ -49,3 +49,14 @@ test('report only positions, distinguish temporary, exact, NFC and case variants
  assert.throws(()=>run({existing:'a\n'.repeat(1001)}),/1,000/);
  assert.match(run({existing:'a\n'.repeat(1000)}),/no exact/);
 });
+test('reserve a growing numeric suffix before the extension independently of the transfer suffix',()=>{
+ const {ninth,tenth}=fit.quickDemos;
+ for(const [sample,count,bytes] of [[ninth,79,255],[tenth,78,253]]){
+  const out=run(sample);
+  assert.equal(JSON.parse(out.split('\n')[0].split(': ')[1]),'abcdefghijk_'+'界'.repeat(count)+sample.counter+'.jpg');
+  assert(out.includes('Suggested filename: '+bytes+' bytes.'));
+ }
+ const out=run({title:'X',counter:'-10',extension:'.tar.gz',temporary:'.part',existing:'X-10.tar.gz.part'});
+ assert.match(out,/"X-10.tar.gz"/);assert.match(out,/Temporary exact match/);
+ assert.throws(()=>run({counter:'../'}),/hyphen/);
+});
