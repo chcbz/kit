@@ -1349,6 +1349,16 @@ test('XML expanded-attribute collisions compare exact URI and local name, exclud
   assert.match(run(id,{bind:'{"a":"urn:Metadata","b":"urn:metadata"}'}),/Duplicate occurrences: 0/);
   assert.throws(()=>run(id,{names:'["xmlns:a"]'}),/namespace declarations/);
 });
+test('XML namespace case hints never merge distinct attributes or hide true duplicates',()=>{
+ const id='xml-duplicate-expanded-attribute-review',d=tools.get(id).quickDemos;
+ assert.equal(run(id,d.stockSame),'Attribute names: 2. Duplicate occurrences: 1.\nAttributes 1 and 2: {urn:stock}id.');
+ assert.equal(run(id,d.stockCase),'Attribute names: 2. Duplicate occurrences: 0.\nAttributes 1 and 2: distinct names; namespace URIs differ only in ASCII case (urn:stock vs urn:Stock).');
+ const mixed=run(id,{...d.stockCase,names:'["a:id","b:id","b:id","b:ID","id"]'});
+ assert.match(mixed,/Duplicate occurrences: 1\.\nAttributes 2 and 3:/);
+ assert.equal(mixed.split('ASCII case').length,2);
+ for(const bind of ['{"a":"urn:É","b":"urn:é"}','{"a":"urn:a","b":"urn:%61"}'])
+   assert.equal(run(id,{...d.stockCase,bind}),'Attribute names: 2. Duplicate occurrences: 0.');
+});
 test('XML QName resolves nearest declarations and an explicit default reset from copied scope layers',()=>{
  const id='xml-namespace-expanded-name-readback',t=tools.get(id),x=t.qnameScopeSample;
  assert.match(t.run(x),/\{urn:child\}id/);

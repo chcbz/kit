@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why two XML attributes stop colliding when one URI changes case</title>
+      <link>https://kit.chcbz.net/tools/xml-duplicate-expanded-attribute-review/</link>
+      <guid>https://kit.chcbz.net/tools/xml-duplicate-expanded-attribute-review/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:39:45 GMT</pubDate>
+      <category>XML</category>
+      <description>Compare a:id and b:id on the same start tag. Run two bindings that differ by one capital letter, then see which pair is a duplicate and which is only a near match.</description>
+    </item>
+    <item>
       <title>When 0xB and 11 are the same YAML key</title>
       <link>https://kit.chcbz.net/tools/yaml-core-literal-scalar-key-collision/</link>
       <guid>https://kit.chcbz.net/tools/yaml-core-literal-scalar-key-collision/</guid>

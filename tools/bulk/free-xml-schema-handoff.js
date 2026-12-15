@@ -161,15 +161,26 @@ globalThis.KitPack=[
    zhDesc:'展开一个开始标签上的属性名前缀，找出 URI 与本地名都相同的重复属性。请勿填属性值或 xmlns 声明。',
    evidence:[ns+'#uniqAttrs',ns+'#defaulting'],
    fields:[f('names','JSON array of attribute QNames','["id","a:status","b:status","a:id"]'),f('bind','JSON of in-scope namespace bindings','{"":"urn:catalog","a":"urn:metadata","b":"urn:metadata"}')],
+   quickDemos:{
+     stockSame:{names:'["a:id","b:id"]',bind:'{"a":"urn:stock","b":"urn:stock"}'},
+     stockCase:{names:'["a:id","b:id"]',bind:'{"a":"urn:stock","b":"urn:Stock"}'}
+   },
    run({names,bind}){
-     const a=json(names,'attribute names'),b=bindings(bind),seen=new Map(),dup=[];
+     const a=json(names,'attribute names'),b=bindings(bind),seen=new Map(),dup=[],first=new Map(),hints=[];
      if(!Array.isArray(a)||!a.length||a.length>1500||!a.every(s=>typeof s==='string'))throw Error('Use a JSON array of 1 to 1,500 attribute names.');
      for(const [i,x] of a.entries()){
        const p=expand(x,'attribute',b),k=JSON.stringify([p.uri,p.local]);
        if(seen.has(k))dup.push('Attributes '+seen.get(k)+' and '+(i+1)+': '+show(p)+'.');
-       else seen.set(k,i+1);
+       else {
+         seen.set(k,i+1);
+         const group=JSON.stringify([p.uri.replace(/[A-Z]/g,c=>c.toLowerCase()),p.local]);
+         if(first.has(group)){
+           const prior=first.get(group);
+           hints.push('Attributes '+prior.index+' and '+(i+1)+': distinct names; namespace URIs differ only in ASCII case ('+prior.uri+' vs '+p.uri+').');
+         }else first.set(group,{index:i+1,uri:p.uri});
+       }
      }
-     return 'Attribute names: '+a.length+'. Duplicate occurrences: '+dup.length+'.'+(dup.length?'\n'+dup.join('\n'):'');
+     return 'Attribute names: '+a.length+'. Duplicate occurrences: '+dup.length+'.'+(dup.length?'\n'+dup.join('\n'):'')+(hints.length?'\n'+hints.join('\n'):'');
    },expected:'Attribute names: 4. Duplicate occurrences: 1.\nAttributes 2 and 3: {urn:metadata}status.'},
   {id:'xsd-whitespace-facet-preview',title:'XSD whiteSpace facet preview',zh:'XSD whiteSpace 空白规范化预览',
    desc:'Compare preserve, replace and collapse for a datatype string using XML whitespace only. Tabs, LF and CR convert to spaces under replace; collapse also trims and coalesces spaces.',
