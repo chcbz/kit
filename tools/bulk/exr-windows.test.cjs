@@ -49,3 +49,14 @@ test('inclusive corners, disjoint windows and exact full 32-bit coordinate area'
  assert.match(tool.run({display:all,data:all}),/Shared pixels: 18446744073709551616 /);
  assert.equal(tool.run({display:'0,0,1919,1079',data:'-10,0,1909,1079'}),tool.expected);
 });
+
+test('batch comparison separates drift, incomplete aspect evidence and unreadable files',()=>{
+ const first={...windows(header(a,b)),aspect:1};
+ const report=windows.compare([first,{...first,aspect:1.5},null,{...first,display:first.data,aspect:null},{...first,data:first.display}]);
+ assert.deepEqual(report.flags[1],['read','same','same','changed']);
+ assert.match(report.summary,/Display changes: 1. Data changes: 1. Aspect changes: 1. Unreadable: 1. Aspect comparisons unavailable: 2/);
+ assert.match(report.csv,/3,unreadable,unknown,unknown,unknown\r\n4,read,changed,same,unknown/);
+ assert.doesNotMatch(report.csv,/399|300/);
+ assert.equal(windows.compare([windows(header(a,b)),first]).flags[1][3],'unknown');
+ assert.throws(()=>windows.compare([null,first]),/reference/);
+});

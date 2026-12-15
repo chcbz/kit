@@ -44,33 +44,99 @@
     if(!result.display||!result.data)throw Error('Both displayWindow and dataWindow are required.');
     return result;
   }
+  function compare(rows){
+    const first=rows[0];
+    if(!first)throw Error('The reference header is unreadable. Select a readable file first.');
+    const flags=rows.map((row,i)=>{
+      if(!row)return ['unreadable','unknown','unknown','unknown'];
+      const change=k=>row[k]===first[k]?'same':'changed';
+      return [i?'read':'reference',change('display'),change('data'),
+        first.aspect==null||row.aspect==null?'unknown':change('aspect')];
+    });
+    const count=key=>flags.filter(row=>row[key]==='changed').length;
+    const csv='position,status,display_window,data_window,pixel_aspect\r\n'+
+      flags.map((row,i)=>[i+1,...row].join(',')+'\r\n').join('');
+    const summary=rows.length+' files vs file 1. Display changes: '+count(1)+
+      '. Data changes: '+count(2)+'. Aspect changes: '+count(3)+'. Unreadable: '+
+      flags.filter(row=>row[0]==='unreadable').length+'. Aspect comparisons unavailable: '+
+      flags.filter(row=>row[3]==='unknown').length+'.';
+    return {flags,csv,summary};
+  }
+  windows.compare=compare;
   if(typeof module!=='undefined'&&module.exports){module.exports=windows;return;}
   const el=id=>document.getElementById(id),file=el('exr-file'),status=el('exr-read'),run=el('tool-run');
   const fields=['display','data'].map(key=>el('f-'+key));
   if(!file||!run||run.disabled||fields.some(x=>!x))return;
-  let revision=0;
-  const cancel=()=>{revision++;run.disabled=false;status.textContent='';};
+  const group=el('exr-group'),position=el('exr-position');
+  let revision=0,rows=[],csv='',internal=false;
+  const cancel=()=>{
+    if(internal)return;
+    revision++;run.disabled=false;status.textContent='';
+    rows=[];csv='';position.replaceChildren();group.hidden=true;
+  };
+  function inspect(i){
+    const result=rows[i];
+    internal=true;
+    try{
+      for(const field of fields){
+        field.value=result[field.dataset.field];
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    }finally{internal=false;}
+    const ratio=result.aspect;
+    const aspect=ratio===undefined?'pixelAspectRatio not found; no ratio assumed.':
+      ratio===null?'Invalid or duplicate pixelAspectRatio; ratio unknown.':
+      'Pixel width / height: '+ratio+' ('+(ratio===1?'square':ratio>1?'wider than tall':'taller than wide')+').';
+    status.textContent=(rows.length>1?'File '+(i+1)+'. ':'')+'Both windows loaded. '+aspect+' Select Run to compare them.';
+  }
+  position.addEventListener('change',()=>{if(rows[position.selectedIndex])inspect(position.selectedIndex);});
+  el('exr-csv').addEventListener('click',()=>{
+    if(!csv)return;
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='exr-window-changes.csv';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  });
   for(const field of fields)field.addEventListener('input',cancel);
   for(const button of el('exr-import').querySelectorAll('[data-kit-demo]'))
     button.addEventListener('click',cancel,true);
   for(const id of ['tool-example','tool-clear-example'])el(id)?.addEventListener('click',cancel);
   file.addEventListener('change',async()=>{
-    const pick=file.files[0];
-    if(!pick)return;
+    const files=Array.from(file.files);
+    if(!files.length)return;
     file.value='';
     for(const field of fields){field.value='';field.dispatchEvent(new Event('input',{bubbles:true}));}
     const ticket=++revision;
     status.textContent='Reading the header locally…';run.disabled=true;
     try{
-      const bytes=await pick.slice(0,limit).arrayBuffer();
-      if(ticket!==revision)return;
-      const result=windows(new Uint8Array(bytes));
-      for(const field of fields)field.value=result[field.dataset.field];
-      const ratio=result.aspect;
-      const aspect=ratio===undefined?'pixelAspectRatio not found; no ratio assumed.':
-        ratio===null?'Invalid or duplicate pixelAspectRatio; ratio unknown.':
-        'Pixel width / height: '+ratio+' ('+(ratio===1?'square':ratio>1?'wider than tall':'taller than wide')+').';
-      status.textContent='Both windows loaded. '+aspect+' Select Run to compare them.';
+      if(files.length>100)throw Error('Choose at most 100 EXR files.');
+      const loaded=[];
+      for(const pick of files){
+        try{
+          const bytes=await pick.slice(0,limit).arrayBuffer();
+          if(ticket!==revision)return;
+          loaded.push(windows(new Uint8Array(bytes)));
+        }catch(error){
+          if(ticket!==revision)return;
+          if(!loaded.length)throw Error((files.length>1?'File 1: ':'')+(error instanceof DOMException?'Could not read local file.':error.message));
+          loaded.push(null);
+        }
+      }
+      rows=loaded;
+      if(files.length>1){
+        const report=compare(rows);
+        csv=report.csv;
+        el('exr-summary').textContent=report.summary;
+        report.flags.forEach((row,i)=>{
+          const labels=['display','data','aspect'].filter((_,k)=>row[k+1]==='changed');
+          if(row[3]==='unknown')labels.push('aspect unknown');
+          const note=i===0?'reference':!rows[i]?'unreadable':labels.join(', ')||'same';
+          const opt=new Option((i+1)+' · '+note+' · '+files[i].name,String(i));
+          opt.disabled=!rows[i];position.add(opt);
+        });
+        group.hidden=false;
+      }
+      inspect(0);
     }catch(e){if(ticket===revision)status.textContent=e.message;}
     finally{if(ticket===revision)run.disabled=false;}
   });
