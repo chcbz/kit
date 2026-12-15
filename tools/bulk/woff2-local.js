@@ -28,6 +28,23 @@ if(!file||!status||!run||run.disabled||fields.some(f=>!f))return;
 const code=get('woff-ots'),decoded=get('woff-decoded');
 if(code&&decoded){
   code.disabled=false;
+  // Inspect the whole paste before maxlength can silently drop a second error.
+  // Never copy a request URL or a console prefix into the field or the report.
+  code.addEventListener('paste',event=>{
+    if(!event.clipboardData)return;
+    event.preventDefault();
+    const text=event.clipboardData.getData('text/plain').trim();
+    let value='';
+    if(text.length<=8192){
+      const errors=text.match(/\binvalid\s+sfntVersion\b/gi)||[];
+      const match=text.match(/\binvalid\s+sfntVersion:\s*([0-9]{1,10})(?=\s|$)/i);
+      if(errors.length===1&&match)value=match[1];
+      else if(/^[0-9]{1,10}$/.test(text))value=text;
+    }
+    code.value=value;
+    code.dispatchEvent(new Event('input',{bubbles:true}));
+    if(!value)decoded.textContent='Paste one invalid sfntVersion error or a single decimal value (up to 8,192 characters per paste).';
+  });
   code.addEventListener('input',()=>{
     const raw=code.value.trim();
     if(!raw){decoded.textContent='';return;}

@@ -34,6 +34,23 @@ const {chromium}=require(process.argv[2]||'playwright');
     assert.match(await p.textContent('#woff-decoded'),expected);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
+  const msg='OTS parsing error: invalid sfntVersion: 1008813135';
+  for(const [text,want] of [
+    ['app.js:456 Failed to decode downloaded font: https://example.org/private.woff2?key=123\n'+msg,'1008813135'],
+    ['1986359923','1986359923'],[msg+'\n'+' '.repeat(110)+msg,''],[msg+'e5',''],['a'.repeat(8200)+msg,''],['https://example.org/private.woff2','']
+  ]){
+    const value=await p.evaluate(text=>{
+      const c=document.querySelector('#woff-ots'),data=new DataTransfer();
+      data.setData('text/plain',text);
+      const event=new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:data});
+      c.dispatchEvent(event);
+      return [c.value,event.defaultPrevented];
+    },text);
+    assert.deepEqual(value,[want,true]);
+    const result=await p.textContent('#woff-decoded');
+    assert.doesNotMatch(result,/private|example\.org/);
+    assert.match(result,!want?/Paste one/:want==='1986359923'?/Git LFS/:/HTML/);
+  }
   assert.equal(await p.evaluate(()=>window.runs),0);
   async function select(buffer){
     await picker.setInputFiles({name:'test.woff2',mimeType:'font/woff2',buffer});
