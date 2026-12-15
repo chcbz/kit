@@ -472,14 +472,17 @@
     return audit;
     })(),
     inkSwatches,
-    entry('press-colour-station-count','Ink station ticket','印色机组工单核数','Count stations for a one-sided pass from process channels and case-sensitive spot names. Confirm case variants before merging. List white or varnish explicitly if needed.','填写单面工单实际四色通道与专色；专色名区分大小写，合并前请确认，光油白墨须自行列入。',
-      [txt('process','Process letters used (CMYK, or none)','CMYK'),area('spots','One spot per line (blank if none)','Warm gold\nOpaque white\nWarm gold'),num('available','Available stations',5)],x=>{
+    Object.assign(entry('press-colour-station-count','Ink station ticket','印色机组工单核数','Count stations for a one-sided pass from process channels and case-sensitive spot names. Confirm case variants before merging. List white or varnish explicitly if needed.','填写单面工单实际四色通道与专色；专色名区分大小写，合并前请确认，光油白墨须自行列入。',
+      [txt('process','Process letters used (CMYK, or none)','CMYK'),area('spots','One spot per line (blank if none)','Warm gold\nOpaque white\nWarm gold'),num('available','Available stations',5),area('extra','Additional spot hits on this pass (optional, repeat a listed name once per extra station)','')],(x,asCounts=false)=>{
         const raw=String(x.process??'').trim().toUpperCase().replace(/[\s,]/g,'');
         need(raw==='NONE'||(raw.length>0&&/^[CMYK]+$/.test(raw)),'Use CMYK channel letters or none.');
         const p=raw==='NONE'?0:new Set(raw).size;
         const spots=new Set(String(x.spots??'').trim()?lines(x,'spots',100):[]);
         need(p+spots.size>0,'List at least one ink.');
-        const total=p+spots.size,max=qty(x,'available',100),caseGroups=new Map();
+        const extra=String(x.extra??'').trim()?lines(x,'extra',100):[];
+        extra.forEach((name,index)=>need(spots.has(name),'Extra hit '+(index+1)+': use the exact name of a spot in the base list.'));
+        const total=p+spots.size+extra.length,max=qty(x,'available',100),caseGroups=new Map();
+        if(asCounts===true)return [p,spots.size,extra.length,total,max,Math.max(0,total-max),Math.max(0,max-total)];
         for(const name of spots){
           const key=name.toLowerCase();
           if(!caseGroups.has(key))caseGroups.set(key,[]);
@@ -487,8 +490,20 @@
         }
         const warnings=[...caseGroups.values()].filter(group=>group.length>1)
           .map(group=>'Confirm case variants (counted separately): '+group.map(name=>JSON.stringify(name)).join(', '));
-        return ['Process: '+p+'; distinct spot inks: '+spots.size,'Stations needed: '+total,'Single-pass capacity: '+(total<=max?'fits':'short by '+(total-max)),...warnings].join('\n');
-      },'Process: 4; distinct spot inks: 2\nStations needed: 6\nSingle-pass capacity: short by 1'),
+        return ['Process: '+p+'; distinct spot inks: '+spots.size,...(extra.length?['Additional spot hits: '+extra.length]:[]),'Stations needed: '+total,'Single-pass capacity: '+(total<=max?'fits':'short by '+(total-max)),...warnings].join('\n');
+      },'Process: 4; distinct spot inks: 2\nStations needed: 6\nSingle-pass capacity: short by 1'),{
+        quickDemos:{
+          coating:{process:'CMYK',spots:'Opaque white\nVarnish',available:'5',extra:''},
+          whiteOnly:{process:'CMYK',spots:'Opaque white',available:'5',extra:''},
+          doubleWhite:{process:'CMYK',spots:'Opaque white\nVarnish',available:'5',extra:'Opaque white'}
+        },
+        isFictionalRun(input){
+          return Object.values(this.quickDemos).some(d=>Object.keys(d).every(k=>String(input[k]??'').trim()===d[k]));
+        },
+        reviewCsv(input){
+          return 'process_channels,distinct_spots,additional_spot_hits,required,available,shortfall,spare\r\n'+this.run(input,true).join(',')+'\r\n';
+        }
+      }),
     entry('print-quote-crossover','Print quote crossover','两家印刷报价临界数量','Compare quote A (lower setup, higher per-copy) with B. Find where B becomes cheaper, and check any minimum order quantities. One currency; excludes tiering, tax and delivery.','比较低起版高单价和高起版低单价的两个报价，计算临界数量并检查最低起订量；不含税运及阶梯价。',
       [num('setupA','Setup cost A',20),num('unitA','Cost per copy A',1.2),num('setupB','Setup cost B',120),num('unitB','Cost per copy B',0.7),num('quantity','Planned print quantity (optional)',''),
        num('minimumA','Minimum copies for A (optional)',''),num('minimumB','Minimum copies for B (optional)','')],(x,asReview=false)=>{
