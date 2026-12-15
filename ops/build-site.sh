@@ -27,6 +27,7 @@ node ops/check-directory-copy.cjs
 "$kit_python" ops/check-public-links.py
 "$kit_python" ops/check-llms-index.py
 "$kit_python" ops/check-sitemap-images.py
+"$kit_python" ops/check-sitemap-rebuild.py
 if [[ -n "${KIT_SITEMAP_BASELINE:-}" ]]; then
   "$kit_python" ops/check-sitemap-release.py "$KIT_SITEMAP_BASELINE" public/sitemap.xml
 fi

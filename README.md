@@ -128,6 +128,12 @@ On pushes to `main` and pull requests, the **Check Kit** workflow rebuilds the s
 
 To check public search delivery without signing in, run `node ops/check-search-public-serve.cjs`. It compares a small set of live pages, robots.txt, and the sitemap across ordinary and search crawler User-Agent headers. This does not check actual crawler visits, indexing, or rankings.
 
+Every build checks that a fresh sitemap and an incremental one agree on URLs,
+editorial dates and image references. To run just this check after building,
+use `python3.11 ops/check-sitemap-rebuild.py`. Record material changes in
+`portal/build.py` rather than editing the generated sitemap alone. A clean CI
+build cannot detect dates lost relative to production without a baseline.
+
 Before replacing the production sitemap, save a fresh copy of
 `https://kit.chcbz.net/sitemap.xml` outside the checkout and run
 `KIT_SITEMAP_BASELINE=/absolute/path/published.xml bash ops/build-site.sh` in
