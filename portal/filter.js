@@ -247,6 +247,18 @@
     return 'tools/shot-handle-pull';
   }
   if(q.length<=200){
+   if(/\bopenapi\b/.test(q)&&/\b(?:callbacks?|webhooks?)\b|回调/.test(q)&&
+      /\boperation ?ids?\b|操作 *id\b/.test(q))
+    return 'tools/openapi-operation-id-uniqueness-review';
+   if(/\b(?:child sitemaps?|sitemap xml gz)\b|子站点地图/.test(q)&&
+      /\b(?:duplicates?|repeated|missing)\b|重复|缺失/.test(q))
+    return 'tools/sitemap-child-url-coverage-review';
+   if(/\b(?:openexr|exr)\b/.test(q)&&
+      /\b(?:pixel ?aspect ?ratio|data ?window|display ?window|overscan)\b|像素宽高比|数据窗口|显示窗口/.test(q))
+    return 'tools/openexr-display-data-window-check';
+   if(/\bpodcast\b|播客/.test(q)&&/\b(?:enclosures?|audio (?:urls?|links?))\b|音频(?:网址|链接|地址)/.test(q)&&
+      /\b(?:query (?:strings?|variants?|parameters?)|signed)\b|查询参数|签名/.test(q))
+    return 'tools/podcast-rss-duplicate-enclosure-urls';
    // Match the multi-method warning without routing every OpenAPI query here.
    if(/\boperation ?ids?\b|操作 *id\b/.test(q)&&
       /\b(?:duplicat(?:e|ed)|repeated|must be unique|not unique)\b|重复|必须唯一/.test(q))

@@ -12,7 +12,15 @@ const cases=[
  ['commerce','odoo-external-id-model-scope-review','Odoo External ID model mismatch','Odoo 外部 ID 模型不匹配'],
  ['print','woff2-header-length-readback','WOFF2 download truncated','WOFF2 文件下载不完整'],
  ['print','woff2-header-length-readback','WOFF2 totalCompressedSize','WOFF2 声明长度不一致'],
- ['print','opentype-style-flag-agreement-review','TTF fsSelection macStyle mismatch','字体粗体标志不一致']
+ ['print','opentype-style-flag-agreement-review','TTF fsSelection macStyle mismatch','字体粗体标志不一致'],
+ ['commerce','openapi-operation-id-uniqueness-review','OpenAPI callback operationId','OpenAPI 回调操作 ID'],
+ ['commerce','openapi-operation-id-uniqueness-review','OpenAPI 3.1 webhook operation IDs','OpenAPI 3.1 webhook 操作 ID'],
+ ['commerce','sitemap-child-url-coverage-review','Find duplicates across child sitemaps','子站点地图重复网址'],
+ ['commerce','sitemap-child-url-coverage-review','Missing URLs in sitemap.xml.gz','sitemap.xml.gz 缺失链接'],
+ ['media','openexr-display-data-window-check','Compare EXR pixelAspectRatio across frames','EXR 批量核对像素宽高比'],
+ ['media','openexr-display-data-window-check','OpenEXR dataWindow displayWindow mismatch','OpenEXR 数据窗口与显示窗口'],
+ ['media','podcast-rss-duplicate-enclosure-urls','Podcast enclosure URL query variants','播客音频网址查询参数不同'],
+ ['media','podcast-rss-duplicate-enclosure-urls','Podcast RSS signed audio links','播客签名音频链接']
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
@@ -40,6 +48,9 @@ const cases=[
     if(best!=='/tools/'+id+'/')misses.push([q,best]);
    }
    if(!section)for(const [q,id] of [
+    ['Webhook delivery retry',cases[10][1]],['OpenAPI callback signature verification',cases[10][1]],
+    ['Sitemap gzip size limit',cases[12][1]],['EXR compression settings',cases[14][1]],
+    ['Podcast enclosure MIME type',cases[16][1]],['RSS signature verification',cases[16][1]],
     ['Duplicate request ID',cases[0][1]],['OpenAPI missing response code',cases[0][1]],
     ['OpenAPI required path parameter',cases[2][1]],['JSON Schema dependentRequired false',cases[3][1]],
     ['NFKC normalization tutorial',cases[4][1]],['Odoo duplicate vendor price',cases[5][1]],
