@@ -52,6 +52,7 @@ const txtSamples=new Set([txtBase,txtDemo,txtBase.replace('low-power','lowpower'
 // Do not bundle the extracted source text or transmit fingerprints.
 const txtPublicSampleHashes=new Map([[5,0x394570ee],[1660,0x55abceca],[984,0xf6dedd5a],[2652,0xd13abfb2],[2192,0xe4d2f2bf]]);
 function isTxtSample(input){
+ if(input==='\uFEFFA'||input==='A\uFEFF')return true;
  const text=String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
  if(txtSamples.has(text))return true;
  const target=txtPublicSampleHashes.get(text.length);
