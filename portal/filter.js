@@ -209,6 +209,27 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=200){
+   // Match the multi-method warning without routing every OpenAPI query here.
+   if(/\boperation ?ids?\b|操作 *id\b/.test(q)&&
+      /\b(?:duplicat(?:e|ed)|repeated|must be unique|not unique)\b|重复|必须唯一/.test(q))
+    return 'tools/openapi-operation-id-uniqueness-review';
+   if(/\bopenapi\b/.test(q)&&/\bpaths?\b|路径/.test(q)&&
+      /\bdiffer only by (?:placeholder|parameter) names?\b|仅参数名不同/.test(q))
+    return 'tools/openapi-equivalent-path-template-review';
+   if(/\bjson schema\b/.test(q)&&/\brequired\b|必填/.test(q)&&/\b(?:null|zero|false)\b/.test(q)&&
+      !/\b(?:dependentrequired|nullable|additionalproperties)\b/.test(q))
+    return 'tools/json-schema-required-presence-review';
+   if(/\bnfk?[cd]\b/.test(q)&&/\bkeys?\b|键/.test(q)&&/\b(?:duplicate|collisions?)\b|冲突|重复/.test(q))
+    return 'tools/unicode-normalized-key-collision-review';
+   if(/\bodoo\b/.test(q)&&/\bexternal ids?\b|外部 *id\b/.test(q)&&
+      /\b(?:duplicate|ambiguous|model mismatch)\b|重复|模型不匹配/.test(q))
+    return 'tools/odoo-external-id-model-scope-review';
+   if(/\bwoff2\b/.test(q)&&/\b(?:totalcompressedsize|truncated|length mismatch|incomplete download)\b|下载不完整|声明长度/.test(q))
+    return 'tools/woff2-header-length-readback';
+   if((/\bfsselection\b/.test(q)&&/\bmacstyle\b/.test(q))||/字体(?:粗体|斜体)标志不一致/.test(q))
+    return 'tools/opentype-style-flag-agreement-review';
+  }
   // Workbook structure, not a generic openpyxl or spreadsheet query.
   if(q.length<=200&&(
      (/\bopenpyxl\b/.test(q)&&(/\b(?:calculate dimension|reset dimensions)\b/.test(q)||
