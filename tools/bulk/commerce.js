@@ -95,21 +95,39 @@ function skuCollision({csv:input}){
     return {text:out.join('\n'),findings:findings.sort((a,b)=>a[0]-b[0])};
 }
 csv('variant-option-collisions','Variant option tuple audit','商品规格组合查重','Find distinct SKUs assigned the same product, color and size (case-insensitive fields, exact SKU).','规格字段忽略大小写；找出同一商品、颜色、尺码下的不同 SKU，SKU 按原文区分。','product,color,size,sku','tee,black,M,T1\ntee,Black,m,T2\ntee,red,M,T3',rows=>{
- const groups=new Map;
+ const groups=new Map,assignments=new Map;
  rows.forEach(([product,color,size,sku],i)=>{
-  const tuple=[product,color,size];
-  [...tuple,sku].forEach((value,j)=>singleLineId(value,['Product','Color','Size','SKU'][j],i));
+  const tuple=[product,color,size].map(x=>x.trim());
+  unpaddedId(sku,'SKU',i);
+  tuple.forEach((value,j)=>singleLineId(value,['Product','Color','Size'][j],i));
   const key=JSON.stringify(tuple.map(x=>x.toLowerCase()));
+  if(!assignments.has(sku))assignments.set(sku,new Map());
+  const options=assignments.get(sku);
+  if(!options.has(key))options.set(key,[]);
+  options.get(key).push(i+1);
   if(!groups.has(key))groups.set(key,{tuple,skus:new Map});
   const {skus}=groups.get(key);
   if(!skus.has(sku))skus.set(sku,[]);
   skus.get(sku).push(i+1);
  });
- return [...groups.values()].filter(({skus})=>skus.size>1).map(({tuple,skus})=>
+ const conflicts=[...groups.values()].filter(({skus})=>skus.size>1).map(({tuple,skus})=>
   'Product '+JSON.stringify(tuple[0])+' · Color '+JSON.stringify(tuple[1])+' · Size '+JSON.stringify(tuple[2])+
   ': '+[...skus].map(([sku,indices])=>JSON.stringify(sku)+' [data '+(indices.length===1?'row ':'rows ')+indices.join(', ')+']').join('; ')
- ).join('\n')||'No conflicting variant assignments.';
-},'Product "tee" · Color "black" · Size "M": "T1" [data row 1]; "T2" [data row 2]');
+ );
+ for(const options of assignments.values()){
+  if(options.size<2)continue;
+  conflicts.push('One exact SKU spans '+options.size+' combinations. Data row groups: '+
+   [...options.values()].map(indices=>'['+indices.join(', ')+']').join(' vs ')+'. Check whether reuse is intentional.');
+ }
+ return conflicts.join('\n')||'No conflicting variant assignments.';
+},'Product "tee" · Color "black" · Size "M": "T1" [data row 1]; "T2" [data row 2]',[],4);
+const tupleCases={
+ reusedSku:{csv:'product,color,size,sku\ntee,red,M,001\ntee,red,L,001\ntee,RED,m,001'},
+ distinctSku:{csv:'product,color,size,sku\ntee,red,M,001\ntee,red,L,1'},
+ bothWays:{csv:'product,color,size,sku\ntee,red,M,001\ntee,red,M,002\ntee,red,L,001'}
+};
+pack.at(-1).quickDemos=tupleCases;
+pack.at(-1).isFictionalRun=({csv})=>Object.values(tupleCases).some(x=>x.csv===String(csv).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());
 csv('catalog-price-direction','Sale price consistency check','促销价关系检查','Flag a current price that is not below its supplied comparison price; blank comparison prices are skipped.','检查现价是否低于已填写的划线价，忽略无划线价的条目。','sku,price,compare_at','BAG,18,25\nCAP,12,12\nPIN,4,',rows=>{
  const out=[];let compared=0;
  for(const [i,[sku,price,comparison]] of rows.entries()){

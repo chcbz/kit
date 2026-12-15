@@ -7,6 +7,11 @@ const fixture={
  current:lines([['V01','Small'],['V02','Medium'],['V03','Left'],['V04','Right'],['V05','Unchanged']]),
  plan:lines([['V02','Small'],['V01','Large'],['V03','Right'],['V04','Left'],['V05','Unchanged']]),
 };
+const cycleCase=targets=>({
+ current:lines(targets.map((_,i)=>['V'+i,'Slot'+i])),
+ plan:lines(targets.map((v,i)=>['V'+i,'Slot'+v]))
+});
+const cases={independent:cycleCase([1,0,3,4,2]),chain:cycleCase([1,2,3]),duplicate:cycleCase([1,1,2])};
 const labels={current:'Current',plan:'Plan'};
 const normalize=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
 function parse(key,raw){
@@ -52,8 +57,22 @@ function run(input){
   if(dependents.has(key))ready.push(dependents.get(key));
  }
  const blocked=[...changes].filter(([key])=>!used.has(key)).map(([,r])=>r.line);
+ // With distinct current and target tuples, each remaining component is a cycle.
+ const cycles=[];
+ for(const key of changes.keys()){
+  if(used.has(key))continue;
+  const path=[];
+  let cursor=key;
+  do{
+   used.add(cursor);
+   const job=changes.get(cursor);
+   path.push(job.line);cursor=job.holder;
+  }while(cursor!==key);
+  cycles.push('Cycle '+(cycles.length+1)+' (plan line needs the next line to move): '+path.join(' → ')+' → '+path[0]+'.');
+ }
  return [`Variants: ${plan.items.size}; unchanged: ${plan.items.size-changes.size}; changes: ${changes.size}; orderable one at a time: ${order.length}; blocked by swaps/cycles: ${blocked.length}.`,
   ...order,...(blocked.length?['Plan lines '+blocked.join(', ')+': OPTION_COMBINATION_IN_USE_IN_CYCLE.']:[]),
+  ...cycles,
   'Assumes one variant update at a time and exact option equality. A bulk platform operation may behave differently. Nothing was sent or changed.'].join('\n');
 }
 globalThis.KitPack=[{
@@ -63,8 +82,9 @@ globalThis.KitPack=[{
  evidence:['https://github.com/payloadcms/payload/issues/19020','https://github.com/chladog/vendure-duplicator/issues/2','https://shopify.dev/docs/api/admin-graphql/latest/enums/ProductVariantsBulkUpdateUserErrorCode'],
  fields:[['current','Currently published variant options',fixture.current,'area'],['plan','Approved target variant options',fixture.plan,'area']],
  validateTsvFile:parse,
- isFictionalRun:obj=>Object.entries(fixture).some(([k,v])=>normalize(obj[k])===v),
+ quickDemos:cases,
+ isFictionalRun:obj=>[fixture,...Object.values(cases)].some(x=>Object.entries(x).some(([k,v])=>normalize(obj[k])===v)),
  run,
- expected:'Variants: 5; unchanged: 1; changes: 4; orderable one at a time: 2; blocked by swaps/cycles: 2.\nStep 1: plan line 3.\nStep 2: plan line 2.\nPlan lines 4, 5: OPTION_COMBINATION_IN_USE_IN_CYCLE.\nAssumes one variant update at a time and exact option equality. A bulk platform operation may behave differently. Nothing was sent or changed.',
+ expected:'Variants: 5; unchanged: 1; changes: 4; orderable one at a time: 2; blocked by swaps/cycles: 2.\nStep 1: plan line 3.\nStep 2: plan line 2.\nPlan lines 4, 5: OPTION_COMBINATION_IN_USE_IN_CYCLE.\nCycle 1 (plan line needs the next line to move): 4 → 5 → 4.\nAssumes one variant update at a time and exact option equality. A bulk platform operation may behave differently. Nothing was sent or changed.',
 }];
 })();
