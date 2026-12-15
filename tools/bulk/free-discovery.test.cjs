@@ -2391,7 +2391,16 @@ test('DNS SRV does not pool weights across priorities or resolve a mixed root ta
   const id='dns-srv-priority-group-readback';
   assert.match(run(id,{rows:'0 0 0 .'}),/explicitly unavailable/);
   assert.match(run(id,{rows:'0 0 0 .\n1 0 1 a.example.'}),/mixed/);
-  assert.doesNotMatch(run(id),/backup.example/);
+  const [first,backup]=run(id).split('Fallback priority group: ');
+  assert.match(first,/First priority group: 10\.[\s\S]*east\.example\.[\s\S]*west\.example\./);
+  assert.doesNotMatch(first,/backup\.example/);
+  assert.match(backup,/^20\.\nbackup\.example\. port 443, weight 0/);
+  const result=run(id,{rows:'100 65535 443 last.example.\n2 0 443 first.example.\n10 7 80 middle.example.\n10 7 80 MIDDLE.EXAMPLE.'});
+  assert.deepEqual(result.split('\n').slice(0,-1),[
+    'First priority group: 2.','first.example. port 443, weight 0',
+    'Fallback priority group: 10.','middle.example. port 80, weight 7',
+    'Fallback priority group: 100.','last.example. port 443, weight 65535']);
+  assert.doesNotMatch(run(id,{rows:'10 7 80 same.example.'}),/Fallback/);
 });
 test('IPv6 PTR handles embedded dotted notation, normalizes the supplied owner, and rejects zone IDs',()=>{
   const id='dns-ipv6-ptr-owner-readback';

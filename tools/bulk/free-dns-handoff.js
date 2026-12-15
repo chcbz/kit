@@ -115,11 +115,18 @@ globalThis.KitPack=[
    run({rows}){
      const set=srvRecords(rows);
      if(set.some(([, , ,t])=>t==='.'))return set.length===1?'One distinct SRV record with root target: service explicitly unavailable.':'Root target is mixed with other SRV records. Check the published RRset before selecting a target.';
-     const best=Math.min(...set.map(r=>r[0])),group=set.filter(r=>r[0]===best);
-     return 'First priority group: '+best+'. Other records: '+(set.length-group.length)+'.\n'+
-       group.map(([,w,p,t])=>t+' port '+p+', weight '+w).join('\n')+
-       '\nOnly targets reachable in the lowest usable group participate in that group’s selection.';
-   },expected:'First priority group: 10. Other records: 1.\neast.example. port 443, weight 30\nwest.example. port 443, weight 10\nOnly targets reachable in the lowest usable group participate in that group’s selection.'},
+     const lines=[];
+     let priority;
+     for(const [p,w,port,target] of set.sort((a,b)=>a[0]-b[0])){
+       if(priority!==p){
+         lines.push((priority===undefined?'First':'Fallback')+' priority group: '+p+'.');
+         priority=p;
+       }
+       lines.push(target+' port '+port+', weight '+w);
+     }
+     lines.push('Use the lowest reachable priority. Compare weights only within that group. Reachability was not tested.');
+     return lines.join('\n');
+   },expected:'First priority group: 10.\neast.example. port 443, weight 30\nwest.example. port 443, weight 10\nFallback priority group: 20.\nbackup.example. port 443, weight 0\nUse the lowest reachable priority. Compare weights only within that group. Reachability was not tested.'},
   {id:'dns-ipv6-ptr-owner-readback',title:'IPv6 PTR owner name readback',zh:'IPv6 PTR 反向记录名称核对',
    desc:'Expand a plain IPv6 address to 32 hex digits and produce its reversed-nibble IP6.ARPA owner. Compare an optional provided owner; does not query DNS or derive a delegation for a prefix.',
    zhDesc:'将普通 IPv6 地址展开为 32 个十六进制位，反序生成 IP6.ARPA 所有者名称。可对照给定名称，不查询 DNS 或计算前缀委托。',
