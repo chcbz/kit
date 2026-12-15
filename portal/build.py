@@ -694,6 +694,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-15',
   'https://kit.chcbz.net/tools/subtitle-millisecond-rounding-collapse-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/webp-riff-padding-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/drop-frame-slate/':'2026-12-15',
   'https://kit.chcbz.net/tools/odf-first-mimetype-zip-member-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-operation-id-uniqueness-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/':'2026-12-15',
