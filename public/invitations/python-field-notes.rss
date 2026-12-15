@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a pandas left anti join drops two blank orders</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls</guid>
+      <pubDate>Tue, 15 Dec 2026 12:55:00 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Run three small lookup files through pandas 3.1.2. Count only missing keys to see why two unmatched orders disappear, even when an inner join produces four pairs.</description>
+    </item>
+    <item>
       <title>Why can SQLite insert seven rows but reject four?</title>
       <link>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</link>
       <guid>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</guid>

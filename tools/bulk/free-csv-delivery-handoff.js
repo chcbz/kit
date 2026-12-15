@@ -1482,8 +1482,11 @@ const mergeNullId='pandas-merge-null-key-preview';
 const mergeNullDemo={left:'key,order\n,101\nNA,102\n001,103',right:'key,label\nNULL,north\n,west\n002,east'};
 const mergeNullRightAlt='lookup_code,label\nNULL,north\n,west\n002,east';
 const normalizeFixture=value=>String(value??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'');
+const mergeCases=Object.fromEntries(Object.entries({
+  unmatchedNull:'K1,north',matchedNull:',west',repeatedNull:',west\n,east'
+}).map(([name,rows])=>[name,{left:'key,order\n,101\n,102',right:'key,label\n'+rows,key:'key',markers:'default',rightKey:'',rightMarkers:''}]));
 const mergeNullFictional=(key,raw)=>Object.hasOwn(mergeNullDemo,key)&&
-  (normalizeFixture(raw)===mergeNullDemo[key]||key==='right'&&normalizeFixture(raw)===mergeNullRightAlt);
+  (Object.values(mergeCases).some(sample=>normalizeFixture(raw)===sample[key])||normalizeFixture(raw)===mergeNullDemo[key]||key==='right'&&normalizeFixture(raw)===mergeNullRightAlt);
 function mergeNullReview({left,right,key,markers,rightKey='',rightMarkers=''}){
   const markerList=value=>value==='default'?pandas233Na:new Set(array(json(value,'missing markers'),
     'missing markers',x=>str(x)&&x.length<=200&&!/[\r\n\0]/.test(x),true,100));
@@ -3390,7 +3393,7 @@ globalThis.KitPack=[
    discardPriorOnFile:true,
    clearExamplePeersOnCsv:true,
    examplePeerFields:['left','right'],
-   rightHeadingExample:mergeNullRightAlt,
+   rightHeadingExample:mergeNullRightAlt,quickDemos:mergeCases,
    clearExamplePeersWhen:(key,value)=>Object.hasOwn(mergeNullDemo,key)&&!mergeNullFictional(key,value),
    isFictionalField:mergeNullFictional,
    isFictionalRun:({left,right})=>mergeNullFictional('left',left)||mergeNullFictional('right',right),
@@ -3400,6 +3403,7 @@ globalThis.KitPack=[
      'Right data records: '+b.count+'; missing keys: '+b.found.length+'.',
      'Matched null-key pairs: '+pairs+'.',
      'Null-key output rows only — inner: '+pairs+'; left: '+leftCount+'; right: '+rightCount+'; outer: '+outerCount+'.',
+     'Null-key rows only (pandas 3+) — left_anti: '+(b.found.length?0:a.found.length)+'; right_anti: '+(a.found.length?0:b.found.length)+'.',
      'This does not count non-null matches or predict the total merge size.'].join('\n');
    },
    reviewCsv(input){
@@ -3407,7 +3411,7 @@ globalThis.KitPack=[
     return ['side,start_line,end_line,issue',...a.found.map(row=>['left',...row,'missing_key'].join(',')),
       ...b.found.map(row=>['right',...row,'missing_key'].join(','))].join('\r\n')+'\r\n';
    },
-   expected:'Left data records: 3; missing keys: 2.\nRight data records: 3; missing keys: 2.\nMatched null-key pairs: 4.\nNull-key output rows only — inner: 4; left: 4; right: 4; outer: 4.\nThis does not count non-null matches or predict the total merge size.'},
+   expected:'Left data records: 3; missing keys: 2.\nRight data records: 3; missing keys: 2.\nMatched null-key pairs: 4.\nNull-key output rows only — inner: 4; left: 4; right: 4; outer: 4.\nNull-key rows only (pandas 3+) — left_anti: 0; right_anti: 0.\nThis does not count non-null matches or predict the total merge size.'},
   {id:payoutScopeId,title:'Stripe payout report scope check',zh:'Stripe 自动打款明细范围核对',
    desc:'Before adding Stripe payout amounts, check an itemized CSV for one automatic payout ID and currency. Find missing assignment and repeated balance transaction IDs. No upload or bank access.',
    zhDesc:'在加总 Stripe 打款金额前，按指定自动打款 ID 和币种核对明细 CSV；识别未分配记录与重复余额交易。不上传、不连接银行。',

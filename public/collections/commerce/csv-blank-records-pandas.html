@@ -236,6 +236,25 @@ for options in ({}, {"keep_default_na": False, "na_values": {"key": [""]}}):
   <h3 id="merge-different-headings">Same join, different headings or missing markers</h3>
   <p><a href="/tools/pandas-merge-null-key-preview/?via=kit-csv-guide#different-keys-example">Open the exact two-pair example</a> and select Run. Both fictional tables and the right-side overrides are already filled in.</p>
   <p>Keep the left fixture, open the <a href="/tools/pandas-merge-null-key-preview/fictional-right-alt-heading.csv" download>alternate right CSV</a>, and set the right key to <code>lookup_code</code> and its markers to <code>[""]</code>. Keep the left rule at <code>default</code>. The left two missing keys match the right one, producing two pairs; the right text <code>NULL</code> is not missing under that right-side rule. This mirrors <code>left_on="key", right_on="lookup_code"</code> with separate <code>read_csv</code> options.</p>
+  <h3 id="pandas-anti-nulls">Why does pandas left_anti remove rows with blank keys?</h3>
+  <p>In pandas 3, an anti join keeps rows with no match on the other side. A null key on the right matches <em>every</em> null key on the left. It takes just one missing lookup key to remove both blank orders below. <a href="/tools/pandas-merge-null-key-preview/#null-anti-join">Try the three lookup files without installing pandas</a>.</p>
+  <pre style="max-width:100%;overflow:auto"><code>from io import StringIO
+import pandas as pd
+
+def read(rows):
+    return pd.read_csv(StringIO(rows), dtype="string")
+
+left = read("key,order\n,101\n,102\n")
+for row in ["K1,north", ",west", ",west\n,east"]:
+    right = read("key,label\n" + row + "\n")
+    counts = []
+    for how in ["inner", "left", "left_anti", "right_anti"]:
+        out = left.merge(right, on="key", how=how)
+        counts.append(int(out["key"].isna().sum()))
+    print(counts)</code></pre>
+  <p>Tested in pandas 3.1.2. Each list counts only missing keys, in the order <code>inner, left, left_anti, right_anti</code>:</p>
+  <ul><li><code>[0, 2, 2, 0]</code>: only K1 in the lookup. The two blank orders remain unmatched. The right anti join keeps K1, but it is not null.</li><li><code>[2, 2, 0, 0]</code>: one blank lookup key matches both orders.</li><li><code>[4, 4, 0, 0]</code>: two blank lookup keys form four pairs, with no unmatched blank orders.</li></ul>
+  <p>To keep blank left keys unmatched, remove null keys from the right table before the left anti join. Check what <code>read_csv</code> treats as missing first. An empty string retained as a literal can still match another empty string.</p>
   <h2 id="zh-note" lang="zh-CN">中文速查</h2>
   <p lang="zh-CN">同一份样例用 pandas 2.3.3 的 C 引擎读取：不跳空行有 6 条数据，跳空行后有 5 条。纯空字段与纯空格字段仍保留；NA 设置影响单元格，不改变这个样例的行数。浏览器检查器的 3 条和 2 条是另设规则下的假设结果，并非 pandas 或其他导入器的预测。</p>
   <p lang="zh-CN">如果行还在而 <code>NA</code> 代码变成缺失值，用<a href="/tools/pandas-csv-na-marker-review/#example">指定列缺失值标记核对</a>先对比默认表与自定表；不要用改全表设置来盲修一列。</p>
