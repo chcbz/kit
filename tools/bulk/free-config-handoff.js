@@ -23,6 +23,28 @@ function token(s){
  if(!str(s)||s.length>1000||s!==s.trim()||/[\x00-\x1F\x7F]/.test(s)||isolated.test(s))throw Error('Use a prepared unquoted single-line scalar without outer whitespace.');
  return s;
 }
+// A deliberately small block-mapping subset. Never skip unsupported entries.
+function flatMapping(source){
+ const rows=[];
+ const atom=/^(?:[A-Za-z0-9_.+~-]+|"[^"\\\x00-\x1f\x7f-\x9f]*"|'[^'\x00-\x1f\x7f-\x9f]*')/;
+ for(const [i,line] of source.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
+  if(/^ *(?:#.*)?$/u.test(line))continue;
+  const invalid=()=>{throw Error('Line '+(i+1)+': use a flat YAML key: value pair or a JSON key inventory.');};
+  const key=atom.exec(line)?.[0];
+  if(!key||key.length>1000||['-','---','...'].includes(key))invalid();
+  const rest=line.slice(key.length).replace(/^ +/,'');
+  if(!/^:(?: |$)/.test(rest))invalid();
+  const tail=rest.slice(1).replace(/^ +/,'');
+  if(tail&&!tail.startsWith('#')){
+   const value=atom.exec(tail)?.[0];
+   if(!value||value==='-'||!/^(?: +(?:#.*)?)?$/u.test(tail.slice(value.length)))invalid();
+  }
+  if(rows.length>=1000)throw Error('Use up to 1,000 entries.');
+  const quoted=key[0]==='"'||key[0]==="'";
+  rows.push([quoted?'string':'plain',quoted?key.slice(1,-1):key,i+1]);
+ }
+ return rows;
+}
 const escapeTable={b:'\b',t:'\t',n:'\n',f:'\f',r:'\r','"':'"','\\':'\\'};
 const bareKey=/^[A-Za-z0-9_-]+$/;
 function keyPath(x){return Array.isArray(x)&&x.length>0&&x.length<=20&&x.every(k=>str(k)&&k.length<=200&&!isolated.test(k));}
@@ -109,14 +131,15 @@ globalThis.KitPack=[
   expected:'Core tag: !!str.\nResolved value: "on".'},
  {id:'yaml-core-literal-scalar-key-collision',title:'YAML Core scalar key collision review',zh:'YAML Core 纯量键规范值冲突核对',
   desc:'Check a copied mapping’s simple scalar keys for equal canonical tag and value. Distinguishes plain keys from already decoded quoted strings. Floating and complex keys are deliberately excluded.',zhDesc:'对复制的同一映射简单纯量键按标签和值查冲突，区分普通键和已解码的带引号字符串。不处理浮点或复杂键。',evidence:[y+'#3213-node-comparison',y+'#103-core-schema'],
-  fields:[f('keys','JSON [plain or string, key] pairs','[["plain","0xB"],["plain","11"],["string","11"],["plain","~"],["plain","null"]]','area')],
-  run({keys}){const a=array(keys,'key inventory',x=>Array.isArray(x)&&x.length===2&&['plain','string'].includes(x[0])&&str(x[1])&&!isolated.test(x[1])),found=new Map();
+  fields:[f('keys','Flat YAML mapping or JSON [plain or string, key] pairs','[["plain","0xB"],["plain","11"],["string","11"],["plain","~"],["plain","null"]]','area')],
+  run({keys}){const source=raw(keys,'a mapping'),flat=!/^\s*\[/.test(source);
+   const a=flat?flatMapping(source):array(keys,'key inventory',x=>Array.isArray(x)&&x.length===2&&['plain','string'].includes(x[0])&&str(x[1])&&!isolated.test(x[1])),found=new Map();
    if(!a.length)throw Error('Supply at least one key.');
    a.forEach(([mode,k],i)=>{const [t,v]=mode==='plain'?core(token(k)):['str',k];if(t==='float')throw Error('Floating-point keys are outside this simple audit.');
-    const id=q([t,v]);if(!found.has(id))found.set(id,{t,v,rows:[]});found.get(id).rows.push(i+1);
+    const id=q([t,v]);if(!found.has(id))found.set(id,{t,v,rows:[]});found.get(id).rows.push(flat?a[i][2]:i+1);
    });
    const collisions=[...found.values()].filter(x=>x.rows.length>1);
-   return 'Key rows: '+a.length+'. Collision groups: '+collisions.length+'.'+collisions.map(({t,v,rows})=>'\n!!'+t+' '+q(v)+': rows '+rows.join(', ')+'.').join('');},
+   return 'Key rows: '+a.length+'. Collision groups: '+collisions.length+'.'+collisions.map(({t,v,rows})=>'\n!!'+t+' '+q(v)+(flat?': lines ':': rows ')+rows.join(', ')+'.').join('');},
   expected:'Key rows: 5. Collision groups: 2.\n!!int "11": rows 1, 2.\n!!null "null": rows 4, 5.'},
  {id:'yaml-literal-block-tail-chomping-preview',title:'YAML literal block chomp preview',zh:'YAML 字面量块尾部换行策略预览',
   desc:'Compare strip, clip, and keep on the already dedented body of a literal YAML block. CRLF/CR become LF; this does not detect indentation or implement folded blocks.',zhDesc:'对已去缩进的 YAML 字面量块比较 strip、clip 和 keep；CRLF/CR 按 LF 处理。不推断缩进或处理 folded 块。',evidence:[y+'#8112-block-chomping-indicator'],

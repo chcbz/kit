@@ -989,6 +989,15 @@ test('YAML 1.2 Core separates version-sensitive values and canonical key equalit
   for(const [x,kind] of [['off','str'],['FALSE','bool'],['','null'],['12:30','str'],['.inf','float'],['+01','int'],['0o10','int']])assert.match(run(t,{data:JSON.stringify(x)}),new RegExp('Core tag: !!'+kind));
   assert.match(run(k,{keys:'[["plain","0"],["plain","-0"],["string","0"]]'}),/!!int "0": rows 1, 2/);
 });
+test('Flat YAML checks preserve source lines without loading values or ignoring nested keys',()=>{
+ const check=keys=>run('yaml-core-literal-scalar-key-collision',{keys});
+ assert.equal(check('port: 80\r\n# second setting\r\nport: 81\r\n0xB: first\r\n11: second\r\n"11": text'),
+  'Key rows: 5. Collision groups: 2.\n!!str "port": lines 1, 3.\n!!int "11": lines 4, 5.');
+ assert.match(check("a: 'x: y' # note\n\n'a': 2"),/lines 1, 3/);
+ assert.match(check('~:\nNULL: # comment'),/!!null "null"/);
+ for(const input of ['x:\n  a: value','k: [a,b]','---\nx: 1','a: &anchor value','x: 1\nx: *a','k: |','a:1','a: b:c','a: "unterminated','1.5: a','x: 1\n- item','a: 1\n'.repeat(1001)])
+  assert.throws(()=>check(input));
+});
 test('YAML literal tail handling preserves leading empty lines and alias scopes reset',()=>{
   const b='yaml-literal-block-tail-chomping-preview',a='yaml-anchor-alias-document-order-review';
   assert.equal(run(b,{body:JSON.stringify('\n\n')}),'Strip (|-): ""\nClip (|): ""\nKeep (|+): "\\n\\n"');

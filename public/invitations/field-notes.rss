@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When 0xB and 11 are the same YAML key</title>
+      <link>https://kit.chcbz.net/tools/yaml-core-literal-scalar-key-collision/</link>
+      <guid>https://kit.chcbz.net/tools/yaml-core-literal-scalar-key-collision/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:23:32 GMT</pubDate>
+      <category>Configuration</category>
+      <description>Paste six lines of YAML and compare two collisions: a repeated port and two spellings of integer 11. The quoted string "11" stays distinct under YAML 1.2 Core. Check the original lines before a loader can discard a repeated key.</description>
+    </item>
+    <item>
       <title>Both exports total 266.90. Why do two payments still disagree?</title>
       <link>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</link>
       <guid>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</guid>
