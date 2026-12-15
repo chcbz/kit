@@ -463,11 +463,11 @@ def page(lang,selected=None):
   other_search=f' data-directory-group="{selected}" data-directory-index="/{index_path}?v={revision}"'
  other_results=(f'<div class="other-directory"><button type="button" id="check-other-categories" aria-controls="other-directory-results" hidden>{l("Check other categories","查看其他分类")}</button><p id="other-directory-state" role="status" hidden></p><div id="other-directory-results" hidden><p id="other-directory-heading"></p><ul aria-labelledby="other-directory-heading"></ul></div><button type="button" id="retry-directory-index" hidden>{l("Retry other categories","重试其他分类")}</button></div>' if selected else '')
  browse_all=(f' <a href="{home}#tools" id="browse-all-tools">{l("Browse all tools","浏览全部工具")}</a>' if selected else '')
- media_collection=en and selected=='caption'
- analytics_main=' data-kit-id="media-collection"' if media_collection else ''
- analytics='' if selected else '<script defer src="/portal-assets/analytics.js"></script>'
- if media_collection:
-  analytics='<script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-landings1"></script>'
+ collection_id=(('' if en else 'zh-')+collections[selected][0]+'-collection') if selected else ''
+ analytics_main=f' data-kit-id="{collection_id}"' if selected else ''
+ analytics='<script defer src="/portal-assets/analytics.js"></script>'
+ if selected:
+  analytics='<script defer src="/portal-assets/tool-analytics-v1.js?v=directory-pages1"></script>' if collection_id!='media-collection' else '<script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-landings1"></script>'
  canonical=f'https://kit.chcbz.net{path}'
  og={ 'type':'website','site_name':'Kit','url':canonical,'locale':l('en_US','zh_CN'),
       'locale:alternate':l('zh_CN','en_US'),'title':title,'description':intro }
@@ -673,6 +673,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/wcag-reflow-overflow-readback/':'2026-12-08',
   'https://kit.chcbz.net/tools/json-locale-dotted-key-collision-review/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html':'2026-12-14',
+  'https://kit.chcbz.net/tools/epub-opf-cover-declaration-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-package-identifier-reference-readback/':'2026-12-14',
   'https://kit.chcbz.net/tools/idml-document-page-size-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/':'2026-12-13',
