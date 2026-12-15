@@ -18,7 +18,7 @@ const origin='https://kit.chcbz.net', dir='/collections/media/';
   await page.waitForURL(origin+'/tools/mp4-box-header-size-readback/');
   await context.setOffline(true);
   await page.locator('#f-header').fill(hex.replaceAll('\n',' '));
-  for(const [count,verdict] of [['40','Fits within the supplied bytes remaining.'],['39','Box extends 1 bytes past the file end.']]){
+  for(const [count,verdict] of [['40','Fits within the supplied bytes remaining.'],['39','Box extends 1 byte past the file end.']]){
    await page.locator('#f-remaining').fill(count);
    await page.getByRole('button',{name:'Run',exact:true}).press('Enter');
    assert.equal(await page.locator('#tool-output').inputValue(),

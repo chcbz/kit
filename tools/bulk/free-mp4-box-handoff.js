@@ -79,6 +79,35 @@ function syncTableReport(capture){
  }
  return [...lines,'Sample-table declarations only. Does not verify keyframes, seek speed, or playback.'].join('\n');
 }
+const uuidHeader='00 00 00 01 75 75 69 64 00 00 00 00 00 00 00 28 00 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff';
+const uuidControls={uuidFits:{header:uuidHeader,remaining:'1000 - 960'},uuidShort:{header:uuidHeader,remaining:'999 - 960'}};
+function boxRemainder(raw){
+  const parts=String(raw).split('-');
+  if(parts.length===1)return unsigned(raw,'File bytes remaining',8n);
+  if(parts.length!==2)throw Error('Use remaining bytes or file size minus the zero-based box offset.');
+  const size=unsigned(parts[0],'File size'),at=unsigned(parts[1],'Box offset');
+  if(at>size)throw Error('The box start is beyond the file end.');
+  return size-at;
+}
+const mdhdCases={
+  narrow:{version:'0',scale:'1',duration:'4294967295',boxHex:''},
+  wide:{version:'1',scale:'1',duration:'4294967295',boxHex:''},
+  mediaBox:{version:'',scale:'',duration:'',boxHex:'00000020 6d646864 00000000 00000000 00000000 0000bb80 0041eb7b 00000000'}
+};
+const compactBox=raw=>String(raw??'').replace(/[ \t\r\n]/g,'').toLowerCase();
+function mdhdFields(raw){
+  const text=compactBox(raw);
+  if(!/^(?:[0-9a-f]{2}){32,52}$/.test(text))throw Error('Paste one complete mdhd box in paired hex bytes, including size and type.');
+  const b=text.match(/../g),size=be(b.slice(0,4)),start=size===1n?16:8;
+  if(b.slice(4,8).join('')!=='6d646864')throw Error('Expected mdhd, not a movie, track or other box.');
+  if(size===0n||(start===16?be(b.slice(8,16)):size)!==BigInt(b.length))
+    throw Error('The explicit mdhd box size must equal the pasted byte count.');
+  const v=be([b[start]]);
+  if(v>1n||be(b.slice(start+1,start+4))!==0n)throw Error('Use mdhd version 0 or 1 with zero flags.');
+  if(b.length!==start+(v?36:24))throw Error('The box length does not match the mdhd version.');
+  const at=start+(v?20:12);
+  return {version:String(v),scale:String(be(b.slice(at,at+4))),duration:String(be(b.slice(at+4,at+(v?12:8))))};
+}
 globalThis.KitPack=[
   {id:'mp4-sync-sample-table-readback',title:'MP4 empty or missing sync sample table check',zh:'MP4 同步采样表空表与缺表核对',
    desc:'Open a non-fragmented MP4 locally. Distinguish absent stss from an empty sync list, check explicit ordinals against the size table, and compare its count with stts timing rows. No decoding or upload.',
@@ -94,9 +123,13 @@ globalThis.KitPack=[
    zhDesc:'按 32 位长度、可选 64 位 largesize 或长度零至 EOF 解读一个顶层 MP4 盒头，计入 UUID 用户类型。与文件剩余字节核对，不解析载荷。',
    evidence:[gp+'box_funcs.c','https://mp4ra.org/registered-types/boxes'],
    fields:[f('header','Exact header bytes in hex','00 00 00 01 6d 64 61 74 00 00 00 01 00 00 00 20'),
-     f('remaining','File bytes from the start of this box','4294967328')],
+     f('remaining','Bytes remaining, or file size minus box offset (e.g. 1000 - 960)','4294967328')],
+   quickDemos:uuidControls,
+   isFictionalRun({header,remaining}){
+     return compactBox(header)===compactBox(uuidHeader)&&['40','39','1000-960','999-960'].includes(String(remaining).replace(/\s/g,''));
+   },
    run({header,remaining}){
-     const b=hex(header,'Box header'),left=unsigned(remaining,'File bytes remaining',8n);
+     const b=hex(header,'Box header'),left=boxRemainder(remaining);
      if(b.length<8)throw Error('Start with the eight-byte base header.');
      const n=be(b.slice(0,4)),s=String.fromCharCode(...b.slice(4,8).map(h=>parseInt(h,16)));
      if(!/^[\x20-\x7e]{4}$/.test(s))throw Error('This preview supports printable four-character box types.');
@@ -104,19 +137,30 @@ globalThis.KitPack=[
      if(b.length!==h)throw Error('This type and size flag require exactly '+h+' header bytes.');
      const total=n===0n?left:n===1n?be(b.slice(8,16)):n,payload=total-BigInt(h);
      if(payload<0n)throw Error('Box size is smaller than its header.');
-     return 'Box '+s+': '+total+' bytes total. Header: '+h+' bytes.\nDeclared payload: '+payload+' bytes.\n'+
-       (total>left?'Box extends '+(total-left)+' bytes past the file end.':'Fits within the supplied bytes remaining.')+
+     if(left<BigInt(h))throw Error('Only '+left+' bytes remain at this offset; the '+h+'-byte header itself does not fit.');
+     return (String(remaining).includes('-')?'Bytes remaining at the box start: '+left+'.\n':'')+'Box '+s+': '+total+' bytes total. Header: '+h+' bytes.\nDeclared payload: '+payload+' bytes.\n'+
+       (total>left?'Box extends '+(total-left)+(total-left===1n?' byte':' bytes')+' past the file end.':'Fits within the supplied bytes remaining.')+
        (n===0n?'\nSize zero uses the file end.':'');
    },expected:'Box mdat: 4294967328 bytes total. Header: 16 bytes.\nDeclared payload: 4294967312 bytes.\nFits within the supplied bytes remaining.'},
   {id:'mp4-mdhd-media-duration-review',title:'MP4 mdhd media duration review',zh:'MP4 mdhd 媒体时长读回',
    desc:'Convert an already extracted mdhd duration and timescale to media seconds. Respects version-specific unsigned length and all-ones unknown duration. This is track media elapsed time, not movie timeline, edits, or presentation duration.',
    zhDesc:'从已提取的 mdhd duration 和 timescale 换算媒体秒数，区分版本位宽与全 1 未知值。不代表电影时间线、编辑列表后时长或呈现时长。',
    evidence:[box,'https://mp4ra.org/registered-types/boxes'],
-   fields:[f('version','mdhd version (0 or 1)','0'),f('scale','Media timescale','48000'),f('duration','Media duration in ticks','4320123')],
-   run({version,scale,duration}){
+   fields:[f('version','mdhd version (0 or 1)','0'),f('scale','Media timescale','48000'),f('duration','Media duration in ticks','4320123'),
+     f('boxHex','Optional complete mdhd box in hex (overrides all three fields above; clear to use them again)','','area')],
+   quickDemos:mdhdCases,
+   isFictionalRun({version,scale,duration,boxHex}){
+     const raw=compactBox(boxHex);
+     if(raw)return raw===compactBox(mdhdCases.mediaBox.boxHex);
+     return [mdhdCases.narrow,mdhdCases.wide].some(c=>c.version===version&&c.scale===scale&&c.duration===duration);
+   },
+   run({version,scale,duration,boxHex}){
+     const fromBox=!!compactBox(boxHex);
+     if(fromBox)({version,scale,duration}=mdhdFields(boxHex));
      const v=unsigned(version,'Version',0n,1n),s=unsigned(scale,'Timescale',1n,U32),max=v?U64:U32,d=unsigned(duration,'Duration',0n,max);
-     if(d===max)return 'Duration uses the all-ones unknown sentinel for version '+v+'.';
-     return 'Duration in media ticks: '+d+' at '+s+' ticks/s.\nMedia duration: '+time(d,s)+' s (truncated at 9 decimal places).';
+     const source=fromBox?'Parsed mdhd version '+v+'; timescale '+s+'; duration '+d+' ticks. Manual inputs ignored.\n':'';
+     if(d===max)return source+'Duration uses the all-ones unknown sentinel for version '+v+'.';
+     return source+'Duration in media ticks: '+d+' at '+s+' ticks/s.\nMedia duration: '+time(d,s)+' s (truncated at 9 decimal places).';
    },expected:'Duration in media ticks: 4320123 at 48000 ticks/s.\nMedia duration: 90.002562500 s (truncated at 9 decimal places).'},
   {id:'mp4-tfdt-fragment-decode-anchor-review',title:'MP4 tfdt fragment decode anchor review',zh:'MP4 tfdt 片段解码起点核对',
    desc:'Decode the extracted tfdt baseMediaDecodeTime bytes using the box version, then compare to an optional expected decode tick from the same track. Not presentation time, display order, or a fragment parser.',
