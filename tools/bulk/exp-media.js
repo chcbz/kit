@@ -38,10 +38,19 @@ globalThis.KitPack=(()=>{
   });
  };
  const note='1\n00:00:01,000 --> 00:00:02,020\nFirst cue.\n\n2\n00:00:04,000 --> 00:00:05,100\nSecond cue.';
- // A conservative visual hint, not semantic equality. Keep speaker-marker
- // placement, possible markup and any other whitespace change in normal review.
- const wrapSignature=text=>/[<>{}\\]|(?:^|\n)[ \t]*[-–—]|[\t\p{Cf}]/u.test(text)
-   ?null:text.replace(/\n/g,' ');
+ // Compare the original markup too. Only one unchanged whole-cue wrapper
+ // is eligible; never flatten nested tags or move a speaker marker.
+ const wrapSignature=text=>{
+  const body=/^<([ibu])>([^<>]+)<\/\1>$/.exec(text)?.[2]??text;
+  if(/[<>{}\\]|(?:^|\n)[ ]*[-–—]|[\t\p{Cf}]/u.test(body))return null;
+  return text.replace(/\n/g,' ');
+ };
+ const sampleCue='1\n00:00:01,000 --> 00:00:02,000\n';
+ const italicLine=sampleCue+'<i>Meet me at the gate.</i>';
+ const revisionDemos={
+  italicWrap:{old:italicLine,next:sampleCue+'<i>Meet me\nat the gate.</i>'},
+  italicSpan:{old:italicLine,next:sampleCue+'<i>Meet me</i>\nat the gate.'}
+ };
  const loc='https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml';
  const chapterRows=src=>{
   const raw=String(src??'').replace(/^\uFEFF/,'');
@@ -93,6 +102,11 @@ globalThis.KitPack=(()=>{
    zhDesc:'按位置对比条数相同的 SRT 修订，区分序号、时间及纯文本换行，仍报告版式变化；不自动对齐。',
    evidence:['https://github.com/SubtitleEdit/subtitleedit/issues/9915','https://github.com/SubtitleEdit/subtitleedit/issues/12995','https://github.com/specialone0007/subtitle-it/pull/5',loc],
    fields:[['old','Baseline SRT',note,'area'],['next','Revised SRT',note.replace(/^1\n/,'10\n').replace('\n\n2\n','\n\n20\n').replace('Second cue.','Revised second cue.'),'area']],
+   quickDemos:revisionDemos,
+   isFictionalRun({old,next}){
+    const normalized=value=>String(value).replace(/\r\n?/g,'\n').trim();
+    return Object.values(revisionDemos).some(pair=>normalized(old)===pair.old&&normalized(next)===pair.next);
+   },
    validateFile(key,value){srt(value,key==='old'?'Baseline':'Revision');},
    run(values){return this.review(values).text;},
    reviewCsv(values){

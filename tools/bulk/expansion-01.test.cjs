@@ -78,10 +78,30 @@ test('revision review labels only exact plain-text rewraps without excluding fin
  assert.match(t.run({old,next:cue('Meet me\nat the gate.','02,100')}),/timing, text layout \(line breaks only\)\n  Revision minus baseline: start 0 ms, end \+100 ms, duration \+100 ms/);
  for(const [before,after] of [
   ['One two','One\n two'],['中文','中\n文'],['One two','One\nthree'],
-  ['— One two','— One\ntwo'],['<i>One two</i>','<i>One\ntwo</i>'],
+  ['— One two','— One\ntwo'],['<i>One two</i>','<b>One\ntwo</b>'],
   ['One\u200E two','One\u200E\ntwo'],['One two','One\n-two']
  ])assert.match(t.run({old:cue(before),next:cue(after)}),/Cue position 1: text$/);
  assert.match(t.run({old:next,next:next.replace(/\n/g,'\r\n')}),/Timing or text changed: 0$/);
+});
+
+test('whole-cue wraps preserve findings without hiding changed emphasis or speaker markers',()=>{
+ const t=media.get('srt-revision-ignore-numbers');
+ const {italicWrap,italicSpan}=t.quickDemos;
+ for(const pair of [italicWrap,italicSpan]){
+  assert.equal(t.isFictionalRun(pair),true);
+  assert.match(t.reviewCsv(pair),/1,1,1,false,true,1000,2000,1000,2000/);
+ }
+ assert.match(t.run(italicSpan),/position 1: text$/);
+ for(const tag of ['i','b','u']){
+  const change=s=>s.replace(/i>/g,tag+'>');
+  assert.match(t.run({old:change(italicWrap.old),next:change(italicWrap.next)}),/text layout/);
+ }
+ for(const prefix of ['— ','<b>','{x}','<i>']){
+  const edit=s=>s.replace('Meet',prefix+'Meet');
+  const pair={old:edit(italicWrap.old),next:edit(italicWrap.next)};
+  assert.equal(t.isFictionalRun(pair),false);
+  assert.match(t.run(pair),/position 1: text$/);
+ }
 });
 
 test('shot-edge distance treats exact edges separately and retains before/after sign',()=>{
