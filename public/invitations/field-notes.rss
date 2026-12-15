@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why can SQLite insert seven rows but reject four?</title>
+      <link>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</link>
+      <guid>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</guid>
+      <pubDate>Tue, 15 Dec 2026 04:25:39 GMT</pubDate>
+      <category>Python</category>
+      <category>SQLite</category>
+      <description>Lower the variable limit to ten on a disposable Python connection. A four-row INSERT needs thirteen slots. Compare three smaller batches with seven executions of one three-slot statement.</description>
+    </item>
+    <item>
       <title>Why is Code missing when code is zero?</title>
       <link>https://kit.chcbz.net/tools/json-schema-required-presence-review/#required-case</link>
       <guid>https://kit.chcbz.net/tools/json-schema-required-presence-review/#required-case</guid>

@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why can SQLite insert seven rows but reject four?</title>
+      <link>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</link>
+      <guid>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</guid>
+      <pubDate>Tue, 15 Dec 2026 04:25:39 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>SQLite</category>
+      <description>Lower the variable limit to ten on a disposable Python connection. A four-row INSERT needs thirteen slots. Compare three smaller batches with seven executions of one three-slot statement.</description>
+    </item>
+    <item>
       <title>When does reset_dimensions() hide a cell in openpyxl?</title>
       <link>https://kit.chcbz.net/tools/xlsx-sheet-dimension-bounds-review/#openpyxl-read-only</link>
       <guid>https://kit.chcbz.net/tools/xlsx-sheet-dimension-bounds-review/#openpyxl-read-only</guid>

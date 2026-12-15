@@ -349,6 +349,7 @@
     'json-schema-required-presence-review':['#required-case'],
     'unicode-normalized-key-collision-review':['#nfkc-width'],
     'odoo-external-id-model-scope-review':['#duplicate-registry'],
+    'sqlite-bind-parameter-batch-plan':['#sqlite-variable-limit'],
     'xlsx-sheet-dimension-bounds-review':['#openpyxl-read-only'],
     'png-gama-fixed-point-readback':['#gamma-bytes'],
     'dns-soa-serial-rollover-order':['#half-space'],
