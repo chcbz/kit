@@ -27,6 +27,25 @@ const site='https://kit.chcbz.net',base='/tools/wcag-placeholder-alpha-contrast-
   assert.equal(await p.getAttribute('#opacity-current text','fill'),'rgb(173,173,173)');
   assert.equal(await p.getAttribute('#opacity-alternative text','fill'),'rgb(118,118,118)');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  async function inspectFixture(count){
+   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#opacity-save')]);
+   const html=require('fs').readFileSync(await dl.path(),'utf8');
+   assert.doesNotMatch(html,/<script|https?:|<form|<iframe|@import|url\(/i);
+   const q=await b.newPage({viewport:{width:320,height:568},offline:true});
+   try{
+    const tmp=require("node:fs").mkdtempSync(path.join(require("node:os").tmpdir(),"kit-placeholder-"));
+    try{const file=path.join(tmp,"sample.html");require("node:fs").writeFileSync(file,html);await q.goto(require("node:url").pathToFileURL(file).href);}finally{require("node:fs").rmSync(tmp,{recursive:true});}
+    assert.equal(await q.locator('input').count(),count);
+    assert.equal(await q.evaluate(()=>document.documentElement.scrollWidth),320);
+    const styles=await q.locator('input').evaluateAll(xs=>xs.map(x=>{
+     const ph=getComputedStyle(x,'::placeholder');
+     return [ph.opacity,ph.color,getComputedStyle(x).backgroundColor];
+    }));
+    await q.fill('#case0','abc');assert.equal(await q.locator('input:placeholder-shown').count(),count-1);
+    return styles;
+   }finally{await q.close();}
+  }
+  assert.deepEqual(await inspectFixture(2),[['0.5','rgba(0, 0, 0, 0.64)','rgb(255, 255, 255)'],['0.84','rgba(0, 0, 0, 0.64)','rgb(255, 255, 255)']]);
   await p.fill('#f-ink','#777');
   assert.ok(await preview.isHidden());
   await p.click('#tool-run');
@@ -34,6 +53,7 @@ const site='https://kit.chcbz.net',base='/tools/wcag-placeholder-alpha-contrast-
   await p.fill('#f-ink','#fff');await p.fill('#f-back','#000');await p.click('#tool-run');
   assert.ok(await alt.isHidden());assert.ok(await preview.isVisible());
   assert.equal(await p.getAttribute('#opacity-current rect','fill'),'rgb(0,0,0)');
+  assert.equal((await inspectFixture(1))[0][2],'rgb(0, 0, 0)');
   await p.fill('#f-opacity','200%');await p.click('#tool-run');
   assert.ok(await preview.isHidden());assert.deepEqual(errors,[]);
   console.log('320px offline: alpha preview, full opacity failure, dark background, stale clearing and demo exclusion passed.');

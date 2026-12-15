@@ -4,7 +4,35 @@
  const el=id=>document.getElementById(id),form=el('tool-form'),panel=el('opacity-preview');
  if(!tool?.compareOpacity||!form||!panel)return;
  const color=rgb=>'rgb('+rgb.map(n=>Math.round(255*n)).join(',')+')';
- const clear=()=>{panel.hidden=true;panel.querySelectorAll('p').forEach(p=>p.textContent='');};
+ let fixture='';
+ const save=el('opacity-save');
+ const rgb=channels=>channels.map(n=>Number((255*n).toFixed(10))).join(' ');
+ function nativeFields(current,alternative){
+  const cases=alternative?[current,alternative]:[current];
+  const css=cases.map(({glyph},i)=>'#case'+i+'::placeholder{opacity:'+glyph+'}').join('\n');
+  const fields=cases.map(({ratio,glyph},i)=>'<label for="case'+i+'">'+(i?'Comparison':'Current')+' · '+Number((glyph*100).toFixed(6))+'% opacity · '+ratio.toFixed(6)+':1 modeled</label><input id="case'+i+'" type="text" placeholder="Search products" autocomplete="off">').join('\n');
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placeholder opacity comparison · Kit</title>
+<style>
+body{font:1rem/1.5 system-ui;max-width:38rem;margin:2rem auto;padding:0 1rem;background:white;color:#172337}
+label,input{display:block}input{box-sizing:border-box;width:100%;font:inherit;border:1px solid #687383;padding:.75rem;margin:.5rem 0 1.5rem;background:rgb(${rgb(current.surface)});color:rgb(${rgb(current.source.rgb)})}
+input::placeholder{color:rgb(${rgb(current.source.rgb)} / ${current.source.alpha})}
+${css}
+</style></head><body><h1>Placeholder opacity</h1>
+<p>Inspect each empty input’s ::placeholder color and opacity in DevTools. Type to hide the placeholder; clear the field to restore it.</p>
+${fields}
+<p>Ratios are calculated for normal text on a solid background, not measured from pixels. Check actual rendering and browser overrides separately. Keep a persistent label.</p>
+</body></html>`;
+ }
+ save.addEventListener('click',()=>{
+  if(!fixture||panel.hidden||el('tool-result').hidden)return;
+  const link=document.createElement('a'),url=URL.createObjectURL(new Blob([fixture],{type:'text/html;charset=utf-8'}));
+  link.href=url;link.download='placeholder-opacity.html';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+ });
+ const clear=()=>{fixture='';panel.hidden=true;panel.querySelectorAll('p').forEach(p=>p.textContent='');};
  form.addEventListener('input',clear);
  form.addEventListener('submit',()=>{
   clear();
@@ -21,6 +49,7 @@
    box.querySelector('rect').setAttribute('fill',color(surface));
    box.querySelector('text').setAttribute('fill',color(blended));
   }
+  fixture=nativeFields(current,alternative);
   panel.hidden=false;
  });
 })();
