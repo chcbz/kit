@@ -222,7 +222,7 @@
     'json-binary64-integer-precision-review',
     'json-pointer-exact-value-readback',
     'bank-csv-transaction-id-overlap-check','zip-delivery-case-collision-review',
-    'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback',
+    'webvtt-cue-identifier-uniqueness-review','pdf-production-box-audit','sqlite-csv-destination-column-review','wcag-placeholder-alpha-contrast-readback','sitemap-lastmod-change-review',
     'spreadsheet-export-guide','refund-void-guide','migration-status-guide','stripe-charge-guide','shopify-catalog-guide',
     'redirect-check','idml-document-page-size-review','geojson-antimeridian-bbox-readback','pcb-placement-coordinate-readback','iiif-image-output-limit-check',
     'caption-preflight','srt-timing-guide','csv-blank-record-guide','csv-duplicate-header-guide','gltf-required-extension-receiver-check','xlsx-workbook-date-system-readback',

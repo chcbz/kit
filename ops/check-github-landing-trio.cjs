@@ -3,6 +3,8 @@ const {chromium}=require(process.argv[2]||'playwright'),assert=require('node:ass
 const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',marker='fictional-private-flag-756';
 const sources=['/caption-preflight/','/tools/gltf-required-extension-receiver-check/#meshopt-names','/tools/xlsx-workbook-date-system-readback/',
  '/tools/idml-document-page-size-review/','/tools/geojson-antimeridian-bbox-readback/','/tools/pcb-placement-coordinate-readback/','/tools/iiif-image-output-limit-check/','/tools/csv-negative-apostrophe-roundtrip-review/'];
+const lastmod='/tools/sitemap-lastmod-change-review/';
+sources.push(lastmod);
 const github='https://github.com/'+marker+'/issue?test='+marker;
 async function exercise(p,route){
  if(route===sources[0]){
@@ -13,7 +15,11 @@ async function exercise(p,route){
  }else{
   await p.click('#tool-example');await p.click('#tool-run');
   await p.click('#tool-clear-example');
-  if(route===sources[1]){
+  if(route===lastmod){
+   await p.click('[data-kit-demo="offsets"]');
+   await p.fill('#f-before','url\tlastmod\nhttps://example.org/'+marker+'\t2026-12-15');
+   await p.fill('#f-after','url\tlastmod\nhttps://example.org/'+marker+'\t2026-12-13');
+  }else if(route===sources[1]){
    await p.fill('#f-manifest',JSON.stringify({asset:{version:'2.0',generator:marker},extensionsUsed:['KHR_materials_unlit']}));
    await p.fill('#f-support','-');
   }else if(route===sources[2]){
@@ -82,7 +88,7 @@ async function exercise(p,route){
   }catch(error){throw new Error(mode+' '+route,{cause:error});}finally{await ctx.close()}
  }
  for(const mode of ['real','fake','none','gpc','dnt','deny','query']){
-  const subset=process.env.KIT_CSV_PREFIX_ONLY?sources.slice(7):sources;
+  const subset=process.env.KIT_LASTMOD_ONLY?[lastmod]:process.env.KIT_CSV_PREFIX_ONLY?sources.slice(7,8):sources;
   for(let i=0;i<subset.length;i+=2)await Promise.all(subset.slice(i,i+2).map(route=>inspect(route,mode)));
   console.log('PASS',mode,'x',subset.length);
  }
