@@ -2763,7 +2763,7 @@
     "field": "wm",
     "sample": "65535",
     "steps": [
-      "Copy the width and height minus one values from the same inspected VP8X header, using decimal integers for both fields.",
+      "Open an extended WebP or copy both decimal minus-one fields from the same VP8X header. Do not enter the restored dimensions.",
       "Compare the restored dimensions with the delivery requirement and stop if the area exceeds the limit; inspect frame sizes separately."
     ]
   },

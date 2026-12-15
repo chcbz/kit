@@ -137,8 +137,8 @@ globalThis.KitPack=[
    },
    expected:'Declared delay for one play: 0.433 s across 3 frame(s).'},
   {id:'webp-vp8x-canvas-readback',title:'WebP VP8X canvas area readback',zh:'WebP VP8X 画布面积核对',
-   desc:'Convert the two 24-bit Canvas Minus One fields from a VP8X metadata dump and check the product against the WebP limit. Does not parse a file or check frame sizes.',
-   zhDesc:'把 VP8X 转储中的两个 24 位减一字段还原成画布尺寸，并按 WebP 规范检查面积上限；不解析文件或帧。',
+   desc:'Read the first 30 bytes of an extended WebP locally or enter the VP8X minus-one fields. Check canvas dimensions and area without decoding frames.',
+   zhDesc:'本地读取扩展 WebP 的前 30 字节，或输入 VP8X 宽高减一字段，检查画布尺寸和面积上限，不解码图像帧。',
    evidence:['https://developers.google.com/speed/webp/docs/riff_container#extended_header'],
    fields:[field('wm','VP8X canvas width minus one','65535'),field('hm','VP8X canvas height minus one','65535')],
    run({wm,hm}){
