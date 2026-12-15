@@ -612,6 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/text-plain-line-fragment-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/text-plain-fragment-length-integrity-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/annotation-text-position-selection-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/protobuf-timestamp-seconds-nanos-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/contact-sheet-layout/':'2026-12-15',
   'https://kit.chcbz.net/tools/delivery-serial-audit/':'2026-12-13',
   'https://kit.chcbz.net/tools/client-selects-reconcile/':'2026-12-13',
