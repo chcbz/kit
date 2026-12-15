@@ -9,6 +9,7 @@ In this local reproduction the browser received HTML at a font URL. In DevTools,
 | First four bytes | Unsigned big-endian number | What to inspect |
 | --- | ---: | --- |
 | `<!DO` | 1008813135 | A document starting with `<!DOCTYPE html>`. Check redirects, static paths and app fallback routes. |
+| `<!do` | 1008821359 | Lowercase doctype. Check CSS asset paths on sites mounted below the origin root. |
 | `expo` | 1702391919 | A module starting with `export default`. Check the URL in the final CSS against the emitted binary file. |
 | `wOF2` | 2001684018 | Expected WOFF2 signature. Still compare byte length and contents with the build. |
 
@@ -52,3 +53,42 @@ JS
 Our 20,612-byte file became 37,250 bytes and still began with `wOF2`. The first difference was at offset 11 (zero-based), **inside the length field**. The replacement sequence `EF BF BD` can occur in binary data by chance. Its presence is a reason to examine a text conversion step, not proof. Fix the pipeline and re-copy the original binary rather than editing the length field.
 
 [Read the downloaded header and compare against the build locally](https://kit.chcbz.net/tools/woff2-header-length-readback/). Save the response body after HTTP content decoding; the transfer size shown by DevTools may differ. Byte equality only tells you whether the two files match. It does not validate glyphs, licensing, CORS or font selection.
+
+## Eleventy: a correct stylesheet link can still request the wrong font
+
+In an empty test directory with Node 22 and `@11ty/eleventy@3.1.8`, put a known working WOFF2 at `src/fonts/a.woff2`. Use the following `eleventy.config.cjs`:
+
+```js
+const { HtmlBasePlugin } = require("@11ty/eleventy");
+module.exports = function (config) {
+  config.addPlugin(HtmlBasePlugin);
+  config.addPassthroughCopy("src/css");
+  config.addPassthroughCopy("src/fonts");
+  return { dir: { input: "src" }, pathPrefix: "/demo/" };
+};
+```
+
+Put this in `src/index.html`:
+
+```html
+<!doctype html><link rel="stylesheet" href="/css/site.css"><p>Test</p>
+```
+
+And this in `src/css/site.css`:
+
+```css
+@font-face{font-family:Demo;src:url("/fonts/a.woff2")}p{font-family:Demo}
+```
+
+Run `npx @11ty/eleventy@3.1.8 --config=eleventy.config.cjs`. The [HTML Base plugin](https://www.11ty.dev/docs/plugins/html-base/) rewrites the HTML link to `/demo/css/site.css`. Passthrough copy leaves the external CSS alone. Check the URL against the **stylesheet**, not the page:
+
+```js
+const css = 'https://example.org/demo/css/site.css';
+for (const ref of ['/fonts/a.woff2', '../fonts/a.woff2']) {
+  console.log(new URL(ref, css).pathname);
+}
+// /fonts/a.woff2
+// /demo/fonts/a.woff2
+```
+
+In Chromium 151, a simulated host mounted the output at `/demo/` and returned the 76-byte generated index for the missing root URL with HTTP 200. Chromium reported 1008821359. Changing the copied CSS to `url("../fonts/a.woff2")` and rebuilding loaded all 20,612 bytes of the test font. The fallback was part of the test host, not Eleventy behavior. A root URL may be correct if the font really is hosted at the origin root.

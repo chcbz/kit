@@ -274,7 +274,7 @@
    if(/\bodoo\b/.test(q)&&/\bexternal ids?\b|外部 *id\b/.test(q)&&
       /\b(?:duplicate|ambiguous|model mismatch)\b|重复|模型不匹配/.test(q))
     return 'tools/odoo-external-id-model-scope-review';
-   if(/\b(?:1008813135|1702391919|invalid sfntversion|failed to decode downloaded font)\b|下载的字体解码失败/.test(q)||
+   if(/\b(?:1008813135|1008821359|1702391919|invalid sfntversion|failed to decode downloaded font)\b|下载的字体解码失败/.test(q)||
       /\bwoff2\b/.test(q)&&/\b(?:html|javascript|ots parsing error|invalid signature)\b|签名错误|解码失败/.test(q))
     return 'tools/woff2-header-length-readback';
    if(/\bwoff2\b/.test(q)&&/\b(?:totalcompressedsize|truncated|length mismatch|incomplete download)\b|下载不完整|声明长度/.test(q))

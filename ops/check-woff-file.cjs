@@ -23,6 +23,18 @@ const {chromium}=require(process.argv[2]||'playwright');
   const font=fs.readFileSync(process.argv[5]);
   assert.equal(font.readUInt32BE(8),font.length);
   await p.evaluate(()=>{window.runs=0;document.addEventListener('kit:real-tool-run',()=>window.runs++,true)});
+  for(const [value,expected] of [
+    ['1008813135',/3C 21 44 4F.*<!DO.*HTML/],
+    ['OTS parsing error: invalid sfntVersion: 1008821359',/3C 21 64 6F.*<!do.*HTML/],
+    ['1702391919',/expo.*JavaScript/],['2001684018',/wOF2.*WOFF2/],
+    ['4294967295',/FF FF FF FF/],['65536',/00 01 00 00.*OpenType/],
+    ['4294967296',/Enter a decimal/],['-5',/Enter a decimal/],['1e3',/Enter a decimal/],['',/^$/]
+  ]){
+    await p.fill('#woff-ots',value);
+    assert.match(await p.textContent('#woff-decoded'),expected);
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  assert.equal(await p.evaluate(()=>window.runs),0);
   async function select(buffer){
     await picker.setInputFiles({name:'test.woff2',mimeType:'font/woff2',buffer});
   }

@@ -24,6 +24,29 @@ if(typeof module==='object'&&module.exports){module.exports=sizes;return;}
 const get=id=>document.getElementById(id),file=get('woff-file'),status=get('woff-status'),run=get('tool-run');
 const fields=['length','observed','compressed'].map(name=>get('f-'+name));
 if(!file||!status||!run||run.disabled||fields.some(f=>!f))return;
+const code=get('woff-ots'),decoded=get('woff-decoded');
+if(code&&decoded){
+  code.disabled=false;
+  code.addEventListener('input',()=>{
+    const raw=code.value.trim();
+    if(!raw){decoded.textContent='';return;}
+    const match=raw.match(/^(?:(?:OTS parsing error:\s*)?invalid sfntVersion:\s*)?([0-9]{1,10})$/i);
+    if(!match||Number(match[1])>0xffffffff){
+      decoded.textContent='Enter a decimal value from 0 to 4294967295 or the invalid sfntVersion message.';return;
+    }
+    const n=Number(match[1]),bytes=[24,16,8,0].map(shift=>(n>>>shift)&255);
+    const hex=bytes.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+    const rawPrefix=String.fromCharCode(...bytes);
+    const ascii=rawPrefix.replace(/[^\x20-\x7e]/g,'·');
+    const hint=/^(<!do|<htm)/i.test(rawPrefix)?'Possible HTML. Check the request path and fallback page.':
+      rawPrefix==='expo'?'Possible JavaScript export. Check the asset URL.':
+      rawPrefix==='wOF2'?'WOFF2 signature only. Compare the saved bytes below.':
+      rawPrefix==='wOFF'?'WOFF 1 signature, not WOFF2.':
+      rawPrefix==='OTTO'||n===65536?'Possible uncompressed OpenType font.':
+      'Compare these bytes with the saved response.';
+    decoded.textContent=hex+' · ASCII: “'+ascii+'”. '+hint;
+  });
+}
 let revision=0;
 function reset(){revision++;status.textContent='';run.disabled=false;}
 for(const f of fields)f.addEventListener('input',reset);
