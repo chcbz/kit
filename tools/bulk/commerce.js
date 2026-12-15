@@ -149,6 +149,8 @@ const gtinNoColumn='SKU,Title\nDEMO-001,Demo one\nDEMO-002,Demo two\nDEMO-003,De
 const stockSyncSource='SKU,GTIN\nW-17,036000291452\nW-18,4006381333931';
 const stockSyncControl='Barcode,Variant SKU\n4006381333931,W-18\n036000291452,W-17';
 const stockSyncChanged=stockSyncControl.replace('036000291452,W-17','36000291452,W-17');
+const caseSource='sku,gtin\nA-1,00123456',caseExport='SKU,Barcode\na-1,00123456';
+const caseControl=caseExport.replace('a-1','A-1');
 const gtinNorm=value=>String(value??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const gtinSharingSample='sku,gtin\nSample-A,036000291452\nSample-B,00036000291452\nSample-Case,10036000291459\nSample-Blank,\nSample-Invalid,3600029145';
 const gtinSharingControl=gtinSharingSample.replace('Sample-B,00036000291452','Sample-B,4006381333931').replace('\nSample-Blank,\nSample-Invalid,3600029145','');
@@ -280,6 +282,8 @@ Object.assign(pack.at(-1),{
   evidence:['https://github.com/MahoCommerce/maho/issues/2038','https://github.com/storytold/gridcraft/issues/1808','https://github.com/openotas/catalog-relay/discussions/1'],
   repairedExport:gtinRepaired,missingColumnExport:gtinNoColumn,
   quickDemos:{
+    skuCaseShift:{source:caseSource,exported:caseExport},
+    skuCaseSame:{source:caseSource,exported:caseControl},
     stockSyncControl:{source:stockSyncSource,exported:stockSyncControl},
     stockSyncChanged:{source:stockSyncSource,exported:stockSyncChanged}
   },
@@ -288,7 +292,7 @@ Object.assign(pack.at(-1),{
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
   examplePeerNotice:'The untouched fictional CSV was cleared. Supply its real counterpart before comparing.',
   validateCsvFile:(key,value)=>gtinSnapshot(value,key),
-  isFictionalField(key,value){return (key==='source'?[gtinSource,stockSyncSource]:[gtinExport,gtinRepaired,gtinNoColumn,stockSyncControl,stockSyncChanged]).includes(gtinNorm(value));},
+  isFictionalField(key,value){return (key==='source'?[gtinSource,stockSyncSource,caseSource]:[caseExport,caseControl,gtinExport,gtinRepaired,gtinNoColumn,stockSyncControl,stockSyncChanged]).includes(gtinNorm(value));},
   clearExamplePeersWhen(key,value){return !this.isFictionalField(key,value);},
   isFictionalRun({source,exported}){return this.isFictionalField('source',source)&&this.isFictionalField('exported',exported);},
   reviewCsv(input){return ['source_line,export_line,issue_code',...gtinExportAudit(input).issues.map(([l,r,c])=>[l||'',r||'',c].join(','))].join('\r\n')+'\r\n';}
@@ -531,7 +535,36 @@ Object.assign(pack.at(-1),{
  isFictionalRun({orders,receipts}){return this.isFictionalField('orders',orders)&&this.isFictionalField('receipts',receipts);},
  reviewCsv(input){return ['order_csv_line,receipt_csv_line,issue_code',...podAudit(input).issues.map(([o,r,k])=>[o||'',r||'',k].join(','))].join('\r\n')+'\r\n';}
 });
-csv('returns-disposition','Returned stock disposition','退货库存去向汇总','Total inspected returns by disposition; accepts restock, repair or discard, no refund decisions.','按可入库、维修、报废三种处置汇总已检退货。','sku,disposition,units','S1,restock,3\nS2,repair,1\nS1,restock,2',rows=>{const m=new Map([['restock',0],['repair',0],['discard',0]]);for(const [s,d,u] of rows){req(s,'SKU');ok(m.has(d),'Use restock, repair or discard.');add(m,d,count(u,'Units',1))}return list(m,([k,v])=>k+': '+v)},'restock: 5\nrepair: 1\ndiscard: 0');
+function returnedStock(rows){
+ const totals=new Map([['restock',0],['repair',0],['discard',0]]);
+ const seen=new Map(), repeats=[];
+ rows.forEach(([sku,action,raw],i)=>{
+  req(sku,'SKU');
+  ok(totals.has(action),'Use restock, repair or discard.');
+  const units=count(raw,'Units',1);
+  add(totals,action,units);
+  const key=JSON.stringify([sku,action,units]);
+  if(seen.has(key))repeats.push([seen.get(key),i+1]);
+  else seen.set(key,i+1);
+ });
+ const summary=list(totals,([k,v])=>k+': '+v);
+ const text=repeats.length?[summary,'Possible repeated rows: '+repeats.length+'. All units still counted.',
+  ...repeats.slice(0,25).map(([a,b])=>'Data row '+b+' matches data row '+a+'.'),
+  ...(repeats.length>25?['Download the CSV for all row pairs.']:[]),
+  'Confirm against inspection records before removing anything.'].join('\n'):summary;
+ return {text,repeats};
+}
+csv('returns-disposition','Returned stock disposition','退货库存去向汇总','Total inspected returns by disposition; accepts restock, repair or discard, no refund decisions.','按可入库、维修、报废三种处置汇总已检退货。','sku,disposition,units','S1,restock,3\nS2,repair,1\nS1,restock,2',rows=>returnedStock(rows).text,'restock: 5\nrepair: 1\ndiscard: 0',[],1);
+const returnOnce='sku,disposition,units\nA1,repair,2';
+const returnTwice=returnOnce+'\nA1,repair,2';
+Object.assign(pack.at(-1),{
+ quickDemos:{returnTwice:{csv:returnTwice},returnOnce:{csv:returnOnce}},
+ isFictionalRun({csv}){return [this.fields[0][2],returnOnce,returnTwice].includes(gtinNorm(csv));},
+ reviewCsv({csv}){
+  const {repeats}=returnedStock(table(csv,this.inputCsvHeader,1));
+  return ['first_data_row,repeated_data_row',...repeats.map(row=>row.join(','))].join('\r\n')+'\r\n';
+ }
+});
 const receivingHeader='line,ordered,good,damaged';
 function receivingQuantity(raw,label,row){
  const at=label+' at data row '+row;

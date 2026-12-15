@@ -26,3 +26,24 @@ test('other commerce counts reject precision-hidden fractions while preserving z
  assert.equal(returns.run({csv:'sku,disposition,units\nX,restock,2.000'}),'restock: 2\nrepair: 0\ndiscard: 0');
  assert.throws(()=>returns.run({csv:'sku,disposition,units\nX,restock,2.0000000000000001'}),/Units must be a whole number/);
 });
+
+test('possible repeated inspections stay in totals and identify only data row positions',()=>{
+ const t=tool('returns-disposition');
+ const input={csv:t.inputCsvHeader+'\r\n"private,one",repair,2\r\n\r\n"private,one",repair,2.0\r\n"PRIVATE,one",repair,2\r\n"private,one ",repair,2\r\n"private,one", repair ,02\r\n"private,one",discard,2'};
+ assert.match(t.run(input),/repair: 10\ndiscard: 2\nPossible repeated rows: 2/);
+ assert.doesNotMatch(t.run(input),/private/i);
+ assert.equal(t.reviewCsv(input),'first_data_row,repeated_data_row\r\n1,2\r\n1,5\r\n');
+ const large={csv:t.inputCsvHeader+'\n'+'A,repair,2\n'.repeat(2000)};
+ assert.match(t.run(large),/repair: 4000[\s\S]*Download the CSV/);
+ assert.equal(t.reviewCsv(large).trim().split('\n').length,2000);
+ assert.throws(()=>t.reviewCsv({csv:large.csv+'A,repair,2'}),/2,000/);
+ for(const demo of Object.values(t.quickDemos))assert(t.isFictionalRun({csv:'\ufeff'+demo.csv.replaceAll('\n','\r\n')+'\r\n'}));
+});
+test('an unmatched SKU cannot establish barcode preservation',()=>{
+ const t=tool('catalog-gtin-export-preservation-review');
+ const {skuCaseShift,skuCaseSame}=t.quickDemos;
+ assert.match(t.run(skuCaseShift),/columns: 0\.\nFindings: 2\./);
+ assert.match(t.run(skuCaseSame),/columns: 1\.\nFindings: 0\./);
+ assert(t.isFictionalRun(skuCaseShift)&&t.isFictionalRun(skuCaseSame));
+ assert.doesNotMatch(t.reviewCsv(skuCaseShift),/A-1|00123456/i);
+});
