@@ -374,6 +374,15 @@ test('podcast duration compares hour, minute and second forms without rounding a
   for(const bad of [undefined,'N/A','-3','0','1e3',1]) assert.throws(()=>compare('45',bad),/FFprobe/);
   assert.throws(()=>compare('45','45','-1'),/Allowed difference/);
 });
+test('podcast duration and enclosure bytes are independent',()=>{
+  const check=(rssBytes,size,duration='60')=>run('podcast-episode-duration-readback',{declared:'60',observed:JSON.stringify({format:{duration,size}}),tolerance:'1',rssBytes});
+  assert.match(check('100','99'),/Exact match[\s\S]*1 byte smaller/);
+  assert.match(check('100','105'),/5 bytes larger/);
+  assert.match(check('100','100','62'),/Outside[\s\S]*Byte counts match/);
+  assert.doesNotMatch(check(' ',undefined),/Enclosure/);
+  for(const bad of [undefined,0,'N/A','0',100,['100'],'1e2'])assert.throws(()=>check('100',bad),/format.size/);
+  assert.throws(()=>check('1.1','100'),/RSS enclosure length/);
+});
 test('podcast duration file validation and example matching share one parser',()=>{
   const t=tools.get('podcast-episode-duration-readback');
   assert.equal(t.normalizeExample('declared','0:12:34'),t.normalizeExample('declared','754'));

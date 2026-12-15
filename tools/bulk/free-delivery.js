@@ -296,7 +296,7 @@ function declaredDuration(value){
 }
 function observedDuration(value){
   const raw=String(value??'').trim();
-  need(raw.length<=64000,'Use the short format-duration-only FFprobe JSON.');
+  need(raw.length<=64000,'Use the short FFprobe JSON with just format.duration and optional format.size.');
   let doc;
   try{doc=JSON.parse(raw);}catch{throw new Error('Paste valid FFprobe JSON.');}
   const duration=durationMicros(doc?.format?.duration,'FFprobe must report a quoted format.duration in seconds, with up to six fractional digits. Missing or N/A is inconclusive.');
@@ -357,19 +357,30 @@ globalThis.KitPack=[
     zhDesc:'将一集播客的 RSS itunes:duration 与实际交付音频的 FFprobe format.duration 比较，区分舍入差值和疑似过期的时长。不上传文件、不请求音频。',
     evidence:[apple,'https://www.npr.org/rss/podcast.php?id=510289','https://github.com/rubys/feedvalidator/blob/master/src/feedvalidator/validators.py','https://ffmpeg.org/ffprobe.html','https://github.com/Glad-Labs/poindexter/issues/1090'],
     fields:[field('declared','RSS itunes:duration value (seconds, M:SS or H:MM:SS)','12:34'),
-      field('observed','Delivered audio JSON: ffprobe -v error -show_entries format=duration -of json "DELIVERED_AUDIO"','{"format":{"duration":"748.625000"}}','area'),
-      field('tolerance','Allowed difference in seconds (1 handles whole-second rounding)','1')],
+      field('observed','Delivered audio JSON: ffprobe -v error -show_entries format=duration,size -of json "DELIVERED_AUDIO"','{"format":{"duration":"748.625000","size":"11978000"}}','area'),
+      field('tolerance','Allowed difference in seconds (1 handles whole-second rounding)','1'),
+      field('rssBytes','Optional: RSS enclosure length in bytes (requires format.size)','')],
     validateJsonFile:(_key,value)=>observedDuration(value),
-    exampleIgnoreFields:['tolerance'],
+    exampleIgnoreFields:['tolerance','rssBytes'],
     normalizeExample:(key,value)=>key==='declared'?declaredDuration(value):key==='observed'?observedDuration(value):value,
     run(v){
       const declared=declaredDuration(v.declared),observed=observedDuration(v.observed);
       const tolerance=durationMicros(String(v.tolerance??'').trim(),'Allowed difference: enter nonnegative seconds with up to six fractional digits.');
       const delta=observed-declared, abs=delta<0n?-delta:delta;
       const show=n=>(n/million)+('.'+String(n%million).padStart(6,'0')).replace(/\.?0+$/,'')+' s';
+      const sizeResult=[];
+      if(String(v.rssBytes??'').trim()){
+        const rssSize=bytes(v.rssBytes,'RSS enclosure length');
+        const size=JSON.parse(v.observed).format.size;
+        need(typeof size==='string'&&/^\d+$/.test(size),'For byte comparison, include quoted format.size from FFprobe (format=duration,size) or clear the optional RSS length.');
+        const actual=bytes(size,'FFprobe format.size'),diff=actual-rssSize;
+        sizeResult.push('Enclosure: '+rssSize+' bytes. Delivered file: '+actual+' bytes.',
+          diff===0n?'Byte counts match.':'Delivered file is '+(diff<0n?-diff:diff)+(diff===1n||diff===-1n?' byte ':' bytes ')+(diff<0n?'smaller':'larger')+' than RSS length.');
+      }
       return ['RSS: '+show(declared),'Delivered audio: '+show(observed),
         delta===0n?'Exact match.':(delta<0n?'Delivered audio is shorter by ':'Delivered audio is longer by ')+show(abs)+'.',
         (abs<=tolerance?'Within':'Outside')+' the selected tolerance ('+show(tolerance)+').',
+        ...sizeResult,
         'Compare the same episode and served variant; this does not check seeking, file identity or player duration.'].join('\n');
     },
     expected:'RSS: 754 s\nDelivered audio: 748.625 s\nDelivered audio is shorter by 5.375 s.\nOutside the selected tolerance (1 s).\nCompare the same episode and served variant; this does not check seeking, file identity or player duration.'},
