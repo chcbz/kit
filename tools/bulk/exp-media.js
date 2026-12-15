@@ -86,11 +86,13 @@ globalThis.KitPack=(()=>{
  const m4bDemos={detachedMetadata:m4bReadback(3250),finalM4b:m4bReadback(3000)};
  const chapterTimingSignature=src=>chapterRows(src).map(({start,end})=>start.join('/')+':'+end.join('/')).join(',');
  const mixedChapterSample=({duration,src})=>{
-  if(String(duration)!=='42.242')return false;
+  if(!/^(?:42\.2420{0,3}|(?:3|12)(?:\.0{1,6})?)$/.test(String(duration)))return null;
   try{
    const plain=JSON.stringify(JSON.parse(src));
-   return Object.values(m4bDemos).some(sample=>JSON.stringify(JSON.parse(sample.src))===plain);
-  }catch{return false;}
+   return [...Object.values(m4bDemos),...Object.values(overlapTrials)].find(sample=>
+    Number(duration)!==Number(sample.duration)&&JSON.stringify(JSON.parse(sample.src))===plain
+   )?.duration;
+  }catch{return null;}
  };
  const m4bDemoSignatures=new Set(Object.values(m4bDemos).map(({src})=>chapterTimingSignature(src)));
  const chapterReview=({duration,src})=>{
@@ -262,13 +264,13 @@ globalThis.KitPack=(()=>{
    fields:[['duration','Final audio duration, seconds (up to six decimal places)','42.242','number'],['src','Paste ffprobe -show_chapters -of json output',JSON.stringify({chapters:[{time_base:'1/1000',start:0,end:7079},{time_base:'1/1000',start:7079,end:21181},{time_base:'1/1000',start:21060,end:42325}]},null,2),'area']],
    quickDemos:{...m4bDemos,...overlapTrials},
    isFictionalRun({duration,src}){
+    if(mixedChapterSample({duration,src}))return true;
     if(/^12(?:\.0{1,6})?$/.test(String(duration))){
      try{
       const signature=chapterTimingSignature(src);
       return Object.values(overlapTrials).some(trial=>chapterTimingSignature(trial.src)===signature);
      }catch{return false;}
     }
-    if(mixedChapterSample({duration,src}))return true;
     if(!/^3(?:\.0{1,6})?$/.test(String(duration)))return false;
     try{return m4bDemoSignatures.has(chapterTimingSignature(src));}catch{return false;}
    },
@@ -281,7 +283,8 @@ globalThis.KitPack=(()=>{
    run(values){
     const {count,findings}=chapterReview(values);
     const notes=findings.map(({row,related,issue})=>'Chapter '+row.index+': '+(issue==='overlap'?'overlaps chapter '+related:'ends after final audio'));
-    const hint=mixedChapterSample(values)?['Mixed examples: the M4B exercise uses 3 seconds, not 42.242. Enter 3 and run again to compare the final chapter with the audio end.']:[];
+    const expectedDuration=mixedChapterSample(values);
+    const hint=expectedDuration?['Mixed examples: this chapter exercise uses '+expectedDuration+' seconds, not '+values.duration+'. Enter '+expectedDuration+' and run again.']:[];
     return [...hint,'Chapters checked: '+count,'Findings: '+notes.length,...notes].join('\n');
    },reviewCsv(values){
     const {us,findings}=chapterReview(values);

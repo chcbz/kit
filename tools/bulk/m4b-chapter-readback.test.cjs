@@ -37,3 +37,14 @@ test('earlier chapter can still overlap after its immediate successor ends',()=>
  assert.match(tool.run(nestedTouch),/Findings: 0$/);
  assert.match(tool.reviewCsv(nestedLong),/3,overlap,1,5,6,1,12000000\r\n$/);
 });
+
+test('wrong sample duration prompts for the matching exercise without counting a run',()=>{
+ for(const sample of Object.values(tool.quickDemos)){
+  for(const duration of ['42.242','3.0','12']){
+   if(Number(duration)===Number(sample.duration))continue;
+   const mixed={...sample,duration};
+   assert(tool.isFictionalRun(mixed));
+   assert(tool.run(mixed).startsWith('Mixed examples: this chapter exercise uses '+sample.duration+' seconds'));
+  }
+ }
+});
