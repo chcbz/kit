@@ -78,3 +78,27 @@ test('CSV includes findings beyond the visible eighty-item cap',()=>{
  assert.equal(rows.length,181);
  assert.equal(rows.at(-1),'30,,200,utm_campaign,empty_value');
 });
+test('a canonical redirect can keep source and lose three campaign detail keys',()=>{
+ const {stripDetails,keepDetails}=tool.quickDemos;
+ assert(tool.isFictionalRun(stripDetails)&&tool.isFictionalRun(keepDetails));
+ assert.match(tool.run(keepDetails),/No changes/);
+ const csv=tool.reviewCsv(stripDetails);
+ assert.equal(csv.split('\r\n').length,5);
+ for(const key of ['utm_source_platform','utm_creative_format','utm_marketing_tactic']){
+  assert(csv.includes('2,3,301,'+key+',dropped\r\n'));
+ }
+ assert.doesNotMatch(csv,/partner|network|banner|prospecting|invalid/);
+});
+test('HAR retains platform, format and tactic for comparisons but not in exports',()=>{
+ const next='https://site.invalid/b?utm_source_platform=NEW&utm_creative_format=AD+UNIT&utm_marketing_tactic=';
+ const capture=tool.readUtmHar(har([
+  doc('https://site.invalid/a?utm_source_platform=OLD&utm_creative_format=AD%20UNIT&private=SECRET',302,next),
+  doc(next,200)
+ ]));
+ assert(!tool.isFictionalRun({capture}));
+ assert.doesNotMatch(capture,/SECRET/);
+ const csv=tool.reviewCsv({capture});
+ assert.match(csv,/utm_source_platform,value_changed/);
+ assert.match(csv,/utm_marketing_tactic,empty_value/);
+ assert.doesNotMatch(csv,/utm_creative_format|OLD|NEW|SECRET|site\.invalid/);
+});

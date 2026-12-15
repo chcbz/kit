@@ -1,10 +1,17 @@
 (() => {
 'use strict';
 const f=(key,label,value)=>[key,label,value,'text'];
-const utmKeys=['utm_source','utm_medium','utm_campaign','utm_id','utm_term','utm_content'];
+const utmKeys=['utm_source','utm_medium','utm_campaign','utm_id','utm_term','utm_content','utm_source_platform','utm_creative_format','utm_marketing_tactic'];
 const redirectCodes=new Set(['301','302','303','307','308']);
 const utmHeader='status\trequest_url';
 const utmFixture=utmHeader+'\n301\thttps://old-store.invalid/sale?utm_source=newsletter&utm_medium=email&utm_campaign=launch\n302\thttps://new-store.invalid/sale?utm_source=newsletter&utm_medium=email&utm_campaign=launch\n200\thttps://new-store.invalid/sale/?utm_source=newsletter&utm_campaign=summer';
+const campaign='utm_source=partner&utm_medium=display&utm_campaign=launch';
+const details='&utm_source_platform=network&utm_creative_format=banner&utm_marketing_tactic=prospecting';
+const redirectExample=extra=>({capture:[utmHeader,
+ '302\thttps://promo.invalid/?'+campaign+details,
+ '301\thttps://store.invalid/deals?'+campaign+details,
+ '200\thttps://store.invalid/deals/?'+campaign+extra].join('\n')});
+const campaignCases={stripDetails:redirectExample(''),keepDetails:redirectExample(details)};
 function parseUtmCapture(capture){
  const raw=String(capture??'').replace(/^\uFEFF/,'');
  if(raw.length>40000)throw Error('Limit the TSV to 40,000 characters.');
@@ -1225,6 +1232,11 @@ globalThis.KitPack=[
    evidence:['https://support.google.com/analytics/answer/10917952','https://github.com/magento/magento2/issues/41880','https://github.com/litespeedtech/lscache_wp/issues/960'],
    fields:[['capture','Captured request TSV',utmFixture,'area']],run:utmRedirectReadback,
    reviewCsv(input){return ['request,next_request,response_status,utm_key,finding',...utmRedirectReport(input).exportRows.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+   quickDemos:campaignCases,
+   isFictionalRun({capture}){
+    const raw=String(capture).replace(/\r\n?/g,'\n').trim();
+    return Object.values(campaignCases).some(pair=>pair.capture===raw);
+   },
    readUtmHar,normalizeExample:(_key,capture)=>projectUtmCapture(capture),
    validateTsvFile(_key,capture){utmRedirectReadback({capture});},
    expected:'Captured requests: 3.\nHop 2 → 3: utm_medium dropped.\nHop 2 → 3: utm_campaign value(s) changed.'},
