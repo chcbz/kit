@@ -649,9 +649,10 @@ globalThis.KitPack=(()=>{
    return {line,cells:[id,dnp||'FIT']};
   });
  }
- function kicadPlacementRecords(raw,label){
+ function kicadPlacementRecords(raw,label,membership=false){
   const [head,...records]=boundedCsvRecords(raw,label,true);
-  if(head?.cells.length!==7||head.cells.join(',')!==placementCsvHeader)
+  const cpl=membership&&head?.cells.join(',')==='Designator,Val,Package,Mid X,Mid Y,Rotation,Layer';
+  if(head?.cells.length!==7||(!cpl&&head.cells.join(',')!==placementCsvHeader))
    bail(label+': use the exact KiCad placement CSV header or the normalized TSV template.');
   for(const {line,cells} of records)
    if(cells.length!==7)bail(label+' line '+line+': expected seven KiCad placement columns.');
@@ -683,7 +684,7 @@ globalThis.KitPack=(()=>{
    return {format:'pos',rows};
   }
   const format=csvOnly||first!=='designator'?'csv':'tsv';
-  const rows=format==='csv'?kicadPlacementRecords(text,'Placement'):handoffRows(text,'designator','Placement');
+  const rows=format==='csv'?kicadPlacementRecords(text,'Placement',true):handoffRows(text,'designator','Placement');
   return {format,rows:rows.map(({line,cells:[id]})=>({line,id}))};
  }
  function placementDecimal(value,label){

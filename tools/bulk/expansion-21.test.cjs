@@ -150,3 +150,12 @@ test('KiCad BOM CSV retains physical line numbers and explicit DNP semantics',()
   assert.throws(()=>refs.run({bom:bad,placement}));
  }
 });
+
+test('KiBot JLCPCB CPL is only accepted for membership, not coordinate comparison',()=>{
+ const cpl='Designator,Val,Package,Mid X,Mid Y,Rotation,Layer\n"Q1","Test, only",Demo,1,2,3,top';
+ refs.validateCsvFile('placement',cpl);
+ const x={bom:'designators\tintent\nQ1,Q2\tFIT',placement:cpl};
+ assert.equal(refs.detailCsv(x),'bom_tsv_lines,placement_csv_start_lines,issue_code\r\n2,,fit_missing\r\n');
+ assert.throws(()=>refs.validateCsvFile('placement',cpl.replace('Mid X','Mid Y')),/exact KiCad/);
+ assert.throws(()=>pos.validateCsvFile('plan',cpl),/exact KiCad placement/);
+});
