@@ -3,6 +3,11 @@
 const id='catalog-shared-product-url-variant-review';
 const header='product_url\tvariant_key';
 const demo=header+'\nhttps://example.invalid/p/mug\t001\nhttps://example.invalid/p/mug\t1\nhttps://example.invalid/p/shirt\tblue\nhttps://example.invalid/p/shirt\tblue\nhttps://example.invalid/p/shirt\t\nhttps://example.invalid/p/bag?variant=7\t\nhttps://example.invalid/p/bag?variant=8\t';
+const choices={
+ queryKeys:{source:header+'\nhttps://example.invalid/mug?variant=7\t001\nhttps://example.invalid/mug?variant=8\t1'},
+ fragmentKeys:{source:header+'\nhttps://example.invalid/mug#blue\tblue\nhttps://example.invalid/mug#red\tred'},
+ pathKeys:{source:header+'\nhttps://example.invalid/mug/blue\tblue\nhttps://example.invalid/mug/red\tred'}
+};
 const normalize=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n/g,'\n').replace(/\n$/,'');
 function parse(raw){
  const text=normalize(raw);
@@ -39,12 +44,28 @@ function audit({source}){
   if(positions.length){ambiguous++;findings.push([start,'NO_VARIANT_KEY',positions]);}
   for(const rows of conflicts){repeatedKey++;findings.push([start,'REPEATED_VARIANT_KEY',rows]);}
  }
- return {size:groups.size,repeated,complete,ambiguous,repeatedKey,findings};
+ // Simulate a lossy import key separately; never change exact grouping or CSV codes.
+ const bases=new Map(),collisions=[];
+ for(const [link,entries] of groups){
+  const base=link.split(/[?#]/,1)[0];
+  if(!bases.has(base))bases.set(base,[]);
+  bases.get(base).push(entries);
+ }
+ for(const sets of bases.values()){
+  if(sets.length<2)continue;
+  const rows=sets.flat().sort((a,b)=>a.row-b.row);
+  const keys=new Set(rows.map(r=>r.key).filter(Boolean));
+  collisions.push({links:sets.length,keys:keys.size,lines:rows.map(r=>r.row)});
+ }
+ return {size:groups.size,repeated,complete,ambiguous,repeatedKey,findings,collisions};
 }
 function run(input){
- const {size,repeated,complete,ambiguous,repeatedKey,findings}=audit(input);
+ const {size,repeated,complete,ambiguous,repeatedKey,findings,collisions}=audit(input);
  return [`Exact URLs: ${size}; repeated URL groups: ${repeated}; groups with all keys distinct: ${complete}; groups with keys missing: ${ambiguous}; repeated key groups: ${repeatedKey}.`,
   ...findings.map(([start,code,rows])=>'URL group starting on line '+start+': '+code+' at lines '+rows.join(', ')+'.'),
+  'URL groups that collapse after dropping queries and fragments: '+collisions.length+'.',
+  ...collisions.slice(0,25).map(({links,keys,lines})=>'Lines '+lines.slice(0,20).join(', ')+(lines.length>20?' (first 20)':'')+': '+links+' exact URLs, '+keys+' distinct nonblank keys.'),
+  ...(collisions.length>25?['First 25 base groups shown.']:[]),
   'A shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.'].join('\n');
 }
 globalThis.KitPack=[{
@@ -55,13 +76,14 @@ globalThis.KitPack=[{
  fields:[['source','Captured product URLs and independent variant keys',demo,'area']],
  validateTsvFile(_key,raw){parse(raw);},
  holdFailedFileInputs:true,failedFileLabels:{source:'product URL worksheet'},
- isFictionalRun:({source})=>normalize(source)===demo,
+ quickDemos:choices,
+ isFictionalRun:({source})=>normalize(source)===demo||Object.values(choices).some(x=>normalize(source)===x.source),
  run,
  reviewCsv(input){
   const rows=audit(input).findings.flatMap(([start,code,lines])=>lines.map(line=>[start,line,code]));
   rows.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   return ['url_group_start_line,source_line,finding_code',...rows.map(row=>row.join(','))].join('\r\n')+'\r\n';
  },
- expected:'Exact URLs: 4; repeated URL groups: 2; groups with all keys distinct: 1; groups with keys missing: 1; repeated key groups: 1.\nURL group starting on line 2: DISTINCT_SUPPLIED_KEYS at lines 2, 3.\nURL group starting on line 4: NO_VARIANT_KEY at lines 6.\nURL group starting on line 4: REPEATED_VARIANT_KEY at lines 4, 5.\nA shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.',
+ expected:'Exact URLs: 4; repeated URL groups: 2; groups with all keys distinct: 1; groups with keys missing: 1; repeated key groups: 1.\nURL group starting on line 2: DISTINCT_SUPPLIED_KEYS at lines 2, 3.\nURL group starting on line 4: NO_VARIANT_KEY at lines 6.\nURL group starting on line 4: REPEATED_VARIANT_KEY at lines 4, 5.\nURL groups that collapse after dropping queries and fragments: 1.\nLines 7, 8: 2 exact URLs, 0 distinct nonblank keys.\nA shared URL or repeated key is not proof of duplication. Confirm the supplied variant keys and capture scope before merging any rows. No pages were fetched.',
 }];
 })();

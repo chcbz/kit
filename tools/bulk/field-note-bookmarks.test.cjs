@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "catalog-product-gallery-readback": "#featured-swap",
+  "catalog-shared-product-url-variant-review": "#url-collapse",
   "bank-statement-export-balance-tieout": "#sign-gap",
   "bank-csv-transaction-id-overlap-check": "#id-counts",
   "flac-streaminfo-md5-handoff-review": "#signature-difference",

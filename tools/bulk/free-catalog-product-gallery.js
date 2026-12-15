@@ -2,6 +2,9 @@
 'use strict';
 const id='catalog-product-gallery-readback';
 const examples={
+  swapPlan:JSON.stringify([{sku:'blue',featured:'blue.jpg',gallery:[]},{sku:'red',featured:'red.jpg',gallery:[]}]),
+  swapResult:JSON.stringify([{sku:'red',featured:'blue.jpg',gallery:[]},{sku:'blue',featured:'red.jpg',gallery:[]}]),
+  sharedCover:JSON.stringify([{sku:'red',featured:'blue.jpg',gallery:[]},{sku:'blue',featured:'blue.jpg',gallery:[]}]),
   approved:JSON.stringify([{sku:'001',featured:'3.jpg',gallery:[]},{sku:'002',featured:'front.jpg',gallery:['left.jpg','back.jpg']}],null,2),
   observed:JSON.stringify([{sku:'001',featured:'3.jpg',gallery:['2.jpg']},{sku:'002',featured:'left.jpg',gallery:['left.jpg']}],null,2),
   control:JSON.stringify([{sku:'001',featured:'3.jpg',gallery:[]},{sku:'002',featured:'front.jpg',gallery:['back.jpg','left.jpg']}],null,2),
@@ -73,6 +76,15 @@ const codes={
 function check({approved,observed}){
   const a=group(read(approved,'Approved')),b=group(read(observed,'Observed')),findings=[];
   let matched=0,comparable=0;
+  // Require unique ownership on both sides, including out-of-scope rows.
+  function owners(groups){
+    const refs=new Map();
+    for(const rows of groups.values())for(const item of rows){
+      if(item.featured!==null)refs.set(item.featured,refs.has(item.featured)?null:item);
+    }
+    return refs;
+  }
+  const planned=owners(a),observedRefs=owners(b),changed=new Map(),swaps=[];
   for(const [sku,plan] of a){
     const capture=b.get(sku)??[],add=(code,p=null,q=null,slot=null,lines=[])=>findings.push([p?.position??'',q?.position??'',slot??'',code,lines]);
     const [p]=plan,[q]=capture;
@@ -87,11 +99,18 @@ function check({approved,observed}){
     comparable++;
     const before=findings.length;
     if(p.featured!==q.featured)add('featured_differs',p,q,null,[p.featuredLine,q.featuredLine]);
+    if(p.featured!==q.featured&&planned.get(p.featured)===p&&observedRefs.get(q.featured)===q)
+      changed.set(p.featured,{p,q});
     p.gallery.forEach((v,i)=>{if(!qs.has(v))add('missing_gallery_reference',p,q,i+1,[p.galleryLines?.[i]]);});
     q.gallery.forEach((v,i)=>{if(!ps.has(v))add('unexpected_gallery_reference',p,q,i+1,[null,q.galleryLines?.[i]]);});
     if(before===findings.length)matched++;
   }
-  return {total:a.size,comparable,matched,findings,outside:[...b.keys()].filter(sku=>!a.has(sku)).length};
+  for(const {p,q} of changed.values()){
+    const other=changed.get(q.featured);
+    if(other&&other.q.featured===p.featured&&p.position<other.p.position)
+      swaps.push([p.position,other.p.position,q.position,other.q.position]);
+  }
+  return {total:a.size,comparable,matched,findings,swaps,outside:[...b.keys()].filter(sku=>!a.has(sku)).length};
 }
 const caveat='Gallery order and image bytes were not checked. No images were requested, and no catalog was modified.';
 const heading='approved_record,observed_record,gallery_position,finding';
@@ -102,6 +121,8 @@ globalThis.KitPack=[{
   evidence:['https://github.com/woocommerce/woocommerce/issues/34839','https://github.com/PrestaShop/PrestaShop/issues/33460','https://github.com/MahoCommerce/maho/discussions/2100'],
   fields:[['approved','Approved product image snapshot',examples.approved,'area'],['observed','Independent observed product image snapshot',examples.observed,'area']],
   examples,sheets,quickDemos:{galleryMixed:{approved:examples.approved,observed:examples.observed},galleryControl:{approved:examples.approved,observed:examples.control},
+    swapCovers:{approved:examples.swapPlan,observed:examples.swapResult},
+    reusedCover:{approved:examples.swapPlan,observed:examples.sharedCover},
     gallerySheet:{approved:sheets.approved,observed:sheets.observed},
     galleryCloneMissing:{approved:examples['clone-approved'],observed:examples['clone-observed']},
     galleryCloneControl:{approved:examples['clone-approved'],observed:examples['clone-approved']}},
@@ -114,14 +135,16 @@ globalThis.KitPack=[{
     catch{return false;}
   },
   run(input){
-    const {total,comparable,matched,findings,outside}=check(input);
+    const {total,comparable,matched,findings,swaps,outside}=check(input);
     const lead='Approved SKU groups: '+total+'; compared: '+comparable+'; exact featured and gallery matches: '+matched+'. Outside-scope observed SKU groups: '+outside+'.';
     const lines=findings.slice(0,50).map(([p,q,pos,code,source])=>{
       const locations=source.flatMap((line,i)=>line?[(i?'observed':'approved')+' TSV line '+line]:[]);
       return 'Approved '+(p||'–')+' / observed '+(q||'–')+': '+codes[code]+(pos?' (gallery position '+pos+')':'')+
         (locations.length?' ['+locations.join('; ')+']':'')+'.';
     });
-    return [lead,...lines,...(findings.length>50?['Showing 50 findings. Download the findings CSV for the full list.']:[]),caveat].join('\n');
+    const hints=swaps.length?['Reciprocal featured reference pairs: '+swaps.length+' (first 25 shown).',
+      ...swaps.slice(0,25).map(([x,y,u,v])=>'Approved records '+x+' and '+y+': featured references exchanged in observed records '+u+' and '+v+' respectively.')]:[];
+    return [lead,...hints,...lines,...(findings.length>50?['Showing 50 findings. Download the findings CSV for the full list.']:[]),caveat].join('\n');
   },
   reviewCsv(input){return [heading,...check(input).findings.map(r=>r.slice(0,4).join(','))].join('\r\n')+'\r\n';},
   expected:'Approved SKU groups: 2; compared: 2; exact featured and gallery matches: 0. Outside-scope observed SKU groups: 0.\nApproved 1 / observed 1: extra gallery reference in readback (gallery position 1).\nApproved 2 / observed 2: featured image reference differs.\nApproved 2 / observed 2: approved gallery reference absent (gallery position 2).\n'+caveat
