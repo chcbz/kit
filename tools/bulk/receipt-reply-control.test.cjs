@@ -188,3 +188,20 @@ test('bank comparison catches missing, extra and altered debits even after works
  assert.throws(()=>tool.run({src,bank:bank.replaceAll('USD','GBP')}),/same currency/);
  assert.throws(()=>tool.validateCsvFile('bank',bank.replace('\n21,','\n18,')),/unique positive bank row/);
 });
+test('the size control and scope check use identical fictional tables without a pilot handoff',()=>{
+ const size=pack.find(t=>t.id==='receipt-pilot-csv-capacity-check');
+ const pair=size.quickDemos.countScopePair;
+ for(const key of ['bank','index']){
+  assert.equal(pair[key],scopeFixture[key]);
+  for(const t of [size,scope]){
+   assert.ok(t.isFictionalField(key,'\uFEFF'+pair[key].replaceAll('\n','\r\n')+'\r\n'));
+   assert.ok(t.isFictionalField(key,scope.scopedRegional[key]));
+   assert.ok(!t.isFictionalField(key,pair[key]+'x'));
+  }
+ }
+ assert.equal(size.run(pair).match(/2 data records; within/g).length,2);
+ assert.ok(size.isFictionalRun(pair));
+ assert.equal(size.pilotHandoff(pair),null);
+ assert.equal(scope.runWithOffer(scopeFixture).showOffer,false);
+ assert.match(scope.reviewCsv(scopeFixture),/bank,3,outside_close_month\r\nindex,3,different_currency/);
+});

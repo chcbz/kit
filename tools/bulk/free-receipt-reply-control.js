@@ -92,6 +92,8 @@ globalThis.KitPack=(()=>{
   ...[capacityDemo,scopeSample,offerSample,scopedRegional].flatMap(demo=>[demo.bank,demo.index]),
   unpaidIndex
  ].map(value=>capacitySide(value,'Fictional CSV').signature));
+ const receiptSampleField=(key,value)=>['bank','index'].includes(key)&&
+  [capacityDemo,scopeSample,scopedRegional,offerSample].some(pair=>capacityNorm(key,value)===pair[key]);
  const receiptDemoRun=input=>['bank','index'].some(key=>{
   try{return receiptDemoSignatures.has(capacitySide(input[key],'CSV').signature);}
   catch{return false;}
@@ -348,7 +350,9 @@ globalThis.KitPack=(()=>{
   validateCsvFile:(key,input)=>capacitySide(input,key==='bank'?'Bank CSV':'Receipt index CSV'),
   normalizeExample:capacityNorm,
   isFictionalRun:receiptDemoRun,
-  clearExamplePeersWhen:(key,input)=>capacityNorm(key,input)!==capacityDemo[key],
+  quickDemos:{countScopePair:scopeSample},
+  isFictionalField:receiptSampleField,
+  clearExamplePeersWhen:(key,input)=>!receiptSampleField(key,input),
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
   examplePeerNotice:'The other fictional CSV was cleared. Open the matching real export before comparing.',
   pilotHandoff({bank,index}){
@@ -373,7 +377,8 @@ globalThis.KitPack=(()=>{
   scopedRegional,
   quickDemos:{regionalScope:{...scopedRegional,bankFormat:'dmy',docFormat:'mdy'}},
   isFictionalRun:receiptDemoRun,
-  clearExamplePeersWhen:(key,input)=>Object.hasOwn(scopeSample,key)&&capacityNorm(key,input)!==scopeSample[key],
+  isFictionalField:receiptSampleField,
+  clearExamplePeersWhen:(key,input)=>Object.hasOwn(scopeSample,key)&&!receiptSampleField(key,input),
   clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
   examplePeerFields:['bank','index'],
   examplePeerNotice:'The other fictional CSV was cleared. Open the matching real export before comparing.',
