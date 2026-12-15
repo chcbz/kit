@@ -215,6 +215,10 @@
    if(/\b(?:frame ?rate(?: ?multiplier)?|fps|1000 1001|23 976|29 97)\b|帧率|帧速率/.test(q))
     return 'tools/ttml-media-frame-multiplier-readback';
   }
+  if(q.length<=200&&/\b(?:srt|vtt|webvtt|subtitles?|captions?|cues?)\b|字幕/.test(q)&&
+     /\b(?:round(?:ing|ed)?|ties? to even|half even)\b|舍入|四舍五入/.test(q)&&
+     /\b(?:milli(?:second)?s?|microseconds?|ms|zero (?:length|duration)|collapse[sd]?)\b|毫秒|微秒|零时长/.test(q))
+   return 'tools/subtitle-millisecond-rounding-collapse-review';
   if(vttArrow(q))return 'tools/webvtt-cue-payload-arrow-review';
   const parquet=parquetTask(q);
   if(parquet)return 'tools/parquet-'+parquet;
