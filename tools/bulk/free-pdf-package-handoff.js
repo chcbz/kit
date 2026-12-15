@@ -81,6 +81,7 @@ const proofSample='Page    1 rot:      0\nPage    1 BleedBox: 0.00 0.00 450.00 6
 const ppiHeader='page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio';
 const qrImageList=ppi=>ppiHeader+'\n--------------------------------------------------------------------------------------------\n   1     0 image    6000  6000  rgb     3   8  image  no         5  0   '+ppi+'   '+ppi+'  513K 0.5%\n';
 const ppiQr500=qrImageList(500),ppiQr600=qrImageList(600);
+const ppiScan="page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio\n--------------------------------------------------------------------------------------------\n   1     0 image    2550  3300  gray    1   8  image  no         9  0   300   300 24.2K 0.3%\n   2     1 image    2550  3300  gray    1   8  image  no         9  0    96    96 24.2K 0.3%\n   3     2 image    2550  3300  gray    1   8  image  no         9  0    96    96 24.2K 0.3%\n";
 const ppiReuse=qrImageList(750)+ppiQr500.split('\n')[2].replace('1     0','2     1')+'\n';
 const phraseProofRows=[
   ['2','Mara Linden','Ma ra Linden'],['2','low-power relay','low power relay'],
@@ -455,8 +456,8 @@ globalThis.KitPack=[
    desc:'Read a saved Poppler image listing to find raster placements below a print PPI target on either axis. Separate rounded boundary values and skip transparency masks without opening the PDF.',
    zhDesc:'本地核对 Poppler 输出，找出任一轴低于印刷 PPI 门槛的栅格图位置；区分舍入边界和透明蒙版，不打开或上传 PDF。',
    evidence:['https://manpages.debian.org/bookworm/poppler-utils/pdfimages.1.en.html','https://github.com/Pascold/QRCode-WebApp/discussions/1#discussioncomment-20171278','https://github.com/storytold/designcraft/issues/1268'],
-   fields:[f('list','One complete pdfimages -list result',ppiQr500,'area'),f('target','Minimum required PPI','600','number')],ppiQr600,ppiReuse,
-   isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600,ppiReuse].some(s=>norm(list)===norm(s));},
+   fields:[f('list','One complete pdfimages -list result',ppiQr500,'area'),f('target','Minimum required PPI','600','number')],ppiQr600,ppiReuse,ppiScan,
+   isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600,ppiReuse,ppiScan].some(s=>norm(list)===norm(s));},
    holdFailedFileInputs:true,failedFileLabels:{list:'image listing'},
    decodeTextFile(bytes){
      const b=new Uint8Array(bytes);

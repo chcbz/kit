@@ -403,7 +403,7 @@
     'odoo-external-id-model-scope-review':['#duplicate-registry'],
     'sqlite-bind-parameter-batch-plan':['#sqlite-variable-limit'],
     'xlsx-sheet-dimension-bounds-review':['#openpyxl-read-only'],
-    'pdfimages-effective-ppi-review':['#powershell-list','#placed-image-size','#reused-image'],
+    'pdfimages-effective-ppi-review':['#powershell-list','#scan-size','#placed-image-size','#reused-image'],
     'png-gama-fixed-point-readback':['#gamma-bytes'],
     'dns-soa-serial-rollover-order':['#half-space'],
     'mbtiles-xyz-tms-row-readback':['#zoom-zero'],

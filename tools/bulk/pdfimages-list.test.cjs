@@ -28,3 +28,10 @@ test('compare a misplaced scan to its target without inferring the paper size',(
  assert.match(report('9999999 150'),/<0\.01 × 22 in/);
  assert.equal(t.reviewCsv({list:scan('96 96'),target:'300'}),'physical_page,poppler_image_number,issue_code\r\n1,0,below_both\r\n');
 });
+
+test('the Poppler three-page exercise is excluded but changes still count',()=>{
+ const list=t.ppiScan;
+ assert.ok(t.isFictionalRun({list:list.replace(/\n/g,'\r\n')}));
+ assert.ok(!t.isFictionalRun({list:list.replace('2550','2551')}));
+ assert.equal(t.reviewCsv({list,target:'300'}),'physical_page,poppler_image_number,issue_code\r\n1,0,rounded_boundary\r\n2,1,below_both\r\n3,2,below_both\r\n');
+});
