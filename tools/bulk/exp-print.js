@@ -13,6 +13,9 @@ globalThis.KitPack=(()=>{
  const svgTrials={pointFit:svgTrial('1.333333','0.666667'),cssFit:svgTrial('1','0.5'),mixedFit:svgTrial('1','0.666667'),
   olderFit:{...svgTrial('1','2'),svgWidth:'90px',svgHeight:'180px'}};
  const ocrMergeFixture={pages:'4',src:'physical_page\tpdf_text\tsidecar_text\n1\tyes\tyes\n2\tyes\tno\n3\tyes\tno\n4\tyes\tyes'};
+ const ocrPresence=state=>({pages:'1',src:'physical_page\tpdf_text\tsidecar_text\n1\t'+state+'\tyes'});
+ const ocrDemos={ocrMergedRange:ocrMergeFixture,bothPresent:ocrPresence('yes'),pdfUnknown:ocrPresence('unknown')};
+ const ocrRows=src=>String(src??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/).filter(s=>s.trim()).join('\n');
  const ocrMergeSidecar='Page one\f[OCR skipped on page(s) 2-3]\fPage four';
  const packagePlates={
   plan:'sku\tside\tspot\nBOX-06\toutside\tCutContour\nBOX-06\toutside\tCrease\nBOX-12\toutside\tCutContour\nBOX-12\toutside\tCrease\nBOX-25\toutside\tCutContour\nBOX-25\toutside\tCrease',
@@ -181,8 +184,12 @@ globalThis.KitPack=(()=>{
   evidence:['https://github.com/ocrmypdf/OCRmyPDF/issues/622','https://ocrmypdf.readthedocs.io/en/latest/cookbook.html'],
   fields:[['pages','Expected physical pages, counting from 1','5','number'],
    ['src','Tab-separated physical_page, pdf_text, sidecar_text (yes, no, unknown)','physical_page\tpdf_text\tsidecar_text\n1\tyes\tyes\n2\tyes\tno\n3\tno\tyes\n4\tunknown\tno','area']],
-  quickDemos:{ocrMergedRange:ocrMergeFixture},ocrMergeSidecar,
-  isFictionalRun:({pages,src})=>pages===ocrMergeFixture.pages&&String(src??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/).filter(s=>s.trim()).join('\n')===ocrMergeFixture.src,
+  quickDemos:ocrDemos,ocrMergeSidecar,
+  isFictionalRun:({pages,src})=>Object.values(ocrDemos).some(d=>pages===d.pages&&ocrRows(src)===d.src),
+  validateTsvFile(_key,src){this.compare({pages:'2000',src});},
+  preserveEditedExamplePeers:true,
+  clearExamplePeersWhen:key=>key==='src',
+  isFictionalField:(key,value)=>key==='pages'&&['1','4','5'].includes(value),
   compare({pages,src}){
    const pageCount=String(pages);
    if(!/^[1-9]\d{0,3}$/.test(pageCount)||Number(pageCount)>2000)fail('Enter 1 to 2,000 physical pages.');

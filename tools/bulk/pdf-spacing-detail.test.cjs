@@ -18,3 +18,10 @@ test('fictional runs and default snapshot',()=>{
  assert.match(t.run(t.quickDemos.softBreak),/U\+00AD/);
  assert.equal(t.run({snippets:t.fields[0][2]}),t.expected);
 });
+
+test('OCR present on both sides: compare both readings against the same approved text',()=>{
+ const x=t.quickDemos.ocrInvoice;
+ assert(t.isFictionalRun(x));
+ assert.match(t.run(x),/exact: 1; whitespace only: 0; content changed: 1/);
+ assert.equal(t.reviewCsv(x),'input_line,physical_pdf_page,issue_code\r\n2,1,content_changed\r\n');
+});

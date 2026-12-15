@@ -92,6 +92,7 @@ const phraseCodes={exact:'exact match',whitespace_only:'same non-whitespace char
   content_changed:'non-whitespace characters differ',no_extracted_text:'no extracted text supplied'};
 const stripPhraseSpace=s=>s.replace(/\p{White_Space}+/gu,'');
 const phraseTrials={
+  ocrInvoice:{snippets:'1\tInvoice 108\tInvoice 108\n1\tInvoice 108\tInvoice 103'},
   blankPair:{snippets:'1\tMap\t\n1\tMap\t \n1\tMap\tMap'},
   softBreak:{snippets:'1\tMap\tM\u00adap'},
   zeroWidth:{snippets:'1\tMap\tM\u200bap'}

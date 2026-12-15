@@ -405,3 +405,14 @@ test('blackdetect keeps elapsed clock boundaries exact; never interprets frame t
  for(const bad of ['00:00:01:01','00:60:00','00:00:60','00:00:01.1234567','00:01','00:00:01;15'])assert.throws(()=>t.compare({...touch,allowed:'0,'+bad}));
  assert.throws(()=>t.compare({...touch,src:'black_start:00:00:00 black_end:2'}));
 });
+
+test('OCR presence does not prove text agreement; validate file structure separately from delivery length',()=>{
+ const t=print.get('ocr-sidecar-page-coverage'),{bothPresent,pdfUnknown}=t.quickDemos;
+ assert.ok(t.isFictionalRun(bothPresent));
+ assert.equal(t.reviewCsv(bothPresent),'physical_page,review_state\r\n');
+ assert.equal(t.reviewCsv(pdfUnknown),'physical_page,review_state\r\n1,unverified_text_presence\r\n');
+ t.validateTsvFile('src',bothPresent.src.replace('1','12'));
+ assert.throws(()=>t.validateTsvFile('src',t.ocrMergeSidecar),/header/);
+ assert.throws(()=>t.validateTsvFile('src',bothPresent.src.split('\n')[0]),/at least one/);
+ assert.throws(()=>t.validateTsvFile('src',bothPresent.src+'\n1\tyes\tno'),/unique/);
+});
