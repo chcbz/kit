@@ -1,0 +1,55 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+const ownedAnalytics=new vm.Script(require('node:fs').readFileSync(require.resolve('../../portal/tool-analytics-v1.js'),'utf8'));
+function ownedLandingMessage(href,id){
+  const load=[],messages=[];
+  const frame={setAttribute(){},addEventListener(kind,fn){if(kind==='load')load.push(fn);},
+    contentWindow:{postMessage(message){messages.push(message);}}};
+  const page={dataset:{kitId:id},append(element){if(element===frame)for(const fn of load)fn();},
+    addEventListener(){},querySelectorAll(){return [];}};
+  ownedAnalytics.runInNewContext({location:new URL(href,'https://kit.chcbz.net'),URLSearchParams,
+    navigator:{},localStorage:{getItem(){return null;}},document:{querySelector(){return page;},
+      createElement(){return frame;},getElementById(){return null;}}},{timeout:1000});
+  return JSON.stringify(messages);
+}
+
+const cases={
+  "webvtt-region-reference-review": "#layout-case",
+  "hls-webvtt-align-to-presentation-anchor": "#segment-case",
+  "hls-webvtt-segment-cue-coverage": "#segment-case",
+  "python-wheel-filename-tag-match": "#linux-wheel",
+  "shopify-variant-link-id-readback": "#variant-case",
+  "shopify-variant-id-drift-review": "#variant-case",
+  "podcast-enclosure-file-readback": "#enclosure-case",
+  "podcast-enclosure-range-handoff": "#enclosure-case",
+  "podcast-rss-enclosure-attribute-check": "#enclosure-reuse",
+  "vcard-structured-name-component-readback": "#name-case",
+  "podcast-feed-move-301-check": "#feed-route",
+  "redirect-utm-hop-check": "#campaign-details",
+  "gif-loop-extension-readback": "#loop-offsets",
+  "webp-animation-frame-duration-review": "#webp-delay",
+  "ical-all-day-dtend-readback": "#duration-end",
+  "wav-riff-data-extent-review": "#wav-pad",
+  "csv-field-edge-space-roundtrip-review": "#space-or-edit",
+  "podcast-rss-release-date-migration-diff": "#guid-coverage",
+  "podcast-rss-transcript-migration-diff": "#guid-coverage",
+  "mp4-mdhd-media-duration-review": "#mdhd-width",
+  "mp4-box-header-size-readback": "#uuid-offset",
+  "pdf-extracted-snippet-spacing-review": "#blank-extraction",
+  "bank-csv-monthly-date-shift-review": "#equal-swap",
+  "srt-revision-ignore-numbers": "#srt-wrap",
+  "pandoc-citation-id-library-review": "#duplicate-csl"
+};
+for(const [id,anchor] of Object.entries(cases)){
+  test('Only the public field note is measured: '+id,()=>{
+    const path='/tools/'+id+'/';
+    assert.equal(ownedLandingMessage(path+anchor,id),JSON.stringify([['kit-ga-v1',id,'page_view']]));
+    for(const suffix of ['?private=1'+anchor,anchor+'-private','#private']){
+      assert.equal(ownedLandingMessage(path+suffix,id),'[]');
+    }
+  });
+}
+test('Bookkeeping feed uses an exact spreadsheet guide bookmark',()=>{
+  const id='spreadsheet-export-guide',path='/collections/commerce/spreadsheet-export-readback.html';
+  assert.equal(ownedLandingMessage(path+'#date-order-monthly-totals',id),JSON.stringify([['kit-ga-v1',id,'page_view']]));
+  assert.equal(ownedLandingMessage(path+'?private=1#date-order-monthly-totals',id),'[]');
+});
