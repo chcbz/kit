@@ -179,3 +179,21 @@ test('strict SRT errors locate the first impossible byte or EOF without leaking 
   }
   assert.throws(()=>qa.readFileBytes(Uint8Array.of(255,254,1)),/Invalid UTF-16LE/);
 });
+
+test('timing notice identifies the first file block despite repeated IDs and preserves all bytes',()=>{
+  const text='7\r\n00:00:00,000 --> 00:00:01,000\r\nOne\r\n\r\n'+
+    '7\r\n00:00:02,000 --> 00:00:02,000\r\nTwo\r\n\r\n'+
+    '8\r\n00:00:04,000 --> 00:00:03,500\r\nThree\r\n';
+  const result=convert.convert(Buffer.from(text));
+  assert.match(result.timingWarning,/2 cues end.*block 2 \(cue 7\).*Timing line 6: start and end are equal/);
+  assert.deepEqual(Buffer.from(result.bytes),Buffer.from(text));
+  assert.equal(result.review,false);
+});
+test('reversed cue preserves the legacy preview gate and a positive control clears the warning',()=>{
+  const text='1\n00:00:02,000 --> 00:00:01,900\nCafé\n';
+  const result=convert.convert(Buffer.from(text,'latin1'),'windows-1252');
+  assert.equal(result.review,true);
+  assert.match(result.timingWarning,/1 cue ends.*Timing line 2: end is earlier than start by 100 ms/);
+  assert.equal(Buffer.from(result.bytes).toString(),text);
+  assert.equal(convert.convert(Buffer.from(text.replace('01,900','03,000'))).timingWarning,'');
+});

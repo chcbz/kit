@@ -35,8 +35,8 @@ const SrtUtf8 = (() => {
     // ASS/SSA headers and Events sections are structure, not an encoding. Diagnose only
     // after parsing failed: valid numbered SRT can quote subtitle syntax as dialogue.
     // Verify basic numbered SubRip, but preserve the untouched decoded text in the output.
-    let count;
-    try { ({count} = qa.check(text, 42, 20, encoding)); }
+    let count, rows;
+    try { ({count, rows} = qa.check(text, 42, 20, encoding)); }
     catch (error) {
       if (/^\[Script Info\][ \t]*(?:\r\n|\r|\n)/i.test(text) && /^\[Events\][ \t]*$/im.test(text) && /^Dialogue[ \t]*:/im.test(text))
         throw Error('Decoded as '+encoding+', but the file has ASS/SSA subtitle sections, not numbered SRT cues. Open the original in a subtitle editor and export as SubRip (.srt). Check the plain-text result: styled positioning and effects may not carry over. Changing the encoding or filename will not convert the format. No copy was created.');
@@ -65,7 +65,14 @@ const SrtUtf8 = (() => {
     }
     const gbExample=text.length<128&&text.replace(/\r\n?/g,'\n').replace(/\n+$/,'')===
       (gbPrefix+gbCaption).replace(/\r\n/g,'\n');
-    return {bytes, encoding, count, review:!!review || replacement, utf8, replacement,
+    // Report timing defects without changing the transcoded subtitle or requiring a new parse.
+    const invalid = rows.filter(row=>row.rule==='Nonpositive duration');
+    const first = invalid[0];
+    const timingWarning = first
+      ? 'Timing unchanged: '+invalid.length+(invalid.length===1?' cue ends':' cues end')+
+        ' at or before the start. First: block '+first.block+' (cue '+first.id+'). '+first.note
+      : '';
+    return {bytes, encoding, count, timingWarning, review:!!review || replacement, utf8, replacement,
       synthetic:qa.isExample(text)||gbExample, preview, previewKind, laterPreview};
   }
   function example(format = 'utf16') {
@@ -135,7 +142,8 @@ if (typeof document !== 'undefined') {
     outputIsExample = result.synthetic;
     if(outputIsExample)el('download').textContent = 'Download sample SRT';
     el('status').textContent = (outputIsExample && !showingExample ? 'Fictional example file. ' : '') + result.encoding + ' → UTF-8 (no BOM). ' + result.count + (result.count === 1 ? ' cue. ' : ' cues. ') +
-      (result.review ? 'Check the preview before downloading.' : 'Your copy is ready.');
+      (result.review ? 'Check the preview before downloading.' : 'Your copy is ready.') +
+      (result.timingWarning ? ' '+result.timingWarning : '');
     if(result.review) {
       el('legacy-preview').hidden = false;
       el('preview-text').textContent = result.preview;
