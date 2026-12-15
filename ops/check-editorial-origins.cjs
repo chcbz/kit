@@ -50,7 +50,7 @@ const [gis,geo,news,r]=[
    assert.doesNotMatch(JSON.stringify(entries),/private-path|private-ref|913721|#nodata-per-band|gisuser\.com|geospatial\.directory|opennews\.org|rweekly\.org/);
   }finally{await p.close()}
  }
- for(const id of ['openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
+ for(const id of ['odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
   const item=['/tools/'+id+'/','','github.com','github_origin'];
   await check(item);
   if(!process.env.KIT_REF_BASELINE){
