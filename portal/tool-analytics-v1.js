@@ -398,6 +398,7 @@
     'odoo-external-id-model-scope-review':['#duplicate-registry'],
     'sqlite-bind-parameter-batch-plan':['#sqlite-variable-limit'],
     'xlsx-sheet-dimension-bounds-review':['#openpyxl-read-only'],
+    'pdfimages-effective-ppi-review':['#reused-image'],
     'png-gama-fixed-point-readback':['#gamma-bytes'],
     'dns-soa-serial-rollover-order':['#half-space'],
     'mbtiles-xyz-tms-row-readback':['#zoom-zero'],
@@ -449,7 +450,7 @@
     ? (!location.search || entry !== null) && ['', '#interest','#choose-review','#inputs','#export-coverage','#export-readiness','#one-item-check','#deliverables','#example'].includes(location.hash)
     : receiptGuide
     ? (receiptFilterExample && (!location.search || entry !== null)) ||
-      (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
+      (!location.search && ['', '#blank-client-request','#worked-questions','#before-chasing','#receipt-index-template','#partial-receipt-email','#ambiguous-receipt-email','#bank-export-check','#bank-export-repeated-id','#bank-versus-ledger','#confirmed-ledger-split','#payment-shapes','#after-reply','#reply-control'].includes(location.hash))
     : captureGuide ? (!location.search && location.hash === '#check-screenshot-filenames') || ['', '#onboarding-observation-card', '#one-path-qa-pilot'].includes(location.hash) && (!location.search || entry !== null)
     : catalogGuide ? (!location.search || entry !== null) && ['', '#wide-csv', '#spreadsheet-paste', '#line-map', '#zh-note', '#position-only-followup', '#migration-coverage'].includes(location.hash)
     : captionSample ? entry === 'kit_caption_results'
