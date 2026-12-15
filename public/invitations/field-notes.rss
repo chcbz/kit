@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Three EXR frames, identical windows, three different pixel shapes</title>
+      <link>https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace</link>
+      <guid>https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace</guid>
+      <pubDate>Tue, 15 Dec 2026 19:22:32 GMT</pubDate>
+      <description>Open the OpenEXR DisplayWindow samples t07, t15 and t16 together. Each has 120,000 shared pixels, yet their pixel aspect ratios are 1, 1.5 and about 0.667. The local comparison flags two aspect changes without mistaking them for a crop.</description>
+      <category>VFX delivery</category>
+    </item>
+    <item>
       <title>Why splitting é between two CBOR text chunks fails</title>
       <link>https://kit.chcbz.net/tools/cbor-indefinite-string-chunk-readback/#worked-example</link>
       <guid>https://kit.chcbz.net/tools/cbor-indefinite-string-chunk-readback/#worked-example</guid>
