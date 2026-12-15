@@ -15,3 +15,18 @@ test('maximum field, reserved and key-only boundaries',()=>{
  assert.throws(()=>t.run({data:'AA'}),/truncated varint/);
  assert.throws(()=>t.run({data:'0F'}),/invalid field number or wire type/);
 });
+test('LEN payload offsets exclude multi-byte keys and lengths and never cross fields',()=>{
+ const s=KitPack.find(t=>t.id==='protobuf-wire-message-field-span-review');
+ for(const v of Object.values(s.quickDemos))assert.ok(s.isFictionalRun(v));
+ assert.ok(!s.isFictionalRun({data:'AA0101FF'}));
+ for(let n=0;n<=256;n++){
+  const length=n<128?[n]:[128+n%128,n>>7];
+  const data=Buffer.from([170,1,...length,...Array(n).fill(127),8,1]).toString('hex');
+  const result=s.run({data}),offset=2+length.length;
+  assert.ok(result.includes('Payload ['+offset+', '+(offset+n)+'), '+n+' byte'));
+  assert.equal((result.match(/7F/g)||[]).length,Math.min(n,64));
+  assert.equal(result.includes('first 64 only'),n>64);
+  assert.ok(result.endsWith('Field 1 (varint): ['+(offset+n)+', '+(offset+n+2)+').'));
+ }
+ assert.throws(()=>s.run({data:'AA0102FF'}),/truncated length/);
+});

@@ -43,7 +43,7 @@ function scope(b,p=0,group=0,depth=0){
   if(k.w===4){if(group!==k.field)err(k.i,'unexpected or mismatched end group');return {list,p};}
   if(k.w===0)p=read(b,p).p;
   else if(k.w===1||k.w===5)p+=k.w===1?8:4;
-  else if(k.w===2){const n=read(b,p);p=n.p;if(n.a>BigInt(b.length-p))err(p,'truncated length-delimited payload');p+=Number(n.a);}
+  else if(k.w===2){const n=read(b,p);p=n.p;k.payload=p;if(n.a>BigInt(b.length-p))err(p,'truncated length-delimited payload');p+=Number(n.a);}
   else if(k.w===3)p=scope(b,p,k.field,depth+1).p;
   if(p>b.length)err(start,'truncated fixed-size payload');
   list.push({...k,end:p});
@@ -79,9 +79,19 @@ globalThis.KitPack=[
  {id:'protobuf-wire-message-field-span-review',title:'Protobuf wire message field span review',zh:'Protobuf 消息顶层字段字节区间核对',
   desc:'Walk a copied binary message and list wire-level field intervals, including legacy groups. Length-delimited payload contents are not interpreted without a schema.',zhDesc:'遍历已拷贝消息的顶层字段区间，识别旧式 group。不在缺少模式时解释 length-delimited 载荷内容。',evidence:[proto],
   fields:[f('data','Complete protobuf wire message in hex','08 96 01 12 03 61 62 63','area')],
+  quickDemos:{packedMessage:{data:'AA 01 05 01 00 02 AC 02'},emptyMessage:{data:'AA 01 00'}},
+  isFictionalRun:({data})=>/^(AA01(05010002AC02|00)|0896011203616263)$/i.test(String(data).replace(/\s/g,'')),
   run({data}){const b=bytes(data),{list}=scope(b);
-   return 'Top-level occurrences: '+list.length+'. Bytes: '+b.length+'.\n'+list.slice(0,60).map(x=>'Field '+x.field+' ('+wire[x.w]+'): ['+x.i+', '+x.end+').').join('\n')+(list.length>60?'\nOnly the first 60 spans are shown.':'');},
-  expected:'Top-level occurrences: 2. Bytes: 8.\nField 1 (varint): [0, 3).\nField 2 (length-delimited): [3, 8).'},
+   function describe(x){
+    const line='Field '+x.field+' ('+wire[x.w]+'): ['+x.i+', '+x.end+').';
+    if(x.w!==2)return line;
+    const size=x.end-x.payload;
+    const preview=Array.from(b.subarray(x.payload,Math.min(x.end,x.payload+64)),H).join(' ');
+    return line+'\nPayload ['+x.payload+', '+x.end+'), '+size+' byte'+(size===1?'':'s')+
+     (size>64?' (first 64 only)':'')+': '+(preview||'(empty)');
+   }
+   return 'Top-level occurrences: '+list.length+'. Bytes: '+b.length+'.\n'+list.slice(0,60).map(describe).join('\n')+(list.length>60?'\nOnly the first 60 spans are shown.':'');},
+  expected:'Top-level occurrences: 2. Bytes: 8.\nField 1 (varint): [0, 3).\nField 2 (length-delimited): [3, 8).\nPayload [5, 8), 3 bytes: 61 62 63'},
  {id:'protobuf-packed-scalar-payload-readback',title:'Protobuf packed scalar payload readback',zh:'Protobuf packed 标量序列回读',
   desc:'Decode one already extracted, nonempty packed payload as uint32, sint32, or little-endian fixed32. The field key and length must be removed first. Does not guess the schema.',zhDesc:'按 uint32、sint32 或小端 fixed32 读取一个已剥离字段键及长度的非空 packed 载荷。不推断模式。',evidence:[proto+'#packed'],
   fields:[f('data','Packed field payload only (hex)','01 00 02 AC 02','area'),f('kind','Element type: uint32, sint32, or fixed32','sint32')],
