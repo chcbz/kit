@@ -34,3 +34,18 @@ test('invalid input identifies the side without reflecting JSON or silently assu
  assert.deepEqual(tool.exampleIgnoreFields,['supports']);
  assert.equal(tool.normalizeExample('saved','{ "name": "Demo" }'),'{"name":"Demo"}');
 });
+test('reversed preferences diverge only with both supported, regardless of current assumptions',()=>{
+ const before=manifest(['focus-existing','navigate-existing']),after=manifest(['navigate-existing','focus-existing']);
+ for(const modes of ['', 'navigate-existing,focus-existing,focus-existing']){
+  const result=run(before,after,modes);
+  assert.deepEqual(result.split('\n').slice(-3),[
+   'Changed support combinations (auto always included): 2/8.',
+   'navigate-existing + focus-existing: focus-existing → navigate-existing',
+   'navigate-new + navigate-existing + focus-existing: focus-existing → navigate-existing'
+  ]);
+ }
+});
+test('explicit auto first masks later choices across all profiles',()=>{
+ assert.match(run({},manifest(['auto','navigate-new'])),/0\/8\.$/);
+ assert.match(run({},manifest('navigate-new')),/4\/8\./);
+});

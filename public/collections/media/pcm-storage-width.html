@@ -68,6 +68,15 @@
         </table>
         <p>To test a lossy handoff, run the two slates through your actual export and playback chain, then record what happens in the last two windows. This exercise supplies the source files and expected WAV positions; it does not certify what any encoder, player or room will do.</p>
       </section>
+      <section id="opus-surround">
+        <h2>Why did FFmpeg accept 5.1 but reject 5.1(side)?</h2>
+        <p>We encoded the two WAV slates above with FFmpeg 7.0.2-static and libopus. Run this in the directory containing the downloads. The <code>-n</code> option protects existing outputs.</p>
+        <pre tabindex="0" style="overflow-x:auto" aria-label="Compare both WAV slates using the same Opus encoder settings"><code>ffmpeg -n -i fictional-back-channel-id.wav -c:a libopus -mapping_family 1 -b:a 256k back.opus
+ffmpeg -n -i fictional-side-channel-id.wav -c:a libopus -mapping_family 1 -b:a 256k side.opus</code></pre>
+        <p>The back slate encoded. The side slate stopped before encoding with <code>Invalid channel layout 5.1(side) for specified mapping family 1.</code> This is an encoder result for this build and setting, not evidence of a silent speaker. Confirm the intended speaker layout before remapping anything. Changing the label alone does not move audio.</p>
+        <p>For the successful file, the <code>OpusHead</code> packet reported 6 outputs, 4 streams and 2 coupled streams. Paste those counts and <code>0,4,1,2,3,5</code> into the <a href="/tools/ogg-opus-channel-map-index-review/">Opus mapping byte checker</a>. All six indices fit. Replace the last byte with 6 to see an invalid index, or 255 to see the silence marker. These edits are hypothetical; a range check alone cannot validate the speaker layout.</p>
+        <p>We decoded the back file to six-channel signed 16-bit PCM at 48 kHz. Across 144,000 sample frames the strongest channel in each half-second was 1, 2, 3, 4, 5, then 6 in decoder output order. The mapping bytes are not that playback sequence. See <a href="https://www.rfc-editor.org/rfc/rfc7845.html#section-5.1.1">RFC 7845 channel mapping</a>.</p>
+      </section>
       <section id="riff-data-start-and-end">
         <h2>Read the data location and the final byte separately</h2>
         <p>A WAV need not start its audio at byte 44. In this worked pair, an odd three-byte <code>JUNK</code> chunk has one alignment byte. The chunk walker finds the <code>data</code> header at zero-based offset 48 and the audio payload at offset 56.</p>

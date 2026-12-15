@@ -203,12 +203,15 @@ const launchModes=['navigate-new','navigate-existing','focus-existing','auto'];
 const launchScope='Static manifest readback under the same assumed mode support. Does not detect installed cache, link capture, browser support, or runtime launch handling.';
 const launchSaved={name:'Fictional order desk'};
 const launchReleased={name:'Fictional order desk',launch_handler:{client_mode:['focus-existing','navigate-existing','auto']}};
-function manifestLaunchMode(data,supported,label){
+function parseLaunchManifest(data,label){
  if(typeof data!=='string'||!data.trim()||data.length>48000)
   throw Error(label+': paste a JSON manifest within 48,000 characters.');
  let value;
  try{value=obj(JSON.parse(data));}
  catch{throw Error(label+': provide one valid JSON manifest object.');}
+ return value;
+}
+function manifestLaunchMode(value,supported){
  if(!own(value,'launch_handler'))return {mode:'auto',reason:'no launch_handler'};
  const h=value.launch_handler;
  if(!h||typeof h!=='object'||Array.isArray(h))return {mode:'auto',reason:'launch_handler is not an object'};
@@ -238,7 +241,14 @@ pack.push({
   const assumed=supports.trim()?supports.split(',').map(s=>s.trim()):[];
   if(assumed.some(x=>!launchModes.includes(x)))throw Error('Use only auto, navigate-new, navigate-existing, or focus-existing as assumed modes.');
   const supported=new Set(['auto',...assumed]);
-  const a=manifestLaunchMode(saved,supported,'Saved manifest'),b=manifestLaunchMode(released,supported,'Deployed manifest');
+  const before=parseLaunchManifest(saved,'Saved manifest'),after=parseLaunchManifest(released,'Deployed manifest');
+  const a=manifestLaunchMode(before,supported),b=manifestLaunchMode(after,supported);
+  const optional=launchModes.filter(x=>x!=='auto'),total=2**optional.length,changes=[];
+  for(let mask=0;mask<total;mask++){
+   const names=optional.filter((_,i)=>mask&(1<<i)),profile=new Set(['auto',...names]);
+   const from=manifestLaunchMode(before,profile).mode,to=manifestLaunchMode(after,profile).mode;
+   if(from!==to)changes.push(names.join(' + ')+': '+from+' → '+to);
+  }
   const notes={
    auto:'auto leaves launch routing to the browser.',
    'navigate-existing':'navigate-existing navigates an existing app client if one is open; otherwise it opens a new client.',
@@ -247,10 +257,18 @@ pack.push({
   };
   return ['Saved manifest: '+a.mode+' ('+a.reason+').','Deployed manifest: '+b.mode+' ('+b.reason+').',
    a.mode===b.mode?'Same selected mode under these assumptions.':'Selected mode differs under these assumptions.',
-   ...[...new Set([a.mode,b.mode])].map(x=>notes[x]),launchScope].join('\n');
+   ...[...new Set([a.mode,b.mode])].map(x=>notes[x]),launchScope,
+   'Changed support combinations (auto always included): '+changes.length+'/'+total+'.',...changes].join('\n');
  },
  expected:['Saved manifest: auto (no launch_handler).','Deployed manifest: navigate-existing (first supported entry at position 2).',
   'Selected mode differs under these assumptions.','auto leaves launch routing to the browser.',
-  'navigate-existing navigates an existing app client if one is open; otherwise it opens a new client.',launchScope].join('\n')
+  'navigate-existing navigates an existing app client if one is open; otherwise it opens a new client.',launchScope,
+  'Changed support combinations (auto always included): 6/8.',
+  'navigate-existing: auto → navigate-existing',
+  'navigate-new + navigate-existing: auto → navigate-existing',
+  'focus-existing: auto → focus-existing',
+  'navigate-new + focus-existing: auto → focus-existing',
+  'navigate-existing + focus-existing: auto → focus-existing',
+  'navigate-new + navigate-existing + focus-existing: auto → focus-existing'].join('\n')
 });
 })();
