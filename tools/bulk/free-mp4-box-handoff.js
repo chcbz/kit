@@ -195,11 +195,24 @@ globalThis.KitPack=[
      const n=Number(unsigned(flags,'Flags',0n,16777215n)),count=unsigned(samples,'Sample count',0n,U32),
        have=unsigned(measured,'Measured bytes');
      if(n&~0xf05||n&4&&n&0x400)throw Error('Unknown flags or concurrent first-sample and per-sample flags.');
-     const prefix=4+(n&1?4:0)+(n&4?4:0),per=[0x100,0x200,0x400,0x800].filter(bit=>n&bit).length*4;
-     const need=BigInt(prefix)+BigInt(per)*count;
+     const head=['sample_count'],fields=[];
+     if(n&1)head.push('data_offset');
+     if(n&4)head.push('first_sample_flags');
+     for(const [bit,key] of [[0x100,'sample_duration'],[0x200,'sample_size'],[0x400,'sample_flags'],[0x800,'sample_composition_time_offset']])
+       if(n&bit)fields.push(key);
+     const prefix=4*head.length,per=4*fields.length,need=BigInt(prefix)+BigInt(per)*count;
+     let detail='';
+     if(have<need){
+       const pos=have-BigInt(prefix),part=have%4n;
+       // If there are no entry fields, a shortage can only occur in the prefix.
+       const field=pos<0n?head[Number(have/4n)]:
+         'sample '+(1n+pos/BigInt(per))+' '+fields[Number(pos%BigInt(per)/4n)];
+       detail='\nFirst incomplete field: '+field+' ('+part+'/4 bytes present).'+
+         '\nField starts at byte '+(have-part)+'; first missing byte '+have+' (zero-based after version and flags).';
+     }
      return 'Run prefix after full-box flags: '+prefix+' bytes.\nPer-sample bytes: '+per+'.\nRequired bytes: '+need+'.\n'+
-       (need===have?'Byte count matches.':'Measured minus required: '+(have-need)+' bytes.');
-   },expected:'Run prefix after full-box flags: 8 bytes.\nPer-sample bytes: 8.\nRequired bytes: 32.\nMeasured minus required: -4 bytes.'},
+       (need===have?'Byte count matches.':'Measured minus required: '+(have-need)+' bytes.')+detail;
+   },expected:'Run prefix after full-box flags: 8 bytes.\nPer-sample bytes: 8.\nRequired bytes: 32.\nMeasured minus required: -4 bytes.\nFirst incomplete field: sample 3 sample_size (0/4 bytes present).\nField starts at byte 28; first missing byte 28 (zero-based after version and flags).'},
   {id:'mp4-tkhd-display-dimension-readback',title:'MP4 tkhd display dimension readback',zh:'MP4 tkhd 显示尺寸定点值读回',
    desc:'Read the final two unsigned 16.16 width and height fields already extracted from a video track header. Compares optionally with coded dimensions you supply. Does not apply track matrix, clean aperture or pixel aspect ratio.',
    zhDesc:'解读视频轨 tkhd 已提取的末尾两个无符号 16.16 宽高值，可选与提供的编码尺寸核对。不应用轨道矩阵、干净孔径或像素宽高比。',
