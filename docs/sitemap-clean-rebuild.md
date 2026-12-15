@@ -54,6 +54,18 @@ for url in sorted(old.keys() & new.keys()):
 
 Expected: a lost date for /a/ and an older one for /b/. Neither URL disappeared. For a browser alternative, [compare saved XML files or run a three-URL example](https://kit.chcbz.net/tools/sitemap-lastmod-change-review/#clean-rebuild). CSV rows refer to the extracted tables, not XML source lines.
 
+## What if a sitemap contains time zones?
+
+The date-only example above and Kit's release gate are for YYYY-MM-DD. Do not sort offset timestamps as strings or discard their time zones. [Try these three rows in the browser](https://kit.chcbz.net/tools/sitemap-lastmod-change-review/#lastmod-time-zones):
+
+| Before | After | Expected result |
+| --- | --- | --- |
+| 2026-12-11T00:00:00+02:00 | 2026-12-10T22:00:00Z | Same instant; omitted from CSV |
+| 2026-12-10T22:00:00.125000002Z | 2026-12-11T00:00:00.125000001+02:00 | One nanosecond earlier despite the later local date |
+| 2026-12-10 | 2026-12-10T00:00:00Z | Not comparable; no midnight assumed |
+
+The second row is a synthetic precision test, not a claim that crawlers use nanosecond resolution.
+
 ## What we changed
 
 - Restored only dates already present in the published snapshot to the [versioned generator](../portal/build.py). We did not mark every page as changed today.

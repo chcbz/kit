@@ -599,7 +599,21 @@ function readLastmodSitemap(xml){
 }
 const rebuildDates=(a,b)=>[lastmodHeader,'https://snapshot.example/one\t'+a,'https://snapshot.example/two\t'+b,'https://snapshot.example/three\t2026-12-10'].join('\n');
 const publishedDates=rebuildDates('2026-12-14','2026-12-15');
+function lastmodRollback(first,last){
+ if(first.kind==='day'){
+  const days=(Date.parse(first.value)-Date.parse(last.value))/86400000;
+  return days+(days===1?' calendar day':' calendar days');
+ }
+ const ns=first.value-last.value;
+ const fraction=String(ns%1000000000n).padStart(9,'0').replace(/0+$/,'');
+ return String(ns/1000000000n)+(fraction?'.'+fraction:'')+(ns===1000000000n?' second':' seconds');
+}
 const rebuildTrials={
+ offsets:{
+  before:rebuildDates('2026-12-11T00:00:00+02:00','2026-12-10T22:00:00.125000002Z'),
+  after:rebuildDates('2026-12-10T22:00:00Z','2026-12-11T00:00:00.125000001+02:00').replace(/2026-12-10$/,'2026-12-10T00:00:00Z'),
+  unchanged:''
+ },
  rollback:{before:publishedDates,after:rebuildDates('','2026-12-07'),unchanged:''},
  restored:{before:publishedDates,after:publishedDates,unchanged:''}
 };
@@ -629,13 +643,14 @@ function reviewLastmod({before,after,unchanged},changes=[]){
    unverified++;
    if(first&&!b.value){lost++;record('lastmod_removed');findings.push(label+'lastmod removed; URL still present.');}
    else if(!a.value&&last){gained++;record('lastmod_added');findings.push(label+'lastmod added to an existing URL.');}
+   else if(first&&last){record('not_comparable');findings.push(label+'date vs timestamp: no time zone or time of day for the date; direction unknown.');}
    else {record('not_comparable');findings.push(label+'unsupported or different-precision lastmod; change direction not verified.');}
    continue;
   }
   if(first.value===last.value)continue;
   changed++;
   if(last.value>first.value){advanced++;record('lastmod_advanced');}
-  else {older++;record('lastmod_older');findings.push(label+'lastmod moved backward.');}
+  else {older++;record('lastmod_older');findings.push(label+'lastmod moved backward by '+lastmodRollback(first,last)+'.');}
   newValues.add(last.kind+':'+last.value);
   if(same.has(key)){unchangedChanged++;record('changed_on_unchanged_page');findings.push(label+'lastmod changed on a URL supplied as content-unchanged.');}
  }

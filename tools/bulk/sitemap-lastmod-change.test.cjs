@@ -38,3 +38,15 @@ test('clean builds distinguish lost dates, older dates and absent URLs without e
  const result=tool.reviewCsv({before,after,unchanged:'https://private.invalid/b'});
  assert.equal(result.split('\r\n').slice(1).join('|'),'2,,url_removed|4,2,lastmod_advanced|4,2,changed_on_unchanged_page|3,3,lastmod_added|5,4,not_comparable|,5,url_added|');
 });
+
+test('reports exact rollback sizes, separates mixed precision and omits equal instants',()=>{
+ const {offsets,rollback}=tool.quickDemos;
+ assert.ok(tool.isFictionalRun(offsets));
+ assert.equal(tool.reviewCsv(offsets),'before_row,after_row,change_code\r\n3,3,lastmod_older\r\n4,4,not_comparable\r\n');
+ assert.match(tool.run(offsets),/backward by 0\.000000001 seconds[\s\S]*date vs timestamp/);
+ assert.match(tool.run(rollback),/backward by 8 calendar days/);
+ const back=(a,b)=>run(tsv(row('x',a)),tsv(row('x',b)));
+ assert.match(back('2024-03-01','2024-02-29'),/by 1 calendar day\./);
+ assert.match(back('2026-12-10T00:00:00Z','2026-12-09T23:59:59Z'),/by 1 second\./);
+ assert.match(back('2026-12-10T00:00:00Z','2026-12-09T23:59:58.75Z'),/by 1\.25 seconds\./);
+});
