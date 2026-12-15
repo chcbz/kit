@@ -201,7 +201,7 @@
   const githubLandings = [
     'shot-handle-pull',
     'odoo-external-id-model-scope-review',
-    'openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
+    'openexr-display-data-window-check','openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
     'woff2-header-length-readback','epub-smil-audio-clip-continuity-review',
     'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
