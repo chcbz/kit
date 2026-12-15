@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
-README = """CSV Header Guard 1.1.0 | Kit | MIT
+README = """CSV Header Guard 1.2.0 | Kit | MIT
 Extract all files together. Run with Python 3.11 (Windows: py -3.11).
 No pip dependencies. The optional exercise needs the standard sqlite3 module.
 
@@ -14,6 +14,15 @@ deliberately continues with two fictional in-memory SQLite INSERTs to show why:
   By position: sku=12.50, retail_price=MUG-A
   By name: sku=MUG-A, retail_price=12.50
 This is not the sqlite3 shell. It creates no database file.
+
+Case-only collision exercise:
+  python3 csv-exact-header-guard.py sqlite-case-pair.csv
+  python3 csv-exact-header-guard.py sqlite-case-pair.csv --reject-ascii-case-collisions
+
+The first command accepts both headings (exit 0). The second flags columns
+2 and 1 (exit 1). The lab also tries those column names in SQLite in memory.
+The flag checks each header separately. It does not change template matching,
+trim whitespace, fold non-ASCII letters, drop columns or compare data values.
 
 For real files use only csv-exact-header-guard.py. Examples:
   python3 csv-exact-header-guard.py export.csv
@@ -37,7 +46,8 @@ def main():
     root = Path(__file__).resolve().parents[1]
     entries = {"README.txt": README.encode(), "LICENSE": (root / "LICENSE").read_bytes()}
     for name in ("csv-exact-header-guard.py", "csv-header-guard-lab.py",
-                 "sqlite-import-reversed-header.csv", "sqlite-import-target-order.csv"):
+                 "sqlite-import-reversed-header.csv", "sqlite-import-target-order.csv",
+                 "sqlite-case-pair.csv"):
         entries[name] = (root / "public/collections/commerce" / name).read_bytes()
     with ZipFile(args.output, "x") as archive:
         for name, data in entries.items():

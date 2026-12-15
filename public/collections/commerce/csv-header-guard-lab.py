@@ -30,6 +30,25 @@ def main():
     mapped = dict(zip(header, values))
     db = sqlite3.connect(":memory:")
     try:
+        pair = base / "sqlite-case-pair.csv"
+        if rows(pair) != [["Salinity", "salinity"]]:
+            raise SystemExit("Use the original case-pair fixture.")
+        for flags, expected in [([], 0), (["--reject-ascii-case-collisions"], 1)]:
+            check = subprocess.run(
+                [sys.executable, str(base / "csv-exact-header-guard.py"), str(pair), *flags],
+                capture_output=True, text=True)
+            if check.returncode != expected:
+                raise SystemExit("Unexpected case-pair check result.")
+            print("Case pair:", "ASCII collision rejected" if flags else "exact names accepted")
+        try:
+            db.execute("CREATE TABLE observations(Salinity TEXT, salinity TEXT)")
+        except sqlite3.OperationalError as error:
+            if "duplicate column name" not in str(error).lower():
+                raise
+            print("SQLite: duplicate column name; no observations table created.")
+        else:
+            raise SystemExit("Expected SQLite to reject the case pair.")
+
         db.execute("CREATE TABLE items(sku TEXT, retail_price TEXT)")
         db.execute("INSERT INTO items VALUES (?, ?)", values)
         db.execute("INSERT INTO items VALUES (?, ?)", [mapped[n] for n in names])
