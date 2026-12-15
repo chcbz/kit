@@ -566,6 +566,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'shot-handle-pull',
     'odoo-external-id-model-scope-review',
     'openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
     'woff2-header-length-readback','epub-smil-audio-clip-continuity-review',
@@ -598,6 +599,7 @@
   let observedEntry = entry;
   // An origin only describes the incoming site, never a particular placement.
   const editorial = {
+    'woff2-header-length-readback':['https://typedesignresources.com','type_design_origin'],
     'geotiff-single-nodata-tag-fit':['https://gisuser.com','gisuser_origin'],
     'geojson-antimeridian-bbox-readback':['https://geospatial.directory','geospatial_directory_origin'],
     'csv-import-header-collision-review':['https://source.opennews.org','opennews_origin'],

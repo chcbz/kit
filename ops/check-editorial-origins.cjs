@@ -2,11 +2,12 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require(process.argv[2]);
 const host='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
-const [gis,geo,news,r]=[
+const [gis,geo,news,r,font]=[
  ['/tools/geotiff-single-nodata-tag-fit/','#nodata-per-band','gisuser.com','gisuser_origin'],
  ['/tools/geojson-antimeridian-bbox-readback/','','geospatial.directory','geospatial_directory_origin'],
  ['/tools/csv-import-header-collision-review/','','source.opennews.org','opennews_origin'],
- ['/collections/commerce/r-read-csv-duplicate-column-names.html','','rweekly.org','rweekly_origin']
+ ['/collections/commerce/r-read-csv-duplicate-column-names.html','','rweekly.org','rweekly_origin'],
+ ['/tools/woff2-header-length-readback/','','typedesignresources.com','type_design_origin']
 ];
 (async()=>{
  const browser=await chromium.launch({executablePath:process.argv[3]});
@@ -47,10 +48,10 @@ const [gis,geo,news,r]=[
    const entries=await read(),events=entries.filter(e=>e[0]==='event');
    assert.deepEqual(events.map(e=>e[1]),run?['page_view','kit_tool_run']:['page_view']);
    for(const e of events)assert.equal(e[2].kit_entry||null,expected);
-   assert.doesNotMatch(JSON.stringify(entries),/private-path|private-ref|913721|#nodata-per-band|gisuser\.com|geospatial\.directory|opennews\.org|rweekly\.org/);
+   assert.doesNotMatch(JSON.stringify(entries),/private-path|private-ref|913721|#nodata-per-band|gisuser\.com|geospatial\.directory|opennews\.org|rweekly\.org|typedesignresources\.com/);
   }finally{await p.close()}
  }
- for(const id of ['odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
+ for(const id of ['shot-handle-pull','odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
   const item=['/tools/'+id+'/','','github.com','github_origin'];
   await check(item);
   if(!process.env.KIT_REF_BASELINE){
@@ -58,15 +59,17 @@ const [gis,geo,news,r]=[
    await check(item,'https://github.com',false,'?private=1');
   }
  }
- for(const item of [gis,geo,news,r])await check(item);
+ for(const item of [gis,geo,news,r,font])await check(item);
  await check(geo,'',null,'#stac-3d-bbox');
  if(process.env.KIT_REF_BASELINE)return;
- for(const item of [gis,geo,news,r]){
+ for(const item of [gis,geo,news,r,font]){
   await check(item,'https://'+item[2]+'.invalid',null);
   await check(item,'http://'+item[2],null);
   await check(item,'https://'+item[2],false,'?via='+item[3]+item[1]);
  }
  await check(news,'https://gisuser.com',null);
+ await check(news,'https://typedesignresources.com',null);
+ await check(font,'',null);
  await check(r,'https://github.com','github_origin');
  await check(gis,'https://gisuser.com',false,'#nodata-per-band-private');
  for(const mode of ['dnt','gpc','deny'])await check(gis,'https://gisuser.com',false,gis[1],mode);
