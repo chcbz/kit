@@ -669,6 +669,11 @@ const hreflangSample=hreflangHeader+'\n'+[
  ['https://example.invalid/en/','fr','https://example.invalid/fr/'],
  ['https://example.invalid/zh/','zh-CN','https://example.invalid/zh/']
 ].map(row=>row.join('\t')).join('\n');
+function fallbackSample(split){
+ const en='https://example.invalid/en/',es='https://example.invalid/es/';
+ const rows=[en,es].flatMap(page=>[[page,'en',en],[page,'es',es],[page,'x-default',split?page:en]]);
+ return {urls:hreflangHeader+'\n'+rows.map(row=>row.join('\t')).join('\n')};
+}
 function absoluteHreflangUrl(value,where){
  const url=webTarget(value);
  if(!url||value.length>4096||value.includes('#'))throw Error(where+': expected an absolute HTTP(S) URL without credentials or a fragment.');
@@ -715,6 +720,15 @@ function auditHreflang({urls}){
    if(!peer){unverified++;findings.push(where+': alternate not present in this capture; return not verified.');continue;}
    const back=peer.byTarget.get(url);
    if(!back){noReturn++;findings.push(where+' → page '+peer.index+': no return link in the supplied annotations.');continue;}
+   // A fallback is optional. Compare only reciprocal pages, once per pair;
+   // don't infer one default across unrelated language sets in the same file.
+   if(group.index<peer.index){
+    const left=group.byLabel.get('x-default'),right=peer.byLabel.get('x-default');
+    if(left?.size===1&&right?.size===1&&!right.has(left.values().next().value))
+     findings.push(where+' ↔ page '+peer.index+': different x-default targets. Check which fallback this pair should share.');
+    else if((left?.size===1&&!right)||(right?.size===1&&!left))
+     findings.push(where+' ↔ page '+peer.index+': only page '+(left?group:peer).index+' declares x-default. Check whether this is intentional.');
+   }
    const selfLanguages=self?[...self].filter(label=>label!=='x-default'):[];
    const peerLanguages=[...(peer.byTarget.get(target)||[])].filter(label=>label!=='x-default');
    if((selfLanguages.length&&![...back].some(label=>selfLanguages.includes(label)))||
@@ -1097,9 +1111,11 @@ globalThis.KitPack=[
    zhDesc:'打开多语言 sitemap，区分 hreflang 缺少双向回链、缺少自引用与目标不在当前核对范围。不请求网页。',
    evidence:['https://developers.google.com/search/docs/specialty/international/localized-versions','https://github.com/GSA/px-benefit-finder/issues/1032','https://github.com/wagtail/guide/issues/525'],
    fields:[['urls','Saved annotation TSV: page_url, hreflang, alternate_url',hreflangSample,'area']],
+   quickDemos:{splitDefault:fallbackSample(true),sharedDefault:fallbackSample(false)},
    // The picker accepts 2 MiB XML; auditHreflang separately bounds the extracted TSV.
    isFictionalRun:({urls})=>{
     const [header,...rows]=String(urls).trim().split(/\r?\n/);
+    if([true,false].some(split=>fallbackSample(split).urls===[header,...rows].join('\n')))return true;
     const sample=new Set(hreflangSample.split('\n').slice(1));
     return header===hreflangHeader&&rows.length>0&&rows.every(row=>sample.has(row));
    },

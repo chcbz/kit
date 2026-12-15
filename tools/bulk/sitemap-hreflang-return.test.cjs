@@ -26,3 +26,26 @@ test('does not infer a relative URI, accept only one field blank, or match a sla
  assert.throws(()=>run([a,'zh','']),/absolute HTTP/);
  assert.match(run([a,'en',a],[a,'zh',b.slice(0,-1)],[b,'zh',b]),/not verified: 1/);
 });
+test('a reciprocal pair can disagree on x-default even with zero missing returns',()=>{
+ const {splitDefault,sharedDefault}=tool.quickDemos;
+ const result=tool.run(splitDefault);
+ assert.match(result,/missing return: 0;[\s\S]*Page 1 ↔ page 2: different x-default targets/);
+ assert.equal(result.match(/different x-default targets/g).length,1);
+ assert.doesNotMatch(tool.run(sharedDefault),/x-default/);
+ assert(tool.isFictionalRun(splitDefault));
+ assert(tool.isFictionalRun({urls:sharedDefault.urls.replaceAll('\n','\r\n')}));
+ assert(!tool.isFictionalRun({urls:splitDefault.urls.replaceAll('example.invalid','private.invalid')}));
+});
+test('compare optional fallback annotations once per reciprocal pair, not across unrelated pages',()=>{
+ const pair=[[a,'en',a],[a,'fr',c],[c,'fr',c],[c,'en',a]];
+ assert.doesNotMatch(run(...pair),/x-default/);
+ assert.match(run(...pair,[c,'X-DEFAULT',a]),/only page 2 declares x-default/);
+ assert.match(run(...pair,[a,'x-default',a]),/only page 1 declares x-default/);
+ assert.doesNotMatch(run(...pair,[a,'x-default',a],[c,'x-default',a],[b,'x-default',b]),/x-default/);
+ const split=run(...pair,[a,'x-default',a],[c,'x-default',c]);
+ assert.doesNotMatch(split,/private.invalid|other.invalid/);
+ assert.doesNotMatch(run([a,'en',a],[a,'fr',c],[a,'x-default',a],[c,'fr',c]),/x-default/);
+ const two=run(...pair,[a,'x-default',a],[a,'x-default',c],[c,'x-default',a]);
+ assert.match(two,/conflicting labels: 1/);
+ assert.doesNotMatch(two,/different x-default|only page/);
+});

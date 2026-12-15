@@ -751,7 +751,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/mp4-pasp-display-aspect-preview/':'2026-12-15',
   'https://kit.chcbz.net/tools/mp4-tkhd-display-dimension-readback/':'2026-12-13',
   'https://kit.chcbz.net/collections/media/portrait-mp4-orientation-handoff.html':'2026-12-13',
-  'https://kit.chcbz.net/tools/sitemap-hreflang-return-link-check/':'2026-12-13',
+  'https://kit.chcbz.net/tools/sitemap-hreflang-return-link-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-placeholder-alpha-contrast-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-text-contrast-size-threshold/':'2026-12-13',
   'https://kit.chcbz.net/collections/print/epub-primary-reading-order.html':'2026-12-15',
