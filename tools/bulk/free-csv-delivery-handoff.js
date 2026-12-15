@@ -781,9 +781,18 @@ function ifcInventory(raw,label){
   list.forEach((r,i)=>{
     if(r.blankLine)return;
     const [key,type,id,state]=r.cells;
-    if(r.fields!==4||!key||key!==key.trim()||/[\u0000-\u001f\u007f]/.test(key)||key.length>128||
-       !/^Ifc[A-Za-z0-9]{1,80}$/.test(type)||!/^[0-3][0-9A-Za-z_$]{21}$/.test(id)||!['unchanged','unconfirmed'].includes(state))
-      throw Error(label+': invalid inventory fields at data row '+(i+1)+'. Use exact text IDs and an allowed revision state.');
+    const reject=why=>{throw Error(label+': invalid inventory fields at data row '+(i+1)+'. '+why);};
+    if(r.fields!==4)reject('Expected four columns. Check the comma delimiter and quote commas inside fields.');
+    if(!key||key!==key.trim()||/[\u0000-\u001f\u007f]/.test(key)||key.length>128)
+      reject('authoring_key needs 1 to 128 characters without control characters or outer whitespace.');
+    if(!/^Ifc[A-Za-z0-9]{1,80}$/.test(type))
+      reject('ifc_entity must start with Ifc followed by 1 to 80 ASCII letters or digits, for example IfcWall.');
+    if(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))
+      reject('global_id looks like a UUID. Export the compressed 22-character IFC GlobalId instead; do not truncate the UUID.');
+    if(!/^[0-3][0-9A-Za-z_$]{21}$/.test(id))
+      reject('global_id needs 22 characters starting with 0 to 3. Keep leading zeros and use only ASCII letters, digits, _ or $.');
+    if(!['unchanged','unconfirmed'].includes(state))
+      reject('expected_revision_state must be unchanged or unconfirmed. Use unconfirmed if unsure.');
     if(!keys.has(key))keys.set(key,[]);
     keys.get(key).push({row:i+1,id,type,state});
     ids.set(id,(ids.get(id)||0)+1);

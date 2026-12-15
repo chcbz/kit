@@ -727,7 +727,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/json-pointer-exact-value-readback/':'2026-12-13',
   'https://kit.chcbz.net/tools/csv-import-receipt-key-tieout/':'2026-12-13',
   'https://kit.chcbz.net'+delivery_manifest_guide:'2026-12-08',
-  'https://kit.chcbz.net/tools/ifc-revision-globalid-inventory-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/ifc-revision-globalid-inventory-review/':'2026-12-15',
   'https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/flac-vorbis-comment-block-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/mp4-elst-leading-empty-edit-review/':'2026-12-14',

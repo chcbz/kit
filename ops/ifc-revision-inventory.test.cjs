@@ -36,3 +36,17 @@ test('invalid IDs are rejected; a header-only after inventory is not proof of de
  assert.throws(()=>tool.run({before,after:read('p,IfcWall,7E+19,unchanged')}),/After: invalid inventory fields at data row 1/);
  assert.throws(()=>tool.run({before:header,after:header}),/at least one/);
 });
+
+test('inventory errors identify the field and logical record without leaking values',()=>{
+ const before=read(row('ok','1'));
+ const uuid='12345678-1234-1234-1234-123456789abc';
+ for(const [bad,reason] of [
+   ['PRIVATE,IfcWall',/four columns/],[row(' PRIVATE','3'),/authoring_key/],
+   [row('PRIVATE','3','unchanged','Wall'),/ifc_entity/],
+   ['PRIVATE,IfcWall,'+uuid+',unchanged',/UUID/],
+   ['PRIVATE,IfcWall,7E19,unchanged',/leading zeros/],
+   [row('PRIVATE','3','unknown'),/expected_revision_state/]
+ ])assert.throws(()=>tool.run({before,after:read(row('ok','1'),bad)}),e=>
+   e.message.includes('After: invalid inventory fields at data row 2.')&&reason.test(e.message)&&
+   !e.message.includes('PRIVATE')&&!e.message.includes(uuid));
+});
