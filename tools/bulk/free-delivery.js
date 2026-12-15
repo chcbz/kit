@@ -119,6 +119,25 @@ function moveURL(value,base){
     return /^https?:$/.test(u.protocol)&&u.hostname&&!u.username&&!u.password?u.href:null;
   }catch{return null;}
 }
+const feedDestination=feedMoveTarget+'?show=weekly';
+const feedMoveCases={
+  queryLost:{...feedMoveDemo,expected:feedDestination,head:'HTTP/2 301\nLocation: '+feedMoveTarget,tag:feedDestination},
+  samePreview:{...feedMoveDemo,tag:'https://new.example/show-preview.xml'},
+  queryKept:{...feedMoveDemo,expected:feedDestination,head:'HTTP/2 301\nLocation: '+feedDestination,tag:feedDestination}
+};
+function moveDifference(value,target){
+  const actual=new URL(value),wanted=new URL(target);
+  const changed=[];
+  if(actual.protocol!==wanted.protocol)changed.push('scheme');
+  if(actual.host!==wanted.host)changed.push('host or port');
+  if(actual.pathname!==wanted.pathname)changed.push('path');
+  // URL.search alone cannot distinguish no query from a bare question mark.
+  if(actual.href.split('?').slice(1).join('?')!==wanted.href.split('?').slice(1).join('?')||
+     actual.href.includes('?')!==wanted.href.includes('?')){
+    changed.push(!actual.href.includes('?')?'missing query':!wanted.href.includes('?')?'extra query':'changed query');
+  }
+  return changed.join(', ');
+}
 function feedMoveReport({old,expected,head,tag}){
   const start=moveURL(old),target=moveURL(expected);
   need(start&&target,'Enter two absolute HTTP(S) feed URLs, without credentials or fragments.');
@@ -135,6 +154,11 @@ function feedMoveReport({old,expected,head,tag}){
     !marker?'New feed tag: missing or not supplied.':marker==='!multiple'?'New feed tag: repeated or not plain text.':
       !tagged?'New feed tag: not an absolute HTTP(S) URL.':tagged===target?'New feed tag: matches the intended new feed.':'New feed tag: does not match the intended new feed.'
   ];
+  if(location&&location===tagged&&location!==target)
+    summary.push('Both sources agree with each other, but not with the intended feed. Check the migration settings and intended URL.');
+  for(const [label,value] of [['Location',location],['New feed tag',tagged]]){
+    if(value&&value!==target)summary.push(label+' difference: '+moveDifference(value,target)+'.');
+  }
   return summary.join('\n')+'\nSaved evidence only. Does not verify the served new feed, listener uptake, or the four-week retention period.';
 }
 function rangeCapture(value){
@@ -550,8 +574,13 @@ globalThis.KitPack=[
       field('head','Headers from the first old feed GET',feedMoveDemoHead,'area'),
       field('tag','New feed new-feed-url (XML text value)',feedMoveTarget)],
     normalizeExample:(key,value)=>value===feedMoveLab[key]?feedMoveDemo[key]:value,
+    quickDemos:feedMoveCases,
+    isFictionalRun(input){
+      return Object.values(feedMoveCases).some(pair=>Object.entries(pair).every(([key,value])=>
+        String(input[key]).replace(/\r\n?/g,'\n').trim()===value));
+    },
     run:feedMoveReport,
-    expected:'Old GET status: HTTP 301.\nLocation: does not match the intended new feed.\nNew feed tag: matches the intended new feed.\nSaved evidence only. Does not verify the served new feed, listener uptake, or the four-week retention period.'},
+    expected:'Old GET status: HTTP 301.\nLocation: does not match the intended new feed.\nNew feed tag: matches the intended new feed.\nLocation difference: path.\nSaved evidence only. Does not verify the served new feed, listener uptake, or the four-week retention period.'},
   {id:'podcast-feed-guid-continuity',title:'Podcast migration GUID continuity',zh:'播客迁移节目 GUID 连续性核对',
     desc:'Compare old and new podcast GUIDs. Open two RSS exports for the same serial show if its numbering stayed unchanged, or paste independently matched episode keys. Reports positions, not GUID values.',
     zhDesc:'本地打开同一连载节目两份季号和集号未改的 RSS，或粘贴人工对齐的键；报告节目 GUID 变动与原始位置，不输出标识值。',
