@@ -59,3 +59,16 @@ test('receipt exceptions retain physical lines and no source identifiers or cale
   '2,below_minimum,3,-1,0,1,\r\n');
  assert.throws(()=>t.reviewCsv({src:src.replace('2027-01-09','2027-02-30')}),/valid YYYY-MM-DD/);
 });
+
+test('receipt slips count only newly short allocations, not prior exceptions or other scenarios',()=>{
+ const t=tools.get('lot-receipt-shelf-days-review'),header=sample(t).src.split('\n')[0];
+ const rows=[1,2,3,7,8].map((day,i)=>['secret'+i,'private','2028-02-29','2028-03-0'+day,1,2**i].join('\t'));
+ const src=[header,...rows,'short\tprivate\t2028-02-29\t2028-02-29\t1\t32','unknown\tprivate\t\t2028-02-29\t0\t64'].join('\n');
+ const text=t.run({src});
+ assert.match(text,/\+1d: 1 allocation \(1 unit\)\n\+2d: 2 allocations \(3 units\)\n\+3d: 3 allocations \(7 units\)\n\+7d: 4 allocations \(15 units\)/);
+ assert.match(text,/Line 5: 8 units; first short at \+7d/);
+ assert.doesNotMatch(text,/Line 6:|secret|private|2028/);
+ assert.equal(t.reviewCsv({src}).trim().split('\n').length,3);
+ const many=[header,...Array.from({length:81},(_,i)=>i+'\tX\t2026-12-31\t2027-01-01\t1\t999999999')].join('\n');
+ assert.match(t.run({src:many}),/81 allocations \(80999999919 units\)[\s\S]+First 80 affected/);
+});

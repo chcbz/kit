@@ -154,6 +154,8 @@ globalThis.KitPack=(()=>{
  const allocationHeader='allocation\tlot\treceipt_date\texpiry_date\tminimum_days\tunits';
  const receiptFindingsHeader='source_line,status,units,days_remaining,minimum_days,shortfall_days,missing_fields';
  const shelfReceipt=src=>{
+  const delays=[1,2,3,7].map(days=>({days,rows:0,units:0n}));
+  const exposed=[];
   const ids=new Set(),findings=[];
   let passing=0,below=0,unknown=0,belowUnits=0n,unknownUnits=0n;
   for(const {cells:[id,lot,receipt,expiry,min,units],line} of handoffRows(src,allocationHeader,'Allocation')){
@@ -170,10 +172,17 @@ globalThis.KitPack=(()=>{
    }
    if(remaining<required){
     below++;belowUnits+=qty;findings.push({line,qty,required,remaining,shortfall:required-remaining,status:'below_minimum'});
-   }else passing++;
+   }else{
+    passing++;
+    const buffer=remaining-required;
+    for(const scenario of delays)if(buffer<BigInt(scenario.days)){
+     scenario.rows++;scenario.units+=qty;
+    }
+    if(buffer<7n)exposed.push('Line '+line+': '+qty+' unit'+(qty===1n?'':'s')+'; first short at +'+(buffer+1n)+'d.');
+   }
   }
   if(!ids.size)bail('Provide at least one allocation.');
-  return {checked:ids.size,passing,below,unknown,belowUnits,unknownUnits,findings};
+  return {checked:ids.size,passing,below,unknown,belowUnits,unknownUnits,findings,delays,exposed};
  };
  const normalizeJsonSample=(keys,key,input)=>{
   const text=String(input??'').replace(/^\uFEFF/,'').trim();
@@ -1799,15 +1808,18 @@ globalThis.KitPack=(()=>{
    evidence:['https://learn.microsoft.com/en-us/dynamics365/supply-chain/master-planning/planning-optimization/shelf-life#set-a-sellable-days-rule-for-each-customer','https://github.com/MohHamdallah1/wanasah/pull/361'],
    fields:[['src','Allocation TSV: allocation, lot, receipt_date, expiry_date, minimum_days, units','allocation\tlot\treceipt_date\texpiry_date\tminimum_days\tunits\nA1\tL-10\t2026-12-10\t2027-01-09\t30\t20\nA2\tL-09\t2026-12-10\t2027-01-08\t30\t4\nA3\tL-11\t2026-12-11\t\t30\t3','area']],
    run({src}){
-    const {checked,passing,below,unknown,belowUnits,unknownUnits,findings}=shelfReceipt(src);
+    const {checked,passing,below,unknown,belowUnits,unknownUnits,findings,delays,exposed}=shelfReceipt(src);
     const notes=findings.map(r=>'Line '+r.line+': '+(r.missing
      ?'unverified — missing '+r.missing.map(v=>v.replace('_',' ')).join(', ')
      :r.remaining+' days remaining vs '+r.required+' required; short by '+r.shortfall+' day(s)'));
-    return ['Allocations checked: '+checked,'Meet the stated minimum: '+passing,'Below minimum: '+below+' ('+belowUnits+' units)','Unverified: '+unknown+' ('+unknownUnits+' units)',...notes].join('\n');
+    return ['Allocations checked: '+checked,'Meet the stated minimum: '+passing,'Below minimum: '+below+' ('+belowUnits+' units)','Unverified: '+unknown+' ('+unknownUnits+' units)',...notes,
+     '', 'Newly below minimum if receipt slips (independent scenarios):',
+     ...delays.map(s=>'+'+s.days+'d: '+s.rows+' allocation'+(s.rows===1?'':'s')+' ('+s.units+' unit'+(s.units===1n?'':'s')+')'),
+     ...exposed.slice(0,80),...(exposed.length>80?['First 80 affected lines shown. Totals include all lines.']:[])].join('\n');
    },reviewCsv({src}){
     return [receiptFindingsHeader,...shelfReceipt(src).findings.map(r=>
      [r.line,r.status,r.qty,r.remaining,r.required,r.shortfall,r.missing?.join(';')].join(','))].join('\r\n')+'\r\n';
-   },expected:'Allocations checked: 3\nMeet the stated minimum: 1\nBelow minimum: 1 (4 units)\nUnverified: 1 (3 units)\nLine 3: 29 days remaining vs 30 required; short by 1 day(s)\nLine 4: unverified — missing expiry date'},
+   },expected:'Allocations checked: 3\nMeet the stated minimum: 1\nBelow minimum: 1 (4 units)\nUnverified: 1 (3 units)\nLine 3: 29 days remaining vs 30 required; short by 1 day(s)\nLine 4: unverified — missing expiry date\n\nNewly below minimum if receipt slips (independent scenarios):\n+1d: 1 allocation (20 units)\n+2d: 1 allocation (20 units)\n+3d: 1 allocation (20 units)\n+7d: 1 allocation (20 units)\nLine 2: 20 units; first short at +1d.'},
   {id:'catalog-product-page-capture-check',title:'Catalog product pagination capture check',zh:'商品分页采集重复 ID 与缺页核对',
    desc:'Check product IDs from numbered catalog pages, such as a WooCommerce export. Find repeats, missing page rows and count mismatches without requesting pages or inferring missing IDs.',
    zhDesc:'用页号与商品 ID 核对分页导出，发现页内或跨页重复、未看到的页和独立商品数差异。不请求页面，也不推断漏掉的是哪个 ID。',
