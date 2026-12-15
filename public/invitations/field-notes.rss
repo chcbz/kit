@@ -3045,7 +3045,7 @@
       <title>Podcast migration practice: test one pair of feeds three ways</title>
       <link>https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#migration-practice</link>
       <guid isPermaLink="true">https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html</guid>
-      <description>Use the same two fictional RSS snapshots and one saved header block. Find a redirect to a preview address, a changed GUID, and a different episode missing audio. Compare the worked and blank checklists; playback remains not tested.</description>
+      <description>Use the same two fictional RSS snapshots and one saved header block. Find a redirect to a preview address, a changed GUID, and a different episode missing audio. Compare the worked and blank checklists; playback remains not tested. A separate MP3 exercise reproduces a stale RSS length after a 32-byte title tag.</description>
       <category>Podcast delivery</category>
     </item>
     <item>

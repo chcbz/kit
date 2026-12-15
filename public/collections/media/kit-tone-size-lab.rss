@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Kit fictional enclosure length practice</title>
+<link>https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#tagged-tone</link>
+<description>Training only: deliberately stale length on item 1, no audio on item 2.</description>
+<generator>Kit fictional migration lab 2026-12-05</generator>
+<item><title>Tagged tone</title><guid isPermaLink="false">kit:tagged-tone</guid>
+<enclosure url="https://kit.chcbz.net/collections/media/kit-tone-tagged.mp3" length="12384" type="audio/mpeg"/></item>
+<item><title>Control without an enclosure</title><guid isPermaLink="false">kit:missing-tone</guid></item>
+</channel></rss>
