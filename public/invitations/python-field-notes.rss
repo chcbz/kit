@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>JSON Schema: why 2 fails oneOf but 2.5 passes</title>
+      <link>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</link>
+      <guid>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</guid>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>JSON Schema</category>
+      <description>Run a Draft 2020-12 comparison with Python jsonschema. Separate overlapping branches from a missing exclusive rule, then test absent tuple items and impossible contains bounds.</description>
+    </item>
+    <item>
       <title>pandas EOF inside string: why row 2 points to a quote on line 5</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-eof-engines</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-eof-engines</guid>
