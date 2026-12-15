@@ -209,6 +209,16 @@
   return '';
  }
  function taskPath(q){
+  // Clip continuity is checked inside one SMIL member; totals come from OPF metadata.
+  if(q.length<=200&&/\b(?:epub3?|smil|media overlays?)\b|电子书|媒体叠加/.test(q)&&
+     !/\b(?:svg|animation|convert|mp4|subtitles?)\b|动画|转换|字幕/.test(q)){
+   if(/\bclip ?(?:begin|end)\b|片段衔接/.test(q)||
+      (/\b(?:smil|audio|read aloud|media overlays?)\b|音频|朗读/.test(q)&&
+       /\b(?:gaps?|overlaps?|overlapping|continuity)\b|重叠|间隙|结束时间/.test(q)))
+    return 'tools/epub-smil-audio-clip-continuity-review';
+   if(/\b(?:media duration|(?:total|sum) (?:of )?durations?|duration (?:sum|total))\b|总时长|时长合计/.test(q))
+    return 'tools/epub-overlay-duration-total-tieout';
+  }
   if(q.length<=200&&/\b(?:ttml2?|ttp (?:framerate(?:multiplier)?|tickrate|subframerate))\b/.test(q)&&
      !/\b(?:smpte|srt|webvtt|vtt|drop frame|clock timebase)\b|丢帧|转格式/.test(q)){
    // A declared tick rate overrides the fallback based on the frame rate.
