@@ -699,6 +699,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/protobuf-packed-scalar-payload-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/protobuf-duration-sign-protojson-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/grpc-message-length-prefix-boundary-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/canonical-header-html-conflict-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/merchant-variant-axis-gaps/':'2026-12-15',
   'https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/':'2026-12-15',
   'https://kit.chcbz.net/tools/drop-frame-slate/':'2026-12-15',
