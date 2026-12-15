@@ -43,7 +43,34 @@ add('png-chunk-byte-span-walk','PNG chunk byte span walk','PNG 块字节区间�
  const d=new DataView(a.buffer),out=[];let p=8,n=0;while(p<a.length){if(p+12>a.length)throw Error('Truncated chunk record at '+p+'.');const len=d.getUint32(p),type=name(String.fromCharCode(...a.slice(p+4,p+8))),end=p+12+len;if(len>2147483647||end>a.length)throw Error('Length crosses supplied bytes at '+p+'.');n++;if(out.length<60)out.push(type+': ['+p+', '+end+'), data '+len+' byte(s).');p=end;}
  return 'Complete chunks: '+n+'.'+(out.length?'\n'+out.join('\n'):'');},'Complete chunks: 1.\nIEND: [8, 20), data 0 byte(s).');
 add('png-single-chunk-crc32-readback','PNG single chunk CRC-32 readback','PNG 单块 CRC-32 核对','Compute PNG CRC-32 over a copied chunk type plus payload, then compare against its stored checksum.','按 PNG 算法计算块名和数据的 CRC-32，与记录值比较。','5CRC-algorithm','Length, chunk name, payload and CRC of one complete chunk (hex)',iend,bytes,a=>{
- if(a.length<12)throw Error('Incomplete chunk.');const d=new DataView(a.buffer),n=d.getUint32(0);if(n>2147483647||n!==a.length-12)throw Error('Length does not match a single chunk.');name(String.fromCharCode(...a.slice(4,8)));const actual=crc(a.subarray(4,n+8)),stored=d.getUint32(n+8);return 'Computed '+hx(actual)+'; stored '+hx(stored)+'. '+(actual===stored?'Match.':'Mismatch.');},'Computed AE426082; stored AE426082. Match.');
+ if(a.length<12)throw Error('Incomplete chunk.');
+ const d=new DataView(a.buffer,a.byteOffset,a.byteLength),n=d.getUint32(0);
+ if(n>2147483647||n!==a.length-12)throw Error('Length does not match a single chunk.');
+ const type=name(String.fromCharCode(...a.slice(4,8)));
+ const actual=crc(a.subarray(4,n+8)),stored=d.getUint32(n+8),notes=[];
+ if(actual!==stored&&actual===d.getUint32(n+8,true))
+   notes.push('Reversing the four stored CRC bytes would match. Check their byte order; PNG stores the CRC most significant byte first.');
+ if(type==='gAMA'){
+   if(n!==4)notes.push('gAMA needs exactly four data bytes.');
+   else{
+     const value=d.getUint32(8);
+     notes.push(value&&value<=2147483647?'gAMA payload: '+value+' (image gamma '+(value/100000).toFixed(5)+').':'Invalid gAMA value: expected 1 through 2147483647.');
+   }
+ }
+ notes.push('Computed '+hx(actual)+'; stored '+hx(stored)+'. '+(actual===stored?'Match.':'Mismatch.'));
+ return notes.join('\n');
+},'Computed AE426082; stored AE426082. Match.');
+const gammaControls={
+ gammaOriginal:{data:'00000004 67414D41 0000B18F 0BFC6105'},
+ gammaStale:{data:'00000004 67414D41 00008FB1 0BFC6105'},
+ gammaUpdated:{data:'00000004 67414D41 00008FB1 8B5867D3'},
+ gammaReversed:{data:'00000004 67414D41 0000B18F 0561FC0B'}
+};
+const compactHex=value=>String(value).replace(/\s/g,'').toUpperCase();
+Object.assign(pack.at(-1),{
+ quickDemos:gammaControls,
+ isFictionalRun:({data})=>Object.values(gammaControls).some(x=>compactHex(x.data)===compactHex(data))
+});
 add('png-critical-chunk-order-review','PNG critical chunk order review','PNG 关键块顺序检查','Review the extracted sequence for IHDR and IEND endpoints, required contiguous IDATs, and PLTE position. Does not validate ancillary ordering.','检查 IHDR 和 IEND 首尾、IDAT 连续以及 PLTE 位置，不校验辅助块顺序。','x5-6-chunk-ordering','Array of chunk names in stream order',['IHDR','IDAT','tEXt','IDAT','IEND'],json,x=>{const a=arr(x).map(name),out=[];for(const [k,ok] of [['IHDR',a[0]==='IHDR'],['IEND',a.at(-1)==='IEND']])if(!ok||a.filter(y=>y===k).length!==1)out.push(k+' must appear once at its required endpoint.');const i=a.indexOf('IDAT'),j=a.lastIndexOf('IDAT'),p=a.indexOf('PLTE');if(i<0)out.push('IDAT is absent.');else if(a.slice(i,j+1).some(y=>y!=='IDAT'))out.push('IDAT chunks must be contiguous.');if(p>=0&&(a.lastIndexOf('PLTE')!==p||i>=0&&p>i))out.push('PLTE may appear once, before IDAT.');return findings(out);},'Findings: 1.\nIDAT chunks must be contiguous.');
 function describeType(type){
  const [ancillary,privateBit,reserved,copy]=[...type].map(c=>c===c.toLowerCase());
