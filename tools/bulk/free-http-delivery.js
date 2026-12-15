@@ -1263,12 +1263,22 @@ globalThis.KitPack=[
    validateTsvFile(_key,capture){utmRedirectReadback({capture});},
    expected:'Captured requests: 3.\nHop 2 → 3: utm_medium dropped.\nHop 2 → 3: utm_campaign value(s) changed.'},
   {id:'http-cache-corrected-age-readback',title:'HTTP cache corrected age readback',zh:'HTTP 缓存修正响应年龄核对',
-   desc:'Reconstruct the response age from one cache hop. Input all clock values as Unix seconds and Age as seconds; see both corrected initial age options from RFC 9111. Does not inspect a URL or decide cacheability.',
+   desc:'Reconstruct the response age from one cache hop. Paste Date and Age headers or enter Unix seconds; see both corrected initial age options from RFC 9111. Does not inspect a URL or decide cacheability.',
    zhDesc:'用单个缓存节点的收发时间读回缓存年龄，时间填 Unix 秒，Age 填秒；同时输出 RFC 9111 的两种初始修正方式。不访问 URL 或判断能否缓存。',
    evidence:[rfc(9111)+'4.2.3'],
-   fields:[f('origin','Response Date, Unix seconds','1796371195'),f('request','Request sent, Unix seconds','1796371199'),f('response','Response received, Unix seconds','1796371201'),f('now','Inspection time, Unix seconds','1796371221'),f('age','Received Age, seconds','2')],
+   fields:[f('origin','Response Date header, GMT date or Unix seconds','1796371195'),f('request','Request sent, GMT date or Unix seconds','1796371199'),f('response','Response received, GMT date or Unix seconds','1796371201'),f('now','Inspection time, GMT date or Unix seconds','1796371221'),f('age','Received Age header or seconds','2')],
    run({origin,request,response,now,age}){
-     const d=seconds(origin,'Date'),q=seconds(request,'Request time'),r=seconds(response,'Response time'),t=seconds(now,'Inspection time'),a=seconds(age,'Age');
+     const clock=(input,label)=>{
+       const s=String(input??'').trim();
+       if(/^\d+$/.test(s))return seconds(s,label);
+       if(!/^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(s))
+         throw Error(label+' requires Unix seconds or a GMT date such as Fri, 04 Dec 2026 08:00:00 GMT.');
+       return httpDate(s,label);
+     };
+     const raw=String(origin??'').trim();
+     const d=/^Date:/i.test(raw)?httpDate(raw.slice(5),'Date'):clock(raw,'Date');
+     const q=clock(request,'Request time'),r=clock(response,'Response time'),t=clock(now,'Inspection time');
+     const a=seconds(String(age??'').trim().replace(/^Age:/i,''),'Age');
      if(q>r||r>t)throw Error('Expected request time ≤ response time ≤ inspection time.');
      const apparent=positive(r-d),corrected=a+r-q,resident=t-r,conservative=corrected>apparent?corrected:apparent;
      return 'Apparent age: '+apparent+' s.\nCorrected age value: '+corrected+' s.\nResident time: '+resident+' s.\nCurrent age using corrected value: '+(corrected+resident)+' s.\nCurrent age using conservative initial age: '+(conservative+resident)+' s.';

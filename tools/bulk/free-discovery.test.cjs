@@ -3022,6 +3022,12 @@ test('SQLite batch plans preserve fixed slots and fail when a single row cannot 
 });
 test('cache age accounts for request delay and clamps an apparently future origin date',()=>{
   const id='http-cache-corrected-age-readback';
+  const hop={origin:'date: Thu, 01 Jan 1970 00:01:50 GMT',request:'100',response:'102',now:'Thu, 01 Jan 1970 00:01:52 GMT',age:'AGE: 3'};
+  assert.match(run(id,hop),/Apparent age: 0 s\.[\s\S]*corrected value: 15 s\.[\s\S]*initial age: 15 s\./);
+  assert.match(run(id,{...hop,origin:'90'}),/Apparent age: 12 s\.[\s\S]*initial age: 22 s\./);
+  for(const origin of ['Date: 90','Wed, 01 Jan 1970 00:01:50 GMT','1970-01-01','Date: Thu, 01 Jan 1970 00:01:50 GMT\nAge: 3'])
+    assert.throws(()=>run(id,{...hop,origin}),/Date requires/);
+  assert.throws(()=>run(id,{...hop,age:'Age: -1'}),/Age requires/);
   assert.match(run(id,{origin:'1796371300'}),/Apparent age: 0.*\n.*\n.*\nCurrent age using corrected value: 24 s/);
   assert.throws(()=>run(id,{now:'0'}),/Expected request time/);
 });
