@@ -209,6 +209,12 @@
   return '';
  }
  function taskPath(q){
+  // Workbook structure, not a generic openpyxl or spreadsheet query.
+  if(q.length<=200&&(
+     (/\bopenpyxl\b/.test(q)&&(/\b(?:calculate dimension|reset dimensions)\b/.test(q)||
+      (/\bread only\b|只读/.test(q)&&/\b(?:missing|skipped|truncated) (?:rows?|cells?|columns?)\b|缺行|漏行|漏列|漏值/.test(q))))||
+     (/\b(?:xlsx|excel|openpyxl)\b/.test(q)&&/\bonly reads (?:the )?(?:first cell|a1)\b|工作表维度不正确|只能读到\s*a1\b/.test(q))))
+   return 'tools/xlsx-sheet-dimension-bounds-review';
   if(q.length<=200){
    if(/\bstripe\b/.test(q)&&!/\b(?:shopify|paypal)\b/.test(q)){
     const payout=/\bpayouts?\b|打款|提现/.test(q);
