@@ -25,6 +25,9 @@ function time(ticks,scale){
 }
 const handcheckExample={table:'18,1000\n6,2000',count:'30',ticks:'30000'};
 const cadenceExample={table:handcheckExample.table,scale:'30000',nominal:'30'};
+const equalTables={mixed:'2,500\n2,1500',uniform:'4,1000'};
+const controls=fields=>Object.fromEntries(Object.entries(equalTables).map(([name,table])=>[name,{table,...fields}]));
+const equalTable=table=>Object.values(equalTables).includes(String(table).trim().replace(/\r\n/g,'\n'));
 function timingRows(table){
   const s=String(table??'').trim();
   if(!s||s.length>50000)throw Error('Paste a small stts listing.');
@@ -190,7 +193,18 @@ globalThis.KitPack=[
    evidence:[box,'https://github.com/abema/go-mp4/blob/master/box_types_iso14496_12.go'],
    fields:[f('table','One sample_count,sample_delta per line','90,1001\n10,2002','area'),f('count','Expected total samples','100'),f('ticks','Expected decode ticks','110000')],
    handcheckExample,
-   isFictionalRun({table,count,ticks}){return String(table).trim().replace(/\r\n/g,'\n')===handcheckExample.table&&String(count).trim()==='30'&&String(ticks).trim()==='30000';},
+   quickDemos:controls({count:'4',ticks:'4000'}),
+   reviewCsv(input){
+     this.run(input);
+     let samples=0n,ticks=0n;
+     const rows=['run,first_sample,last_sample,delta_ticks,start_tick,end_tick_exclusive'];
+     for(const [count,delta] of timingRows(input.table)){
+       rows.push([rows.length,samples+1n,samples+count,delta,ticks,ticks+count*delta].join(','));
+       samples+=count;ticks+=count*delta;
+     }
+     return rows.join('\r\n')+'\r\n';
+   },
+   isFictionalRun({table,count,ticks}){return equalTable(table)||String(table).trim().replace(/\r\n/g,'\n')===handcheckExample.table&&String(count).trim()==='30'&&String(ticks).trim()==='30000';},
    run({table,count,ticks}){
      const expected=unsigned(count,'Expected sample count'),duration=unsigned(ticks,'Expected duration');
      let c=0n,t=0n;
@@ -202,7 +216,8 @@ globalThis.KitPack=[
    zhDesc:'按时长汇总视频轨道已提取的 stts 样本；比较精确的平均解码样本率与可选标称帧率，不假定每帧间隔相同。',
    evidence:[box,'https://ffmpeg.org/doxygen/trunk/structAVStream.html','https://github.com/yashpatadiya1724-cmyk/handcheck/discussions/1#discussioncomment-20170594'],
    fields:[f('table','One sample_count,sample_delta per line',cadenceExample.table,'area'),f('scale','Track media timescale (ticks per second)',cadenceExample.scale),f('nominal','Nominal frames per second to compare (optional)',cadenceExample.nominal)],
-   isFictionalRun({table,scale}){return ['18,1000\n6,2000','30,1000'].includes(String(table).trim().replace(/\r\n/g,'\n'))&&String(scale).trim()==='30000';},
+   quickDemos:controls({scale:'30000',nominal:'30'}),
+   isFictionalRun({table,scale}){return equalTable(table)||['18,1000\n6,2000','30,1000'].includes(String(table).trim().replace(/\r\n/g,'\n'))&&String(scale).trim()==='30000';},
    run({table,scale,nominal}){
     const hz=unsigned(scale,'Timescale',1n,U32),rate=nominalRate(nominal),counts=new Map();
     let samples=0n,ticks=0n;

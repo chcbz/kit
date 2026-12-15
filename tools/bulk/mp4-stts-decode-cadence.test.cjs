@@ -23,3 +23,20 @@ test('synthetic cases do not count as actual use',()=>{
  assert.equal(tie.isFictionalRun(tie.handcheckExample),true);
  assert.equal(tool.isFictionalRun({...defaults,table:'2,1000'}),false);
 });
+test('equal totals and averages can hide different boundaries',()=>{
+ const {mixed,uniform}=tie.quickDemos;
+ assert.equal(tie.run(mixed),tie.run(uniform));
+ for(const [key,n] of [['mixed',2],['uniform',1]]){
+  const input=tool.quickDemos[key];
+  assert.ok(tool.run(input).includes('Distinct sample deltas: '+n+'. Average: 30 samples/s.'));
+  assert.equal(tool.isFictionalRun(input),true);
+  assert.equal(tie.isFictionalRun(tie.quickDemos[key]),true);
+ }
+ assert.deepEqual(tie.reviewCsv(mixed).trim().split('\r\n').slice(1),['1,1,2,500,0,1000','2,3,4,1500,1000,4000']);
+ assert.match(tie.reviewCsv(uniform),/1,1,4,1000,0,4000/);
+});
+test('ordered intervals keep zero deltas and exact 64-bit values',()=>{
+ const x={...tie.quickDemos.mixed,table:'4294967295,4294967295\n1,0'};
+ assert.match(tie.reviewCsv(x),/2,4294967296,4294967296,0,18446744065119617025,18446744065119617025/);
+ assert.throws(()=>tie.reviewCsv({...x,ticks:'?'}));
+});
