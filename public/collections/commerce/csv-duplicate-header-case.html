@@ -52,8 +52,16 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p>Start with a disposable CSV: <code>Date,Merchant,</code> as the header and <code>2026-11-30,Example,17.25</code> as a data row. Read the first record positionally: the trailing comma gives you an empty third field, not a two-field header. No customer data is needed.</p>
     <p><a href="/tools/csv-import-header-collision-review/#importer-readback">Compare the source and preview headings locally</a>. Paste <code>Date,Merchant,</code> as the source. If only two columns are visible, record <code>Date,Merchant</code> as the readback: expect a blank source column 3 and an unmatched third position. If the preview still shows three columns and the last is unnamed, keep the trailing comma in the readback: expect equal widths and a blank label on each side, not a missing column.</p>
     <p>Check a known amount separately: the header report does not read row values. On a copy, give the field a name confirmed by the data owner, then verify the amount in both the mapping preview and a fresh export from a test import before running the real file.</p>
-    <h2 id="guard">Put the check before name-based mapping</h2>
+    <h2 id="guard">CSV Header Guard: check a CSV before an ETL import</h2>
+    <p>Free, MIT-licensed Python CLI. Check the first logical record locally, before a loader maps columns. No account or upload. This does not validate data rows.</p>
     <p><a href="csv-exact-header-guard.py" download>Download CSV Header Guard (.py)</a> · <a href="https://github.com/chcbz/kit/blob/main/public/collections/commerce/csv-exact-header-guard.py">Inspect the source on GitHub</a></p>
+    <h3>Which header check fits your loader?</h3>
+    <ul>
+      <li><a href="#ordered-csv-headers">Loads by position</a>: use <code>--ordered-from</code>. Swapping two columns must stop the import.</li>
+      <li><a href="#exact-csv-names">Maps by name, rejects extra fields</a>: use <code>--exact-names-from</code>. Swapping columns is fine.</li>
+      <li><a href="#required-csv-headers">Maps a subset by name</a>: use <code>--required-from</code>. Extra columns are allowed.</li>
+    </ul>
+    <p>For automation, continue only on exit 0. Exit 1 means the header failed a rule. Exit 2 means the command or input needs attention. Stop on any other failure too.</p>
     <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.2.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
     <p>Save the script beside your UTF-8 file and run <code>python3 csv-exact-header-guard.py export.csv</code>. For <code>sku,price,price</code> it exits 1: column 3 repeats column 2. No packages or uploads required. <a href="#pipe-delimited-header">Seeing only one column? Check the delimiter.</a></p>
     <p>Importing into a system that ignores ASCII case? <a href="#normalized-header">Check for columns like Salinity and salinity before import</a>.</p>
@@ -105,7 +113,7 @@ python3 csv-exact-header-guard.py prices.psv --expect-columns 3 --separator pipe
       <li><code>sku,Price</code> fails because names are compared exactly, including case and spaces.</li>
     </ul>
     <p>Both files must use the same separator. Add <code>--separator tab</code> for two TSV files. The checker rejects blank or repeated headings on either side before comparing names. It reads the first logical record of each file, not the data rows. For a visual check of a repeated field, <a href="/tools/csv-import-header-collision-review/#csv-local-input">inspect the export header in your browser</a>.</p>
-    <h4>How do I reject extra CSV columns but allow a different order?</h4>
+    <h4 id="exact-csv-names">How do I reject extra CSV columns but allow a different order?</h4>
     <p>For an importer that matches by name, download the <a href="csv-exact-header-guard.py" download>current Python script</a> or extract the version 1.2 ZIP. Use a trusted template with <code>sku,price</code> as its first row. The script reads the expected names from that file, so you do not have to maintain a separate column count.</p>
     <pre tabindex="0" aria-label="Reject unexpected fields but allow reordering"><code>python3 csv-exact-header-guard.py export.csv --exact-names-from required.csv</code></pre>
     <ul>
