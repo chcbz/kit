@@ -21,7 +21,7 @@ const view=a=>new DataView(a.buffer,a.byteOffset,a.byteLength);
 const H=(s,w)=>s.toString(16).toUpperCase().padStart(w,'0');
 const findings=x=>'Findings: '+x.length+'.'+(x.length?'\n'+x.join('\n'):'');
 const searchFields=a=>{const p=2**Math.floor(Math.log2(a));return [16*p,Math.log2(p),16*(a-p)];};
-const sHdr='00 01 00 00 00 01 00 00 AA BB CC DD 5F 0F 3C F5 00 00 03 E8 '+'00 '.repeat(30)+'00 01 00 00';
+const sHdr='00 01 00 00 00 01 00 00 AA BB CC DD 5F 0F 3C F5 00 00 03 E8 '+'00 '.repeat(16)+'FF F6 FF 15 02 58 03 16 '+'00 '.repeat(6)+'00 01 00 00';
 globalThis.KitPack=[
  {id:'sfnt-directory-search-field-review',title:'SFNT directory search field review',zh:'SFNT 目录二分搜索字段核对',
   desc:'Derive searchRange, entrySelector and rangeShift from numTables and compare values copied from one SFNT directory. Does not read table records.',zhDesc:'按 numTables 计算 SFNT 目录 searchRange、entrySelector 和 rangeShift，并与摘录值比对。不读取表记录。',evidence:[spec+'otff#table-directory'],
@@ -57,12 +57,15 @@ globalThis.KitPack=[
   fields:[f('data','First 54 bytes of head (hex)',sHdr,'area')],
   run({data}){const a=hex(data);if(a.length!==54)throw Error('Paste exactly the first 54 bytes of head.');
    const d=view(a),m=d.getUint32(12),u=d.getUint16(18),i=d.getInt16(50),g=d.getInt16(52),out=[];
+   const [xmin,ymin,xmax,ymax]=[36,38,40,42].map(offset=>d.getInt16(offset));
+   if(xmin>xmax)out.push('Reversed head x bounds.');
+   if(ymin>ymax)out.push('Reversed head y bounds.');
    if(m!==0x5F0F3CF5)out.push('Unexpected head magic.');
    if(u<16||u>16384)out.push('unitsPerEm outside 16–16384.');
    if(i!==0&&i!==1)out.push('indexToLocFormat is not 0 or 1.');
    if(g!==0)out.push('glyphDataFormat is not 0.');
-   return 'Magic: '+H(m,8)+'. Units per em: '+u+'.\nindexToLocFormat: '+i+'. glyphDataFormat: '+g+'.\n'+findings(out);},
-  expected:'Magic: 5F0F3CF5. Units per em: 1000.\nindexToLocFormat: 1. glyphDataFormat: 0.\nFindings: 0.'},
+   return 'Magic: '+H(m,8)+'. Units per em: '+u+'.\nindexToLocFormat: '+i+'. glyphDataFormat: '+g+'.\nFont bounds: x ['+xmin+', '+xmax+'], y ['+ymin+', '+ymax+'] (font units).\n'+findings(out);},
+  expected:'Magic: 5F0F3CF5. Units per em: 1000.\nindexToLocFormat: 1. glyphDataFormat: 0.\nFont bounds: x [-10, 600], y [-235, 790] (font units).\nFindings: 0.'},
  {id:'opentype-loca-glyph-byte-span-review',title:'OpenType loca glyph byte span review',zh:'OpenType loca 字形数据字节区间核对',
   desc:'Calculate one glyf byte range from its two adjacent raw loca entries. Short entries are doubled; verifies ordered in-table positions and reports empty glyph data slots.',zhDesc:'以相邻两个原始 loca 项求一个 glyf 字节区间，短格式乘二，核对顺序和表范围，识别空字形槽。',evidence:[spec+'loca'],
   fields:[f('format','head.indexToLocFormat (0 or 1)','0'),f('lo','Raw loca entry for this glyph','100'),f('hi','Raw loca entry for next glyph','130'),f('size','glyf table length bytes','270')],
