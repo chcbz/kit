@@ -55,6 +55,22 @@ function captureCoverage({steps,files}){
   lines.push('File names only. Images, page content, stitch quality and device capture were not verified.');
   return {text:lines.join('\n'),csv:['source_line,device,state,finding',...[...findings,...extras].map(row=>row.join(','))].join('\r\n')+'\r\n'};
 }
+const linuxWheel='demo-2.3.0-cp312-cp312-manylinux_2_28_x86_64.whl';
+const linuxTags=arch=>'cp312-cp312-manylinux_2_28_'+arch;
+function targetTags(text){
+  const raw=String(text??'').trim();
+  if(!raw||raw.length>160000)throw Error('Supply a target tag list up to 160,000 characters.');
+  const list=raw.split(/\r\n?|\n/).map(x=>x.trim());
+  const header=/^Compatible tags:\s*(\d{1,6})(?:\s+\(target: .*\))?$/.exec(list[0]);
+  if(header){
+    list.shift();
+    if(list.length!==Number(header[1])||!list.length)
+      throw Error('Incomplete or extra rows: expected '+header[1]+', received '+list.length+'. Copy the complete Compatible tags section from pip debug --verbose.');
+  }
+  if(list.length>6000||list.some(x=>!/^\w+-\w+-\w+$/.test(x)))
+    throw Error('Use up to 6,000 expanded python-abi-platform tags, one per line. Omit pip diagnostics before Compatible tags and use --verbose.');
+  return list;
+}
 globalThis.KitPack=[
   {id:'questionnaire-screenshot-coverage-check',title:'Desktop and mobile questionnaire screenshot coverage',zh:'桌面与手机问卷截图交付覆盖核对',
    desc:'Check a numbered PNG or PDF index for missing, duplicate and outside-range states across desktop and mobile captures. Reads file names locally, not screenshots or pages.',
@@ -131,23 +147,40 @@ globalThis.KitPack=[
    zhDesc:'展开单个 wheel 文件名的压缩兼容标签，并与目标环境按优先级给出的标签逐条比对，返回首个精确匹配。不推断环境，不验元数据、依赖或文件内容。',
    evidence:[pack+'platform-compatibility-tags/#compressed-tag-sets',pack+'binary-distribution-format/#file-name-convention'],
    fields:[f('wheel','Wheel filename','tiny_export-2.0.0-py2.py3-none-any.whl'),
-     f('tags','Ordered target tags, one per line','cp312-cp312-manylinux_2_28_x86_64\npy3-none-any','area')],
+     f('tags','Target tags in order, or the Compatible tags section','cp312-cp312-manylinux_2_28_x86_64\npy3-none-any','area')],
+   quickDemos:{
+     linuxArm:{wheel:linuxWheel,tags:linuxTags('aarch64')},
+     linuxX86:{wheel:linuxWheel,tags:linuxTags('x86_64')}
+   },
+   isFictionalRun({wheel,tags}){
+     return wheel.trim()===linuxWheel&&Object.values(this.quickDemos).some(d=>tags.trim()===d.tags);
+   },
+   discardPriorOnFile:true,
+   validateTextFile(text){targetTags(text);},
    run({wheel,tags}){
      const s=String(wheel??'').trim(),raw=String(tags??'').trim();
-     if(s.length>300||!s.endsWith('.whl')||/[\/\\]/.test(s)||!raw||raw.length>50000)throw Error('Use one wheel basename and an ordered tag list.');
+     if(s.length>300||!s.endsWith('.whl')||/[\/\\]/.test(s))throw Error('Use one wheel basename and an ordered tag list.');
      const bits=s.slice(0,-4).split('-');
      if(![5,6].includes(bits.length)||!/^[A-Za-z0-9_]+$/.test(bits[0])||
        !/^[A-Za-z0-9_.!+]+$/.test(bits[1])||(bits.length===6&&!/^\d[A-Za-z0-9_]*$/.test(bits[2])))
        throw Error('Wheel filename needs distribution, version, optional build, and three tag components.');
      const parts=bits.slice(-3).map(x=>x.split('.'));
      if(parts.flat().some(x=>!/^\w+$/.test(x)))throw Error('Invalid wheel tag component.');
-     const [p,a,k]=parts.map(x=>new Set(x)),list=raw.split(/\r?\n/).map(x=>x.trim());
-     if(list.length>2000||list.some(x=>!/^\w+-\w+-\w+$/.test(x)))throw Error('Use one expanded python-abi-platform tag per line.');
+     const [p,a,k]=parts.map(x=>new Set(x)),list=targetTags(raw);
+     let python=false,abi=false;
      const match=list.find(row=>{
        const [pp,aa,kk]=row.split('-');
-       return p.has(pp)&&a.has(aa)&&k.has(kk);
+       if(!p.has(pp))return false;
+       python=true;
+       if(!a.has(aa))return false;
+       abi=true;
+       return k.has(kk);
      });
-     return 'Distinct filename tag combinations: '+p.size*a.size*k.size+'.\n'+(match?'First matching target tag: '+match+'.':'No exact match in the supplied target tag list.');
+     const reason=!python?'No row shares the Python tag.':
+       !abi?'No row shares both Python and ABI tags.':
+       'Python and ABI match on at least one row, but its platform does not. Check architecture and platform policy.';
+     return 'Distinct filename tag combinations: '+p.size*a.size*k.size+'.\n'+
+       (match?'First matching target tag: '+match+'.':'No exact match in the supplied target tag list.\n'+reason);
    },expected:'Distinct filename tag combinations: 2.\nFirst matching target tag: py3-none-any.'},
   {id:'python-wheel-install-scheme-readback',title:'Python wheel archive install scheme readback',zh:'Python wheel 归档安装目录核对',
    desc:'Map a relative wheel archive member to its logical install scheme from Root-Is-Purelib and the known wheel .data directory name. Reports a scheme-relative path only. Does not extract archives, install packages, or determine local filesystem destinations.',
