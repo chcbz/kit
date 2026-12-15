@@ -508,19 +508,25 @@ globalThis.KitPack=[
     },
     expected:'Unchanged matched GUIDs: 1.\nBefore line 3 / after line 2: GUID changed.\nBefore line 4: episode key is absent after migration.\nAfter line 4: new episode key, no previous GUID to compare.'},
   {id:'openexr-display-data-window-check',title:'OpenEXR display and data window check',zh:'OpenEXR 显示及数据窗口交接',
-    desc:'From one OpenEXR part or frame, compare inclusive displayWindow and dataWindow bounds. Report display pixels not covered by dataWindow and overscan outside displayWindow; not a file parser or alpha/valid-pixel test.',
-    zhDesc:'按包含边界的 EXR 窗口坐标对照显示区域与数据区域，算出未覆盖显示像素和视野外像素数。不读取文件，不检查 alpha 或像素内容。',
+    desc:'Open an EXR header locally or paste displayWindow and dataWindow bounds. Find missing edges and overscan in pixels, even when the two sizes match.',
+    zhDesc:'本地读取 EXR 文件头或输入显示窗口和数据窗口坐标。即使宽高相同，也能按边核对缺失像素和视野外区域。',
     evidence:['https://openexr.com/en/latest/TechnicalIntroduction.html'],
+    isFictionalRun({display,data}){
+      return data==='0,0,399,299'&&['1,1,400,300','400,0,599,299'].includes(display);
+    },
     fields:[field('display','displayWindow: xmin,ymin,xmax,ymax','0,0,1919,1079'),field('data','dataWindow: xmin,ymin,xmax,ymax','-10,0,1909,1079')],
     run(v){
       const a=windowBox(v.display,'displayWindow'),b=windowBox(v.data,'dataWindow');
       const [w,h]=spans(a),[dw,dh]=spans(b);
       const [iw,ih]=spans([max(a[0],b[0]),max(a[1],b[1]),min(a[2],b[2]),min(a[3],b[3])]);
       const intersection=iw*ih;
+      const edges=(outer,inner)=>['left','top','right','bottom'].map((label,i)=>
+        label+' '+max(0n,i<2?inner[i]-outer[i]:outer[i]-inner[i])).join(', ');
       return 'Display window: '+w+' × '+h+' px.\nData window: '+dw+' × '+dh+
         ' px.\nDisplay pixels outside data window: '+(w*h-intersection)+
-        '.\nData pixels outside display window: '+(dw*dh-intersection)+'.';
+        '.\nData pixels outside display window: '+(dw*dh-intersection)+'.'+
+        (intersection===0n?'\nNo shared pixels.':'\nMissing display edges (px): '+edges(a,b)+'.\nData beyond display (px): '+edges(b,a)+'.');
     },
-    expected:'Display window: 1920 × 1080 px.\nData window: 1920 × 1080 px.\nDisplay pixels outside data window: 10800.\nData pixels outside display window: 10800.'}
+    expected:'Display window: 1920 × 1080 px.\nData window: 1920 × 1080 px.\nDisplay pixels outside data window: 10800.\nData pixels outside display window: 10800.\nMissing display edges (px): left 0, top 0, right 10, bottom 0.\nData beyond display (px): left 10, top 0, right 0, bottom 0.'}
 ];
 })();

@@ -1,0 +1,30 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),windows=require('./exr-windows-local.js');
+require('./free-delivery.js');
+const tool=globalThis.KitPack.find(t=>t.id.startsWith('openexr-'));
+const box=(name,values)=>{
+ const payload=Buffer.alloc(20);payload.writeInt32LE(16);
+ values.forEach((v,i)=>payload.writeInt32LE(v,4+i*4));
+ return Buffer.concat([Buffer.from(name+'\0box2i\0'),payload]);
+};
+const header=(...attrs)=>Buffer.concat([Buffer.from('762f310102000000','hex'),...attrs,Buffer.from([0])]);
+const a=box('dataWindow',[0,0,399,299]),b=box('displayWindow',[1,1,400,300]);
+test('inclusive one-pixel shift in both axes',()=>{
+ const input=windows(header(b,a));
+ assert.equal(input.display,'1,1,400,300');
+ assert.match(tool.run(input),/outside data window: 699\.\nData pixels outside display window: 699\./);
+ assert.match(tool.run(input),/left 0, top 0, right 1, bottom 1/);
+});
+test('negative origin, disjoint and 32-bit extrema',()=>{
+ assert.equal(windows(header(b,box('dataWindow',[-3,-2,2,1]))).data,'-3,-2,2,1');
+ assert.match(tool.run({display:'400,0,599,299',data:'0,0,399,299'}),/No shared pixels/);
+ assert.match(tool.run({display:'-2147483648,-2147483648,2147483647,2147483647',data:'0,0,0,0'}),/18446744073709551615/);
+});
+test('reject incomplete, duplicate, over-limit and unsupported headers',()=>{
+ const valid=header(a,b);
+ for(let n=0;n<valid.length;n++)assert.throws(()=>windows(valid.subarray(0,n)));
+ for(const buf of [header(a),header(a,a,b),header(a,box('displayWindow',[4,0,3,1])),header(Buffer.alloc(0))])assert.throws(()=>windows(buf));
+ for(const flag of [8,16]){const buf=Buffer.from(valid);buf[5]=flag;assert.throws(()=>windows(buf),/multipart/);}
+ const huge=header(Buffer.from('x\0opaque\0'),Buffer.from('ffff1f00','hex'),a,b);
+ assert.throws(()=>windows(huge),/1 MiB/);
+});
