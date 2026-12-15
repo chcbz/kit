@@ -4188,3 +4188,20 @@ test('Bank CSV evidence export keeps multiline positions for both orders and no 
   assert.doesNotMatch(t.run(input)+t.detailCsv(input)+t.reviewCsv(input),/Secret|2026|Third/);
  }
 });
+
+test('PostgreSQL 17.5 setval controls separate cycle reset, limit error and uncalled value',()=>{
+ const t=tools.get('postgres-sequence-setval-next-preview'),d=t.quickDemos;
+ assert.equal(t.run(d.wrap),'First nextval: 2 (cycle wrap).');
+ assert.match(t.run(d.stop),/would fail/);
+ assert.equal(t.run(d.uncalled),'First nextval: 9 (is_called is false).');
+ for(const x of Object.values(d))assert(t.isFictionalRun(x));
+});
+test('WAL pinpoints every stored checksum byte without assigning blame to the payload',()=>{
+ const t=tools.get('sqlite-wal-header-checksum-readback'),{walGood,walBad}=t.quickDemos;
+ assert(t.isFictionalRun(walBad));assert(t.isFictionalRun(walGood));
+ assert.match(t.run(walBad),/offset 31 .*computed 0x91, stored 0x90/);
+ for(let i=24;i<32;i++){
+  const b=Buffer.from(walGood.header,'hex');b[i]^=0x10;
+  assert.ok(t.run({header:b.toString('hex').toUpperCase()}).includes('offset '+i+' (zero-based)'));
+ }
+});

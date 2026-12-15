@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PostgreSQL setval: when the next value is 2, 9 or an error</title>
+      <link>https://kit.chcbz.net/tools/postgres-sequence-setval-next-preview/</link>
+      <guid>https://kit.chcbz.net/tools/postgres-sequence-setval-next-preview/</guid>
+      <pubDate>Tue, 15 Dec 2026 17:47:45 GMT</pubDate>
+      <category>Data</category>
+      <description>Compare three sequence settings at the same upper bound, tested in PGlite with PostgreSQL 17.5. The preview runs locally without changing your database.</description>
+    </item>
+    <item>
       <title>Why a leading space keeps NA from matching a CSVW null marker</title>
       <link>https://kit.chcbz.net/tools/csvw-string-list-separator-preview/</link>
       <guid>https://kit.chcbz.net/tools/csvw-string-list-separator-preview/</guid>

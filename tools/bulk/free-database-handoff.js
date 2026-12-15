@@ -2,6 +2,10 @@
 'use strict';
 const pg='https://www.postgresql.org/docs/current/', sq='https://www.sqlite.org/fileformat.html';
 const f=(key,label,value,type='text')=>[key,label,value,type];
+const cycleCase=(cycle,called)=>({value:'9',called,increment:'4',min:'2',max:'10',cycle});
+const cycleCases={wrap:cycleCase('yes','true'),stop:cycleCase('no','true'),uncalled:cycleCase('yes','false')};
+const bigWal='377f0683002de2180000100000000000123456782345678928393d4ff2578c91';
+const walTrials={walBad:{header:bigWal.slice(0,-1)+'0'},walGood:{header:bigWal}};
 const fireflyRef='https://github.com/JacobYZ/actual-to-firefly/blob/2cc0c90d98204f753ce8c5387d7edb6e7010f7e0/src/actual_to_firefly/migrator.py#L758-L795';
 const fireflySummary=['accounts','categories','budget_categories','budget_limits_non_zero','transactions_active_rows','starting_balance_rows','transfer_rows','split_parent_rows','split_child_rows','dual_role_payees_detected'];
 const fireflyGroups=['regular','transfer','self_transfer','split'];
@@ -363,6 +367,8 @@ globalThis.KitPack=[
    evidence:[pg+'functions-sequence.html',pg+'sql-createsequence.html'],
    fields:[f('value','setval value','500'),f('called','is_called (true or false)','true'),f('increment','INCREMENT BY','10'),
      f('min','MINVALUE','1'),f('max','MAXVALUE','505'),f('cycle','CYCLE (yes or no)','no')],
+   quickDemos:cycleCases,
+   isFictionalRun(input){return Object.values(cycleCases).some(x=>Object.keys(x).every(k=>input[k]===x[k]));},
    run({value,called,increment,min,max,cycle}){
      const v=i64(value,'Set value'),step=i64(increment,'Increment'),lo=i64(min,'Minimum'),hi=i64(max,'Maximum');
      if(lo>=hi||v<lo||v>hi||step===0n)throw Error('Expected valid bounds, an in-range set value and a nonzero increment.');
@@ -470,6 +476,8 @@ globalThis.KitPack=[
    evidence:[sq+'#wal_file_format',sq+'#checksum_algorithm','https://github.com/gaestu/SwiftBeaver/issues/87'],
    fields:[f('header','First 32 WAL header bytes in hex','377f0682002de218000010000000000012345678234567894d3d37258e8c53ed','area')],
    normalizeExample(key,value){return String(value).replace(/\s+/g,'').toLowerCase();},
+   quickDemos:walTrials,
+   isFictionalRun({header}){return Object.values(walTrials).some(x=>x.header===this.normalizeExample('header',header));},
    run({header}){
      const raw=String(header??'');
      if(raw.length>288)throw Error('Paste only the first 32 byte values.');
@@ -487,10 +495,12 @@ globalThis.KitPack=[
      }
      const stored=[b.getUint32(24),b.getUint32(28)],bits=n=>n.toString(16).padStart(8,'0');
      const match=stored[0]===x&&stored[1]===y;
+     const expected=bits(x)+bits(y),actual=hex.slice(48).toLowerCase();
+     const first=match?-1:Math.floor([...expected].findIndex((digit,i)=>digit!==actual[i])/2);
      return ['WAL page size: '+page+' bytes.',(le?'Little':'Big')+'-endian checksum input words.',
        'Computed: '+bits(x)+' '+bits(y)+'.','Stored: '+stored.map(bits).join(' ')+'.',
        match?'Header checksum matches. Frame checksums and database identity were not checked.':
-         'Header checksum differs. Verify the source bytes and snapshot before interpreting frames.'].join('\n');
+         'Header checksum differs. Verify the source bytes and snapshot before interpreting frames.'+'\nFirst differing checksum byte at offset '+(24+first)+' (zero-based): computed 0x'+expected.slice(first*2,first*2+2)+', stored 0x'+actual.slice(first*2,first*2+2)+'.'].join('\n');
    },expected:'WAL page size: 4096 bytes.\nLittle-endian checksum input words.\nComputed: 4d3d3725 8e8c53ed.\nStored: 4d3d3725 8e8c53ed.\nHeader checksum matches. Frame checksums and database identity were not checked.'},
   {id:'sqlite-bind-parameter-batch-plan',title:'SQLite bind parameter batch plan',zh:'SQLite 绑定参数批次规划',
    desc:'Plan batches for a multi-row statement with contiguous distinct bind slots, a verified connection limit and fixed non-row slots. Does not parse SQL, cover sparse numbered placeholders or determine runtime limits.',
