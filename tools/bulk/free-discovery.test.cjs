@@ -3676,6 +3676,16 @@ test('OpenType clipping treats descent as a positive extent and exact edge as in
   assert.match(run(id,{max:'801'}),/^Top: extends 1 font units/);
   assert.throws(()=>run(id,{min:'900'}),/cannot exceed/);
 });
+test('Opus preserves sample differences when milliseconds round to the same second',()=>{
+  const position=g=>run('ogg-opus-granule-position-readback',{granule:String(g),skip:'312'});
+  for(const [g,exact] of [[48311,'0 s + 47999'],[48312,'1 s + 0'],[48313,'1 s + 1']]){
+    const result=position(g);
+    assert.ok(result.includes('1.000 s. (nearest millisecond)'));
+    assert.ok(result.includes('Exact position: '+exact+' samples at 48 kHz.'));
+  }
+  assert.ok(position(312).includes('0 s + 0 samples'));
+  assert.ok(position(9223372036854775807n).includes('9223372036854775807 − 312 = 9223372036854775495'));
+});
 test('Opus uses the 48 kHz clock and does not treat a missing granule as zero',()=>{
   const id='ogg-opus-granule-position-readback';
   assert.match(run(id,{granule:'96624',skip:'624'}),/96000\.\nPosition on the 48 kHz clock: 2\.000 s/);

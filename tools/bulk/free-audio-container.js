@@ -225,9 +225,13 @@ globalThis.KitPack=[
    run({granule,skip}){
      const g=number(granule,'Granule position',0n,9223372036854775807n),s=number(skip,'Pre-skip',0n,65535n);
      if(g<s)throw Error('The position is before the end of pre-skip; provide a usable audio-page granule.');
-     return 'Absolute PCM sample position: '+(g-s)+'.\nPosition on the 48 kHz clock: '+millis(g-s,48000n)+' s.';
+     const pcm=g-s;
+     return 'Absolute PCM sample position: '+pcm+'.\nPosition on the 48 kHz clock: '+millis(pcm,48000n)+' s. (nearest millisecond)'+
+       '\nExact position: '+(pcm/48000n)+' s + '+(pcm%48000n)+' samples at 48 kHz.'+
+       '\nGranule minus pre-skip: '+g+' − '+s+' = '+pcm+' samples per channel.'+
+       '\nThis clock position is not necessarily the stream duration.';
    },
-   expected:'Absolute PCM sample position: 48000.\nPosition on the 48 kHz clock: 1.000 s.'},
+   expected:'Absolute PCM sample position: 48000.\nPosition on the 48 kHz clock: 1.000 s. (nearest millisecond)\nExact position: 1 s + 0 samples at 48 kHz.\nGranule minus pre-skip: 59971 − 11971 = 48000 samples per channel.\nThis clock position is not necessarily the stream duration.'},
   {id:'ogg-opus-channel-map-index-review',title:'Ogg Opus channel map index review',zh:'Ogg Opus 声道映射索引复核',
    desc:'Review the explicit mapping-table indices in one OpusHead with a nonzero mapping family. Verifies output count and decoded index range; 255 means silence. Does not check family-specific speaker layouts or decode audio.',
    zhDesc:'检查非零映射族 OpusHead 的显式索引表，包括输出列数和解码索引范围；255 表示静音。不判断扬声器布局，不解码。',
