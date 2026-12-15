@@ -348,7 +348,8 @@
   const ownedBareBookmarks = {
     'parquet-row-group-count-tieout':['#empty-row-groups','#f-groups'],
     'bank-csv-amount-direction-preflight':['#debit-sign-test'],
-    'geojson-antimeridian-bbox-readback':['#split-bbox'],
+    'geojson-antimeridian-bbox-readback':['#split-bbox','#stac-3d-bbox'],
+    'geotiff-single-nodata-tag-fit':['#nodata-per-band'],
     'csv-logical-record-width-review':['#width-file','#quoted-task'],
     'csv-composite-key-integer-collision':['#catalog-keys','#integer-key-file','#cast-exclusions'],
     'json-schema-oneof-branch-outcome-review':['#oneof-number'],
@@ -556,6 +557,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',
     'openapi-operation-parameter-override-review','openapi-response-code-precedence-review',
@@ -582,6 +584,20 @@
     'epub-nav-page-list-declaration-review','wmts-tile-matrix-limits-readback','campaign-tag-coverage','protobuf-field-mask-json-path-preview','csv-repeated-header-row-review','html-video-webvtt-guide',
     'pdf-bound-interior-bleed-preflight','clip-subtitle-extract','csv-negative-apostrophe-roundtrip-review'];
   let observedEntry = entry;
+  // An origin only describes the incoming site, never a particular placement.
+  const editorial = {
+    'geotiff-single-nodata-tag-fit':['https://gisuser.com','gisuser_origin'],
+    'geojson-antimeridian-bbox-readback':['https://geospatial.directory','geospatial_directory_origin'],
+    'csv-import-header-collision-review':['https://source.opennews.org','opennews_origin'],
+    'csv-r-header-guide':['https://rweekly.org','rweekly_origin']
+  };
+  if (!observedEntry && !location.search && Object.hasOwn(editorial,id)) {
+    try {
+      const [source,label] = editorial[id];
+      const ref = new URL(document.referrer);
+      if (ref.protocol === 'https:' && ref.origin === source) observedEntry = label;
+    } catch (_) { /* No source provided. */ }
+  }
   if (!observedEntry && !location.search && githubLandings.includes(id)) {
     try {
       const ref = new URL(document.referrer);

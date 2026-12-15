@@ -199,6 +199,7 @@
   const entryIds = ['xml-namespace-expanded-name-readback','catalog-gtin-normalized-sharing-review','purchase-receipt-pack-label-quantity-review','woo-csv-variation-parent-preflight','gettext-po-source-duplicate-key-review','webvtt-track-inline-timestamp-review','csv-record-terminator-review','webvtt-style-block-boundary-review','purchase-uom-net-receipt-review','ical-nominal-duration-dst-readback','ical-all-day-dtend-readback','ustar-path-field-split-review','ical-recurrence-override-key-review','ical-recurrence-range-roundtrip-check','web-manifest-launch-handler-drift-review','web-manifest-open-with-extension-drift','pdf-extracted-txt-line-order-review','utf8-txt-hidden-character-locator','epub-nav-landmarks-readback','pandoc-citation-id-library-review','bug-report-evidence-handoff-review','pdf-form-handoff-missing-comment-review','exportify-playlist-track-count-compare','webvtt-export-cue-preservation-review','dxf-reference-line-length-review','dxf-insunits-handoff-review','seopress-shopify-redirect-rule-review','stl-binary-facet-length-review','gltf-external-resource-path-review','threemf-single-mesh-unit-envelope','h5p-library-version-presence-review','xliff12-review-state-roundtrip','xliff20-segment-inline-code-review','mkv-font-attachment-media-type-review','ass-style-font-family-handoff','catalog-product-gallery-readback','subtitle-millisecond-rounding-collapse-review','supplier-ap-balance-bridge-review','actual-firefly-dry-run-report-compare','epub-toc-spine-coverage-review','epub-opf-navigation-declaration-review','packaging-label-listing-log-review','sitemap-child-url-coverage-review','srt-paginated-export-boundary-review','srt-revision-ignore-numbers','bigquery-ndjson-physical-record-review','csvw-composite-primary-key-duplicates','pdf-print-crop-media-size-readback','sitemap-redirect-canonical-capture-check','pptx-slide-emu-size-readback','xlsx-worksheet-literal-cell-storage-review','zip-delivery-case-collision-review','json-pointer-exact-value-readback','wholesale-tier-order','supplier-ap-activity-summary-tieout','pdf-extracted-snippet-spacing-review','srt-missing-cue-separator-review','docx-table-repeating-header-readback','idml-document-page-size-review','camt053-pagination-sequence-review','stock-import-movement-readback','hls-variant-rendition-group-check','catalog-capture-product-link-review','catalog-product-page-capture-check','xlsx-workbook-date-system-readback','receipt-close-export-scope-check','csv-blank-record-count-review','scorm-zip-relative-asset-readback','scorm-item-resource-reference-check','receipt-pilot-csv-capacity-check','redirect-utm-hop-check','shopify-redirect-launch-evidence-review','shopify-product-visibility-readback','hls-webvtt-align-to-presentation-anchor','hls-webvtt-segment-cue-coverage','paypal-capture-net-fee-readback','pdf-bound-interior-bleed-preflight','tiff-scan-page-orientation-readback','tiff-scan-page-density-readback','payout-itemized-net-tieout','bank-statement-export-balance-tieout','hubspot-contact-update-record-id-preflight','crm-contact-import-email-overlap-check','webp-riff-padding-readback',...bankEntries,...shopifyEntries,...csvEntries,...podcastEntries,...stripeEntries];
   const entryLabels = ['field_notes_rss','kit_invitations'];
   const githubLandings = [
+    'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',
     'openapi-operation-parameter-override-review','openapi-response-code-precedence-review',
@@ -303,9 +304,13 @@
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const stacEntry=entry==='stac_index_origin'&&id==='geojson-antimeridian-bbox-readback';
     const khronosEntry=entry==='khronos_origin'&&id==='gltf-required-extension-receiver-check';
+    const editorialEntry=(id==='geotiff-single-nodata-tag-fit'&&entry==='gisuser_origin')||
+      (id==='geojson-antimeridian-bbox-readback'&&entry==='geospatial_directory_origin')||
+      (id==='csv-import-header-collision-review'&&entry==='opennews_origin')||
+      (id==='csv-r-header-guide'&&entry==='rweekly_origin');
     const townEntry=entry==='tinytooltown_origin'&&id==='csv-duplicate-header-guide';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !townEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !editorialEntry && !townEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&
@@ -331,7 +336,7 @@
       push('config', stream, { send_page_view:false, page_location:route, page_referrer:'',
         page_title:id, cookie_domain:'metrics.chcbz.net', cookie_prefix:'kit_tools',
         // Project the existing verified label into acquisition reports; never forward the referrer.
-        ...(githubEntry || townEntry ? {campaign_source:githubEntry?'github_origin':'tinytooltown_origin',campaign_medium:'referral',campaign_name:'kit_external'} : {}),
+        ...(githubEntry || townEntry || editorialEntry ? {campaign_source:entry,campaign_medium:'referral',campaign_name:'kit_external'} : {}),
         allow_google_signals:false, allow_ad_personalization_signals:false });
       const script = document.createElement('script');
       script.async = true;
