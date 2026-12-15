@@ -48,3 +48,19 @@ test('whole-percent opacity hint uses the original ink alpha and unrounded ratio
   for(const ink of ['rgb(118.656357 118.656357 118.656357)','#0000','#777','rgba(0,0,0,.45)'])
     assert.match(run({ink}),/No whole-percent opacity/);
 });
+
+test('opaque neutral fallback is reproducible at both luminance extremes and in between',()=>{
+ assert.match(run({ink:'#777',opacity:'100%'}),/color: #767676; opacity: 1; \(4\.542/);
+ assert.match(run({ink:'#666',back:'#000'}),/color: #757575;/);
+ for(const back of ['#fff','#000','#777','#333','#08a','#182548']){
+  const report=run({back,ink:'#0000'});
+  const [,ink,ratio]=report.match(/color: (#[a-f0-9]{6}); opacity: 1; \(([0-9.]+):1/);
+  assert.ok(Number(ratio)>=4.5);
+  const recheck=run({ink,back,opacity:'1'});
+  assert.ok(recheck.includes(ratio+':1')&&recheck.includes('Meets'));
+  assert.doesNotMatch(recheck,/Neutral option/);
+ }
+ assert.doesNotMatch(run({}),/Neutral option/);
+ assert.ok(t.isFictionalRun({ink:'#777777',back:'#ffffff',opacity:'100%'}));
+ assert.ok(!t.isFictionalRun({ink:'#787878',back:'#ffffff',opacity:'100%'}));
+});

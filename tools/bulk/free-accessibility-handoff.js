@@ -75,9 +75,20 @@ function compareOpacity(input){
     if(percent===100)return current.glyph===1?{current}:{current,alternative};
   }
 }
-function opacityHint(alternative){
+function neutralFallback(surface){
+  // Look at every opaque 8-bit neutral. The first passing shade on the
+  // dark side may not be the lowest passing contrast on this surface.
+  let best;
+  for(let byte=0;byte<=255;byte++){
+    const source={rgb:Array(3).fill(byte/255),alpha:1};
+    const {ratio}=blendPlaceholder(source,surface,1);
+    if(ratio>=4.5&&(!best||ratio<best.ratio))best={byte,ratio};
+  }
+  return 'Neutral option (changes the ink and removes transparency): color: #'+best.byte.toString(16).padStart(2,'0').repeat(3)+'; opacity: 1; ('+best.ratio.toFixed(6)+':1). Lowest passing modeled contrast among 256 opaque grays on this background. Recheck the rendered field.';
+}
+function opacityHint(alternative,surface){
   if(alternative?.ratio>=4.5)return 'First whole-percent ::placeholder opacity at 4.5:1 or above: '+Math.round(alternative.glyph*100)+'% ('+alternative.ratio.toFixed(6)+':1). Recheck the rendered field.';
-  return 'No whole-percent opacity from 0% to 100% reaches 4.5:1. Change the ink color, its alpha or the field background.';
+  return 'No whole-percent opacity from 0% to 100% reaches 4.5:1. Change the ink color, its alpha or the field background.\n'+neutralFallback(surface);
 }
 globalThis.KitPack=[
   {id:'wcag-text-contrast-size-threshold',title:'WCAG text contrast size threshold check',zh:'WCAG 文本对比度与字号核对',
@@ -109,14 +120,15 @@ globalThis.KitPack=[
    placeholderControl,compareOpacity,
    isFictionalRun(input){
      const {source,surface,glyph}=placeholderContrast(input);
+     if(source.alpha===1&&source.rgb.every(n=>n===119/255)&&surface.every(n=>n===1)&&glyph===1)return true;
      return source.alpha===0.64&&source.rgb.every(n=>n===0)&&surface.every(n=>n===1)&&[0.5,1].includes(glyph);
    },
    run(input){
-     const {current:{effective,blended,ratio},alternative}=compareOpacity(input);
+     const {current:{effective,blended,ratio,surface},alternative}=compareOpacity(input);
      return 'Effective ink alpha: '+format(effective)+'.\nComposited sRGB: rgb('+blended.map(n=>format(n*255)).join(' ')+').\n'+
        'Modeled contrast: '+ratio.toFixed(6)+':1 (display rounded).\n'+
        (ratio>=4.5?'Meets':'Below')+' the 4.5:1 threshold for normal text in this model.\n'+
-       (ratio<4.5?opacityHint(alternative)+'\n':'')+
+       (ratio<4.5?opacityHint(alternative,surface)+'\n':'')+
        'One isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.';
    },
    expected:'Effective ink alpha: 0.32.\nComposited sRGB: rgb(173.4 173.4 173.4).\nModeled contrast: 2.233884:1 (display rounded).\nBelow the 4.5:1 threshold for normal text in this model.\nFirst whole-percent ::placeholder opacity at 4.5:1 or above: 84% (4.547924:1). Recheck the rendered field.\nOne isolated ink layer on a solid opaque field. No ancestor opacity, gradients, images, filters or compliance decision.'},

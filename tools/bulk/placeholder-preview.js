@@ -3,6 +3,27 @@
  const tool=globalThis.KitPack?.find(t=>t.id==='wcag-placeholder-alpha-contrast-readback');
  const el=id=>document.getElementById(id),form=el('tool-form'),panel=el('opacity-preview');
  if(!tool?.compareOpacity||!form||!panel)return;
+ const choose=el('opacity-choose');
+ if(choose){
+  const ink=el('opacity-ink'),back=el('opacity-back');
+  const update=()=>{el('opacity-pair').textContent=ink.value+' on '+back.value;};
+  for(const field of [ink,back]){
+   field.style.height='3rem';
+   field.style.padding='.25rem';
+   field.addEventListener('input',update);
+  }
+  update();
+  choose.disabled=false;
+  choose.addEventListener('click',()=>{
+   const values={ink:ink.value,back:back.value,opacity:'100%'};
+   for(const [name,value] of Object.entries(values)){
+    const field=el('f-'+name);
+    field.value=value;
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   el('f-opacity').focus();
+  });
+ }
  const color=rgb=>'rgb('+rgb.map(n=>Math.round(255*n)).join(',')+')';
  let fixture='';
  const save=el('opacity-save');
