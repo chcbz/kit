@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Eight checks before handing off an English SRT</title>
+      <link>https://kit.chcbz.net/caption-preflight/checklist-sample.html#offline-review</link>
+      <guid>https://kit.chcbz.net/caption-preflight/checklist-sample.html#offline-review</guid>
+      <pubDate>Tue, 15 Dec 2026 19:42:13 GMT</pubDate>
+      <category>Delivery review</category>
+      <description>Fill in a one-page offline checklist and save it as a PDF. In the worked example, cue 2 meets the 16 CPS limit but the video still needs review.</description>
+    </item>
+    <item>
       <title>One subtitle end, two equally close cuts: why the sign flips</title>
       <link>https://kit.chcbz.net/tools/srt-shot-edge-distance/</link>
       <guid>https://kit.chcbz.net/tools/srt-shot-edge-distance/</guid>
