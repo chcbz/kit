@@ -208,6 +208,7 @@
    return 'row-group-count-tieout';
   return '';
  }
+ const postageOnly=/^(?:usps )?(?:postcard )?(?:postage|stamp prices?|postage rates?|tracking)$/;
  function taskPath(q){
   if(q.length<=160&&(
      (/\b(?:shelf life|days remaining)\b/.test(q)&&/\b(?:at delivery|delivery delay|(?:at|on) (?:customer )?receipt)\b/.test(q))||
@@ -273,6 +274,14 @@
      (/\b(?:xlsx|excel|openpyxl)\b/.test(q)&&/\bonly reads (?:the )?(?:first cell|a1)\b|工作表维度不正确|只能读到\s*a1\b/.test(q))))
    return 'tools/xlsx-sheet-dimension-bounds-review';
   if(q.length<=200){
+   if(/\busps\b|美国邮政/.test(q)&&/\bpost ?cards?\b|明信片/.test(q)&&
+      /\b(?:thickness|mils?|size|dimensions?|mm|stock|aspect ratio)\b|厚度|尺寸|长宽比/.test(q)&&
+      !/\b(?:postage|stamp|rates?|eddm)\b|邮资|邮票/.test(q))
+    return 'tools/usps-postcard-dimension-screen';
+   if(!/\b(?:payouts?|paypal|shopify|refunds?|api|webhooks?)\b|退款|打款/.test(q)&&
+      ((/\bstripe\b/.test(q)&&/\b(?:tiered pricing|pricing tiers?|volume pricing|graduated pricing|tier boundaries|tier boundary)\b|阶梯计价|阶梯定价|累进计价/.test(q))||
+       (/\bvolume\b/.test(q)&&/\bgraduated\b/.test(q)&&/\b(?:pricing|tiers?|billing)\b/.test(q))))
+    return 'tools/stripe-volume-graduated-tier-comparison';
    if(/\bstripe\b/.test(q)&&!/\b(?:shopify|paypal)\b/.test(q)){
     const payout=/\bpayouts?\b|打款|提现/.test(q);
     const instant=/\binstant\b|即时|实时/.test(q);
@@ -889,6 +898,7 @@
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
    const task=symptom&&x.url==='/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
+   if(x.url==='/tools/usps-postcard-dimension-screen/'&&postageOnly.test(query))return [];
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&x.url==='/tools/geojson-antimeridian-bbox-readback/')return [];
    return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
   }).sort((a,b)=>b.score-a.score||a.index-b.index);
@@ -921,6 +931,7 @@
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
    const task=symptom&&node.dataset.tool===symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
+   if(node.dataset.tool==='tools/usps-postcard-dimension-screen'&&postageOnly.test(query))continue;
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&node.dataset.tool==='tools/geojson-antimeridian-bbox-readback')continue;
    const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
    if(outsideCategory&&matches)otherMatches++;

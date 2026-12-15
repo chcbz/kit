@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why can the 16th seat reduce the total by 900 minor units?</title>
+      <link>https://kit.chcbz.net/tools/stripe-volume-graduated-tier-comparison/</link>
+      <guid>https://kit.chcbz.net/tools/stripe-volume-graduated-tier-comparison/</guid>
+      <pubDate>Tue, 15 Dec 2026 05:26:34 GMT</pubDate>
+      <category>Subscription pricing</category>
+      <description>Load the four-tier example and run once. At 15 seats the volume price is 15 × 300 + 3,000. At 16 it is 16 × 100 + 5,000. The total falls from 7,500 to 6,600 because the new unit price applies to every seat. Compare the same threshold under graduated pricing, or export the before-and-after amounts for every tier as a CSV.</description>
+    </item>
+    <item>
       <title>Why a 74-character vCard line can exceed 75 bytes</title>
       <link>https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/</link>
       <guid>https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/</guid>
