@@ -1,6 +1,14 @@
 'use strict';
 globalThis.KitPack=(()=>{
  const error=m=>{throw Error(m);};
+ const orderCase=tags=>({
+  planned:'language\tchannels\n'+tags.map(t=>t+'\t2').join('\n'),
+  observed:JSON.stringify({streams:[...tags].reverse().map((language,i)=>({index:2*i+1,channels:2,tags:{language}}))})
+ });
+ const endpointCase=(start_time,duration)=>({
+  observed:JSON.stringify({streams:[{index:0,codec_type:'video',start_time:'0.000000',duration:'30.000000'},
+   {index:3,codec_type:'audio',start_time,duration}]}),audio:'3',picture:'0',tolerance:'40'
+ });
  const trimChapters=endTime=>JSON.stringify({version:'1.2.0',chapters:[
   {startTime:0,title:'Introduction'},
   {startTime:24,toc:false,img:'https://media.example.org/art.jpg'},
@@ -431,6 +439,7 @@ globalThis.KitPack=(()=>{
    fields:[['planned','Plan TSV in expected file order: language, channels (language tag or und)','language\tchannels\neng\t6\nspa\t2\nfra\t2','area'],
     ['observed','JSON from: ffprobe -v error -select_streams a -show_entries stream=index,channels:stream_tags=language -of json FILE','{"streams":[{"index":1,"channels":6,"tags":{"language":"eng"}},{"index":3,"channels":2,"tags":{"language":"fra"}}]}','area']],
    correctedExample:'{"streams":[{"index":1,"channels":6,"tags":{"language":"eng"}},{"index":2,"channels":2,"tags":{"language":"spa"}},{"index":3,"channels":2,"tags":{"language":"fra"}}]}',
+   quickDemos:{orderReverse:orderCase(['eng','spa','fra']),orderRepeat:orderCase(['eng','eng','fra'])},
    readPlan(planned){
     const lang=v=>typeof v==='string'&&/^[a-z]{3}$/i.test(v)?v.toLowerCase():null;
     const validCount=v=>Number.isInteger(v)&&v>=1&&v<=128;
@@ -467,7 +476,7 @@ globalThis.KitPack=(()=>{
    },
    isFictionalRun({observed}){
     const current=JSON.stringify(this.readObserved(observed));
-    return [this.fields[1][2],this.correctedExample].some(src=>JSON.stringify(this.readObserved(src))===current);
+    return [this.fields[1][2],this.correctedExample,...Object.values(this.quickDemos).map(x=>x.observed)].some(src=>JSON.stringify(this.readObserved(src))===current);
    },
    compare({planned,observed}){
     const specs=this.readPlan(planned),tracks=this.readObserved(observed),findings=[];
@@ -477,17 +486,29 @@ globalThis.KitPack=(()=>{
      else if(!a)findings.push({position,issue:'unexpected_track',b});
      else if(a[0]!==b.tag||a[1]!==b.channels)findings.push({position,issue:'metadata_mismatch',a,b});
     }
-    return {plannedCount:specs.length,observedCount:tracks.length,findings};
+    const hints=[];
+    if(specs.length===tracks.length&&tracks.every(t=>t.tag&&t.tag!=='und')){
+     const keys=specs.map(([lang,n])=>lang+':'+n),actual=tracks.map(t=>t.tag+':'+t.channels);
+     const same=[...keys].sort().join(',')===[...actual].sort().join(',');
+     if(same&&new Set(keys).size!==keys.length)
+      hints.push('Repeated language/channel combinations: metadata cannot identify individual tracks. Check titles and listen.');
+     else if(same&&findings.length){
+      hints.push('Same metadata in a different order. Possible plan positions by reported stream:');
+      tracks.forEach((track,i)=>hints.push('Stream '+track.index+' matches planned position '+(keys.indexOf(actual[i])+1)+'.'));
+      hints.push('Verify the actual audio before remapping. Tags alone cannot identify the recording.');
+     }
+    }
+    return {plannedCount:specs.length,observedCount:tracks.length,findings,hints};
    },
    run(input){
-    const {plannedCount,observedCount,findings}=this.compare(input);
+    const {plannedCount,observedCount,findings,hints}=this.compare(input);
     const notes=findings.map(({position,issue,a,b})=>{
      const label='Track '+position+(b?' (stream '+b.index+')':'');
      if(issue==='missing_track')return label+': missing from report';
      if(issue==='unexpected_track')return label+': not in plan';
      return label+': expected '+a[0]+' / '+a[1]+' ch; found '+(b.tag||'missing or unsupported tag')+' / '+b.channels+' ch';
     });
-    return ['Planned audio tracks: '+plannedCount,'Reported audio tracks: '+observedCount,'Positions to review: '+notes.length,...notes].join('\n');
+    return ['Planned audio tracks: '+plannedCount,'Reported audio tracks: '+observedCount,'Positions to review: '+notes.length,...notes,...hints].join('\n');
    },
    reviewCsv(input){
     return ['track_position,stream_index,issue',...this.compare(input).findings.map(({position,b,issue})=>[position,b?.index??'',issue].join(','))].join('\r\n')+'\r\n';
@@ -741,6 +762,14 @@ globalThis.KitPack=(()=>{
    evidence:['https://github.com/stefanVasilev17/media-os/issues/92','https://github.com/Arnot001/Pulse-Capture/pull/6','https://ffmpeg.org/ffprobe.html'],
    fields:[['observed','JSON from: ffprobe -v error -show_entries stream=index,codec_type,start_time,duration:stream_disposition=attached_pic -of json FILE','{"streams":[{"index":0,"codec_type":"video","start_time":"0.000000","duration":"30.000000"},{"index":1,"codec_type":"audio","start_time":"0.020000","duration":"29.840000"},{"index":2,"codec_type":"audio","start_time":"0.000000"}]}','area'],
     ['picture','Picture stream index (absolute)','0','text'],['audio','Audio stream indices, comma-separated (absolute)','1,2','text'],['tolerance','Maximum endpoint difference in milliseconds (inclusive)','40','number']],
+   quickDemos:{
+    sameLength:endpointCase('0.060000','30.000000'),shortTail:endpointCase('0','29.940000'),
+    noStart:endpointCase(undefined,'29.940000'),atLimit:endpointCase('-0.040000','30.080000')
+   },
+   isFictionalRun({observed}){
+    const value=JSON.stringify(JSON.parse(String(observed).replace(/^\uFEFF/,'')));
+    return [this.fields[0][2],...Object.values(this.quickDemos).map(x=>x.observed)].includes(value);
+   },
    run({observed,picture,audio,tolerance}){
     const idx=v=>/^(?:0|[1-9]\d{0,8})$/.test(v),p=String(picture??'').trim(),audioText=String(audio??'');
     if(audioText.length>240)error('Choose up to 20 distinct audio indices.');
@@ -778,9 +807,13 @@ globalThis.KitPack=(()=>{
      if(outside)over++;
      if(missing)unknown++;
      const status=outside?(missing?'outside tolerance; incomplete':'outside tolerance'):missing?'incomplete':'within tolerance';
+     const ad=decimal(stream.duration),vd=decimal(pic.duration);
+     const lengthGap=ad!==null&&vd!==null&&ad>0n&&vd>0n?ad-vd:null;
      notes.push('Audio '+id+': start '+(diffs[0]===null?'unknown':fmt(diffs[0]))+'; end '+(diffs[1]===null?'unknown':fmt(diffs[1]))+' — '+status);
+     if(lengthGap!==null)notes.push('Audio '+id+' duration minus picture: '+fmt(lengthGap)+
+      (missing?' (start or end unknown).':lengthGap===0n&&diffs[0]!==0n?' (same offset at both ends).':'.'));
     }
     return ['Picture stream: '+p,'Tolerance: '+tol+' ms','Audio streams checked: '+ids.length,'Outside tolerance: '+over,'Incomplete timing: '+unknown,...notes].join('\n');
-   },expected:'Picture stream: 0\nTolerance: 40 ms\nAudio streams checked: 2\nOutside tolerance: 1\nIncomplete timing: 1\nAudio 1: start +20.000 ms; end -140.000 ms — outside tolerance\nAudio 2: start 0.000 ms; end unknown — incomplete'}
+   },expected:'Picture stream: 0\nTolerance: 40 ms\nAudio streams checked: 2\nOutside tolerance: 1\nIncomplete timing: 1\nAudio 1: start +20.000 ms; end -140.000 ms — outside tolerance\nAudio 1 duration minus picture: -160.000 ms.\nAudio 2: start 0.000 ms; end unknown — incomplete'}
  ];
 })();

@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "ffprobe-audio-order-handoff": "#track-map",
+  "ffprobe-av-endpoint-review": "#duration-gap",
   "catalog-product-gallery-readback": "#featured-swap",
   "catalog-shared-product-url-variant-review": "#url-collapse",
   "bank-statement-export-balance-tieout": "#sign-gap",
