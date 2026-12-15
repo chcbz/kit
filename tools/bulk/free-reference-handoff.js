@@ -17,6 +17,12 @@ function interval(a,b,n){
 const readback=x=>q(x.length>1500?x.slice(0,1499).replace(/[\uD800-\uDBFF]$/,'')+'…':x);
 const main=x=>x.startsWith('#')?x.slice(1):x;
 const noBom=x=>x.replace(/^\uFEFF/,'');
+function lengthCheck(marker,text){
+ const m=/^length=(\d+)(?:,UTF-8)?$/i.exec(marker);
+ if(!m)throw Error('Use one length=number with optional ,UTF-8.');
+ const expected=nat(m[1],'Declared length'),n=[...text.replace(/\r\n/g,'\n')].length;
+ return {matches:n===expected,report:'Declared length: '+expected+'. Calculated length: '+n+'.\nLength matches: '+(n===expected?'yes':'no')+'.'};
+}
 const scale=1000000000n;
 function time(s){
  const m=/^(?:(\d{1,12}):)?([0-5]\d):([0-5]\d)(?:\.(\d{0,9}))?$/.exec(s);
@@ -223,26 +229,32 @@ globalThis.KitPack=[
    return 'No date constraint supplied; cache relationships are outside this check.';},
   expected:'UTC interval: 2026-01-01T00:00:00Z → 2026-02-01T00:00:00Z.'},
  {id:'text-plain-line-fragment-readback',title:'Plain-text line fragment readback',zh:'纯文本行片段选择回读',
-  desc:'Preview an RFC 5147 line position or line range against a JSON string. Supports CRLF, LF and CR; keeps selected line endings and clips out-of-file positions. No integrity fields or requests.',zhDesc:'用 JSON 字符串回读 RFC 5147 行位置或行区间，支持 CRLF/LF/CR，保留所选行尾、把越界位置截至末尾。不校验附带完整性字段或发请求。',evidence:[rfc+'#section-2.2.4',rfc+'#section-4.2'],
-  fields:[f('fragment','One line fragment (e.g. #line=1,2)','#line=1,2'),f('source','Decoded text as a JSON string','"Intro\\r\\nQuoted line\\r\\nAfter"','area')],
-  run({fragment,source}){const u=main(s(fragment,'fragment',100).trim()),m=/^line=(\d*)(?:,(\d*))?$/.exec(u);
+  desc:'Preview an RFC 5147 line position or line range against a JSON string. Supports CRLF, LF and CR; keeps selected line endings and clips out-of-file positions. Optionally check one UTF-8 length marker locally.',zhDesc:'用 JSON 字符串回读 RFC 5147 行位置或行区间，支持 CRLF/LF/CR，保留所选行尾、把越界位置截至末尾。可选核对一个 UTF-8 长度标记，不发请求。',evidence:[rfc+'#section-2.2.4',rfc+'#section-4.2'],
+  fields:[f('fragment','Line fragment, optionally with ;length= (e.g. #line=1,2)','#line=1,2'),f('source','Decoded text as a JSON string','"Intro\\r\\nQuoted line\\r\\nAfter"','area')],
+  run({fragment,source}){const parts=main(s(fragment,'fragment',160).trim()).split(';');
+   if(parts.length>2)throw Error('Only one optional length marker is supported.');
+   const m=/^line=(\d*)(?:,(\d*))?$/.exec(parts[0]);
    if(!m||!m[1]&&!m[2])throw Error('Use line=number or line=start,end, with at least one bound.');
-   const text=noBom(literal(source,'decoded source')),a=text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g)||[''],n=a.length;
-   const lo=m[1]?nat(m[1],'Start'):0,i=Math.min(n,lo);
-   if(m[2]===undefined)return 'Source lines: '+n+'. Cursor position: '+i+'. No text selected.';
-   const hi=m[2]?nat(m[2],'End'):null;
+   const lo=m[1]?nat(m[1],'Start'):0,hi=m[2]?nat(m[2],'End'):null;
    if(hi!==null&&hi<lo)throw Error('Range end must not precede start.');
+   const text=noBom(literal(source,'decoded source'));
+   const check=parts.length===2?lengthCheck(parts[1],text):null;
+   if(check&&!check.matches)return check.report+'\nSelection withheld. Check the source revision and decoding.';
+   const a=text.match(/[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$/g)||[''],n=a.length,i=Math.min(n,lo);
+   const header=(check?check.report+'\n':'')+'Source lines: '+n+'. ';
+   if(m[2]===undefined)return header+'Cursor position: '+i+'. No text selected.';
    const j=Math.min(n,hi??n);
-   return 'Source lines: '+n+'. Effective line range: ['+i+', '+j+').\nText with line endings: '+readback(a.slice(i,j).join(''));},
+   return header+'Effective line range: ['+i+', '+j+').\nText with line endings: '+readback(a.slice(i,j).join(''));},
   expected:'Source lines: 3. Effective line range: [1, 2).\nText with line endings: "Quoted line\\r\\n"'},
  {id:'text-plain-fragment-length-integrity-review',title:'Plain-text fragment length integrity review',zh:'纯文本片段字符长度校验',
   desc:'Check one RFC 5147 length= marker against decoded UTF-8 text. Counts code points after ignoring one initial BOM and treating CRLF as one ending. A length match is not proof of identical content.',zhDesc:'用已解码 UTF-8 文本核对 RFC 5147 length=，忽略开头 BOM、按一码位计 CRLF。长度吻合不代表内容相同。',evidence:[rfc+'#section-3.1',rfc+'#section-4.1'],
   fields:[f('length','length= fragment attribute','length=5,UTF-8'),f('source','Decoded UTF-8 text as a JSON string','"A😀\\r\\nBC"','area')],
-  run({length,source}){const m=/^length=(\d+)(?:,([A-Za-z0-9_-]+))?$/.exec(s(length,'length field',100).trim());
-   if(!m||m[2]&&m[2].toLowerCase()!=='utf-8')throw Error('Use length=number with optional ,UTF-8.');
-   const expected=nat(m[1],'Declared length'),text=noBom(literal(source,'decoded source')).replace(/\r\n/g,'\n'),n=[...text].length;
-   return 'Declared length: '+expected+'. Calculated length: '+n+'.\nLength matches: '+(n===expected?'yes':'no')+'.';},
-  expected:'Declared length: 5. Calculated length: 5.\nLength matches: yes.'},
+  run({length,source}){
+   const decoded=literal(source,'decoded source'),text=noBom(decoded);
+   return lengthCheck(s(length,'length field',100).trim(),text).report+
+    '\nBefore line folding, excluding one initial BOM: '+new TextEncoder().encode(text).length+' UTF-8 bytes; '+text.length+' UTF-16 units.'+
+    '\nCRLF pairs: '+(text.match(/\r\n/g)||[]).length+'. Initial BOM removed: '+(text===decoded?'no':'yes')+'.';},
+  expected:'Declared length: 5. Calculated length: 5.\nLength matches: yes.\nBefore line folding, excluding one initial BOM: 9 UTF-8 bytes; 7 UTF-16 units.\nCRLF pairs: 1. Initial BOM removed: no.'},
  {id:'media-fragment-npt-window-readback',title:'Media fragment NPT time window readback',zh:'媒体片段 NPT 时间区间核对',
   desc:'Read one NPT t= selector against a known media duration. Supports seconds and clock notation, an omitted start or end, and a clipped last boundary. Does not request the media or claim frame precision.',zhDesc:'按已知时长核对单个 NPT t= 选择器，支持秒数和时分秒、缺省边界和末尾截短。不加载媒体、不宣称帧精度。',evidence:[mf+'#naming-time',mf+'#valid-uri-temporal'],
   fields:[f('fragment','One NPT t= selector','t=npt:0:02:00,121.5'),f('duration','Media duration (NPT)','121')],
