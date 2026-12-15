@@ -127,9 +127,13 @@ globalThis.KitPack=[
   run({range,available,fallback}){const r=tag(range,'lookup range'),a=tags(available),fb=tag(fallback,'default tag'),map=new Map();
     for(const s of a)if(!map.has(s.toLowerCase()))map.set(s.toLowerCase(),s);
     if(!map.has(fb))throw Error('Default tag must be in the available list.');
+    if(r.length>255)throw Error('Use a lookup range of at most 255 characters.');
     const trace=[],p=r.split('-');let result;
     while(p.length){const k=p.join('-');trace.push(k);if(map.has(k)){result=map.get(k);break;}p.pop();while(p.length&&p.at(-1).length===1)p.pop();}
-    return 'Tried: '+trace.join(' → ')+'.\nSelected: '+JSON.stringify(result??map.get(fb))+(result?' (lookup).':' (default).');},
+    const primary=r.split('-')[0];
+    const related=result||primary.length===1?[]:[...map].filter(([k])=>k!==fb&&k.startsWith(primary+'-')).map(([,v])=>v);
+    const note=related.length?'\nSame primary language, not selected ('+related.length+'): '+q(related.slice(0,8))+(related.length>8?' …':'')+'.':'';
+    return 'Tried: '+trace.join(' → ')+'.\nSelected: '+JSON.stringify(result??map.get(fb))+(result?' (lookup).':' (default).')+note;},
   expected:'Tried: de-de-x-phonebk → de-de → de.\nSelected: "de" (lookup).'},
  {id:'accept-language-quality-weight-review',title:'Accept-Language quality weight review',zh:'Accept-Language 权重与排除项核对',
   desc:'Read the explicit HTTP quality weights, including omitted defaults and q=0 exclusions. Does not negotiate a locale or resolve overlapping ranges; same-weight entries are not ranked.',

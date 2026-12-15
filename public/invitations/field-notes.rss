@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two ways to write −24 in CBOR, one preferred encoding</title>
+      <link>https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/#minus-24</link>
+      <guid>https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/</guid>
+      <pubDate>Tue, 15 Dec 2026 14:10:13 GMT</pubDate>
+      <category>Data formats</category>
+      <description>Decode 38 17 and compare the preferred hex 37. Both carry the same negative integer. The shorter form has no separate argument byte. Change the argument to 24 and see why −25 no longer fits in a single byte.</description>
+    </item>
+    <item>
+      <title>Why a Canadian French request can select English</title>
+      <link>https://kit.chcbz.net/tools/locale-lookup-truncation-preview/#french-fallback</link>
+      <guid>https://kit.chcbz.net/tools/locale-lookup-truncation-preview/</guid>
+      <pubDate>Tue, 15 Dec 2026 14:10:13 GMT</pubDate>
+      <category>Localization</category>
+      <description>Try fr-CA against ["fr-FR","en"] with en as the default. The tool shows which tags it tried and lists fr-FR separately, not as a match. Add fr, then fr-CA, to see exactly which inventory change affects selection.</description>
+    </item>
+    <item>
       <title>Ten thumbnails, twelve slots: where does frame 10 land?</title>
       <link>https://kit.chcbz.net/tools/contact-sheet-layout/#example</link>
       <guid>https://kit.chcbz.net/tools/contact-sheet-layout/</guid>

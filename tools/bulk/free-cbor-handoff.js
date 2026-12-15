@@ -62,8 +62,11 @@ globalThis.KitPack=[
   desc:'Read one untagged CBOR integer exactly, including negative values outside JavaScript’s safe number range. Compares argument width with the preferred shortest form.',zhDesc:'精确读取单个无标签 CBOR 整数（包括超出 JavaScript 安全数字范围的负数），比较参数宽度与最短形式。',evidence:[r+'#section-3.1',r+'#section-4.1'],
   fields:[f('data','One untagged integer in hex','39 00 18')],
   run({data}){const n=exact(bytes(data));if(n.m!==0&&n.m!==1)throw Error('Supply one CBOR integer of major type 0 or 1.');
-   return 'Integer: '+integer(n)+'. Argument: '+n.u+'.\nArgument bytes: '+n.w+'. Preferred width: '+shortest(n.u)+'.';},
-  expected:'Integer: -25. Argument: 24.\nArgument bytes: 2. Preferred width: 1.'},
+   const width=shortest(n.u),head=n.m*32+(width?[1,2,4,8].indexOf(width)+24:Number(n.u));
+   const preferred=[head];
+   for(let i=width-1;i>=0;i--)preferred.push(Number((n.u>>BigInt(i*8))&255n));
+   return 'Integer: '+integer(n)+'. Argument: '+n.u+'.\nArgument bytes: '+n.w+'. Preferred width: '+width+'.\nPreferred hex: '+hex(preferred)+'. Bytes saved: '+(n.w-width)+'.';},
+  expected:'Integer: -25. Argument: 24.\nArgument bytes: 2. Preferred width: 1.\nPreferred hex: 38 18. Bytes saved: 1.'},
  {id:'cbor-definite-string-payload-readback',title:'CBOR definite string payload readback',zh:'CBOR 定长字符串载荷字节核对',
   desc:'Check one definite byte or text string and find the declared payload interval. Checks UTF-8 for text and shows only a short preview. Trailing data is not silently ignored.',zhDesc:'核对单个定长字节串或文本串，定位声明的载荷区间。文本检查 UTF-8 并仅展示短预览，不默默忽略尾随字节。',evidence:[r+'#section-3.1'],
   fields:[f('data','One definite byte or text string in hex','63 61 C3 A9')],

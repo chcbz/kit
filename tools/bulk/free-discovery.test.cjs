@@ -947,6 +947,10 @@ test('gRPC split binary metadata and timeout calculations enforce independent gr
 });
 test('CBOR exact integer and string boundaries reject extra data and retain BOM code points',()=>{
   const i='cbor-integer-argument-width-readback',s='cbor-definite-string-payload-readback';
+  for(const [data,hex] of [['38 17','37'],['39 00 18','38 18'],['18 00','00'],['19 00 FF','18 FF'],['1A 00 00 01 00','19 01 00'],['3B 00 00 00 00 FF FF FF FF','3A FF FF FF FF'],['1B FF FF FF FF FF FF FF FF','1B FF FF FF FF FF FF FF FF']]){
+    assert.ok(run(i,{data}).includes('Preferred hex: '+hex+'.'));
+    assert.ok(run(i,{data:hex}).endsWith('Bytes saved: 0.'));
+  }
   assert.match(run(i,{data:'3B FF FF FF FF FF FF FF FF'}),/Integer: -18446744073709551616/);
   assert.throws(()=>run(i,{data:'01 02'}),/Byte 1: extra bytes/);
   assert.match(run(s,{data:'63 EF BB BF'}),/Preview: "\uFEFF"/);
@@ -1181,6 +1185,9 @@ test('Bidi isolate audit reports code-unit indices and excludes other paragraphs
 test('Language filtering requires a hyphen boundary and lookup never expands a tag',()=>{
   assert.match(run('locale-basic-language-range-filter',{range:'de-CH',available:'["DE-ch","de-CH-1996","de"]'}),/2 of 3/);
   const t='locale-lookup-truncation-preview';
+  assert.match(run(t,{range:'fr-CA',available:'["fr-FR","FR-fr","en"]'}),/default\).\nSame primary language, not selected \(1\): "fr-FR"/);
+  assert.equal(run(t,{range:'fr-CA',available:'["fr-FR","en","fr"]'}),'Tried: fr-ca → fr.\nSelected: "fr" (lookup).');
+  assert.throws(()=>run(t,{range:'fr'+'-ab'.repeat(100)}),/255/);
   assert.match(run(t,{range:'zh-Hant-CN-x-private1-private2',available:'["zh-hant-cn-extra","en"]'}),/→ zh-hant-cn-x-private1 → zh-hant-cn → zh-hant → zh\.\nSelected: "en" \(default\)/);
   assert.throws(()=>run(t,{fallback:'fr'}),/must be in the available list/);
 });
