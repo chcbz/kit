@@ -73,16 +73,20 @@ globalThis.KitPack=[
    fields:[f('base','Path Item parameters JSON array','[{"in":"query","name":"page"},{"in":"path","name":"id","required":true}]','area'),
      f('op','Operation parameters JSON array','[{"in":"query","name":"page","required":true},{"in":"header","name":"page"}]','area')],
    run({base,op}){
-     const a=params(base,'Path Item parameters'),b=params(op,'Operation parameters'),m=new Map(),changes=[],seen=new Set();
+     const a=params(base,'Path Item parameters'),b=params(op,'Operation parameters'),m=new Map(),changes=[],relaxed=[],seen=new Set();
      for(const x of a){const k=paramkey(x);if(m.has(k))throw Error('Path Item repeats '+paramlabel(x)+'.');m.set(k,{x,source:'Path Item'});}
      for(const x of b){
        const k=paramkey(x);
        if(seen.has(k))throw Error('Operation repeats '+paramlabel(x)+'.');
        seen.add(k);
-       if(m.has(k))changes.push(paramlabel(x));
+       if(m.has(k)){
+         changes.push(paramlabel(x));
+         if(x.in==='query'&&m.get(k).x.required===true&&x.required!==true)relaxed.push(paramlabel(x));
+       }
        m.set(k,{x,source:'Operation'});
      }
      return 'Effective parameters: '+m.size+'. Overrides: '+(changes.join(', ')||'none')+'.'+
+       (relaxed.length?'\nRequired on Path Item but optional on Operation: '+relaxed.join(', ')+'.':'')+
        [...m.values()].map(({x,source})=>'\n'+paramlabel(x)+' — '+source+'; required '+(x.required===true?'true':'not set to true')+'.').join('');
    },expected:'Effective parameters: 3. Overrides: query "page".\nquery "page" — Operation; required true.\npath "id" — Path Item; required true.\nheader "page" — Operation; required not set to true.'},
   {id:'openapi-form-query-serialization-preview',title:'OpenAPI form query serialization preview',zh:'OpenAPI form 查询参数序列化预览',
@@ -109,7 +113,10 @@ globalThis.KitPack=[
    evidence:[spec+'#responses-object'],
    fields:[f('status','Observed HTTP status code','201'),f('declared','Defined response keys as JSON array','["default","2XX","201","404"]')],
    run({status,declared}){
-     const s=String(status??'').trim(),a=list(json(declared,'response keys'),'response key',x=>typeof x==='string'&&(/^[1-5](?:\d{2}|XX)$/.test(x)||x==='default'));
+     const s=String(status??'').trim(),keys=json(declared,'response keys');
+     if(Array.isArray(keys)&&keys.some(k=>typeof k==='string'&&/^[1-5](?:xx|Xx|xX)$/.test(k)))
+       throw Error('Use uppercase XX in a response range, for example 4XX, not 4xx.');
+     const a=list(keys,'response key',x=>typeof x==='string'&&(/^[1-5](?:\d{2}|XX)$/.test(x)||x==='default'));
      if(!/^[1-5]\d{2}$/.test(s))throw Error('Supply a three-digit status from 100 to 599.');
      const seen=new Set(a);if(seen.size!==a.length)throw Error('Response keys must not repeat.');
      const q=s[0]+'XX',r=seen.has(s)?s:seen.has(q)?q:seen.has('default')?'default':'';

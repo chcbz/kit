@@ -678,6 +678,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/caption-preflight/utf8/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-15',
   'https://kit.chcbz.net/tools/subtitle-millisecond-rounding-collapse-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/openapi-response-code-precedence-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/print-spot-plate-name-readback/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html':'2026-12-08',

@@ -40,6 +40,7 @@ The directory is navigation only. Each tool has its own page. Read the input req
 
 ## Developer handoffs
 
+- [OpenAPI parameter overrides](https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/): Compare resolved Path Item and Operation arrays and flag query parameters that lose their required status.
 - [JSON Pointer readback](https://kit.chcbz.net/tools/json-pointer-exact-value-readback/): Resolve RFC 6901 pointers and inspect the exact source text without rounding large integer tokens.
 - [ZIP filename collisions](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/): Compare archive entries and optional destination names under Unicode NFC and ASCII letter folding.
 - [GLB and glTF receiver support](https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/): Compare declared extensions with a receiver’s support list. This is not a rendering test.

@@ -351,6 +351,8 @@
     'annotation-text-quote-context-locator':['#quote-space'],
     'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
     'subtitle-millisecond-rounding-collapse-review':['#one-ms-tie'],
+    'openapi-operation-parameter-override-review':['#query-required'],
+    'openapi-response-code-precedence-review':['#status-range'],
     'billing-time-entry-rounding-scope':['#solidtime-csv-example','#rounding-example','#task-rounding-example'],
     'epub-rootfile-path-readback':['#rootfile-case-example'],
     'sku-case-collision':['#sku-case-handoff'],
@@ -541,6 +543,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'openapi-operation-parameter-override-review','openapi-response-code-precedence-review',
     'billing-time-entry-rounding-scope',
     'annotation-text-position-selection-readback',
     'ttml-media-frame-multiplier-readback',

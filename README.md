@@ -17,6 +17,7 @@
 
 ## Try a worked example
 
+- [Check OpenAPI 3.0.4 and 3.1.1 parameter overrides](https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/#query-required). Compare two resolved arrays to see why a required query parameter becomes optional. [Test 404 vs 4XX vs default](https://kit.chcbz.net/tools/openapi-response-code-precedence-review/#status-range) on a list of response keys. These focused checks do not validate a whole API description or contact a server.
 - [Reproduce EPUBCheck RSC-005 on line 7](https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta). Compare two complete EPUBs. Only the XHTML encoding declaration changes; the manifest still uses `application/xhtml+xml`.
 - [Check two episodes that play the same audio](https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#audio-recheck). Compare the two RSS exports and download a findings CSV without private media URLs.
 - [Why did COPY load one row instead of three?](https://kit.chcbz.net/tools/postgres-copy-csv-end-marker-review/#copy-marker-case) Compare the same five CSV lines in PostgreSQL 17 and 18. The inline psql client stops on line 2, inside a quoted field.
