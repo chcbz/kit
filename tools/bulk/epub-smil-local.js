@@ -8,7 +8,8 @@
   const chooser=el('epub-smil-member'),choiceGroup=el('epub-smil-member-choice');
   const capture=el('f-capture'),run=el('tool-run');
   let source=0,operation=0,book;
-  const summary=el('smil-summary');
+  const summary=el('smil-summary'),revisit=el('smil-revisit');
+  const flagged=counts=>counts?.slice(2).some(n=>n>0);
   const checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
   summary.addEventListener('click',()=>{
     if(!book||!checked.size)return;
@@ -25,9 +26,12 @@
   });
   function showProgress(){
     summary.disabled=!book||!checked.size;
+    const marked=[...checked].filter(([,counts])=>flagged(counts));
+    revisit.disabled=!book||!marked.some(([key])=>key!==chooser.value);
     if(!book){progress.textContent='';next.disabled=true;return;}
     const count=book.choices.length;
     progress.textContent=checked.size+' of '+count+' available members checked in this session.'+
+      ' Flagged: '+marked.length+' of '+checked.size+' checked (includes unverified boundaries).'+
       (book.skipped?' '+book.skipped+' declaration(s) omitted.':'')+
       ' Checked means a report was produced, not that playback passed.';
     next.disabled=!checked.has(chooser.value)||checked.size===count||run.disabled;
@@ -42,26 +46,29 @@
       const count=kind=>findings.filter(row=>row[2]===kind).length;
       checked.set(chooser.value,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved]);
       const item=chooser.selectedOptions[0];
-      item.textContent='Checked · '+item.textContent;
+      item.textContent=(flagged(checked.get(chooser.value))?'Checked · flagged · ':'Checked · ')+item.textContent;
     }
     showProgress();
   });
-  next.addEventListener('click',()=>{
-    if(!book||next.disabled)return;
+  function move(toFlagged){
+    if(!book||(toFlagged?revisit:next).disabled)return;
     const count=book.choices.length;
-    for(let step=1;step<count;step++){
-      const value=String((Number(chooser.value)+step)%count);
-      if(checked.has(value))continue;
+    const start=chooser.value===''?-1:Number(chooser.value);
+    for(let step=1;step<=count;step++){
+      const value=String((start+step)%count);
+      if(value===chooser.value||(toFlagged?!flagged(checked.get(value)):checked.has(value)))continue;
       chooser.value=value;
       chooser.dispatchEvent(new Event('change'));
       chooser.focus();
       return;
     }
-  });
+  }
+  next.addEventListener('click',()=>move(false));
+  revisit.addEventListener('click',()=>move(true));
   function clearCapture(){
     capture.value='';
     capture.dispatchEvent(new Event('input',{bubbles:true}));
-    run.disabled=true;next.disabled=true;
+    run.disabled=true;next.disabled=true;revisit.disabled=true;
   }
   function clearBook(){
     ++source;++operation;book=null;checked.clear();showProgress();
@@ -76,7 +83,7 @@
       if(token!==operation)return;
       capture.value=value;run.disabled=false;showProgress();
       status.textContent='Local SMIL loaded. Select Run to review this member.';
-    }catch(error){if(token===operation)status.textContent=error.message;}
+    }catch(error){if(token===operation){status.textContent=error.message;showProgress();}}
   }
   fileInput.addEventListener('change',async()=>{
     const file=fileInput.files?.[0];
@@ -106,7 +113,7 @@
   chooser.addEventListener('change',()=>{
     if(!book)return;
     if(chooser.value===''){
-      ++operation;clearCapture();status.textContent='Choose one declared SMIL member.';return;
+      ++operation;clearCapture();showProgress();status.textContent='Choose one declared SMIL member.';return;
     }
     const selected=book,index=Number(chooser.value);
     void read(()=>selected.read(index),'the selected SMIL');
