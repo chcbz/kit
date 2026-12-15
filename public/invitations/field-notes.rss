@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a blank-looking translation survives msgfmt</title>
+      <link>https://kit.chcbz.net/tools/gettext-msgfmt-default-eligibility/</link>
+      <guid>https://kit.chcbz.net/tools/gettext-msgfmt-default-eligibility/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:55:37 GMT</pubDate>
+      <category>Localization</category>
+      <description>Compile a four-message PO file with and without --use-fuzzy. Compare an empty translation to a single space, then check your own extracted rows for whitespace-only messages in the default build.</description>
+    </item>
+    <item>
       <title>Why a matching ETag can still restart a download</title>
       <link>https://kit.chcbz.net/tools/http-if-range-strong-etag-review/</link>
       <guid>https://kit.chcbz.net/tools/http-if-range-strong-etag-review/</guid>

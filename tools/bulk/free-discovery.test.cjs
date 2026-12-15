@@ -3068,6 +3068,13 @@ test('If-Range needs a strong tag on both sides and compares its opaque value ex
   assert.match(run(id,{current:'"release-17"'}),/^Strong comparison matches/);
   assert.match(run(id,{current:'"Release-17"'}),/^Strong comparison fails/);
 });
+test('Default msgfmt review distinguishes an eligible space from an empty or excluded translation',()=>{
+ const id='gettext-msgfmt-default-eligibility',d=tools.get(id).quickDemos;
+ assert.match(run(id,d.space),/Eligible \(1\): "checkout"\.[\s\S]*Untranslated \(1\): "cancel"\.[\s\S]*Input rows: 1\./);
+ assert.doesNotMatch(run(id,d.empty),/Review:/);
+ const rows=JSON.stringify([['a',' ',true,false],['b','\t',false,false],['c',' ',false,true],['d','\u00a0',false,false],['e',' text ',false,false]]);
+ assert.match(run(id,{rows}),/whitespace-only eligible translations \(2\). Input rows: 2, 4\./);
+});
 test('Resume header copies preserve offset boundaries, opaque tags and exact field identity',()=>{
  const r='http-single-content-range-byte-count',t='http-if-range-strong-etag-review';
  for(const demo of Object.values(tools.get(r).quickDemos))

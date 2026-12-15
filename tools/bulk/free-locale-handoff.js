@@ -227,10 +227,21 @@ globalThis.KitPack=[
   desc:'Triage extracted ordinary singular PO messages before a default msgfmt build: separately label obsolete, untranslated and fuzzy rows. Does not actually compile or check formats, plural rows, or the header.',
   zhDesc:'默认 msgfmt 编译前整理已提取的普通单数 PO 消息，分列过时、空译文和疑译项。不编译或验证格式，也不处理复数及头条目。',evidence:[gnu+'#L5475'],
   fields:[f('rows','JSON [message ID, translation, fuzzy, obsolete] rows','[["save","Enregistrer",false,false],["back","Retour",true,false],["print","",false,false],["old","Ancien",false,true]]','area')],
+  spaceFixture:"msgid \"\"\nmsgstr \"Content-Type: text/plain; charset=UTF-8\\n\"\n\nmsgid \"checkout\"\nmsgstr \" \"\n\n#, fuzzy\nmsgid \"cancel\"\nmsgstr \"\"\n\n#, fuzzy\nmsgid \"return\"\nmsgstr \"Back\"\n\n#~ msgid \"legacy\"\n#~ msgstr \"Old\"\n",
+  quickDemos:{
+    space:{rows:'[["checkout"," ",false,false],["cancel","",true,false],["return","Back",true,false],["legacy","Old",false,true]]'},
+    empty:{rows:'[["checkout","",false,false],["cancel","",true,false],["return","Back",true,false],["legacy","Old",false,true]]'}
+  },
   run({rows}){const a=arr(rows,'singular message rows',x=>Array.isArray(x)&&x.length===4&&str(x[0])&&x[0]!==''&&str(x[1])&&typeof x[2]==='boolean'&&typeof x[3]==='boolean'),b={eligible:[],obsolete:[],untranslated:[],fuzzy:[]};
     if(!a.length)throw Error('Add at least one ordinary singular message.');
-    for(const [id,s,f,o] of a)b[o?'obsolete':!s?'untranslated':f?'fuzzy':'eligible'].push(id);
-    return Object.entries(b).map(([k,v])=>k[0].toUpperCase()+k.slice(1)+' ('+v.length+'): '+q(v)+'.').join('\n');},
+    const blank=[];
+    for(const [i,[id,s,f,o]] of a.entries()){
+      const status=o?'obsolete':!s?'untranslated':f?'fuzzy':'eligible';
+      b[status].push(id);
+      if(status==='eligible'&&!s.trim())blank.push(i+1);
+    }
+    return Object.entries(b).map(([k,v])=>k[0].toUpperCase()+k.slice(1)+' ('+v.length+'): '+q(v)+'.').join('\n')+
+      (blank.length?'\nReview: whitespace-only eligible translations ('+blank.length+'). Input rows: '+blank.join(', ')+'.':'');},
   expected:'Eligible (1): "save".\nObsolete (1): "old".\nUntranslated (1): "print".\nFuzzy (1): "back".'},
 ];
 })();
