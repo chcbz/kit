@@ -112,6 +112,7 @@ main[data-kit-id="print-size-check"]>.hero{padding-block:16px 2px}
 <option value="12,16,in">12 × 16 in</option>
 <option value="10,15,cm">10 × 15 cm</option>
 <option value="30,40,cm">30 × 40 cm</option>
+<option value="304,110,cm">Banner example · 304 × 110 cm</option>
 </select>
 <button id="paper-swap" type="button">Swap print width and height</button>
 <p id="paper-preview" role="status"></p>
@@ -133,6 +134,9 @@ main[data-kit-id="print-size-check"]>.hero{padding-block:16px 2px}
 <p>Checking more than one artwork? <a href="collection-guide-sample.html#worksheet-brief" target="_blank" rel="noopener noreferrer">Open the free collection worksheet (new tab)</a>, or <a href="collection-guide-sample.html#scope" target="_blank" rel="noopener noreferrer">see what the optional US$15 guide includes (new tab)</a>. Neither link carries your dimensions.</p>
 </div><details><summary>Is A4 at 300 PPI 2480 or 2481 pixels wide?</summary>
 <p>210 mm ÷ 25.4 × 300 is about 2,480.315 pixels. Rounding to the nearest pixel gives 2,480. To meet at least 300 PPI on both axes, round up to <strong>2,481 × 3,508 px</strong> for A4 portrait. A3 needs <strong>3,508 × 4,961 px</strong>. These dimensions exclude bleed.</p></details>
+<details><summary>Why can a 304 × 110 cm banner show 300 PPI and still miss the minimum?</summary>
+<p>Select the banner example above and set 300 PPI. Try 35905 × 12992 exported pixels. Both axes round to 300 PPI on a two-decimal display, but each is one pixel short of a strict 300 PPI minimum. For this full-size raster without bleed, round up to <strong>35,906 × 12,993 px</strong>.</p>
+<p>Ask whether the brief means image PPI at final size or printer DPI. A proof at one-tenth scale with 300 PPI artwork becomes 30 PPI when enlarged tenfold without new pixels. The example is not a universal banner specification. Vector text has no fixed pixel grid.</p></details>
 <p>Already exported the PDF? <a href="/tools/pdfimages-effective-ppi-review/#example">Check reported effective PPI by page after export</a>. A selected DPI setting is not a measurement of what the PDF contains.</p>
 <p><a href="?example=pixel-minimum#pixel-target" target="_blank" rel="noopener noreferrer">Try the 20 × 30 cm sample (new tab)</a> or <a href="metric-frame-guide.html#a1-a2-photo-print">compare the same photo at A1 and A2</a>. · <a href="metric-frame-guide.html#a4-to-36x48-poster">A4 PDF to a 36 × 48 in poster</a></p></section>
 <section class="card no-print"><div class="kicker">SELLER FIELD NOTE</div><h2>30 × 40 cm or 12 × 16 in?</h2><p>These frames share an aspect ratio, but a file can reach 300 PPI in one and miss it in the other. <a href="metric-frame-guide.html">See the worked example and buyer wording →</a></p></section>

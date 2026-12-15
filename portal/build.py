@@ -784,7 +784,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/zip-unicode-path-name-crc-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/woo-media-attachment-reregistration-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/zip-filename-utf8-flag-review/':'2026-12-07',
-  'https://kit.chcbz.net/print-size-check/':'2026-12-14',
+  'https://kit.chcbz.net/print-size-check/':'2026-12-15',
   'https://kit.chcbz.net/print-size-check/crop-guide.html':'2026-12-13',
   'https://kit.chcbz.net/print-size-check/metric-frame-guide.html':'2026-12-13',
   'https://kit.chcbz.net/print-size-check/collection-guide-sample.html':'2026-12-14',
