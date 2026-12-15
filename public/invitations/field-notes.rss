@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a 74-character vCard line can exceed 75 bytes</title>
+      <link>https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/</link>
+      <guid>https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/</guid>
+      <pubDate>Tue, 15 Dec 2026 05:12:20 GMT</pubDate>
+      <category>Contact imports</category>
+      <description>Try a fictional name: type FN: followed by 70 lowercase a characters and then 李. The final character uses three UTF-8 bytes, bringing the line to 76. Refold and download the text: the first line uses 73 bytes and the next uses four, including its leading space. Unfold to verify the name is unchanged.</description>
+    </item>
+    <item>
       <title>Which lots miss a shelf-life minimum after a one-day delay?</title>
       <link>https://kit.chcbz.net/tools/lot-receipt-shelf-days-review/#example</link>
       <guid>https://kit.chcbz.net/tools/lot-receipt-shelf-days-review/</guid>
