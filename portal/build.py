@@ -700,6 +700,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/protobuf-duration-sign-protojson-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/grpc-message-length-prefix-boundary-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/canonical-header-html-conflict-check/':'2026-12-15',
+  'https://kit.chcbz.net/tools/cbor-sequence-item-boundary-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-text-spacing-test-value-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/lot-receipt-shelf-days-review/':'2026-12-15',

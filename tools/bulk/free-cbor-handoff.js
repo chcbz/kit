@@ -76,7 +76,13 @@ globalThis.KitPack=[
   desc:'Walk a concatenated CBOR sequence and list the end-exclusive byte ranges and top-level types. Reports malformed or truncated items but does not interpret tag semantics or reject duplicate map keys.',zhDesc:'遍历串接的 CBOR 序列，列出左闭右开的字节区间和顶层类型。报告结构或截断问题，不解释标签语义或判断映射键重复。',evidence:[seq+'#section-2',r+'#section-3'],
   fields:[f('data','One or more concatenated items in hex','01 82 02 03 61 41')],
   run({data}){const b=bytes(data),rows=[];let p=0,c=0;
-   while(p<b.length){const n=item(b,p);c++;if(rows.length<100)rows.push(c+': ['+p+', '+n.end+') '+type[n.m]+'.');p=n.end;}
+   while(p<b.length){
+    let n;
+    try{n=item(b,p);}catch(cause){
+     const e=new Error(cause.message+' Item '+(c+1)+' starts at byte '+p+'. Complete items: '+c+'. Unverified tail: ['+p+', '+b.length+') ('+(b.length-p)+' bytes).');
+     e.tailOffset=p;throw e;
+    }
+    c++;if(rows.length<100)rows.push(c+': ['+p+', '+n.end+') '+type[n.m]+'.');p=n.end;}
    return 'Items: '+c+'. Bytes: '+b.length+'.\n'+rows.join('\n')+(c>rows.length?'\nOnly the first 100 ranges are shown.':'');},
   expected:'Items: 3. Bytes: 6.\n1: [0, 1) unsigned integer.\n2: [1, 4) array.\n3: [4, 6) text string.'},
  {id:'cbor-indefinite-string-chunk-readback',title:'CBOR indefinite string chunk readback',zh:'CBOR 不定长字符串分块核对',
