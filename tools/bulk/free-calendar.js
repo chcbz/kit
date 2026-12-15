@@ -77,6 +77,17 @@ const allDayFixture=(days,start='20270110',end=days?'2027011'+days:'',key=days??
   'UID:fictional-'+key+'@kit.example.test','DTSTAMP:20261206T000000Z','SUMMARY:Fictional delivery window',
   'DTSTART;VALUE=DATE:'+start,...(end?['DTEND;VALUE=DATE:'+end]:[]),'END:VEVENT','END:VCALENDAR','',
 ].join('\r\n');
+// UTC is a date arithmetic carrier here, not the VEVENT time zone.
+function exclusiveEnd(start,value){
+  const text=String(value??'').trim();
+  if(text&&!/^[+-]?P/i.test(text))return date(text,'DTEND');
+  const match=/^\+?P(\d+)(D|W)$/i.exec(text);
+  if(text&&(!match||!Number(match[1])))throw Error('Use a positive whole-day or whole-week DURATION such as P2D or P1W, not hours.');
+  const days=match?Number(match[1])*(match[2].toUpperCase()==='W'?7:1):1;
+  const end=new Date(start.getTime()+days*86400000);
+  if(text&&!(end.getUTCFullYear()<=9999))throw Error('DURATION would put the exclusive end outside the four-digit year range.');
+  return end;
+}
 function allDayInputs(source){
   const scope='Choose one VCALENDAR with exactly one direct VEVENT.';
   const stack=[],dates=new Map();let roots=0,events=0;
@@ -100,8 +111,13 @@ function allDayInputs(source){
     const name=/^([A-Z0-9-]+)[:;]/i.exec(value)?.[1].toUpperCase();
     if(!stack.length||!name||name==='BEGIN'||name==='END')throw Error(scope);
     if(stack.length!==2||stack[1]!=='VEVENT')continue;
-    if(['DURATION','RRULE','RDATE','EXDATE','EXRULE','RECURRENCE-ID'].includes(name))
-      throw Error('The event has a duration, recurrence, or override. This import does not expand it.');
+    if(name==='DURATION'){
+      const duration=/^DURATION:(\+?P\d+[DW])$/i.exec(value)?.[1];
+      if(!duration||dates.has(name))throw Error('Use one DURATION in whole days or weeks, for example P2D or P1W.');
+      dates.set(name,duration);continue;
+    }
+    if(['RRULE','RDATE','EXDATE','EXRULE','RECURRENCE-ID'].includes(name))
+      throw Error('The event has a recurrence or override. This import does not expand it.');
     if(name!=='DTSTART'&&name!=='DTEND')continue;
     const input=/^[A-Z]+;VALUE=(?:DATE|"DATE"):(\d{8})$/i.exec(value)?.[1];
     if(!input||dates.has(name))throw Error('Use one '+name+' with explicit VALUE=DATE, without TZID or other parameters.');
@@ -109,8 +125,10 @@ function allDayInputs(source){
   }
   if(stack.length||roots!==1||events!==1)throw Error(scope);
   if(!dates.has('DTSTART'))throw Error('The event has no direct DATE-valued DTSTART.');
-  const start=dates.get('DTSTART'),end=dates.get('DTEND')??'';
-  if(end&&end<=start)throw Error('Explicit DTEND must be after DTSTART.');
+  if(dates.has('DURATION')&&dates.has('DTEND'))throw Error('Use DTEND or DURATION, not both.');
+  const start=dates.get('DTSTART'),end=dates.get('DTEND')??dates.get('DURATION')??'';
+  const first=date(start,'DTSTART');
+  if(exclusiveEnd(first,end)<=first)throw Error('Explicit DTEND must be after DTSTART.');
   return {start,end};
 }
 const taskUntilLabels={
@@ -522,10 +540,11 @@ globalThis.KitPack=[
    desc:'Open a local .ics file or enter DATE-valued DTSTART and DTEND for one all-day event. Read the last included day and day count without uploading the file.',
    zhDesc:'在本机打开 .ics，或手工输入一个全天事件的 DATE 型起止日，查看最后包含日期和天数，不上传文件。',
    evidence:[ical+'#section-3.6.1'],
-   fields:[field('start','DTSTART date (YYYYMMDD)','20261101'),field('end','DTEND date (optional)','20261104')],
-   allDayFixtures:[allDayFixture(1),allDayFixture(2),allDayFixture(),allDayFixture(1,'20261025','20261026','fallback')],
-   quickDemos:{fallback:{start:'20261025',end:'20261026'}},
-   isFictionalRun({start,end}){return start===this.quickDemos.fallback.start&&end===this.quickDemos.fallback.end;},
+   fields:[field('start','DTSTART date (YYYYMMDD)','20261101'),field('end','DTEND date or DURATION (optional: YYYYMMDD, P2D or P1W)','20261104')],
+   allDayFixtures:[allDayFixture(1),allDayFixture(2),allDayFixture(),allDayFixture(1,'20261025','20261026','fallback'),
+     allDayFixture(2,'20240228','20240301','leap').replace('DTEND;VALUE=DATE:20240301','DURATION:P2D')],
+   quickDemos:{fallback:{start:'20261025',end:'20261026'},leapDays:{start:'20240228',end:'P2D'},leapDate:{start:'20240228',end:'20240301'}},
+   isFictionalRun({start,end}){return Object.values(this.quickDemos).some(pair=>start===pair.start&&end===pair.end);},
    async readAllDayFile(file){
      if(!file.size||file.size>allDayFileLimit)throw Error('Choose a nonempty UTF-8 .ics file of at most 100,000 bytes.');
      let text;
@@ -536,10 +555,11 @@ globalThis.KitPack=[
    },
    run({start,end}){
      const explicit=String(end??'').trim()!=='';
-     const a=date(start,'DTSTART'),b=explicit?date(end,'DTEND'):new Date(a.getTime()+86400000);
+     const a=date(start,'DTSTART'),b=exclusiveEnd(a,end);
      const days=(b-a)/86400000;
      if(days<=0)throw Error('Explicit DTEND must be after DTSTART.');
      return 'Last included day: '+new Date(b.getTime()-86400000).toISOString().slice(0,10)+'.\nCalendar days: '+days+'.'+
+       (/^[+]?P/i.test(String(end).trim())?'\nEquivalent exclusive DTEND;VALUE=DATE:'+b.toISOString().slice(0,10).replace(/-/g,'')+'.':'')+
        (explicit?'':'\nNo DTEND supplied: one calendar day, assuming there is no DURATION.');
    },
    expected:'Last included day: 2026-11-03.\nCalendar days: 3.'},
