@@ -36,4 +36,12 @@ function padCases(){
  const missing=wave([fmt,data.subarray(0,-1)]);
  return {missing,outside:Buffer.concat([missing,Buffer.alloc(1)]),padded};
 }
-module.exports={padCases,wave,chunk,pcm,sample,speakerSample,bwfSample};
+// Reproduce FFmpeg 7.0.2 bitexact mono 8 kHz, 100 ms of 16-bit silence.
+function streamCases(){
+ const fmt=chunk('fmt ',Buffer.from([1,0,1,0,64,31,0,0,128,62,0,0,2,0,16,0]));
+ const data=Buffer.alloc(1600);
+ const finalized=wave([fmt,chunk('data',data)]);
+ return {piped:wave([fmt,chunk('data',data,0xffffffff)],0xffffffff),
+   finalized,cut:finalized.subarray(0,-2)};
+}
+module.exports={streamCases,padCases,wave,chunk,pcm,sample,speakerSample,bwfSample};

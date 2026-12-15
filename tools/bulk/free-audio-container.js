@@ -175,6 +175,11 @@ const padExamples={
  outside:{physical:46,riffEnd:45,data:1,available:1,flags:['trailing_outside_riff','missing_chunk_pad']},
  padded:{physical:46,riffEnd:46,data:1,available:1,flags:[]}
 };
+const streamExamples={
+ piped:{physical:1644,riffEnd:null,data:null,available:null,flags:['riff_size_placeholder','data_size_placeholder']},
+ finalized:{physical:1644,riffEnd:1644,data:1600,available:1600,flags:[]},
+ cut:{physical:1642,riffEnd:1644,data:1600,available:1598,flags:['riff_extends_past_file','chunk_crosses_eof']}
+};
 function wavCapture(capture){
  let a;try{a=JSON.parse(capture);}catch{}
  const n=x=>Number.isSafeInteger(x)&&x>=0&&x<=4294967303;
@@ -190,10 +195,10 @@ globalThis.KitPack=[
    zhDesc:'本地核对 WAV 导出件的 RIFF 边界与 data 长度，区分实际截断、缺少对齐位及占位大小。不读取或解码音频载荷。',
    evidence:['https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-','https://github.com/stemdeckapp/stemdeck/issues/458','https://github.com/dancasimiro/WAV.jl/issues/109'],
    fields:[f('capture','Local WAV structure readback',JSON.stringify({...wavExample,example:true}),'area')],
-   quickDemos:Object.fromEntries(Object.entries(padExamples).map(([key,result])=>[key,{capture:JSON.stringify({...result,example:true})}])),
+   quickDemos:Object.fromEntries(Object.entries({...padExamples,...streamExamples}).map(([key,result])=>[key,{capture:JSON.stringify({...result,example:true})}])),
    async readLocal(file,canceled){
     const {result}=await globalThis.KitWavRiff.read(file,canceled);
-    const known={'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl,...Object.fromEntries(Object.entries(padExamples).map(([key,result])=>['fictional-pad-'+key+'.wav',result]))};
+    const known={...Object.fromEntries(Object.entries(streamExamples).map(([key,result])=>['fictional-stream-'+key+'.wav',result])),'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl,...Object.fromEntries(Object.entries(padExamples).map(([key,result])=>['fictional-pad-'+key+'.wav',result]))};
     return JSON.stringify({...result,example:Object.hasOwn(known,file.name)&&JSON.stringify(result)===JSON.stringify(known[file.name])});
    },
    isFictionalRun({capture}){try{return wavCapture(capture).example===true;}catch{return false;}},
@@ -203,12 +208,15 @@ globalThis.KitPack=[
     const pad=flags.includes('missing_chunk_pad')?Math.min(physical,riffEnd??physical):null;
     return ['Physical file length: '+physical+' bytes.',riffEnd===null?'Declared RIFF end: unknown.':'Declared RIFF end: '+riffEnd+' bytes from the beginning.',
      data===null?'Declared top-level data length: unknown.':'Declared top-level data length: '+size(data)+'; '+(riffEnd===null?'within physical EOF (RIFF end unknown)':'within both boundaries')+': '+size(available)+'.',
+     ...(data!==null&&available<data?['Data shortfall within the checked boundaries: '+size(data-available)+'. This compares declarations, not missing samples.']:[]),
+     ...(flags.includes('data_size_placeholder')?['A pipe may leave sizes unfinished. This alone does not prove truncation. Compare a fresh export written directly to a seekable file.']:[]),
+     ...(data===0x7ffff000&&available<data?['0x7FFFF000 is also used as an unspecified length by some WAV readers. Check the export method before interpreting the shortfall as lost audio.']:[]),
      ...flags.map(k=>wavExtentLabels[k]),...(!flags.length?['No supported size or padding discrepancy found.']:[]),
      ...(pad===null?[]:['Expected pad at byte offset '+pad+' (zero-based). '+
        (pad<physical?'A byte exists there but lies outside the declared RIFF form.':'The file ends before that byte.')]),
      'Header extent only. Does not verify the sample format, audio content or playback.'].join('\n');
    },
-   expected:'Physical file length: 61 bytes.\nDeclared RIFF end: 62 bytes from the beginning.\nDeclared top-level data length: 6 bytes; within both boundaries: 5 bytes.\nRIFF end is past physical EOF.\nA declared chunk payload extends past physical EOF.\nHeader extent only. Does not verify the sample format, audio content or playback.'},
+   expected:'Physical file length: 61 bytes.\nDeclared RIFF end: 62 bytes from the beginning.\nDeclared top-level data length: 6 bytes; within both boundaries: 5 bytes.\nData shortfall within the checked boundaries: 1 byte. This compares declarations, not missing samples.\nRIFF end is past physical EOF.\nA declared chunk payload extends past physical EOF.\nHeader extent only. Does not verify the sample format, audio content or playback.'},
   {id:'ogg-opus-granule-position-readback',title:'Ogg Opus granule clock readback',zh:'Ogg Opus 粒度时钟核对',
    desc:'Translate a valid audio-page granule position into absolute PCM sample position at 48 kHz using the OpusHead pre-skip. This is a position on one logical stream’s clock, not a measured duration or a chained-file total.',
    zhDesc:'按 OpusHead pre-skip 把音频页有效 granule 转回 48 kHz PCM 绝对采样位置。只算单逻辑流时钟，不是实测时长或整条链路总长。',
