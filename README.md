@@ -21,6 +21,7 @@
 
 ## Try a worked example
 
+- [Reproduce a JavaScript timestamp rounding error](docs/protobuf-nanoseconds.md). See how two adjacent nanosecond integers land in the previous millisecond, then check the exact Protobuf fields.
 - [Make an FFmpeg contact sheet from ten numbered PNGs](docs/ffmpeg-contact-sheet.md). Run the standalone Python example to generate the frames, verify the grid pixel by pixel and locate frame 10 despite two empty slots.
 - [Check XSD decimal digit limits](https://kit.chcbz.net/tools/xsd-decimal-digit-facet-review/#quantity-digits). With three total digits and zero fractional digits, `120.00` passes, `1200.00` fails the total limit and `12.50` fails the fractional limit. Download the small XSD and three XML controls to reproduce the distinction with `xmllint`.
 - [Check OpenAPI 3.0.4 and 3.1.1 parameter overrides](https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/#query-required). Compare two resolved arrays to see why a required query parameter becomes optional. [Test 404 vs 4XX vs default](https://kit.chcbz.net/tools/openapi-response-code-precedence-review/#status-range) on a list of response keys. These focused checks do not validate a whole API description or contact a server.
