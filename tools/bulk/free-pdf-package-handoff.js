@@ -91,7 +91,12 @@ const phraseInput=s=>String(s??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
 const phraseCodes={exact:'exact match',whitespace_only:'same non-whitespace characters; check spacing',
   content_changed:'non-whitespace characters differ',no_extracted_text:'no extracted text supplied'};
 const stripPhraseSpace=s=>s.replace(/\p{White_Space}+/gu,'');
-function pdfPhraseReadback(raw){
+const phraseTrials={
+  blankPair:{snippets:'1\tMap\t\n1\tMap\t \n1\tMap\tMap'},
+  softBreak:{snippets:'1\tMap\tM\u00adap'},
+  zeroWidth:{snippets:'1\tMap\tM\u200bap'}
+};
+function pdfPhraseReadback(raw,details){
   const input=phraseInput(raw);
   if(input.length>60000)throw Error('Keep the paired snippets under 60,000 characters.');
   const rows=[];
@@ -102,18 +107,32 @@ function pdfPhraseReadback(raw){
     if(parts.length!==3||!(/^[1-9]\d{0,7}$/).test(page)||!stripPhraseSpace(ref)||/[\u0000\u000B\u000C]/u.test(ref+observed))
       throw Error('Line '+(i+1)+': use one positive physical page number, a nonblank approved snippet and one extracted snippet, separated by tabs. Keep the last tab for missing output.');
     const view=stripPhraseSpace(observed);
+    if(details && observed && observed!==ref){
+      if(!view){
+        const n=Array.from(observed).length;
+        details[i+1]=' Whitespace-only field: '+n+' code point'+(n===1?'':'s')+'; not an empty field.';
+      }else{
+        const notes=[];
+        for(const [side,text] of [['Approved',ref],['Extracted',observed]]){
+          const m=/[\u200b\u00ad\ufeff]/u.exec(text);
+          if(m)notes.push(side+' contains U+'+m[0].codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+
+            ' at code point '+(Array.from(text.slice(0,m.index)).length+1)+'.');
+        }
+        if(notes.length)details[i+1]=' '+notes.join(' ');
+      }
+    }
     rows.push([i+1,page,observed===ref?'exact':!view?'no_extracted_text':view===stripPhraseSpace(ref)?'whitespace_only':'content_changed']);
   }
   if(!rows.length)throw Error('Add at least one pair to compare.');
   return rows;
 }
 function pdfPhraseReport({snippets}){
-  const rows=pdfPhraseReadback(snippets),counts={exact:0,whitespace_only:0,content_changed:0,no_extracted_text:0};
+  const details=[],rows=pdfPhraseReadback(snippets,details),counts={exact:0,whitespace_only:0,content_changed:0,no_extracted_text:0};
   rows.forEach(r=>counts[r[2]]++);
   const findings=rows.filter(r=>r[2]!=='exact');
   return ['Snippet pairs: '+rows.length+'; exact: '+counts.exact+'; whitespace only: '+counts.whitespace_only+
     '; content changed: '+counts.content_changed+'; no extracted text: '+counts.no_extracted_text+'.',
-    ...findings.slice(0,80).map(([line,page,code])=>'Page '+page+', input line '+line+': '+phraseCodes[code]+'.'),
+    ...findings.slice(0,80).map(([line,page,code])=>'Page '+page+', input line '+line+': '+phraseCodes[code]+'.'+(details[line]||'')),
     ...(findings.length>80?['First 80 findings shown; CSV includes them all.']:[]),
     'Whitespace findings are not passes. Compares submitted pairs only; no PDF, OCR, reading order, or unlisted text was checked.'
   ].join('\n');
@@ -403,8 +422,8 @@ globalThis.KitPack=[
    zhDesc:'按 PDF 物理页本地比较已配对的批准原文和提取片段，区分仅空白不同、文字改变与无提取结果；不上传 PDF 或文字。',
    evidence:['https://github.com/py-pdf/pypdf/issues/2336','https://github.com/pymupdf/PyMuPDF/issues/1270'],
    fields:[f('snippets','Physical PDF page, approved snippet and extracted snippet (TSV)',phraseProofSample,'area')],
-   cleanFixture:phraseProofControl,
-   isFictionalRun({snippets}){return [phraseProofSample,phraseProofControl].includes(phraseInput(snippets).replace(/\n+$/,''));},
+   cleanFixture:phraseProofControl,quickDemos:phraseTrials,
+   isFictionalRun({snippets}){return [phraseProofSample,phraseProofControl,...Object.values(phraseTrials).map(x=>x.snippets)].includes(phraseInput(snippets).replace(/\n+$/,''));},
    validateTsvFile(_key,raw){pdfPhraseReadback(raw);},
    run:pdfPhraseReport,
    reviewCsv({snippets}){return 'input_line,physical_pdf_page,issue_code\r\n'+pdfPhraseReadback(snippets).filter(r=>r[2]!=='exact').map(r=>r.join(',')+'\r\n').join('');},

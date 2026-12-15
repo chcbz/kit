@@ -163,6 +163,7 @@ with open("bug1392647-page1-plain.txt", "x", encoding="utf-8", newline="") as ou
   <section id="snippet-spacing-proof">
     <h2>When copy and search work, but the extracted TXT splits a word</h2>
     <p>Use <a href="/tools/pdf-extracted-snippet-spacing-review/?via=kit-print-guide#example">the extracted text spacing proof</a> on small, already paired snippets. Record the 1-based physical PDF page, the approved spelling, and what the extraction produces. In the fictional sample, <code>Ma ra Linden</code> differs only in spacing; replacing the hyphen in <code>low-power</code> with a space changes non-whitespace characters. Neither is accepted automatically.</p>
+    <p><a href="/tools/pdf-extracted-snippet-spacing-review/#blank-extraction">Compare two blank-looking results</a> before trimming a TSV. A trailing tab preserves an empty third field. One space after it means the extractor returned whitespace. A zero-width space (U+200B) counts as content here, not as a blank. Inspect the unmodified output before deciding what to fix.</p>
     <p>Choose an approved source rather than assuming a viewer or extractor is authoritative. A viewer can find the whole phrase even when another extractor inserts a space; if the deliverable is TXT, test that particular TXT. Treat both invented rows and missing extraction as review items. The tool compares only submitted pairs, does not align a whole document, and does not approve OCR or reading order.</p>
   </section>
   <section id="screenshot-pdf-text-layer">
