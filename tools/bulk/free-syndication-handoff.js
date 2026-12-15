@@ -68,7 +68,38 @@ Object.assign(presence,{
 });
 add('rss-skip-window-utc-readback','RSS skipDays and skipHours UTC readback','RSS 跳过日期与小时的 UTC 核对','Check whether one UTC instant falls in either feed skip hint. These hints are not a polling guarantee.','检查某个 UTC 时刻是否遇到按日或按小时的跳过提示；这不代表阅读器必然遵循。',rss+'#optionalChannelElements','Object with ISO UTC instant, English days array and hours array',{instant:'2026-01-05T09:31:00Z',days:['Sunday'],hours:[9,10]},x=>{obj(x);const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],iso=str(x.instant);if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(iso))throw Error('Use YYYY-MM-DDThh:mm:ssZ.');const d=new Date(iso);if(!Number.isFinite(+d)||d.toISOString().replace('.000','')!==iso)throw Error('Invalid UTC instant.');const days=arr(x.days),hours=arr(x.hours).map(h=>uint(h,23));if(days.some(w=>!names.includes(w)))throw Error('Use full English day names.');const day=names[d.getUTCDay()],hour=d.getUTCHours();return day+' '+String(hour).padStart(2,'0')+':00 UTC. Day hint: '+(days.includes(day)?'yes':'no')+'. Hour hint: '+(hours.includes(hour)?'yes':'no')+'.';},'Monday 09:00 UTC. Day hint: no. Hour hint: yes.');
 add('json-feed-item-body-coverage','JSON Feed item body coverage','JSON Feed 条目正文字段覆盖','Identify items with neither a string content_text nor a string content_html. Strings are not rendered.','找出没有字符串类型 content_text 或 content_html 的条目，不渲染内容。',jf,'JSON Feed document or excerpt with items array',{items:[{id:'a',content_text:'Hello'},{id:'b',summary:'Only a summary'}]},x=>findings(arr(obj(x).items).flatMap((v,i)=>{obj(v);const out=[];if(typeof v.content_html!=='string'&&typeof v.content_text!=='string')out.push('Item '+(i+1)+' needs content_html or content_text.');for(const k of ['content_html','content_text'])if(Object.hasOwn(v,k)&&typeof v[k]!=='string')out.push('Item '+(i+1)+' '+k+' must be a string.');return out;})),'Findings: 1.\nItem 2 needs content_html or content_text.');
-add('json-feed-attachment-metadata-review','JSON Feed attachment metadata review','JSON Feed 附件元数据核对','Check attachment URL, MIME type shape, and optional byte size and duration. Does not download attachments.','核对附件 URL、MIME 形式、可选的大小和时长，不下载文件。',jf,'Attachment array copied from one item',[{url:'https://audio.example/ep.ogg',mime_type:'audio/ogg',size_in_bytes:200,duration_in_seconds:0.5}],x=>findings(arr(x).flatMap((v,i)=>{obj(v);const out=[];try{url(v.url);}catch{out.push('Attachment '+(i+1)+' needs an absolute HTTP(S) URL for this check.');}if(typeof v.mime_type!=='string'||!/^[-\w!#$&^.+]+\/[-\w!#$&^.+]+(?:\s*;.*)?$/.test(v.mime_type))out.push('Attachment '+(i+1)+' needs a MIME type.');if(Object.hasOwn(v,'size_in_bytes')&&(!Number.isSafeInteger(v.size_in_bytes)||v.size_in_bytes<0))out.push('Attachment '+(i+1)+' byte size must be a nonnegative safe integer.');if(Object.hasOwn(v,'duration_in_seconds')&&(!Number.isFinite(v.duration_in_seconds)||v.duration_in_seconds<0))out.push('Attachment '+(i+1)+' duration must be a nonnegative number.');return out;})),'No findings for this check.');
+function attachmentReview(x){
+ const out=[];
+ let count=0,empty=0;
+ function inspect(list,item){
+  if(!Array.isArray(list)){out.push(item+'attachments must be an array.');return;}
+  if(!list.length)empty++;
+  count+=list.length;
+  if(count>500)throw Error('Provide at most 500 attachment entries in total.');
+  list.forEach((v,i)=>{
+   const prefix=item+'Attachment '+(i+1);
+   if(!v||typeof v!=='object'||Array.isArray(v)){out.push(prefix+' must be an object.');return;}
+   try{url(v.url);}catch{out.push(prefix+' needs an absolute HTTP(S) URL for this check.');}
+   if(typeof v.mime_type!=='string'||!/^[-\w!#$&^.+]+\/[-\w!#$&^.+]+(?:\s*;.*)?$/.test(v.mime_type))out.push(prefix+' needs a MIME type.');
+   if(Object.hasOwn(v,'size_in_bytes')&&(!Number.isSafeInteger(v.size_in_bytes)||v.size_in_bytes<0))out.push(prefix+' byte size must be a nonnegative safe integer.');
+   if(Object.hasOwn(v,'duration_in_seconds')&&(!Number.isFinite(v.duration_in_seconds)||v.duration_in_seconds<0))out.push(prefix+' duration must be a nonnegative number.');
+  });
+ }
+ if(Array.isArray(x)){
+  inspect(x,'');
+  return count?findings(out):'Empty array: no attachments to check.';
+ }
+ const items=arr(obj(x).items);
+ items.forEach((item,i)=>{
+  const label='Item '+(i+1)+': ';
+  if(!item||typeof item!=='object'||Array.isArray(item)){out.push(label+'expected an item object.');return;}
+  if(Object.hasOwn(item,'attachments'))inspect(item.attachments,label);
+  else empty++;
+ });
+ return 'Items: '+items.length+'. Attachment entries: '+count+'. Items with no attachments (absent or empty): '+empty+'.\n'+
+  (!count&&!out.length?'No attachments to check.':findings(out));
+}
+add('json-feed-attachment-metadata-review','JSON Feed attachment metadata review','JSON Feed 附件元数据核对','Check attachment URL, MIME type shape, and optional byte size and duration. Does not download attachments.','核对附件 URL、MIME 形式、可选的大小和时长，不下载文件。',jf,'JSON Feed with items or one attachment array (48,000 characters max)',[{url:'https://audio.example/ep.ogg',mime_type:'audio/ogg',size_in_bytes:200,duration_in_seconds:0.5}],attachmentReview,'No findings for this check.');
 add('json-feed-pagination-next-url-loop','JSON Feed next_url pagination loop','JSON Feed 分页 next_url 循环检查','Walk a copied inventory or paste a feed document next to each retrieval URL. Detect loops and distinguish an omitted next_url from an unavailable page.','可粘贴分页地址清单，或在每个请求地址旁直接粘贴 Feed 文档；检查循环并区分正常结束和目标未提供。',jf,'Object with start and pages: each entry is {url,next_url} or {url,feed:{…}}',{start:'https://news.example/feed',pages:[{url:'https://news.example/feed',feed:{next_url:'https://news.example/page2',items:[]}},{url:'https://news.example/page2',next_url:'https://news.example/feed'}]},x=>{obj(x);const map=new Map();for(const p of arr(x.pages)){obj(p);const u=url(p.url);if(map.has(u))throw Error('Duplicate page URL.');const inline=Object.hasOwn(p,'feed');if(inline&&Object.hasOwn(p,'next_url'))throw Error('Use either next_url or feed per page, not both.');const source=inline?obj(p.feed):p;map.set(u,Object.hasOwn(source,'next_url')?url(source.next_url):null);}
  let u=url(x.start);const seen=new Set();while(u!==null){if(seen.has(u))return 'Loop after '+seen.size+' supplied page(s): '+u;if(!map.has(u))return 'Missing supplied page: '+u;seen.add(u);u=map.get(u);}return 'Pagination stops after '+seen.size+' supplied page(s).';},'Loop after 2 supplied page(s): https://news.example/feed');
 add('json-feed-author-migration-field-review','JSON Feed author field migration review','JSON Feed 作者字段迁移核对','Find scopes still using the deprecated author and cases where both forms disagree. The 1.1 array takes precedence at the same scope; this is a migration report, not a feed rewrite.','找出仍用旧 author 的层级及新旧同时存在但不一致的情况；同一层级优先 1.1 数组，只报告、不改写。',jf,'Feed JSON, or an excerpt with feed and item author fields',{author:{name:'Old Desk'},authors:[{name:'News Desk'}],items:[{id:'one',author:{name:'Sam'}},{id:'two'}]},x=>{

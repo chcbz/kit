@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../tools/bulk/free-syndication-handoff.js');
+const id='json-feed-attachment-metadata-review';
+const run=value=>globalThis.KitPack.find(t=>t.id===id).run({data:JSON.stringify(value)});
+const good={url:'https://private.example/a.mp3',mime_type:'audio/mpeg'};
+const feed={items:[{}, {attachments:[good,{...good,size_in_bytes:-1}]},{attachments:null},{attachments:[]}]};
+assert.equal(run([good]),'No findings for this check.');
+assert.match(run(feed),/Items: 4.*Attachment entries: 2.*: 2\.\nFindings: 2\.\nItem 2: Attachment 2 byte size.*\nItem 3: attachments must be an array/);
+assert.match(run({items:[{}]}),/No attachments to check/);
+assert.match(run({items:Array(500).fill({attachments:[good]})}),/Attachment entries: 500/);
+assert.throws(()=>run({items:[{attachments:Array(500).fill(null)},{attachments:[good]}]}),/500/);
+assert.throws(()=>run({items:Array(501).fill({})}),/500/);
+assert.match(run({items:[null,{attachments:[null,good]}]}),/Findings: 2/);
+assert.match(run(Array(61).fill(null)),/first 60/);
+console.log('Feed, legacy array, malformed records, limits and truncation passed.');
