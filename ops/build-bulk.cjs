@@ -1125,7 +1125,10 @@ function page(t,theme,category,bundle,runner){
     'merchant-sale-price-window-readback':['Timing looks right but the price still differs?','/tools/merchant-variant-price-parity-readback/#example','Compare feed, landing page and checkout prices'],
     'merchant-availability-ship-day-readback':['Checking more than one product?','/tools/product-feed-enum-audit/#example','Find missing and malformed dates in a CSV'],
     'catalog-gtin-export-preservation-review':['The exported barcode text matches?','/tools/catalog-gtin-check/#example','Check length and checksum independently'],
-    'catalog-gtin-check':['Do different SKUs use equivalent GTIN spellings?','/tools/catalog-gtin-normalized-sharing-review/#example','Compare valid zero-padded keys without editing the file'],
+    'catalog-gtin-check':[
+      ['Do different SKUs use equivalent GTIN spellings?','/tools/catalog-gtin-normalized-sharing-review/#example','Compare valid zero-padded keys without editing the file'],
+      ['Is the barcode already placed in artwork?','/tools/linear-barcode-quiet-zone-proof/#example','Check the printed quiet margins separately']
+    ],
     'catalog-gtin-normalized-sharing-review':['Need to verify whether a specific export changed the original text?','/tools/catalog-gtin-export-preservation-review/#example','Compare an original and exported catalog by exact SKU'],
     'shopify-order-discount-allocation-tieout':['Which values should I copy from the saved order?','/collections/commerce/refund-and-void-credit-handoff.html#shopify-allocation-readback','See the item and shipping allocation example'],
     'discount-stack-audit':['Already have a saved Shopify order instead of coupon rules?','/tools/shopify-order-discount-allocation-tieout/#example','Review actual item and shipping allocations separately'],
@@ -1143,12 +1146,17 @@ function page(t,theme,category,bundle,runner){
     'bundle-build-capacity':['Need to check which stock belongs in the snapshot?','/collections/commerce/inventory-handoff.html#bundle-capacity','Walk through the gift-kit example'],
     'bin-replenishment-moves':['Need to document what moved without changing total stock?','/collections/commerce/inventory-handoff.html','See the inventory handoff example'],
     'pick-wave-totals':['Need to refill a pick face before releasing the wave?','/tools/bin-replenishment-moves/#worked-example','Review eligible reserve and the remaining shortage separately'],
-    'stock-count-variance':['Do two bin differences cancel out?','/collections/commerce/inventory-handoff.html#zero-net','Review the offsetting-count example before approving an adjustment'],
+    'stock-count-variance':[
+      ['Do two bin differences cancel out?','/collections/commerce/inventory-handoff.html#zero-net','Review the offsetting-count example before approving an adjustment'],
+      ['Already posted a referenced import from your adjustment plan?','/tools/stock-import-movement-readback/#example','Review the posted movement references']
+    ],
     'purchase-order-receiving':['Are damaged items missing?','/collections/commerce/inventory-handoff.html#receiving','Work through the receiving discrepancy example'],
-    'lot-expiry-window':['Need to verify the dates with the warehouse team?','/collections/commerce/inventory-handoff.html#lot-expiry','Work through the date-boundary example'],
+    'lot-expiry-window':[
+      ['Need to verify the dates with the warehouse team?','/collections/commerce/inventory-handoff.html#lot-expiry','Work through the date-boundary example'],
+      ['Already allocated a lot to a customer?','/tools/lot-receipt-shelf-days-review/#example','Check days remaining on the planned receipt date']
+    ],
     'booklet-sheet-pairs':['Checking a physical proof?','/collections/print/booklet-proof.html','Follow the 16-page booklet walkthrough'],
     'saddle-stitch-creep-shift-table':['Need to check the page order separately?','/tools/booklet-sheet-pairs/#worked-example','Run the numbered booklet proof'],
-    'catalog-gtin-check':['Is the barcode already placed in artwork?','/tools/linear-barcode-quiet-zone-proof/#example','Check the printed quiet margins separately'],
     'gs1-sscc-label-review':['Reviewing retail codes instead of logistic-unit IDs?','/tools/catalog-gtin-check/#example','Check GTINs separately from SSCCs'],
     'podcast-feed-guid-continuity':['Are the new audio files already published?','/tools/podcast-enclosure-file-readback/#example','Compare the feed’s enclosure fields with the served file'],
     'rss-link-checkpoint-migration-review':['Need to check a podcast reader’s episode identity separately?','/tools/podcast-feed-guid-continuity/#example','Compare GUIDs by known episode, not by link'],
@@ -1161,7 +1169,11 @@ function page(t,theme,category,bundle,runner){
     'iiif-full-canvas-ratio-review':['Does the image service declare output caps?','/tools/iiif-image-output-limit-check/#example','Check maxWidth, maxHeight and maxArea without fetching the image'],
     'iiif-image-output-limit-check':['Need a source region for a clipped edge tile?','/tools/iiif-edge-tile-region-readback/#example','Work out the tile region and output size'],
     'iiif-edge-tile-region-readback':['Need to check the resulting tile against service caps?','/tools/iiif-image-output-limit-check/#example','Compare the tile output with declared limits'],
-    'png-ihdr-sample-depth-readback':['Does an animation frame fit the PNG canvas?','/tools/apng-frame-canvas-containment/#example','Check one APNG frame rectangle'],
+    'png-ihdr-sample-depth-readback':[
+      ['Does an animation frame fit the PNG canvas?','/tools/apng-frame-canvas-containment/#example','Check one APNG frame rectangle'],
+      ['Did the density also change during export?','/tools/png-phys-density-readback/#example','Compare pixel density separately from bit depth'],
+      ["Does the file also contain sBIT?","/tools/png-sbit-channel-range-review/#example","Check significant bits separately from storage depth"]
+    ],
     'apng-frame-canvas-containment':['Does the animation have the intended duration?','/tools/apng-frame-delay-readback/#example','Total the declared frame delays'],
     'apng-frame-delay-readback':['Could a frame extend beyond the default image?','/tools/apng-frame-canvas-containment/#example','Review the frame rectangle separately'],
     'webp-vp8x-canvas-readback':['Is the exported file missing metadata in one reader?','/tools/webp-riff-padding-readback/#example','Check WebP RIFF boundaries and padding separately'],
@@ -1187,7 +1199,6 @@ function page(t,theme,category,bundle,runner){
     'peppol-payable-amount-readback':['Did the issue begin before VAT and prepayments?','/tools/peppol-tax-exclusive-total-readback/#example','Compare the tax-exclusive total first'],
     'peppol-tax-exclusive-total-readback':['Is just one standard rate breakdown off?','/tools/peppol-standard-vat-base-readback/#example','Compare the base for that rate without calculating tax'],
     'peppol-standard-vat-base-readback':['Do the document charges and allowances have a stated reason?','/tools/peppol-document-adjustment-reason-review/#example','Check reason and reason code presence'],
-    'png-ihdr-sample-depth-readback':['Did the density also change during export?','/tools/png-phys-density-readback/#example','Compare pixel density separately from bit depth'],
     'ome-tiff-contiguous-plane-index':['Need to identify the container header before reviewing plane order?','/tools/tiff-first-ifd-header-readback/#example','Read back the first IFD byte offset, not its index'],
     'ogg-opus-granule-position-readback':['Checking silent or missing output channels instead?','/tools/ogg-opus-channel-map-index-review/#example','Check explicit Opus mapping-table indices'],
     'wav-riff-data-extent-review':['Sizes agree but duration or channel geometry still looks wrong?','/tools/wav-pcm-header-consistency/#example','Check plain PCM block alignment and byte rate'],
@@ -1290,7 +1301,10 @@ function page(t,theme,category,bundle,runner){
     'sitemap-lastmod-change-review':['Need to check which sitemap URLs redirect after the release?','/tools/sitemap-redirect-canonical-capture-check/#sitemap-audit-inputs','Compare sitemap entries with saved responses'],
     'soft-404-evidence-check':['Need practice captures or help choosing the right next check?','/collections/commerce/soft-404-after-migration.html#fictional','Download three fictional captures and follow the worked example'],
     'redirect-utm-hop-check':['Not sure whether the requests belong to one chain?','/tools/http-redirect-captured-hop-linkage-review/#example','Compare the redirect Location headers with the following request URLs'],
-    'robots-txt-user-agent-group-check':['Need to see which rule wins for an actual URL?','/tools/googlebot-robots-path-match/#robots-path-inputs','Match a Googlebot path and get the winning rule line'],
+    'robots-txt-user-agent-group-check':[
+      ['Need to see which rule wins for an actual URL?','/tools/googlebot-robots-path-match/#robots-path-inputs','Match a Googlebot path and get the winning rule line'],
+      ['Did the robots.txt file itself return an error?','/tools/google-robots-txt-fetch-status-check/#example','Separate an HTTP fetch failure from crawler rules']
+    ],
     'campaign-tag-coverage':['Tags look right on the original link but vanish at the landing?','/tools/redirect-utm-hop-check/#utm-hop-inputs','Find where a captured redirect drops or rewrites a UTM tag'],
     'zip-dos-modified-time-readback':['Inspecting the archive structure as well as a timestamp?','/tools/zip-eocd-directory-boundary-review/#example','Compare the directory bounds and ZIP comment length'],
     'zip-local-file-data-start-readback':['Checking the central header instead?','/tools/zip-central-entry-span-review/#example','Include its file comment in the byte count'],
@@ -1319,8 +1333,16 @@ function page(t,theme,category,bundle,runner){
     'docx-adjacent-numbering-instance-review':['Check a source boundary before comparing an HTML export.','/collections/print/pdf-text-extraction-proof.html#adjacent-word-lists','Try the two fictional source XML files'],
     'googlebot-crawl-noindex-evidence-check':['Only have response headers or meta, not a successful robots.txt capture?','/tools/google-noindex-header-meta-check/#noindex-inputs','Check the page-level directive on its own'],
     'csv-import-iso-date-readback-review':['Still working with original slash dates?','/tools/csv-bank-date-order-preflight/#example','Check day/month ambiguity before the import'],
-    'pdf-startxref-offset-tieout':['Was the target a compressed cross-reference stream?','/tools/pdf-xref-stream-entry-readback/#example','Decode one decompressed entry using /W'],
-    'pdf-xref-stream-entry-readback':['Checking the length of the whole stream?','/tools/pdf-xref-stream-decoded-length-review/#example','Use the /Index subsections and /W to reconcile the decoded byte budget'],
+    'pdf-startxref-offset-tieout':[
+      ['Was the target a compressed cross-reference stream?','/tools/pdf-xref-stream-entry-readback/#example','Decode one decompressed entry using /W'],
+      ["Does the offset point to a literal xref table?","/tools/pdf-classic-xref-entry-readback/#example","Decode a 20-byte row including its line ending"],
+      ["Does the trailer contain /Prev?","/tools/pdf-prev-xref-chain-review/#example","Trace the earlier xref offsets of an ordinary incremental update"],
+      ["Does the first object contain /Linearized?","/tools/pdf-linearization-dictionary-boundary-review/#example","Check /L and the hint ranges instead of applying the ordinary footer test"]
+    ],
+    'pdf-xref-stream-entry-readback':[
+      ['Checking the length of the whole stream?','/tools/pdf-xref-stream-decoded-length-review/#example','Use the /Index subsections and /W to reconcile the decoded byte budget'],
+      ["Does a type 2 entry name an object stream? Its index is not a byte offset.","/tools/pdf-object-stream-offset-readback/#example","Use the object stream header pairs and /First to find the decoded position"]
+    ],
     'pdf-prev-xref-chain-review':['Working from the latest footer?','/tools/pdf-startxref-offset-tieout/#example','Check the declared start offset before tracing revisions'],
     'pdf-rotated-page-userunit-size':['Comparing trim offsets between two exports?','/tools/pdf-trim-overlay-origin-review/#example','Compare unrotated page-box origins separately'],
     'csv-logical-record-width-review':['Need to locate an offending record in your editor?','/tools/csv-record-physical-line-locator/#example','Translate a record number to its physical lines'],
@@ -1330,7 +1352,10 @@ function page(t,theme,category,bundle,runner){
     'csv-import-header-collision-review':['No name collisions does not mean the columns are in the expected order.','/tools/csvw-positional-header-title-review/#local-header','Compare title aliases by position'],
     'csvw-composite-primary-key-duplicates':['Values that are distinct as strings can collide after integer conversion.','/tools/csv-composite-key-integer-collision/#example','Check original CSV before casting the identifier column'],
     'csv-composite-key-integer-collision':['If the tuples have already been converted, check the actual output separately.','/tools/csvw-composite-primary-key-duplicates/#example','Review duplicate groups in prepared key tuples'],
-    'postgres-copy-csv-null-review':['Is the COPY column order correct before checking values?','/tools/postgres-copy-csv-header-match-review/#example','Compare the first CSV record with the destination column list'],
+    'postgres-copy-csv-null-review':[
+      ['Is the COPY column order correct before checking values?','/tools/postgres-copy-csv-header-match-review/#example','Compare the first CSV record with the destination column list'],
+      ['Does the job also set a DEFAULT marker?','/tools/postgres-copy-csv-default-marker-review/#example','Check which positions actually request a destination default']
+    ],
     'postgres-copy-csv-header-match-review':['The columns match, but loading stops too early?','/tools/postgres-copy-csv-end-marker-review/#example','Check how the server version and input route interpret a standalone marker'],
     'postgres-copy-csv-end-marker-review':['Still need to verify the destination order?','/tools/postgres-copy-csv-header-match-review/#worked-example','Check the header separately from data-stream boundaries'],
     'crm-contact-import-email-overlap-check':['Do the files have malformed or multiline records?','/tools/csv-logical-record-width-review/#example','Check CSV record widths separately'],
@@ -1370,7 +1395,6 @@ function page(t,theme,category,bundle,runner){
     'unicode-utf16-utf8-offset-translate':['Need to preserve complete grapheme clusters in that selection?','/tools/unicode-grapheme-selection-boundary-review/#example','Check selection boundaries'],
     'canonical-host-handoff':['One page has multiple canonical declarations?','/tools/canonical-header-html-conflict-check/#example','Compare canonical HTML and response headers'],
     'google-robots-txt-fetch-status-check':['Fetched a valid file but unsure which crawler rules apply?','/tools/robots-txt-user-agent-group-check/#example','Check how the robots.txt user-agent groups are formed'],
-    'robots-txt-user-agent-group-check':['Did the robots.txt file itself return an error?','/tools/google-robots-txt-fetch-status-check/#example','Separate an HTTP fetch failure from crawler rules'],
     'canonical-header-html-conflict-check':['Search Console reports noindex instead?','/tools/google-noindex-header-meta-check/#noindex-inputs','Check saved noindex directives separately'],
     'google-noindex-header-meta-check':['No noindex rule, but canonical declarations disagree?','/tools/canonical-header-html-conflict-check/#example','Compare canonical declarations in HTML and response headers'],
     'unicode-utf8-invalid-byte-locator':['Valid bytes but unexpected U+FEFF?','/tools/unicode-utf8-signature-decoder-readback/#example','Compare decoder BOM policies'],
@@ -1416,7 +1440,6 @@ function page(t,theme,category,bundle,runner){
     'xlsx-defined-name-scope-review':['Did the same export also change date interpretation?','/tools/xlsx-workbook-date-system-readback/#example','Check the independent workbook epoch declaration'],
     'spreadsheet-print-area-block-coverage':['Do the coordinates look right but the area no longer belongs to the intended worksheet?','/tools/xlsx-defined-name-scope-review/#acme-print-area-example','Compare the saved print-area scope'],
     'json-schema-uniqueitems-equality-review':['Need to confirm the pasted object members are unique first?','/tools/json-i-json-duplicate-member-review/#example','Find repeated object names separately from equal array values'],
-    'postgres-copy-csv-null-review':['Does the job also set a DEFAULT marker?','/tools/postgres-copy-csv-default-marker-review/#example','Check which positions actually request a destination default'],
     'postgres-copy-csv-default-marker-review':['Need to check which column receives each CSV field?','/tools/postgres-copy-csv-header-match-review/#worked-example','Confirm the COPY column order first'],
     'postgres-copy-writer-column-order-review':['Have an actual header record instead of the writer mapping?','/tools/postgres-copy-csv-header-match-review/#worked-example','Check the CSV header separately with HEADER MATCH'],
     'postgres-varchar-character-fit-review':['Is the rejected destination column numeric instead?','/tools/postgres-numeric-scale-fit-preview/#example','Preview decimal rounding and overflow'],
@@ -1480,11 +1503,9 @@ function page(t,theme,category,bundle,runner){
     'parcel-billable-weight':['Already have the final carrier invoice?','/tools/parcel-billed-weight-variance-review/#example','Compare invoiced and expected billable weights'],
     'split-shipment-tracking-readback':['Need to check quantities still open?','/tools/order-shipment-balance/#example','Reconcile ordered and shipped units separately'],
     'parcel-billed-weight-variance-review':['Still estimating billable weight?','/tools/parcel-billable-weight/#worked-example','Check your carrier rounding assumptions first'],
-    'stock-count-variance':['Already posted a referenced import from your adjustment plan?','/tools/stock-import-movement-readback/#example','Review the posted movement references'],
     'shopify-inventory-level-page-handoff':['Checking quantities within a page rather than the cursor handoff?','/tools/shopify-on-hand-inventory-state-tieout/#example','Compare inventory state arithmetic for one page'],
     'shopify-inventory-change-from-quantity-review':['Investigating the on-hand quantity itself?','/tools/shopify-on-hand-inventory-state-tieout/#example','Compare the states per location'],
     'shopify-on-hand-inventory-state-tieout':['Checking a physical count rather than API state arithmetic?','/tools/stock-count-variance/#example','Compare the physical and system counts separately'],
-    'lot-expiry-window':['Already allocated a lot to a customer?','/tools/lot-receipt-shelf-days-review/#example','Check days remaining on the planned receipt date'],
     'listing-image-slot-gaps':['Already checked the gallery order?','/tools/shopify-variant-image-readback/#example','Check per-variant image assignments separately'],
     'catalog-price-direction':['Checking market-specific fixed prices after import?','/tools/shopify-catalog-fixed-price-readback/#example','Compare the approved and exported prices'],
     'shopify-market-publication-capture-review':['Need the exact read-only query and its limits?','/collections/commerce/variant-media-and-catalog-prices.html#market-publication','See which GraphQL fields to capture'],
@@ -1509,6 +1530,14 @@ function page(t,theme,category,bundle,runner){
     'month-end-receipt-reply-control':['Worksheet reconciles but payments are still open?','/receipt-gap-review/workflow-invite.html#partial-reply-message','Draft a second request that asks only for the missing evidence'],
     'receipt-installment-allocation-cap':['Need to verify the supported plus open amounts for every payment?','/tools/month-end-receipt-reply-control/','Check the completed bank-side worksheet separately'],
     'bank-confirmed-ledger-split-check':['What if the ledger links are not confirmed yet?','/receipt-gap-review/workflow-invite.html#bank-versus-ledger','Keep unmatched bank and ledger rows separate'],
+    'pdf-xref-stream-decoded-length-review':["Cross-reference streams were introduced in PDF 1.5. Does the file header say 1.4?","/tools/pdf-header-catalog-version-readback/#example","Compare the header with the Catalog /Version before drawing conclusions"],
+    'png-critical-chunk-order-review':[
+      ["Do you have hex bytes rather than a list of chunk names?","/tools/png-chunk-byte-span-walk/#example","Walk the chunk lengths from the PNG signature"],
+      ["Is an unfamiliar chunk critical or ancillary?","/tools/png-chunk-type-property-bits/#example","Read the case bits in its four-letter name"]
+    ],
+    'png-indexed-background-index-review':["Not sure how many palette entries exist?","/tools/png-plte-entry-capacity-review/#example","Compare the PLTE byte count with the indexed bit depth"],
+    'png-plte-entry-capacity-review':["Does the palette limit seem too small?","/tools/png-ihdr-sample-depth-readback/#example","Check the IHDR color type and bit depth together"],
+    'png-color-chunk-precedence-preview':["Does the receiver use cHRM?","/tools/png-chrm-chromaticity-readback/#example","Convert the white point and primary coordinates to decimal pairs"],
   }[t.id];
   const bboxManual=t.id==='geojson-antimeridian-bbox-readback'?`<section id="manual-bbox-example" aria-labelledby="manual-bbox-title"><h2 id="manual-bbox-title">Read the 5° example without JavaScript</h2>
 <p>Use <code>[177,-20,-178,-16]</code> in west, south, east, north order. East is less than west, so keep the two longitude ranges: 177° to 180° and −180° to −178°. The width is 3° + 2° = 5°, not 355°. Latitude must be between −20° and −16°, inclusive.</p>
@@ -1579,7 +1608,11 @@ print(len(ids))</code></pre>
     'client-selects-reconcile':'<section id="proof-positions"><h2>Did the client send page and row numbers?</h2><p><a href="/tools/proof-contact-sheet-index/">Look up the selected filenames by proof sheet position</a> before comparing lists. Use the same identifier on both sides. If the contract also specifies an uninterrupted numbered range, <a href="/tools/delivery-serial-audit/">check for skipped or repeated serials</a> separately.</p></section>',
     'delivery-serial-audit':'<section id="selection-versus-range"><h2>When are gaps intentional?</h2><p>If a buyer picked photos 101 and 104, missing 102 and 103 is not an error. <a href="/tools/client-selects-reconcile/">Compare the exact client selections instead</a>. For a complete gallery, <a href="/tools/photo-gallery-upload-window/">estimate upload time from the final file count</a>.</p></section>',
   }[t.id]||'';
-  const nextStep=proofGuide+freshnessGuide+bboxManual+(related?`<p>${e(related[0])} <a href="${e(related[1])}">${e(related[2])}</a>.</p>`:'')+(gtin?'<p>Need to know whether the export changed the barcode? <a href="/tools/catalog-gtin-export-preservation-review/#example">Compare source and exported barcode text by exact SKU</a>. A feed says identifier_exists is false? <a href="/tools/merchant-identifier-exists-readback/#example">Compare the flag with the source identifiers</a>.</p>':'')
+  // Some checks branch: preserve all applicable paths rather than overwriting a key.
+  const steps=!related?[]:Array.isArray(related[0])?related:[related];
+  const relatedHTML=steps.map(([question,href,label])=>
+    `<p>${e(question)} <a href="${e(href)}">${e(label)}</a>.</p>`).join('');
+  const nextStep=proofGuide+freshnessGuide+bboxManual+relatedHTML+(gtin?'<p>Need to know whether the export changed the barcode? <a href="/tools/catalog-gtin-export-preservation-review/#example">Compare source and exported barcode text by exact SKU</a>. A feed says identifier_exists is false? <a href="/tools/merchant-identifier-exists-readback/#example">Compare the flag with the source identifiers</a>.</p>':'')
     +(t.id==='geojson-antimeridian-bbox-readback'?'<p>Does Turf reject a point after you add a wrapped bbox? <a href="/collections/print/map-delivery-coordinate-readback.html#turf-wrapped-bbox-shortcut">Compare Turf results with and without a wrapped bbox</a>.</p>':'')
     +(t.id==='parquet-row-group-count-tieout'?'<section id="empty-row-groups" aria-labelledby="empty-row-groups-title"><h2 id="empty-row-groups-title">Zero rows: zero groups or one empty group?</h2><p>Both files can declare <code>num_rows=0</code>. Type <code>[]</code> only if the footer metadata explicitly reports zero row groups. If it reports one row group with zero rows, enter <code>0</code> on one line. A blank field means you have not supplied the counts.</p><p><button type="button" data-kit-demo="zeroGroups" disabled>Run DuckDB: zero groups</button> <button type="button" data-kit-demo="oneEmptyGroup" disabled>Run PyArrow: one empty group</button></p><p><a href="/collections/commerce/parquet-empty-row-groups.zip" download>Download both empty Parquet files and the reproduction script (ZIP)</a>. Extract them together. In DuckDB, run this query once per file, replacing <code>zero-groups.parquet</code> with <code>one-empty-group.parquet</code> for the second run.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>SELECT num_rows, num_row_groups\nFROM parquet_file_metadata(\'zero-groups.parquet\');</code></pre><p>DuckDB 1.4.3 wrote zero groups. PyArrow 21.0.0 wrote one empty group. Both readers report zero rows for either file. Enter <code>0</code> as the file count above; run first with <code>[]</code> and then with <code>0</code> as the group counts. The sums agree both times, but the number of groups changes. These are specific writer examples, not a way to identify an unknown writer.</p><p><a href="/collections/commerce/parquet-empty-row-groups.py" download>Download the fictional DuckDB and PyArrow control (Python)</a>. It writes two temporary files and reads their metadata with both readers. The tool compares supplied counts; it does not verify file readability or inspect partitions.</p></section>':'');
   const receivingHelp=receiving?'<p class="muted">Use whole units in the same unit of measure for ordered, good and damaged. Spreadsheet values such as 20.00 are fine; enter an explicit 0 if nothing was received. Data row 1 is the first record after the header; blank lines are skipped.</p><p><a href="fictional-po-receiving-example.csv" download>Download the four-line fictional receiving CSV</a> to try opening a file before using your own receiving data. The blank template above is for live data.</p><section id="receiving-surplus"><h2>Can a delivery be over quantity but short on good units?</h2><p>Two lines each have 10 ordered and 12 received. A has 9 good and 3 damaged. B has 10 good and 2 damaged. Both have 2 extra, but only A is short by one usable unit.</p><button type="button" data-kit-demo="overReceived" disabled>Compare the two fictional PO lines</button> <a href="fictional-po-surplus.csv" download>Download the example CSV</a><p>Compare the exceptions export (A and B) with the good-unit shortfall export (A only). Check pending shipments before treating the difference as a final shortage.</p></section>':'';
