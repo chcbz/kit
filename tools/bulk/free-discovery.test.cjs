@@ -964,6 +964,17 @@ test('CBOR sequence walk separates missing break, map key-value pairs and wrong 
   assert.throws(()=>run(k,{data:'7F 41 61 FF'}),/wrong or indefinite string chunk type/);
   assert.throws(()=>run(k,{data:'7F 61 C3 61 A9 FF'}),/invalid UTF-8/);
 });
+test('CBOR text chunk errors identify sequence starts, not the first byte of a valid prefix',()=>{
+  const id='cbor-indefinite-string-chunk-readback',check=data=>run(id,{data});
+  assert.throws(()=>check('7F 61 C3 61 A9 FF'),/Byte 2: invalid UTF-8.*Chunk 1 payload \[2, 3\)/);
+  assert.throws(()=>check('7F 60 64 41 C3 A9 E2 FF'),/Byte 6: invalid UTF-8.*Chunk 2 payload \[3, 7\)/);
+  assert.throws(()=>check('7F 66 EF BB BF E2 28 A1 FF'),/Byte 5: invalid UTF-8/);
+  assert.throws(()=>check('7F 67 F0 9F 98 80 ED A0 80 FF'),/Byte 6: invalid UTF-8/);
+  assert.match(check('7F 62 C3 A9 FF'),/1 text string chunk\. Payload total: 2 bytes. Break at 4/);
+  assert.match(check('5F 41 C3 41 A9 FF'),/2 byte string chunks/);
+  assert.equal(tools.get(id).isFictionalRun({data:'7f62c3a9ff'}),true);
+  assert.equal(tools.get(id).isFictionalRun({data:'7f6141ff'}),false);
+});
 test('CBOR deterministic byte sort differs from length-first and duplicate comparison',()=>{
   const p='cbor-deterministic-map-key-byte-order-review',d='cbor-map-simple-key-duplicate-review';
   assert.match(run(p,{data:'A2 18 64 00 20 00'}),/Non-increasing neighbors: 0/);

@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why splitting é between two CBOR text chunks fails</title>
+      <link>https://kit.chcbz.net/tools/cbor-indefinite-string-chunk-readback/#worked-example</link>
+      <guid>https://kit.chcbz.net/tools/cbor-indefinite-string-chunk-readback/#worked-example</guid>
+      <pubDate>Tue, 15 Dec 2026 18:54:10 GMT</pubDate>
+      <description>Compare three hex examples carrying C3 A9. See which text chunk fails, where the invalid sequence starts and why the binary form has no UTF-8 requirement.</description>
+    </item>
+    <item>
       <title>EPUBCheck RSC-001: the chapter exists, but one letter changed</title>
       <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</link>
       <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</guid>

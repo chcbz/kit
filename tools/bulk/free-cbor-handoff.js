@@ -13,7 +13,17 @@ function err(i,msg){throw Error('Byte '+i+': '+msg+'.');}
 function u8(b,i,o){
  try{return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b.subarray(i,o));}catch(_){err(i,'invalid UTF-8 in text string');}
 }
-function item(b,i=0,d=0){
+// Only rescan a failed chunk. Each emitted scalar completes a valid prefix.
+function invalidStart(b,start,end){
+ const decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+ let next=start;
+ for(let i=start;i<end;i++){
+  try{if(decoder.decode(b.subarray(i,i+1),{stream:true}))next=i+1;}
+  catch(_){return next;}
+ }
+ return next; // The original fatal decode rejected an incomplete suffix.
+}
+function item(b,i=0,d=0,chunk=0){
  if(d>=48)err(i,'nesting exceeds 48 levels');
  if(i>=b.length)err(i,'expected a complete CBOR item');
  const h=b[i],m=h>>>5,ai=h&31,ind=ai===31;let p=i+1,u=BigInt(ai),w=0;
@@ -25,9 +35,15 @@ function item(b,i=0,d=0){
  const child=()=>{const x=item(b,p,d+1);p=x.end;return x;};
  if(m===2||m===3){
   if(ind){
-   while(b[p]!==255){if(p>=b.length)err(p,'missing string break');const h=b[p];if(h>>>5!==m||(h&31)===31)err(p,'wrong or indefinite string chunk type');n.parts.push(child());}
+   while(b[p]!==255){if(p>=b.length)err(p,'missing string break');const h=b[p];if(h>>>5!==m||(h&31)===31)err(p,'wrong or indefinite string chunk type');const part=item(b,p,d+1,n.parts.length+1);n.parts.push(part);p=part.end;}
    p++;
-  }else{if(u>BigInt(b.length-p))err(p,'truncated string payload');p+=Number(u);if(m===3)n.text=u8(b,n.start,p);}
+  }else{if(u>BigInt(b.length-p))err(p,'truncated string payload');p+=Number(u);if(m===3){
+    try{n.text=u8(b,n.start,p);}
+    catch(e){
+     if(!chunk)throw e;
+     err(invalidStart(b,n.start,p),'invalid UTF-8 in text string. Chunk '+chunk+' payload ['+n.start+', '+p+'). Each text chunk must contain complete UTF-8');
+    }
+   }}
  }else if(m===4||m===5){
   if(ind){
    while(b[p]!==255){if(p>=b.length)err(p,'missing container break');n.parts.push(child());if(m===5)n.parts.push(child());}p++;
@@ -91,9 +107,10 @@ globalThis.KitPack=[
  {id:'cbor-indefinite-string-chunk-readback',title:'CBOR indefinite string chunk readback',zh:'CBOR 不定长字符串分块核对',
   desc:'Inspect one indefinite string’s chunk boundaries, payload total, and break position. Each chunk must be definite and of the right type; each text chunk must be complete UTF-8.',zhDesc:'核对一个不定长字符串的分块、载荷总长和 break 位置。各块必须定长且类型一致，文本块须分别是完整 UTF-8。',evidence:[r+'#section-3.2.3'],
   fields:[f('data','One indefinite string in hex','7F 61 41 62 C3 A9 FF')],
+  isFictionalRun({data}){return ['7F614162C3A9FF','7F62C3A9FF','5F41C341A9FF'].includes(String(data).replace(/\s/g,'').toUpperCase());},
   run({data}){const b=bytes(data),n=exact(b);if(![2,3].includes(n.m)||n.ai!==31)throw Error('Supply one indefinite-length byte or text string.');
    const a=payload(b,n),out=n.parts.slice(0,30).map((c,i)=>'Chunk '+(i+1)+': ['+c.start+', '+c.end+').');
-   return n.parts.length+' '+type[n.m]+' chunks. Payload total: '+a.length+' bytes. Break at '+(n.end-1)+'.'+(out.length?'\n'+out.join('\n'):'')+(out.length<n.parts.length?'\nOnly the first 30 chunks are shown.':'');},
+   return n.parts.length+' '+type[n.m]+(n.parts.length===1?' chunk':' chunks')+'. Payload total: '+a.length+' bytes. Break at '+(n.end-1)+'.'+(out.length?'\n'+out.join('\n'):'')+(out.length<n.parts.length?'\nOnly the first 30 chunks are shown.':'');},
   expected:'2 text string chunks. Payload total: 3 bytes. Break at 6.\nChunk 1: [2, 3).\nChunk 2: [4, 6).'},
  {id:'cbor-deterministic-map-key-byte-order-review',title:'CBOR deterministic map key byte order review',zh:'CBOR 确定性映射键字节排序核对',
   desc:'Compare actual encoded keys in one definite map using RFC 8949 core lexicographic byte order. Does not check preferred widths or normalize encodings; this is not the legacy length-first order.',zhDesc:'按 RFC 8949 Core 的字节字典序核对一个定长映射的实际编码键；不检查键最短编码或规范化，也不采用旧的长度优先顺序。',evidence:[r+'#section-4.2.1'],
