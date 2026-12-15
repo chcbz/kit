@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Did one HEIC export leave out a photo?</title>
+      <link>https://kit.chcbz.net/tools/heic-still-item-export-count-review/</link>
+      <guid>https://kit.chcbz.net/tools/heic-still-item-export-count-review/</guid>
+      <pubDate>Tue, 15 Dec 2026 04:54:25 GMT</pubDate>
+      <category>Photography</category>
+      <description>The public libheif example has two standalone candidates, even though its primary ID is 20004. Compare a single JPEG with two exports, then add a third. Learn what the count can flag and why it cannot prove a stereo pair or identify a missing image.</description>
+    </item>
+    <item>
       <title>Why can SQLite insert seven rows but reject four?</title>
       <link>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</link>
       <guid>https://kit.chcbz.net/tools/sqlite-bind-parameter-batch-plan/#sqlite-variable-limit</guid>

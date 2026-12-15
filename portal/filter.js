@@ -209,6 +209,10 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=160&&/\bhei[cf]\b/.test(q)&&
+     (/\b(?:how many (?:photos|images)|multiple (?:images|photos)|missing second (?:image|photo)|exported only one (?:photo|image))\b/.test(q)||
+      /多图导出|第二张(?:图片|照片)丢失/.test(q)))
+   return 'tools/heic-still-item-export-count-review';
   if(q.length<=200&&(
      /\bcolumn name mismatch in header line\b/.test(q)||
      (/\b(?:postgres(?:ql)?|copy)\b/.test(q)&&
