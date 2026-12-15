@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>EPUBCheck RSC-001: the chapter exists, but one letter changed</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</guid>
+      <pubDate>Tue, 15 Dec 2026 18:01:03 GMT</pubDate>
+      <description>Compare two 1,995-byte books with identical contents. Changing the case of a ZIP entry triggers a missing file error. Trace the path from manifest item 2 and verify the repair with EPUBCheck.</description>
+      <category>Digital publishing</category>
+    </item>
+    <item>
       <title>PostgreSQL setval: when the next value is 2, 9 or an error</title>
       <link>https://kit.chcbz.net/tools/postgres-sequence-setval-next-preview/</link>
       <guid>https://kit.chcbz.net/tools/postgres-sequence-setval-next-preview/</guid>

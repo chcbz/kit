@@ -1110,6 +1110,7 @@ function manifestMemberCode(path,href,base,hasMember,foldedNames){
   if(hasMember(resolved))return '';
   return foldedNames?.has(asciiLowerPath(resolved))?'case_mismatch':'missing_member';
 }
+const orchardOpf="<package xmlns=\"http://www.idpf.org/2007/opf\" version=\"3.0\" unique-identifier=\"book-id\">\n<metadata xmlns:dc=\"http://purl.org/dc/elements/1.1/\">\n<dc:identifier id=\"book-id\">urn:uuid:879b3840-03a3-4ead-bc6e-a32028bc1434</dc:identifier>\n<dc:title>The Orchard</dc:title><dc:language>en</dc:language>\n<meta property=\"dcterms:modified\">2026-12-14T10:00:00Z</meta>\n</metadata>\n<manifest>\n<item id=\"toc\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>\n<item id=\"chapter\" href=\"chapter.xhtml\" media-type=\"application/xhtml+xml\"/>\n</manifest>\n<spine><itemref idref=\"chapter\"/></spine></package>";
 const manifestMemberSample=JSON.stringify({codes:['','','missing_member','unchecked_href'],example:true});
 function manifestMemberCapture(capture){
   let val;
@@ -1264,7 +1265,9 @@ globalThis.KitPack=[
      const codes=items.map(item=>manifestMemberCode(archive.path,item.getAttribute('href'),
        [item,item.parentElement,root].some(e=>e.hasAttributeNS(xmlNS,'base')),archive.hasMember,foldedNames));
      const bundled=data.byteLength===manifestMemberFixture.length&&new TextDecoder().decode(data)===manifestMemberFixture;
-     return JSON.stringify({codes,example:bundled&&(codes.join(',')===',,missing_member,unchecked_href'||codes.join(',')===',,,unchecked_href'||codes.join(',')===',case_mismatch,,unchecked_href')});
+     const orchard=data.byteLength===orchardOpf.length&&new TextDecoder().decode(data)===orchardOpf&&
+       [',case_mismatch',','].includes(codes.join(','));
+     return JSON.stringify({codes,example:orchard||bundled&&(codes.join(',')===',,missing_member,unchecked_href'||codes.join(',')===',,,unchecked_href'||codes.join(',')===',case_mismatch,,unchecked_href')});
    },
    isFictionalRun({capture}){try{return manifestMemberCapture(capture).example===true;}catch{return false;}},
    run({capture}){
