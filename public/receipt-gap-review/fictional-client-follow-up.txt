@@ -28,3 +28,9 @@ approved client channel and replace the examples with verified facts. If the
 client cannot distinguish two documents by date alone, supply the minimum
 additional reference needed, not a full ledger.
 Keep source row numbers in the bookkeeper's exception list, not in this message.
+
+Bookkeeper only — remove these links with the editor note.
+Copy a blank question when two receipts match the amount:
+https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#ambiguous-receipt-email
+Follow up on the unsupported portion only:
+https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#partial-receipt-email

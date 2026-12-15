@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>How to ask for the missing part of a receipt without requesting it twice</title>
+      <link>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#partial-receipt-email</link>
+      <guid>https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#partial-receipt-email</guid>
+      <description>A client documents US$59 of a US$148 payment. Copy a follow-up that asks only about the US$89 still open. If you already have two receipts for the same amount, use the separate matching question instead.</description>
+      <category>Bookkeeping</category>
+    </item>
+    <item>
       <title>Both exports total 266.90. Why do two payments still disagree?</title>
       <link>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</link>
       <guid>https://kit.chcbz.net/tools/bank-confirmed-ledger-split-check/</guid>

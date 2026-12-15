@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=receipt-filter1"></script>
-  <script defer src="copy-single-receipt-request.js"></script>
+  <script defer src="copy-single-receipt-request.js?v=915f24965f28"></script>
 </head>
 <body>
 <main data-kit-id="receipt-gap-workflow">
@@ -29,6 +29,7 @@
       <p class="kicker">For bookkeepers · Open invitation</p>
       <h1>Missing Receipt Request Template for Month-End Close</h1>
       <p>Already know which posted payment needs a receipt? Use the free message below to ask one specific question. You don’t need a separate receipt index to send a request for a known payment. If you are not yet sure the payment itself is in scope, <a href="#close-exception-route">check which problem you need to resolve first</a>.</p>
+      <p>Already have documents? <a href="#ambiguous-receipt-email">Ask which receipt matches</a> or <a href="#partial-receipt-email">follow up on the remaining amount</a>.</p>
       <p id="blank-client-request"><a class="cta" href="client-receipt-request-template.txt" download>Download the blank client message (TXT)</a></p>
       <h2>What to write when a client receipt is missing</h2>
       <div id="single-receipt-request">
@@ -50,6 +51,14 @@
       </ol>
       <p><a href="sample-exceptions.csv" download>Download the fictional example</a> or <a href="receipt-review-worksheet.csv" download>try the blank worksheet</a>. Neither requires a login or an upload.</p>
       <p>To trace the example yourself, download its <a href="example-bank-payments.csv" download>three bank payments</a> and <a href="example-receipt-index.csv" download>four receipt entries</a>. The first columns refer to row numbers from larger fictional exports. Notice that receipt row 7 predates December and that rows 16 and 17 add to US$148.00. Neither a plausible date nor an exact sum proves what the payment covered.</p>
+      <h3 id="ambiguous-receipt-email">How do I ask which of two receipts matches a payment?</h3>
+      <div id="ambiguous-receipt-request">
+        <p data-subject><strong>Subject:</strong> Which receipt matches the [payment date] payment to [merchant]?</p>
+        <blockquote>
+          <p>Hi [client name], I have two receipts for [currency and amount], dated [first receipt date] and [second receipt date]. Which one, if either, matches the payment to [merchant] on [payment date]? Please reply through [our secure channel]. No need to resend either receipt. Thanks, [your name].</p>
+        </blockquote>
+      </div>
+      <p><button id="copy-ambiguous-receipt-request" type="button" hidden>Copy the two-receipt question</button> <span id="copy-ambiguous-receipt-status" role="status"></span></p>
       <p><a href="fictional-client-follow-up.txt" download>Download the editable client follow-up (plain text)</a>. Both files use the same date, description and amount. Keep the source row numbers in your internal CSV, not in the message. Replace the fictional details and use your usual secure channel for any documents.</p>
       <p>The free message is for a known payment. The separate US$29 review is for a batch: it needs a bank CSV and an independent receipt or invoice index. Already have both exports for a real close? <a href="./?via=kit-receipt-guide#interest">See the US$29 scope and answer without uploading your files</a>.</p>
     </section>
@@ -150,6 +159,14 @@
       <p><a href="reply-review-worksheet.csv" download>Download the blank reply worksheet (CSV)</a> for your own close. On each bank row, keep potential and supported receipt references in separate columns. Record only the evidenced amount as supported; if there is no evidence yet, use zero supported and keep the entire debit open. Keep the worksheet with your private records; do not send it to Kit.</p>
       <h3 id="partial-reply-message">Send a second request for only what is still open</h3>
       <p>Keep the worksheet private. Use the original payment date, payee and amount so the client can recognize the payment, then state exactly what is missing. For the US$148.00 payment, acknowledge the US$59.00 document and ask only what the remaining US$89.00 covers. Leave the fully supported US$84.10 payment out of the request. If a row still needs classification, ask the bookkeeper first.</p>
+      <h3 id="partial-receipt-email">How do I follow up when a receipt covers only part of a payment?</h3>
+      <div id="partial-receipt-request">
+        <p data-subject><strong>Subject:</strong> One remaining question about [merchant] — [month] close</p>
+        <blockquote>
+          <p>Hi [client name], thanks for the receipt covering [supported amount] of the [currency and total] payment to [merchant] on [date]. Could you send a receipt or payment reference for the remaining [open amount] through [our secure channel]? No need to resend the first document. Thanks, [your name].</p>
+        </blockquote>
+      </div>
+      <p><button id="copy-partial-receipt-request" type="button" hidden>Copy the partial-payment follow-up</button> <span id="copy-partial-receipt-status" role="status"></span></p>
       <p><a href="fictional-second-receipt-request.txt" download>Download the two-question fictional message (TXT)</a> or <a href="second-receipt-request-template.txt" download>start with the blank message (TXT)</a>. Review and send it through your usual secure channel. No worksheet or bank statement needs to be attached.</p>
     </section>
     <section id="reply-control" aria-labelledby="reply-control-title">
