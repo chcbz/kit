@@ -525,7 +525,7 @@ function positioned(v,offset,alignment){
   const a=v.split(',');
   return a.length<=2&&offset(a[0])&&(a.length===1||alignment.includes(a[1]));
 }
-function cueSettings(raw){
+function cueSettings(raw,line,rows){
   if(typeof raw!=='string'||!raw.trim()||raw.length>4000||/[\r\n]/.test(raw)||raw.includes('-->'))throw Error('Paste only the cue settings after the end timestamp, on one line.');
   const rules={
     vertical:v=>['rl','lr'].includes(v),
@@ -536,19 +536,46 @@ function cueSettings(raw){
     region:v=>Boolean(v)&&!/[\t\n\f\r ]/.test(v)
   };
   const parts=raw.replace(/^[ \t]+|[ \t]+$/g,'').split(/[ \t]+/),seen=new Set(),valid=new Set(),issues=[];
+  function flag(index,code,message){
+    rows.push([line,index,code]);
+    issues.push((line?'Line '+line+': ':'')+(index?'Setting '+index+': ':'')+message);
+  }
   for(const [i,part] of parts.entries()){
-    const m=/^([^:]+):(.+)$/u.exec(part),where='Setting '+(i+1)+': ';
-    if(!m){issues.push(where+'expected a name:value pair.');continue;}
+    const m=/^([^:]+):(.+)$/u.exec(part);
+    if(!m){flag(i+1,'missing_pair','expected a name:value pair.');continue;}
     const [,name,v]=m;
-    if(!Object.hasOwn(rules,name)){issues.push(where+'unknown cue setting name.');continue;}
-    if(seen.has(name))issues.push(where+'duplicate '+name+' setting.');
+    if(!Object.hasOwn(rules,name)){flag(i+1,'unknown_name','unknown cue setting name.');continue;}
+    if(seen.has(name))flag(i+1,'duplicate_'+name,'duplicate '+name+' setting.');
     seen.add(name);
-    if(!rules[name](v))issues.push(where+'invalid '+name+' value.');
+    if(!rules[name](v))flag(i+1,'invalid_'+name,'invalid '+name+' value.');
     else valid.add(name);
   }
   const override=['vertical','line','size'].filter(k=>valid.has(k));
-  if(valid.has('region')&&override.length)issues.push('Region association is suppressed by valid '+override.join(', ')+' setting(s).');
-  return 'Settings: '+parts.length+'. Findings: '+issues.length+'.'+(issues.length?'\n'+issues.slice(0,60).join('\n')+(issues.length>60?'\nOnly the first 60 findings are shown.':''):'');
+  if(valid.has('region')&&override.length)
+    flag('','region_suppressed','Region association is suppressed by valid '+override.join(', ')+' setting(s).');
+  return {count:parts.length,issues};
+}
+const suppressedRegion=regionRefFixed.replace('region:lower','region:lower line:75%');
+const layoutSamples=[regionRefFixture,regionRefFixed,suppressedRegion];
+function layoutReport(raw,file=false){
+  const rows=[],messages=[];
+  let count=0,cues=0;
+  function inspect(text,line){
+    const result=cueSettings(text,line,rows);
+    count+=result.count;
+    if(messages.length<60)messages.push(...result.issues.slice(0,60-messages.length));
+  }
+  if(file||/^\uFEFF?WEBVTT(?:[ \t\r\n]|$)/.test(raw)){
+    cues=scanCues(raw,record=>{
+      if(!record.settings.length)return;
+      const text=record.settings.join(' ');
+      if(text.length>4000||text.includes('-->'))throw Error('Check timing line '+record.line+': use up to 4,000 setting characters and one timing arrow.');
+      inspect(text,record.line);
+    },{inspectSettings:true});
+  }else inspect(raw,'');
+  const summary=(cues?'Cues: '+cues+'. ':'')+'Settings: '+count+'. Findings: '+rows.length+'.';
+  if(rows.length>60)messages.push('Only the first 60 findings are shown.');
+  return {rows,text:[summary,...messages].join('\n')};
 }
 globalThis.KitPack=[
   {id:'hls-webvtt-adjacent-segment-duplicate-review',title:'HLS WebVTT adjacent segment duplicate review',zh:'HLS WebVTT 相邻分片重复字幕复核',
@@ -694,11 +721,17 @@ globalThis.KitPack=[
    reviewCsv({source}){return ['timing_line,payload_line,issue',...payloadArrows(source).hits.map(row=>row.join(','))].join('\r\n')+'\r\n';},
    expected:'Cue blocks scanned: 2. Payload lines with a raw arrow: 1.\nLine 4 (preceding block timing line 3): raw arrow inside the block; confirm it belongs to cue text before escaping it.'},
   {id:'webvtt-cue-layout-setting-review',title:'WebVTT cue layout setting review',zh:'WebVTT 字幕位置和区域设置核对',
-   desc:'Check the layout settings after one cue’s end timestamp for duplicate names, invalid percentages or alignments, and explicit settings that suppress its region. This is an authoring check, not a rendering preview or a region definition lookup.',
-   zhDesc:'核对一个字幕结束时间后的布局设置：重复字段、无效百分比或对齐，以及阻止使用区域的参数。不模拟渲染或查找区域定义。',
+   desc:'Check a WebVTT file or one set of cue settings for duplicates, invalid percentages or alignments, and settings that override a region. This is an authoring check, not a rendering preview or a region definition lookup.',
+   zhDesc:'核对整份 WebVTT 文件或单条字幕的布局设置：重复字段、无效百分比或对齐，以及阻止使用区域的参数。不模拟渲染或查找区域定义。',
    evidence:[vtt+'#webvtt-cue-settings-list',vtt+'#webvtt-cue-setting'],
-   fields:[f('settings','Settings only (after the end timestamp)','region:lower line:75% position:110%,center line:80%','area')],
-   run({settings}){return cueSettings(settings);},
+   fields:[f('settings','Complete WebVTT track or settings after one end timestamp','region:lower line:75% position:110%,center line:80%','area')],
+   suppressedRegion,regionControl:regionRefFixed,discardPriorOnFile:true,
+   validateVttFile(text){layoutReport(text,true);},
+   isFictionalRun({settings}){return layoutSamples.includes(String(settings??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
+   run({settings}){return layoutReport(settings).text;},
+   reviewCsv({settings}){
+     return ['timing_line,setting_index,issue',...layoutReport(settings).rows.map(r=>r.join(','))].join('\r\n')+'\r\n';
+   },
    expected:'Settings: 4. Findings: 3.\nSetting 3: invalid position value.\nSetting 4: duplicate line setting.\nRegion association is suppressed by valid line setting(s).'},
   {id:'webvtt-region-reference-review',title:'WebVTT REGION reference check',zh:'WebVTT 字幕区域引用核对',
    desc:'Check one WebVTT track for missing, ambiguous or late REGION definitions. Match exact IDs across blocks and cue timing lines. Does not validate other layout settings or show player placement.',
@@ -706,7 +739,7 @@ globalThis.KitPack=[
    evidence:[vtt+'#collect-webvtt-region-settings',vtt+'#webvtt-region-identifier-setting','https://github.com/yama6a/subtitle-toolbox-php/issues/452','https://github.com/asticode/go-astisub/issues/165'],
    fields:[f('source','Complete WebVTT document',regionRefFixture,'area')],
    repairedFixture:regionRefFixed,validateVttFile:regionRefs,discardPriorOnFile:true,offlineInvalid:{key:'source',value:'not a VTT'},
-   isFictionalRun({source}){return [regionRefFixture,regionRefFixed].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
+   isFictionalRun({source}){return layoutSamples.includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
    run({source}){
      const {cues,refs,hits}=regionRefs(source);
      return ['Cue blocks: '+cues+'. With region settings: '+refs+'. Findings: '+hits.length+'.',

@@ -2715,7 +2715,7 @@
     "field": "settings",
     "sample": "region:lower line:75% position:110%,center line:80%",
     "steps": [
-      "Copy the settings from one cue in their original order, leaving out the timing values and the caption text.",
+      "Open a complete WebVTT file, or copy only the settings after one end timestamp in their original order.",
       "Trace each finding back to its setting and check the intended layout in a player before handing off the track."
     ]
   },
