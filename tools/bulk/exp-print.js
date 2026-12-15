@@ -9,6 +9,9 @@ globalThis.KitPack=(()=>{
   return n;
  };
  const fmt=x=>String(x/1000);
+ const svgTrial=(previewWidth,previewHeight)=>({svgWidth:'96px',svgHeight:'48px',previewUnits:'in',previewWidth,previewHeight,tolerance:'0.01'});
+ const svgTrials={pointFit:svgTrial('1.333333','0.666667'),cssFit:svgTrial('1','0.5'),mixedFit:svgTrial('1','0.666667'),
+  olderFit:{...svgTrial('1','2'),svgWidth:'90px',svgHeight:'180px'}};
  const ocrMergeFixture={pages:'4',src:'physical_page\tpdf_text\tsidecar_text\n1\tyes\tyes\n2\tyes\tno\n3\tyes\tno\n4\tyes\tyes'};
  const ocrMergeSidecar='Page one\f[OCR skipped on page(s) 2-3]\fPage four';
  const packagePlates={
@@ -289,6 +292,8 @@ globalThis.KitPack=(()=>{
     return [mm(m[1],label),m[2]];
    });
   },
+  quickDemos:svgTrials,
+  isFictionalRun(input){return Object.values(svgTrials).some(trial=>Object.keys(trial).every(key=>trial[key]===input[key]));},
   viewportReview({svgWidth,svgHeight,previewWidth,previewHeight,tolerance,previewUnits=''}){
    const [rootWidth,rootHeight]=this.validateDeclaredPair(svgWidth,svgHeight);
    const units={mm:[1,1],cm:[10,1],in:[127,5],pt:[127,360],px:[127,480]};
@@ -317,19 +322,32 @@ globalThis.KitPack=(()=>{
     const actual=toObserved(observed,'Observed '+label.toLowerCase());
     const [n,d]=declared(root),within=fits([n,d],actual);
     const declaredMm=(n/d/1000).toFixed(6).replace(/\.?0+$/,'');
-    return {label,declaredMm,observed:actual[2],within,legacyFit:root[1]==='px'&&fits([root[0]*127,450],actual)};
+    const rates=root[1]==='px'?[96,90,72].filter(rate=>fits([root[0]*127,5*rate],actual)):[];
+    return {label,declaredMm,observed:actual[2],within,rates};
    });
-   return {axes,legacy:axes.every(x=>!x.within&&x.legacyFit)};
+   if(rootWidth[1]!=='px'||rootHeight[1]!=='px')return {axes,hint:'',message:''};
+   const common=axes[0].rates.filter(rate=>axes[1].rates.includes(rate));
+   const unique=common.length===1&&common[0];
+   const message=unique===90||unique===72?
+    'Both pixel axes fit '+unique+' px/in rather than 96 px/in at this tolerance. '+
+      (unique===72?'This is consistent with treating pixel counts as PDF points. ':'')+
+      'Check the destination import convention; this does not prove the cause.':
+    unique===96?'Both axes fit the CSS reference of 96 px/in.':
+    common.length?'Multiple shared fits: '+common.join(', ')+' px/in. The tolerance cannot distinguish them.':
+    'No shared fit at 96, 90 or 72 px/in. '+axes.map(x=>x.label+': '+(x.rates.length?x.rates.join(', ')+' px/in':'no fit')+'.').join(' ')+
+      ' Check both viewport measurements before assuming a uniform scale.';
+   const hint=unique===90||unique===72?'both_fit_'+unique+'_px_per_in':unique===96?'':common.length?'ambiguous_density':'no_shared_density';
+   return {axes,hint,message};
   },
   run(input){
-   const {axes,legacy}=this.viewportReview(input);
+   const {axes,message}=this.viewportReview(input);
    return [...axes.map(x=>x.label+': declared '+x.declaredMm+' mm; observed '+x.observed+'; '+(x.within?'within tolerance':'outside tolerance')),
-    ...(legacy?['Both pixel axes fit 90 px/in rather than 96 px/in at this tolerance. Check the destination import convention; this does not prove the cause.']:[])].join('\n');
+    ...(message?[message]:[])].join('\n');
   },
   reviewCsv(input){
-   const {axes,legacy}=this.viewportReview(input);
+   const {axes,hint}=this.viewportReview(input);
    return ['axis,declared_mm,observed,observed_unit,result,hint',...axes.map(x=>[
-    x.label.toLowerCase(),x.declaredMm,...x.observed.split(' '),x.within?'within_tolerance':'outside_tolerance',legacy?'both_fit_90_px_per_in':''].join(','))].join('\r\n')+'\r\n';
+    x.label.toLowerCase(),x.declaredMm,...x.observed.split(' '),x.within?'within_tolerance':'outside_tolerance',hint].join(','))].join('\r\n')+'\r\n';
   },expected:'Width: declared 25.4 mm; observed 25.4 mm; within tolerance\nHeight: declared 50 mm; observed 49.98 mm; outside tolerance'},
  {id:'pdf-export-page-label-check',title:'Extracted PDF page-label handoff check',zh:'PDF 抽页后导航页标签核对',
   desc:'Compare two local TSV lists of final PDF navigation labels by physical page. Distinguishes a missing observation from an intentionally blank label. Does not read or edit a PDF.',
