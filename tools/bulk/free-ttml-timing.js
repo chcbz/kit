@@ -12,6 +12,9 @@ function timingParameters({base,rate,multiplier}){
   if(String(base??'').trim()!=='media')throw Error('This check requires ttp:timeBase=media. SMPTE and clock time bases are out of scope.');
   const nominal=String(rate??'').trim();
   if(!positive(nominal,1000n))throw Error('Enter an explicit integer ttp:frameRate from 1 to 1,000.');
+  const legacy=/^(\d{1,7}):(\d{1,7})$/.exec(String(multiplier??'').trim());
+  if(legacy&&positive(legacy[1],1000000n)&&positive(legacy[2],1000000n))
+    throw Error('The 2006 DFXP draft allowed a colon. TTML2 requires two positive integers separated by whitespace. To test this ratio in TTML2, enter '+legacy[1]+' '+legacy[2]+'. Check the source profile before editing.');
   const ratio=/^(\d{1,7})[ \t]+(\d{1,7})$/.exec(String(multiplier??'').trim());
   if(!ratio||!positive(ratio[1],1000000n)||!positive(ratio[2],1000000n))
     throw Error('Enter the TTML2 multiplier as two positive integers separated by whitespace (e.g. 1000 1001, or 1 1 for no scaling).');
