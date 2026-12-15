@@ -11,8 +11,28 @@
   const fmt=(v,d=2)=>Number(v.toFixed(d)).toString();
   const massNumber=v=>v<0.001?Number(v.toPrecision(3)).toString():fmt(v,3);
   function paperMass(x){
-    const sheet=pos(x,'w')*pos(x,'h')*pos(x,'gsm')/1e6,total=sheet*qty(x,'sheets');
-    return 'One sheet: '+massNumber(sheet)+' g\nNet run: '+(total<1000?massNumber(total)+' g':massNumber(total/1000)+' kg');
+    // Each dimension and GSM has a 10^12 scale. Convert mm² to m² once.
+    const scale=10n**12n,gram=scale**3n*1000000n;
+    const dimension=k=>{
+      pos(x,k);
+      const value=fixedDecimal(x,k,k==='gsm'?'g/m²':'mm',12);
+      need(value>=scale/1000000n&&value<=scale*10000000n,k+': outside the supported range.');
+      return value;
+    };
+    const sheet=dimension('w')*dimension('h')*dimension('gsm');
+    const sheets=BigInt(qty(x,'sheets'));
+    need(fixedDecimal(x,'sheets','count',12)===sheets*scale,'sheets: enter a whole number.');
+    const total=sheet*sheets;
+    function display(value,unit){
+      if(value*1000n<unit)return massNumber(Number(value)/Number(unit));
+      const milli=(value*1000n+unit/2n)/unit;
+      const frac=String(milli%1000n).padStart(3,'0').replace(/0+$/,'');
+      return String(milli/1000n)+(frac?'.'+frac:'');
+    }
+    const kg=total>=gram*1000n;
+    const net=display(total,kg?gram*1000n:gram);
+    return 'One sheet: '+display(sheet,gram)+' g\nNet run: '+net+(kg?' kg':' g')+
+      (!kg&&net==='1000'?' (rounded up; below 1 kg before rounding)':'');
   }
   function paperGsmCheck(x){
     const scale=1000000000000n;
