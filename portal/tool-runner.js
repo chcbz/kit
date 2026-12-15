@@ -485,7 +485,7 @@
       failedFiles.delete(target);
       run.disabled=true;status.textContent='Reading '+kind+' locally…';
       try{
-        if(!flac&&!artifact&&!zipNames&&(!file.size||(!csvHeader&&file.size>(utmHar?4194304:sitemap?2097152:inputLimit*4+3))))throw Error('Choose a nonempty '+kind+' file within the input limit.');
+        if(!flac&&!artifact&&!zipNames&&(!file.size||(!csvHeader&&file.size>((utmHar||(batch&&tool.id==='sitemap-child-url-coverage-review'))?4194304:sitemap?2097152:inputLimit*4+3))))throw Error('Choose a nonempty '+kind+' file within the input limit.');
         let text, openedHeaderMode;
         let bytes=flac||batch||artifact||zipNames||csvHeader?null:await file.arrayBuffer();
         if(!current())return;

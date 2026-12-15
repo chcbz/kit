@@ -1970,7 +1970,7 @@
       <title>Four sitemap rows can still hide a missing page</title>
       <link>https://kit.chcbz.net/tools/sitemap-child-url-coverage-review/?via=kit-field-notes#example</link>
       <guid>https://kit.chcbz.net/tools/sitemap-child-url-coverage-review/</guid>
-      <description>Compare two fictional child sitemaps against an independent approval list. The first and corrected captures each have four rows, but the first repeats one URL and leaves out another.</description>
+      <description>Compare two fictional child sitemaps against an independent approval list. Open saved XML or XML.gz files and export all finding positions without including the URLs. The first and corrected captures each have four rows, but the first repeats one URL and leaves out another.</description>
       <category>Site migration handoff</category>
     </item>
     <item>
