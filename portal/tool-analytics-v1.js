@@ -346,6 +346,10 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'shot-handle-pull':['#otio-cut'],
+    'ogg-opus-granule-position-readback':['#audio-clock'],
+    'opentype-loca-glyph-byte-span-review':['#font-trace','#space-width'],
+    'json-i-json-duplicate-member-review':['#unicode-names','#before-rewrite','#format-compare','#check-json-ci'],
     'openexr-display-data-window-check':['#exr-trace'],
     'podcast-rss-transcript-declaration-review':['#format-pair'],
     'mp4-sync-sample-table-readback':['#sync-coverage'],
@@ -382,7 +386,7 @@
     'gif-loop-extension-readback':['#loop-offsets'],
     'webp-animation-frame-duration-review':['#webp-delay'],
     'ical-all-day-dtend-readback':['#duration-end'],
-    'wav-riff-data-extent-review':['#wav-pad','#wav-stream'],
+    'wav-riff-data-extent-review':['#wav-header-bounds','#wav-pad','#wav-stream'],
     'woff2-header-length-readback':['#woff-lfs'],
     'csv-field-edge-space-roundtrip-review':['#space-or-edit'],
     'podcast-rss-release-date-migration-diff':['#guid-coverage'],
@@ -399,7 +403,7 @@
     'odoo-external-id-model-scope-review':['#duplicate-registry'],
     'sqlite-bind-parameter-batch-plan':['#sqlite-variable-limit'],
     'xlsx-sheet-dimension-bounds-review':['#openpyxl-read-only'],
-    'pdfimages-effective-ppi-review':['#reused-image'],
+    'pdfimages-effective-ppi-review':['#powershell-list','#placed-image-size','#reused-image'],
     'png-gama-fixed-point-readback':['#gamma-bytes'],
     'dns-soa-serial-rollover-order':['#half-space'],
     'mbtiles-xyz-tms-row-readback':['#zoom-zero'],
@@ -617,6 +621,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'json-i-json-duplicate-member-review',
     'amazon-listings-feed-issue-readback',
     'dns-srv-priority-group-readback',
     'pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review',
