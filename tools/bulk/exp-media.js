@@ -259,8 +259,27 @@ globalThis.KitPack=(()=>{
     if(!off.length)return 'Requested crop is on the supplied grid.';
     const nx=Math.ceil(x/gx)*gx,ny=Math.ceil(y/gy)*gy;
     const nw=Math.floor((x+w)/gx)*gx-nx,nh=Math.floor((y+h)/gy)*gy-ny;
-    return 'Off-grid components: '+off.join(', ')+'\n'+(nw>0&&nh>0?'Inward-aligned option (x, y, width, height): '+[nx,ny,nw,nh].join(', '):'No positive-size inward-aligned option fits.');
-   },expected:'Off-grid components: x, width, height\nInward-aligned option (x, y, width, height): 102, 20, 900, 600'},
+    const summary='Off-grid components: '+off.join(', ')+'\n';
+    if(nw<=0||nh<=0)return summary+'No positive-size inward-aligned option fits.';
+    const inward=summary+'Inward-aligned option (x, y, width, height): '+[nx,ny,nw,nh].join(', ');
+    if(nw*h===nh*w)return inward+'\nThis option preserves the requested pixel ratio.';
+    // Exact width:height requires a common integer multiplier of the reduced dimensions.
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    const divisor=gcd(w,h),rw=w/divisor,rh=h/divisor;
+    const sx=gx/gcd(gx,rw),sy=gy/gcd(gy,rh);
+    const step=sx*sy/gcd(sx,sy);
+    const multiple=Math.floor(Math.min(Math.floor(nw/rw),Math.floor(nh/rh))/step)*step;
+    const note='\nThe inward option changes the requested '+rw+':'+rh+' pixel ratio.';
+    if(!multiple)return inward+note+' No exact-ratio crop fits inside on this grid.';
+    const width=multiple*rw,height=multiple*rh;
+    // Nearest grid point to the requested center, tie toward the smaller coordinate.
+    const place=(start,span,size,grid,low,available)=>{
+     const near=Math.floor((2*start+span-size+grid-1)/(2*grid))*grid;
+     return Math.max(low,Math.min(near,low+available-size));
+    };
+    const exact=[place(x,w,width,gx,nx,nw),place(y,h,height,gy,ny,nh),width,height];
+    return inward+note+'\nLargest exact-ratio option (x, y, width, height): '+exact.join(', ');
+   },expected:'Off-grid components: x, width, height\nInward-aligned option (x, y, width, height): 102, 20, 900, 600\nThe inward option changes the requested 901:601 pixel ratio. No exact-ratio crop fits inside on this grid.'},
   {id:'sdh-voiceover-marker-review',title:'SDH markers to review before voice generation',zh:'SDH 配音前标记复核',
    desc:'List cue positions containing brackets, music symbols or your exact speaker labels. Review before sending dialogue to a voice system, without changing the accessibility captions.',
    zhDesc:'按条列出带方括号、音符或指定确切说话人标签的字幕，便于配音前复核；不改无障碍字幕。',

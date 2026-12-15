@@ -236,6 +236,36 @@ test('subsampled crop keeps the proposed alternative inside the requested bounds
  assert.throws(()=>t.run({...x,box:'100,0,1920,1080'}),/fit inside/);
 });
 
+test('crop distinguishes an inward trim from an exact ratio and a shifted selection',()=>{
+ const t=media.get('subsampled-crop-grid-review');
+ const check=(box,grid='2x2')=>t.run({frame:'1920x1080',grid,box});
+ assert.match(check('1,2,4,4'),/components: x\n.*2, 2, 2, 4\n.*1:1.*\n.*2, 2, 2, 2$/);
+ assert.equal(check('2,2,4,4'),'Requested crop is on the supplied grid.');
+ assert.match(check('658,4,603,1072'),/9:16.*\n.*662, 12, 594, 1056$/);
+ assert.match(check('1,1,6,6'),/preserves/);
+ assert.match(check('0,0,3,2'),/No exact-ratio/);
+});
+
+test('exhaustive small rectangles: exact-ratio alternative is maximal, closest and inside',()=>{
+ const t=media.get('subsampled-crop-grid-review');
+ for(const grid of ['2x1','2x2','4x1']){
+  const [gx,gy]=grid.split('x').map(Number);
+  for(let x=0;x<4;x++)for(let y=0;y<2;y++)for(let w=1;w<=12;w++)for(let h=1;h<=10;h++){
+   const out=t.run({frame:'20x12',grid,box:[x,y,w,h].join(',')});
+   if(out.startsWith('Requested')){assert.equal(x%gx+y%gy+w%gx+h%gy,0);continue;}
+   const options=[];
+   for(let i=x;i<x+w;i++)for(let j=y;j<y+h;j++){
+    if(i%gx||j%gy)continue;
+    for(let a=gx;i+a<=x+w;a+=gx)for(let b=gy;j+b<=y+h;b+=gy)
+     if(a*h===b*w)options.push({box:[i,j,a,b],area:a*b,d:(2*i+a-2*x-w)**2+(2*j+b-2*y-h)**2});
+   }
+   options.sort((a,b)=>b.area-a.area||a.d-b.d);
+   if(!options.length)assert.match(out,/No (positive-size|exact-ratio)/);
+   else assert.equal([...out.matchAll(/height\): ([\d, ]+)/g)].at(-1)[1],options[0].box.join(', '));
+  }
+ }
+});
+
 test('SDH review keeps source cue positions and does not export dialogue or guess speaker names',()=>{
  const t=media.get('sdh-voiceover-marker-review'),x=fixture(t);
  assert.equal(t.run(x),t.expected);
