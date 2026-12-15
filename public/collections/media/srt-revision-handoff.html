@@ -21,6 +21,13 @@
     <li>Open or paste your own two UTF-8 files locally. If the revision inserted, removed or reordered cues, realign the files in your subtitle editor instead of treating positions as matching identities. The CSV is a review sheet, not an SRT.</li>
   </ol>
   <p><strong>After a rewrap pass:</strong> The on-screen report labels a plain-text rewrap <strong>text layout (line breaks only)</strong> if the payloads match exactly after replacing each line break with one space. The cue is still a finding, and the CSV still says <code>text_changed=true</code>. Timing changes remain separate. Review the new breaks in playback: speaker separation and readable phrasing can change even when wording does not. If the rewrap splits a cue into two, align the exports before comparing.</p>
+  <h3>When the words match, compare the end of the italic span</h3>
+  <p>Start with <code>&lt;i&gt;Meet me at the gate.&lt;/i&gt;</code>. Split after “me” and check the second line:</p>
+  <ul>
+    <li><strong>Still italic:</strong> the closing tag stays after “gate.” Only the line break moved. Check the new reading rhythm.</li>
+    <li><strong>No longer italic:</strong> the closing tag moved up to “me”. The report says <strong>text</strong>. Check whether the speaker actually switches from off-screen to on-screen before accepting the change.</li>
+  </ul>
+  <p><a href="/tools/srt-revision-ignore-numbers/#srt-wrap">Run both italic subtitle comparisons</a>. The layout hint also handles a single unchanged bold or underline wrapper. Mixed tags still need manual review. Use the on-screen report to tell the cases apart; the CSV flags both.</p>
   <section id="translated-track" aria-labelledby="translated-track-heading">
     <h2 id="translated-track-heading">Spot a moved cue in a translated SRT</h2>
     <p>Use this handoff when the translator was asked to keep the cue order and timing. Translated lines are expected to show <code>text_changed=true</code>; review <code>timing_changed=true</code> separately.</p>
