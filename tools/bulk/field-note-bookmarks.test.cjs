@@ -13,6 +13,7 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "csv-composite-key-integer-collision": "#catalog-order-test",
   "webvtt-region-reference-review": "#layout-case",
   "hls-webvtt-align-to-presentation-anchor": "#segment-case",
   "hls-webvtt-segment-cue-coverage": "#segment-case",
@@ -52,4 +53,10 @@ test('Bookkeeping feed uses an exact spreadsheet guide bookmark',()=>{
   const id='spreadsheet-export-guide',path='/collections/commerce/spreadsheet-export-readback.html';
   assert.equal(ownedLandingMessage(path+'#date-order-monthly-totals',id),JSON.stringify([['kit-ga-v1',id,'page_view']]));
   assert.equal(ownedLandingMessage(path+'?private=1#date-order-monthly-totals',id),'[]');
+});
+test('Python feed catalog exercise accepts only the public bookmark',()=>{
+  const id='shopify-catalog-guide',path='/collections/commerce/variant-media-and-catalog-prices.html';
+  assert.equal(ownedLandingMessage(path+'#catalog-order-python',id),JSON.stringify([['kit-ga-v1',id,'page_view']]));
+  for(const suffix of ['?private=1#catalog-order-python','#catalog-order-python-private'])
+    assert.equal(ownedLandingMessage(path+suffix,id),'[]');
 });

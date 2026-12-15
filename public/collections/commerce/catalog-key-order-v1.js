@@ -20,14 +20,22 @@
     return {values,ties};
   }
   const tie=box.querySelector('#catalog-extra'),reverse=box.querySelector('#catalog-reverse');
+  const repeat=box.querySelector('#catalog-repeat');
   function update(){
+    if(repeat)repeat.disabled=!tie.checked;
     const rows=tie.checked?[...base,extra]:[...base];
+    if(tie.checked&&repeat?.checked)rows.push(base[1]);
     if(reverse.checked)rows.reverse();
     const {values:[title,alt],ties}=inspect(rows);
+    const opposite=inspect([...rows].reverse()).values[0];
     result.textContent='Title: '+title+'. Alt: '+alt+'. '+(ties.length?
-      'Conflicting store '+ties.join(' and ')+': review before import.':'No same-priority conflict in this group.');
+      'Conflicting store '+ties.join(' and ')+': review before import.':'No same-priority conflict in this group.')+
+      (ties.length?' Reversed title: '+opposite+'. '+(title===opposite?
+        'Reversal hides the conflict: the first and last store titles agree.':
+        'Reversal changes the winner.'):'');
   }
   tie.onchange=reverse.onchange=update;
+  if(repeat)repeat.onchange=update;
   update();
   box.querySelector('fieldset').hidden=false;
 })();

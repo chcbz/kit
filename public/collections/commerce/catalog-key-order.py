@@ -47,16 +47,22 @@ def check():
     target = {key(r): (r['title'], r['alt']) for r in expected}
     if len(rows) != 12 or len(target) != 6 or len(expected) != 6:
         raise ValueError('Use the original 12 input rows and six expected rows.')
-    for label, records in [('original', rows), ('with extra store row', rows + [EXTRA])]:
+    original = next(r for r in rows if key(r) == KEY and r['source'] == 'store')
+    conflict = {(KEY, 'title')}
+    for label, records, expected_ties, expected_changes in [
+        ('original', rows, set(), set()),
+        ('with extra store row', rows + [EXTRA], conflict, conflict),
+        ('matching ends', rows + [EXTRA, original], conflict, set()),
+    ]:
         forward, ties = merge(records)
         reverse, other = merge(reversed(records))
         changes = {(pair, name) for pair in target for i, name in enumerate(('title', 'alt'))
                    if forward[pair][i] != reverse[pair][i]}
-        wanted = set() if label == 'original' else {(KEY, 'title')}
         if not (forward == target and forward.keys() == reverse.keys()
-                and ties == other == changes == wanted):
+                and ties == other == expected_ties and changes == expected_changes):
             raise ValueError('Unexpected key set, field value or tie.')
-        print(label, '| keys:', len(forward), '| changed fields:', len(changes))
+        print(label, '| keys:', len(forward), '| changed fields:', len(changes),
+              '| conflicting fields:', len(ties))
         print('00105 front, title and alt:', forward[KEY], 'vs', reverse[KEY])
 
 
