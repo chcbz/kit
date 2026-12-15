@@ -19,3 +19,10 @@ test('reject unrelated properties, multiple logical lines and unsupported parame
  for(const value of ['FN:Public;Jane;;;',' N:A;B;;;','N:A;B;;;\nTEL:555','N;ALTID="unfinished:Public;Jane;;;','N;ENCODING=B:A;B;;;','N;VALUE=uri:A;B;;;','N;LANGUAGE=en;language=en:A;B;;;','N:A;B;;;\n '])
   assert.throws(()=>property(value));
 });
+test('SORT-AS does not reorder the value or split on a quoted colon',()=>{
+ const plain=property('N:Public;John;Quinlan;Mr.;Esq.');
+ for(const attr of ['Public,John','"Public,John"','"Public: J.",John',',John,','"A;B","C:D"'])
+  assert.equal(property('N;SORT-AS='+attr+';LANGUAGE=en:Public;John;Quinlan;Mr.;Esq.'),plain);
+ assert.throws(()=>property('N;SORT-AS="a,b:Public;John;Quinlan;Mr.;Esq.'),/colon/);
+ assert.throws(()=>property('N;SORT-AS="Koura,Osamu":Koura;Osamu;;'),/five name components/);
+});

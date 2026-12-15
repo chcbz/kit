@@ -43,13 +43,24 @@ function nameValue(data,format){
  let at=prefix[0].length;
  const seen=new Set();
  while(line[at]===';'){
-  const param=/^;(LANGUAGE|ALTID|VALUE)=("[^"\r\n]+"|[^:;,"\s]+)/i.exec(line.slice(at));
-  if(!param)throw Error('Use LANGUAGE, ALTID or VALUE=text only. For other parameters paste the unfolded value alone.');
-  const key=param[1].toUpperCase(),value=param[2].replace(/^"|"$/g,'');
+  const param=/^;(LANGUAGE|ALTID|VALUE|SORT-AS)=/i.exec(line.slice(at));
+  if(!param)throw Error('Use LANGUAGE, ALTID, SORT-AS or VALUE=text only. For other parameters paste the unfolded value alone.');
+  const key=param[1].toUpperCase();
+  at+=param[0].length;
+  const token=/"[^"\r\n]*"|[^:;,"\s]*/y;
+  let value;
+  do{
+   token.lastIndex=at;
+   const part=token.exec(line)[0];
+   if(!part&&key!=='SORT-AS')throw Error('Expected a parameter value.');
+   value=part.replace(/^"|"$/g,'');
+   at+=part.length;
+   if(key!=='SORT-AS'||line[at]!==',')break;
+   at++;
+  }while(at<=line.length);
   if(seen.has(key)||key==='VALUE'&&value.toLowerCase()!=='text')
    throw Error('Use each supported parameter once and only text values.');
   seen.add(key);
-  at+=param[0].length;
  }
  if(line[at]!==':')throw Error('Expected a colon before the structured name.');
  return line.slice(at+1);
