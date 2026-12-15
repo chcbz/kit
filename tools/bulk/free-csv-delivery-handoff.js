@@ -1362,6 +1362,7 @@ function bankMultiplicity({before,after,dateColumn,amountColumn,memoColumn,delim
   return {rows,bad,findings,lower,higher,equalRepeated,spellingDifferences,spellingOnly};
 }
 const payoutScopeId='stripe-payout-report-scope-check';
+const payoutSingle='automatic_payout_id,balance_transaction_id,currency,gross,fee,net\npo_ExampleA,txn_ExampleA,usd,10.00,0.50,9.50';
 const payoutScopeSample='automatic_payout_id,balance_transaction_id,currency\npo_KitDemo,txn_KitA,usd\npo_KitOther,txn_KitB,usd\npo_KitDemo,txn_KitC,eur\n,txn_KitD,usd\npo_KitDemo,txn_KitE,usd\npo_KitOther,txn_KitE,usd';
 const payoutCleanSample='automatic_payout_id,balance_transaction_id,currency,gross,fee,net\npo_KitDemo,txn_KitA,usd,100.00,3.00,96.00\npo_KitOther,txn_KitB,usd,500.00,4.00,496.00\npo_KitDemo,txn_KitC,usd,-20.00,-1.25,-18.75';
 const payoutChannelSample='automatic_payout_id,balance_transaction_id,currency,gross,fee,net,merchant_tour,merchant_channel\npo_KitDemo,txn_KitTourA,usd,1000.00,30.00,970.00,A,Web\npo_KitDemo,txn_KitTourARefund,usd,-200.00,0.00,-200.00,A,Web\npo_KitDemo,txn_KitTourB,usd,800.00,20.00,780.00,B,Messenger\npo_KitOther,txn_KitNext,usd,50.00,2.00,48.00,B,Messenger';
@@ -3360,9 +3361,13 @@ globalThis.KitPack=[
    fields:[f('report','Stripe itemized report CSV, with original header',payoutScopeSample,'area'),
      f('payout','Exact automatic payout ID','po_KitDemo'),f('currency','Settlement currency','usd')],
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
+   quickDemos:{
+     payoutAbsent:{report:payoutSingle,payout:'po_ExampleB',currency:'USD'},
+     payoutPresent:{report:payoutSingle,payout:'po_ExampleA',currency:'USD'}
+   },
    cleanPayoutSample:payoutCleanSample,
    channelPayoutSample:payoutChannelSample,
-   isFictionalRun:({report})=>[payoutScopeSample,payoutCleanSample,payoutChannelSample].includes(String(report??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'')),
+   isFictionalRun:({report})=>[payoutScopeSample,payoutCleanSample,payoutChannelSample,payoutSingle].includes(String(report??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'')),
    privatePayoutTsv,
    run(input){
      const r=payoutScope(input);
@@ -3378,7 +3383,12 @@ globalThis.KitPack=[
        ...r.findings.slice(0,80).map(([start,end,code])=>'Physical '+(start===end?'line '+start:'lines '+start+'–'+end)+': '+messages[code]+'.'),
        ...(r.findings.length>80?['First 80 shown; download the findings CSV for all positions.']:[])].join('\n');
    },
-   reviewCsv(input){return ['start_line,end_line,issue',...payoutScope(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
+   reviewCsv(input){
+     const {target,findings}=payoutScope(input);
+     // Missing membership is a report-level finding, not a fault on an excluded row.
+     return ['start_line,end_line,issue',...(!target?[',,no_rows_for_requested_payout']:[]),
+       ...findings.map(row=>row.join(','))].join('\r\n')+'\r\n';
+   },
    expected:'Rows assigned to the requested payout: 3; passing scope checks: 1.\nOther payout rows excluded: 2; assignment unknown: 1.\nThis checks supplied file scope, not payout completeness, amount or bank receipt.\nPhysical line 4: settlement currency differs from the expected currency.\nPhysical line 5: no automatic payout ID.\nPhysical line 6: balance transaction ID repeats in this report.'},
   {id:'csvw-positional-header-title-review',title:'CSVW positional header title review',zh:'CSVW 表头位置与标题核对',
    desc:'Open a local CSV or TSV header, or paste a JSON header array. Compare exact title aliases by column position and download findings without column names. Not a full CSVW metadata validator.',

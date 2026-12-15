@@ -1396,6 +1396,19 @@ test('Stripe scope checks an exact payout, detects repeats outside the selected 
   assert.throws(()=>run(id,{...input,report:report+'\nshort,row'}),/line 8: record width/);
   assert.throws(()=>run(id,{...input,payout:'po_Private\n'}),/exact automatic payout ID/);
 });
+test('Stripe scope export distinguishes an absent payout from zero row exceptions',()=>{
+  const t=tools.get('stripe-payout-report-scope-check');
+  const {payoutAbsent:a,payoutPresent:b}=t.quickDemos;
+  assert.deepEqual({...a,payout:b.payout},{...b});
+  const head='start_line,end_line,issue\r\n', missing=',,no_rows_for_requested_payout\r\n';
+  assert.equal(t.reviewCsv(a),head+missing);
+  assert.equal(t.reviewCsv(b),head);
+  assert.throws(()=>t.privatePayoutTsv(a),/select a payout with rows/);
+  assert.match(t.privatePayoutTsv(b),/row_2\t10.00\t0.50\t9.50/);
+  assert.equal(t.reviewCsv({...a,report:a.report.replace('po_ExampleA','')}),head+missing+'2,2,no_automatic_assignment\r\n');
+  assert.equal(t.reviewCsv({...b,currency:'EUR'}),head+'2,2,different_settlement_currency\r\n');
+  assert(t.isFictionalRun(a)&&t.isFictionalRun(b));
+});
 test('Stripe private TSV preserves exact signed amounts and the downstream tool reports discrepancies',()=>{
   const t=tools.get('stripe-payout-report-scope-check');
   const exporter=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'exp-commerce.js'),'utf8')+'\nKitPack')
