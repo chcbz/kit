@@ -40,3 +40,17 @@ nav.paths{display:block;margin:0 0 36px}.paths h2{font-size:1.35rem}.paths ul{di
 main code{overflow-wrap:anywhere}
 main pre{max-width:100%;overflow-x:auto}
 main pre>code{white-space:pre-wrap}
+
+/* Reserve the real control dimensions while the deferred filter loads.
+   With scripting disabled, keep the compact static directory instead. */
+@media (scripting: enabled){
+ #tools .sectionhead .search[hidden],#tools .filters[hidden]{
+  display:flex!important;visibility:hidden
+ }
+ #tools:has(.sectionhead .search[hidden]) #directory-count[hidden]{
+  display:block!important;visibility:hidden;min-height:1lh
+ }
+}
+@media (scripting: enabled) and (max-width:760px){
+ #tools .filters[hidden]{display:grid!important}
+}
