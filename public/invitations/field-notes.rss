@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When a callback repeats an OpenAPI operationId</title>
+      <link>https://kit.chcbz.net/tools/openapi-operation-id-uniqueness-review/#worked-example</link>
+      <guid>https://kit.chcbz.net/tools/openapi-operation-id-uniqueness-review/#worked-example</guid>
+      <pubDate>Tue, 15 Dec 2026 19:27:01 GMT</pubDate>
+      <description>Check a path and its inline callback together. Compare two official OpenAPI JSON examples to distinguish optional missing IDs from a repeated ID without calling an endpoint.</description>
+    </item>
+    <item>
       <title>Three EXR frames, identical windows, three different pixel shapes</title>
       <link>https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace</link>
       <guid>https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace</guid>

@@ -18,29 +18,56 @@ function inventory(text){
       scope.add(name);
     }
   }
-  if(!object(doc)||typeof doc.openapi!=='string'||!/^3\.[01]\.\d+$/.test(doc.openapi)||!object(doc.paths))
-    throw Error('Expected OpenAPI 3.0 or 3.1 JSON with a paths object.');
+  if(!object(doc)||typeof doc.openapi!=='string'||!/^3\.[01]\.\d+$/.test(doc.openapi))
+    throw Error('Expected OpenAPI 3.0 or 3.1 JSON.');
+  const supportsHooks=doc.openapi.startsWith('3.1.');
+  if(Object.hasOwn(doc,'webhooks')&&(!supportsHooks||!object(doc.webhooks)))
+    throw Error('A webhooks object requires OpenAPI 3.1.');
+  if(!object(doc.paths)&&!(supportsHooks&&!Object.hasOwn(doc,'paths')&&object(doc.webhooks)))
+    throw Error('Expected paths or an OpenAPI 3.1 webhooks object.');
   const rows=[];
-  let size=1,refs=0,callbacks=0;
-  for(const [path,item] of Object.entries(doc.paths)){
-    if(path.startsWith('x-'))continue;
-    if(!path.startsWith('/')||!object(item))throw Error('Expected a path starting with / and a Path Item object.');
-    if(Object.hasOwn(item,'$ref')){refs++;continue;}
+  let size=1,refs=0,callbacks=0,callbackRefs=0,callbackOps=0,hookOps=0;
+  function visit(item,location,kind,depth){
+    if(depth>16)throw Error('More than 16 nested callbacks. Split the inventory.');
+    if(!object(item))throw Error('Expected a Path Item object.');
+    if(Object.hasOwn(item,'$ref')){refs++;return;}
     for(const method of methods){
       if(!Object.hasOwn(item,method))continue;
       const op=item[method];
       if(!object(op)||Object.hasOwn(op,'$ref'))throw Error('Expected an inline Operation object.');
       const id=Object.hasOwn(op,'operationId')?op.operationId:null;
       if(Object.hasOwn(op,'operationId')&&typeof id!=='string')throw Error('An explicit operationId must be a string.');
-      if(Object.hasOwn(op,'callbacks'))callbacks++;
-      const row=[method.toUpperCase()+' '+path,id];
+      const label=method.toUpperCase()+' '+location;
+      const row=[label,id];
       size+=JSON.stringify(row).length+1;
       if(size>100000||rows.length>=1000)throw Error('Split the inventory: maximum 1,000 operations and 100,000 inventory characters.');
       rows.push(row);
+      if(kind==='callback')callbackOps++;
+      if(kind==='webhook')hookOps++;
+      if(!Object.hasOwn(op,'callbacks'))continue;
+      callbacks++;
+      if(!object(op.callbacks))throw Error('Expected a callbacks map.');
+      for(const [name,cb] of Object.entries(op.callbacks)){
+        if(!object(cb))throw Error('Expected a Callback object.');
+        if(Object.hasOwn(cb,'$ref')){callbackRefs++;continue;}
+        let index=0;
+        for(const [expression,child] of Object.entries(cb)){
+          if(expression.startsWith('x-'))continue;
+          // Never evaluate or copy callback expressions into the operation labels.
+          visit(child,'callback '+name+' #'+(++index)+' of '+label,'callback',depth+1);
+        }
+      }
     }
   }
-  if(!rows.length)throw Error('No inline operations in paths. Resolve Path Item references separately.');
-  return {rows:JSON.stringify(rows),refs,callbacks,webhooks:Object.hasOwn(doc,'webhooks')};
+  for(const [path,item] of Object.entries(doc.paths||{})){
+    if(path.startsWith('x-'))continue;
+    if(!path.startsWith('/'))throw Error('Expected a path starting with /.');
+    visit(item,path,'path',0);
+  }
+  for(const [name,item] of Object.entries(doc.webhooks||{}))
+    visit(item,'webhook '+name,'webhook',0);
+  if(!rows.length)throw Error('No inline operations found. Resolve Path Item references separately.');
+  return {rows:JSON.stringify(rows),refs,callbacks,callbackRefs,callbackOps,hookOps};
 }
 if(typeof module==='object'&&module.exports){module.exports=inventory;return;}
 const get=id=>document.getElementById(id),picker=get('oas-file'),status=get('oas-status'),field=get('f-rows'),run=get('tool-run');
@@ -64,9 +91,9 @@ picker.addEventListener('change',async()=>{
     const info=inventory(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
     field.value=info.rows;
     field.dispatchEvent(new Event('input',{bubbles:true}));
-    status.textContent='Loaded inline paths only. Skipped referenced Path Items: '+info.refs+
-      '. Operations whose callbacks were not inspected: '+info.callbacks+
-      '. Webhooks section skipped: '+(info.webhooks?'yes':'not present')+'. Select Run to compare this inventory.';
+    status.textContent='Inline callback operations: '+info.callbackOps+'. Webhook operations: '+info.hookOps+
+      '. Skipped referenced Path Items: '+info.refs+'. Skipped callback references: '+info.callbackRefs+
+      '. Select Run to compare this inventory.';
   }catch(e){
     if(token===version)status.textContent=(e instanceof DOMException||e instanceof TypeError?'Cannot read as UTF-8 JSON.':e.message)+' Previous rows kept. Edit them or choose a new file before running.';
   }
