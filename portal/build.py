@@ -882,6 +882,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/drop-frame-slate/':'2026-12-15',
   'https://kit.chcbz.net/tools/odf-first-mimetype-zip-member-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-operation-id-uniqueness-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/openapi-equivalent-path-template-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-response-code-precedence-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-15',

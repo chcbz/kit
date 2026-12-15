@@ -57,9 +57,11 @@ globalThis.KitPack=[
    run({paths}){
      const rows=String(paths??'').trim().split(/\r?\n/).filter(x=>x.trim());
      if(!rows.length||rows.length>1000)throw Error('Provide 1 to 1,000 paths.');
-     const groups=new Map();
+     const groups=new Map(),seen=new Set();
      for(const line of rows){
        const {shape,s}=template(line,'Path',true);
+       if(seen.has(s))throw Error('The same path appears twice. Enter each path once, even if it has several methods.');
+       seen.add(s);
        if(!groups.has(shape))groups.set(shape,[]);
        groups.get(shape).push(s);
      }

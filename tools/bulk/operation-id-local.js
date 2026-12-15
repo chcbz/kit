@@ -2,7 +2,7 @@
 (()=>{
 const methods=['get','put','post','delete','options','head','patch','trace'];
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-function inventory(text){
+function inventory(text,pathsOnly=false){
   if(text.length>5242880)throw Error('Use a JSON document up to 5 MiB.');
   let doc;
   try{doc=JSON.parse(text);}catch{throw Error('Expected JSON, not YAML or a URL.');}
@@ -20,6 +20,18 @@ function inventory(text){
   }
   if(!object(doc)||typeof doc.openapi!=='string'||!/^3\.[01]\.\d+$/.test(doc.openapi))
     throw Error('Expected OpenAPI 3.0 or 3.1 JSON.');
+  if(pathsOnly){
+    if(!object(doc.paths))throw Error('Expected a paths object.');
+    const paths=Object.keys(doc.paths).filter(k=>!k.startsWith('x-'));
+    if(!paths.length||paths.length>1000)throw Error('Expected 1 to 1,000 path keys.');
+    for(const path of paths){
+      if(!path.startsWith('/')||/[\s?#\u0000-\u001f\u007f]/.test(path)||path.length>2000)
+        throw Error('Use paths starting with / without whitespace, query or fragment, up to 2,000 characters each.');
+    }
+    const rows=paths.join('\n');
+    if(rows.length>160000)throw Error('Split the inventory: maximum 160,000 path characters.');
+    return {rows,count:paths.length};
+  }
   const supportsHooks=doc.openapi.startsWith('3.1.');
   if(Object.hasOwn(doc,'webhooks')&&(!supportsHooks||!object(doc.webhooks)))
     throw Error('A webhooks object requires OpenAPI 3.1.');
@@ -70,7 +82,7 @@ function inventory(text){
   return {rows:JSON.stringify(rows),refs,callbacks,callbackRefs,callbackOps,hookOps};
 }
 if(typeof module==='object'&&module.exports){module.exports=inventory;return;}
-const get=id=>document.getElementById(id),picker=get('oas-file'),status=get('oas-status'),field=get('f-rows'),run=get('tool-run');
+const get=id=>document.getElementById(id),picker=get('oas-file'),status=get('oas-status'),pathsOnly=!!get('f-paths'),field=get(pathsOnly?'f-paths':'f-rows'),run=get('tool-run');
 if(!picker||!status||!field||!run||run.disabled)return;
 let version=0;
 function cancel(){version++;status.textContent='';run.disabled=false;}
@@ -88,10 +100,10 @@ picker.addEventListener('change',async()=>{
     if(file.size>5242880)throw Error('Use a JSON file up to 5 MiB.');
     const bytes=await file.arrayBuffer();
     if(token!==version)return;
-    const info=inventory(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    const info=inventory(new TextDecoder('utf-8',{fatal:true}).decode(bytes),pathsOnly);
     field.value=info.rows;
     field.dispatchEvent(new Event('input',{bubbles:true}));
-    status.textContent='Inline callback operations: '+info.callbackOps+'. Webhook operations: '+info.hookOps+
+    status.textContent=pathsOnly?'Path keys: '+info.count+'. Select Run to compare the templates.':'Inline callback operations: '+info.callbackOps+'. Webhook operations: '+info.hookOps+
       '. Skipped referenced Path Items: '+info.refs+'. Skipped callback references: '+info.callbackRefs+
       '. Select Run to compare this inventory.';
   }catch(e){
