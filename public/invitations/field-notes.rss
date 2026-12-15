@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two MP4 tracks average 30 samples per second. Does sample 3 start at the same tick?</title>
+      <link>https://kit.chcbz.net/tools/mp4-stts-decode-duration-tieout/#same-totals</link>
+      <guid>https://kit.chcbz.net/tools/mp4-stts-decode-duration-tieout/#same-totals</guid>
+      <pubDate>Tue, 15 Dec 2026 02:01:00 GMT</pubDate>
+      <category>MP4</category>
+      <description>Compare two fictional stts tables at 30,000 ticks per second. Both contain four samples and span 4,000 ticks. The third sample starts at tick 1,000 in one and 2,000 in the other. Export the ordered runs as CSV to check the arithmetic. These are decode offsets, not presentation timestamps.</description>
+    </item>
+    <item>
       <title>CSV headers match but progress resets: a two-file Python check</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html#csv-task-progress</guid>
