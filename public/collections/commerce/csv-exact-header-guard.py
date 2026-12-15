@@ -81,6 +81,17 @@ def main():
         # Do not print input cells, header labels, or a local path.
         prefix = "template header" if role == "template" else "header"
         reason = "invalid UTF-8" if isinstance(error, UnicodeError) else type(error).__name__
+        if isinstance(error, csv.Error):
+            # Never forward arbitrary parser messages, which can contain input.
+            detail = str(error)
+            if detail == "unexpected end of data":
+                reason = "unexpected end of data; check for an unclosed quoted heading"
+            elif detail.startswith("field larger than field limit"):
+                reason = "CSV field limit exceeded; check heading length and quoting"
+            elif "expected after" in detail:
+                reason = "expected a separator or line ending after a closing quote"
+            else:
+                reason = "CSV parse error; check quoting and separator"
         print(f"Cannot read the {prefix} ({reason}).", file=sys.stderr)
         return 2
     except ValueError as error:

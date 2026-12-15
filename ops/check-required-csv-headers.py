@@ -1,4 +1,4 @@
-import subprocess, sys, tempfile
+import csv, subprocess, sys, tempfile
 from pathlib import Path
 with tempfile.TemporaryDirectory() as directory:
     path=Path(directory)
@@ -14,6 +14,11 @@ with tempfile.TemporaryDirectory() as directory:
         ('BOM and multiline','\ufeff"price\nlist"\tsku','sku\t"price\nlist"',0,'All 2 required','tab'),
         ('blank','sku','sku;',1,'column 2: blank','semicolon'),
         ('malformed','sku','"SECRET',2,'Cannot read the template header','comma'),
+        ('unclosed input','sku,"SECRET\n123,row',None,2,'unexpected end of data; check for an unclosed quoted heading','comma'),
+        ('unclosed reference','sku','sku,"SECRET',2,'template header (unexpected end of data','comma'),
+        ('trailing junk','sku;"SECRET"x',None,2,'expected a separator or line ending','semicolon'),
+        ('oversized','sku,SECRET'+'a'*csv.field_size_limit(),None,2,'CSV field limit exceeded','comma'),
+        ('closed multiline','sku,"SECRET\n123,row"',None,0,'2 nonblank','comma'),
         ('unknown template','sku',False,2,'FileNotFoundError','comma'),
     ]:
         src.write_text(labels)

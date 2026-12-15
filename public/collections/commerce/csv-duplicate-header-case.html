@@ -56,6 +56,13 @@ assert named[1]["price"] == "18.00"</code></pre>
     <p><a href="csv-exact-header-guard.py" download>Download CSV Header Guard (.py)</a> · <a href="https://github.com/chcbz/kit/blob/main/public/collections/commerce/csv-exact-header-guard.py">Inspect the source on GitHub</a></p>
     <p><strong>Why did a price appear in the SKU column?</strong> <a href="https://github.com/chcbz/kit/releases/tag/csv-header-guard-v1.1.0">Get the offline CSV Header Guard exercise on GitHub</a>. Extract the named ZIP, open the csv-header-guard folder and run <code>python3 csv-header-guard-lab.py</code>. The same two headings pass the name check but fail the order check. Compare the resulting rows in an in-memory SQLite table without opening your own database.</p>
     <p>Save the script beside your UTF-8 file and run <code>python3 csv-exact-header-guard.py export.csv</code>. For <code>sku,price,price</code> it exits 1: column 3 repeats column 2. No packages or uploads required. <a href="#pipe-delimited-header">Seeing only one column? Check the delimiter.</a></p>
+    <h3 id="header-parse-error">CSV header error: unclosed quote or a valid line break?</h3>
+    <p>With the current standalone script, save these two physical lines as <code>labels.csv</code> and run <code>python3 csv-exact-header-guard.py labels.csv</code>:</p>
+    <pre tabindex="0" aria-label="Unfinished CSV heading"><code>sku,"display
+name</code></pre>
+    <p>Exit 2 with <strong>unexpected end of data</strong> means the parser reached the end while reading a quoted field. If the heading really spans both lines, add a closing double quote after <code>name</code>. The same two lines now form one valid header with two names, exit 0. If line 2 is a data row instead, check where the heading should have ended before editing it.</p>
+    <p>Other exit 2 hints distinguish unexpected text after a closing quote from a field exceeding the Python CSV limit. Check the delimiter and quote boundaries before changing limits. Older ZIP releases may report only <code>Error</code>. For problems after the header, <a href="/tools/csv-record-physical-line-locator/#pandas-eof-quote">locate the unclosed record in the full export</a>.</p>
+    <h3>Check a parsed header before building dictionaries</h3>
     <pre tabindex="0" aria-label="Header guard code"><code>def checked_header(stream, delimiter=","):
     reader = csv.reader(stream, delimiter=delimiter, strict=True)
     header = next(reader, None)
