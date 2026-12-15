@@ -35,9 +35,9 @@ function parse(source){
     if(space==='1'||(layout!==undefined&&layout.toUpperCase()!=='MODEL'))return;
     const points=coords.map(code=>{
       const s=one(code);
-      return s!==undefined&&decimal.test(s)?Number(s):null;
+      return s!==undefined&&decimal.test(s)?s:null;
     });
-    usable.push({h,points:points.every(v=>v!==null&&Number.isFinite(v))?points:null});
+    usable.push({h,points:points.every(v=>v!==null&&Number.isFinite(Number(v)))?points:null});
   }
   for(let i=0;i<lines.length;i+=2){
     const code=lines[i].trim(),value=lines[i+1].trim();
@@ -82,6 +82,20 @@ function parse(source){
 }
 const capture=JSON.stringify({lines:parse(sample),fictional:true});
 const fmt=n=>String(Number(n.toPrecision(12)));
+// Preserve the DXF decimals through subtraction and the inclusive squared
+// comparison. A display approximation (Math.hypot) must never decide a fit.
+function commonScale(values){
+  const parts=values.map(value=>{
+    const s=String(value);
+    const [mantissa,power='0']=s.toLowerCase().split('e');
+    if(s.length>128||!decimal.test(s)||Math.abs(Number(power))>400)
+      throw Error('Use decimal values up to 128 characters with exponents from -400 to 400.');
+    const fraction=mantissa.split('.')[1]||'';
+    return {digits:BigInt(mantissa.replace('.','')),power:Number(power)-fraction.length};
+  });
+  const scale=Math.min(...parts.map(p=>p.power));
+  return {scale,ints:parts.map(p=>p.digits*10n**BigInt(p.power-scale))};
+}
 function review({capture:raw,entityHandle='',unit='',approved='',tolerance=''}){
   let data;try{data=JSON.parse(raw);}catch{throw Error('Open a local text DXF first.');}
   if(!Array.isArray(data?.lines)||!data.lines.length)throw Error('No LINE data loaded.');
@@ -92,19 +106,32 @@ function review({capture:raw,entityHandle='',unit='',approved='',tolerance=''}){
   const selected=search?data.lines.find(line=>line.h===h):data.lines[0];
   if(!selected)throw Error('No model-space LINE matches that handle in the delivered file.');
   const p=selected.points;
-  if(!Array.isArray(p)||p.length!==6||!p.every(Number.isFinite))throw Error('The selected LINE must explicitly store six finite endpoint coordinates.');
-  const dx=p[3]-p[0],dy=p[4]-p[1],dz=p[5]-p[2], wcs=Math.hypot(dx,dy,dz),xy=Math.hypot(dx,dy);
+  if(!Array.isArray(p)||p.length!==6||!p.every(v=>typeof v==='string'&&Number.isFinite(Number(v))))throw Error('The selected LINE must explicitly store six finite endpoint coordinates.');
+  const ref=approved.trim(),tol=tolerance.trim(),compare=Boolean(unit||ref||tol);
+  const expected=Number(ref),margin=Number(tol);
+  if(compare&&(!Object.hasOwn(units,unit)||!decimal.test(ref)||!decimal.test(tol)||!Number.isFinite(expected)||expected<=0||!Number.isFinite(margin)||margin<0||(margin===0&&/[1-9]/.test(tol.split(/e/i)[0]))))
+    throw Error('Choose a confirmed common unit, a positive reference length and a nonnegative tolerance, or leave all three blank.');
+  const {scale,ints}=commonScale(compare?[...p,ref,tol]:p);
+  const delta=ints.slice(3,6).map((end,i)=>end-ints[i]);
+  const [dx,dy,dz]=delta.map(n=>Number(n+'e'+scale));
+  const wcs=Math.hypot(dx,dy,dz),xy=Math.hypot(dx,dy);
   if(!Number.isFinite(wcs)||!wcs)throw Error('Reference LINE has zero or unrepresentable length.');
   let result='drawing_units_only',details='';
-  const ref=approved.trim(),tol=tolerance.trim();
-  if(unit||ref||tol){
-    const expected=Number(ref),margin=Number(tol);
-    if(!Object.hasOwn(units,unit)||!decimal.test(ref)||!decimal.test(tol)||!Number.isFinite(expected)||expected<=0||!Number.isFinite(margin)||margin<0)
-      throw Error('Choose a confirmed common unit, a positive reference length and a nonnegative tolerance, or leave all three blank.');
-    const deviation=Math.abs(wcs-expected);
-    result=deviation<=margin?'within_tolerance':'outside_tolerance';
-    details='\nApproved 3D reference: '+fmt(expected)+' ± '+fmt(margin)+' '+units[unit]+'. Absolute difference: '+fmt(deviation)+' '+units[unit]+'.\n'+
-      (result==='within_tolerance'?'Within entered tolerance.':'Outside entered tolerance.');
+  if(compare){
+    const squared=delta.reduce((sum,n)=>sum+n*n,0n),target=ints[6],band=ints[7];
+    const lower=target>band?target-band:0n,upper=target+band;
+    result=squared>=lower*lower&&squared<=upper*upper?'within_tolerance':'outside_tolerance';
+    // Rationalize |length - target| to avoid cancellation near a boundary.
+    const diff=squared-target*target;
+    const digits=String(diff<0n?-diff:diff);
+    const exponent=Math.floor(Math.log10(Math.max(wcs,expected)));
+    const denominator=10**Math.max(-323,exponent);
+    const numerator=Number(digits+'e'+(2*scale-Math.max(-323,exponent)));
+    const deviation=Number.isFinite(numerator)?numerator/(wcs/denominator+expected/denominator):Math.abs(wcs-expected);
+    const shown=diff&&deviation===0?'below display precision':fmt(deviation);
+    details='\nApproved 3D reference: '+fmt(expected)+' ± '+fmt(margin)+' '+units[unit]+'. Absolute difference: '+shown+' '+units[unit]+'.\n'+
+      (result==='within_tolerance'?'Within entered tolerance.':'Outside entered tolerance.')+
+      (shown===fmt(margin)&&squared!==lower*lower&&squared!==upper*upper?' Display values are rounded; the comparison uses the original decimals.':'');
   }
   const label=unit?' '+units[unit]:' drawing units (unconfirmed)';
   return {result,output:'WCS 3D length: '+fmt(wcs)+label+'.\nWCS XY projection: '+fmt(xy)+label+'.'+details+
@@ -118,6 +145,7 @@ globalThis.KitPack=[{
   evidence:['https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm','https://help.autodesk.com/cloudhelp/2025/ENU/AutoCAD-DXF/files/GUID-3610039E-27D1-4E23-B6D3-7E60B22BB5BD.htm','https://ezdxf.readthedocs.io/en/stable/dxfentities/dxfentity.html#ezdxf.entities.DXFEntity.dxf.handle'],
   fields:[['capture','Local DXF LINE data',capture,'area'],['entityHandle','LINE handle (if more than one)','', 'text'],['unit','Independently confirmed unit for both lengths','mm','text'],['approved','Approved 3D length','13','text'],['tolerance','Absolute tolerance in that same unit','0','text']],
   fixture:{sample},
+  quickDemos:{atLimit:{...form,approved:'12.95',tolerance:'0.05'},overLimit:{...form,approved:'12.95',tolerance:'0.049'} },
   isFictionalRun({capture:raw}){try{return JSON.parse(raw)?.fictional===true;}catch{return false;}},
   async readLocal(file,canceled){
     if(file.size>limit)throw Error('Text DXF exceeds 1 MiB. Export a small separate verification drawing.');
