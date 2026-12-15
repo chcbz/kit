@@ -25,6 +25,8 @@
 
 ## Try a worked example
 
+- [Trace two Python import errors](docs/python-error-paths.md). Locate an unexpected nested key with jsonschema or identify the cell behind an openpyxl shared string error. Includes runnable checks and a pair of workbooks.
+
 - [Why can a pandas anti join drop both blank orders?](https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls) Try the [three CSV examples](https://kit.chcbz.net/tools/pandas-merge-null-key-preview/#null-anti-join), or run [the comparison script](docs/pandas-merge-check.py) with `uv run docs/pandas-merge-check.py` and Node.js 22. It checks missing-key counts, not total rows, across 75 cases and six join types.
 - [Reproduce a JavaScript timestamp rounding error](docs/protobuf-nanoseconds.md). See how two adjacent nanosecond integers land in the previous millisecond, then check the exact Protobuf fields.
 - [Make an FFmpeg contact sheet from ten numbered PNGs](docs/ffmpeg-contact-sheet.md). Run the standalone Python example to generate the frames, verify the grid pixel by pixel and locate frame 10 despite two empty slots.
