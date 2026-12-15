@@ -62,3 +62,41 @@ test('known public directory bookmarks load, but arbitrary and lookalike fragmen
     }
   }
 });
+
+test('ToolIndex is scoped to the loca worksheet and never relays the referring URL', () => {
+  const loca = 'opentype-loca-glyph-byte-span-review', other = 'woff2-header-length-readback';
+  const site = 'https://kit.chcbz.net', label = 'toolindex_origin';
+  const source = fs.readFileSync(__dirname + '/tool-analytics-v1.js', 'utf8');
+  const relay = fs.readFileSync(__dirname + '/tool-analytics-frame-v1.js', 'utf8');
+  function visit({ id = loca, ref = 'https://toolindex.org', suffix = '', navigator = {}, saved = null } = {}) {
+    let load, run;
+    const messages = [];
+    const page = { dataset: { kitId: id }, append() { load(); run(); },
+      addEventListener(name, fn) { if (name === 'kit:real-tool-run') run = fn; } };
+    const document = { referrer: ref + '/private?name=secret.ttf', querySelector: () => page,
+      createElement: () => ({ setAttribute() {}, addEventListener(name, fn) { load = fn; },
+        contentWindow: { postMessage(data) { messages.push(Array.from(data)); } } }) };
+    vm.runInNewContext(source, { URL, document, navigator, localStorage: { getItem: () => saved },
+      location: new URL(site + '/tools/' + id + '/' + suffix) });
+    return messages;
+  }
+  function receive(messages) {
+    let handler;
+    const window = { parent: {}, addEventListener(name, fn) { handler = fn; } };
+    vm.runInNewContext(relay, { window, document: { createElement: () => ({}), head: { append() {} } } });
+    for (const data of messages) handler({ origin: site, source: window.parent, data });
+    return Array.from(window.dataLayer || [], row => Array.from(row));
+  }
+  const messages = visit();
+  assert.deepEqual(messages, ['page_view', 'kit_tool_run'].map(kind => ['kit-ga-v1', loca, kind, label]));
+  const entries = receive(messages);
+  assert.equal(entries.find(row => row[0] === 'config')[2].campaign_source, label);
+  assert.deepEqual(entries.filter(row => row[0] === 'event').map(row => row[2].kit_entry), [label, label]);
+  assert.doesNotMatch(JSON.stringify(entries), /toolindex\.org|private|secret\.ttf/);
+  assert.deepEqual(receive([['kit-ga-v1', other, 'page_view', label]]), []);
+  for (const opts of [{ id: other }, { ref: 'https://toolindex.org.invalid' }, { ref: 'http://toolindex.org' }]) {
+    assert.equal(visit(opts)[0].length, 3);
+  }
+  for (const opts of [{ suffix: '?private=1' }, { saved: 'deny' }, { navigator: { doNotTrack: '1' } },
+    { navigator: { globalPrivacyControl: true } }]) assert.deepEqual(visit(opts), []);
+});
