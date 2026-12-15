@@ -42,6 +42,13 @@ const {chromium}=require(process.argv[2]||'playwright');
     assert.equal(await p.inputValue('#f-length'),String(font.length));
     assert.equal(await p.inputValue('#tool-output'),'');
   }
+  for(const [body,expected] of [['<!DOCTYPE html><title>Not found</title>',/1008813135.*HTML/],['export default "a.woff2";',/1702391919.*JavaScript/]]){
+    await select(Buffer.from(body));
+    await status.filter({hasText:expected}).waitFor();
+    assert(await p.isDisabled('#tool-run'));
+    assert.equal(await p.inputValue('#tool-output'),'');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
   await p.fill('#f-length','123');
   assert(await p.isEnabled('#tool-run'));
   await p.evaluate(()=>{

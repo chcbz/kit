@@ -17,3 +17,19 @@ test('Classify prefix-only truncation separately from a differing byte',async()=
  await assert.rejects(compare(new Blob(['abcd']),build),/signature/);
  await assert.rejects(compare(build,{size:67108865}),/64 MiB/);
 });
+
+const readHeader=require('./woff2-local.js');
+test('wrong web font responses give actionable signatures without exposing page contents',async()=>{
+ for(const [s,pattern] of [['<!DOCTYPE html>secret',/1008813135.*HTML/],['export default "secret"',/1702391919.*JavaScript/],['\ufeff <HTML>secret',/HTML/],['wOFF',/WOFF 1/],['OTTO',/uncompressed/],['wOF2',/Incomplete WOFF2/],['',/Incomplete WOFF2/],['expo',/Check the saved response/]]){
+  await assert.rejects(readHeader(new Blob([s])),e=>pattern.test(e.message)&&!e.message.includes('secret'));
+ }
+});
+test('replacement bytes get a conditional hint only with mismatched size and the first 48 bytes are the read limit',async()=>{
+ const bytes=Buffer.alloc(80);bytes.write('wOF2');bytes.writeUInt32BE(80,8);bytes.writeUInt32BE(10,20);bytes.write('\uFFFD',30);
+ const read=data=>({size:data.length,slice(a,b){assert.deepEqual([a,b],[0,48]);return new Blob([data.subarray(a,b)]);}});
+ const hints=[];
+ assert.deepEqual(await readHeader(read(bytes),x=>hints.push(x)),[80,80,10]);
+ assert.equal(hints.length,0);
+ assert.deepEqual(await readHeader(read(bytes.subarray(0,75)),x=>hints.push(x)),[80,75,10]);
+ assert.match(hints[0],/EF BF BD.*not proof/);
+});
