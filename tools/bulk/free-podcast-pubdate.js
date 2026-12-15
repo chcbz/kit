@@ -25,7 +25,7 @@ globalThis.KitPack=(()=>{
   const lines=src.split('\n');
   if(src.length>150000||lines.shift()!==header||!lines.length||lines.length>1500)
    throw Error('Use the sample pubDate column with 1–1,500 rows.');
-  const findings=[];
+  const findings=[],seconds=new Map();
   let previous=null, comparable=0;
   for(const [index,rawValue] of lines.entries()){
    const value=rawValue.trim(),item=index+1;
@@ -36,10 +36,13 @@ globalThis.KitPack=(()=>{
    if(code)add(code);
    if(utc===undefined||code)continue;
    comparable++;
-   if(previous&&utc>previous.utc)add('newer',previous.item);
+   if(previous&&utc>previous.utc){
+    seconds.set(item,(utc-previous.utc)/1000);
+    add('newer',previous.item);
+   }
    previous={utc,item};
   }
-  return {count:lines.length,comparable,findings};
+  return {count:lines.length,comparable,findings,seconds};
  }
  const pairHeader='podcast-pubdate-pairs';
  const pairRows=rows=>[pairHeader,...rows.map(row=>JSON.stringify(row))].join('\n');
@@ -102,13 +105,13 @@ globalThis.KitPack=(()=>{
   fields:[['src','One pubDate per item, in saved feed order',sample,'area']],
   normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''),
   run({src}){
-   const {count,comparable,findings}=review(src);
+   const {count,comparable,findings,seconds}=review(src);
    return ['RSS items: '+count+'; comparable dates: '+comparable+'; findings: '+findings.length+'.',
-    ...findings.slice(0,100).map(([item,code,prior])=>'Item '+item+': '+meanings[code]+(prior?' ('+prior+')':'')+'.'),
+    ...findings.slice(0,100).map(([item,code,prior])=>'Item '+item+': '+meanings[code]+(prior?' ('+prior+'). UTC difference: +'+seconds.get(item)+(seconds.get(item)===1?' second':' seconds'):'')+'.'),
     ...(findings.length>100?['First 100 findings shown; download the CSV for all findings.']:[])].join('\n');
   },
   reviewCsv({src}){return ['item,finding,previous_item',...review(src).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
-  expected:'RSS items: 7; comparable dates: 3; findings: 5.\nItem 2: newer than the previous comparable item (1).\nItem 4: no pubDate.\nItem 5: multiple, empty or nested pubDate values.\nItem 6: weekday does not match the local date.\nItem 7: impossible calendar date, time or numeric offset.'
+  expected:'RSS items: 7; comparable dates: 3; findings: 5.\nItem 2: newer than the previous comparable item (1). UTC difference: +3600 seconds.\nItem 4: no pubDate.\nItem 5: multiple, empty or nested pubDate values.\nItem 6: weekday does not match the local date.\nItem 7: impossible calendar date, time or numeric offset.'
  },{
   id:'podcast-rss-release-date-migration-diff',title:'Compare podcast release dates before and after migration',zh:'播客迁站前后发布日期对照',
   desc:'Open two saved podcast RSS feeds and match episodes by unique GUID. Find which release dates actually moved after timezone conversion, without uploading either feed.',

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>Fictional serial release audit</title>
+    <link>https://example.org/</link><description>Seven test items, no real episodes or audio.</description>
+    <itunes:type>serial</itunes:type>
+    <item><title>Episode record 1</title><pubDate>Sat, 07 Sep 2024 12:00:00 +0000</pubDate><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><title>Episode record 2</title><pubDate>Sat, 07 Sep 2024 09:00:00 -0400</pubDate><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>01</itunes:episode></item>
+    <item><title>Episode record 3</title><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season></item>
+    <item><title>Episode record 4</title><itunes:episodeType>full</itunes:episodeType><itunes:season>2</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><title>Episode record 5</title><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate><pubDate>Fri, 06 Sep 2024 00:00 GMT</pubDate><itunes:episodeType>trailer</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>1</itunes:episode></item>
+    <item><title>Episode record 6</title><pubDate>Sun, 07 Sep 2024 10:00 GMT</pubDate><itunes:episodeType>full</itunes:episodeType><itunes:episode>1</itunes:episode></item>
+    <item><title>Episode record 7</title><pubDate>31 Feb 2024 00:00 GMT</pubDate><itunes:episodeType>full</itunes:episodeType><itunes:season>1</itunes:season><itunes:episode>2.5</itunes:episode></item>
+  </channel>
+</rss>
