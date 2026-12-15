@@ -283,6 +283,8 @@ const signedFrenchAmountSample='memo;amount\n"Fictional\nexpense";-1\u202f234,56
 const splitFrenchAmountSample='memo;debit;credit\n"Fictional\nexpense";1\u202f234,56;0,00\nRefund;;2\u00a0345,67\nBad group;12 34,56;\nConflicting;1 234,56;2,00';
 const bankDateSample='memo;posted\n"Fictional\npurchase";13/04/2026\nAmbiguous;03/04/2026\nOpposite;04/13/2026\nImpossible;31/04/2026\nMixed;2026-04-14\nSymmetric;04/04/2026';
 const bankDateMonthlySample='memo;posted;amount\nFictional deposit;04/10/2026;780.00\nFictional refund;06/10/2026;-125.00';
+const lateAnchor='posted;memo\n04/07/2026;First\n19/04/2026;"Second\npayment"';
+const mixedAnchors=lateAnchor+'\n04/19/2026;Third';
 const statementDateControl='Date,Description,Amount,Balance\n04/07/2026,Fictional deposit,25.00,125.00\n04/19/2026,Fictional fee,-7.00,118.00';
 const statementDateInvalid=statementDateControl+'\n31/04/2026,Fictional placeholder,0.00,118.00';
 // Exact bytes (apart from normal CSV line endings) of the public rejection exercise.
@@ -1092,6 +1094,8 @@ function bankDateIssue(value,format,slash){
 }
 const bankDateLabels={row_width:'record width differs from the header',missing_date:'date is blank',format_mismatch:'date does not match the selected text format',invalid_calendar_date:'not a valid calendar date',opposite_order_only:'invalid in this order; only the opposite slash order is valid',ambiguous_day_month:'valid in both slash orders, with different dates'};
 function bankDateReview({data,column,delimiter='semicolon',format='dmy'}){
+  const positions=[],first={};
+  const codes={dmy:'day_first_only',mdy:'month_first_only',ambiguous:'ambiguous_day_month',same:'same_either_way',invalid:'invalid_calendar_date'};
   if(String(data??'').includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
   if(!['iso','dmy','mdy'].includes(format))throw Error('Choose one supported date format.');
   const [header,...rows]=records(data,dialect(delimiter),true);
@@ -1106,6 +1110,10 @@ function bankDateReview({data,column,delimiter='semicolon',format='dmy'}){
     const value=validWidth?row.cells[matching[0]]:'';
     const slash=slashDateClass(value);
     if(Object.hasOwn(evidence,slash))evidence[slash]++;
+    const code=!validWidth?'row_width':!value?'missing_date':codes[slash]??'not_slash_format';
+    positions.push([i+2,row.start,row.end,code]);
+    if((slash==='dmy'||slash==='mdy')&&!first[slash])
+      first[slash]=row.start===row.end?'line '+row.start:'lines '+row.start+'–'+row.end;
     const issue=validWidth?bankDateIssue(value,format,slash):'row_width';
     if(!issue)return;
     const level=issue==='ambiguous_day_month'?'warning':'error';
@@ -1113,7 +1121,7 @@ function bankDateReview({data,column,delimiter='semicolon',format='dmy'}){
     findings.push([i+2,row.start,row.end,level,issue]);
   });
   if(!checked)throw Error('Supply at least one data record after the header.');
-  return {checked,skipped,warnings,findings,evidence};
+  return {checked,skipped,warnings,findings,evidence,positions,first};
 }
 function bankDateEvidenceSummary({dmy,mdy,ambiguous,same},format){
   if(format==='iso'&&!dmy&&!mdy&&!ambiguous&&!same)return [];
@@ -3218,18 +3226,22 @@ globalThis.KitPack=[
    monthlySample:bankDateMonthlySample,
    statementDateFixtures:{control:statementDateControl,invalid:statementDateInvalid},
    quickDemos:{
+     lateAnchor:{data:lateAnchor,column:'posted',delimiter:'semicolon',format:'dmy'},
+     mixedAnchors:{data:mixedAnchors,column:'posted',delimiter:'semicolon',format:'dmy'},
      statementDateControl:{data:statementDateControl,column:'Date',delimiter:'comma',format:'mdy'},
      statementDateInvalid:{data:statementDateInvalid,column:'Date',delimiter:'comma',format:'mdy'}},
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample,statementDateControl,statementDateInvalid,bankDateRejectSample),
+   isFictionalRun:({data})=>csvSampleMatch(data,bankDateSample,bankDateMonthlySample,statementDateControl,statementDateInvalid,bankDateRejectSample,lateAnchor,mixedAnchors),
    run(input){
-     const {checked,skipped,warnings,findings,evidence}=bankDateReview(input);
+     const {checked,skipped,warnings,findings,evidence,first}=bankDateReview(input);
+     const clues=[first.dmy&&'DD/MM only: '+first.dmy,first.mdy&&'MM/DD only: '+first.mdy].filter(Boolean);
      return ['Data records checked: '+checked+'. Empty physical records skipped: '+skipped+'. Errors: '+(findings.length-warnings)+'. Ambiguity warnings: '+warnings+'.',
        ...findings.slice(0,80).map(([r,a,b,level,k])=>'Record '+r+' (physical '+(a===b?'line '+a:'lines '+a+'–'+b)+', '+level+'): '+bankDateLabels[k]+'.'),
-       ...(findings.length>80?['Showing the first 80 findings; the CSV includes all findings.']:[]),...bankDateEvidenceSummary(evidence,input.format??'dmy')].join('\n');
+       ...(findings.length>80?['Showing the first 80 findings; the CSV includes all findings.']:[]),...bankDateEvidenceSummary(evidence,input.format??'dmy'),...(clues.length?['First supporting physical lines — '+clues.join('; ')+'.']:[])].join('\n');
    },
+   detailCsv(input){return ['source_record,start_line,end_line,slash_date_evidence',...bankDateReview(input).positions.map(row=>row.join(','))].join('\r\n')+'\r\n';},
    reviewCsv(input){return ['source_record,start_line,end_line,level,issue',...bankDateReview(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
-   expected:'Data records checked: 6. Empty physical records skipped: 0. Errors: 3. Ambiguity warnings: 1.\nRecord 3 (physical line 4, warning): valid in both slash orders, with different dates.\nRecord 4 (physical line 5, error): invalid in this order; only the opposite slash order is valid.\nRecord 5 (physical line 6, error): not a valid calendar date.\nRecord 6 (physical line 7, error): date does not match the selected text format.\nSlash-date evidence: DD/MM only 1; MM/DD only 1; meaning changes if swapped 1; same either way 1.\nThe evidence conflicts across rows; no single slash order fits every valid slash date. Confirm the source before importing.'},
+   expected:'Data records checked: 6. Empty physical records skipped: 0. Errors: 3. Ambiguity warnings: 1.\nRecord 3 (physical line 4, warning): valid in both slash orders, with different dates.\nRecord 4 (physical line 5, error): invalid in this order; only the opposite slash order is valid.\nRecord 5 (physical line 6, error): not a valid calendar date.\nRecord 6 (physical line 7, error): date does not match the selected text format.\nSlash-date evidence: DD/MM only 1; MM/DD only 1; meaning changes if swapped 1; same either way 1.\nThe evidence conflicts across rows; no single slash order fits every valid slash date. Confirm the source before importing.\nFirst supporting physical lines — DD/MM only: lines 2–3; MM/DD only: line 5.'},
   {id:bankMonthShiftId,title:'Bank CSV monthly totals under both date orders',zh:'银行 CSV 日月互换月度影响核对',
    desc:'Compare monthly row counts and net amounts for the same slash-date CSV under day-first and month-first. If a row cannot be evaluated in both, stop instead of showing partial totals.',
    zhDesc:'并排核对同一份斜线日期 CSV 在日优先和月优先下的月度笔数与净额；任一笔无法按两种顺序比较就停止汇总。',

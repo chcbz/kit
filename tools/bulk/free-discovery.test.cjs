@@ -4176,3 +4176,15 @@ test('BigQuery clean framing with a whole missing record has no offending line',
  assert.equal(t.reviewCsv(fullBatch),'physical_line,issue_code\r\n');
  for(const x of [shortBatch,fullBatch])assert.ok(t.isFictionalRun(x));
 });
+
+test('Bank CSV evidence export keeps multiline positions for both orders and no source values',()=>{
+ const t=tools.get('csv-bank-date-order-preflight'),{lateAnchor,mixedAnchors}=t.quickDemos;
+ assert(t.isFictionalRun(lateAnchor));assert(t.isFictionalRun(mixedAnchors));
+ assert.match(t.run(mixedAnchors),/DD\/MM only: lines 3–4; MM\/DD only: line 5/);
+ const data=mixedAnchors.data+'\n\n04/04/2026;Secret\n31/04/2026;x\n04/19/2026\n;x\n2026-01-02;x';
+ for(const format of ['dmy','mdy','iso']){
+  const input={...mixedAnchors,data,format};
+  assert.equal(t.detailCsv(input),'source_record,start_line,end_line,slash_date_evidence\r\n2,2,2,ambiguous_day_month\r\n3,3,4,day_first_only\r\n4,5,5,month_first_only\r\n6,7,7,same_either_way\r\n7,8,8,invalid_calendar_date\r\n8,9,9,row_width\r\n9,10,10,missing_date\r\n10,11,11,not_slash_format\r\n');
+  assert.doesNotMatch(t.run(input)+t.detailCsv(input)+t.reviewCsv(input),/Secret|2026|Third/);
+ }
+});
