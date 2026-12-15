@@ -2,6 +2,10 @@
 
 A request ending in `.woff2` can return HTTP 200 and still fail. In Chromium, look at the message after “Failed to decode downloaded font”. If it contains **OTS parsing error: invalid sfntVersion: 1008813135**, check the response body before changing the font converter.
 
+![Chromium DevTools Console: Failed to decode downloaded font demo.woff2, followed by OTS parsing error: invalid sfntVersion: 1008813135](woff2-ots.png)
+
+In this local reproduction the browser received HTML at a font URL. In DevTools, open **Network**, select **Font**, reload, and select the failed request. Check its final URL and the **Response** tab. If the body isn't shown, compare a saved copy with the build. The Console number can give you a clue even without a preview.
+
 | First four bytes | Unsigned big-endian number | What to inspect |
 | --- | ---: | --- |
 | `<!DO` | 1008813135 | A document starting with `<!DOCTYPE html>`. Check redirects, static paths and app fallback routes. |
