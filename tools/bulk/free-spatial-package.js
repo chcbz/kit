@@ -52,6 +52,54 @@ function nodataInteger(raw){
   if(shift+digits.length>20)return 'outside';
   return (mantissa.startsWith('-')?-1n:1n)*BigInt(digits)*10n**BigInt(shift);
 }
+const kmlSample='<kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><MultiGeometry>\n'+
+ '<LineString><coordinates>1,2 3,4,5</coordinates></LineString>\n'+
+ '<LineString><coordinates>6,7 8,95</coordinates></LineString>\n'+
+ '</MultiGeometry></Placemark></kml>';
+function kmlLines(s){
+ if(!s.startsWith('<'))return [s];
+ if(/<!DOCTYPE|<!ENTITY|<\?xml-stylesheet|\u0000/i.test(s))throw Error('Use KML without DTDs, entity declarations or stylesheets.');
+ const doc=new DOMParser().parseFromString(s,'application/xml'),root=doc.documentElement;
+ const ns='http://www.opengis.net/kml/2.2';
+ if(doc.getElementsByTagNameNS('*','parsererror').length||root.localName!=='kml'||root.namespaceURI!==ns)
+   throw Error('Use well-formed KML with the KML 2.2 namespace or paste the coordinate tuples alone.');
+ const lines=Array.from(doc.getElementsByTagNameNS(ns,'LineString'));
+ if(!lines.length||lines.length>200)throw Error('Expected 1 to 200 KML LineString elements. Points, rings and gx:Track are not checked.');
+ return lines.map(line=>{
+   const nodes=Array.from(line.children).filter(n=>n.localName==='coordinates'&&n.namespaceURI===ns);
+   return nodes.length===1&&!nodes[0].children.length?nodes[0].textContent.trim():'';
+ });
+}
+function kmlReview({tuples}){
+ const s=String(tuples??'').trim();
+ if(!s||s.length>160000)throw Error('Paste coordinate tuples or KML up to 160,000 characters.');
+ const xml=s.startsWith('<'),lines=kmlLines(s),issues=[],messages=[];
+ let valid=0,altitude=0,total=0;
+ lines.forEach((line,index)=>{
+  const flag=(pos,code,msg)=>{
+    issues.push([index+1,pos||'',code]);
+    if(messages.length<100)messages.push((xml?'LineString '+(index+1)+': ':'')+(pos?'Tuple '+pos+': ':'')+msg);
+  };
+  if(!line){flag(0,'coordinates_element','Expected one direct, nonempty coordinates element containing text.');return;}
+  const list=line.split(/\s+/);
+  if(list.length>1000)throw Error('LineString '+(index+1)+': review at most 1,000 tuples per line.');
+  total+=list.length;
+  if(list.length===1)flag(0,'too_few_tuples','A LineString requires at least two coordinate tuples.');
+  list.forEach((row,i)=>{
+   const a=row.split(',');
+   if((a.length!==2&&a.length!==3)||a.some(x=>!decimal.test(x)||!Number.isFinite(Number(x)))){
+    flag(i+1,'tuple_format','expected lon,lat or lon,lat,alt with no internal spaces.');return;
+   }
+   const [x,y]=a.map(Number);
+   if(Math.abs(x)>180||Math.abs(y)>90){flag(i+1,'degree_bounds','longitude or latitude is outside degree bounds.');return;}
+   valid++;
+   if(a.length===3)altitude++;
+  });
+ });
+ return {issues,text:(xml?'LineStrings: '+lines.length+'. Findings: '+issues.length+'.\n':'')+
+  'Valid tuples: '+valid+' of '+total+'. Valid tuples with explicit altitude: '+altitude+'.\n'+
+  (messages.join('\n')||'No checked tuple issue.')+(issues.length>100?'\nOnly the first 100 findings shown. Download CSV for all.':'')};
+}
 globalThis.KitPack=[
   {id:'web-mercator-xyz-point-tile-readback',title:'Web Mercator XYZ point-to-tile readback',zh:'Web Mercator 经纬度定位 XYZ 瓦片',
    desc:'Find the XYZ tile address containing a WGS 84 point at a supplied zoom. Uses a square Web Mercator tile grid and the northern row origin. Does not request tiles, infer another matrix set, or clamp out-of-range latitudes.',
@@ -241,29 +289,16 @@ globalThis.KitPack=[
      return result+'\nThis does not check driver support, reduced NBITS, masks or collision with valid samples.';
    },expected:'Sample type: Byte (0 through 255).\nDoes not fit: the proposed integer is outside the sample range.'},
   {id:'kml-linestring-coordinate-tuple-review',title:'KML LineString coordinate tuple review',zh:'KML 线段坐标元组核对',
-   desc:'Check pasted LineString <coordinates> contents: whitespace between tuples, longitude/latitude ranges and optional altitude. Reports tuple positions rather than locations. No XML parsing, terrain or geometry validity claim.',
-   zhDesc:'核对粘贴的 LineString coordinates 内容：元组间以空白分隔，经纬度范围与可选高度。仅报告元组序号，不回显位置。不解析 XML、地形或判定完整几何有效。',
+   desc:'Open KML 2.2 locally or paste LineString coordinates. Find malformed tuples and out-of-range longitude or latitude. Export positions without names or coordinates.',
+   zhDesc:'本地打开 KML 2.2 或粘贴 LineString 坐标，检查元组格式和经纬度范围，导出不含地名和坐标的问题序号。',
    evidence:['https://developers.google.com/kml/documentation/kmlreference#linestring'],
    fields:[f('tuples','Coordinates element contents','-122.3,47.2 45,95 -122.1,47.1,24','area')],
-   run({tuples}){
-     const s=String(tuples??'').trim();
-     if(!s||s.length>30000)throw Error('Paste the contents of one coordinates element.');
-     const list=s.split(/\s+/),issues=[];
-     if(list.length>1000)throw Error('Review at most 1,000 tuples.');
-     let valid=0,altitude=0;
-     list.forEach((row,i)=>{
-       const a=row.split(',');
-       if((a.length!==2&&a.length!==3)||a.some(x=>!decimal.test(x)||!Number.isFinite(Number(x)))){
-         issues.push('Tuple '+(i+1)+': expected lon,lat or lon,lat,alt with no internal spaces.');return;
-       }
-       const [x,y]=a.map(Number);
-       if(Math.abs(x)>180||Math.abs(y)>90){issues.push('Tuple '+(i+1)+': longitude or latitude is outside degree bounds.');return;}
-       valid++;
-       if(a.length===3)altitude++;
-     });
-     if(list.length===1)issues.unshift('A LineString requires at least two coordinate tuples.');
-     return 'Valid tuples: '+valid+
-       ' of '+list.length+'. Valid tuples with explicit altitude: '+altitude+'.\n'+(issues.join('\n')||'No checked tuple issue.');
+   holdFailedFileInputs:true,
+   quickDemos:{kmlExample:{tuples:kmlSample}},
+   validateTextFile(text){if(!text.trim().startsWith('<'))throw Error('Choose a KML XML file.');kmlLines(text.trim());},
+   run(input){return kmlReview(input).text;},
+   reviewCsv(input){
+     return ['linestring_position,tuple_position,issue',...kmlReview(input).issues.map(row=>row.join(','))].join('\r\n')+'\r\n';
    },expected:'Valid tuples: 2 of 3. Valid tuples with explicit altitude: 1.\nTuple 2: longitude or latitude is outside degree bounds.'}
 ];
 })();

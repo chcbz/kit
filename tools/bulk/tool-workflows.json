@@ -811,7 +811,7 @@
     "field": "tuples",
     "sample": "-122.3,47.2 45,95 -122.1,47.1,24",
     "steps": [
-      "Copy only the coordinate contents of one LineString, preserving the order of its points and any supplied altitude values.",
+      "Open a KML 2.2 file or paste one LineString coordinate list. Preserve point order and any supplied altitudes.",
       "Use each reported tuple position to find and correct the source entry; validate the full geometry separately before delivery."
     ]
   },
