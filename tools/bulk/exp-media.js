@@ -104,6 +104,41 @@ globalThis.KitPack=(()=>{
   }
   return {count:rows.length,us,findings};
  };
+ const lufsHeader='clip\tmeter_a\tmeter_b';
+ const lufsDemo=b=>({min:'-22',max:'-16',src:lufsHeader+'\nSample\t-24\t'+b});
+ const lufsCases={opposite:lufsDemo('-14'),boundary:lufsDemo('-16'),
+  dualMono:{min:'-22',max:'-19',src:lufsHeader+'\nMono tone\t-21.1\t-18.1'}};
+ function milliLufs(value,label){
+  const m=/^([+-]?)(\d{1,3})(?:\.(\d{1,3}))?$/.exec(String(value));
+  if(!m)error(label+': use a signed or unsigned LUFS decimal with up to three fractional digits.');
+  return (m[1]==='-'?-1:1)*(Number(m[2])*1000+Number((m[3]||'').padEnd(3,'0')));
+ }
+ function lufsReadings(src){
+  const lines=String(src??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+  if(lines.shift()!==lufsHeader)error('Use the example tab-separated header.');
+  const seen=new Set(),rows=[];
+  for(const [i,line] of lines.entries()){
+   if(!line.trim())continue;
+   if(rows.length===2000)error('Use at most 2,000 clips.');
+   const cells=line.split('\t'),key=cells[0].trim(),n=i+2;
+   if(cells.length!==3||!key||seen.has(key)||/[\u0000-\u001f\u007f]/u.test(key))error('Line '+n+': need a unique clip key and two readings.');
+   seen.add(key);
+   rows.push({line:n,a:milliLufs(cells[1],'Line '+n+' meter A'),b:milliLufs(cells[2],'Line '+n+' meter B')});
+  }
+  if(!rows.length)error('Enter at least one clip.');
+  return rows;
+ }
+ function lufsVerdicts({min,max,src}){
+  const lower=milliLufs(min,'Minimum'),upper=milliLufs(max,'Maximum');
+  if(lower>upper)error('Minimum cannot exceed maximum.');
+  const status=x=>x<lower?'below':x>upper?'above':'inside';
+  return lufsReadings(src).map(({line,a,b})=>{
+   const A=status(a),B=status(b),x=A==='inside',y=B==='inside';
+   return {line,A,B,gap:Math.abs(a-b)/1000,
+    verdict:x!==y?'disagree':x?'both_inside':A!==B?'opposite_sides':'both_'+A};
+  });
+ }
+ const lufsSample='clip\tmeter_a\tmeter_b\nA\t-20.8\t-21.4\nB\t-20.9\t-19.2\nC\t-21\t-22';
  return [
   {id:'srt-revision-ignore-numbers',title:'SRT revision review without cue numbering noise',zh:'忽略序号噪声的 SRT 修订复核',
    desc:'Compare equal-length SRT revisions by cue position. Distinguish renumbering, timing and plain-text rewraps without suppressing any layout changes.',
@@ -188,30 +223,33 @@ globalThis.KitPack=(()=>{
    desc:'Compare two measured integrated LUFS readings per clip against the same delivery limits. Flags disagreement, not which meter is correct.',
    zhDesc:'将每段媒体的两份综合 LUFS 读数与相同交付阈值对比；只标出判定冲突，不判断哪个仪表正确。',
    evidence:['https://github.com/BalootX/balootx-platform/issues/118','https://github.com/jiixyj/libebur128/issues/42','https://www.ffmpeg.org/ffmpeg-filters.html#ebur128'],
-   fields:[['min','Minimum integrated LUFS (inclusive)','-20.9','number'],['max','Maximum integrated LUFS (inclusive)','-17.9','number'],['src','Tab-separated: clip, meter_a, meter_b','clip\tmeter_a\tmeter_b\nA\t-20.8\t-21.4\nB\t-20.9\t-19.2\nC\t-21\t-22','area']],
-   run({min,max,src}){
-    const scaled=(v,label)=>{
-     const m=/^(-?)(\d{1,3})(?:\.(\d{1,3}))?$/.exec(String(v));
-     if(!m)error(label+': use a signed or unsigned LUFS decimal with up to three fractional digits.');
-     return (m[1]?-1:1)*(Number(m[2])*1000+Number((m[3]||'').padEnd(3,'0')));
-    };
-    const lower=scaled(min,'Minimum'),upper=scaled(max,'Maximum');
-    if(lower>upper)error('Minimum cannot exceed maximum.');
-    const lines=String(src??'').replace(/^\uFEFF/,'').split(/\r\n?|\n/);
-    if(lines.shift()!=='clip\tmeter_a\tmeter_b'||lines.length>2001)error('Use the example tab-separated header and at most 2,000 clips.');
-    const notes=[], seen=new Set();
-    const inside=x=>lower<=x&&x<=upper;
-    for(const [i,line] of lines.entries()){
-     if(!line.trim())continue;
-     const row=line.split('\t'),clip=row[0].trim();
-     if(row.length!==3||!clip||seen.has(clip)||/[\u0000-\u001f\u007f]/u.test(clip))error('Line '+(i+2)+': need a unique clip key and two readings.');
-     seen.add(clip);
-     const a=inside(scaled(row[1],'Line '+(i+2)+' meter A')),b=inside(scaled(row[2],'Line '+(i+2)+' meter B'));
-     if(a!==b)notes.push('Line '+(i+2)+': A '+(a?'inside':'outside')+', B '+(b?'inside':'outside'));
+   fields:[['min','Minimum integrated LUFS (inclusive)','-20.9','number'],['max','Maximum integrated LUFS (inclusive)','-17.9','number'],['src','Tab-separated: clip, meter_a, meter_b',lufsSample,'area']],
+   quickDemos:lufsCases,
+   validateTsvFile(_key,text){lufsReadings(text);},
+   isFictionalRun({src}){
+    const s=String(src).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd();
+    return Object.values(lufsCases).some(v=>s===v.src)||s===lufsSample;
+   },
+   run(input){
+    const rows=lufsVerdicts(input),count=key=>rows.filter(r=>r.verdict===key).length;
+    const issues=rows.filter(r=>r.verdict==='disagree'||r.verdict==='opposite_sides');
+    const largest=rows.reduce((best,r)=>r.gap>best.gap?r:best);
+    const verdict=s=>s==='inside'?'inside':'outside';
+    const out=['Clips compared: '+rows.length,'Verdict disagreements: '+count('disagree'),
+     'Both inside: '+count('both_inside')+'. Both below: '+count('both_below')+'. Both above: '+count('both_above')+'.',
+     'Outside on opposite sides: '+count('opposite_sides')+'.',
+     'Largest absolute gap: '+largest.gap+' LU (line '+largest.line+').'];
+    for(const r of issues.slice(0,60)){
+     out.push('Line '+r.line+': A '+verdict(r.A)+', B '+verdict(r.B)+' (A '+r.A+', B '+r.B+'; gap '+r.gap+' LU).');
     }
-    if(!seen.size)error('Enter at least one clip.');
-    return ['Clips compared: '+seen.size,'Verdict disagreements: '+notes.length,...notes].join('\n');
-   },expected:'Clips compared: 3\nVerdict disagreements: 1\nLine 2: A inside, B outside'},
+    if(issues.length>60)out.push('Showing 60 of '+issues.length+' disagreement or opposite-side rows. Download the CSV for every line.');
+    return out.join('\n');
+   },
+   reviewCsv(input){
+    return ['line,meter_a_status,meter_b_status,absolute_gap_lu,verdict',
+     ...lufsVerdicts(input).map(r=>[r.line,r.A,r.B,r.gap,r.verdict].join(','))].join('\r\n')+'\r\n';
+   },
+   expected:'Clips compared: 3\nVerdict disagreements: 1\nBoth inside: 1. Both below: 1. Both above: 0.\nOutside on opposite sides: 0.\nLargest absolute gap: 1.7 LU (line 3).\nLine 2: A inside, B outside (A inside, B below; gap 0.6 LU).'},
   {id:'ffprobe-chapter-boundary-audit',title:'Exported audiobook chapter boundary audit',zh:'有声书导出章节边界核对',
    desc:'Check chapter ticks from ffprobe -show_chapters -of json against the supplied final audio duration. Flags overlaps and ends beyond audio; does not rewrite media.',
    zhDesc:'按最终音轨时长检查 ffprobe JSON 的导出章节，标出重叠或超出音轨，不改写媒体。',

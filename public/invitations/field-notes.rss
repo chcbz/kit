@@ -3462,10 +3462,10 @@
       <category>Print handoff</category>
     </item>
     <item>
-      <title>Flag different loudness verdicts on the same clip</title>
-      <link>https://kit.chcbz.net/tools/lufs-meter-verdict-compare/#example</link>
+      <title>Compare two FFmpeg loudness readings on the same mono tone</title>
+      <link>https://kit.chcbz.net/tools/lufs-meter-verdict-compare/#dual-mono</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/lufs-meter-verdict-compare/</guid>
-      <description>Paste two sets of measured integrated LUFS values and one delivery interval. The fictional example flags only the row where one meter is inside and the other outside the interval. Check which version, audio track and measurement configuration each used; the tool does not measure sound or choose a winner.</description>
+      <description>Run one command to measure a mono tone twice. Switching dualmono changes the displayed integrated loudness from −21.1 to −18.1 LUFS. Compare both readings with a delivery interval, then test two failures on opposite sides of the range.</description>
       <category>Audio handoff</category>
     </item>
     <item>
