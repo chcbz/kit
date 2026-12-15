@@ -47,6 +47,13 @@ const exdateFixture=fixed=>[
   'EXDATE;TZID=Europe/Vienna:20261206T100000','END:VEVENT','END:VCALENDAR',
 ].join('\n');
 const icsText=s=>String(s??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+const untilForm=(kind,startLine,end)=>({kind,startLine,rule:'RRULE:FREQ=DAILY;UNTIL='+end});
+const untilForms={
+ allDay:untilForm('DATE','DTSTART;VALUE=DATE:20280601','20280603'),
+ floating:untilForm('FLOATING','DTSTART:20280601T090000','20280603T090000'),
+ utc:untilForm('UTC','DTSTART:20280601T090000Z','20280603T090000Z'),
+ zoned:untilForm('TZID','DTSTART;TZID=Europe/Berlin:20280601T090000','20280603T070000Z')
+};
 const taskUntilDemo={startLine:'DTSTART:20261207T090000Z',kind:'UTC',rule:'FREQ=DAILY;UNTIL=20261209'};
 const taskUntilIcs=good=>[
  'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kit//Fictional task recurrence//EN','BEGIN:VTODO',
@@ -587,7 +594,9 @@ globalThis.KitPack=[
    evidence:[ical+'#section-3.3.10'],
    startLineCase:{startLine:'DTSTART;TZID=Europe/Berlin:20271027T090000',kind:'TZID',rule:'FREQ=WEEKLY;UNTIL=20271103'},taskUntilDemo,
    fields:[field('startLine','One unfolded DTSTART line (optional)',''),field('kind','Manual DTSTART form: DATE, FLOATING, UTC, or TZID','TZID'),field('rule','One RRULE value','FREQ=WEEKLY;BYDAY=FR;UNTIL=20261204T190000')],
-   isFictionalRun({startLine,rule}){return startLine===taskUntilDemo.startLine&&[taskUntilDemo.rule,'FREQ=DAILY;UNTIL=20261209T235959Z'].includes(rule);},
+   quickDemos:untilForms,
+   isFictionalRun({startLine,rule}){return Object.values(untilForms).some(x=>x.startLine===startLine&&x.rule===rule)||
+     startLine===taskUntilDemo.startLine&&[taskUntilDemo.rule,'FREQ=DAILY;UNTIL=20261209T235959Z'].includes(rule);},
    run({startLine,kind,rule}){
      const line=String(startLine??'').trim();
      const type=line?startKind(line):String(kind??'').trim().toUpperCase(),raw=String(rule??'').trim().replace(/^RRULE:/i,'');

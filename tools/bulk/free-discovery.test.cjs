@@ -3721,6 +3721,17 @@ test('iCalendar UNTIL matches DTSTART form; count is exclusive with UNTIL',()=>{
   assert.match(run(id,{kind:'FLOATING',rule:'FREQ=DAILY;COUNT=0'}),/from 1/);
   assert.match(run(id,{rule:'FREQ=DAILY;COUNT=2;UNTIL=20261203T123000Z'}),/cannot appear together/);
 });
+test('Inclusive UNTIL demos distinguish floating, all-day, UTC and TZID forms',()=>{
+ const t=tools.get('ical-rrule-until-kind-review');
+ for(const [key,expected] of Object.entries({allDay:'DATE',floating:'FLOATING',utc:'UTC',zoned:'UTC'})){
+   const demo=t.quickDemos[key];
+   assert.ok(t.isFictionalRun(demo));
+   assert.ok(t.run(demo).includes('expected '+expected+' form'));
+ }
+ const bad={...t.quickDemos.zoned,rule:t.quickDemos.floating.rule};
+ assert.equal(t.isFictionalRun(bad),false);
+ assert.match(t.run(bad),/For TZID DTSTART/);
+});
 test('iCalendar determines DTSTART type from a copied line without accepting contradictory parameters',()=>{
   const id='ical-rrule-until-kind-review',check=(startLine,until='20271103')=>run(id,{startLine,kind:'FLOATING',rule:'FREQ=WEEKLY;UNTIL='+until});
   assert.match(check('DTSTART;VALUE=DATE:20271027'),/expected DATE/);

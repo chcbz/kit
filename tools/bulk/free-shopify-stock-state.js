@@ -346,6 +346,9 @@ globalThis.KitPack=[{
  fields:[['approved','Approved variant IDs and policies JSON',JSON.stringify(policyPlanSample,null,2),'area'],
   ['capture','One captured Shopify productVariants response JSON',JSON.stringify(policySnapshotSample,null,2),'area']],
  policyRestoreFixtures,
+ quickDemos:Object.fromEntries(['stuck','sibling','restored'].map(key=>[key,{
+  approved:policyRestoreFixtures.approved,capture:policyRestoreFixtures[key]
+ }])),
  acceptsJsonArray:true,
  isFictionalRun({approved,capture}){
   return restoreFixtureSignature(approved)===restorePlanSignature&&restoreCaptureSignatures.has(restoreFixtureSignature(capture));
