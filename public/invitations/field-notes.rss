@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why an even 602 × 1072 video crop misses 9:16</title>
+      <link>https://kit.chcbz.net/tools/center-crop-window/</link>
+      <guid isPermaLink="false">kit-portrait-grid-20261215</guid>
+      <pubDate>Tue, 15 Dec 2026 06:36:35 GMT</pubDate>
+      <category>Video editing</category>
+      <description>Start with a square-pixel 1920x1080 frame. Enter 9:16 as the target ratio. At 603 × 1072 you keep the most pixels, but the width is odd. Trimming one column changes the ratio. For a 2x2 grid, try the second result instead: 594 × 1056 at x=662, y=12. Check that 594 × 16 and 1056 × 9 both give 9504.</description>
+    </item>
+    <item>
       <title>Why does reversing two coupons change the total by 50 cents?</title>
       <link>https://kit.chcbz.net/tools/discount-stack-audit/#coupon-order-example</link>
       <guid isPermaLink="false">kit-coupon-order-20261215</guid>
