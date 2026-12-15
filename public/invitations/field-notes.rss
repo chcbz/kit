@@ -3171,7 +3171,7 @@
       <title>Different podcast GUIDs can still point to the same audio</title>
       <link>https://kit.chcbz.net/tools/podcast-rss-duplicate-enclosure-urls/?via=kit-field-notes#example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/podcast-rss-duplicate-enclosure-urls/#example</guid>
-      <description>Try a three-item RSS sample: every GUID differs, but items 1 and 3 reuse an enclosure URL. The report shows only RSS item numbers; the file stays on your device.</description>
+      <description>Try a three-item RSS sample: every GUID differs, but items 1 and 3 reuse an enclosure URL. Compare exact repeats with signed links that differ only by query. Reports use item numbers; the file stays on your device.</description>
       <category>Podcast delivery</category>
     </item>
     <item>

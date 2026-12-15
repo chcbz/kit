@@ -195,8 +195,22 @@ function enclosureInventory(value,csv=false){
     for(const group of duplicates)for(const item of group)findings.push([item,'repeated_url',group[0]]);
     return 'item,finding,first_item_in_group\r\n'+findings.sort((a,b)=>a[0]-b[0]).map(row=>row.join(',')+'\r\n').join('');
   }
+  // Keep raw text: URL.href would also normalize hosts, ports and paths.
+  const bases=new Map(),notices=[];
+  for(const [url,items] of matches){
+    if(url.includes('#'))continue;
+    const base=url.split('?',1)[0];
+    if(!bases.has(base))bases.set(base,[]);
+    bases.get(base).push(items);
+  }
+  for(const groups of bases.values()){
+    if(groups.length<2)continue;
+    const positions=groups.flat().sort((a,b)=>a-b);
+    notices.push('Query variants: items '+positions.join(', ')+'.');
+  }
+  if(notices.length)notices.push('Review only: different queries can select or authorize different audio. Keep signed links intact. These notices are not CSV findings.');
   return ['Items read: '+lines.length+'. Exact repeated URL groups: '+duplicates.length+'.',
-    ...duplicates.map(group=>'Same URL: items '+group.join(', ')+'.'),...linesOut,
+    ...duplicates.map(group=>'Same URL: items '+group.join(', ')+'.'),...linesOut,...notices,
     'Matches use exact URL text; redirects and audio contents were not checked.'].join('\n');
 }
 const enclosureHealthId='podcast-rss-enclosure-attribute-check';

@@ -4009,6 +4009,16 @@ test('podcast RSS duplicate readback compares exact text and emits item position
   assert.doesNotMatch(actual,/EXAMPLE-SECRET/);
   assert.match(run(id,{src:a+'\n'+a+' '}),/groups: 0/);
 });
+test('enclosure query review keeps signatures private and exact CSV groups unchanged',()=>{
+  const tool=tools.get('podcast-rss-duplicate-enclosure-urls');
+  const a='https://example.org/audio.mp3',b=a+'?token=PRIVATE',c=a+'?token=OTHER';
+  const src=[b,c,b,a,a+'#x',c+'#x','-',a.replace('org','ORG')+'?k'].join('\n');
+  const report=tool.run({src});
+  assert.match(report,/Same URL: items 1, 3\.\nItem 7: missing enclosure URL\.\nQuery variants: items 1, 2, 3, 4\./);
+  assert.doesNotMatch(report,/example|PRIVATE|OTHER|token/);
+  assert.equal(tool.reviewCsv({src}),'item,finding,first_item_in_group\r\n1,repeated_url,1\r\n3,repeated_url,1\r\n7,missing_url,\r\n');
+  assert.doesNotMatch(tool.run({src:[b,b,c+'#x',a.toUpperCase(),a+'/'].join('\n')}),/Query variants/);
+});
 test('pilot CSV capacity counts records after one header, not quoted line breaks',()=>{
   const id='receipt-pilot-csv-capacity-check';
   const bank='date,note\n'+'2026-12-05,"private,value\nnew line"\n'.repeat(100);
