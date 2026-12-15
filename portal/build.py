@@ -478,6 +478,20 @@ def page(lang,selected=None):
  sharing=''.join(f'<meta property="og:{key}" content="{html.escape(value,quote=True)}">' for key,value in og.items())
  if has_share_card:
   sharing+='<meta name="twitter:card" content="summary_large_image">'
+ # The site name belongs to the subdomain root, not to each localized directory.
+ site='https://kit.chcbz.net/'
+ directory={'@type':'CollectionPage','@id':canonical+'#directory','url':canonical,
+            'name':title,'inLanguage':l('en','zh-CN'),'isPartOf':{'@id':site+'#website'}}
+ graph=[directory]
+ if canonical==site:
+  graph.insert(0,{'@type':'WebSite','@id':site+'#website','url':site,'name':og['site_name'],
+                  'alternateName':['Kit / CHCBZ','kit.chcbz.net']})
+ if selected:
+  directory['breadcrumb']={'@type':'BreadcrumbList','itemListElement':[
+   {'@type':'ListItem','position':1,'name':'Kit','item':urljoin(site,home)},
+   {'@type':'ListItem','position':2,'name':heading,'item':canonical}]}
+ data=json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False,separators=(',',':'))
+ sharing+='<script type="application/ld+json">'+data.replace('<',r'\u003c')+'</script>'
  return f'''<!doctype html><html lang="{l('en','zh-CN')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title><meta name="description" content="{html.escape(intro,quote=True)}">{sharing}<link rel="canonical" href="{canonical}"><link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg"><link rel="alternate" hreflang="en" href="https://kit.chcbz.net{en_path}"><link rel="alternate" hreflang="zh-CN" href="https://kit.chcbz.net{zh_path}"><link rel="alternate" hreflang="x-default" href="https://kit.chcbz.net{en_path}"><link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="https://kit.chcbz.net/invitations/field-notes.rss">{topic_feed_alternates}<link rel="stylesheet" href="/portal-assets/main.css?v={style_revision}"><script defer src="/portal-assets/filter.js?v={filter_revision}"></script>{analytics}</head><body><a href="#tools" class="skip">{l('Skip to tools','跳至工具')}</a>
 <header><div class="bar"><a class="brand" href="{home}" aria-label="Kit"><span class="mark" aria-hidden="true">K</span> Kit<span class="brandtag"> / CHCBZ</span></a><nav><a href="#tools">{l('Directory','工具目录')}</a><a href="#examples">{l('Examples','使用示例')}</a><a class="language" lang="{l('zh-CN','en')}" href="{other}">{l('中文','English')}</a></nav></div></header>
 <main{analytics_main}><section class="hero"><div><p class="eyebrow">CHCBZ &nbsp;/&nbsp; FIELD TOOLS</p><h1>{heading}</h1><p class="lead">{intro_html}</p><a class="herocta" href="#tools">{l('Browse the tools','浏览工具')} ↓</a></div><div class="drawing" aria-hidden="true"><div class="drawlabel">FIG. 01 — PREFLIGHT</div><svg viewBox="0 0 300 155" fill="none"><g stroke="#aac1a7" stroke-width="1.5" stroke-linejoin="round"><path d="m45 92 87-48 124 49-90 51z"/><path d="m45 75 87-48 124 49-90 51z" fill="#234d40"/><path d="m45 58 87-48 124 49-90 51z" fill="#396b53"/><path d="m62 57 71-39 105 42-72 40z" stroke-dasharray="3 4"/></g><path d="m111 56 25 15 46-25" stroke="#d0ef87" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="drawlabel right">CSV &nbsp; / &nbsp; IMG &nbsp; / &nbsp; SRT</div></div></section>

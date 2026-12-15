@@ -12,6 +12,31 @@ const cards=new Map();
 const version=name=>require('node:crypto').createHash('sha256').update(read('portal-assets/'+name)).digest('hex').slice(0,12);
 for(const lang of ['','zh/'])for(const dir of ['',...Object.values(sections).map(s=>'collections/'+s+'/')]){
  const html=read(lang+dir+'index.html');
+ const origin='https://kit.chcbz.net/',url=origin+lang+dir;
+ const scripts=[...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)];
+ assert.equal(scripts.length,1,url);
+ const graph=JSON.parse(scripts[0][1])['@graph'];
+ const site=graph.filter(x=>x['@type']==='WebSite');
+ assert.equal(site.length,url===origin?1:0);
+ if(site.length){
+  assert.equal(site[0].url,origin);
+  assert.equal(site[0]['@id'],origin+'#website');
+  assert.equal(site[0].name,'Kit');
+  assert(html.includes('<meta property="og:site_name" content="Kit">'));
+ }
+ const page=graph.find(x=>x['@type']==='CollectionPage');
+ assert.equal(page.url,url);
+ assert(html.includes('<link rel="canonical" href="'+url+'">'));
+ assert.equal(page.isPartOf['@id'],origin+'#website');
+ assert.equal(page.inLanguage,lang?'zh-CN':'en');
+ assert.equal(page.name,html.match(/<title>(.*?)<\/title>/)[1]);
+ if(dir){
+  assert.equal(page.breadcrumb['@type'],'BreadcrumbList');
+  assert.deepEqual(page.breadcrumb.itemListElement,[
+   {'@type':'ListItem',position:1,name:'Kit',item:origin+lang},
+   {'@type':'ListItem',position:2,name:html.match(/<h1>(.*?)<\/h1>/)[1],item:url}]);
+  assert(html.includes('class="brand" href="/'+lang+'"'));
+ }else assert.equal(page.breadcrumb,undefined);
  const checkVersion=(name,prefix)=>{
   const rootRef=prefix+'="/portal-assets/'+name;
   assert.equal(html.split(rootRef).length,2,lang+dir+' expected one '+name);
