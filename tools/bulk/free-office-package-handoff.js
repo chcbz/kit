@@ -19,6 +19,26 @@ function number(raw,label,a=0,b=2147483647){
   if(!/^-?\d{1,10}$/.test(s)||Number(s)<a||Number(s)>b)throw Error(label+' requires an integer from '+a+' to '+b+'.');
   return Number(s);
 }
+const cropExamples={zeroWidth:{edges:'<a:srcRect l="60000" r="40000"/>'},sliver:{edges:'<a:srcRect l="60000" r="39999"/>'}};
+function cropEdges(raw){
+  const s=String(raw??'').trim();
+  if(!s.startsWith('<'))return s.split(',');
+  const invalid=()=>Error('Paste one self-closing a:srcRect with unique integer l, t, r, b attributes, or enter four comma-separated integers.');
+  if(s.length>512||!s.startsWith('<a:srcRect'))throw invalid();
+  const attr=/[ \t\r\n]+([ltrb])[ \t\r\n]*=[ \t\r\n]*(["'])(-?\d{1,10})\2/y;
+  const values={};
+  let pos='<a:srcRect'.length;
+  while(true){
+    attr.lastIndex=pos;
+    const m=attr.exec(s);
+    if(!m)break;
+    if(Object.hasOwn(values,m[1]))throw invalid();
+    values[m[1]]=m[3];
+    pos=attr.lastIndex;
+  }
+  if(!/^[ \t\r\n]*\/>$/.test(s.slice(pos)))throw invalid();
+  return [...'ltrb'].map(k=>values[k]??'0');
+}
 function cell(raw){
   const m=/^([A-Za-z]{1,3})([1-9]\d{0,6})$/.exec(String(raw).trim());
   if(!m)throw Error('Use a plain A1 cell reference without sheet name, range, or $ signs.');
@@ -380,9 +400,11 @@ globalThis.KitPack=[
   {id:'drawingml-source-crop-span-review',title:'DrawingML source crop span review',zh:'DrawingML 源图裁切剩余跨度',
    desc:'Convert DrawingML a:srcRect offsets from integer thousandths of a percent and show the remaining normalized source span. Positive values inset, negative ones outset. Does not approximate resampling or renderer behavior.',
    zhDesc:'将 a:srcRect 的千分之一百分点整数偏移换成裁切后的归一化源图跨度。正数内缩，负数外扩。不推算采样或渲染行为。',
-   evidence:[learn('drawing.sourcerectangle'),ecma],fields:[f('edges','Left,top,right,bottom offsets (100000 = 100%)','12500,-5000,25000,10000')],
+   evidence:[learn('drawing.sourcerectangle'),ecma],fields:[f('edges','a:srcRect tag or left,top,right,bottom (100000 = 100%)','12500,-5000,25000,10000','area')],
+   quickDemos:cropExamples,
+   isFictionalRun:({edges})=>Object.values(cropExamples).some(x=>x.edges===String(edges).trim()),
    run({edges}){
-     const a=String(edges??'').split(',');
+     const a=cropEdges(edges);
      if(a.length!==4)throw Error('Use four integer offsets as left,top,right,bottom.');
      const [l,t,r,b]=a.map((x,i)=>number(x,'Edge '+(i+1),-2147483648));
      const w=100000-l-r,h=100000-t-b,p=x=>(x/1000).toFixed(3)+'%';

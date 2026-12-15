@@ -4205,3 +4205,14 @@ test('WAL pinpoints every stored checksum byte without assigning blame to the pa
   assert.ok(t.run({header:b.toString('hex').toUpperCase()}).includes('offset '+i+' (zero-based)'));
  }
 });
+
+test('DrawingML crop accepts a single literal tag, not arbitrary XML',()=>{
+ const t=tools.get('drawingml-source-crop-span-review'),check=edges=>t.run({edges});
+ for(const [key,d] of Object.entries(t.quickDemos)){
+  assert(t.isFictionalRun(d));
+  assert.equal(t.run(d),check(key==='sliver'?'60000,0,39999,0':'60000,0,40000,0'));
+ }
+ assert.equal(check('<a:srcRect/>'),check('0,0,0,0'));
+ assert.equal(check("<a:srcRect\n b='1' t = '100000' l='-2' />"),check('-2,100000,0,1'));
+ for(const edges of ['<a:srcRect l="1" l="2"/>','<a:srcRect l="1%"/>','<a:srcRect l="2"r="1"/>','<a:srcRect x="1"/>','<a:srcRect t="2147483648"/>','<a:srcRect/><a:srcRect/>','<!DOCTYPE a><a:srcRect/>','<b:srcRect/>'])assert.throws(()=>check(edges));
+});
