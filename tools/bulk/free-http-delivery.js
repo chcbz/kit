@@ -1293,12 +1293,32 @@ globalThis.KitPack=[
    desc:'Read a Retry-After delay or preferred-format HTTP date relative to a chosen response receipt time. Past absolute dates have no remaining wait. Does not retry requests, inspect a URL or interpret obsolete HTTP-date formats.',
    zhDesc:'从 Retry-After 秒数或首选格式的 HTTP 日期计算收到响应后剩余等待。已过时刻返回零。不发送重试、不访问网址或解读旧式日期。',
    evidence:[rfc(9110)+'10.2.3',rfc(9110)+'5.6.7'],
-   fields:[f('retry','Retry-After field value','Fri, 04 Dec 2026 08:02:00 GMT'),f('receipt','Receipt time, IMF-fixdate (needed for a date value)','Fri, 04 Dec 2026 08:00:15 GMT')],
+   fields:[f('retry','Retry-After value or one header line','Fri, 04 Dec 2026 08:02:00 GMT'),f('receipt','Receipt time: IMF-fixdate or ISO UTC (optional for a delay)','Fri, 04 Dec 2026 08:00:15 GMT')],
+   isFictionalRun({retry,receipt}){
+     return String(receipt).trim()==='2026-12-04T08:00:15.250Z'&&
+       /^(?:retry-after:[ \t]*)?(?:90|Fri, 04 Dec 2026 08:02:00 GMT)$/i.test(String(retry).trim());
+   },
    run({retry,receipt}){
-     const s=String(retry??'').trim();
-     if(/^\d+$/.test(s))return 'Delay form.\nWait after receipt: '+seconds(s,'Delay')+' s.';
-     const n=httpDate(s,'Retry-After')-httpDate(receipt,'Receipt time');
-     return 'Absolute date form.\nWait after receipt: '+positive(n)+' s.';
-   },expected:'Absolute date form.\nWait after receipt: 105 s.'}
+     const raw=String(retry??'').trim(),stamp=String(receipt??'').trim();
+     if(/[\r\n]/.test(raw))throw Error('Enter only one Retry-After header.');
+     const s=raw.replace(/^retry-after:[ \t]*/i,''),delay=/^\d+$/.test(s);
+     const value=delay?seconds(s,'Delay'):httpDate(s,'Retry-After');
+     if(delay&&!stamp)return 'Delay form.\nWait after receipt: '+value+' s.';
+     let received;
+     if(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(stamp)){
+       const ms=Date.parse(stamp);
+       const canonical=stamp.slice(0,19)+'.'+stamp.slice(19,-1).slice(1).padEnd(3,'0')+'Z';
+       if(!Number.isFinite(ms)||new Date(ms).toISOString()!==canonical)throw Error('Invalid UTC receipt timestamp.');
+       received=BigInt(ms);
+     }else received=httpDate(stamp,'Receipt time')*1000n;
+     const wait=delay?value*1000n:positive(value*1000n-received);
+     const end=received+wait;
+     const when=end>8640000000000000n?'outside the supported calendar range':
+       new Date(Number(end)).toISOString().replace('.000Z','Z');
+     const shown=wait%1000n===0n?String(wait/1000n):wait/1000n+'.'+String(wait%1000n).padStart(3,'0');
+     return (delay?'Delay':'Absolute date')+' form.\nWait after receipt: '+shown+' s.'+
+       (wait%1000n?'\nWhole-second wait (rounded up): '+((wait+999n)/1000n)+' s.':'')+
+       '\nWait ends: '+when+'.';
+   },expected:'Absolute date form.\nWait after receipt: 105 s.\nWait ends: 2026-12-04T08:02:00Z.'}
 ];
 })();
