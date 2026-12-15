@@ -385,15 +385,27 @@ function opmlAddressFindings(rows){
   need(raw&&raw.length<=160000,'Open an OPML file or load the example.');
   const lines=raw==='-'?[]:raw.split(/\r?\n/);
   need(lines.length<=5000,'Check at most 5,000 feed outlines.');
-  const seen=new Set(),findings=[];
+  const seen=new Set(),findings=[],addresses=new Set();
   for(const line of lines){
     const [path,state,extra]=line.split('\t');
     need(extra===undefined&&/^[1-9]\d{0,4}(?:\.[1-9]\d{0,4}){0,31}$/.test(path)&&Object.hasOwn(opmlAddressLabels,state)&&!seen.has(path),
       'Open an OPML file or enter unique position and status rows separated by a tab.');
     seen.add(path);
+    if(state!=='blank'&&state!=='missing')addresses.add(path);
     if(state!=='ready')findings.push([path,state]);
   }
-  return {count:lines.length,findings};
+  // Miniflux descends into folders only when the current xmlUrl is empty.
+  // Check whole path segments, including ancestors separated by folders.
+  const nested=[];
+  for(const path of addresses){
+    for(let i=path.lastIndexOf('.');i>0;i=path.lastIndexOf('.',i-1)){
+      if(addresses.has(path.slice(0,i))){
+        nested.push([path,'nested_under_feed']);
+        break;
+      }
+    }
+  }
+  return {count:lines.length,findings,nested};
 }
 const enclosureDemo=type=>({
   feedSize:'9000',feedType:'audio/mpeg',fileSize:'9000',
@@ -424,20 +436,22 @@ globalThis.KitPack=[
     quickDemos:{opmlBroken:{rows:opmlSample},opmlCorrected:{rows:opmlCorrected},opmlHttp:{rows:opmlHttp}},
     isFictionalRun({rows}){return ['-',opmlSample,opmlCorrected,opmlHttp].includes(String(rows??'').trim().replace(/\r\n/g,'\n'));},
     run({rows}){
-      const {count,findings}=opmlAddressFindings(rows);
+      const {count,findings,nested}=opmlAddressFindings(rows);
       const http=findings.filter(([,state])=>state==='http').length;
       return ['Feed outlines checked: '+count+'. Address findings: '+(findings.length-http)+'.',
         ...(!count?['No feed outlines detected. Zero findings does not confirm a subscription was checked. Compare this export with the original subscription list.']:[]),
         ...(http?['Separate HTTP compatibility warnings: '+http+'. Confirm the published HTTPS feed with the provider; do not just change the scheme.']:[]),
+        ...(nested.length?['Separate nesting warnings: '+nested.length+'. A reader that stops at a feed may skip these descendants.',
+          'Nested outline positions: '+nested.slice(0,20).map(([path])=>path).join(', ')+(nested.length>20?' (first 20; see CSV for all).':'.')]:[]),
         ...findings.slice(0,100).map(([path,state])=>'Outline '+path+': '+opmlAddressLabels[state]),
         ...(findings.length>100?[http?'Showing the first 100 findings and warnings combined. Download the CSV for all positions.':'Showing the first 100 findings. Download the CSV for all positions.']:[]),
         'Positions count outline siblings from 1, including folders. No URLs were fetched.'].join('\n');
     },
     reviewCsv({rows}){
-      const {count,findings}=opmlAddressFindings(rows);
+      const {count,findings,nested}=opmlAddressFindings(rows);
       if(!count)return 'outline_position,issue\r\n,no_feed_outlines\r\n';
       // A text prefix keeps the spreadsheet from collapsing outline 1.10 into 1.1.
-      return 'outline_position,issue\r\n'+findings.map(([path,state])=>'outline '+path+','+state+'\r\n').join('');
+      return 'outline_position,issue\r\n'+findings.concat(nested).map(([path,state])=>'outline '+path+','+state+'\r\n').join('');
     },
     expected:'Feed outlines checked: 4. Address findings: 3.\nOutline 1.2: xmlUrl is blank.\nOutline 1.3: xmlUrl is missing.\nOutline 2: xmlUrl is not an absolute HTTP(S) feed address without credentials or a fragment.\nPositions count outline siblings from 1, including folders. No URLs were fetched.'},
   {id:'podcast-episode-duration-readback',title:'Podcast episode duration readback',zh:'播客节目 RSS 与音频时长核对',

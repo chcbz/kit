@@ -41,3 +41,15 @@ test('zero extracted feeds is not a checked feed with zero findings',()=>{
  assert(tool.isFictionalRun(empty));
  assert(!tool.isFictionalRun(one));
 });
+
+test('feed descendants have an independent nesting warning; folders do not',()=>{
+ const nested={rows:'1\tready\n1.1\tready'};
+ assert.match(tool.run(nested),/Address findings: 0\.[\s\S]*Separate nesting warnings: 1\.[\s\S]*positions: 1\.1\./);
+ assert.equal(tool.reviewCsv(nested),header+'outline 1.1,nested_under_feed\r\n');
+ for(const rows of ['1\tready\n2\tready','1.1\tready\n1.2\tready','1\tready\n10.1\tready'])
+  assert.equal(tool.reviewCsv({rows}),header);
+ assert.equal(tool.reviewCsv({rows:'1\tblank\n1.1\tready'}),header+'outline 1,blank\r\n');
+ assert.equal(tool.reviewCsv({rows:'1.1.2\thttp\n1\tready'}),header+'outline 1.1.2,http\r\noutline 1.1.2,nested_under_feed\r\n');
+ assert.equal((tool.reviewCsv({rows:'1\tready\n1.1\tready\n1.1.1\tready'}).match(/nested_under_feed/g)||[]).length,2);
+ assert.throws(()=>tool.run({rows:'1\tnested_under_feed'}),/unique position/);
+});
