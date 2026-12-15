@@ -393,3 +393,15 @@ test('blackdetect review subtracts all approved spans and rejects absence as pro
  assert.equal(t.reviewCsv({...x,allowed:'0,16'}),header);
  assert.throws(()=>t.reviewCsv({...x,src:'no intervals'}),/does not prove/);
 });
+
+test('blackdetect keeps elapsed clock boundaries exact; never interprets frame timecode as seconds',()=>{
+ const t=media.get('blackdetect-approved-interval-review');
+ const {gapMs,gapFrame,touch}=t.quickDemos;
+ for(const x of [gapMs,gapFrame,touch])assert.ok(t.isFictionalRun(x));
+ assert.match(t.reviewCsv(gapMs),/1,1,1\.001,0\.001\r\n$/);
+ assert.match(t.reviewCsv(gapFrame),/1,1,1\.04,0\.04\r\n$/);
+ assert.deepEqual(t.compare(touch).notes,[]);
+ assert.deepEqual(t.compare({src:'black_start:3723 black_end:3724',allowed:'01:02:03.000001,3724'}).notes,[[1,'3723','3723.000001','0.000001']]);
+ for(const bad of ['00:00:01:01','00:60:00','00:00:60','00:00:01.1234567','00:01','00:00:01;15'])assert.throws(()=>t.compare({...touch,allowed:'0,'+bad}));
+ assert.throws(()=>t.compare({...touch,src:'black_start:00:00:00 black_end:2'}));
+});

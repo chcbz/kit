@@ -1,6 +1,7 @@
 'use strict';
 globalThis.KitPack=(()=>{
  const error=m=>{throw Error(m);};
+ const blackCase=resume=>({src:'black_start:0 black_end:2 black_duration:2',allowed:'00:00:00,00:00:01\n00:00:01.'+resume+',00:00:02'});
  const orderCase=tags=>({
   planned:'language\tchannels\n'+tags.map(t=>t+'\t2').join('\n'),
   observed:JSON.stringify({streams:[...tags].reverse().map((language,i)=>({index:2*i+1,channels:2,tags:{language}}))})
@@ -390,7 +391,9 @@ globalThis.KitPack=(()=>{
    zhDesc:'将 FFmpeg blackdetect 结果与同时间轴上已确认的留黑区间对照，只列出区间外的片段；不读取或解码视频。',
    evidence:['https://github.com/Essa366/gatepack/issues/8','https://github.com/buildbase-app/reelforge-studio/issues/294','https://ffmpeg.org/ffmpeg-filters.html#blackdetect'],
    fields:[['src','FFmpeg blackdetect log lines, times as elapsed seconds','[blackdetect @ example] black_start:0 black_end:1 black_duration:1\n[blackdetect @ example] black_start:12.25 black_end:15 black_duration:2.75','area'],
-    ['allowed','Approved start,end lines in seconds, or type none','0,1\n13,14.5','area']],
+    ['allowed','Approved start,end lines (seconds or HH:MM:SS.sss), or type none','0,1\n13,14.5','area']],
+   quickDemos:{gapMs:blackCase('001'),gapFrame:blackCase('040'),touch:blackCase('000')},
+   isFictionalRun({src,allowed}){return Object.values(this.quickDemos).some(x=>x.src===src&&x.allowed===allowed);},
    compare({src,allowed}){
     const num=(raw,label)=>{
      const m=/^(\d{1,7})(?:\.(\d{1,6}))?$/.exec(String(raw));
@@ -410,7 +413,13 @@ globalThis.KitPack=(()=>{
      if(!line.trim())continue;
      const cells=line.trim().split(',').map(s=>s.trim());
      if(cells.length!==2||list.length>=500)error('Use up to 500 approved start,end pairs.');
-     list.push(span(...cells,'Approved line '+(i+1)));
+     const seconds=value=>{
+      if(!value.includes(':'))return value;
+      const m=/^(\d{2,4}):([0-5]\d):([0-5]\d)(\.\d{1,6})?$/.exec(value);
+      if(!m)error('Approved line '+(i+1)+': use elapsed HH:MM:SS.sss or decimal seconds, not frame timecode.');
+      return String(Number(m[1])*3600+Number(m[2])*60+Number(m[3]))+(m[4]||'');
+     };
+     list.push(span(...cells.map(seconds),'Approved line '+(i+1)));
     }
     const masks=[];
     for(const item of list.sort((a,b)=>a[0]-b[0])){
