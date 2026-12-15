@@ -3803,7 +3803,7 @@
     "field": "header",
     "sample": "fr-CA, fr;q=0.8, en;q=0.500, *;q=0",
     "steps": [
-      "Copy the language preference field value from the request or test fixture you are reviewing, without adding the field name.",
+      "Paste one Accept-Language line, with or without the field name. For example, en;q=0, en-GB;q=1, eng;q=0.5 overlaps only on en and en-GB: eng is not a hyphenated variant.",
       "Compare the weight groups and exclusions with the intended policy; resolve any overlapping ranges separately before choosing a language."
     ]
   },

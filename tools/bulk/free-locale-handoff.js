@@ -135,7 +135,7 @@ globalThis.KitPack=[
   desc:'Read the explicit HTTP quality weights, including omitted defaults and q=0 exclusions. Does not negotiate a locale or resolve overlapping ranges; same-weight entries are not ranked.',
   zhDesc:'读取 HTTP 语言偏好的显式权重、默认权重和 q=0 排除项。不协商语言、不解决范围重叠；同权重不推定优先级。',evidence:[http+'#section-12.4.2',http+'#section-12.5.4'],
   fields:[f('header','Accept-Language field value','fr-CA, fr;q=0.8, en;q=0.500, *;q=0')],
-  run({header}){const pieces=strInput(header,'an Accept-Language field value').split(','),bins=new Map(),seen=new Set();
+  run({header}){const pieces=strInput(header,'an Accept-Language field value').replace(/^Accept-Language:[ \t]*/i,'').split(','),bins=new Map(),seen=new Set();
     if(pieces.length>500)throw Error('Supply at most 500 field members.');
     for(const x of pieces){if(!x.trim())continue;
       const m=/^([^ \t;]+)(?:[ \t]*;[ \t]*q=(0(?:\.\d{0,3})?|1(?:\.0{0,3})?))?$/i.exec(x.trim());
@@ -145,8 +145,26 @@ globalThis.KitPack=[
       if(!bins.has(weight))bins.set(weight,[]);bins.get(weight).push(m[1]);
     }
     if(!seen.size)throw Error('Provide at least one nonempty range.');
-    return [...bins.keys()].sort((a,b)=>b-a).map(n=>'q='+(n/1000).toFixed(3)+(n===0?' (excluded)':'')+': '+q(bins.get(n))).join('\n');},
-  expected:'q=1.000: "fr-CA"\nq=0.800: "fr"\nq=0.500: "en"\nq=0.000 (excluded): "*"'},
+    const conflicts=[];
+    let count=0;
+    for(const denied of bins.get(0)||[]){
+      const a=denied.toLowerCase();
+      for(const [weight,ranges] of bins){
+        if(!weight)continue;
+        for(const allowed of ranges){
+          const b=allowed.toLowerCase();
+          if(a==='*'||b==='*'||a.startsWith(b+'-')||b.startsWith(a+'-')){
+            count++;
+            if(count<=10)conflicts.push(denied+' (q=0) / '+allowed+' (q>0)');
+          }
+        }
+      }
+    }
+    const groups=[...bins.keys()].sort((a,b)=>b-a).map(n=>'q='+(n/1000).toFixed(3)+(n===0?' (excluded)':'')+': '+q(bins.get(n))).join('\n');
+    if(!count)return groups;
+    return [groups,'Overlapping basic ranges: '+count+(count>10?' (first 10 shown)':'')+'.',
+      ...conflicts,'Check the server matching policy. No language selected.'].join('\n');},
+  expected:'q=1.000: "fr-CA"\nq=0.800: "fr"\nq=0.500: "en"\nq=0.000 (excluded): "*"\nOverlapping basic ranges: 3.\n* (q=0) / fr-CA (q>0)\n* (q=0) / fr (q>0)\n* (q=0) / en (q>0)\nCheck the server matching policy. No language selected.'},
  {id:'gettext-mo-byte-order-revision',title:'GNU MO byte order and revision readback',zh:'GNU MO 字节序与版本读取',
   desc:'Decode the fixed prefix of a compiled GNU gettext message catalog from its first 28 bytes. Reports endianness, major/minor revision and catalog string count, not string contents.',
   zhDesc:'读取编译后的 GNU gettext MO 目录前 28 字节，识别字节序、主次版本和条目数，不读取消息内容。',evidence:[gnu+'#L5485'],

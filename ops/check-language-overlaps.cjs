@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../tools/bulk/free-locale-handoff.js');
+const tool=globalThis.KitPack.find(x=>x.id==='accept-language-quality-weight-review');
+const run=header=>tool.run({header});
+assert.equal(run(tool.fields[0][2]),tool.expected);
+assert.match(run('aCCept-Language: en;q=0, EN-GB, eng;q=0.5'),/Overlapping basic ranges: 1\.\nen .*EN-GB/);
+assert.doesNotMatch(run('eng, en;q=0'),/Overlapping/);
+assert.match(run('fr, fr-FR;q=0'),/fr-FR .*fr /);
+assert.match(run('*,de;q=0'),/de .*\*/);
+assert.doesNotMatch(run('de, de-AT'),/Overlapping/);
+assert.match(run(['*;q=0',...Array.from({length:499},(_,i)=>'en-'+i)].join(',')),/499 .*first 10/);
+assert.throws(()=>run('fr,FR;q=0'),/Repeated/);
+assert.throws(()=>run('en;q=1.001'));
+assert.throws(()=>run('Content-Language: fr'));
+console.log('Header, default weights, wildcard, boundaries, cap and invalid inputs passed.');
