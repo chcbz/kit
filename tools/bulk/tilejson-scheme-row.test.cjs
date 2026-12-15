@@ -36,3 +36,16 @@ test('duplicate decision fields are ambiguous even if escaped, equal or shadowed
  const capture='\uFEFF'+JSON.stringify({...JSON.parse(demo.capture),extra:[{scheme:'xyz'}],note:'"scheme": "xyz" } ] {'});
  assert.equal(t.run({...demo,capture}),t.expected);
 });
+
+test('TileJSON 2.2.0 row pairs at zoom 3 and omitted scheme control',()=>{
+ const doc={tilejson:'2.2.0',tiles:['https://example.invalid/{z}/{x}/{y}.png'],minzoom:0,maxzoom:3};
+ for(const [y,opposite] of [[2,5],[3,4]]){
+  const requested='3/4/'+y;
+  const capture=JSON.stringify({...doc,scheme:'tms'});
+  t.validateJsonFile('capture',capture);
+  assert(t.run({capture,requested,observed:requested}).includes('Expected request z/x/y: 3/4/'+opposite+'.'));
+  assert.match(t.run({capture,requested,observed:'3/4/'+opposite}),/matches the declared/);
+  assert.match(t.run({capture:JSON.stringify(doc),requested,observed:requested}),/xyz \(default; scheme omitted\)/);
+ }
+ assert.throws(()=>t.run({...demo,capture:JSON.stringify({...doc,tilejson:'2.0.0'})}),/2.2.0 or 3.0.0/);
+});

@@ -26,8 +26,8 @@ function read(raw){
       seen.add(name);
     }
   }
-  if(obj?.tilejson!=='3.0.0'||!Array.isArray(obj.tiles)||!obj.tiles.length||!obj.tiles.every(t=>typeof t==='string'&&t.trim()))
-    throw Error('Use TileJSON 3.0.0 with at least one advertised tile template.');
+  if(!['2.2.0','3.0.0'].includes(obj?.tilejson)||!Array.isArray(obj.tiles)||!obj.tiles.length||!obj.tiles.every(t=>typeof t==='string'&&t.trim()))
+    throw Error('Use TileJSON 2.2.0 or 3.0.0 with at least one advertised tile template.');
   if(Object.hasOwn(obj,'scheme')&&obj.scheme!=='xyz'&&obj.scheme!=='tms')throw Error('The declared scheme must be exactly xyz or tms.');
   return obj;
 }
@@ -60,8 +60,8 @@ globalThis.KitPack=[{
   id:'tilejson-scheme-request-row-readback',title:'TileJSON XYZ/TMS request row check',zh:'TileJSON XYZ/TMS 请求行号核对',
   desc:'Compare one observed HTTP tile request with the XYZ or TMS convention in a saved TileJSON response. Check a possible Y flip without fetching tiles.',
   zhDesc:'按保存的 TileJSON 声明核对一条实际 HTTP 瓦片请求，区分 Y 翻转、范围错误和无法比较。不请求瓦片。',
-  evidence:['https://github.com/mapbox/tilejson-spec/tree/master/3.0.0#315-scheme','https://github.com/maplibre/martin/issues/1716','https://github.com/visgl/tangram.gl/pull/270'],
-  fields:[['capture','Saved TileJSON 3.0.0 response',sample,'area'],['requested','Reference tile in XYZ (z/x/y)','3/2/1','text'],['observed','Observed HTTP tile coordinates (z/x/y, optional)','3/2/1','text']],
+  evidence:['https://github.com/mapbox/tilejson-spec/tree/master/3.0.0#315-scheme','https://github.com/maplibre/martin/issues/1716','https://github.com/visgl/tangram.gl/pull/270','https://github.com/mapbox/tilejson-spec/tree/master/2.2.0'],
+  fields:[['capture','Saved TileJSON 2.2.0 or 3.0.0 response',sample,'area'],['requested','Reference tile in XYZ (z/x/y)','3/2/1','text'],['observed','Observed HTTP tile coordinates (z/x/y, optional)','3/2/1','text']],
   validateJsonFile(_key,raw){read(raw);},isFictionalRun:demoRun,run,
   expected:'TileJSON scheme: tms (explicit).\nExpected request z/x/y: 3/2/6.\nThe observed row matches the opposite convention. Check where the client or server flips Y.\nFor one global Web Mercator tile. Does not fetch templates, inspect an MBTiles database or prove map rendering.'
 }];
