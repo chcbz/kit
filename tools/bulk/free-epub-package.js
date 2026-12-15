@@ -1088,7 +1088,9 @@ function encryptionRows(capture){
   throw Error('Open a local EPUB or its extracted encryption.xml, or run the fictional example.');
  return readback;
 }
+const asciiLowerPath=s=>s.replace(/[A-Z]/g,c=>c.toLowerCase());
 const manifestMemberIssues={
+  case_mismatch:'no exact ZIP name; check directory and filename case (ASCII case variant found)',
   absent_href:'missing or empty href',
   missing_member:'relative path not listed in the ZIP directory',
   unchecked_href:'URL or path outside this lookup',
@@ -1100,11 +1102,13 @@ const manifestMemberFixture='<package xmlns="'+opfNS+'" version="3.0"><manifest>
   '<item id="font" href="Fonts/missing.woff2" media-type="font/woff2"/>\n'+
   '<item id="audio" href="https://example.com/audio.mp3" media-type="audio/mpeg"/>\n'+
   '</manifest><spine><itemref idref="page"/></spine></package>\n';
-function manifestMemberCode(path,href,base,hasMember){
+function manifestMemberCode(path,href,base,hasMember,foldedNames){
   if(href===null||href==='')return 'absent_href';
   if(base)return 'unchecked_base';
   const resolved=relativeOpfMember(path,href);
-  return resolved===null?'unchecked_href':hasMember(resolved)?'':'missing_member';
+  if(resolved===null)return 'unchecked_href';
+  if(hasMember(resolved))return '';
+  return foldedNames?.has(asciiLowerPath(resolved))?'case_mismatch':'missing_member';
 }
 const manifestMemberSample=JSON.stringify({codes:['','','missing_member','unchecked_href'],example:true});
 function manifestMemberCapture(capture){
@@ -1256,16 +1260,18 @@ globalThis.KitPack=[
      if(!archive||!items.length)throw Error('Choose an EPUB 3 ZIP with manifest items; a standalone OPF cannot prove member presence.');
      if(canceled())throw Error('Local read canceled.');
      const xmlNS='http://www.w3.org/XML/1998/namespace';
+     const foldedNames=new Set(Array.from(archive.memberNames?.()??[],asciiLowerPath));
      const codes=items.map(item=>manifestMemberCode(archive.path,item.getAttribute('href'),
-       [item,item.parentElement,root].some(e=>e.hasAttributeNS(xmlNS,'base')),archive.hasMember));
+       [item,item.parentElement,root].some(e=>e.hasAttributeNS(xmlNS,'base')),archive.hasMember,foldedNames));
      const bundled=data.byteLength===manifestMemberFixture.length&&new TextDecoder().decode(data)===manifestMemberFixture;
-     return JSON.stringify({codes,example:bundled&&(codes.join(',')===',,missing_member,unchecked_href'||codes.join(',')===',,,unchecked_href')});
+     return JSON.stringify({codes,example:bundled&&(codes.join(',')===',,missing_member,unchecked_href'||codes.join(',')===',,,unchecked_href'||codes.join(',')===',case_mismatch,,unchecked_href')});
    },
    isFictionalRun({capture}){try{return manifestMemberCapture(capture).example===true;}catch{return false;}},
    run({capture}){
      const {codes}=manifestMemberCapture(capture),findings=codes.flatMap((code,i)=>code?[[i+1,code]]:[]);
      const count=code=>codes.filter(c=>c===code).length;
-     return ['Manifest items: '+codes.length+'; ZIP name matches: '+count('')+'; missing ZIP members: '+count('missing_member')+
+     return ['Manifest items: '+codes.length+'; ZIP name matches: '+count('')+'; missing ZIP members: '+(count('missing_member')+count('case_mismatch'))+
+       (count('case_mismatch')?' (including '+count('case_mismatch')+' with ASCII case variants)':'')+
        '; missing hrefs: '+count('absent_href')+'; unchecked: '+(count('unchecked_base')+count('unchecked_href'))+'.',
        ...findings.slice(0,60).map(([i,code])=>'Item '+i+': '+manifestMemberIssues[code]+'.'),
        ...(findings.length>60?['Showing the first 60 findings; download the CSV for the full list.']:[]),

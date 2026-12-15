@@ -25,3 +25,16 @@ test('reports positions only and does not mistake skipped refs for absent resour
  assert.ok(tool.reviewCsv(many).endsWith('82,unchecked_base\r\n'));
  for(const invalid of [['=1+1'],['toString'],[],Array(5001).fill('')])assert.throws(()=>tool.reviewCsv(input(invalid)));
 });
+
+test('case hints never satisfy exact OPF paths and stay private in reports',()=>{
+ const names=new Set(['Images/figure one.png','IMAGES/figure one.png','Images/Ä.png']);
+ const folded=new Set(['images/figure one.png','images/Ä.png']);
+ const code=href=>tool.manifestMemberCode('EPUB/package.opf',href,false,n=>names.has(n),folded);
+ assert.equal(code('../Images/figure%20one.png'),'');
+ assert.equal(code('../images/figure%20One.png'),'case_mismatch');
+ assert.equal(code('../Images/ä.png'),'missing_member');
+ assert.equal(code('https://example.org/x'),'unchecked_href');
+ const data=input(['','case_mismatch','missing_member']);
+ assert.match(tool.run(data),/ZIP name matches: 1; missing ZIP members: 2 .*including 1 with ASCII case variants/);
+ assert.equal(tool.reviewCsv(data),head+'2,case_mismatch\r\n3,missing_member\r\n');
+});
