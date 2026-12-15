@@ -334,8 +334,8 @@ const audacityExampleRun=list.at(-1).run;
 list.at(-1).normalizeExample=(_key,value)=>audacityExampleRun({src:value});
 add('drop-frame-slate','29.97 DF Slate Timecode','29.97 掉帧场记时间码','Convert zero-based actual frame count to SMPTE 29.97 drop-frame within one day.','实际帧序号转单日内 29.97 DF 时间码；零基。',[n('frame','Actual frame index','1800')],({frame})=>{const v=int(frame,0,2589407),r=v%17982,t=v+18*Math.floor(v/17982)+2*Math.max(0,Math.floor((r-2)/1798));return pad(Math.floor(t/108000))+':'+pad(Math.floor(t/1800)%60)+':'+pad(Math.floor(t/30)%60)+';'+pad(t%30)},'00:01:00;02');
 // Only the standalone TimeRange.1 emitted by the OTIO JSON adapter.
-function otioCut(text){
- const malformed=()=>bad('Cut: paste a single OTIO TimeRange.1 JSON object with start_time and duration.');
+function otioRange(text,label){
+ const malformed=()=>bad(label+': paste a single OTIO TimeRange.1 JSON object with start_time and duration.');
  if(text.length>4096||text.includes('\\'))malformed();
  let r;
  try{r=JSON.parse(text);}catch{malformed();}
@@ -348,11 +348,11 @@ function otioCut(text){
  const rates=[...text.matchAll(/"rate"\s*:\s*([\d.]+)\s*(?=[,}])/g)].map(m=>m[1].includes('.')?m[1].replace(/0+$/,'').replace(/\.$/,''):m[1]);
  const [start,duration]=times;
  if(rates.length!==2||rates[0]!==rates[1]||!Number.isFinite(start.rate)||start.rate<=0||start.rate!==duration.rate)
-   bad('Cut: both OTIO times must use the same positive rate in decimal notation.');
+   bad(label+': both OTIO times must use the same positive rate in decimal notation.');
  if((text.match(/"value"\s*:\s*\d+(?:\.0+)?\s*(?=[,}])/g)||[]).length!==2||
     !times.every(v=>Number.isSafeInteger(v.value))||duration.value<1||start.value+duration.value>1e12+1)
-   bad('Cut: use nonnegative whole frames, positive whole duration and a last frame at most 1 trillion.');
- return [start.value,start.value+duration.value-1];
+   bad(label+': use nonnegative whole frames, positive whole duration and a last frame at most 1 trillion.');
+ return {pair:[start.value,start.value+duration.value-1],rate:rates[0]};
 }
 const otioExamples={
  otioThree:{src:'1001,1010',cut:"{\n    \"OTIO_SCHEMA\": \"TimeRange.1\",\n    \"duration\": {\n        \"OTIO_SCHEMA\": \"RationalTime.1\",\n        \"rate\": 24.0,\n        \"value\": 3.0\n    },\n    \"start_time\": {\n        \"OTIO_SCHEMA\": \"RationalTime.1\",\n        \"rate\": 24.0,\n        \"value\": 1004.0\n    }\n}",h:'1'},
@@ -368,20 +368,32 @@ function handlePull({src,cut,h}){
   if(first>last)bad(label+': first frame must not follow last frame.');
   return [first,last];
  };
- const otio=String(cut).trim().startsWith('{');
- const [sourceFirst,sourceLast]=parse(src,'Source range'), [cutFirst,cutLast]=otio?otioCut(cut):parse(cut,'Cut range'), requested=int(h);
+ const range=(value,label)=>String(value).trim().startsWith('{')?
+   otioRange(String(value),label):{pair:parse(value,label+' range')};
+ const source=range(src,'Source'),edit=range(cut,'Cut');
+ if(source.rate&&edit.rate&&source.rate!==edit.rate)
+   bad('Source and cut OTIO rates differ. Use the same frame rate; no conversion was applied.');
+ const [sourceFirst,sourceLast]=source.pair,[cutFirst,cutLast]=edit.pair,requested=int(h);
+ const otio=!!edit.rate,sourceRate=source.rate;
  if(cutFirst<sourceFirst||cutLast>sourceLast)bad('Cut range must be inside the source range.');
  const head=Math.min(requested,cutFirst-sourceFirst), tail=Math.min(requested,sourceLast-cutLast);
  const first=cutFirst-head, last=cutLast+tail;
  const missingHead=requested-head, missingTail=requested-tail;
- return {otio,sourceFirst,sourceLast,cutFirst,cutLast,requested,head,tail,first,last,missingHead,missingTail};
+ return {otio,sourceRate,sourceFirst,sourceLast,cutFirst,cutLast,requested,head,tail,first,last,missingHead,missingTail};
 }
-add('shot-handle-pull','VFX Handle Pull','特效镜头余量抽取','Calculate inclusive pull frames with handles clamped to source bounds.','按源素材可用范围计算含前后余量的抽帧区间，双端均包含。',[f('src','Source first,last','1001,1100'),a('cut','Cut first,last or OTIO TimeRange JSON','1005,1050'),n('h','Requested frames per side','8')], input=>{
- const {otio,cutFirst,cutLast,first,last,head,tail,missingHead,missingTail}=handlePull(input);
+add('shot-handle-pull','VFX Handle Pull','特效镜头余量抽取','Calculate inclusive pull frames with handles clamped to source bounds.','按源素材可用范围计算含前后余量的抽帧区间，双端均包含。',[a('src','Source first,last or OTIO available_range JSON','1001,1100'),a('cut','Cut first,last or OTIO TimeRange JSON','1005,1050'),n('h','Requested frames per side','8')], input=>{
+ const {otio,sourceRate,sourceFirst,sourceLast,cutFirst,cutLast,first,last,head,tail,missingHead,missingTail}=handlePull(input);
  const summary='Pull '+first+'–'+last+' ('+(last-first+1)+' frame'+(last===first?'':'s')+'); handles '+head+' head / '+tail+' tail';
  const cutNote=otio?'OTIO cut: '+cutFirst+'–'+cutLast+' inclusive; exclusive end '+(cutLast+1)+'.\n':'';
- return cutNote+summary+(missingHead||missingTail?'\nSource limit: '+missingHead+' head / '+missingTail+' tail requested handle frames unavailable.':'');
+ const sourceNote=sourceRate?'OTIO source: '+sourceFirst+'–'+sourceLast+' inclusive; exclusive end '+(sourceLast+1)+'.\n':'';
+ const rateNote=sourceRate&&otio?'Matching OTIO rate: '+sourceRate+' fps.\n':
+   sourceRate||otio?'Manual frame pair: confirm it uses the OTIO rate.\n':'';
+ return sourceNote+cutNote+rateNote+summary+(missingHead||missingTail?'\nSource limit: '+missingHead+' head / '+missingTail+' tail requested handle frames unavailable.':'');
 },'Pull 1001–1058 (58 frames); handles 4 head / 8 tail\nSource limit: 4 head / 0 tail requested handle frames unavailable.');
+otioExamples.otioBoth={...otioExamples.otioEdge,src:JSON.stringify({
+ OTIO_SCHEMA:'TimeRange.1',duration:{OTIO_SCHEMA:'RationalTime.1',rate:24,value:10},
+ start_time:{OTIO_SCHEMA:'RationalTime.1',rate:24,value:1001}
+},null,2)};
 list.at(-1).quickDemos=otioExamples;
 list.at(-1).isFictionalRun=({src,cut,h})=>Object.values(otioExamples).some(d=>d.src===src&&d.h===String(h)&&d.cut===cut);
 list.at(-1).reviewCsv=input=>{

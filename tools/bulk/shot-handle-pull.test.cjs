@@ -42,3 +42,17 @@ test('OTIO exclusive end is not an extra cut frame in the report, CSV or transfe
  assert.equal(tool.pullRange({...otioThree,cut:json.replace('3.0','1.0'),h:0}),'1004,1004');
  for(const cut of [json.replace('3.0','0'),json.replace('3.0','1.000000000000001'),json.replace('24.0','25'),json.replace('24.0','0'),json.replace('3.0','"3"'),json.replace('3.0','3,"value":3'),json.replace('TimeRange','Clip'),json.replace('1004','1010'),json.slice(0,-1)])assert.throws(()=>tool.run({...otioThree,cut}));
 });
+test('OTIO available range and cut are checked on one clock for report, CSV and filename range',()=>{
+ const pair=tool.quickDemos.otioBoth,manual={src:'1001,1010',cut:'1008,1010',h:'1'};
+ assert(tool.isFictionalRun(pair));
+ assert.match(tool.run(pair),/OTIO source: 1001–1010 inclusive; exclusive end 1011\.[\s\S]*Matching OTIO rate: 24 fps\./);
+ assert.equal(tool.reviewCsv(pair),tool.reviewCsv(manual));
+ assert.equal(tool.pullRange(pair),'1007,1010');
+ assert.match(tool.run({...pair,cut:manual.cut}),/Manual frame pair/);
+ for(const rate of ['25','24.0000000000000001']){
+  const other={...pair,src:pair.src.replaceAll(': 24',': '+rate)};
+  for(const fn of [tool.run,tool.reviewCsv,tool.pullRange])assert.throws(()=>fn(other),/rates differ/);
+ }
+ assert.throws(()=>tool.run({...pair,src:'{"OTIO_SCHEMA":"Clip.2"}'}),/Source:/);
+ assert.throws(()=>tool.run({...pair,src:pair.src.replace('10,','9,').replace('10\n','9\n')}),/inside/);
+});
