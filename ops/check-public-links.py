@@ -226,17 +226,14 @@ def main(root):
         url = HOST + '/' + item['slug'] + '/'
         reasons = tool_breadcrumb_failures((root / key).read_text(encoding='utf-8'), item['name'], url)
         failures.update((key, 0, url, reason) for reason in reasons)
+    # Include landing pages referenced by the topical feeds as well as permanent entry points.
+    topics_by_page = {}
     for topic, entries in TOPIC_FEED_ENTRIES.items():
         feed = 'invitations/' + topic + '.rss'
-        absolute = HOST + '/' + feed
+        if not (root / feed).is_file():
+            failures.add((feed, 0, '', 'missing expected topical RSS file'))
         for entry in entries:
-            page = pages.get(entry)
-            if not page or len(page.rss_alternates) != 1 or page.rss_alternates[0][0] != absolute or not page.rss_alternates[0][1]:
-                failures.add((entry, 0, absolute, 'expected one titled topical RSS alternate in the head'))
-            if not page or not any(urljoin(HOST + '/' + entry, href) == absolute for _, href in page.links):
-                failures.add((entry, 0, absolute, 'missing topical RSS subscription link'))
-            if not (root / feed).is_file():
-                failures.add((entry, 0, absolute, 'missing expected topical RSS file'))
+            topics_by_page.setdefault(entry, set()).add(HOST + '/' + feed)
     for rel in NON_SEARCH_PAGE:
         if rel not in pages or not pages[rel].noindex:
             failures.add((rel, 0, '', 'expected a non-search utility page with meta noindex'))
@@ -274,10 +271,28 @@ def main(root):
                         failures.add((feed_name, number, href, 'RSS item link must be a same-origin HTTPS URL'))
                     else:
                         item_links.append((number, href))
+                        if path.stem in TOPIC_FEED_ENTRIES:
+                            entry = urlsplit(href).path.lstrip('/')
+                            if entry.endswith('/'):
+                                entry += 'index.html'
+                            topics_by_page.setdefault(entry, set()).add(HOST + '/' + feed_name)
                 sources.append((feed_name, item_links))
                 print(f'{feed_name}: {len(seen)} distinct GUIDs, {len(item_links)} same-origin item links')
         except ElementTree.ParseError as error:
             failures.add((feed_name, error.position[0], str(error), 'invalid RSS XML'))
+    for entry, urls in topics_by_page.items():
+        page = pages.get(entry)
+        actual = [urljoin(HOST + '/' + entry, href) for href, title in page.rss_alternates if title] if page else []
+        expected = set(urls)
+        general = HOST + '/invitations/field-notes.rss'
+        if general in actual:
+            expected.add(general)
+        if not page or len(page.rss_alternates) != len(expected) or Counter(actual) != Counter(sorted(expected)):
+            failures.add((entry, 0, ', '.join(sorted(urls)), 'incorrect titled topical RSS alternates in head'))
+        for url in urls:
+            if not page or not any(urljoin(HOST + '/' + entry, href) == url for _, href in page.links):
+                failures.add((entry, 0, url, 'missing topical RSS subscription link'))
+    print(f'Topical RSS: {len(topics_by_page)} landing and entry pages checked')
     for rel, links in sources:
         source = rel[:-len('index.html')] if Path(rel).name == 'index.html' else rel
         for line, href in links:

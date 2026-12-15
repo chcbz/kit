@@ -693,9 +693,16 @@ function publicCopy(t){
 function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
-  const notesFeed=t.id==='ttml-media-frame-multiplier-readback'?'caption-field-notes':
-    ['mp4-elst-leading-empty-edit-review','protobuf-wire-field-key-readback','rss-item-title-description-coverage'].includes(t.id)?'field-notes':null;
-  const notesTitle=notesFeed==='caption-field-notes'?'Kit Field Notes: Caption Delivery':'Kit Field Notes';
+  const notesFeed={
+    'bank-statement-period-bridge-check':'bookkeeping-field-notes',
+    'clip-subtitle-extract':'caption-field-notes',
+    'json-schema-oneof-branch-outcome-review':'python-field-notes',
+    'subtitle-millisecond-rounding-collapse-review':'caption-field-notes',
+    'ttml-media-frame-multiplier-readback':'caption-field-notes'
+  }[t.id]??(
+    ['mp4-elst-leading-empty-edit-review','protobuf-wire-field-key-readback','rss-item-title-description-coverage'].includes(t.id)?'field-notes':null);
+  const notesTitle={'caption-field-notes':'Kit Field Notes: Caption Delivery',
+    'python-field-notes':'Kit Field Notes: Python','bookkeeping-field-notes':'Kit Field Notes: Bookkeeping'}[notesFeed]||'Kit Field Notes';
   const preview={
     'epub-package-identifier-reference-readback':['EPUB identifier checker: verify the OPF unique-identifier','Open an EPUB or OPF locally to find missing or duplicate identifier targets. Check XML namespace prefixes without unpacking the book by hand.'],
     'bagit-payload-oxum-readback':['BagIt Payload-Oxum checker: compare bytes and file count','Compare a bag-info.txt Payload-Oxum line with measured counts. See how a missing zero-byte file can leave the byte total unchanged.'],

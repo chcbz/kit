@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Verify a three-supplier CSV merge with Python: 10 rows, four keys</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#three-catalog-files</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#three-catalog-files</guid>
+      <pubDate>Tue, 15 Dec 2026 00:58:42 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>CSV</category>
+      <description>Run the fictional store and supplier files in six orders. Keep 00105 distinct from 105. Swap the two suppliers: only one title and one alt value should change. Compare your exported CSV offline with the new --result option.</description>
+    </item>
+    <item>
       <title>JSON Schema: why 2 fails oneOf but 2.5 passes</title>
       <link>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</link>
       <guid>https://kit.chcbz.net/tools/json-schema-oneof-branch-outcome-review/#oneof-number</guid>

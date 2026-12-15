@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Python csv.DictReader: duplicate headers can overwrite values · Kit</title>
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Bookkeeping" href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss"><title>Python csv.DictReader: duplicate headers can overwrite values · Kit</title>
 <meta name="description" content="Why Python csv.DictReader keeps the last value under a duplicate CSV header even when row counts match. Reproduce it and check your CSV headers locally.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html"><meta property="og:title" content="Why Python’s csv.DictReader loses values under duplicate headers"><meta property="og:description" content="Two CSV rows can survive an import even when one price column disappears. Run the standard-library reproduction and check your headers locally."><meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
@@ -325,5 +325,5 @@ Harbor;15</code></pre>
     <p id="postgres-copy-force-null">If quoted and unquoted NULL markers give unexpected values, map both FORCE options to positions in the explicit <code>COPY</code> list, not in <code>CREATE TABLE</code>. In the <a href="postgres-copy-force-null-fixture.sql" download>downloadable PostgreSQL 18 fixture</a>, the table declares <code>quoted_marker</code> first but <code>COPY (unquoted_marker, quoted_marker, other_literal)</code> puts it second. <a href="/tools/postgres-copy-csv-null-review/#example">Open the local checker</a> and enter <code>NA,"NA",ordinary</code> with marker <code>NA</code>, <code>FORCE_NULL</code> position <code>2</code>, and <code>FORCE_NOT_NULL</code> position <code>1</code>. Unquoted <code>NA</code> stays text; quoted <code>"NA"</code> becomes SQL NULL. Swapping the positions flips those outcomes. Run the SQL only in a disposable session; the preview does not check target types or evaluate defaults.</p>
     <p>We reproduced both column mappings with the PostgreSQL 17.5 and 18.3 engines in PGlite, reading the fictional row through its local file adapter. This checks the result and rollback; it does not test a production connection or the <code>psql</code> input path. In your own disposable session, check <code>IS NULL</code> on the imported columns instead of relying on an empty-looking cell in a viewer.</p>
   </article>
-</main>
+<p><a href="/invitations/bookkeeping-field-notes.rss">Subscribe to Kit Field Notes: Bookkeeping (RSS)</a></p></main>
 </html>

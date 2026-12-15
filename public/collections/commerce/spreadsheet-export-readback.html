@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spreadsheet export handoff: check dates and identifiers before importing · Kit</title>
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Bookkeeping" href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss"><title>Spreadsheet export handoff: check dates and identifiers before importing · Kit</title>
 <meta name="description" content="Trace skipped rows after CSV import, locate multiline records, and catch repeated headers, shifted Excel dates or lost leading zeros with downloadable examples.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html">
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss">
@@ -681,5 +681,5 @@ bottom"
   <p>If the import is set to update existing contacts by Record ID, use the <a href="/tools/hubspot-contact-update-record-id-preflight/">HubSpot Record ID check</a> with a fresh contact export from the target account. Start with the <a href="/tools/hubspot-contact-update-record-id-preflight/#example">fictional pair</a> to see a repeated update, an ID absent from the export, and a value changed to scientific notation.</p>
   <p>Preserve the ID column as text when opening or editing either CSV. If a value turns into scientific notation or rounds to a different number, get a fresh export rather than guessing missing digits. An unmatched ID may also indicate a filtered, stale or wrong-account export. Review <a href="https://knowledge.hubspot.com/import-and-export/troubleshoot-import-errors">HubSpot’s import troubleshooting guidance</a> and recheck object, account, import mode and field mapping before submitting. Repeated rows can be intentional in association imports; this check is only for a single-object update.</p>
   <p lang="zh-CN">只更新 HubSpot 联系人时，使用目标账户的新导出核对 Record ID。编号按原始文本比较，发现科学计数法时重新导出，不猜原编号；不要将结果用于新增或关联导入。</p>
-</main>
+<p><a href="/invitations/bookkeeping-field-notes.rss">Subscribe to Kit Field Notes: Bookkeeping (RSS)</a></p></main>
 </html>

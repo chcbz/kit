@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Product capture CSV audit: repeated links and displayed prices | Kit</title>
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Website Migration" href="https://kit.chcbz.net/invitations/migration-field-notes.rss"><title>Product capture CSV audit: repeated links and displayed prices | Kit</title>
 <meta name="description" content="Review a product capture CSV before delivery. Use two fictional files to find a price mismatch, ambiguous variant links and rows missing from the supplied snapshot.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Commerce tools","item":"https://kit.chcbz.net/collections/commerce/"},{"@type":"ListItem","position":3,"name":"Product capture CSV audit","item":"https://kit.chcbz.net/collections/commerce/catalog-capture-product-link.html"}]}</script>
@@ -78,4 +78,4 @@
   <h2 id="pagination-capture">Check page coverage before comparing names and prices</h2>
   <p><a href="/tools/catalog-product-page-capture-check/#example">Try two six-row exports with different coverage</a>. Preserve the request page number beside each returned product ID before combining the files. In the first fixture an ID appears on pages 1 and 2, page 3 has no rows, and there are only five distinct IDs against an independent count of six. Matching total row counts would miss all three differences. A clean report does not certify that the export contains the intended IDs.</p>
   <p>For a saved WooCommerce <code>/products</code> response, use <strong>Add one saved WooCommerce product page</strong>. Enter the original request page number and open the JSON response body (the top-level array), one page at a time. Only <code>id</code> is copied; no other product fields are added to the capture. If an ID was exported as a number beyond the safe integer range, use a text export that retained its exact digits instead. The tool does not make API requests or infer the request page from the body.</p>
-</main>
+<p><a href="/invitations/migration-field-notes.rss">Subscribe to Kit Field Notes: Website Migration (RSS)</a></p></main>
