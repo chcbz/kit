@@ -32,11 +32,19 @@
   if(projected.length>900000)throw Error('Use a smaller RSS snapshot.');
   return projected;
  }
+ const pending=new Set();
+ const form=document.getElementById('tool-form');
+ form.addEventListener('submit',event=>{
+  if(!pending.size)return;
+  event.preventDefault();event.stopImmediatePropagation();
+  document.getElementById('tool-status').textContent='Wait for the RSS snapshots to finish loading.';
+ },true);
  for(const picker of buttons){
   const side=picker.dataset.pubdateSide,field=document.getElementById('f-'+side),status=document.getElementById('pubdate-'+side+'-status');
   if(!field||!status)continue;
   let revision=0;
-  const clear=()=>{revision++;status.textContent='';};
+  const clear=()=>{revision++;pending.delete(side);status.textContent='';};
+  picker.closest('main').addEventListener('kit:example-loaded',clear);
   field.addEventListener('input',clear);
   document.getElementById('tool-example')?.addEventListener('click',clear);
   document.getElementById('tool-clear-example')?.addEventListener('click',clear);
@@ -44,6 +52,9 @@
    const file=picker.files?.[0];
    if(!file)return;
    const own=++revision;
+   pending.add(side);
+   document.getElementById('tool-result').hidden=true;
+   document.getElementById('tool-output').value='';
    picker.value='';status.textContent='Opening RSS locally…';
    try{
     if(!file.size||file.size>2*1024*1024)throw Error('Use a UTF-8 RSS file of at most 2 MiB.');
@@ -54,6 +65,7 @@
     field.dispatchEvent(new Event('input',{bubbles:true}));
     status.textContent='Snapshot loaded locally.';
    }catch(error){if(own===revision)status.textContent=error.message+' Previous input kept.';}
+   finally{if(own===revision)pending.delete(side);}
   });
   picker.disabled=false;
  }

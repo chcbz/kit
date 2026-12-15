@@ -52,6 +52,12 @@ globalThis.KitPack=(()=>{
  const afterSample=pairRows([
   ['demo:two','Fri, 06 Sep 2024 10:00:00 -0400'],['demo:one','Sat, 07 Sep 2024 08:00:00 -0400'],['demo:four','Sun, 08 Sep 2024 12:00:00 GMT']
  ]);
+const firstPair=['demo:episode-a','07 Sep 2024 12:00 GMT'];
+const pairExamples={
+ duplicateGuid:{before:pairRows([firstPair,firstPair]),after:pairRows([['demo:episode-a','07 Sep 2024 12:00 GMT']])},
+ distinctGuid:{before:pairRows([firstPair,['demo:episode-b','07 Sep 2024 12:00 GMT']]),after:pairRows([['demo:episode-a','07 Sep 2024 12:00 GMT']])}
+};
+const trialField=(key,text)=>Object.values(pairExamples).some(pair=>pair[key]===text);
  function snapshot(raw,side){
   const value=String(raw??'').replace(/^\uFEFF/,'').trimEnd();
   if(value.length>900000)throw Error(side+': use a smaller feed export.');
@@ -70,7 +76,7 @@ globalThis.KitPack=(()=>{
    indexed.get(guid).push({position,date});
   }
   for(const records of indexed.values())if(records.length>1)for(const {position} of records)findings.push({position,issue:'repeated_guid'});
-  return {indexed,findings};
+  return {indexed,findings,count:lines.length};
  }
  const dateRead=value=>value===null?{code:'missing'}:value==='!'?{code:'ambiguous'}:parse(value);
  const compareMessages={date_changed:'release time changed',not_in_after:'GUID not found in after snapshot',not_in_before:'GUID not found in before snapshot',
@@ -78,7 +84,7 @@ globalThis.KitPack=(()=>{
   before_repeated_guid:'before GUID repeated; not matched',after_repeated_guid:'after GUID repeated; not matched'};
  function compare(before,after){
   const previous=snapshot(before,'Before'),current=snapshot(after,'After'),findings=[];
-  let matched=0,unchanged=0;
+  let matched=0,unchanged=0,comparable=0;
   const add=(a,b,code,seconds='')=>findings.push([a,b,code,seconds]);
   for(const {position,issue} of previous.findings)add(position,'','before_'+issue);
   for(const {position,issue} of current.findings)add('',position,'after_'+issue);
@@ -91,11 +97,12 @@ globalThis.KitPack=(()=>{
    if(oldDate.code)add(p,q,'before_date_'+oldDate.code);
    if(newDate.code)add(p,q,'after_date_'+newDate.code);
    if(oldDate.code||newDate.code)continue;
+   comparable++;
    const shift=(newDate.utc-oldDate.utc)/1000;
    if(shift)add(p,q,'date_changed',shift);else unchanged++;
   }
   for(const [guid,b] of current.indexed)if(!previous.indexed.has(guid)&&b.length===1)add('',b[0].position,'not_in_before');
-  return {matched,unchanged,findings};
+  return {matched,unchanged,findings,comparable,old:previous.count,current:current.count};
  }
  return [{
   id:'podcast-rss-pubdate-order-check',title:'Podcast RSS pubDate order check',zh:'播客 RSS 发布日期顺序检查',
@@ -121,17 +128,28 @@ globalThis.KitPack=(()=>{
   normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
   clearExamplePeersWhen:(key,input)=>String(input).trimEnd()!==(key==='before'?beforeSample:afterSample),
   preserveEditedExamplePeers:true,
+  quickDemos:pairExamples,
+  isFictionalField(key,text){
+   const raw=this.normalizeExample(key,text);
+   return raw===(key==='before'?beforeSample:afterSample)||trialField(key,raw);
+  },
+  isFictionalRun({before,after}){
+   return trialField('before',this.normalizeExample('before',before))||trialField('after',this.normalizeExample('after',after));
+  },
   run({before,after}){
-   const {matched,unchanged,findings}=compare(before,after);
+   const {matched,unchanged,findings,comparable,old,current}=compare(before,after);
    const shown=findings.slice(0,100).map(([a,b,code,seconds])=>{
     const dateIssue=/^(before|after)_date_(\w+)$/.exec(code);
     const message=dateIssue?dateIssue[1]+' date: '+meanings[dateIssue[2]]:compareMessages[code];
     return 'Before '+(a||'—')+' / after '+(b||'—')+': '+message+(seconds!==''?' ('+(seconds>0?'+':'')+seconds+' s)':'')+'.';
    });
-   return ['Unique GUID pairs: '+matched+'; unchanged dates: '+unchanged+'; findings: '+findings.length+'.',...shown,
+   return ['Unique GUID pairs: '+matched+'; unchanged dates: '+unchanged+'; findings: '+findings.length+'.',
+    'Comparable date pairs: '+comparable+'; changed: '+(comparable-unchanged)+'; matched but unusable dates: '+(matched-comparable)+'.',
+    'Items without a unique pair: before '+(old-matched)+' of '+old+', after '+(current-matched)+' of '+current+'.',
+    ...(!comparable?['No release dates could be compared. Do not infer that dates stayed the same.']:[]),...shown,
     ...(findings.length>100?['First 100 findings shown; download the CSV for all findings.']:[])].join('\n');
   },
   reviewCsv({before,after}){return ['before_item,after_item,finding,shift_seconds',...compare(before,after).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},
-  expected:'Unique GUID pairs: 2; unchanged dates: 1; findings: 3.\nBefore 2 / after 1: release time changed (+7200 s).\nBefore 3 / after —: GUID not found in after snapshot.\nBefore — / after 3: GUID not found in before snapshot.'
+  expected:'Unique GUID pairs: 2; unchanged dates: 1; findings: 3.\nComparable date pairs: 2; changed: 1; matched but unusable dates: 0.\nItems without a unique pair: before 1 of 3, after 1 of 3.\nBefore 2 / after 1: release time changed (+7200 s).\nBefore 3 / after —: GUID not found in after snapshot.\nBefore — / after 3: GUID not found in before snapshot.'
  }];
 })();

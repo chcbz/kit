@@ -67,6 +67,12 @@ const pairHeader='podcast-transcript-coverage-pairs';
 const pairRows=rows=>[pairHeader,...rows.map(x=>JSON.stringify(x))].join('\n');
 const before=pairRows([['demo:A',1],['demo:B',2],['demo:C',1],['demo:D',0]]);
 const after=pairRows([['demo:B',1],['demo:A',0],['demo:D',0],['demo:E',1]]);
+const firstPair=['demo:episode-a',1];
+const pairExamples={
+ duplicateGuid:{before:pairRows([firstPair,firstPair]),after:pairRows([['demo:episode-a',0]])},
+ distinctGuid:{before:pairRows([firstPair,['demo:episode-b',1]]),after:pairRows([['demo:episode-a',0]])}
+};
+const trialField=(key,text)=>Object.values(pairExamples).some(pair=>pair[key]===text);
 const pairMessages={
  before_unusable_guid:'old item GUID missing or ambiguous',
  after_unusable_guid:'new item GUID missing or ambiguous',
@@ -93,7 +99,7 @@ function indexed(value,side){
   if(!index.has(guid))index.set(guid,[]);
   index.get(guid).push({position:i+1,count});
  }
- return {index,missing};
+ return {index,missing,count:lines.length};
 }
 function compare(oldValue,newValue){
  const old=indexed(oldValue,'Before'),current=indexed(newValue,'After'),rows=[];
@@ -114,7 +120,7 @@ function compare(oldValue,newValue){
   else add(a.position,b.position,a.count>b.count?'declarations_reduced':'declarations_added',a.count,b.count);
  }
  for(const [guid,entries] of current.index)if(entries.length===1&&!old.index.has(guid))add('',entries[0].position,'not_in_before','',entries[0].count);
- return {matches,losses,rows};
+ return {matches,losses,rows,old:old.count,current:current.count};
 }
 globalThis.KitPack.push({
  id:'podcast-rss-transcript-migration-diff',
@@ -126,16 +132,23 @@ globalThis.KitPack.push({
  normalizeExample:(_key,raw)=>String(raw).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
  clearExamplePeersWhen(key,raw){return this.normalizeExample(key,raw)!==(key==='before'?before:after);},
  examplePeerNotice:'The other fictional snapshot was cleared. Open the corresponding feed export before running the comparison.',
+ quickDemos:pairExamples,
+ isFictionalField(key,text){
+  const raw=this.normalizeExample(key,text);
+  return raw===(key==='before'?before:after)||trialField(key,raw);
+ },
  isFictionalRun(input){
-  return this.normalizeExample('before',input.before)===before||this.normalizeExample('after',input.after)===after;
+  return this.isFictionalField('before',input.before)||this.isFictionalField('after',input.after);
  },
  run({before,after}){
   const r=compare(before,after);
   return ['Unique GUID pairs: '+r.matches+' · Lost all declarations: '+r.losses+' · Findings: '+r.rows.length,
+   'Items without a unique pair: before '+(r.old-r.matches)+' of '+r.old+', after '+(r.current-r.matches)+' of '+r.current+'.',
+   ...(!r.matches?['No episodes could be compared. Zero confirmed losses does not mean transcripts survived.']:[]),
    ...r.rows.slice(0,80).map(([a,b,code,n,m])=>'Before '+(a||'—')+' / after '+(b||'—')+': '+pairMessages[code]+(n!==''&&m!==''?' ('+n+' → '+m+')':'')+'.'),
    ...(r.rows.length>80?['First 80 findings shown; download all positions, counts and codes.']:[])].join('\n');
  },
  reviewCsv({before,after}){return ['before_item,after_item,issue,before_count,after_count',...compare(before,after).rows.map(row=>row.join(','))].join('\r\n')+'\r\n';},
- expected:'Unique GUID pairs: 3 · Lost all declarations: 1 · Findings: 4\nBefore 1 / after 2: all transcript declarations removed (1 → 0).\nBefore 2 / after 1: fewer transcript declarations; check whether a format was intentionally removed (2 → 1).\nBefore 3 / after —: old GUID not present in supplied new snapshot; not a confirmed transcript loss.\nBefore — / after 4: new GUID not present in supplied old snapshot.'
+ expected:'Unique GUID pairs: 3 · Lost all declarations: 1 · Findings: 4\nItems without a unique pair: before 1 of 4, after 1 of 4.\nBefore 1 / after 2: all transcript declarations removed (1 → 0).\nBefore 2 / after 1: fewer transcript declarations; check whether a format was intentionally removed (2 → 1).\nBefore 3 / after —: old GUID not present in supplied new snapshot; not a confirmed transcript loss.\nBefore — / after 4: new GUID not present in supplied old snapshot.'
 });
 })();
