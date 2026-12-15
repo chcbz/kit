@@ -2284,8 +2284,25 @@ globalThis.KitPack=(()=>{
     }
     if(positionsOnly)return {positionCsv:'bom_tsv_lines,'+({csv:'placement_csv_start_lines',pos:'placement_pos_lines',tsv:'placement_tsv_lines'})[format]+',issue_code\r\n'+findings.map(([id,code])=>
      (a.get(id)??[]).map(row=>row.line).join('|')+','+(b.get(id)??[]).join('|')+','+code+'\r\n').join('')};
+    // Only point to one-to-one candidates. Exact identity still governs both exports.
+    const uniqueFolded=source=>{
+     const index=new Map();
+     for(const [id,rows] of source){
+      const key=id.toUpperCase();
+      index.set(key,rows.length===1&&!index.has(key)?id:null);
+     }
+     return index;
+    };
+    const byBOM=uniqueFolded(a),byPlacement=uniqueFolded(b),hints=[];
+    for(const [id,code] of findings){
+     if(code!=='fit_missing')continue;
+     const key=id.toUpperCase(),other=byPlacement.get(key);
+     if(byBOM.get(key)===id&&other)
+      hints.push('Case-only difference (not matched): BOM line '+a.get(id)[0].line+' '+id+' vs placement line '+b.get(other)[0]+' '+other+'.');
+    }
     return {findings,text:['BOM references: '+a.size+' (unambiguous FIT '+fit+', DNP '+dnp+')','Placement references: '+b.size,
      'FIT references present exactly once: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
+     ...hints,
      ...(findings.some(([,code])=>code==='dnp_in_placement')?[this.dnpReviewNote]:[])].join('\n')};
    },expected:'BOM references: 4 (unambiguous FIT 3, DNP 1)\nPlacement references: 4\nFIT references present exactly once: 2\nFindings: 3\nC1: marked DNP but present in placement\nU1: marked FIT but missing from supplied placement\nTP1: in placement but not in BOM\nA DNP reference in the placement file may be intentional. Confirm the export setting and the assembler’s instructions for this build before changing either file.'},
   {id:'pcb-placement-coordinate-readback',title:'PCB placement coordinates and rotation readback',zh:'PCB 贴装坐标与角度回读',

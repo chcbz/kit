@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>One resistor, two findings: R1 in the BOM and r1 in placement</title>
+      <link>https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/</link>
+      <guid>https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:06:13 GMT</pubDate>
+      <category>PCB assembly</category>
+      <description>Try a two-line BOM and placement list. A single change of case makes one reference missing and another unexpected. Compare the source lines without silently merging the names, then export just the line numbers and issue codes.</description>
+    </item>
+    <item>
       <title>How a WMS version change can move a New York map to Antarctica</title>
       <link>https://kit.chcbz.net/tools/wms-epsg4326-bbox-axis-preview/</link>
       <guid>https://kit.chcbz.net/tools/wms-epsg4326-bbox-axis-preview/</guid>

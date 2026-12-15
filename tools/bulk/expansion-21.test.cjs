@@ -7,6 +7,16 @@ const sample=t=>Object.fromEntries(t.fields.map(([id,,value])=>[id,value]));
 const refs=tools.get('pcb-bom-placement-designator-check');
 const pos=tools.get('pcb-placement-coordinate-readback');
 
+test('Case-only placement hints require one-to-one rows and never merge findings',()=>{
+ const x={bom:'designators\tintent\nR1\tFIT',placement:'designator\nr1'};
+ const result=refs.review(x);
+ assert.deepEqual(result.findings.map(row=>row[1]),['fit_missing','not_in_bom']);
+ assert.match(result.text,/Case-only difference \(not matched\): BOM line 2 R1 vs placement line 2 r1/);
+ assert.equal(refs.review(x,true).positionCsv,'bom_tsv_lines,placement_tsv_lines,issue_code\r\n2,,fit_missing\r\n,2,not_in_bom\r\n');
+ for(const edit of [{placement:x.placement+'\nr1'},{placement:x.placement+'\nR1'},{bom:x.bom+'\nr1\tDNP'},{bom:x.bom+'\nR1\tFIT'},{bom:x.bom.replace('FIT','DNP')}])
+  assert.doesNotMatch(refs.run({...x,...edit}),/Case-only difference/);
+ assert.match(refs.run({...x,placement:'designator\nR1'}),/Findings: 0/);
+});
 test('BOM detects same-row duplicates and contradictory intent without double-counting a match',()=>{
  const x=sample(refs);assert.equal(refs.run(x),refs.expected);
  const report=refs.run({...x,bom:x.bom+'\nR1\tDNP\nC2,C2\tFIT',placement:x.placement+'\nR2\nr1'});

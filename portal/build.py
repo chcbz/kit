@@ -795,7 +795,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/json-i-json-duplicate-member-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-binary64-integer-precision-review/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html':'2026-12-13',
-  'https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/':'2026-12-10',
+  'https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/':'2026-12-15',
   'https://kit.chcbz.net/collections/media/srt-revision-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/srt-revision-ignore-numbers/':'2026-12-07',
   'https://kit.chcbz.net/collections/media/scorm-zip-launch-triage.html':'2026-12-07',
