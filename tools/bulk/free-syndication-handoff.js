@@ -66,7 +66,26 @@ Object.assign(presence,{
   return checkFlags({data:text});
  }
 });
-add('rss-skip-window-utc-readback','RSS skipDays and skipHours UTC readback','RSS 跳过日期与小时的 UTC 核对','Check whether one UTC instant falls in either feed skip hint. These hints are not a polling guarantee.','检查某个 UTC 时刻是否遇到按日或按小时的跳过提示；这不代表阅读器必然遵循。',rss+'#optionalChannelElements','Object with ISO UTC instant, English days array and hours array',{instant:'2026-01-05T09:31:00Z',days:['Sunday'],hours:[9,10]},x=>{obj(x);const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],iso=str(x.instant);if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(iso))throw Error('Use YYYY-MM-DDThh:mm:ssZ.');const d=new Date(iso);if(!Number.isFinite(+d)||d.toISOString().replace('.000','')!==iso)throw Error('Invalid UTC instant.');const days=arr(x.days),hours=arr(x.hours).map(h=>uint(h,23));if(days.some(w=>!names.includes(w)))throw Error('Use full English day names.');const day=names[d.getUTCDay()],hour=d.getUTCHours();return day+' '+String(hour).padStart(2,'0')+':00 UTC. Day hint: '+(days.includes(day)?'yes':'no')+'. Hour hint: '+(hours.includes(hour)?'yes':'no')+'.';},'Monday 09:00 UTC. Day hint: no. Hour hint: yes.');
+add('rss-skip-window-utc-readback','RSS skipDays and skipHours UTC readback','RSS 跳过日期与小时的 UTC 核对','Check RSS skipDays and skipHours together and find the first UTC time outside both hints. No feed fetch or promise of a poll.','核对 RSS 跳过日与小时，并计算首个不在两种跳过提示内的 UTC 时刻。不抓取订阅源，不预测实际轮询。',rss+'#optionalChannelElements','Object with ISO UTC instant, English days array and hours array',{instant:'2026-01-05T09:31:00Z',days:['Sunday'],hours:[9,10]},x=>{obj(x);
+ const names=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],iso=str(x.instant);
+ if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(iso))throw Error('Use YYYY-MM-DDThh:mm:ssZ.');
+ const d=new Date(iso);
+ if(!Number.isFinite(+d)||d.toISOString().replace('.000','')!==iso)throw Error('Invalid UTC instant.');
+ const days=arr(x.days),hours=arr(x.hours).map(h=>uint(h,23));
+ if(days.some(w=>!names.includes(w)))throw Error('Use full English day names.');
+ const day=names[d.getUTCDay()],hour=d.getUTCHours();
+ const summary=day+' '+String(hour).padStart(2,'0')+':00 UTC. Day hint: '+(days.includes(day)?'yes':'no')+'. Hour hint: '+(hours.includes(hour)?'yes':'no')+'.';
+ const blocked=t=>days.includes(names[t.getUTCDay()])||hours.includes(t.getUTCHours());
+ if(!blocked(d))return summary+'\nOutside both skip hints at the supplied instant.';
+ // Both hints repeat on a seven-day UTC grid. Never add an hour to :31.
+ const next=new Date(d);
+ next.setUTCMinutes(0,0,0);
+ for(let step=1;step<=168;step++){
+  next.setUTCHours(next.getUTCHours()+1);
+  if(!blocked(next))return summary+'\nFirst time outside both hints: '+next.toISOString().replace('.000Z','Z')+'.';
+ }
+ return summary+'\nAll 168 UTC hours in the repeating week are covered by skip hints.';
+},'Monday 09:00 UTC. Day hint: no. Hour hint: yes.\nFirst time outside both hints: 2026-01-05T11:00:00Z.');
 add('json-feed-item-body-coverage','JSON Feed item body coverage','JSON Feed 条目正文字段覆盖','Identify items with neither a string content_text nor a string content_html. Strings are not rendered.','找出没有字符串类型 content_text 或 content_html 的条目，不渲染内容。',jf,'JSON Feed document or excerpt with items array',{items:[{id:'a',content_text:'Hello'},{id:'b',summary:'Only a summary'}]},x=>findings(arr(obj(x).items).flatMap((v,i)=>{obj(v);const out=[];if(typeof v.content_html!=='string'&&typeof v.content_text!=='string')out.push('Item '+(i+1)+' needs content_html or content_text.');for(const k of ['content_html','content_text'])if(Object.hasOwn(v,k)&&typeof v[k]!=='string')out.push('Item '+(i+1)+' '+k+' must be a string.');return out;})),'Findings: 1.\nItem 2 needs content_html or content_text.');
 function attachmentReview(x){
  const out=[];
