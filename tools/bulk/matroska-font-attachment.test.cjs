@@ -31,3 +31,18 @@ test('flag positions are array order, not IDs, and do not leak captured strings'
   assert.equal(tool.isFictionalRun(input),false);
   assert.equal(tool.isFictionalRun(mixed),true);
 });
+
+test('ffprobe counts attachments only and does not export stream indexes or filenames',()=>{
+  const {probe}=tool.quickDemos;
+  assert.equal(tool.isFictionalRun(probe),true);
+  assert.match(tool.run(probe),/Official declarations: 1[\s\S]*Attachment position 2/);
+  assert.equal(tool.reviewCsv(probe),header+'2,octet_stream_optional_suffix_guess\r\n');
+  assert.doesNotMatch(tool.run(probe),/display\.ttc|cover\.jpg/);
+  const capture=JSON.stringify({streams:[{codec_type:'attachment',tags:{FILENAME:'private.ttf',MIMETYPE:'font/otf'}},{codec_type:'attachment',tags:{filename:'name.otf'}}]});
+  assert.equal(tool.reviewCsv({capture}),header+'1,official_suffix_disagrees\r\n2,missing_content_type\r\n');
+});
+test('ffprobe rejects mixed reports, failed probes, partial rows and no evidence',()=>{
+  const streams=[{codec_type:'attachment',tags:{filename:'a.ttf'}}];
+  for(const x of [{streams,attachments:[]},{streams,error:{}},{streams:[...streams,null]},{streams:[{codec_type:'video'}]},{streams:[{codec_type:'attachment'}]},{streams:[{codec_type:'attachment',tags:{filename:'x',FILENAME:'y'}}]}])
+    assert.throws(()=>tool.reviewCsv({capture:JSON.stringify(x)}));
+});
