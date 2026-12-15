@@ -2656,7 +2656,7 @@
       <title>Locate the repeated JSON key that a formatter can hide</title>
       <link>https://kit.chcbz.net/tools/json-i-json-duplicate-member-review/#example</link>
       <guid>https://kit.chcbz.net/tools/json-i-json-duplicate-member-review/</guid>
-      <description>Open the two fictional UTF-8 files without formatting them. Select the escaped repeat in the first file, then compare the unique-key control. A handoff CSV contains positions and issue codes only.</description>
+      <description>Open the two fictional UTF-8 files without formatting them. Select the escaped repeat in the first file, then compare the unique-key control. A handoff CSV contains positions and issue codes only. The standalone Node.js checker can also print one-based line and column positions before a formatter drops repeated keys.</description>
     </item>
     <item>
       <title>Find a mismatched InDesign page before handing off an IDML</title>

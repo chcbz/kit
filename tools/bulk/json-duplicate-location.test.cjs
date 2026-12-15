@@ -53,3 +53,28 @@ test('standalone CLI redacts private source, with optional NFC checks and fatal 
    const r=run(input);assert.equal(r.status,2);assert.doesNotMatch(r.stderr,/private/);
  }
 });
+
+test('standalone download: mixed line endings, UTF-16 columns and optional NFC',()=>{
+ const {spawnSync}=require('node:child_process'),fs=require('node:fs'),path=require('node:path');
+ const build=()=>spawnSync(process.execPath,[require.resolve('../../ops/build-json-members.cjs')],{encoding:'utf8'});
+ const pack=build();assert.equal(pack.status,0);assert.equal(pack.stdout,build().stdout);
+ assert.match(pack.stdout,/MIT License/);
+ const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'kit-members-'));
+ try{
+   const file=path.join(dir,'check-json-members.cjs');
+   fs.writeFileSync(file,pack.stdout);
+   const run=(input,...args)=>spawnSync(process.execPath,[file,...args],{input,encoding:'utf8',cwd:dir});
+   const doc='\ufeff{\r\n  "é":0,\r  "e\\u0301":1,\n  "😀":1,"😀":2}';
+   for(const flags of [['--lines','--nfc'],['--nfc','--lines']]){
+     const r=run(doc,...flags);
+     assert.equal(r.status,1);assert.equal(r.stderr,'');
+     assert.equal(r.stdout,'duplicate_member 4:10\nnfc_collision 2:3 3:3\n');
+   }
+   assert.equal(run(doc,'--lines').stdout,'duplicate_member 4:10\n');
+   assert.equal(run('{"a":1,"a":2}').stdout,'duplicate_member 8\n');
+   assert.equal(run('[{"x":1},{"x":2}]','--lines').status,0);
+   for(const args of [['--lines','--lines'],['--nfc','--bad']])assert.equal(run('{}',...args).status,2);
+   const invalid=run('{"a":1,"a":2,','--lines');
+   assert.equal(invalid.status,2);assert.equal(invalid.stdout,'');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
