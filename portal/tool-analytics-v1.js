@@ -565,6 +565,8 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
+    'woff2-header-length-readback','epub-smil-audio-clip-continuity-review',
     'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',
