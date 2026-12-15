@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Would two variant links become one redirect key?</title>
+      <link>https://kit.chcbz.net/tools/catalog-shared-product-url-variant-review/#url-collapse</link>
+      <guid>https://kit.chcbz.net/tools/catalog-shared-product-url-variant-review/#url-collapse</guid>
+      <pubDate>Tue, 15 Dec 2026 10:11:30 GMT</pubDate>
+      <description>Before stripping parameters from a migration map, try Query variants. Two URLs differ only by ?variant=7 and ?variant=8. The exact match report finds no repeated URL, but dropping the query combines two variant keys. Compare Different paths as a control. Fragments are not sent to the server, so check any fragment-based selection in the browser. Verify the selected product at the destination before approving the redirect.</description>
+      <category>Website migration</category>
+    </item>
+    <item>
       <title>How to check a semicolon redirect CSV without changing the URLs</title>
       <link>https://kit.chcbz.net/redirect-desk/signoff/#run-title</link>
       <guid>https://kit.chcbz.net/redirect-desk/signoff/#run-title</guid>
