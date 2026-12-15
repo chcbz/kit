@@ -331,7 +331,7 @@
     "field": "minimum",
     "sample": "3",
     "steps": [
-      "Confirm that the printer specified the same bleed requirement for every edge, then enter that value in millimetres before running the review.",
+      "Use the same printer requirement on all four edges. Enter millimetres (3 or 3 mm) or inches (0.125 in or 1/8 in).",
       "Inspect each reported edge in the source layout and resolve unavailable readings before treating an empty findings list as a useful check."
     ]
   },

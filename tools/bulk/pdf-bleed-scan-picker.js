@@ -8,10 +8,11 @@
  const ticket=intent?[el('f-condition'),el('f-components')].filter(Boolean):[];
  const editedTicket=new Set();
  for(const field of ticket)field.addEventListener('input',event=>{if(event.isTrusted)editedTicket.add(field);});
- const boundSettings=bound?['f-first','f-minimum','f-insideMax'].map(el).filter(Boolean):[];
+ const scan=!intent;
+ const boundSettings=scan?['f-first','f-minimum','f-insideMax'].map(el).filter(Boolean):[];
  const fictionalSettings=new Set();
  const markBoundExample=()=>{for(const field of boundSettings)fictionalSettings.add(field);};
- if(bound){
+ if(scan){
   // The runner can load a linked example before this deferred script executes.
   if(el('tool-clear-example')?.hidden===false)markBoundExample();
   setup.closest('main')?.addEventListener('kit:example-loaded',markBoundExample);
@@ -60,10 +61,10 @@
   });
  });
  select.addEventListener('change',()=>{
-  if(bound){
+  if(scan){
    if(pending)cancelBoundRead();
    if(select.files?.length){void readSelected();return;}
-   fill('');update();status.textContent='Choose an interior PDF from this device.';return;
+   fill('');update();status.textContent='Choose a PDF from this device.';return;
   }
   let cleared=false;
   if(select.files?.length)for(const field of ticket){
@@ -93,7 +94,7 @@
  el('tool-example').addEventListener('click',()=>{
   editedTicket.clear();
   if(pending){
-   if(bound){cancelBoundRead();status.textContent='Local file read cancelled. Fictional example loaded.';}
+   if(scan){cancelBoundRead();status.textContent='Local file read cancelled. Fictional example loaded.';}
    else reset('Local file read cancelled. Fictional example loaded.');
   }
  });

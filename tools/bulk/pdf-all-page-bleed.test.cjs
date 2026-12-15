@@ -44,3 +44,16 @@ test('report remaining clearance when the nominal bleed and the clipped bleed ar
  assert.equal(tool.reviewCsv(x),header+'1,right,below_minimum,7\r\n1,right,bleed_outside_crop,-3\r\n1,right,clipped_below_minimum,4\r\n');
  assert.match(tool.run(x),/remaining inside MediaBox and CropBox is below the entered minimum \(4 pt\)/);
 });
+
+test('uniform bleed distinguishes 3 mm from 1/8 inch and keeps the nine-point equality',()=>{
+ const first=JSON.parse(sample().capture).pages[0];
+ const capture=JSON.stringify({pages:[first,{...first,bleed:['0','0','450','665.75']}]});
+ assert.equal(tool.reviewCsv({capture,minimum:'3 mm'}),header);
+ for(const minimum of ['.125in','0.125 IN','1/8 in','3.175mm']){
+  assert.equal(tool.reviewCsv({capture,minimum}),header+'2,top,below_minimum,8.75\r\n');
+  assert.match(tool.run({capture,minimum}),/Minimum: 3.175 mm/);
+ }
+ for(const minimum of ['1/8','1/8 mm','-1 in','3 pt','1/0 in'])assert.throws(()=>tool.run({capture,minimum}),/minimum/);
+ assert.ok(tool.isFictionalRun({capture}));
+ assert.equal(tool.isFictionalRun({capture:JSON.stringify({pages:[first]})}),false);
+});

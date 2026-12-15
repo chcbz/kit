@@ -3082,7 +3082,7 @@
       <title>Check a uniform PDF bleed minimum across every page</title>
       <link>https://kit.chcbz.net/tools/pdf-all-page-bleed-minimum-review/#example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/pdf-all-page-bleed-minimum-review/#example</guid>
-      <description>Try one short top edge, one page with missing production boxes and a CropBox that cuts inside the bleed boundary. The fictional four-page PDF stays on your device.</description>
+      <description>Try one short top edge, one page with missing production boxes and a CropBox that cuts inside the bleed boundary. The fictional four-page PDF stays on your device. A second PDF shows how 8.75 points clears 3 mm but falls short of 1/8 inch.</description>
       <category>Print production</category>
     </item>
     <item>

@@ -313,8 +313,9 @@ const scanEdges=['left','bottom','right','top'];
 function pageScan({capture,minimum,first,insideMax},bound=false){
  if(bound&&first!=='left'&&first!=='right')throw Error('Select an inside edge for the first physical page.');
  const readLimit=s=>{
+  if(!bound&&/^1\s*\/\s*8[ \t]*in$/i.test(s))return 125000n*127n;
   const m=/^(\d{1,4}(?:\.\d{1,6})?|\.\d{1,6})(?:[ \t]*(mm|in))?$/i.exec(s);
-  if(!m||(!bound&&m[2]))throw Error(bound?'Enter a non-negative decimal limit, up to six decimal places. Use mm (default) or add in for inches.':'Enter a non-negative millimetre minimum, up to six decimal places.');
+  if(!m)throw Error(bound?'Enter a non-negative decimal limit, up to six decimal places. Use mm (default) or add in for inches.':'Enter a non-negative minimum in mm or decimal inches, up to six decimal places. Use 3 mm, 0.125 in or 1/8 in.');
   // Integer fifths of a micrometre preserve all six decimal places of inches: 1 in = 127/5 mm.
   return printedPoint(m[1])*(m[2]?.toLowerCase()==='in'?127n:5n);
  };
@@ -743,6 +744,14 @@ globalThis.KitPack=[
    zhDesc:'本地逐页核对统一出血下限，区分标称出血不足、受页面框限制及裁入成品框；缺页框另列，CSV 不含文件名。',
    evidence:['https://helpx.adobe.com/indesign/using/printers-marks-bleeds.html','https://www.enfocus.com/en/pitstop-pro',spec],
    fields:[f('capture','Local PDF box readback',JSON.stringify(scanSample),'area'),f('minimum','Minimum on all four edges (mm)','3')],
+   isFictionalRun({capture}){
+    try{
+     const pages=JSON.parse(capture).pages;
+     if(JSON.stringify(pages)===JSON.stringify(scanSample.pages))return true;
+     return pages.length===2&&pages.every((p,i)=>['media','crop','trim','bleed'].every(k=>
+       JSON.stringify(p[k])===JSON.stringify(i&&k==='bleed'?['0','0','450','665.75']:scanSample.pages[0][k])));
+    }catch{return false;}
+   },
    offlineInvalid:{key:'minimum',value:'-1'},
    normalizeExample(key,text){
     try{return key==='capture'?JSON.stringify(JSON.parse(text)):pointString(printedPoint(text));}

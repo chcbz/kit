@@ -24,6 +24,13 @@ const fs=require('node:fs'),path=require('node:path');
   if(i===3)page.setCropBox(0,0,445,666);
  }
  fs.writeFileSync(path.resolve(__dirname,'../public/collections/print/pdf-all-page-bleed-example.pdf'),await scan.save());
+ const units=await PDFDocument.create({updateMetadata:false});
+ for(const height of [666,665.75]){
+  const page=units.addPage([450,666]);
+  page.setTrimBox(9,9,432,648);
+  page.setBleedBox(0,0,450,height);
+ }
+ fs.writeFileSync(path.resolve(__dirname,'../public/collections/print/fictional-bleed-inch-vs-mm.pdf'),await units.save());
  const bound=await PDFDocument.create({updateMetadata:false});
  for(let i=0;i<4;i++){
   const page=bound.addPage([450,666]);
