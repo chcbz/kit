@@ -14,6 +14,16 @@ const site=process.env.KIT_TEST_ORIGIN||'https://kit.chcbz.net';
  const raw=await require("node:fs/promises").readFile(await download.path(),"utf8");
  await p.evaluate(()=>{window.real=0;document.querySelector('main').addEventListener('kit:real-tool-run',()=>window.real++)});
  await p.context().setOffline(true);
+ const paste=await p.locator('#tie-tsv').innerText();
+ assert.equal(paste,raw.trimEnd());
+ await p.click('#one-ms-tie a[href="#f-source"]');
+ assert(await p.locator('#f-source').evaluate(el=>el===document.activeElement));
+ await p.fill('#f-source',paste);
+ await p.selectOption('#f-mode','half-even');
+ await p.click('#tool-run');
+ assert.match(await p.inputValue('#tool-output'),/Line 3: .*same even millisecond/);
+ assert.equal(await p.evaluate(()=>window.real),0);
+ await p.fill('#f-source','');
  await p.setInputFiles('#subtitle-rounding-file',{name:'trial.tsv',mimeType:'text/tab-separated-values',buffer:Buffer.from(raw)});
  await p.locator('#tool-status').filter({hasText:'loaded locally'}).waitFor();
  for(const mode of ['half-even','half-up','floor']){
