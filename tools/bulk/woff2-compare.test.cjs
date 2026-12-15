@@ -33,3 +33,14 @@ test('replacement bytes get a conditional hint only with mismatched size and the
  assert.deepEqual(await readHeader(read(bytes.subarray(0,75)),x=>hints.push(x)),[80,75,10]);
  assert.match(hints[0],/EF BF BD.*not proof/);
 });
+
+test('LFS hints require the complete v1 line, not just the OTS vers prefix',async()=>{
+ const version='version https://git-lfs.github.com/spec/v1';
+ for(const end of ['\n','\r\n']){
+   await assert.rejects(readHeader(new Blob([version+end+'secret'])),e=>
+     /1986359923.*Git LFS pointer header/.test(e.message)&&!e.message.includes('secret'));
+ }
+ for(const wrong of ['vers','version 2.0',version+'0\n',version+' suffix\n',version]){
+   await assert.rejects(readHeader(new Blob([wrong])),/1986359923.*Check the saved response/);
+ }
+});

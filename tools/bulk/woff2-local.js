@@ -10,6 +10,7 @@ async function sizes(file,report=()=>{}){
     const detail=/^(?:<!doctype\s+html\b|<html\b)/i.test(text)?
       'Looks like HTML. Check the font URL, redirects and fallback pages.':
       /^export\s+default\b/.test(text)?'Looks like a JavaScript module. Check the CSS font URL and asset loader.':
+      /^version https:\/\/git-lfs\.github\.com\/spec\/v1\r?\n/.test(prefix)?'Git LFS pointer header, not WOFF2 bytes. Check that the build fetched the font object before packaging.':
       prefix.startsWith('wOFF')?'This is a WOFF 1 signature, not WOFF2.':
       /^(?:OTTO|\x00\x01\x00\x00)/.test(prefix)?'Looks like an uncompressed OpenType font.':
       'Check the saved response and its format.';
@@ -39,6 +40,7 @@ if(code&&decoded){
     const rawPrefix=String.fromCharCode(...bytes);
     const ascii=rawPrefix.replace(/[^\x20-\x7e]/g,'·');
     const hint=/^(<!do|<htm)/i.test(rawPrefix)?'Possible HTML. Check the request path and fallback page.':
+      rawPrefix==='vers'?'Possible Git LFS pointer. Check the first line of the saved response for version https://git-lfs.github.com/spec/v1.':
       rawPrefix==='expo'?'Possible JavaScript export. Check the asset URL.':
       rawPrefix==='wOF2'?'WOFF2 signature only. Compare the saved bytes below.':
       rawPrefix==='wOFF'?'WOFF 1 signature, not WOFF2.':

@@ -11,9 +11,16 @@ In this local reproduction the browser received HTML at a font URL. In DevTools,
 | `<!DO` | 1008813135 | A document starting with `<!DOCTYPE html>`. Check redirects, static paths and app fallback routes. |
 | `<!do` | 1008821359 | Lowercase doctype. Check CSS asset paths on sites mounted below the origin root. |
 | `expo` | 1702391919 | A module starting with `export default`. Check the URL in the final CSS against the emitted binary file. |
+| `vers` | 1986359923 | Look for a Git LFS pointer in the package before debugging the font converter. |
 | `wOF2` | 2001684018 | Expected WOFF2 signature. Still compare byte length and contents with the build. |
 
 These are clues, not file type guarantees. The number identifies four bytes, not a response status or a particular server bug.
+
+## Why does Chromium report invalid sfntVersion: 1986359923?
+
+The decimal number is `0x76657273`, or `vers`. A version string alone is not proof of a pointer. Check for the complete first line `version https://git-lfs.github.com/spec/v1`. In a same-origin Chromium 151 test with HTTP 200 and `font/woff2` for both responses, a 130-byte pointer failed with that exact message. The corresponding 20,612-byte Roboto Latin 400 file loaded.
+
+Check the build workspace and packaged file separately. Make sure the build fetched the LFS object before copying the font. Compare the packaged file with the [expected size and SHA-256](https://kit.chcbz.net/tools/git-lfs-release-artifact-readback/). If those match, [compare the deployed download to the packaged file](https://kit.chcbz.net/tools/woff2-header-length-readback/#compare-download). The [Git LFS pointer specification](https://github.com/git-lfs/git-lfs/blob/main/docs/spec.md) describes the text format.
 
 ## Reproduce both errors without a font or external request
 

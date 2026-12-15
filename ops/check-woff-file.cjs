@@ -26,7 +26,7 @@ const {chromium}=require(process.argv[2]||'playwright');
   for(const [value,expected] of [
     ['1008813135',/3C 21 44 4F.*<!DO.*HTML/],
     ['OTS parsing error: invalid sfntVersion: 1008821359',/3C 21 64 6F.*<!do.*HTML/],
-    ['1702391919',/expo.*JavaScript/],['2001684018',/wOF2.*WOFF2/],
+    ['1986359923',/76 65 72 73.*vers.*Possible Git LFS/],['1702391919',/expo.*JavaScript/],['2001684018',/wOF2.*WOFF2/],
     ['4294967295',/FF FF FF FF/],['65536',/00 01 00 00.*OpenType/],
     ['4294967296',/Enter a decimal/],['-5',/Enter a decimal/],['1e3',/Enter a decimal/],['',/^$/]
   ]){
@@ -54,7 +54,7 @@ const {chromium}=require(process.argv[2]||'playwright');
     assert.equal(await p.inputValue('#f-length'),String(font.length));
     assert.equal(await p.inputValue('#tool-output'),'');
   }
-  for(const [body,expected] of [['<!DOCTYPE html><title>Not found</title>',/1008813135.*HTML/],['export default "a.woff2";',/1702391919.*JavaScript/]]){
+  for(const [body,expected] of [['version https://git-lfs.github.com/spec/v1\noid sha256:'+ '0'.repeat(64)+'\nsize 20612\n',/1986359923.*Git LFS pointer header/],['<!DOCTYPE html><title>Not found</title>',/1008813135.*HTML/],['export default "a.woff2";',/1702391919.*JavaScript/]]){
     await select(Buffer.from(body));
     await status.filter({hasText:expected}).waitFor();
     assert(await p.isDisabled('#tool-run'));
