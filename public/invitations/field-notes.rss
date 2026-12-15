@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Which lots miss a shelf-life minimum after a one-day delay?</title>
+      <link>https://kit.chcbz.net/tools/lot-receipt-shelf-days-review/#example</link>
+      <guid>https://kit.chcbz.net/tools/lot-receipt-shelf-days-review/</guid>
+      <pubDate>Tue, 15 Dec 2026 05:00:52 GMT</pubDate>
+      <category>Warehouse receiving</category>
+      <description>A December 10 receipt meets the 30-day minimum exactly. Delay it to December 11 and 20 units newly fall short. Separate those units from four already below the minimum and three with an unknown expiry date.</description>
+    </item>
+    <item>
       <title>Did one HEIC export leave out a photo?</title>
       <link>https://kit.chcbz.net/tools/heic-still-item-export-count-review/</link>
       <guid>https://kit.chcbz.net/tools/heic-still-item-export-count-review/</guid>

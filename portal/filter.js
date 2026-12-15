@@ -209,6 +209,10 @@
   return '';
  }
  function taskPath(q){
+  if(q.length<=160&&(
+     (/\b(?:shelf life|days remaining)\b/.test(q)&&/\b(?:at delivery|delivery delay|(?:at|on) (?:customer )?receipt)\b/.test(q))||
+     /(?:收货|延迟到货)(?:剩余)?(?:效期|保质期)/.test(q)))
+   return 'tools/lot-receipt-shelf-days-review';
   if(q.length<=160&&/\bhei[cf]\b/.test(q)&&
      (/\b(?:how many (?:photos|images)|multiple (?:images|photos)|missing second (?:image|photo)|exported only one (?:photo|image))\b/.test(q)||
       /多图导出|第二张(?:图片|照片)丢失/.test(q)))
