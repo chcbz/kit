@@ -17,12 +17,21 @@ test('inbound coverage uses integer arithmetic and distinguishes unknown from ze
  assert.throws(()=>t.run({...x,days:'0'}),/whole number/);
 });
 
-test('variant axis audit retains row identity and does not match groups case-insensitively',()=>{
+test('variant axis audit retains row identity and matches ASCII group IDs case-insensitively',()=>{
  const t=commerce.get('merchant-variant-axis-gaps'),{src}=fixture(t);
- assert.match(t.run({src:src.replace('TE2\tTEE','TE2\ttee')}),/Variant groups checked: 0/);
+ assert.match(t.run({src:src.replace('TE2\tTEE','TE2\ttee')}),/Line 3: missing size/);
  assert.match(t.run({src:src.replace('\nTE2','\n\nTE2')}),/Line 4: missing size/);
  assert.throws(()=>t.run({src:src.replace('TE2','TE1')}),/duplicate/);
- assert.throws(()=>t.run({src:src.replace('Blue\t','Blue')}),/six plain cells/);
+ assert.throws(()=>t.run({src:src.replace('Blue\t','Blue')}),/expected 6 cells/);
+ const csv='\uFEFFtitle,gender,id,item_group_id,age_group\r\n"Red,\r\nlarge",unisex,001,Hat,adult\r\nBlue,,002,HAT,';
+ assert.match(t.run({src:csv}),/Line 4: missing gender, age_group/);
+ assert.match(t.run({src:csv.replace('HAT','HAT2')}),/Variant groups checked: 0/);
+ assert.throws(()=>t.run({src:csv.replace('title','gender')}),/distinct/);
+ assert.throws(()=>t.run({src:csv.replace('large"','large')}),/malformed/);
+ assert.throws(()=>t.run({src:'id,item_group_id,title\nx,g,red'}),/Include color/);
+ const rows='id,item_group_id,size\n'+Array.from({length:2000},(_,i)=>i+',g,M').join('\n');
+ assert.match(t.run({src:rows}),/Rows to review: 0/);
+ assert.throws(()=>t.run({src:rows+'\n2000,g,S'}),/2,000/);
 });
 
 test('revision review handles renumbering, timing and differing cue counts separately',()=>{

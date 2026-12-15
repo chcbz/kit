@@ -1210,26 +1210,36 @@ globalThis.KitPack=(()=>{
     return ['Whole days of stock at observed average: '+availableDays,'Units required until receipt (rounded up): '+projected,'Estimated shortfall before receipt: '+(projected>units?projected-units:0n)].join('\n');
    },expected:'Whole days of stock at observed average: 8\nUnits required until receipt (rounded up): 14\nEstimated shortfall before receipt: 2'},
   {id:'merchant-variant-axis-gaps',title:'Merchant feed variant attribute gaps',zh:'商品 Feed 变体属性漏填复核',
-   desc:'Find grouped feed rows missing color, size, material or pattern where a sibling supplies it. Review missing fields without rewriting a listing.',
-   zhDesc:'在同组变体中查找其他条目有填写而该条目缺失的颜色、尺码、材质或图案；不改写商品。',
+   desc:'Paste CSV or TSV to find blanks in color, size, material, pattern, gender or age_group when another variant in the same item group supplies a value.',
+   zhDesc:'在同组变体中查找其他条目有填写而该条目缺失的颜色、尺码、材质、图案、性别或年龄组；不改写商品。',
    evidence:['https://github.com/ansvisor/ansvisor/issues/1280','https://support.google.com/merchants/answer/6324507'],
-   fields:[['src','Tab-separated rows: id, item_group_id, color, size, material, pattern','id\titem_group_id\tcolor\tsize\tmaterial\tpattern\nTE1\tTEE\tRed\tM\tCotton\t\nTE2\tTEE\tBlue\t\tCotton\t\nBAG\t\t\t\t\t','area']],
+   fields:[['src','CSV or plain TSV with id, item_group_id and at least one variant attribute','id\titem_group_id\tcolor\tsize\tmaterial\tpattern\nTE1\tTEE\tRed\tM\tCotton\t\nTE2\tTEE\tBlue\t\tCotton\t\nBAG\t\t\t\t\t','area']],
    run({src}){
-    const names=['color','size','material','pattern'];
-    const lines=String(src??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
-    if(lines.shift()!=='id\titem_group_id\tcolor\tsize\tmaterial\tpattern')bail('Use the exact tab-separated header in the example. Paste unquoted spreadsheet cells.');
-    if(lines.length>2001)bail('Use up to 2,000 rows.');
+    const raw=String(src??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+    if(raw.length>160000)bail('Use at most 160,000 characters.');
+    const tab=raw.split('\n',1)[0].includes('\t');
+    const [header,...records]=tab?raw.split('\n').map((r,i)=>({line:i+1,cells:r.split('\t')}))
+     .filter(r=>r.cells.length>1||r.cells[0].trim()):boundedCsvRecords(raw,'Feed',true);
+    const columns=header?.cells||[];
+    if(!columns.includes('id')||!columns.includes('item_group_id')||new Set(columns).size!==columns.length||
+       columns.some(c=>!c||c.trim()!==c||/[\x00-\x1f\x7f]/.test(c)))
+     bail('Use distinct column names including id and item_group_id, with no surrounding spaces.');
+    const names=['color','size','material','pattern','gender','age_group'].filter(x=>columns.includes(x));
+    if(!names.length)bail('Include color, size, material, pattern, gender or age_group.');
+    if(records.length>2000)bail('Use up to 2,000 rows.');
+    const indexes=['id','item_group_id',...names].map(x=>columns.indexOf(x));
     const groups=new Map(), ids=new Set();
-    for(const [i,line] of lines.entries()){
-     if(!line.trim())continue;
-     const cells=line.split('\t');
-     if(cells.length!==6||cells.some(x=>/[\u0000-\u001f\u007f]/u.test(x)))bail('Line '+(i+2)+': expected six plain cells.');
-     const [id,group,...values]=cells;
-     if(!id||id!==id.trim()||group!==group.trim()||ids.has(id))bail('Line '+(i+2)+': missing, duplicate or whitespace-padded identifier.');
+    for(const {cells,line} of records){
+     if(cells.length!==columns.length)bail('Line '+line+': expected '+columns.length+' cells to match the header.');
+     const selected=indexes.map(i=>cells[i]);
+     if(selected.some(x=>/[\x00-\x1f\x7f]/.test(x)))bail('Line '+line+': use plain single-line identifiers and attributes.');
+     const [id,group,...values]=selected;
+     if(!id||id!==id.trim()||group!==group.trim()||ids.has(id))bail('Line '+line+': missing, duplicate or whitespace-padded identifier.');
      ids.add(id);
      if(!group)continue;
-     if(!groups.has(group))groups.set(group,[]);
-     groups.get(group).push({values:values.map(x=>x.trim()),line:i+2});
+     const key=group.replace(/[A-Z]/g,c=>c.toLowerCase());
+     if(!groups.has(key))groups.set(key,[]);
+     groups.get(key).push({values:values.map(x=>x.trim()),line});
     }
     if(!ids.size)bail('Paste at least one data row.');
     const notes=[];let checked=0;
