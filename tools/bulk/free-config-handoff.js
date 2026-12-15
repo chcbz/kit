@@ -151,7 +151,9 @@ globalThis.KitPack=[
  {id:'toml-dotted-assignment-collision-review',title:'TOML dotted assignment collision review',zh:'TOML 点分赋值路径冲突核对',
   desc:'Check a copied sequence of dotted key assignments for exact redeclarations or key-vs-child conflicts. Input is already split into key components, not raw headers, inline tables or TOML source.',zhDesc:'核对已拆分键段的 TOML 点分赋值序列，检测重复赋值或值与下级路径冲突。不解析原始表头、行内表或 TOML 文件。',evidence:[t+'#keys'],
   fields:[f('keys','JSON array of already decoded key paths','[["db","host"],["db","port"],["db"],["db","host"],["db.host"]]','area')],
-  run({keys}){const a=array(keys,'key paths',keyPath),root={children:new Map(),value:false},out=[];
+  quickDemos:{"parent": {"keys": "[[\"port\",\"name\"],[\"port\"],[\"port\",\"type\"]]"}, "value": {"keys": "[[\"port\"],[\"port\"],[\"port\",\"type\"]]"}},
+   isFictionalRun(input){return Object.values(this.quickDemos).some(x=>Object.keys(x).every(k=>String(input[k]??'').trim()===x[k]));},
+   run({keys}){const a=array(keys,'key paths',keyPath),root={children:new Map(),value:false},out=[];
    if(!a.length)throw Error('Supply at least one key assignment.');
    a.forEach((p,i)=>{let node=root;const r='Row '+(i+1)+' '+q(p)+': ';
     for(let j=0;j<p.length;j++){if(node.value){out.push(r+'an ancestor already holds a value.');return;}

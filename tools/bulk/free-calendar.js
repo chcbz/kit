@@ -660,6 +660,8 @@ globalThis.KitPack=[
    evidence:['https://www.rfc-editor.org/rfc/rfc5546.html#section-2.1.5'],
    fields:[field('seqA','Version A SEQUENCE (0 if omitted)','5'),field('stampA','Version A UTC DTSTAMP','20261201T150000Z'),
      field('seqB','Version B SEQUENCE (0 if omitted)','4'),field('stampB','Version B UTC DTSTAMP','20261202T150000Z')],
+   quickDemos:{"tie": {"seqA": "0", "stampA": "20270102T120000Z", "seqB": "0", "stampB": "20270101T120000Z"}, "higher": {"seqA": "0", "stampA": "20270102T120000Z", "seqB": "1", "stampB": "20270101T120000Z"}},
+   isFictionalRun(input){return Object.values(this.quickDemos).some(x=>Object.keys(x).every(k=>String(input[k]??'').trim()===x[k]));},
    run({seqA,stampA,seqB,stampB}){
      function seq(raw,label){
        const s=String(raw??'').trim();
