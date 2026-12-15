@@ -60,6 +60,9 @@
   </ol>
   <p>Report a stale value to the exporter and verify the corrected copy in the target reading system. A structural pass doesn’t confirm what any particular bookshelf displays. This example doesn’t change the title, chapter headings or navigation of your own book.</p>
   <p lang="zh-CN">两个 EPUB 都能通过结构检查，但旧版兼容目录里可能还留着旧书名。先对照交付约定的标题，分别回读 OPF 和确实有引用的 NCX，不从文件名推断读者会看到什么。</p>
+  <h3 id="filename-collision">The EPUB fits after shortening. Will it overwrite another book?</h3>
+  <p>In this <a href="/tools/utf8-filename-component-budget-review/fictional-epub-preview.txt" download>two-name export preview</a>, the first filename uses 254 UTF-8 bytes and the second uses 257. Under an illustrative 255-byte limit, removing one three-byte character from the second makes the two identical. The book title inside the OPF cannot prevent a filename collision.</p>
+  <p><a href="/tools/filename-title-fit-preserve-extension/">Open the filename check</a> and choose <strong>Try two EPUB titles</strong>. Confirm the line 1 match. Replace the first character of the longer stem with <code>B</code> and run again: the shortened name no longer matches. Also test any temporary suffix your transfer software actually appends. Keep the original files until you verify the destination.</p>
   <h2 id="presentation-validation">4. Narrow down why a page or overlay fails in the reading system</h2>
   <p>An importer that refuses a book as encrypted may be reacting to the presence of <code>META-INF/encryption.xml</code> alone. <a href="/tools/epub-font-obfuscation-declaration-review/#example">Distinguish font-shaped declarations from unknown entries</a>. This metadata check does not decrypt, read chapter content, or guarantee the book can be opened.</p>
   <h3 id="navigation-declarations">Why is the EPUB table of contents missing?</h3>

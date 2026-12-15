@@ -28,3 +28,24 @@ test('reopening the download does not manufacture an effective usage event',()=>
  assert.equal(fit.isFictionalRun({...defaults,temporary:'.part'}),true);
  assert.equal(fit.isFictionalRun({...defaults,title:'Actual title'}),false);
 });
+test('whole title can fit while transfer suffix forces truncation before the next character',()=>{
+ const {transfer,direct}=fit.quickDemos;
+ assert.match(run(transfer),/"A.txt"[\s\S]*Original with reserve: 14 bytes. Over limit by: 2 bytes.[\s\S]*Minimum limit to include it: 13 bytes/);
+ assert.match(run(direct),/"A界B.txt"[\s\S]*Title shortened: no/);
+ for(const sample of Object.values(fit.quickDemos))assert(fit.isFictionalRun(sample));
+});
+test('shortened EPUB title may overwrite another title, while a lead identifier can distinguish them',()=>{
+ const {occupied}=fit.quickDemos;
+ assert.match(run(occupied),/Final exact match on line\(s\): 1\./);
+ assert.match(run({...occupied,title:'B'+occupied.title.slice(1)}),/Final: no exact or NFC match/);
+});
+test('report only positions, distinguish temporary, exact, NFC and case variants',()=>{
+ const output=run({title:'é',temporary:'.part',existing:'private.epub\r\n\r\ne\u0301.epub\nÉ.epub\né.epub.part\né.epub'});
+ assert.match(output,/Final NFC-only match on line\(s\): 3\./);
+ assert.match(output,/Final exact match on line\(s\): 6\./);
+ assert.match(output,/Temporary exact match on line\(s\): 5\./);
+ assert.doesNotMatch(output,/private/);
+ assert.throws(()=>run({existing:'dir/file'}),/plain filenames/);
+ assert.throws(()=>run({existing:'a\n'.repeat(1001)}),/1,000/);
+ assert.match(run({existing:'a\n'.repeat(1000)}),/no exact/);
+});

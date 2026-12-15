@@ -189,30 +189,59 @@ globalThis.KitPack=[
   zhDesc:'文件名超过已知 UTF-8 字节上限时，建议保留最长完整字素的标题前缀，保留扩展名，并可为临时后缀预留空间。不重命名文件。',
   evidence:[grapheme+'#Grapheme_Cluster_Boundaries',utf8+'#section-3','https://github.com/morfredus/ant-renamer-qt/discussions/64#discussioncomment-20170471'],
   fields:[f('title','Title stem only (without extension)',epubTitle),f('extension','Extension to keep (for example .epub or .tar.gz)','.epub'),
-   f('temporary','Temporary suffix to reserve (optional, for example .part)',''),f('limit','Known UTF-8 limit for one filename','255')],
-  isFictionalRun({title}){return title===epubTitle;},
-  run({title,extension,temporary,limit}){
+   f('temporary','Temporary suffix to reserve (optional, for example .part)',''),f('limit','Known UTF-8 limit for one filename','255'),
+   f('existing','Other names in the same folder (optional, one per line)','','area')],
+  quickDemos:{
+   transfer:{title:'A界B',extension:'.txt',temporary:'.part',limit:'12',existing:''},
+   direct:{title:'A界B',extension:'.txt',temporary:'',limit:'12',existing:''},
+   occupied:{title:epubTitle,extension:'.epub',temporary:'',limit:'255',existing:'界'.repeat(83)+'.epub'}
+  },
+  isFictionalRun({title,extension,temporary,limit,existing}){
+   return title===epubTitle||title==='A界B'&&extension==='.txt'&&String(limit)==='12'&&(!temporary||temporary==='.part')&&!existing;
+  },
+  run({title,extension,temporary,limit,existing=''}){
    const stem=plain(title,'title'),cap=whole(limit,'Filename byte limit');
    if(!stem.trim()||/[\/\\:\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(stem))throw Error('Use a title stem without paths or control characters.');
    if(!/^(?:\.[A-Za-z0-9]+)+$/.test(extension)||extension.length>48)throw Error('Use a dot-led ASCII extension, such as .epub or .tar.gz (up to 48 characters).');
    if(temporary&&(!/^(?:\.[A-Za-z0-9_-]+)+$/.test(temporary)||temporary.length>48))throw Error('Leave the temporary suffix empty or supply a dot-led ASCII suffix of up to 48 characters.');
    if(cap<1||cap>65535)throw Error('Use a filename limit from 1 to 65,535 bytes.');
    const encoder=new TextEncoder(),reserve=extension.length+(temporary||'').length;
-   const parts=segments(stem);let n=0,end=0;
+   const parts=segments(stem);let n=0,end=0,next=0;
    for(const {segment,index} of parts){
     const size=encoder.encode(segment).length;
-    if(n+size+reserve>cap)break;
+    if(n+size+reserve>cap){next=size;break;}
     n+=size;end=index+segment.length;
    }
    const prefix=stem.slice(0,end);
    if(!prefix.trim())throw Error('No usable title prefix fits alongside the extension and reserved suffix.');
+   const rows=plain(existing,'other names',true).split(/\r\n?|\n/);
+   if(rows.length>1001||rows.length===1001&&rows[1000])throw Error('Use at most 1,000 lines of other filenames.');
+   const names=rows.map((name,i)=>({name,line:i+1})).filter(r=>r.name!=='');
+   if(names.some(({name})=>!name.trim()||/[\/\\\x00-\x1f\x7f-\x9f\u2028\u2029]/.test(name)))throw Error('Supply plain filenames only, without folders, blank spaces alone or control characters.');
+   const original=encoder.encode(stem).length+reserve;
+   const notes=[];
+   if(temporary)notes.push('Original with reserve: '+original+' bytes. Over limit by: '+Math.max(0,original-cap)+' bytes.');
+   if(next)notes.push('Spare bytes: '+(cap-n-reserve)+'. Next complete grapheme needs '+next+' bytes. Minimum limit to include it: '+(n+reserve+next)+' bytes.');
+   if(names.length){
+    for(const [label,candidate] of [['Final',prefix+extension],...(temporary?[['Temporary',prefix+extension+temporary]]:[])]){
+     const normalized=candidate.normalize('NFC'),exact=[],equivalent=[];
+     for(const {name,line} of names){
+      if(name===candidate)exact.push(line);
+      else if(name.normalize('NFC')===normalized)equivalent.push(line);
+     }
+     for(const [kind,lines] of [['exact',exact],['NFC-only',equivalent]])if(lines.length)
+      notes.push(label+' '+kind+' match on line(s): '+lines.slice(0,50).join(', ')+(lines.length>50?' (first 50 of '+lines.length+')':'')+'. Review before transfer.');
+     if(!exact.length&&!equivalent.length)notes.push(label+': no exact or NFC match in the supplied list.');
+    }
+   }
    return ['Suggested filename (JSON string): '+jsonString(prefix+extension),
     'Original filename: '+(encoder.encode(stem).length+extension.length)+' bytes.',
     'Suggested filename: '+(n+extension.length)+' bytes. With reserve: '+(n+reserve)+' of '+cap+' bytes.',
     'Title shortened: '+(end===stem.length?'no':'yes')+'.',
-    'No normalization, collision, reserved-name or filesystem checks.'].join('\n');
+    ...notes,
+    names.length?'Case-sensitive comparisons only. No reserved-name or filesystem checks.':'No collision, reserved-name or filesystem checks.'].join('\n');
   },
-  expected:'Suggested filename (JSON string): '+jsonString('界'.repeat(83)+'.epub')+'\nOriginal filename: 257 bytes.\nSuggested filename: 254 bytes. With reserve: 254 of 255 bytes.\nTitle shortened: yes.\nNo normalization, collision, reserved-name or filesystem checks.'},
+  expected:'Suggested filename (JSON string): '+jsonString('界'.repeat(83)+'.epub')+'\nOriginal filename: 257 bytes.\nSuggested filename: 254 bytes. With reserve: 254 of 255 bytes.\nTitle shortened: yes.\nSpare bytes: 1. Next complete grapheme needs 3 bytes. Minimum limit to include it: 257 bytes.\nNo collision, reserved-name or filesystem checks.'},
  {id:'unicode-normalized-concatenation-seam',title:'Unicode normalization concatenation seam check',zh:'Unicode 规范化拼接接缝核对',
   desc:'Compare normalizing each fragment before joining with normalizing the complete joined text. Shows where normalization crosses the join boundary, without rewriting a file.',zhDesc:'比较逐段规范化后拼接与拼接后统一规范化，揭示跨边界合成或重新排序；不改写文件。',evidence:[norm+'#Concatenation'],
   fields:[f('left','Left text fragment','Cafe'),f('right','Right text fragment','\u0301 noir'),f('form','Normalization form','NFC')],
