@@ -8,7 +8,7 @@
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
       <title>Two ways to write −24 in CBOR, one preferred encoding</title>
-      <link>https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/#minus-24</link>
+      <link>https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/</link>
       <guid>https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/</guid>
       <pubDate>Tue, 15 Dec 2026 14:10:13 GMT</pubDate>
       <category>Data formats</category>
@@ -16,7 +16,7 @@
     </item>
     <item>
       <title>Why a Canadian French request can select English</title>
-      <link>https://kit.chcbz.net/tools/locale-lookup-truncation-preview/#french-fallback</link>
+      <link>https://kit.chcbz.net/tools/locale-lookup-truncation-preview/</link>
       <guid>https://kit.chcbz.net/tools/locale-lookup-truncation-preview/</guid>
       <pubDate>Tue, 15 Dec 2026 14:10:13 GMT</pubDate>
       <category>Localization</category>
