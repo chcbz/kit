@@ -13,3 +13,27 @@ test('Formatting keeps repeated names, exact numbers and escaped strings',()=>{
 test('Reject invalid JSON and out-of-budget inputs before reporting a match',()=>{
  for(const s of ['1 2','[0,]','"bad\\q"','[NaN]',' '.repeat(50000)+'1','['.repeat(71)+'1'+']'.repeat(71)])assert.throws(()=>check('12',s));
 });
+const pretty=s=>compare.preview(s,x=>t.nfcPairs(x));
+test('Indentation retains raw strings, duplicate names, number spellings and empty containers',()=>{
+ const input=String.raw`{"x":9007199254740993,"x":-0,"\u0078":[1e+20," } , \" [ : ",{},[]]}`;
+ const output=pretty(input);
+ assert.equal(output,String.raw`{
+  "x": 9007199254740993,
+  "x": -0,
+  "\u0078": [
+    1e+20,
+    " } , \" [ : ",
+    {},
+    []
+  ]
+}`);
+ assert.equal(pretty(output),output);
+ for(const s of [' [null,true,false] ','"<b>not markup</b>"','  -0 ','1.0E-009','{"a":[],"a":{}}'])
+   assert.equal(check(s,pretty(s)),null);
+});
+test('No partial preview for invalid or over-budget JSON',()=>{
+ assert.throws(()=>pretty('{"x":1,}'));
+ assert.throws(()=>pretty('['.repeat(71)+'0'+']'.repeat(71)));
+ assert.throws(()=>pretty('['+'0,'.repeat(12000)+'0]'),/Indented output/);
+ assert.equal(pretty('"'+ 'x'.repeat(49998)+'"').length,50000);
+});
