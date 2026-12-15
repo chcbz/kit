@@ -666,7 +666,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/catalog-capture-product-link-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/tilejson-endpoint-origin-review/':'2026-12-06',
   'https://kit.chcbz.net/tools/docx-adjacent-numbering-instance-review/':'2026-12-06',
-  'https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/':'2026-12-06',
+  'https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/':'2026-12-15',
   'https://kit.chcbz.net/collections/print/pdf-column-reading-order-proof.html':'2026-12-12',
  'https://kit.chcbz.net/tools/pdf-extracted-txt-line-order-review/':'2026-12-07',
  'https://kit.chcbz.net/tools/refund-unit-ceiling/':'2026-12-07',

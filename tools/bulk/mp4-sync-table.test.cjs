@@ -52,3 +52,22 @@ test('rejects unsupported structure or unfinished reads without returning a verd
  await assert.rejects(parse(missing),/exactly one stsz or stz2/);
  await assert.rejects(tool.readLocal(new Blob([raw]),()=>true),/selected file changed/);
 });
+
+test('timing coverage excludes size violations and counts repeated rows independently',async()=>{
+ const report=async(points,timing)=>tool.run({capture:await parse(fixture(points,{timing}))});
+ const result=await report([0,8,9,9,12,13],[3,5]);
+ assert.match(result,/beyond timing coverage: 3[.]\nRow 3: sample 9.*\nRow 4: sample 9.*\nRow 5: sample 12/);
+ assert.doesNotMatch(result,/sample (8|13) has no/);
+ assert.match(await report([1,8],8),/beyond timing coverage: 0/);
+ for(const count of [null,12,13,0])assert.doesNotMatch(await report([9],count),/beyond timing coverage/);
+ const many=await report(Array(21).fill(9),8);
+ assert.equal(many.match(/has no matching/g).length,20);
+ assert.match(many,/first 20 uncovered/);
+});
+test('offline examples use the same captures as the binary controls',async()=>{
+ for(const [key,points,timing] of [['syncShort',[1,5,9],8],['syncMatch',[1,5,9],12],['syncAbsent',null,null],['syncEmpty',[],null]]){
+   const demo=tool.quickDemos[key];
+   assert.equal(demo.capture,await parse(fixture(points,{timing})));
+   assert.equal(tool.isFictionalRun(demo),true);
+ }
+});

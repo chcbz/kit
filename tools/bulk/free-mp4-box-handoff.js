@@ -75,6 +75,14 @@ function syncTableReport(capture){
      seen.add(v);previous=v;
    });
    lines.push('Explicit sync rows: '+a.points.length+'. Findings: '+findings.length+'.',...findings.slice(0,80));
+   if(Number.isSafeInteger(a.timing)&&a.timing>=0&&a.timing<a.count){
+     const uncovered=[];
+     a.points.forEach((v,i)=>{
+       if(v>a.timing&&v<=a.count)uncovered.push('Row '+(i+1)+': sample '+v+' has no matching stts interval.');
+     });
+     lines.push('Size-valid sync rows beyond timing coverage: '+uncovered.length+'.',...uncovered.slice(0,20));
+     if(uncovered.length>20)lines.push('Showing the first 20 uncovered rows.');
+   }
    if(findings.length>80)lines.push('Showing the first 80 findings.');
  }
  return [...lines,'Sample-table declarations only. Does not verify keyframes, seek speed, or playback.'].join('\n');
@@ -115,6 +123,8 @@ globalThis.KitPack=[
    evidence:['https://developer.apple.com/documentation/quicktime-file-format/sync_sample_atom','https://github.com/Silo-Server/silo-server/issues/5489','https://github.com/electather/nama-rust/issues/1128'],
    fields:[f('capture','Local video sample-table summary',JSON.stringify(fictionalSync),'area')],
    async readLocal(file,canceled){return JSON.stringify(await globalThis.KitMp4SyncTable(file,canceled));},
+   quickDemos:Object.fromEntries(Object.entries({syncShort:fictionalSyncMismatch,syncMatch:fictionalSyncControl,
+     syncAbsent:fictionalSyncAbsent,syncEmpty:fictionalSync}).map(([key,data])=>[key,{capture:JSON.stringify(data)}])),
    isFictionalRun({capture}){return fictionalSyncKeys.includes(capture);},
    run({capture}){return syncTableReport(capture);},
    expected:'Declared video samples: 12.\nNo stts timing count available; the size-table count is not cross-checked.\nstss is present with zero entries. This is an empty explicit list, not an absent box.\nSample-table declarations only. Does not verify keyframes, seek speed, or playback.'},

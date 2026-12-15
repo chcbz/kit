@@ -347,6 +347,7 @@
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
     'podcast-rss-transcript-declaration-review':['#format-pair'],
+    'mp4-sync-sample-table-readback':['#sync-coverage'],
     'podcast-transcript-json-timing-check':['#trim-point'],
     'variant-option-collisions':['#sku-reuse'],
     'product-variant-option-publish-order-review':['#blocked-groups'],

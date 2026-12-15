@@ -14,6 +14,7 @@ function ownedLandingMessage(href,id){
 
 const cases={
   "podcast-rss-transcript-declaration-review": "#format-pair",
+  "mp4-sync-sample-table-readback": "#sync-coverage",
   "podcast-transcript-json-timing-check": "#trim-point",
   "variant-option-collisions": "#sku-reuse",
   "product-variant-option-publish-order-review": "#blocked-groups",
