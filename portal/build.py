@@ -775,6 +775,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/redirect-desk/verify-signoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/xlsx-workbook-date-system-readback/':'2026-12-14',
   'https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/':'2026-12-13',
+  'https://kit.chcbz.net/tools/json-i-json-duplicate-member-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-binary64-integer-precision-review/':'2026-12-13',
   'https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/':'2026-12-10',

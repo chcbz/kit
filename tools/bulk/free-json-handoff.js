@@ -10,7 +10,7 @@ const localeDotDemo='{"checkout":{"title":"Nested label"},"checkout.title":"Lite
 const reportPathDemo='{"product":{"code":"nested-001"},"product.code":"literal-002"}';
 const reportPathReversed='{"product.code":"literal-002","product":{"code":"nested-001"}}';
 // Preserve source slices and number lexemes; a JS Number must never change a customer identifier.
-function parse(raw,label){
+function parse(raw,label,nfc){
   const s=String(raw??'');
   if(!s||s.length>50000)throw Error(label+' requires JSON of up to 50,000 characters.');
   const dup=[],str=/"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y,
@@ -26,9 +26,16 @@ function parse(raw,label){
     if(c==='{'||c==='['){
       i++;space();
       const obj=c==='{',end=obj?'}':']',members=obj?new Map():[];
+      const normalized=nfc&&obj?new Map():null;
       if(s[i]!==end)while(true){
         if(obj){
           const at=i,key=JSON.parse(token(str)),keyEnd=i,p=path+'/'+encodeToken(key);
+          // Only compare distinct decoded names inside this particular object.
+          if(normalized&&!members.has(key)){
+            const name=key.normalize('NFC');
+            if(normalized.has(name))nfc.push({first:normalized.get(name),start:at,end:keyEnd});
+            else normalized.set(name,at);
+          }
           space();if(s[i++]!==':')fail();
           const val=node(p,depth+1);
           if(members.has(key))dup.push([p,at+1,keyEnd]);
@@ -367,11 +374,18 @@ globalThis.KitPack=[
      if(text.replace(/\r\n?/g,'\n').length>50000)throw Error('Use JSON of at most 50,000 editor characters. The existing input was kept.');
    },
    duplicatePositions:duplicateLocations,
+   nfcPairs(doc){
+     const pairs=[];
+     parse(doc,'Source',pairs);
+     return pairs;
+   },
    normalizeExample(key,value){
      return String(value??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
    },
    cleanFixture:cleanDuplicateExample,
-   isFictionalRun({doc}){return this.normalizeExample('doc',doc)===cleanDuplicateExample;},
+   isFictionalRun({doc}){
+     return [cleanDuplicateExample,'{"é":1,"e\\u0301":2}','{"é":1,"\\u00e9":2}'].includes(this.normalizeExample('doc',doc));
+   },
    reviewCsv({doc}){
      return ['line,column_utf16,character_utf16,issue',...duplicateLocations(doc).map(({line,column,start})=>
        [line,column,start+1,'duplicate_member'].join(','))].join('\r\n')+'\r\n';

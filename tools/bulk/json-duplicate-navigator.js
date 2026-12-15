@@ -12,6 +12,10 @@
   if(result.hidden)return;
   snapshot=input.value;
   positions=tool.duplicatePositions(snapshot).slice(0,80);
+  const pairs=tool.nfcPairs(snapshot);
+  el('json-nfc-result').textContent=pairs.length
+   ? 'Separate NFC check: '+pairs.length+' distinct spelling(s) would collide. First and later opening quotes (1-based UTF-16): '+pairs.slice(0,80).map(p=>[p.first+1,p.start+1].join(' / ')).join('; ')+(pairs.length>80?' (first 80 shown).':'.')
+   : 'Separate NFC check: no additional collisions.';
   if(!positions.length)return;
   select.replaceChildren(...positions.map(({line,column},i)=>new Option('Line '+line+', column '+column,String(i))));
   group.hidden=false;

@@ -25,3 +25,31 @@ test('the detailed preview is limited, the positions report contains all repeats
  assert.equal(tool.isFictionalRun({doc:tool.cleanFixture+'\r\n'}),true);
  assert.throws(()=>tool.validateTextFile(' '.repeat(50001)),/existing input was kept/);
 });
+test('NFC compares distinct decoded keys per object without changing exact repeats',()=>{
+ const doc='{"é":1,"e\\u0301":2}';
+ assert.deepEqual(tool.nfcPairs(doc),[{first:1,start:7,end:16}]);
+ assert.equal(tool.isFictionalRun({doc}),true);
+ assert.equal(tool.duplicatePositions(doc).length,0);
+ assert.equal(tool.reviewCsv({doc}).split('\n').length,2);
+ const same='{"é":1,"\\u00e9":2}';
+ assert.equal(tool.isFictionalRun({doc:same}),true);
+ assert.deepEqual(tool.nfcPairs(same),[]);
+ assert.equal(tool.duplicatePositions(same)[0].start,7);
+ assert.deepEqual(tool.nfcPairs('[{"é":1},{"e\\u0301":2},{"A":1,"a":2},{"①":1,"1":2}]'),[]);
+ assert.equal(tool.nfcPairs('{"é":1,"e\\u0301":2,"é":3,"e\\u0301":4}').length,1);
+ assert.equal(tool.nfcPairs('{"x":0,"x":{"é":1,"e\\u0301":2}}').length,1);
+ assert.throws(()=>tool.nfcPairs('{"a":'),/invalid JSON/);
+});
+test('standalone CLI redacts private source, with optional NFC checks and fatal decoding',()=>{
+ const run=(input,...args)=>require('node:child_process').spawnSync(process.execPath,
+  [require.resolve('../../ops/check-json-members.cjs'),...args],{input,encoding:'utf8'});
+ const doc='{"é":1,"e\\u0301":2}';
+ assert.equal(run(doc).status,0);
+ const n=run('\ufeff'+doc,'--nfc');
+ assert.equal(n.status,1);assert.equal(n.stdout,'nfc_collision 2 8\n');
+ const d=run('{"secret":"private","secret":2}');
+ assert.equal(d.status,1);assert.match(d.stdout,/^duplicate_member 21\n$/);
+ for(const input of [Buffer.from([34,255,34]),'{"private":',' '.repeat(50000)+'0']){
+   const r=run(input);assert.equal(r.status,2);assert.doesNotMatch(r.stderr,/private/);
+ }
+});
