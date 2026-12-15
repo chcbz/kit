@@ -150,6 +150,11 @@ const wavExtentLabels={riff_size_placeholder:'RIFF size is 0xFFFFFFFF; final for
  duplicate_data:'Multiple top-level data chunks; this single-data check is inconclusive.',missing_data:'No top-level data chunk was found before the walk stopped.',walk_capped:'Stopped after 1,024 top-level chunks.'};
 const wavExample={physical:61,riffEnd:62,data:6,available:5,flags:['riff_extends_past_file','chunk_crosses_eof']};
 const wavControl={physical:62,riffEnd:62,data:6,available:6,flags:[]};
+const padExamples={
+ missing:{physical:45,riffEnd:45,data:1,available:1,flags:['missing_chunk_pad']},
+ outside:{physical:46,riffEnd:45,data:1,available:1,flags:['trailing_outside_riff','missing_chunk_pad']},
+ padded:{physical:46,riffEnd:46,data:1,available:1,flags:[]}
+};
 function wavCapture(capture){
  let a;try{a=JSON.parse(capture);}catch{}
  const n=x=>Number.isSafeInteger(x)&&x>=0&&x<=4294967303;
@@ -165,17 +170,22 @@ globalThis.KitPack=[
    zhDesc:'本地核对 WAV 导出件的 RIFF 边界与 data 长度，区分实际截断、缺少对齐位及占位大小。不读取或解码音频载荷。',
    evidence:['https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-','https://github.com/stemdeckapp/stemdeck/issues/458','https://github.com/dancasimiro/WAV.jl/issues/109'],
    fields:[f('capture','Local WAV structure readback',JSON.stringify({...wavExample,example:true}),'area')],
+   quickDemos:Object.fromEntries(Object.entries(padExamples).map(([key,result])=>[key,{capture:JSON.stringify({...result,example:true})}])),
    async readLocal(file,canceled){
     const {result}=await globalThis.KitWavRiff.read(file,canceled);
-    const known={'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl};
+    const known={'fictional-truncated.wav':wavExample,'fictional-complete.wav':wavControl,...Object.fromEntries(Object.entries(padExamples).map(([key,result])=>['fictional-pad-'+key+'.wav',result]))};
     return JSON.stringify({...result,example:Object.hasOwn(known,file.name)&&JSON.stringify(result)===JSON.stringify(known[file.name])});
    },
    isFictionalRun({capture}){try{return wavCapture(capture).example===true;}catch{return false;}},
    run({capture}){
     const {physical,riffEnd,data,available,flags}=wavCapture(capture);
+    const size=n=>n+(n===1?' byte':' bytes');
+    const pad=flags.includes('missing_chunk_pad')?Math.min(physical,riffEnd??physical):null;
     return ['Physical file length: '+physical+' bytes.',riffEnd===null?'Declared RIFF end: unknown.':'Declared RIFF end: '+riffEnd+' bytes from the beginning.',
-     data===null?'Declared top-level data length: unknown.':'Declared top-level data length: '+data+' bytes; '+(riffEnd===null?'within physical EOF (RIFF end unknown)':'within both boundaries')+': '+available+' bytes.',
+     data===null?'Declared top-level data length: unknown.':'Declared top-level data length: '+size(data)+'; '+(riffEnd===null?'within physical EOF (RIFF end unknown)':'within both boundaries')+': '+size(available)+'.',
      ...flags.map(k=>wavExtentLabels[k]),...(!flags.length?['No supported size or padding discrepancy found.']:[]),
+     ...(pad===null?[]:['Expected pad at byte offset '+pad+' (zero-based). '+
+       (pad<physical?'A byte exists there but lies outside the declared RIFF form.':'The file ends before that byte.')]),
      'Header extent only. Does not verify the sample format, audio content or playback.'].join('\n');
    },
    expected:'Physical file length: 61 bytes.\nDeclared RIFF end: 62 bytes from the beginning.\nDeclared top-level data length: 6 bytes; within both boundaries: 5 bytes.\nRIFF end is past physical EOF.\nA declared chunk payload extends past physical EOF.\nHeader extent only. Does not verify the sample format, audio content or playback.'},

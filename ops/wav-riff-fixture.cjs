@@ -28,4 +28,12 @@ function bwfSample({sampleRate=48000,time=172800000n,tail=false,length=602,versi
  const data=chunk('data',Buffer.alloc(6));
  return wave([pcm({sampleRate}),...(tail?[data,...meta]:[...meta,data])]);
 }
-module.exports={wave,chunk,pcm,sample,speakerSample,bwfSample};
+function padCases(){
+ // One 8-bit mono PCM sample at 8 kHz. RIFF size excludes the first 8 bytes.
+ const fmt=chunk('fmt ',Buffer.from([1,0,1,0,64,31,0,0,64,31,0,0,1,0,8,0]));
+ const data=chunk('data',Buffer.from([128]));
+ const padded=wave([fmt,data]);
+ const missing=wave([fmt,data.subarray(0,-1)]);
+ return {missing,outside:Buffer.concat([missing,Buffer.alloc(1)]),padded};
+}
+module.exports={padCases,wave,chunk,pcm,sample,speakerSample,bwfSample};
