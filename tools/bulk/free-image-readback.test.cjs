@@ -61,3 +61,36 @@ test('BagIt requires one authoritative declaration but matching numbers are not 
   assert.match(run({...b,tags:'Bag-Size: 5 kB'}),/optional/);
   assert.throws(()=>run({...b,tags:'Payload-Oxum: 12,23'}),/byteCount.fileCount/);
 });
+
+test('local APNG: count only animation frames, not the fallback or repeats',async()=>{
+ const context={};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-png-structure-handoff.js'),'utf8'),context);
+ const fixtures=context.KitPack.find(t=>t.id==='apng-animation-control-frame-count-review').apngFixtures;
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'free-image-readback.js'),'utf8'),context);
+ const t=context.KitPack.find(t=>t.id==='apng-frame-delay-readback');
+ const read=b=>t.readLocal(new Blob([b]));
+ const {crc32}=require('node:zlib');
+ for(const a of fixtures){
+  const pairs=await read(Buffer.from(a));
+  assert.equal(pairs,'10,100\n10,100');
+  assert.match(t.run({pairs}),/0\.200 s across 2/);
+  assert(t.isFictionalRun({pairs}));
+ }
+ const b=Buffer.from(fixtures[1]),p=b.indexOf('fcTL'),ctl=b.indexOf('acTL');
+ b.writeUInt16BE(3,p+24);b.writeUInt16BE(0,p+26);
+ await assert.rejects(read(b),/CRC/);
+ b.writeUInt32BE(crc32(b.subarray(p,p+30)),p+30);
+ const pairs=await read(b);
+ assert.equal(pairs,'3,0\n10,100');
+ assert(!t.isFictionalRun({pairs}));
+ assert.match(t.run({pairs}),/0\.130 s/);
+ await assert.rejects(read(b.subarray(0,-1)),/Truncated/);
+ const gap=Buffer.from(b);gap.writeUInt32BE(9,gap.indexOf('fdAT')+4);
+ await assert.rejects(read(gap),/sequence/);
+ for(const n of [3,501]){
+  b.writeUInt32BE(n,ctl+4);
+  b.writeUInt32BE(crc32(b.subarray(ctl,ctl+12)),ctl+12);
+  await assert.rejects(read(b),n===3?/declares 3.*found 2/:/500 frames/);
+ }
+ await assert.rejects(t.readLocal({size:8*1024*1024+1}),/8 MiB/);
+});

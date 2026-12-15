@@ -612,6 +612,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/media/gif-loop-playback-troubleshooting.html':'2026-12-15',
   'https://kit.chcbz.net/tools/accept-language-quality-weight-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/anamorphic-display-ratio/':'2026-12-15',
+  'https://kit.chcbz.net/tools/apng-frame-delay-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/avro-ocf-block-sync-marker-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/bank-csv-monthly-date-shift-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/bank-csv-transaction-id-overlap-check/':'2026-12-15',

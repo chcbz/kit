@@ -10,6 +10,58 @@ function integer(value,label,min,max){
 const pngMax=2147483647;
 const depths={0:[1,2,4,8,16],2:[8,16],3:[1,2,4,8],4:[8,16],6:[8,16]};
 function gcd(a,b){while(b)[a,b]=[b,a%b];return a;}
+// Read timing and sequence fields without inflating image data.
+async function apngDelays(file){
+  if(!file.size||file.size>8*1024*1024)throw Error('Select a nonempty APNG up to 8 MiB.');
+  const b=new Uint8Array(await file.arrayBuffer()),v=new DataView(b.buffer);
+  if(b.length!==file.size||![137,80,78,71,13,10,26,10].every((x,i)=>b[i]===x))throw Error('Expected a complete PNG file.');
+  const pairs=[];
+  let declared=0,seq=0,idat=false,afterIDAT=false,needsFdAT=false,frameData=false,chunks=0;
+  for(let p=8;p<b.length;){
+    if(++chunks>20000||p+12>b.length)throw Error('Truncated PNG or more than 20,000 chunks.');
+    const size=v.getUint32(p),a=p+8,end=a+size;
+    if(end+4>b.length)throw Error('Truncated PNG chunk.');
+    const type=String.fromCharCode(...b.subarray(p+4,a));
+    if(chunks===1&&(type!=='IHDR'||size!==13))throw Error('Expected a PNG header.');
+    if(idat&&type!=='IDAT')afterIDAT=true;
+    if(type==='acTL'||type==='fcTL'){
+      if(size!==(type==='acTL'?8:26))throw Error('Wrong '+type+' length.');
+      let c=-1;
+      for(const byte of b.subarray(p+4,end)){
+        c^=byte;
+        for(let j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);
+      }
+      if(((c^-1)>>>0)!==v.getUint32(end))throw Error(type+' CRC mismatch. Check the original file.');
+    }
+    if(type==='acTL'){
+      if(declared||idat)throw Error('Expected one acTL before image data.');
+      declared=v.getUint32(a);
+      if(!declared||declared>500)throw Error('Use an APNG declaring 1–500 frames.');
+    }else if(type==='fcTL'){
+      if(!declared||(pairs.length&&!frameData))throw Error('Missing animation control or frame data.');
+      if(v.getUint32(a)!==seq++)throw Error('APNG sequence gap at fcTL.');
+      if(pairs.length>=500)throw Error('More than 500 frame controls.');
+      pairs.push(v.getUint16(a+20)+','+v.getUint16(a+22));
+      needsFdAT=idat;
+      frameData=false;
+    }else if(type==='IDAT'){
+      if(!declared)throw Error('No acTL before image data. Select an animated PNG.');
+      if(afterIDAT)throw Error('Expected consecutive IDAT chunks.');
+      idat=true;
+      if(pairs.length&&size)frameData=true;
+    }else if(type==='fdAT'){
+      if(!needsFdAT||size<4||v.getUint32(a)!==seq++)throw Error('Invalid fdAT order or sequence number.');
+      if(size>4)frameData=true;
+    }else if(type==='IEND'){
+      if(size||end+4!==b.length||!idat)throw Error('Expected image data and a final empty IEND.');
+      if(declared!==pairs.length)throw Error('acTL declares '+declared+' frame(s), but found '+pairs.length+' fcTL. No total calculated.');
+      if(!frameData)throw Error('Missing data for the last animation frame.');
+      return pairs.join('\n');
+    }
+    p=end+4;
+  }
+  throw Error('Missing PNG end chunk.');
+}
 const webpRiffSpec='https://www.rfc-editor.org/rfc/rfc9649.html';
 const riffExample={size:22,reads:['524946460E00000057454250','4558494601000000','01']};
 const riffHex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
@@ -116,6 +168,8 @@ globalThis.KitPack=[
    zhDesc:'按行粘贴逗号分隔的 fcTL 延迟分子、分母，汇总一次播放的声明时长。零分母按 100，零分子可能被播放器钳制；不是播放实测。',
    evidence:[png+'#fcTL-chunk'],
    fields:[field('pairs','fcTL delay pairs: numerator,denominator','3,100\n7,0\n1,3','area')],
+   readLocal:apngDelays,
+   isFictionalRun({pairs}){return String(pairs).replace(/\s+/g,' ').trim()==='10,100 10,100';},
    run({pairs}){
      const raw=String(pairs??'');
      if(raw.length>10000)throw Error('Use up to 10,000 characters.');

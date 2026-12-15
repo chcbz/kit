@@ -388,6 +388,7 @@
     'ical-all-day-dtend-readback':['#duration-end'],
     'wav-riff-data-extent-review':['#wav-header-bounds','#wav-pad','#wav-stream'],
     'woff2-header-length-readback':['#woff-lfs','#compare-download','#ots-signature','#woff-file','#woff-ots'],
+    'apng-frame-delay-readback':['#apng-play','#apng-delay-file','#f-pairs'],
     'csv-field-edge-space-roundtrip-review':['#space-or-edit'],
     'podcast-rss-release-date-migration-diff':['#guid-coverage'],
     'podcast-rss-transcript-migration-diff':['#guid-coverage'],
