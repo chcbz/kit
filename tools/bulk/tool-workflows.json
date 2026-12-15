@@ -2051,7 +2051,7 @@
     "field": "data",
     "sample": "[\"vcard\",[[\"fn\",{},\"text\",\"Pat Example\"],[\"version\",{},\"text\",\"4.0\"]]]",
     "steps": [
-      "Copy one complete jCard array from the handoff into the input, retaining the property order and keeping an unchanged source copy for comparison.",
+      "Paste a complete jCard or one redacted RDAP entity with a direct vcardArray. Keep the property order. This check never follows links or searches nested entities.",
       "If findings appear, correct the version rows in the source and run the check again; review the remaining contact properties separately before handoff."
     ]
   },
@@ -6195,7 +6195,7 @@
     "field": "rows",
     "sample": "[[\"item1.tel\",{},\"uri\",\"tel:+1-555-0100\"],[\"email\",{\"group\":[\"work\"]},\"text\",\"pat@example.invalid\"]]",
     "steps": [
-      "From one complete jCard, paste only the second element (the property list), keeping its square brackets and preserving the original property names and parameters.",
+      "Paste a property list, a complete jCard, or one RDAP entity with its own vcardArray. Use a redacted copy and keep the property order.",
       "Review each finding against the original property; if a prefixed name already has a group parameter, resolve the conflict before changing it."
     ]
   },

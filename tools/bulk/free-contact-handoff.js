@@ -14,6 +14,28 @@ const bounded=(s,min,max)=>/^\d+$/.test(s)&&Number(s)>=min&&Number(s)<=max;
 const pref=x=>x===null||(str(x)||Number.isInteger(x))&&/^\d{1,3}$/.test(String(x))&&bounded(String(x),1,100)&&(String(x).length<3||String(x)==='100');
 const absentOrText=x=>x===null||str(x);
 function validNamePart(x){return /^[a-z0-9-]+$/i.test(x);}
+// Read one card only. Never traverse nested entities or look up references.
+function cardRows(raw,listAllowed){
+ let input;
+ try{input=JSON.parse(text(raw));}catch{throw Error('Use valid JSON for one card (up to 50,000 characters).');}
+ const entity=obj(input);
+ if(entity){
+   if(!Object.hasOwn(input,'vcardArray')||(Object.hasOwn(input,'objectClassName')&&input.objectClassName!=='entity'))
+     throw Error('Select one RDAP entity with a direct vcardArray. Nested entities are not searched.');
+   input=input.vcardArray;
+ }
+ if(!Array.isArray(input))throw Error('Expected a jCard array.');
+ if(entity||!listAllowed||input[0]==='vcard'){
+   if(input.length!==2||input[0]!=='vcard'||!Array.isArray(input[1]))throw Error('Use one ["vcard", [properties]] envelope.');
+   input=input[1];
+ }
+ if(input.length>1000||!input.every(p=>Array.isArray(p)&&p.length>=4&&str(p[0])))
+   throw Error('Use up to 1,000 jCard property rows with a name, parameters, type and value.');
+ return input;
+}
+const sampleVersion=['version',{},'text','4.0'],sampleName=['fn',{},'text','Pat Example'];
+const cardExample=rows=>JSON.stringify({objectClassName:'entity',vcardArray:['vcard',rows]});
+const groupExample=key=>({rows:cardExample([sampleVersion,sampleName,['tel',{[key]:'work'},'uri','tel:+1-555-0100']])});
 function physicalLines(data){const a=text(data).replace(/\r\n/g,'\n').split('\n');if(a.at(-1)==='')a.pop();
    if(a.length>1000||a.some(s=>s.includes('\r')))throw Error('Use up to 1,000 LF or CRLF physical lines.');
    let ambiguous=false;
@@ -165,24 +187,28 @@ globalThis.KitPack=[
   expected:'PIDs checked: 3. Distinct supplied source IDs: 1.\nFindings: 1.\nUnmapped PID 4.2: source 2.'},
  {id:'jcard-property-group-placement-review',title:'jCard property group placement review',zh:'jCard 属性分组位置核对',
   desc:'Audit copied jCard property arrays for vCard-style name prefixes and invalid group parameter shapes. Shows a corrective name placement without converting a whole contact.',zhDesc:'检查 jCard 属性数组是否误用了 vCard 风格分组前缀，或 group 参数形态不对。展示正确放置位置，不转换整张名片。',evidence:[j+'#section-3.3.1.2.1'],
-  fields:[f('rows','JSON array of jCard properties','[["item1.tel",{},"uri","tel:+1-555-0100"],["email",{"group":["work"]},"text","pat@example.invalid"]]','area')],
-  run({rows}){const a=json(rows,x=>Array.isArray(x)&&x.length>=4&&str(x[0])&&obj(x[1])&&str(x[2]),'jCard properties'),out=[];
+  fields:[f('rows','Property list, complete jCard or one RDAP entity (JSON)','[["item1.tel",{},"uri","tel:+1-555-0100"],["email",{"group":["work"]},"text","pat@example.invalid"]]','area')],
+  quickDemos:{capital:groupExample("Group"),lower:groupExample("group")},
+  isFictionalRun({rows}){return Object.values(this.quickDemos).some(d=>d.rows===rows);},
+  run({rows}){const a=cardRows(rows,true),out=[];
+   if(!a.every(p=>obj(p[1])&&str(p[2])))throw Error('Each property needs a parameter object and a string type.');
    if(!a.length)throw Error('Supply at least one jCard property.');
-   a.forEach(([n,p],i)=>{const r='Property '+(i+1)+': ',bits=n.split('.');
+   a.forEach(([n,p],i)=>{const r='Property '+(i+1)+': ',bits=n.split('.'),groups=Object.keys(p).filter(k=>k.toLowerCase()==='group');
     if(bits.length>1){const [g,name]=bits;
-     if(bits.length===2&&validNamePart(g)&&validNamePart(name)&&!Object.hasOwn(p,'group'))out.push(r+'use name '+quoted(name.toLowerCase())+' with group parameter '+quoted(g.toLowerCase())+'.');
+     if(bits.length===2&&validNamePart(g)&&validNamePart(name)&&!groups.length)out.push(r+'use name '+quoted(name.toLowerCase())+' with group parameter '+quoted(g.toLowerCase())+'.');
      else out.push(r+'group prefixes do not belong in the jCard property name.');
     }
     if(Object.hasOwn(p,'group')&&!str(p.group))out.push(r+'group must be one string, not an array or object.');
-    if(Object.keys(p).some(k=>k!=='group'&&k.toLowerCase()==='group'))out.push(r+'the group parameter name must be lowercase.');
+    if(groups.length>1)out.push(r+'multiple spellings of group; resolve the conflict before renaming.');
+    if(groups.some(k=>k!=='group'))out.push(r+'the group parameter name must be lowercase.');
    });return issues(out);},
   expected:'Findings: 2.\nProperty 1: use name "tel" with group parameter "item1".\nProperty 2: group must be one string, not an array or object.'},
  {id:'jcard-version-first-property-review',title:'jCard version-first envelope review',zh:'jCard 版本首属性与封装核对',
   desc:'Check one jCard envelope for a first version property, exactly one version row, and the vCard 4.0 JSON version shape. Not a validator for the rest of the contact.',zhDesc:'核对单个 jCard 封装是否以版本属性开头、版本唯一且 vCard 4.0 的 JSON 版本行格式正确；不验证其他字段。',evidence:[j+'#section-3.2',j+'#section-3.3.1.1'],
-  fields:[f('data','One jCard JSON array','["vcard",[["fn",{},"text","Pat Example"],["version",{},"text","4.0"]]]','area')],
-  run({data}){const a=json(data,()=>true,'envelope',2);
-   if(a.length!==2||a[0]!=='vcard'||!Array.isArray(a[1])||a[1].length>1000||!a[1].every(p=>Array.isArray(p)&&p.length>=4&&str(p[0])))throw Error('Use a single ["vcard", [properties]] envelope with up to 1,000 properties.');
-   const b=a[1],count=b.filter(p=>p[0].toLowerCase()==='version'),out=[];
+  fields:[f('data','Complete jCard or one RDAP entity (JSON)','["vcard",[["fn",{},"text","Pat Example"],["version",{},"text","4.0"]]]','area')],
+  quickDemos:{late:{data:cardExample([sampleName,sampleVersion])},duplicate:{data:cardExample([sampleVersion,sampleName,sampleVersion])},first:{data:cardExample([sampleVersion,sampleName])}},
+  isFictionalRun({data}){return Object.values(this.quickDemos).some(d=>d.data===data);},
+  run({data}){const b=cardRows(data,false),count=b.filter(p=>p[0].toLowerCase()==='version'),out=[];
    if(b[0]?.[0]!=='version')out.push('The first property must be lowercase version.');
    if(count.length!==1)out.push('Expected exactly one version property; found '+count.length+'.');
    for(const p of count)if(p.length!==4||p[0]!=='version'||!obj(p[1])||Object.keys(p[1]).length||p[2]!=='text'||p[3]!=='4.0')out.push('Use ["version",{},"text","4.0"] for vCard 4.0.');
