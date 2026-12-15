@@ -108,3 +108,27 @@ with tempfile.TemporaryDirectory() as directory:
         out=r.stdout+r.stderr
         assert r.returncode==status and expected in out and 'SECRET' not in out and 'private-' not in out,(name,r,out)
         print('PASS',name)
+
+    for name, labels, template, status, expected in [
+        ('ASCII overlap', 'Salinity,salinity', None, 1, 'column 2: ASCII case collision with column 1'),
+        ('multiple collisions', 'Secret,x,SECRET,secret', None, 1, 'column 4: ASCII case collision with column 1'),
+        ('distinct suffix', 'Salinity,salinity_raw', None, 0, 'Header OK'),
+        ('significant space', 'sku,SKU ', None, 0, 'Header OK'),
+        ('non-ASCII preserved', 'ä,Ä', None, 0, 'Header OK'),
+        ('quoted newline', '"Sku\nname","SKU\nNAME"', None, 1, 'ASCII case collision'),
+        ('template collision', 'sku', 'sku,SKU', 1, 'Template header rejected: column 2: ASCII'),
+        ('exact template still enforced', 'sku', 'SKU', 1, 'missing required heading'),
+        ('exact duplicate precedence', 'sku,sku', None, 1, 'repeats column 1'),
+    ]:
+        src.write_text(labels, encoding='utf-8')
+        cmd=[sys.executable,script,src,'--reject-ascii-case-collisions']
+        if template:
+            ref.write_text(template, encoding='utf-8')
+            cmd.extend(['--required-from',ref])
+        r=subprocess.run(cmd,capture_output=True,text=True)
+        out=r.stdout+r.stderr
+        assert r.returncode==status and expected in out and 'secret' not in out.lower() and 'private-' not in out,(name,r,out)
+        print('PASS',name)
+    src.write_text('Salinity,salinity')
+    assert subprocess.run([sys.executable,script,src],capture_output=True).returncode==0
+    print('PASS case-sensitive default')

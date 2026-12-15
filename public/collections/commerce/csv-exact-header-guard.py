@@ -26,6 +26,21 @@ def checked_header(stream, delimiter=","):
     return header, reader
 
 
+def reject_ascii_collisions(header):
+    """Additional per-file test only; do not change template matching."""
+    fold = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")
+    first = {}
+    conflicts = []
+    for pos, heading in enumerate(header, 1):
+        key = heading.translate(fold)
+        if key in first:
+            conflicts.append(f"column {pos}: ASCII case collision with column {first[key]}")
+        else:
+            first[key] = pos
+    if conflicts:
+        raise ValueError("; ".join(conflicts))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", help="UTF-8 input, optionally with a BOM")
@@ -33,6 +48,9 @@ def main():
     parser.add_argument("--separator", choices=separators, default="comma")
     parser.add_argument("--expect-columns", type=int, metavar="N",
                         help="require exactly N input headings (use the expected schema width, not a guess)")
+    parser.add_argument("--reject-ascii-case-collisions", action="store_true",
+                        help="reject names differing only by ASCII letter case within the input or template; "
+                             "template matching remains exact")
     templates = parser.add_mutually_exclusive_group()
     templates.add_argument("--required-from", metavar="FILE",
                            help="require every heading from the template (same separator); order and extras are allowed")
@@ -49,6 +67,8 @@ def main():
     try:
         with open(args.file, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
             header, _ = checked_header(stream, separators[args.separator])
+        if args.reject_ascii_case_collisions:
+            reject_ascii_collisions(header)
         if args.expect_columns is not None and len(header) != args.expect_columns:
             print(f"Header rejected: expected {args.expect_columns} columns, parsed {len(header)} "
                   f"with --separator {args.separator}. Check the separator and export layout.", file=sys.stderr)
@@ -57,6 +77,8 @@ def main():
             role = "template"
             with open(template, encoding="utf-8-sig", errors="surrogateescape", newline="") as stream:
                 required, _ = checked_header(stream, separators[args.separator])
+            if args.reject_ascii_case_collisions:
+                reject_ascii_collisions(required)
             if args.ordered_from is not None and header != required:
                 common = min(len(header), len(required))
                 first = next((i for i in range(common) if header[i] != required[i]), common)
