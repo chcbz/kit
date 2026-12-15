@@ -127,9 +127,13 @@ globalThis.KitPack=[
      if(w>=e||s>=n)throw Error('Use a non-crossing box with west < east and south < north.');
      if(!['1.1.1','1.3.0'].includes(version))throw Error('Version must be 1.1.1 or 1.3.0.');
      const modern=version==='1.3.0';
+     const fragment=v=>v==='1.3.0'
+       ?'VERSION=1.3.0&CRS=EPSG:4326&BBOX='+[s,w,n,e].join(',')
+       :'VERSION=1.1.1&SRS=EPSG:4326&BBOX='+[w,s,e,n].join(',');
      return (modern?'CRS':'SRS')+'=EPSG:4326\nBBOX='+(modern?[s,w,n,e]:[w,s,e,n]).join(',')+'\n'+
-       (modern?'Axis order: latitude, longitude.':'Axis order: longitude, latitude.');
-   },expected:'CRS=EPSG:4326\nBBOX=40.5,-74.1,40.9,-73.7\nAxis order: latitude, longitude.'},
+       (modern?'Axis order: latitude, longitude.':'Axis order: longitude, latitude.')+
+       '\nSelected parameters:\n'+fragment(version)+'\nSame extent, other version:\n'+fragment(modern?'1.1.1':'1.3.0');
+   },expected:'CRS=EPSG:4326\nBBOX=40.5,-74.1,40.9,-73.7\nAxis order: latitude, longitude.\nSelected parameters:\nVERSION=1.3.0&CRS=EPSG:4326&BBOX=40.5,-74.1,40.9,-73.7\nSame extent, other version:\nVERSION=1.1.1&SRS=EPSG:4326&BBOX=-74.1,40.5,-73.7,40.9'},
   {id:'geopackage-binary-header-wkb-offset',title:'GeoPackage binary header and WKB offset readback',zh:'GeoPackage 几何头与 WKB 偏移核对',
    desc:'Decode the first eight bytes of one GeoPackage geometry value: header version, byte order, signed SRS id, empty flag and envelope size. Reports the expected geometry payload offset; does not read the envelope, WKB or database.',
    zhDesc:'解读一个 GeoPackage 几何值的头八字节：头版本、字节序、有符号 SRS ID、空几何位和包围盒长度。输出几何载荷预期偏移，不读包围盒、WKB 或数据库。',

@@ -2560,7 +2560,10 @@ test('XYZ point lookup preserves edge policy and never silently clamps latitude'
 });
 test('WMS 1.1.1 keeps longitude first and rejects date-line wrapping',()=>{
   const id='wms-epsg4326-bbox-axis-preview';
-  assert.equal(run(id,{version:'1.1.1'}),'SRS=EPSG:4326\nBBOX=-74.1,40.5,-73.7,40.9\nAxis order: longitude, latitude.');
+  assert.equal(run(id,{version:'1.1.1'}),'SRS=EPSG:4326\nBBOX=-74.1,40.5,-73.7,40.9\nAxis order: longitude, latitude.\nSelected parameters:\nVERSION=1.1.1&SRS=EPSG:4326&BBOX=-74.1,40.5,-73.7,40.9\nSame extent, other version:\nVERSION=1.3.0&CRS=EPSG:4326&BBOX=40.5,-74.1,40.9,-73.7');
+  const parts=run(id,{bounds:'100,-30,150,-10',version:'1.3.0'}).split('\n');
+  assert.equal(parts[4],'VERSION=1.3.0&CRS=EPSG:4326&BBOX=-30,100,-10,150');
+  assert.equal(parts[6],'VERSION=1.1.1&SRS=EPSG:4326&BBOX=100,-30,150,-10');
   assert.throws(()=>run(id,{bounds:'178,-15,-177,-12'}),/non-crossing/);
 });
 test('GeoPackage binary header reads signed big-endian ids and rejects inconsistent flags',()=>{
