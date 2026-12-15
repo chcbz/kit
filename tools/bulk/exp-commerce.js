@@ -68,6 +68,8 @@ globalThis.KitPack=(()=>{
    return [{cells,line:i+2}];
   });
  };
+ const labelCase={asOf:'2026-12-04',grace:'7',voids:'label\tvoid_date\texpected_credit\nL7\t2026-11-27\t5.00\nL8\t2026-12-03\t7.00\nL9\t2026-11-26\t6.00',credits:'transaction\tlabel\tposted_date\tcredit\nC1\tL7\t2026-12-01\t2.00\nC2\t\t2026-12-02\t3.00\nC3\tL9\t2026-11-29\t6.00'};
+ const linkedCredits=labelCase.credits.replace('C2\t\t','C2\tL7\t');
  const refundHead='order\tgoods\tgoods_tax\tshipping\tshipping_tax';
  const refundComponents=['goods','goods_tax','shipping','shipping_tax'];
  const refundOriginalSample=refundHead+'\nA100\t100\t10\t10\t1';
@@ -1540,8 +1542,23 @@ globalThis.KitPack=(()=>{
    zhDesc:'按所选日期核对已知作废运单和明确关联的运费退款，区分未到期、需跟进和无法关联的流水。不按金额猜配。',
    evidence:['https://github.com/TheManoeuvre/StockSmith-App/issues/184','https://github.com/jerrashi/wonni/issues/27'],
    fields:[['asOf','Review date, YYYY-MM-DD','2026-12-04','text'],['grace','Follow up at this many calendar days or older','7','number'],
-    ['voids','Confirmed voids (TSV): label, void_date, expected_credit','label\tvoid_date\texpected_credit\nL7\t2026-11-27\t5.00\nL8\t2026-12-03\t7.00\nL9\t2026-11-26\t6.00','area'],
-    ['credits','Posted credits (TSV): transaction, label, posted_date, credit (leave unknown label blank)','transaction\tlabel\tposted_date\tcredit\nC1\tL7\t2026-12-01\t2.00\nC2\t\t2026-12-02\t3.00\nC3\tL9\t2026-11-29\t6.00','area']],
+    ['voids','Confirmed voids (TSV): label, void_date, expected_credit',labelCase.voids,'area'],
+    ['credits','Posted credits (TSV): transaction, label, posted_date, credit (leave unknown label blank)',labelCase.credits,'area']],
+   quickDemos:{creditUnlinked:labelCase,creditLinked:{...labelCase,credits:linkedCredits}},
+   holdFailedFileInputs:true,failedFileLabels:{voids:'voids TSV',credits:'credits TSV'},
+   validateTsvFile(key,text){
+    const expected=labelCase[key].split('\n')[0];
+    const rows=handoffRows(text,expected,key==='voids'?'Voids':'Credits');
+    if(key==='voids'&&!rows.length)bail('Provide at least one voided label.');
+   },
+   isFictionalField(key,value){
+    const normalized=refundSampleKey(value);
+    return (key==='voids'||key==='credits')&&(normalized===labelCase[key]||(key==='credits'&&normalized===linkedCredits));
+   },
+   isFictionalRun(values){return this.isFictionalField('voids',values.voids)&&this.isFictionalField('credits',values.credits);},
+   clearExamplePeersWhen(key,value){return ['voids','credits'].includes(key)&&!this.isFictionalField(key,value);},
+   preserveEditedExamplePeers:true,examplePeerFields:['voids','credits'],
+   examplePeerNotice:'The other fictional table was cleared. Supply the matching table before running.',
    review({asOf,grace,voids,credits}){
     const day=calendarDay(asOf,'Review date'),threshold=Number(whole(grace,'Follow-up days'));
     if(threshold>365)bail('Follow-up days: use 0 to 365.');
@@ -1572,7 +1589,7 @@ globalThis.KitPack=(()=>{
     for(const [id,r] of open){
      const left=r.total-r.received,age=day-r.day;
      if(left>0n){
-      notes.push(id+': '+money(left)+' outstanding, '+age+' days ('+(age>=threshold?'follow up':'not yet due')+')');
+      notes.push(id+': '+money(left)+' outstanding, '+age+(age===1?' day':' days')+' ('+(age>=threshold?'follow up':'not yet due')+')');
       voidFindings.push(['void',r.line,age>=threshold?'outstanding_follow_up':'outstanding_not_due']);
      }else if(left<0n){
       notes.push(id+': '+money(-left)+' above expected credit');
@@ -1587,7 +1604,7 @@ globalThis.KitPack=(()=>{
    },
    reviewCsv(values){
     return ['source,physical_line,issue',...this.review(values).findings.map(x=>x.join(','))].join('\r\n')+'\r\n';
-   },expected:'Voided labels checked: 3\nFuture credits excluded: 0\nLabel balances to review: 2\nL7: 3.00 outstanding, 7 days (follow up)\nL8: 7.00 outstanding, 1 days (not yet due)\nUnapplied credit records to review: 1\nC2: no matching label in supplied voids'},
+   },expected:'Voided labels checked: 3\nFuture credits excluded: 0\nLabel balances to review: 2\nL7: 3.00 outstanding, 7 days (follow up)\nL8: 7.00 outstanding, 1 day (not yet due)\nUnapplied credit records to review: 1\nC2: no matching label in supplied voids'},
   {id:'split-shipment-tracking-readback',title:'Split-shipment tracking readback check',zh:'拆单多包裹运单号回读复核',
    desc:'Compare warehouse parcels with order tracking readback; find missing numbers, different order assignments and repeated rows. No carrier lookup or customer notification.',
    zhDesc:'对照仓库包裹清单与订单运单号回读，找出漏项、订单关联差异和重复行。不查询物流、不通知客户。',

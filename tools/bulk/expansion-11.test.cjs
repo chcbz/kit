@@ -46,3 +46,11 @@ test('label exceptions CSV gives only original line positions and fixed issue co
  assert.equal(t.reviewCsv({...x,voids,credits}),header+'void,2,above_expected_credit\r\nvoid,4,outstanding_not_due\r\ncredit,3,missing_label\r\ncredit,7,credit_before_void\r\ncredit,8,unknown_label\r\n');
  assert.throws(()=>t.reviewCsv({...x,credits:x.credits+'\nC2\tL9\t2026-12-04\t1'}),/unique transaction ID/);
 });
+test('label TSV controls distinguish mixed drafts from paired examples',()=>{
+ const t=tools.get('voided-label-credit-followup'),x=t.quickDemos.creditLinked;
+ assert.equal(t.reviewCsv(x),'source,physical_line,issue\r\nvoid,3,outstanding_not_due\r\n');
+ assert.equal(t.isFictionalRun({...x,credits:'\ufeff'+x.credits.replaceAll('\n','\r\n')+'\r\n'}),true);
+ assert.equal(t.isFictionalRun({...x,voids:x.voids.replace('L7','NEW')}),false);
+ assert.throws(()=>t.validateTsvFile('credits',x.voids));
+ assert.throws(()=>t.validateTsvFile('voids',x.voids.split('\n')[0]));
+});
