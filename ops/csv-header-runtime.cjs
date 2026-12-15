@@ -65,7 +65,20 @@ const pairedCommon=[
   ['function pairCsvExports(','function sharedIdentifierHeadings('],
 ];
 const crm='crm-contact-import-email-overlap-check';
+const width='csv-logical-record-width-review';
+const repeated='csv-repeated-header-row-review';
+const endings='csv-record-terminator-review';
 const roundtripRuntimes={
+  [width]:['csv-width',source=>projectRuntime(source,width,repeated,[
+    ...csvCommon,['const meta=','const rfc='],['function uint(','function json('],
+    ['const widthExample=','const lineLocatorChars='],
+  ])],
+  [repeated]:['csv-repeat',source=>projectRuntime(source,repeated,'csv-record-physical-line-locator',[
+    ...csvCommon,['const visidataStockBase=','const signedRangeSample='],
+  ])],
+  [endings]:['csv-endings',source=>projectRuntime(source,endings,'csv-multiline-field-roundtrip-review',[
+    ...csvCommon,['const mixedSeparators=','const widthExample='],
+  ],'  recordEndingTool,')],
   [crm]:['crm-email',source=>projectRuntime(source,crm,'csv-import-header-collision-review',[
     ...csvCommon,['const importExisting=','const idExisting='],
   ])],
