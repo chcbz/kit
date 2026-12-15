@@ -2,7 +2,28 @@
 'use strict';
 const id='dxf-insunits-handoff-review',limit=262144;
 const units=['unitless','inches','feet','miles','millimeters','centimeters','meters','kilometers','microinches','mils','yards','angstroms','nanometers','microns','decimeters','decameters','hectometers','gigameters','astronomical units','light years','parsecs','US survey feet','US survey inches','US survey yards','US survey miles'];
-const briefCodes=[1,2,4,5,6,21];
+// Exact millimeters per unit. US survey foot = 1200/3937 meters.
+const sizes={
+  1:[127n,5n,'inch'],2:[1524n,5n,'foot'],3:[1609344n,1n,'mile'],4:[1n,1n,'millimeter'],
+  5:[10n,1n,'centimeter'],6:[1000n,1n,'meter'],7:[1000000n,1n,'kilometer'],9:[127n,5000n,'mil'],
+  10:[4572n,5n,'yard'],14:[100n,1n,'decimeter'],21:[1200000n,3937n,'US survey foot'],
+  22:[100000n,3937n,'US survey inch'],23:[3600000n,3937n,'US survey yard'],24:[6336000000n,3937n,'US survey mile']
+};
+const briefCodes=Object.keys(sizes).map(Number);
+function relation(code,target){
+ const [a,b,name]=sizes[code],[c,d]=sizes[target];
+ let n=a*d,m=b*c,x=n,y=m;
+ while(y)[x,y]=[y,x%y];
+ n/=x;m/=x;
+ let amount=n+'/'+m;
+ for(let scale=1n,digits=0;digits<=9;scale*=10n,digits++){
+  if(n*scale%m)continue;
+  const raw=String(n*scale/m).padStart(digits+1,'0');
+  amount=digits?raw.slice(0,-digits)+'.'+raw.slice(-digits):raw;
+  break;
+ }
+ return 'Unit relation: 1 '+name+' = '+amount+' '+units[target]+'.';
+}
 const head=unit=>['999','Kit fictional drawing handoff','0','SECTION','2','HEADER','9','$ACADVER','1','AC1015','9','$MEASUREMENT','70','1',
  ...(unit===null?[]:['9','$INSUNITS','70',String(unit)]),'0','ENDSEC'].join('\r\n')+'\r\n';
 const sample=unit=>head(unit)+'0\r\nSECTION\r\n2\r\nENTITIES\r\n0\r\nENDSEC\r\n0\r\nEOF\r\n';
@@ -19,15 +40,14 @@ function readHeader(text){
     if(!/^\d{1,4}$/.test(code)||/[\u0000]/.test(value))throw Error('Invalid DXF group at pair '+n+'. Open a text DXF file.');
     return [Number(code),value];
   }
-  let [code,value]=take();
-  while(code===999)[code,value]=take();
+  function next(){let pair=take();while(pair[0]===999)pair=take();return pair;}
+  let [code,value]=next();
   if(code!==0||value!=='SECTION')throw Error('Expected a DXF SECTION followed by HEADER.');
-  [code,value]=take();
+  [code,value]=next();
   if(code!==2||value!=='HEADER')throw Error('Use a text DXF whose first section is HEADER.');
   let version='',unit=null,seen=false,gotValue=false,unitPosition=0;
   while(true){
-    [code,value]=take();
-    if(code===999)continue;
+    [code,value]=next();
     if(code===0){
       if(value!=='ENDSEC')throw Error('Unexpected DXF group before the end of HEADER.');
       break;
@@ -36,11 +56,11 @@ function readHeader(text){
     if(value==='$INSUNITS'){
       if(seen)throw Error('HEADER contains more than one $INSUNITS declaration.');
       seen=true;unitPosition=n;
-      const [type,number]=take();
+      const [type,number]=next();
       if(type!==70||!/^\+?\d{1,5}$/.test(number))throw Error('Expected a numeric group 70 value after $INSUNITS.');
       unit=Number(number);gotValue=true;
     }else if(value==='$ACADVER'){
-      const [type,name]=take();
+      const [type,name]=next();
       if(type!==1||version||!/^AC\d{4}$/.test(name))throw Error('Invalid or duplicate $ACADVER value.');
       version=name;
     }
@@ -83,9 +103,9 @@ globalThis.KitPack=[{
    return ['DXF version header: '+(version||'not declared')+'.',
      '$INSUNITS: '+(unit===null?'not declared':unit+' ('+(units[unit]||'unrecognized')+'), header pair '+unitPosition)+'.',
      ...(expected!==''?['Approved drawing unit: '+units[Number(expected)]+'.']:[]),
-     results[result],caveat].join('\n');
+     results[result],...(result==='differs_from_brief'&&sizes[unit]?[relation(unit,expected)]:[]),caveat].join('\n');
  },
  reviewCsv(input){return 'check,result\r\ninsert_units,'+inspect(input).result+'\r\n';},
- expected:'DXF version header: AC1015.\n$INSUNITS: 1 (inches), header pair 8.\nApproved drawing unit: millimeters.\n'+results.differs_from_brief+'\n'+caveat
+ expected:'DXF version header: AC1015.\n$INSUNITS: 1 (inches), header pair 8.\nApproved drawing unit: millimeters.\n'+results.differs_from_brief+'\nUnit relation: 1 inch = 25.4 millimeters.\n'+caveat
 }];
 })();

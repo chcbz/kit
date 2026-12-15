@@ -660,6 +660,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/webvtt-cue-identifier-uniqueness-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-10',
+  'https://kit.chcbz.net/tools/dxf-insunits-handoff-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/pdf-all-page-bleed-minimum-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/pdf-bound-interior-bleed-preflight/':'2026-12-14',
   'https://kit.chcbz.net/tools/csv-record-terminator-review/':'2026-12-07',

@@ -1581,7 +1581,7 @@
       <link>https://kit.chcbz.net/tools/dxf-insunits-handoff-review/?via=kit-field-notes#unit-header-example</link>
       <guid isPermaLink="false">kit-dxf-insunits-handoff-review-20261206</guid>
       <pubDate>Sun, 06 Dec 2026 09:47:00 GMT</pubDate>
-      <description>Read four synthetic text DXF headers offline. Separate missing, explicit unitless, inches and millimeters without relying on a particular importer.</description>
+      <description>Read four synthetic text DXF headers offline. Separate missing, explicit unitless, inches and millimeters without relying on a particular importer. Compare declared units against the handoff brief: inches and millimeters differ by 25.4, but international and US survey feet differ by about two parts per million.</description>
     </item>
     <item>
       <title>Five SEOPress rules, only one candidate for a literal Shopify pair</title>
