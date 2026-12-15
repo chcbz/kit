@@ -449,6 +449,19 @@ globalThis.KitPack=[
    evidence:['https://manpages.debian.org/bookworm/poppler-utils/pdfimages.1.en.html','https://github.com/Pascold/QRCode-WebApp/discussions/1#discussioncomment-20171278','https://github.com/storytold/designcraft/issues/1268'],
    fields:[f('list','One complete pdfimages -list result',ppiQr500,'area'),f('target','Minimum required PPI','600','number')],ppiQr600,ppiReuse,
    isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600,ppiReuse].some(s=>norm(list)===norm(s));},
+   holdFailedFileInputs:true,failedFileLabels:{list:'image listing'},
+   decodeTextFile(bytes){
+     const b=new Uint8Array(bytes);
+     if(b[0]===37&&b[1]===80&&b[2]===68&&b[3]===70&&b[4]===45)
+       throw Error('Open the text output of pdfimages -list, not the PDF itself.');
+     const encoding=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8';
+     let text;
+     try{text=new TextDecoder(encoding,{fatal:true}).decode(b);}
+     catch{throw Error('Save the listing as UTF-8 or UTF-16 with a byte-order mark.');}
+     if(text.includes('\0')||text.includes('\uFFFD'))throw Error('Unexpected binary or replacement characters. Re-export the listing as UTF-8.');
+     return text;
+   },
+   validateTextFile(text){effectivePpi(text,'1');},
    run:ppiReport,
    reviewCsv({list,target}){return 'physical_page,poppler_image_number,issue_code\r\n'+effectivePpi(list,target).findings.map(r=>[r.page,r.num,r.code].join(',')+'\r\n').join('');},
    expected:'Raster image rows: 1; above 600 PPI on both displayed axes: 0; review: 1; masks / stencils skipped: 0.\nPage 1, image 0: 500 × 500 PPI; both displayed axes below target.\nFull raster limits at 600 PPI: 10 × 10 in (254 × 254 mm).\nUses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'},

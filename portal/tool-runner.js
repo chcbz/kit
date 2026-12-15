@@ -519,6 +519,8 @@
           text=await tool.readCsvHeader(file,values,picker.dataset.kitCsvField);
         }
         else if(csv&&tool.decodeCsvFile)text=tool.decodeCsvFile(bytes);
+        else if(Object.hasOwn(picker.dataset,'kitTextFile')&&typeof tool.decodeTextFile==='function')
+          text=tool.decodeTextFile(bytes,target.dataset.field);
         else{
           try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:tool.preserveUtf8Bom===true}).decode(bytes);}
           catch{throw Error('Use UTF-8 text for this '+kind+' input.');}
