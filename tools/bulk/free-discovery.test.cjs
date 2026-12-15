@@ -3723,7 +3723,9 @@ test('FLAC SEEKTABLE permits repeated placeholders at the end with exact 64-bit 
 test('FLAC CD cue offsets check each sample remainder without converting offset origin',()=>{
   const id='flac-cdda-cuesheet-sector-alignment';
   assert.match(run(id,{offsets:'0\n588\n88200'}),/^All 3/);
-  assert.equal(run(id,{offsets:'\n587\n\n589'}),'Line 2: 587 sample(s) past CD frame 0.\nLine 4: 1 sample(s) past CD frame 1.');
+  assert.equal(run(id,{offsets:'\n587\n\n589'}),'Line 2: 587 sample(s) past CD frame 0 at 0; 1 short of 588.\nLine 4: 1 sample(s) past CD frame 1 at 588; 587 short of 1176.');
+  assert.match(run(id,{offsets:'18446744073709551615'}),/outside uint64/);
+  assert.throws(()=>run(id,{offsets:'18446744073709551616'}));
 });
 test('Peppol payable handles signed values and refuses implicit precision rounding',()=>{
   const id='peppol-payable-amount-readback';

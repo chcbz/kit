@@ -383,10 +383,14 @@ globalThis.KitPack=[
      const a=rows(offsets),out=[];
      for(const [raw,i] of a){
        const n=number(raw,'Line '+i,0n,uint64),rem=n%588n;
-       if(rem)out.push('Line '+i+': '+rem+' sample(s) past CD frame '+n/588n+'.');
+       if(rem){
+         const lower=n-rem,upper=lower+588n;
+         out.push('Line '+i+': '+rem+' sample(s) past CD frame '+n/588n+
+           ' at '+lower+'; '+(588n-rem)+' short of '+upper+(upper>uint64?' (outside uint64)':'')+'.');
+       }
      }
      return out.join('\n')||'All '+a.length+' supplied offsets align to 588-sample CD frames.';
    },
-   expected:'Line 3: 236 sample(s) past CD frame 3.'}
+   expected:'Line 3: 236 sample(s) past CD frame 3 at 1764; 352 short of 2352.'}
 ];
 })();
