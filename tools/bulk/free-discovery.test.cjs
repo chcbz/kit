@@ -3068,6 +3068,19 @@ test('If-Range needs a strong tag on both sides and compares its opaque value ex
   assert.match(run(id,{current:'"release-17"'}),/^Strong comparison matches/);
   assert.match(run(id,{current:'"Release-17"'}),/^Strong comparison fails/);
 });
+test('Resume header copies preserve offset boundaries, opaque tags and exact field identity',()=>{
+ const r='http-single-content-range-byte-count',t='http-if-range-strong-etag-review';
+ for(const demo of Object.values(tools.get(r).quickDemos))
+   assert.equal(run(r,demo),'Declared inclusive interval: 3 bytes.\nMeasured: 3 bytes.\nByte counts agree.');
+ assert.match(run(r,{range:'cONTent-rAnge:\tbytes 7-9/*',observed:'2'}),/declared = -1/);
+ for(const range of ['Content-Range: bytes 7-9/9','Range: bytes 7-9/*','Content-Range : bytes 7-9/10','bytes 7-9/*\nETag: "x"','bytes */9'])assert.throws(()=>run(r,{range}));
+ const d=tools.get(t).quickDemos;
+ assert.match(run(t,d.bothWeak),/^Invalid/);
+ assert.match(run(t,d.bothStrong),/^Strong comparison matches/);
+ assert.match(run(t,{saved:'if-range: "a:b,c"',current:'eTAG:\t"a:b,c"'}),/^Strong comparison matches/);
+ assert.match(run(t,{saved:'If-Range: "a"',current:'ETag: W/"a"'}),/^Strong comparison fails/);
+ for(const saved of ['ETag: "a"','If-Range: "a","b"','If-Range: "a"\r\nETag: "a"','If-Range: w/"x"'])assert.throws(()=>run(t,{saved}));
+});
 test('Retry-After supports pure delay and rejects an HTTP date with a wrong weekday',()=>{
   const id='http-retry-after-wait-readback';
   assert.match(run(id,{retry:'120',receipt:''}),/120 s/);

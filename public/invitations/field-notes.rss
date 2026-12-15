@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a matching ETag can still restart a download</title>
+      <link>https://kit.chcbz.net/tools/http-if-range-strong-etag-review/</link>
+      <guid>https://kit.chcbz.net/tools/http-if-range-strong-etag-review/</guid>
+      <pubDate>Tue, 15 Dec 2026 16:48:49 GMT</pubDate>
+      <category>HTTP</category>
+      <description>Compare a weak request validator, a weak response validator and two matching strong tags. For a single 206 response, follow the link to check the byte count even when the total size is unknown.</description>
+    </item>
+    <item>
       <title>Why two XML attributes stop colliding when one URI changes case</title>
       <link>https://kit.chcbz.net/tools/xml-duplicate-expanded-attribute-review/</link>
       <guid>https://kit.chcbz.net/tools/xml-duplicate-expanded-attribute-review/</guid>

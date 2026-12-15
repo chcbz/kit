@@ -144,6 +144,11 @@ function soft404Evidence({status,suspect,missing,working}){
  return 'HTTP 200: No exact main-text match with the missing page in these captures. Different text does not rule out a soft 404.';
 }
 const rfc=n=>'https://www.rfc-editor.org/rfc/rfc'+n+'.html#section-';
+function resumeField(raw,field){
+  const s=String(raw??'');
+  if(/[\r\n]/.test(s))throw Error('Paste one '+field+' field or its value.');
+  return s.replace(new RegExp('^'+field+':','i'),'').replace(/^[ \t]+|[ \t]+$/g,'');
+}
 function seconds(value,label){
   const s=String(value??'').trim();
   if(!/^\d{1,18}$/.test(s))throw Error(label+' requires a nonnegative integer of at most 18 digits.');
@@ -1304,8 +1309,12 @@ globalThis.KitPack=[
    zhDesc:'按首末字节均计入的规则，将单区间 206 Content-Range 与实测响应区间长度比对。完整长度若已知须大于末位。不发请求，不查多区间、416 或内容转换。',
    evidence:[rfc(9110)+'14.4'],
    fields:[f('range','Content-Range field value','bytes 400-799/1000'),f('observed','Measured content bytes','399')],
+   quickDemos:{
+     unknownTotal:{range:'Content-Range: bytes 7-9/*',observed:'3'},
+     knownTotal:{range:'Content-Range: bytes 7-9/10',observed:'3'}
+   },
    run({range,observed}){
-     const m=/^bytes (\d{1,18})-(\d{1,18})\/(\d{1,18}|\*)$/i.exec(String(range).trim());
+     const m=/^bytes (\d{1,18})-(\d{1,18})\/(\d{1,18}|\*)$/i.exec(resumeField(range,'Content-Range'));
      if(!m)throw Error('Enter one satisfied byte range such as bytes 400-799/1000.');
      const first=BigInt(m[1]),last=BigInt(m[2]),n=seconds(observed,'Measured content length');
      if(first>last||m[3]!=='*'&&BigInt(m[3])<=last)throw Error('Invalid offsets or full length; do not recombine this range.');
@@ -1317,9 +1326,15 @@ globalThis.KitPack=[
    zhDesc:'对于支持 Range 的资源，比较拟发送的 If-Range 实体标签与当前 ETag，区分请求标签非法和强比较不通过。不处理日期验证器或发 HTTP 请求。',
    evidence:[rfc(9110)+'13.1.5',rfc(9110)+'8.8.3.2'],
    fields:[f('saved','Proposed If-Range ETag','"release-17"'),f('current','Current representation ETag','W/"release-17"')],
+   quickDemos:{
+     bothWeak:{saved:'If-Range: W/"sample"',current:'ETag: W/"sample"'},
+     bothStrong:{saved:'If-Range: "sample"',current:'ETag: "sample"'}
+   },
    run({saved,current}){
+     saved=resumeField(saved,'If-Range');
+     current=resumeField(current,'ETag');
      const tag=/^(?:W\/)?"[\x21\x23-\x7e\x80-\xff]*"$/;
-     if(!tag.test(saved)||!tag.test(current)||saved.length>4096||current.length>4096)throw Error('Enter two quoted entity-tags, with no header names or lists.');
+     if(!tag.test(saved)||!tag.test(current)||saved.length>4096||current.length>4096)throw Error('Use one quoted tag per field, optionally prefixed with If-Range: and ETag: respectively. No lists or dates.');
      if(saved.startsWith('W/'))return 'Invalid If-Range request tag: a client must not send a weak entity-tag here.';
      if(saved!==current)return 'Strong comparison fails. If other preconditions allow, ignore Range and return the full representation.';
      return 'Strong comparison matches. The request can proceed to normal Range processing.';
