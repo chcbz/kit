@@ -210,6 +210,20 @@
  }
  function taskPath(q){
   if(q.length<=200){
+   if((/\b(?:limited edition|art print edition)\b/.test(q)&&/\b(?:numbering slips?|numbers? pdf|numbered slips?)\b/.test(q))||
+      /限量版(?:画)?编号(?:签|打印| *pdf)/.test(q))
+    return 'tools/edition-number-slips';
+   if(/\b(?:odt|ods|odp|odf|opendocument)\b/.test(q)&&/\bmimetype\b/.test(q)&&
+      /\b(?:first|stored|compressed|uncompressed|extra field)\b|首个|压缩|首项/.test(q)&&!/\bepub\b/.test(q))
+    return 'tools/odf-first-mimetype-zip-member-readback';
+   if(/\b29 97\b/.test(q)&&/\b(?:drop frame|df)\b|丢帧|掉帧/.test(q)&&
+      /\b(?:timecode|time code|frames|skipped labels?)\b|时间码|跳号/.test(q)&&
+      !/\b(?:non ?drop|ndf|59 94|ttml)\b|非丢帧|非掉帧/.test(q))
+    return 'tools/drop-frame-slate';
+   if(/\bvfx\b/.test(q)&&/\b(?:shot handles?|handle frames?|short handles?)\b|镜头余量/.test(q))
+    return 'tools/shot-handle-pull';
+  }
+  if(q.length<=200){
    // Match the multi-method warning without routing every OpenAPI query here.
    if(/\boperation ?ids?\b|操作 *id\b/.test(q)&&
       /\b(?:duplicat(?:e|ed)|repeated|must be unique|not unique)\b|重复|必须唯一/.test(q))
