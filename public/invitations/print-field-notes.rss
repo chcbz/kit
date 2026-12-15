@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>One logo, two print resolutions: which placement needs attention?</title>
+      <link>https://kit.chcbz.net/tools/pdfimages-effective-ppi-review/#reused-image</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/pdfimages-effective-ppi-review/</guid>
+      <description>In this fictional print job, a 6000-pixel logo appears at 8 inches on page 1 and 12 inches on page 2. At a 600 PPI minimum, only page 2 falls short. Try the two-page pdfimages listing and compare the placements before replacing the artwork.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Do CMYK, white and varnish fit in five stations?</title>
       <link>https://kit.chcbz.net/tools/press-colour-station-count/</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/press-colour-station-count/</guid>
