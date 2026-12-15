@@ -134,3 +134,19 @@ test('KiCad CSV does not silently accept vendor headers, duplicate references, o
  assert.throws(()=>pos.validateCsvFile('plan',plan.replace(',bottom',',rear')),/top or bottom side/);
  assert.throws(()=>pos.validateCsvFile('plan',plan.replace('3.00','3e0')),/use decimal values/);
 });
+
+test('KiCad BOM CSV retains physical line numbers and explicit DNP semantics',()=>{
+ const bom=refs.kicadBomFixture(),placement=refs.kicadMembershipFixture();
+ refs.validateCsvFile('bom',bom);
+ assert(refs.isFictionalRun({bom,placement:'designator\nR3'}));
+ assert.match(refs.run({bom,placement}),/blank DNP treated as FIT/);
+ assert.equal(refs.run({bom,placement}).split('\n').slice(1).join('\n'),refs.expected);
+ const multi='\uFEFF'+bom.replace('Fictional, only','A ""quoted""\r\nname');
+ const csv=refs.detailCsv({bom:multi,placement});
+ assert.equal(csv,'bom_csv_start_lines,placement_csv_start_lines,issue_code\r\n5,4,dnp_in_placement\r\n6,,fit_missing\r\n,5,not_in_bom\r\n');
+ assert.match(refs.run({bom:'Refs,Value,Footprint,Qty,DNP\nR1,,,1,',placement:'designator\nR1'}),/Findings: 0/);
+ for(const bad of [bom.replace('Refs','Ref'),bom.replace('R1','R1,R2'),bom.replace('R1','R1-R3'),bom.replace('"1"','"2"'),bom.replace('"1","DNP"','"1","0"'),bom.replace('"1",""','"1"'),bom.replace('R1','=1')]){
+  assert.throws(()=>refs.validateCsvFile('bom',bad));
+  assert.throws(()=>refs.run({bom:bad,placement}));
+ }
+});
