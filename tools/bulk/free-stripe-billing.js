@@ -252,17 +252,27 @@ function invoicePage(input,label,embeddedAllowed){
   }
   return {invoice,ids:[...seen],more:list.has_more};
 }
-function invoicePageHandoff({before,cursor,after}){
+function invoicePageReport({before,cursor,after}){
   const first=invoicePage(before,'Earlier',true),next=invoicePage(after,'Following',false);
   if(first.invoice!==next.invoice)throw Error('The two lists identify different invoices.');
-  if(!first.more)return 'Earlier page says has_more=false. Do not treat another list as its continuation.';
-  if(String(cursor??'').trim()!==first.ids.at(-1))return 'Saved starting_after does not match the last line ID on the earlier page. Continuation not verified.';
-  const seen=new Set(first.ids),overlap=next.ids.reduce((n,id)=>n+Number(seen.has(id)),0);
-  if(overlap)return 'Pages overlap: '+overlap+' repeated line ID(s) across the two pages. Continuation not verified.';
-  if(!next.ids.length)return 'The following page is empty despite the earlier has_more=true. Verify the capture; continuation not verified.';
-  return 'Cursor matches the earlier final line; '+next.ids.length+' following line(s) with no overlap.\n'+
+  if(!first.more)return {code:'earlier_final',text:'Earlier page says has_more=false. Do not treat another list as its continuation.'};
+  if(String(cursor??'').trim()!==first.ids.at(-1))return {code:'cursor_mismatch',text:'Saved starting_after does not match the last line ID on the earlier page. Continuation not verified.'};
+  const positions=new Map(first.ids.map((id,i)=>[id,i+1]));
+  const pairs=next.ids.flatMap((id,i)=>positions.has(id)?[[positions.get(id),i+1]]:[]);
+  const overlap=pairs.length;
+  if(overlap)return {code:'overlap',pairs,text:'Pages overlap: '+overlap+' repeated line ID(s) across the two pages. Continuation not verified.'};
+  if(!next.ids.length)return {code:'empty_following',text:'The following page is empty despite the earlier has_more=true. Verify the capture; continuation not verified.'};
+  return {code:next.more?'no_overlap_more':'no_overlap_last',text:'Cursor matches the earlier final line; '+next.ids.length+' following line(s) with no overlap.\n'+
     (next.more?'Following page says more lines remain.':'Following page says there is no further page in that response.')+
-    '\nThis does not prove a complete or unchanged invoice snapshot.';
+    '\nThis does not prove a complete or unchanged invoice snapshot.'};
+}
+function invoicePageCsv(input){
+  const {code,pairs}=invoicePageReport(input);
+  const rows=pairs?pairs.map(([a,b])=>[code,a,b].join(',')):[code+',,'];
+  return ['transition,earlier_position,following_position',...rows].join('\r\n')+'\r\n';
+}
+function invoiceDemo(more,ids){
+  return {before:invoicePageExample(more,['A','B']),cursor:'il_KitDemoB',after:invoicePageExample(false,ids)};
 }
 const subscriptionCaptureExample=(modern)=>JSON.stringify({
   id:'in_KitSubscription',object:'invoice',livemode:false,
@@ -369,7 +379,12 @@ globalThis.KitPack=[
      const page=invoicePage(value,key==='before'?'Earlier':'Following',key==='before');
      return JSON.stringify(page);
    },
-   run:invoicePageHandoff,
+   quickDemos:{
+     earlierFinal:invoiceDemo(false,['C']),earlierMore:invoiceDemo(true,['C']),
+     repeatedLines:invoiceDemo(true,['B','A','C'])
+   },
+   reviewCsv:invoicePageCsv,
+   run:input=>invoicePageReport(input).text,
    expected:'Cursor matches the earlier final line; 1 following line(s) with no overlap.\nFollowing page says there is no further page in that response.\nThis does not prove a complete or unchanged invoice snapshot.'},
   {id:'stripe-charge-refund-cumulative-readback',title:'Stripe cumulative refund snapshot check',zh:'Stripe 累计退款快照核对',
    desc:'Compare two saved charge.refunded events for one charge. Separate repeat deliveries, conflicting copies, zero change and cumulative increases or decreases. No Stripe requests or refund actions.',

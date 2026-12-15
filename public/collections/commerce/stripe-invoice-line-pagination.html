@@ -39,6 +39,10 @@
       <p>The Kit checker does not send requests, ask for API credentials, or write billing data.</p>
     </section>
     <section id="empty-next-page">
+      <h2 id="earlier-final">What if the cursor matches but the earlier page says has_more=false?</h2>
+      <p>Stop before appending the second list. A cursor can equal the final line ID even when the first response declares no more pages. Verify the invoice, account, filters and capture order independently. Changing a response flag is not a repair.</p>
+      <p><a href="/tools/stripe-invoice-line-page-handoff/">Open the checker</a> and compare “Earlier page is final” with “Earlier page has more”. Only the earlier flag changes. The CSV reports <code>earlier_final</code> versus <code>no_overlap_last</code>. Neither status proves that the entire invoice was captured.</p>
+      <p>Try “Repeat two lines in reverse order”. With A, B followed by B, A, C, expect two rows in the positions CSV: <code>overlap,2,1</code> and <code>overlap,1,2</code>. Positions start at 1 within each data array. A failed cursor check stops before overlap analysis, so blank positions with <code>cursor_mismatch</code> do not rule out repeated rows.</p>
       <h2>What if has_more was true but the next page is empty?</h2>
       <p>Keep the same earlier invoice and cursor. Replace only the following file with the <a href="/tools/stripe-invoice-line-page-handoff/fictional-empty.json" download>empty next-page sample</a>. It says <code>has_more: false</code> and has no rows. The checker marks this handoff unverified rather than treating the earlier rows as complete.</p>
       <p>Before using your own empty capture, verify the request path, account and mode, the cursor actually sent, and whether the captures were made against the same invoice state. No cause is proven by these two files alone.</p>
