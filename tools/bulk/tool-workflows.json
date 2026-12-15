@@ -3035,7 +3035,7 @@
     "field": "bytes",
     "sample": "47 50 00 03 e6 10 00 00",
     "steps": [
-      "Extract the first eight bytes of one geometry value from a hex dump and enter them without the remaining geometry payload.",
+      "Paste the first eight bytes of one geometry BLOB as hex, or include up to 77 bytes to inspect the WKB prefix.",
       "Compare the reported SRS identifier and payload offset with the source record; inspect the envelope and geometry separately."
     ]
   },

@@ -2591,6 +2591,24 @@ test('GeoPackage binary header reads signed big-endian ids and rejects inconsist
   assert.match(run(id,{bytes:'47 50 00 09 e6 10 00 00'}),/XYZM \(64 bytes\)/);
   assert.throws(()=>run(id,{bytes:'47 50 00 13 e6 10 00 00'}),/inconsistent/);
 });
+test('GeoPackage BLOB prefix uses the WKB marker independently of header endian and envelope size',()=>{
+ const t=tools.get('geopackage-binary-header-wkb-offset'),d=t.quickDemos;
+ for(const [key,input] of Object.entries(d)){
+   assert(t.isFictionalRun(input));
+   const out=t.run(input);
+   assert(out.includes('SRS id: 4326.')&&out.includes('WKB type code: 1.'));
+   assert(out.includes('offset: '+(key==='xyPoint'?40:8)+' bytes'));
+   assert.equal(out.includes('different from the header'),key==='opposite');
+ }
+ const check=bytes=>t.run({bytes});
+ assert.match(check('47500009000010e6'+'00'.repeat(64)+'01e9030000'),/offset: 72 bytes.[\s\S]*type code: 1001/);
+ assert.match(check('47500003e610000000'),/Include at least 41/);
+ assert.match(check('47500001e610000002'),/Invalid WKB byte-order/);
+ assert.match(check('47500001e6100000010000'),/Incomplete WKB/);
+ assert.match(check('47500000000010e600ffffffff'),/4326.[\s\S]*4294967295/);
+ assert.doesNotMatch(check('47500021e61000000101000000'),/WKB type/);
+ for(const bad of ['47500001e6100000a','47500001e6100000'+'00'.repeat(70),'47500001e61000gg'])assert.throws(()=>check(bad));
+});
 test('GeoPackage matrix spans use both axes and explicit tolerance',()=>{
   const id='geopackage-tile-matrix-span-tieout';
   assert.match(run(id,{bounds:'-2,-3,1022,1020.488',tolerance:'0.000001'}),/X: .*within tolerance.*\nY: .*within tolerance/);

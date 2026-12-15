@@ -100,6 +100,14 @@ function kmlReview({tuples}){
   'Valid tuples: '+valid+' of '+total+'. Valid tuples with explicit altitude: '+altitude+'.\n'+
   (messages.join('\n')||'No checked tuple issue.')+(issues.length>100?'\nOnly the first 100 findings shown. Download CSV for all.':'')};
 }
+// Three synthetic encodings of POINT (1 2) in SRS 4326.
+const gpLittlePoint='0101000000000000000000f03f0000000000000040';
+const gpXY='000000000000f03f'.repeat(2)+'0000000000000040'.repeat(2);
+const gpDemos={
+ plainPoint:{bytes:'47500001e6100000'+gpLittlePoint},
+ xyPoint:{bytes:'47500003e6100000'+gpXY+gpLittlePoint},
+ opposite:{bytes:'47500001e6100000'+'00000000013ff00000000000004000000000000000'}
+};
 globalThis.KitPack=[
   {id:'web-mercator-xyz-point-tile-readback',title:'Web Mercator XYZ point-to-tile readback',zh:'Web Mercator 经纬度定位 XYZ 瓦片',
    desc:'Find the XYZ tile address containing a WGS 84 point at a supplied zoom. Uses a square Web Mercator tile grid and the northern row origin. Does not request tiles, infer another matrix set, or clamp out-of-range latitudes.',
@@ -135,21 +143,32 @@ globalThis.KitPack=[
        '\nSelected parameters:\n'+fragment(version)+'\nSame extent, other version:\n'+fragment(modern?'1.1.1':'1.3.0');
    },expected:'CRS=EPSG:4326\nBBOX=40.5,-74.1,40.9,-73.7\nAxis order: latitude, longitude.\nSelected parameters:\nVERSION=1.3.0&CRS=EPSG:4326&BBOX=40.5,-74.1,40.9,-73.7\nSame extent, other version:\nVERSION=1.1.1&SRS=EPSG:4326&BBOX=-74.1,40.5,-73.7,40.9'},
   {id:'geopackage-binary-header-wkb-offset',title:'GeoPackage binary header and WKB offset readback',zh:'GeoPackage 几何头与 WKB 偏移核对',
-   desc:'Decode the first eight bytes of one GeoPackage geometry value: header version, byte order, signed SRS id, empty flag and envelope size. Reports the expected geometry payload offset; does not read the envelope, WKB or database.',
-   zhDesc:'解读一个 GeoPackage 几何值的头八字节：头版本、字节序、有符号 SRS ID、空几何位和包围盒长度。输出几何载荷预期偏移，不读包围盒、WKB 或数据库。',
+   desc:'Locate the WKB offset in a GeoPackage geometry BLOB. Paste hex to read the header, SRS ID, envelope size and optional WKB byte order and type code. No database upload.',
+   zhDesc:'粘贴 GeoPackage 几何字段的十六进制前缀，核对 SRS ID、包围盒长度、WKB 偏移、字节序和类型码。不上传数据库。',
    evidence:[gp+'#gpb_format'],
-   fields:[f('bytes','First exactly eight bytes in hex','47 50 00 03 e6 10 00 00')],
+   quickDemos:gpDemos,
+   isFictionalRun({bytes}){return Object.values(gpDemos).some(x=>x.bytes===String(bytes).toLowerCase().replace(/[ \t\r\n]/g,''));},
+   fields:[f('bytes','Geometry BLOB prefix in hex (8 to 77 bytes)','47 50 00 03 e6 10 00 00')],
    run({bytes}){
      const raw=String(bytes??'').trim().replace(/[ \t\r\n]/g,'');
-     if(!/^[\da-f]{16}$/i.test(raw))throw Error('Supply exactly eight hex bytes.');
+     if(raw.length>154||!/^(?:[\da-f]{2}){8,77}$/i.test(raw))throw Error('Supply 8 to 77 complete hex bytes, starting with the GP header.');
      const b=raw.toLowerCase().match(/../g).map(s=>parseInt(s,16));
      if(b[0]!==0x47||b[1]!==0x50||b[2]!==0)throw Error('Expected GP magic and header version byte 0.');
      const flag=b[3],little=!!(flag&1),env=(flag>>1)&7,empty=!!(flag&16),extended=!!(flag&32);
      if((flag&192)||env>4||empty&&env!==0)throw Error('Reserved flags, envelope code, or empty geometry envelope are inconsistent.');
-     const s=b.slice(4);if(little)s.reverse();
+     const s=b.slice(4,8);if(little)s.reverse();
      const id=(s[0]<<24)|(s[1]<<16)|(s[2]<<8)|s[3],size=[0,32,48,48,64][env];
-     return 'Header order: '+(little?'little-endian':'big-endian')+'. SRS id: '+id+'.\nGeometry: '+(empty?'empty':'non-empty')+'; '+(extended?'extended':'standard')+'.\n'+
+     const header='Header order: '+(little?'little-endian':'big-endian')+'. SRS id: '+id+'.\nGeometry: '+(empty?'empty':'non-empty')+'; '+(extended?'extended':'standard')+'.\n'+
        'Envelope: '+['none','XY','XYZ','XYM','XYZM'][env]+' ('+size+' bytes).\nExpected '+(extended?'geometry payload':'WKB')+' offset: '+(8+size)+' bytes from the start.';
+     if(b.length===8||extended)return header;
+     const offset=8+size,available=b.length-offset;
+     if(available<1)return header+'\nNo WKB byte supplied. Include at least '+(offset+1)+' bytes to reach the byte-order marker.';
+     const marker=b[offset];
+     if(marker!==0&&marker!==1)return header+'\nInvalid WKB byte-order marker at offset '+offset+': expected 00 or 01.';
+     const order='\nWKB order: '+(marker?'little-endian':'big-endian')+(Boolean(marker)===little?'.':' (different from the header).');
+     if(available<5)return header+order+'\nIncomplete WKB type code: supply '+(offset+5)+' bytes in total.';
+     const type=new DataView(Uint8Array.from(b).buffer).getUint32(offset+1,marker===1);
+     return header+order+'\nWKB type code: '+type+'. Coordinates not checked.';
    },expected:'Header order: little-endian. SRS id: 4326.\nGeometry: non-empty; standard.\nEnvelope: XY (32 bytes).\nExpected WKB offset: 40 bytes from the start.'},
   {id:'geopackage-tile-matrix-span-tieout',title:'GeoPackage tile matrix span tie-out',zh:'GeoPackage 瓦片矩阵幅宽核对',
    desc:'Check one GeoPackage zoom matrix against its matrix-set extent. Compares matrix cells × tile pixels × pixel size to the declared width and height in native CRS units. Uses your absolute tolerance; no reprojection or coverage check.',

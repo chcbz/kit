@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why the same GeoPackage point starts its WKB at offset 8 or 40</title>
+      <link>https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/</link>
+      <guid>https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/</guid>
+      <pubDate>Tue, 15 Dec 2026 17:13:55 GMT</pubDate>
+      <category>GIS</category>
+      <description>Run three encodings of POINT (1 2). Compare the envelope flag and the independent WKB byte-order marker, then use a short SQLite query to inspect your own geometry prefix.</description>
+    </item>
+    <item>
       <title>Why a blank-looking translation survives msgfmt</title>
       <link>https://kit.chcbz.net/tools/gettext-msgfmt-default-eligibility/</link>
       <guid>https://kit.chcbz.net/tools/gettext-msgfmt-default-eligibility/</guid>
