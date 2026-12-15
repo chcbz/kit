@@ -3563,7 +3563,7 @@
       <title>Confirm spot names before changing an ink station ticket</title>
       <link>https://kit.chcbz.net/tools/press-colour-station-count/#worked-example</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/press-colour-station-count/</guid>
-      <description>A fictional CMYK ticket adds Gold and gold and needs six stations for a stated five-station pass. The check lists both labels without merging them. Only normalize the names after the printer confirms they are one separation.</description>
+      <description>A fictional CMYK ticket adds Gold and gold and needs six stations for a stated five-station pass. The check lists both labels without merging them. Only normalize the names after the printer confirms they are one separation. Compare a repeated name with an extra white hit on the same press pass.</description>
       <category>Print handoff</category>
     </item>
     <item>

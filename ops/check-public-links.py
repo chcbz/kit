@@ -14,6 +14,7 @@ from xml.etree import ElementTree
 
 HOST = 'https://kit.chcbz.net'
 TOPIC_FEED_ENTRIES = {
+    'print-field-notes': ('collections/print/font-and-spot-plate-handoff.html',),
     'migration-field-notes': ('redirect-desk/index.html', 'redirect-desk/check.html',
                               'collections/commerce/soft-404-after-migration.html'),
     'caption-field-notes': ('caption-preflight/index.html', 'caption-preflight/checklist-sample.html'),

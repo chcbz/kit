@@ -438,6 +438,7 @@ def page(lang,selected=None):
                 '从设备打开 SRT 或 WebVTT 文件。以下检查和转换直接在浏览器中完成，无需上传字幕文件。')
    media_shortcuts=f'<nav id="media-subtitle-shortcuts" aria-label="{l("Subtitle shortcuts","字幕快捷入口")}"><p>{local_note}</p><p>{links}</p></nav>'
  topic_feeds={
+  'print':(('print-field-notes','Print Production','Follow print production examples (RSS)','订阅印刷生产示例（英文 RSS）'),),
   'caption':(('caption-field-notes','Caption Delivery','Follow SRT and WebVTT delivery examples (RSS)','订阅 SRT 与 WebVTT 交付示例（英文 RSS）'),),
   'route':(('migration-field-notes','Website Migration','Follow website migration examples (RSS)','订阅网站迁移示例（英文 RSS）'),
            ('bookkeeping-field-notes','Bookkeeping','Follow bookkeeping handoff examples (RSS)','订阅记账交接示例（英文 RSS）')),

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kit Field Notes: Print Production</title>
+    <link>https://kit.chcbz.net/invitations/#print-field-notes</link>
+    <description>Worked production tickets for print buyers and estimators: spot hits, sheet layouts, paper weights, quantities and quote comparisons.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Do CMYK, white and varnish fit in five stations?</title>
+      <link>https://kit.chcbz.net/tools/press-colour-station-count/</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/press-colour-station-count/</guid>
+      <description>Count five stations for CMYK and one white hit, six with inline varnish and seven with a second white hit on that pass. Compare the three examples and export the counts without ink names. Confirm the actual setup with the printer.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
+      <title>Check a paper GSM tolerance before using it to estimate run weight</title>
+      <link>https://kit.chcbz.net/tools/paper-gsm-sample/#worked-example</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/paper-gsm-sample/</guid>
+      <description>For five fictional 100 × 100 mm pieces, subtract a 5 g tray from a 12.75 g scale reading to get 155 g/m². Download the receiving review with the weighing inputs and actual tolerance decision, then fill in the lot reference and follow-up. The review is not an acceptance certificate.</description>
+      <category>Print receiving</category>
+    </item>
+    <item>
+      <title>Estimate net paper weight without rounding a test sheet to zero</title>
+      <link>https://kit.chcbz.net/tools/print-run-paper-mass/#worked-example</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/print-run-paper-mass/</guid>
+      <description>One fictional 50 × 50 mm sheet at 80 g/m² weighs 0.2 g. Increase the count to 5,000 to see 1 kg. Use full sheet dimensions, and weigh cartons and other packaging separately for freight.</description>
+      <category>Print estimating</category>
+    </item>
+    <item>
+      <title>When one extra setup sheet changes the paper order</title>
+      <link>https://kit.chcbz.net/tools/press-paper-order/#worked-example</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/press-paper-order/</guid>
+      <description>A fictional 920-piece print job needs 251 sheets with one setup sheet and 8% running rejects. With no usable stock, order two 250-sheet packs; one free sheet of matching stock brings the order back to one pack without changing total demand.</description>
+      <category>Print production</category>
+    </item>
+    <item>
+      <title>Check when a cut sheet fits exactly three items instead of two</title>
+      <link>https://kit.chcbz.net/tools/rectangular-sheet-imposition/#worked-example</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/rectangular-sheet-imposition/</guid>
+      <description>Try three 70.1 mm footprints, two 1.1 mm gutters and a 1 mm margin on each side. The total is exactly 214.5 mm. Remove 0.01 mm from the sheet width to see the yield fall from three to two across. Verify real press tolerances separately.</description>
+      <category>Print production</category>
+    </item>
+    <item>
+      <title>Know when the second print quote actually becomes cheaper</title>
+      <link>https://kit.chcbz.net/tools/print-quote-crossover/#worked-example</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/print-quote-crossover/</guid>
+      <description>Try the fictional quote pair that both display 10.00 at five copies, though B costs less before rounding. Enter an eight-copy minimum for B to see why it is not available at five. Download a review CSV with quoted rates, minimum checks and exact versus rounded totals for available quotes. Confirm final billed terms separately.</description>
+      <category>Print production</category>
+    </item>
+    <item>
+      <title>Read back font embedding and spot plate names</title>
+      <link>https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html</guid>
+      <description>Read back fonts and spot plates, check a near-limit barcode margin, and compare PDF navigation labels. For a full-document label review, an independent final page count can expose a position missing from both lists. A contract-proof report must still cover the proof page and printing condition being approved.</description>
+      <category>Print production handoff</category>
+    </item>
+  </channel>
+</rss>
