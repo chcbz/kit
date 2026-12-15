@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why a leading space keeps NA from matching a CSVW null marker</title>
+      <link>https://kit.chcbz.net/tools/csvw-string-list-separator-preview/</link>
+      <guid>https://kit.chcbz.net/tools/csvw-string-list-separator-preview/</guid>
+      <pubDate>Tue, 15 Dec 2026 17:32:27 GMT</pubDate>
+      <category>Data</category>
+      <description>Compare a plain space, a nonbreaking space and two exact markers in a parsed string list. Check the code points before changing import rules.</description>
+    </item>
+    <item>
       <title>Why the same GeoPackage point starts its WKB at offset 8 or 40</title>
       <link>https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/</link>
       <guid>https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/</guid>

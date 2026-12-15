@@ -4158,3 +4158,21 @@ test('enclosure findings CSV groups interleaved copies without exporting private
   assert.equal(tool.reviewCsv({src:a+'\n'+b}),header);
   assert.throws(()=>tool.reviewCsv({src:(a+'\n').repeat(1501)}),/1,500/);
 });
+
+test('CSVW string markers retain ordinary and nonbreaking whitespace',()=>{
+ const t=tools.get('csvw-string-list-separator-preview'),d=t.quickDemos;
+ assert.match(t.run(d.spaceNA),/1 null item.*\nItem 2 starts with U\+0020/);
+ assert.match(t.run(d.nbspNA),/Item 2 starts with U\+00A0/);
+ assert.match(t.run(d.exactNA),/\[null,null\]/);
+ assert.match(t.run({...d.spaceNA,value:'"NA|NA "'}),/ends with U\+0020/);
+ for(const x of Object.values(d))assert.ok(t.isFictionalRun(x));
+});
+test('BigQuery clean framing with a whole missing record has no offending line',()=>{
+ const t=tools.get('bigquery-ndjson-physical-record-review'),{shortBatch,fullBatch,cut}=t.quickDemos;
+ assert.match(t.run(shortBatch),/1 fewer than expected/);
+ assert.match(t.run({...fullBatch,expectedCount:'1'}),/2 more than expected/);
+ assert.doesNotMatch(t.run(cut),/Count difference/);
+ assert.equal(t.reviewCsv(shortBatch),'physical_line,issue_code\r\n,expected_count_mismatch\r\n');
+ assert.equal(t.reviewCsv(fullBatch),'physical_line,issue_code\r\n');
+ for(const x of [shortBatch,fullBatch])assert.ok(t.isFictionalRun(x));
+});

@@ -1903,6 +1903,22 @@ function headerFindingPositions(input,source,issues,readback){
     });
   });
 }
+const markerTrial=value=>({value:JSON.stringify(value),meta:'{"separator":"|","null":["NA"]}'});
+const markerTrials={spaceNA:markerTrial('NA| NA'),nbspNA:markerTrial('NA|\u00a0NA'),exactNA:markerTrial('NA|NA')};
+function markerWhitespace(items){
+  if(!Array.isArray(items))return '';
+  const notes=[];
+  const code=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+  for(const [i,s] of items.entries()){
+    if(!s)continue;
+    const first=s[0],last=s.at(-1),edges=[];
+    if(/\p{White_Space}/u.test(first))edges.push('starts with '+code(first));
+    if(/\p{White_Space}/u.test(last))edges.push('ends with '+code(last));
+    if(edges.length)notes.push('Item '+(i+1)+' '+edges.join(' and ')+'.');
+    if(notes.length===20){if(i+1<items.length)notes.push('Stopped after 20 whitespace notes.');break;}
+  }
+  return notes.length?'\n'+notes.join('\n'):'';
+}
 function stringColumn(metaRaw){
   const o=json(metaRaw,'column metadata');
   if(!o||Array.isArray(o)||typeof o!=='object'||Object.keys(o).some(k=>!['null','default','required','separator'].includes(k))||
@@ -3490,6 +3506,8 @@ globalThis.KitPack=[
    zhDesc:'按列 separator、每项默认值与精确 null 标记预览字符串列表。只切已经解析的单元格，不是 CSV 文件分隔符。',
    evidence:[model+'#parsing-cells',model+'#dfn-column-separator'],
    fields:[f('value','One parsed cell as a JSON string','"cream||NA|blue"'),f('meta','List metadata JSON','{"separator":"|","null":["","NA"],"default":"unknown","required":true}')],
+   quickDemos:markerTrials,
+   isFictionalRun:({value,meta})=>Object.values(markerTrials).some(x=>value===x.value&&meta===x.meta),
    run({value,meta}){
      const s=json(value,'cell'),o=stringColumn(meta);
      if(!str(s)||!str(o.separator)||[...o.separator].length!==1||/[\r\n]/.test(o.separator))throw Error('Use a JSON string cell and a one-character separator other than newline.');
@@ -3498,7 +3516,7 @@ globalThis.KitPack=[
        const y=x===''?o.fallback:x;return o.marker.has(y)?null:y;
      });
      return 'Semantic value: '+asString(a)+'.\n'+(a===null?'Whole-cell null marker matched.':a.length+' list item(s), '+a.filter(x=>x===null).length+' null item(s).')+
-       (Array.isArray(a)&&!a.length&&o.required?'\nRequired finding: the list is empty.':'');
+       (Array.isArray(a)&&!a.length&&o.required?'\nRequired finding: the list is empty.':'')+markerWhitespace(a);
    },expected:'Semantic value: ["cream","unknown",null,"blue"].\n4 list item(s), 1 null item(s).'},
   {id:'csvw-composite-primary-key-duplicates',title:'CSVW composite primary key duplicate review',zh:'CSVW 复合主键重复核对',
    desc:'Find duplicate composite keys in pasted CSV or prepared JSON tuples. Preserve leading zeros and get source positions without repeating submitted keys.',

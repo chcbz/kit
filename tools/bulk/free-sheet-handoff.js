@@ -70,6 +70,8 @@ function letters(v){
   return out;
 }
 const billingControl='{"usage_units":100,"batch":"sample"}\n{"usage_units":100,"batch":"sample"}\n{"usage_units":275,"batch":"sample"}';
+const countBatch=n=>({json:['a','b','c'].slice(0,n).map(id=>JSON.stringify({id})).join('\n'),expectedCount:'3'});
+const countDemos={shortBatch:countBatch(2),fullBatch:countBatch(3)};
 const billingFixtures={cut:billingControl.slice(0,-1),control:billingControl};
 // OpenChronology v0.4 public fixtures (CC BY 4.0), with final newlines omitted.
 // https://github.com/knoj/openchronology/tree/92c3533d446b501c4d18d4728e6739824e3030f8/spec/tests/v0.4/chronstream
@@ -391,19 +393,21 @@ globalThis.KitPack=[
    evidence:['https://cloud.google.com/bigquery/docs/loading-data-cloud-storage-json#limitations'],
    fields:[f('json','One exported record per line','{"order":"X01","count":2}\n[{"order":"X02"}]\n{"order":\n"X03"}','area'),f('expectedCount','Optional count from an independent export manifest','')],
    billingFixtures,chronFixtures,
-   quickDemos:{cut:{json:billingFixtures.cut,expectedCount:'3'},control:{json:billingFixtures.control,expectedCount:'3'},
+   quickDemos:{...countDemos,cut:{json:billingFixtures.cut,expectedCount:'3'},control:{json:billingFixtures.control,expectedCount:'3'},
     splitEvent:{json:chronFixtures.splitEvent,expectedCount:''},secondHeader:{json:chronFixtures.secondHeader,expectedCount:''}},
    demoReplacePrompt:'Replace your current NDJSON and expected count with a fictional sample?',
    holdFailedFileInputs:true,
    resetDependentFields:{json:['expectedCount']},
    resetDependentMessage:'The previous expected count was cleared. Enter a count from the manifest for this file.',
-   isFictionalRun:({json})=>[...Object.values(billingFixtures),...Object.values(chronFixtures)].some(s=>s.trimEnd()===String(json??'').replace(/\r\n?/g,'\n').trimEnd()),
+   isFictionalRun:({json})=>[...Object.values(billingFixtures),...Object.values(chronFixtures),...Object.values(countDemos).map(x=>x.json)].some(s=>s.trimEnd()===String(json??'').replace(/\r\n?/g,'\n').trimEnd()),
    run(input){
      const {objects,issues,expected,tail}=ndjsonFramingAudit(input);
      return ['Complete object lines: '+objects+'.',
        ...(expected===null?[]:[issues.length||objects!==expected?
         'Completeness check: review required — expected '+expected+' object lines; do not use the parsed count as the complete export.':
         'Completeness check: matches the supplied count; this does not verify record identity or billing.']),
+       ...(expected!==null&&!issues.length&&objects!==expected?
+         ['Count difference: '+Math.abs(expected-objects)+(objects<expected?' fewer':' more')+' than expected. No malformed line identifies the difference.']:[]),
        ...issues.map(([n,code])=>'Line '+n+': '+(code==='not_object'?'JSON value is not an object.':'not one complete JSON value.')),
        ...(expected!==null&&tail?['The final nonblank record is not valid JSON. Re-export it; a missing final newline alone does not make an object invalid.']:[]),
        ...(!issues.length?['No framing findings. This does not validate header order, schema, defaults or references.']:[])].filter(Boolean).join('\n');
