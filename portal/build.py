@@ -716,6 +716,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/canonical-header-html-conflict-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/stripe-volume-graduated-tier-comparison/':'2026-12-15',
   'https://kit.chcbz.net/tools/kml-linestring-coordinate-tuple-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/stl-binary-facet-length-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/usps-postcard-dimension-screen/':'2026-12-15',
   'https://kit.chcbz.net/tools/cbor-sequence-item-boundary-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/vcard-folded-line-octet-readback/':'2026-12-15',
