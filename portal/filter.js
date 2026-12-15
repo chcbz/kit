@@ -209,7 +209,23 @@
   return '';
  }
  const postageOnly=/^(?:usps )?(?:postcard )?(?:postage|stamp prices?|postage rates?|tracking)$/;
+ const bomPlacement=q=>q.length<=200&&!/\b(?:rotation|footprints?|angles?|coordinates?|utf 8|duckdb)\b|旋转|角度|坐标|封装/.test(q)&&(
+  (/\b(?:kicad|pcb)\b/.test(q)&&/\bbom\b|物料清单/.test(q)&&
+    /\b(?:grouped|placement|cpl|pick and place|pick place|pnp|missing parts|qty mismatch)\b|分组|贴片表|贴装|数量不符/.test(q))||
+  (/\bdnp\b|不装元件/.test(q)&&/\b(?:placement|pick and place|cpl)\b|贴装文件|贴片表/.test(q)));
+ const glyphSpan=q=>q.length<=200&&!/\b(?:woff2?|cff2?|svg)\b/.test(q)&&(
+  (/\b(?:ttf|truetype|loca|glyf)\b/.test(q)&&/\bglyph (?:offsets?|byte range|length)\b|字形(?:偏移|字节范围|长度)/.test(q))||
+  (/\b(?:zero byte|empty) glyph\b|零字节字形|空字形/.test(q)&&/\b(?:advance|width)\b|宽度/.test(q)));
  function taskPath(q){
+  if(bomPlacement(q))return 'tools/pcb-bom-placement-designator-check';
+  if(glyphSpan(q))return 'tools/opentype-loca-glyph-byte-span-review';
+  if(q.length<=200&&/\bwoff2\b/.test(q)&&
+     /\b(?:compare (?:two |2 )?woff2|byte for byte|first (?:changed|different) byte|different bytes|build vs download)\b|比较两个|逐字节|首个差异|大小一样内容不同/.test(q))
+   return 'tools/woff2-header-length-readback';
+  if(q.length<=200&&(/\bpdfimages\b/.test(q)||(/\bpdf\b/.test(q)&&/\b(?:images?|raster)\b|图片|图像/.test(q)))&&
+     /\b(?:\d{2,4} ?(?:dpi|ppi)|ppi|effective resolution|low resolution)\b|分辨率|有效像素密度/.test(q)&&
+     !/\b(?:convert|export|resample|compress|extract)\b|转换|导出|压缩|提取/.test(q))
+   return 'tools/pdfimages-effective-ppi-review';
   if(q.length<=160&&(
      (/\b(?:shelf life|days remaining)\b/.test(q)&&/\b(?:at delivery|delivery delay|(?:at|on) (?:customer )?receipt)\b/.test(q))||
      /(?:收货|延迟到货)(?:剩余)?(?:效期|保质期)/.test(q)))
@@ -374,7 +390,7 @@
   if(parquet)return 'tools/parquet-'+parquet;
   if(q.length<=240){
    if(/\bplaceholder\b|占位(?:符|文本|文字)|输入框提示文字/.test(q)&&
-      /\b(?:contrast|opacity|rgba|alpha|faded|too (?:light|faint)|wcag)\b|对比度|透明度|太[浅淡]/.test(q)&&
+      /\b(?:contrast|opacity|rgba|alpha|faded|too (?:light|faint)|wcag|4 5 1|gr[ae]y on white)\b|对比度|透明度|太[浅淡]|不达标|白底灰色/.test(q)&&
       !/\b(?:image|skeleton|disabled|gradient)\b|图片|骨架屏|禁用|渐变/.test(q))
     return 'tools/wcag-placeholder-alpha-contrast-readback';
    if(/\bwcag\b/.test(q)&&/\b(?:large text|text size|font size|14pt bold)\b|大号文字|字号|粗体/.test(q)&&
@@ -750,6 +766,10 @@
   ['/collections/commerce/spreadsheet-export-readback.html#csv-position-only-handoff',
    'Share a CSV error position without sharing the file','只分享 CSV 报错行号，不发送原文件（英文）',
    ['share csv error line without sharing the file','csv importer error position without customer data','csv 报错行号不发原文件','只分享 csv 报错行号']],
+  ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-bom-csv',
+   'Check grouped BOM rows against individual KiCad placements','用 KiCad 贴装文件核对分组物料清单（英文）',[],bomPlacement],
+  ['/collections/print/font-and-spot-plate-handoff.html#truetype-glyph-range',
+   'Trace a TrueType glyph with no outline but a nonzero advance','核对没有轮廓但有前进宽度的 TrueType 字形（英文）',[],glyphSpan],
   ['/collections/commerce/pcb-bom-and-placement-handoff.html#kicad-rotation-across-zero',
    'KiCad rotation: compare 359° to 1° at two tolerances','KiCad 旋转跨零：对比两种容差下的 359° 到 1°（英文）',
    [],placementAngle],
