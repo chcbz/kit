@@ -5,7 +5,17 @@ const demo=[{language:'en-US'},[['https://example.org/ep1.vtt','text/vtt',null,'
 const input=[header,...demo.map(row=>JSON.stringify(row))].join('\n');
 const migrationPractice=[header,...[{language:'en'},[['https://example.org/b.vtt',null,null,null]],[],[],[['https://example.org/e.vtt','text/vtt',null,null]]].map(row=>JSON.stringify(row))].join('\n');
 const normalize=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd();
+const formatTrial=(url,type,language='en')=>({src:[header,'{"language":"en"}',JSON.stringify([
+ ['https://example.invalid/episode.vtt','text/vtt',null,'captions'],[url,type,language,'captions']
+])].join('\n')});
+const formats={
+ sharedAddress:formatTrial('https://example.invalid/episode.vtt','application/json'),
+ separateFiles:formatTrial('https://example.invalid/episode.json','application/json'),
+ repeatedTag:formatTrial('https://example.invalid/episode.vtt','text/vtt',null)
+};
 const messages={
+ repeated_declaration:'identical transcript attributes already appear in this item; check for a repeated tag',
+ conflicting_media_types:'same exact URL has different MIME types in this item; check the intended representations',
  no_declaration:'no direct Podcasting 2.0 transcript declaration; confirm whether one was promised',
  url_missing:'required URL is empty or absent',
  url_invalid:'use an absolute HTTP(S) URL without credentials or whitespace for this handoff',
@@ -28,10 +38,11 @@ function review(value){
   if(!Array.isArray(tags)||tags.length>40)throw Error('Item '+(i+1)+': expected at most 40 transcript declarations.');
   const add=(j,code)=>findings.push([i+1,j,code]);
   if(!tags.length)add('','no_declaration');
+  const seen=new Set(),byUrl=new Map();
   for(const [j,tag] of tags.entries()){
    if(!Array.isArray(tag)||tag.length!==4||tag.some(v=>v!==null&&typeof v!=='string'))throw Error('Item '+(i+1)+': expected four transcript attributes.');
    declarations++;
-   const [url,type,language]=tag,at=j+1;
+   const [url,type,language]=tag,at=j+1,prior=findings.length;
    if(!url?.trim())add(at,'url_missing');
    else try{
     if(!/^https?:\/\//i.test(url)||/[\s\\]/.test(url))throw Error();
@@ -40,9 +51,20 @@ function review(value){
    }catch{add(at,'url_invalid');}
    if(!type?.trim())add(at,'type_missing');
    else if(!/^[-\w!#$&^.+]+\/[-\w!#$&^.+]+(?:[ \t]*;[^\r\n]+)?$/.test(type.trim()))add(at,'type_invalid');
+   if(prior===findings.length){
+    const signature=JSON.stringify(tag);
+    if(seen.has(signature))add(at,'repeated_declaration');
+    seen.add(signature);
+    if(!byUrl.has(url))byUrl.set(url,{types:new Set(),positions:[]});
+    const group=byUrl.get(url);
+    group.types.add(type.split(';',1)[0].trim().toLowerCase());
+    group.positions.push(at);
+   }
    if(language===null){if(scope.language?.trim())inherited++;else add(at,'language_unresolved');}
    else if(!language.trim())add(at,'language_empty');
   }
+  for(const group of byUrl.values())if(group.types.size>1)
+   for(const pos of group.positions)add(pos,'conflicting_media_types');
  }
  return {count:lines.length,declarations,inherited,findings};
 }
@@ -54,7 +76,8 @@ globalThis.KitPack=[{
  evidence:['https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/tags/transcript.md','https://github.com/kescobo/audiommunity.org/issues/1'],
  fields:[['src','Transcript attribute inventory (loaded from RSS below)',input,'area']],
  normalizeExample:(_key,raw)=>normalize(raw),
- isFictionalRun({src}){return normalize(src)===migrationPractice;},
+ quickDemos:formats,
+ isFictionalRun({src}){const v=normalize(src);return v===migrationPractice||Object.values(formats).some(x=>x.src===v);},
  run({src}){
   const r=review(src),lines=r.findings.slice(0,80).map(([i,j,code])=>'Item '+i+(j?' / transcript '+j:'')+': '+messages[code]+'.');
   return ['Items: '+r.count+' · Transcript declarations: '+r.declarations+' · Using channel language: '+r.inherited,'Findings: '+r.findings.length,...lines,

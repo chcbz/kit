@@ -8,7 +8,15 @@ const sample={version:'1.0.0',segments:[
 ]};
 const fixed={...sample,segments:sample.segments.map((s,i)=>i===1?{...s,startTime:3.5,endTime:7}:i===2?{...s,endTime:9}:s)};
 const pretty=x=>JSON.stringify(x,null,2),fixture=pretty(sample),aligned=pretty(fixed);
-const synthetic=new Set([sample,fixed].map(x=>JSON.stringify(x)));
+const cutExample={version:'1.0.0',segments:[
+ {startTime:0,endTime:5,body:'Fictional intro.'},
+ {startTime:5,endTime:7.5,body:'Fictional transition.'},
+ {startTime:8,endTime:10,body:'Fictional closing.'}
+]};
+const openTail={...cutExample,segments:[cutExample.segments[0],{startTime:5,body:'Fictional open end.'}]};
+const trimCases={shortEdit:{src:pretty(cutExample),duration:'6'},fullEdit:{src:pretty(cutExample),duration:'10'},
+ openEdit:{src:pretty(openTail),duration:'6'}};
+const synthetic=new Set([sample,fixed,cutExample,openTail].map(x=>JSON.stringify(x)));
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const numeral=/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/;
 const isSeconds=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0;
@@ -37,6 +45,7 @@ function compare({src,duration=''}){
  if(trimmed&&(!numeral.test(trimmed)||!isSeconds(limit)||limit===0))throw Error('Enter a positive audio duration in seconds or leave it blank.');
  const issues=[];
  let last=null,missingEnd=0;
+ const crossing=[],late=[];
  for(const [i,s] of segments.entries()){
    const pos=i+1,add=(code,other='')=>issues.push([pos,other,code]);
    if(!object(s)){add('invalid_segment');continue;}
@@ -45,16 +54,24 @@ function compare({src,duration=''}){
    else {
      if(last&&start<last.start)add('backward_start',last.pos);
      last={start,pos};
-     if(limit!==null&&start>limit)add('start_after_audio');
+     if(limit!==null&&start>limit){add('start_after_audio');late.push(pos);}
    }
    if(!Object.hasOwn(s,'endTime'))missingEnd++;
    else if(!validEnd)add(usableString(end)?'string_end':'invalid_end');
    else {
      if(validStart&&end<start)add('end_before_start');
-     if(limit!==null&&end>limit)add('end_after_audio');
+     if(limit!==null&&end>limit){
+       add('end_after_audio');
+       if(validStart&&start<limit)crossing.push(pos);
+     }
    }
  }
- return {segments:segments.length,issues,missingEnd};
+ const positions=list=>list.slice(0,20).join(', ')+(list.length>20?' (first 20)':'');
+ const hints=[];
+ if(crossing.length)hints.push('Starts before the cut and ends after it: '+crossing.length+'. Segment positions: '+positions(crossing)+'.');
+ if(late.length)hints.push('Starts after the cut: '+late.length+'. Segment positions: '+positions(late)+'.');
+ if(limit!==null&&missingEnd)hints.push('No end was inferred for segments without endTime.');
+ return {segments:segments.length,issues,missingEnd,hints};
 }
 globalThis.KitPack=[{
  id:'podcast-transcript-json-timing-check',title:'Podcasting 2.0 JSON transcript timing check',zh:'播客 JSON 转写时间核对',
@@ -62,13 +79,13 @@ globalThis.KitPack=[{
  zhDesc:'核对 RSS 所链接的播客转写 JSON 文件，定位字符串时间、倒置区间、起点回退及可选的超音频时长条目。',
  evidence:['https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/examples/transcripts/transcripts.md#json','https://github.com/reeleehq/lacing/issues/195','https://github.com/yama6a/subtitle-toolbox-php/issues/1262'],
  fields:[['src','Podcasting 2.0 transcript JSON',fixture,'area'],['duration','Audio duration in seconds (optional)','','text']],
- maxInputChars:1000000,fixture,repairedFixture:aligned,discardPriorOnFile:true,
+ quickDemos:trimCases,maxInputChars:1000000,fixture,repairedFixture:aligned,discardPriorOnFile:true,
  validateJsonFile(_key,src){decode(src);},
  isFictionalRun({src}){try{return src.length<4096&&synthetic.has(JSON.stringify(decode(src)));}catch{return false;}},
  run(input){
-   const {segments,issues,missingEnd}=compare(input);
+   const {segments,issues,missingEnd,hints}=compare(input);
    return [`Segments: ${segments}. Timing findings: ${issues.length}. No end supplied: ${missingEnd} (allowed).`,
-    ...issues.slice(0,80).map(([i,prior,k])=>`Segment ${i}: ${labels[k]}`+(prior?` Earlier position: ${prior}.`:'')),
+    ...hints,...issues.slice(0,80).map(([i,prior,k])=>`Segment ${i}: ${labels[k]}`+(prior?` Earlier position: ${prior}.`:'')),
     ...(issues.length>80?['Showing 80 findings; download the CSV for all positions.']:[]),
     'Numbers-only interoperability check; does not fetch URLs, evaluate dialogue, prohibit overlaps or certify any player.'].join('\n');
  },

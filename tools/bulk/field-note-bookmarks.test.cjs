@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "podcast-rss-transcript-declaration-review": "#format-pair",
+  "podcast-transcript-json-timing-check": "#trim-point",
   "variant-option-collisions": "#sku-reuse",
   "product-variant-option-publish-order-review": "#blocked-groups",
   "webvtt-track-inline-timestamp-review": "#tag-capacity",
