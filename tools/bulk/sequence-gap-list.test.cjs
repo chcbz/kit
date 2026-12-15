@@ -44,3 +44,15 @@ test('a large per-frame result falls back to counts without preventing full rang
  ].join('\r\n'));
  assert.match(tool.run({src:'take.000001.exr\ntake.100001.exr',expected:''}),/^Missing inside delivery \(99999\)/);
 });
+test('repeated numbers do not fill a missing endpoint',()=>{
+ const dup='shot.1001.exr\nshot.1001.exr';
+ assert.match(run(dup),/Repeated frame numbers: 1; extra entries: 1.*Frames: 1001\.\nNo internal gaps/);
+ assert.match(run(dup,'1001,1002'),/Frames: 1001\.\nMissing at end \(1\):\nshot.1002.exr/);
+ assert.doesNotMatch(run('shot.1001.exr\nshot.1002.exr','1001,1002'),/Repeated|Missing at/);
+});
+test('notice counts extra entries and lists at most five distinct numbers in numeric order',()=>{
+ const src=[9,9,9,8,7,6,5,4,4,5,6,7,8].map(n=>'a0'+n+'.png').join('\n');
+ assert.match(run(src,'5,8'),/Repeated frame numbers: 6; extra entries: 7.*Frames: 04, 05, 06, 07, 08, …\./);
+ const name='shot.9007199254740993.exr';
+ assert.match(run(name+'\n'+name),/Frames: 9007199254740993\./);
+});

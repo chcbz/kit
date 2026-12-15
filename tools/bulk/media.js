@@ -367,16 +367,22 @@ list.at(-1).pullRange=input=>{
 };
 function sequenceGaps({src,expected}){
  let prefix,ext,width;
- const seen=new Set();
+ const seen=new Set(),repeated=new Set();
+ let extra=0;
  for(const v of rows(src)){
   const m=/^(.*?)(\d+)(\.[A-Za-z0-9]+)$/.exec(v);
   if(!m||m[2].length>32)bad('Filename needs 1–32 trailing frame digits.');
   if(width===undefined){prefix=m[1];ext=m[3];width=m[2].length;}
   if(prefix!==m[1]||ext!==m[3]||width!==m[2].length)bad('Mixed filename patterns.');
-  seen.add(BigInt(m[2]));
+  const frame=BigInt(m[2]);
+  if(seen.has(frame)){repeated.add(frame);extra++;}
+  seen.add(frame);
  }
  const received=[...seen].sort((a,b)=>a<b?-1:a>b?1:0);
  const filename=v=>prefix+pad(v,width)+ext;
+ const examples=received.filter(v=>repeated.has(v)).slice(0,5).map(v=>pad(v,width));
+ const notice=extra?'Repeated frame numbers: '+repeated.size+'; extra entries: '+extra+
+  '. Counted once for gaps. Frames: '+examples.join(', ')+(repeated.size>5?', …':'')+'.':'';
  const range=String(expected??'').trim();
  let first=received[0],last=received.at(-1);
  if(range){
@@ -396,13 +402,13 @@ function sequenceGaps({src,expected}){
   for(let i=1;i<inside.length;i++)append(between,inside[i-1]+1n,inside[i]-1n);
   append(after,inside.at(-1)+1n,last);
  }
- if(!range)return {filename,width,blocks:[['missing_inside','Missing inside delivery',between]]};
+ if(!range)return {filename,width,notice,blocks:[['missing_inside','Missing inside delivery',between]]};
  for(const v of received)if(v<first||v>last){
   const prior=outside.at(-1);
   if(prior&&prior[1]+1n===v)prior[1]=v;
   else append(outside,v,v);
  }
- return {filename,width,range:[first,last],blocks:[
+ return {filename,width,notice,range:[first,last],blocks:[
   inside.length?['missing_start','Missing at start',before]:['none_delivered','Missing expected frames (none delivered in range)',before],
   ['missing_inside','Missing inside delivery',between],['missing_end','Missing at end',after],
   ['unexpected_outside','Unexpected outside expected range',outside]]};
@@ -410,11 +416,12 @@ function sequenceGaps({src,expected}){
 add('sequence-gap-list','Image Sequence Gap List','图像序列缺帧清单','Check internal gaps or an explicit delivery range for one filename pattern. Frame span at most 100,000.','按同一文件名前缀、位数及扩展名核对内部缺帧；可填计划首尾帧一起查，跨度不超过十万。',[
  a('src','One filename per line','shot.1001.exr\nshot.1003.exr'),f('expected','Expected first,last (optional)','')
 ],input=>{
- const {filename,range,blocks}=sequenceGaps(input);
+ const {filename,range,blocks,notice}=sequenceGaps(input);
  const count=intervals=>intervals.reduce((n,[a,b])=>n+b-a+1n,0n);
  const groups=blocks.filter(([, ,intervals])=>intervals.length).map(([,label,intervals])=>({label,intervals,total:count(intervals)}));
  const size=groups.reduce((n,{total})=>n+total*BigInt(filename(0n).length+1),0n);
  const heading=range?['Expected inclusive range: '+range.join('–')]:[];
+ if(notice)heading.push(notice);
  const noMissing=range&&blocks.slice(0,3).every(([, ,intervals])=>!intervals.length)?['No missing expected frames.']:[];
  if(size>490000n)return [...heading,
   ...groups.map(({label,total})=>label+' ('+total+')'),
@@ -425,7 +432,7 @@ add('sequence-gap-list','Image Sequence Gap List','图像序列缺帧清单','Ch
   for(const [a,b] of intervals)for(let v=a;v<=b;v++)names.push(filename(v));
   return names.join('\n');
  };
- if(!range)return groups.length?expand(groups[0].intervals):'No internal gaps';
+ if(!range)return [...heading,groups.length?expand(groups[0].intervals):'No internal gaps'].join('\n');
  return [...heading,...groups.map(({label,intervals,total})=>label+' ('+total+'):\n'+expand(intervals)),...noMissing].join('\n');
 },'shot.1002.exr');
 list.at(-1).reviewCsv=input=>{
