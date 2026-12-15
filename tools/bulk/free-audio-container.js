@@ -30,7 +30,7 @@ const fictionalRetagSignature='4f534c75916b39a1cc75669b0377c6f6';
 const seekTableExample={total:'9000',points:['0','4096','4096',String(uint64)]};
 const seekTableControl={total:'9000',points:['0','4096','8192',String(uint64)]};
 const seekExampleSignatures=[seekTableExample,seekTableControl,...[808,809].map(n=>({...seekTableControl,frameSamples:[4096,4096,n,0]}))].map(value=>JSON.stringify(value));
-const commentExamples=[[[0,34],[4,8],[1,9],[4,39]],[[0,34],[1,9],[4,39]]].map(x=>JSON.stringify(x));
+const commentExamples=[[[0,34],[4,8],[1,9],[4,39]],[[0,34],[1,9],[4,39]],[[0,34],[4,40]],[[0,34],[4,73],[1,1026]]].map(x=>JSON.stringify(x));
 async function localFlacCommentLayout(file,canceled){
   const head=await flacPrefix(file,8);
   const blocks=[[0,34]];
@@ -59,10 +59,20 @@ function flacCommentReport(capture){
        (i===0?(pair[0]!==0||pair[1]!==34):(pair[0]<1||pair[0]>126))))
     throw Error('Open one native FLAC file or load the fictional example.');
   const positions=blocks.flatMap(([type],i)=>type===4?[i+1]:[]);
+  let end=4,padding=0,comments=0;
+  const offsets=[];
+  for(const [type,size] of blocks){
+    if(type===4){comments+=size;offsets.push(end);}
+    if(type===1)padding+=size;
+    end+=4+size;
+  }
   return ['Metadata blocks walked: '+blocks.length+'.','VORBIS_COMMENT blocks: '+positions.length+'.',
     ...(positions.length?['Metadata block positions: '+positions.join(', ')+'.']:[]),
     positions.length>1?'Finding: more than one VORBIS_COMMENT block. Receiver tag selection may differ.':
       positions.length===1?'One declared block. Tag contents were not validated.':'No declared VORBIS_COMMENT block. Absence is not a format fault.',
+    ...(offsets.length?['Comment header byte offsets (zero-based): '+offsets.join(', ')+'.']:[]),
+    'Comment payload: '+comments+' bytes. Padding payload: '+padding+' bytes.',
+    'First byte after metadata: offset '+end+' (zero-based). No frame presence inferred.',
     'Headers only. No tags or audio frames were read; no tags were changed.'].join('\n');
 }
 async function localSeekTable(file,canceled){
@@ -267,7 +277,9 @@ globalThis.KitPack=[
    zhDesc:'比较两份 FLAC 文件头的内置音频签名，区分未知、相同和不同的声明。不解码音频，不验证完整性。',
    evidence:[flac+'#section-8.2','https://github.com/jmfontaine/copyofa/issues/63','https://github.com/chodeus/BeatsCheck/issues/333'],
    fields:[f('bytes','Stored STREAMINFO MD5 (before)',fictionalSignature,'area'),f('after','Stored STREAMINFO MD5 (after, optional)',zeroSignature,'area')],
-   quickDemos:{retagMatch:{bytes:fictionalRetagSignature,after:fictionalRetagSignature}},
+   quickDemos:{retagMatch:{bytes:fictionalRetagSignature,after:fictionalRetagSignature},
+     changedByte:{bytes:fictionalRetagSignature,after:fictionalRetagSignature.slice(0,-2)+'f7'},
+     unknownDigest:{bytes:fictionalRetagSignature,after:zeroSignature}},
    readFlacStreamInfo:flacStoredSignature,
    holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{bytes:'Before',after:'After'},
    clearExamplePeersWhen:()=>true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
@@ -282,6 +294,13 @@ globalThis.KitPack=[
        lines.push('After stored signature: '+state(b));
        if(a===zeroSignature||b===zeroSignature)lines.push('Not comparable: at least one stored signature is unknown.');
        else lines.push(a===b?'Stored signatures match. This does not verify the decoded samples.':'Stored signatures differ. The header alone does not establish why.');
+       if(a!==zeroSignature&&b!==zeroSignature&&a!==b){
+         const changed=[];
+         for(let i=0;i<16;i++)if(a.slice(2*i,2*i+2)!==b.slice(2*i,2*i+2))changed.push(i);
+         lines.push('Different digest bytes: '+changed.length+' of 16. First difference: byte '+(changed[0]+1)+
+           ' (native FLAC offset '+(26+changed[0])+', zero-based).',
+           'Recheck that header byte against the source. The count does not measure audio differences.');
+       }
      }
      lines.push('Header only. No stored value is reproduced in this report; no audio frames, CRCs or whole-file checksums were checked.');
      return lines.join('\n');
@@ -301,7 +320,7 @@ globalThis.KitPack=[
    zhDesc:'核对原生 FLAC 是否声明多个 VORBIS_COMMENT 注释块，不读取标签值或解码音频；区别于同一块内的多个标签值。',
    evidence:[flac+'#section-8.6','https://github.com/quodlibet/mutagen/issues/692','https://github.com/ffrt-labs/gerson/pull/52'],
    fields:[f('capture','Local FLAC metadata block headers',commentExamples[0],'area')],
-   quickDemos:{flacDouble:{capture:commentExamples[0]},flacSingle:{capture:commentExamples[1]}},
+   quickDemos:{flacDouble:{capture:commentExamples[0]},flacSingle:{capture:commentExamples[1]},beforeTags:{capture:commentExamples[2]},afterTags:{capture:commentExamples[3]}},
    readLocal:localFlacCommentLayout,isFictionalRun({capture}){return commentExamples.includes(capture);},
    run({capture}){return flacCommentReport(capture);},
    expected:flacCommentReport(commentExamples[0])},

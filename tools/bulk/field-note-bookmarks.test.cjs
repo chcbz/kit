@@ -13,6 +13,8 @@ function ownedLandingMessage(href,id){
 }
 
 const cases={
+  "flac-streaminfo-md5-handoff-review": "#signature-difference",
+  "flac-vorbis-comment-block-review": "#metadata-end",
   "flac-seektable-metadata-readback": "#frame-span",
   "flac-seekpoint-order-review": "#last-sample",
   "ical-nominal-duration-dst-readback": "#day-length",
