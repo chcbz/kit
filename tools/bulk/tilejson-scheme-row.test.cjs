@@ -23,5 +23,16 @@ test('uses default XYZ only for an omitted scheme; rejects invalid coordinates a
 test('published fictional case is recognized independent of JSON spacing and property order',()=>{
  const {tilejson,scheme,tiles}=JSON.parse(demo.capture);
  assert.equal(t.isFictionalRun({...demo,capture:JSON.stringify({tiles,tilejson,scheme})}),true);
- assert.equal(t.isFictionalRun({...demo,observed:'3/2/2'}),false);
+ for(const observed of ['3/2/2','3/2/6'])assert.equal(t.isFictionalRun({...demo,observed}),true);
+ assert.equal(t.isFictionalRun({...demo,observed:'3/2/3'}),false);
+});
+
+test('duplicate decision fields are ambiguous even if escaped, equal or shadowed',()=>{
+ for(const [name,extra] of [['scheme','"sch\\u0065me":"xyz"'],['tilejson','"tilejson":"3.0.0"'],['tiles','"tiles":["PRIVATE"]']]){
+  const capture='{'+extra+','+demo.capture.slice(1);
+  for(const action of [()=>t.run({...demo,capture}),()=>t.validateJsonFile('capture',capture)])
+   assert.throws(action,e=>e.message.includes('repeats '+name)&&!e.message.includes('PRIVATE'));
+ }
+ const capture='\uFEFF'+JSON.stringify({...JSON.parse(demo.capture),extra:[{scheme:'xyz'}],note:'"scheme": "xyz" } ] {'});
+ assert.equal(t.run({...demo,capture}),t.expected);
 });

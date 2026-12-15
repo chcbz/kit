@@ -6,6 +6,26 @@ function read(raw){
   if(typeof raw!=='string'||raw.length>120000)throw Error('Use a saved TileJSON response up to 120,000 characters.');
   let obj;
   try{obj=JSON.parse(raw.replace(/^\uFEFF/,''));}catch{throw Error('Paste the saved TileJSON JSON body, not a URL.');}
+  // Grammar is valid. Recover only root member names lost by JSON.parse.
+  const seen=new Set();
+  let depth=0;
+  for(let i=0;i<raw.length;i++){
+    const ch=raw[i];
+    if(ch==='{'||ch==='[')depth++;
+    else if(ch==='}'||ch===']')depth--;
+    else if(ch==='"'){
+      const start=i;
+      for(i++;i<raw.length&&raw[i]!=='"';i++)if(raw[i]==='\\')i++;
+      if(depth!==1)continue;
+      let next=i+1;
+      while(next<raw.length&&/\s/.test(raw[next]))next++;
+      if(raw[next]!==':')continue;
+      const name=JSON.parse(raw.slice(start,i+1));
+      if(!['scheme','tilejson','tiles'].includes(name))continue;
+      if(seen.has(name))throw Error('TileJSON repeats '+name+'. Keep one top-level declaration before comparing tile rows.');
+      seen.add(name);
+    }
+  }
   if(obj?.tilejson!=='3.0.0'||!Array.isArray(obj.tiles)||!obj.tiles.length||!obj.tiles.every(t=>typeof t==='string'&&t.trim()))
     throw Error('Use TileJSON 3.0.0 with at least one advertised tile template.');
   if(Object.hasOwn(obj,'scheme')&&obj.scheme!=='xyz'&&obj.scheme!=='tms')throw Error('The declared scheme must be exactly xyz or tms.');
@@ -19,7 +39,7 @@ function xyz(raw,label){
   return {z,x,y,width};
 }
 const demoRun=({capture,requested,observed})=>{
-  try{const obj=read(capture);return Object.keys(obj).length===3&&obj.scheme===example.scheme&&obj.tiles.length===1&&obj.tiles[0]===example.tiles[0]&&requested.trim()==='3/2/1'&&observed.trim()==='3/2/1';}catch{return false;}
+  try{const obj=read(capture);return Object.keys(obj).length===3&&obj.scheme===example.scheme&&obj.tiles.length===1&&obj.tiles[0]===example.tiles[0]&&requested.trim()==='3/2/1'&&['3/2/1','3/2/2','3/2/6'].includes(observed.trim());}catch{return false;}
 };
 function run({capture,requested,observed}){
   const obj=read(capture),scheme=obj.scheme??'xyz',a=xyz(requested,'Reference tile');
