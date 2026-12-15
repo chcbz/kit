@@ -81,6 +81,7 @@ const proofSample='Page    1 rot:      0\nPage    1 BleedBox: 0.00 0.00 450.00 6
 const ppiHeader='page   num  type   width height color comp bpc  enc interp  object ID x-ppi y-ppi size ratio';
 const qrImageList=ppi=>ppiHeader+'\n--------------------------------------------------------------------------------------------\n   1     0 image    6000  6000  rgb     3   8  image  no         5  0   '+ppi+'   '+ppi+'  513K 0.5%\n';
 const ppiQr500=qrImageList(500),ppiQr600=qrImageList(600);
+const ppiReuse=qrImageList(750)+ppiQr500.split('\n')[2].replace('1     0','2     1')+'\n';
 const phraseProofRows=[
   ['2','Mara Linden','Ma ra Linden'],['2','low-power relay','low power relay'],
   ['5','The label is ready.','The label is ready.'],['8','Signed on 7 April','']
@@ -148,6 +149,7 @@ function effectivePpi(list,target){
   if(lines.shift()?.trim().replace(/\s+/g,' ')!==ppiHeader.replace(/\s+/g,' ')||!/^\s*-{15,}\s*$/.test(lines.shift()??''))
     throw Error('Paste one complete Poppler pdfimages -list result, including the header and divider.');
   let images=0,skipped=0,above=0,prevPage=0,prevNum=-1;
+  const aboveByObject=new Map();
   const findings=[];
   const nat=s=>/^[0-9]{1,9}$/.test(s);
   const ppi=s=>/^[0-9]{1,15}(?:\.[0-9]{1,3})?$/.test(s)?Number(s):/^[+-]?(?:inf(?:inity)?|nan)$/i.test(s)?NaN:null;
@@ -164,7 +166,17 @@ function effectivePpi(list,target){
     if(type!=='image'){skipped++;continue;}
     images++;
     const code=x>0&&y>0?(x<threshold&&y<threshold?'below_both':x<threshold?'below_x':y<threshold?'below_y':x===threshold||y===threshold?'rounded_boundary':''):'unknown_resolution';
-    if(code)findings.push({page,num,code,x,y,width:+w,height:+h});else above++;
+    const key=short||+object===0?null:(+object)+':'+(+col[11]);
+    if(code)findings.push({page,num,code,x,y,width:+w,height:+h,key});
+    else{
+      above++;
+      if(key&&!aboveByObject.has(key))aboveByObject.set(key,{page,num,x,y,width:+w,height:+h});
+    }
+  }
+  // The above-target placement may occur later in the same listing.
+  for(const r of findings){
+    const a=aboveByObject.get(r.key);
+    if(a&&r.code.startsWith('below_')&&a.width===r.width&&a.height===r.height)r.compare=a;
   }
   return {threshold,images,skipped,above,findings};
 }
@@ -182,7 +194,8 @@ function ppiReport({list,target}){
   const shown=v=>v>0?String(v):'unknown';
   return ['Raster image rows: '+d.images+'; above '+d.threshold+' PPI on both displayed axes: '+d.above+'; review: '+d.findings.length+'; masks / stencils skipped: '+d.skipped+'.',
     ...(!d.images?['No ordinary raster rows were listed. That is not a print-readiness finding.']:[]),
-    ...d.findings.slice(0,100).map(({page,num,x,y,code,width,height})=>'Page '+page+', image '+num+': '+shown(x)+' × '+shown(y)+' PPI; '+ppiLabel[code]+'.\n'+printLimits(width,height,d.threshold)),
+    ...d.findings.slice(0,100).map(({page,num,x,y,code,width,height,compare})=>'Page '+page+', image '+num+': '+shown(x)+' × '+shown(y)+' PPI; '+ppiLabel[code]+'.\n'+printLimits(width,height,d.threshold)+
+      (compare?'\nSame image object above target: page '+compare.page+', image '+compare.num+' ('+compare.x+' × '+compare.y+' PPI). Check the placement size.':'')),
     ...(d.findings.length>100?['Showing the first 100 findings; CSV contains all flagged rows.']:[]),
     'Uses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'
   ].join('\n');
@@ -434,8 +447,8 @@ globalThis.KitPack=[
    desc:'Read a saved Poppler image listing to find raster placements below a print PPI target on either axis. Separate rounded boundary values and skip transparency masks without opening the PDF.',
    zhDesc:'本地核对 Poppler 输出，找出任一轴低于印刷 PPI 门槛的栅格图位置；区分舍入边界和透明蒙版，不打开或上传 PDF。',
    evidence:['https://manpages.debian.org/bookworm/poppler-utils/pdfimages.1.en.html','https://github.com/Pascold/QRCode-WebApp/discussions/1#discussioncomment-20171278','https://github.com/storytold/designcraft/issues/1268'],
-   fields:[f('list','One complete pdfimages -list result',ppiQr500,'area'),f('target','Minimum required PPI','600','number')],ppiQr600,
-   isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600].some(s=>norm(list)===norm(s));},
+   fields:[f('list','One complete pdfimages -list result',ppiQr500,'area'),f('target','Minimum required PPI','600','number')],ppiQr600,ppiReuse,
+   isFictionalRun({list}){const norm=s=>String(s??'').trim().replace(/\s+/g,' ');return [ppiQr500,ppiQr600,ppiReuse].some(s=>norm(list)===norm(s));},
    run:ppiReport,
    reviewCsv({list,target}){return 'physical_page,poppler_image_number,issue_code\r\n'+effectivePpi(list,target).findings.map(r=>[r.page,r.num,r.code].join(',')+'\r\n').join('');},
    expected:'Raster image rows: 1; above 600 PPI on both displayed axes: 0; review: 1; masks / stencils skipped: 0.\nPage 1, image 0: 500 × 500 PPI; both displayed axes below target.\nFull raster limits at 600 PPI: 10 × 10 in (254 × 254 mm).\nUses Poppler displayed values; does not open a PDF, inspect vector content, certify print quality or test a scan.'},

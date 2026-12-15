@@ -20,6 +20,13 @@ assert.throws(()=>run(fixture,'0'),/Minimum PPI/);
 assert.throws(()=>run(head+'\nnot a listing'),/line 3/);
 assert.throws(()=>run([head,row(0,'image',1,1),row(0,'image',1,1)].join('\n')),/line 4/);
 assert.equal(t.reviewCsv({list:mix,target:'600'}),'physical_page,poppler_image_number,issue_code\r\n1,0,below_x\r\n1,2,below_y\r\n1,3,unknown_resolution\r\n');
+assert.match(run(t.ppiReuse),/Page 2, image 1: 500 × 500[\s\S]*Same image object above target: page 1, image 0 \(750 × 750 PPI\)/);
+assert.equal(t.isFictionalRun({list:t.ppiReuse}),true);
+assert.equal(t.reviewCsv({list:t.ppiReuse,target:'600'}),'physical_page,poppler_image_number,issue_code\r\n2,1,below_both\r\n');
+const pair=(first='8 0',second='8 0',type='image',low=500)=>run([head,row(0,'image',low,800,first),row(1,type,800,800,second)].join('\n'));
+assert.match(pair(),/Same image object above target: page 1, image 1/);
+for(const args of [['8 0','8 1'],['8 0','9 0'],['[inline]','[inline]'],['[none]','[none]'],['0 0','0 0'],['8 0','8 0','smask'],['8 0','8 0','image',600],['8 0','8 0','image',0]])
+  assert.doesNotMatch(pair(...args),/Same image object/);
 if(!process.argv[2]){console.log('Poppler PPI listing unit checks passed.');process.exit(0);}
 const {chromium}=require(process.argv[2]),site='https://kit.chcbz.net',relay='https://metrics.chcbz.net';
 const url=site+'/tools/pdfimages-effective-ppi-review/';
