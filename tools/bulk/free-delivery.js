@@ -20,11 +20,13 @@ async function readEpisodeArt(file,canceled=()=>false){
     need(d.getUint32(0)===13&&d.getUint32(4)===0x49484452,'PNG must start with a 13-byte IHDR.');
     const width=d.getUint32(8),height=d.getUint32(12),type=ihdr[17];
     need(width&&height&&width<=2147483647&&height<=2147483647&&[0,2,3,4,6].includes(type),'Invalid dimensions or color type in PNG IHDR.');
-    let alpha=type===4||type===6?'channel':'none',at=33;
+    let alpha=type===4||type===6?'channel':'none',at=33,control=false;
     for(let i=0;i<128;i++){
       const chunk=new DataView((await read(at,8)).buffer),length=chunk.getUint32(0),tag=chunk.getUint32(4);
       need(length<=2147483647&&at+12+length<=file.size,'PNG chunk length crosses the file boundary.');
-      if(tag===0x49444154)return JSON.stringify({format:'PNG',width,height,alpha});
+      // The two downloadable controls carry a private empty kiTt chunk before IDAT.
+      if(tag===0x6b695474&&at===33&&length===0&&width===1400&&height===1400)control=true;
+      if(tag===0x49444154)return JSON.stringify({format:'PNG',width,height,alpha,...(control?{control:true}:{})});
       need(tag!==0x49454e44,'PNG ended before image data.');
       if(tag===0x74524e53&&alpha==='none')alpha='transparency-tag';
       at+=12+length;
@@ -329,6 +331,7 @@ globalThis.KitPack=[
     evidence:[appleEpisodeArt,'https://github.com/WP-for-Church/Sermon-Manager/issues/275','https://github.com/mattytap/Mattytap-Sermons/issues/72'],
     fields:[field('capture','Local artwork header readback',JSON.stringify(artworkSample),'area')],
     offlineInvalidFile:'episode-art-file',readLocal:readEpisodeArt,run:episodeArtReport,
+    isFictionalRun({capture}){try{return JSON.parse(capture)?.control===true;}catch{return false;}},
     expected:'Artwork header: PNG; 825 × 510 px.\nArtwork is not square.\nAt least one edge is below 1400 px.\nHeader check only. Does not decode pixels, inspect color profiles, fetch the RSS URL, or certify acceptance.'},
   {id:'podcast-opml-feed-url-preflight',title:'Podcast OPML feed URL preflight',zh:'播客 OPML 订阅网址导入预检',
     desc:'Open an OPML export locally and locate feed outlines with missing, blank or unusable xmlUrl values by nested outline position. Folders are not feeds. No feed is contacted.',
