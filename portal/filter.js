@@ -217,6 +217,22 @@
   (/\b(?:ttf|truetype|loca|glyf)\b/.test(q)&&/\bglyph (?:offsets?|byte range|length)\b|字形(?:偏移|字节范围|长度)/.test(q))||
   (/\b(?:zero byte|empty) glyph\b|零字节字形|空字形/.test(q)&&/\b(?:advance|width)\b|宽度/.test(q)));
  function taskPath(q){
+  if(q.length<=200){
+   if(/\b(?:otio|opentimelineio)\b/.test(q)&&
+      /\b(?:available range|source range|handles?|exclusive end|inclusive end)\b|镜头余量|素材范围|剪辑范围|不包含结束帧/.test(q)&&
+      !/\b(?:xml|transitions?|retime|convert timeline)\b|转场|变速/.test(q))
+    return 'tools/shot-handle-pull';
+   if(/\b(?:ttf|truetype)\b/.test(q)&&/\b(?:glyph id|cmap|glyph index)\b|字形编号|字形索引/.test(q)&&
+      !/\b(?:woff2?|cff2?|svg|variation selector)\b/.test(q))
+    return 'tools/opentype-loca-glyph-byte-span-review';
+   if(/\bjson\b/.test(q)&&/\b(?:duplicate|repeated) (?:keys?|members?|names?)\b|重复(?:成员|键|字段)/.test(q)&&
+      /\b(?:pretty ?print|formatting|formatter|jq)\b|格式化|美化/.test(q))
+    return 'tools/json-i-json-duplicate-member-review';
+   if(/\b(?:wav|wave)\b/.test(q)&&/\b(?:fmt chunk|short fmt|truncated data|data chunk size|riff padding)\b|格式块太短|数据截断|缺少填充/.test(q))
+    return 'tools/wav-riff-data-extent-review';
+   if(/\b(?:opus|opushead)\b/.test(q)&&/\b(?:granule|pre ?skip)\b|颗粒位置|粒度位置|预跳过采样/.test(q))
+    return 'tools/ogg-opus-granule-position-readback';
+  }
   if(bomPlacement(q))return 'tools/pcb-bom-placement-designator-check';
   if(glyphSpan(q))return 'tools/opentype-loca-glyph-byte-span-review';
   if(q.length<=200&&/\bwoff2\b/.test(q)&&
