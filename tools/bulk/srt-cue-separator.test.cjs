@@ -37,3 +37,13 @@ test('unsupported-only input and oversize input are rejected; display limit does
   assert.match(tool.run({srt}),/Showing 80 findings/);
   assert.equal(tool.reviewCsv({srt}).trimEnd().split('\r\n').length,91);
 });
+test('mixed punctuation excludes a range, preserves CSV contract and identifies first physical line',()=>{
+  const x=tool.quickDemos.frenchPeriod;
+  assert.equal(x.srt.replace('04.000','04,000'),tool.quickDemos.frenchClean.srt);
+  assert.equal(tool.isFictionalRun(x),true);
+  assert.match(tool.run(x),/Numbered timing pairs: 1.[\s\S]*first at line 6/);
+  assert.equal(tool.reviewCsv(x),header+'5,6,unsupported_timing\r\n');
+  assert.throws(()=>tool.run({srt:x.srt.replaceAll(',','.')}),/milliseconds: 2 \(first at line 2\)/);
+  assert.doesNotMatch(tool.run({srt:x.srt.replace('04.000','64.000')}),/first at line/);
+  assert.doesNotMatch(tool.run(tool.quickDemos.frenchClean),/first at line/);
+});

@@ -13,6 +13,7 @@ const japaneseCues=[
 const japaneseBroken=japaneseCues.join('\n'),japaneseClean=japaneseCues.join('\n\n');
 const frenchCues=['1\n00:00:01,000 --> 00:00:02,500\nBonjour.','2\n00:00:03,000 --> 00:00:04,000\nÀ bientôt.'];
 const frenchBroken=frenchCues.join('\n'),frenchClean=frenchCues.join('\n\n');
+const frenchPeriod=frenchClean.replace('04,000','04.000');
 const frenchSpaces=frenchCues.join('\n \t\n');
 const normalize=s=>String(s??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
 const countLine=/^[ \t]*[0-9]+[ \t]*$/;
@@ -29,7 +30,7 @@ function fileCheck(text){
 }
 function inspect(text){
   fileCheck(text);
-  const lines=normalize(text).split('\n'),findings=[];
+  const lines=normalize(text).split('\n'),findings=[],periods=[];
   let candidates=0,sameBlock=false,strictBlock=false;
   for(let i=0;i<lines.length;i++){
     const line=lines[i],numbered=i>0&&countLine.test(lines[i-1]);
@@ -41,11 +42,13 @@ function inspect(text){
       else if(strictBlock&&i>1&&blank.test(lines[i-2]))findings.push([i,i+1,'whitespace_only_separator']);
       sameBlock=strictBlock=true;
     }else if(/^[ \t]*[0-9]{1,3}:[0-9]{2}:[0-9]{2}[,.]/.test(line)||(numbered&&line.includes('-->'))){
+      if(numbered&&line.includes('.')&&timing.test(line.replaceAll('.',',')))periods.push(i+1);
       findings.push([numbered?i:'',i+1,'unsupported_timing']);
     }
   }
-  if(!candidates)throw Error('No basic numbered SRT cue was recognized. Check UTF-8, cue numbers and comma-millisecond timing lines.');
-  return {candidates,findings};
+  const hint=periods.length?'Numbered ranges with a period before milliseconds: '+periods.length+' (first at line '+periods[0]+'). Not counted as basic pairs. Check for a comma at the timestamp, not in dialogue.':'';
+  if(!candidates)throw Error('No basic numbered SRT cue was recognized. '+(hint||'Check UTF-8, cue numbers and comma-millisecond timing lines.'));
+  return {candidates,findings,hint};
 }
 const caveat='Review candidate boundaries against the source. No captions were changed; this is not full SRT validation or a playback test.';
 globalThis.KitPack=[{
@@ -55,15 +58,16 @@ globalThis.KitPack=[{
   zhDesc:'本地打开 UTF-8 SRT，定位可能遗漏的字幕块空行。按原文行号复核，可导出不含对白的报告。',
   evidence:['https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml','https://github.com/BasedHardware/omi/issues/21205','https://github.com/yama6a/subtitle-toolbox-php/issues/389','https://github.com/OpenMontageInc/OpenMontage/pull/712','https://github.com/rodrigopolo/srtsync/pull/1'],
   fields:[['srt','Original UTF-8 SRT text',broken,'area']],cleanFixture:clean,
-  quickDemos:{japaneseBroken:{srt:japaneseBroken},japaneseClean:{srt:japaneseClean},frenchBroken:{srt:frenchBroken},frenchClean:{srt:frenchClean},frenchSpaces:{srt:frenchSpaces}},
+  quickDemos:{frenchPeriod:{srt:frenchPeriod},japaneseBroken:{srt:japaneseBroken},japaneseClean:{srt:japaneseClean},frenchBroken:{srt:frenchBroken},frenchClean:{srt:frenchClean},frenchSpaces:{srt:frenchSpaces}},
   validateTextFile:fileCheck,
-  isFictionalRun({srt}){return [broken,clean,japaneseBroken,japaneseClean,frenchBroken,frenchClean,frenchSpaces].includes(normalize(srt).trim());},
+  isFictionalRun({srt}){return [broken,clean,japaneseBroken,japaneseClean,frenchBroken,frenchClean,frenchSpaces,frenchPeriod].includes(normalize(srt).trim());},
   run({srt}){
-    const {candidates,findings}=inspect(srt);
+    const {candidates,findings,hint}=inspect(srt);
     const missing=findings.filter(row=>row[2]==='missing_blank_separator').length;
     const spaces=findings.filter(row=>row[2]==='whitespace_only_separator').length;
     return ['Numbered timing pairs: '+candidates+'.',
       'Possible missing separators: '+missing+'. Other timing lines to review: '+(findings.length-missing-spaces)+'.',
+      ...(hint?[hint]:[]),
       ...(spaces?['Space/tab-only separators to review: '+spaces+'.']:[]),
       ...findings.slice(0,80).map(([number,line,issue])=>(number?'Number line '+number+'; timing line ':'Timing line ')+line+': '+labels[issue]+'.'),
       ...(findings.length>80?['Showing 80 findings. Download the CSV for all positions.']:[]),caveat].join('\n');

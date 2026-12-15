@@ -684,7 +684,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/webp-riff-padding-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-operation-parameter-override-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-response-code-precedence-review/':'2026-12-15',
-  'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/srt-missing-cue-separator-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/print-spot-plate-name-readback/':'2026-12-06',
   'https://kit.chcbz.net/collections/print/font-and-spot-plate-handoff.html':'2026-12-08',
   'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/':'2026-12-13',

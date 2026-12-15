@@ -47,7 +47,7 @@
     <p>Basic SubRip has a cue number, a range such as <code>00:00:00,000 --&gt; 00:00:02,000</code>, subtitle text and a blank line between blocks. Check the block named in the error. In the fixture below, milliseconds use a period instead of a comma. Re-export from the editor rather than replacing punctuation throughout the file.</p>
     <p><a href="utf8/?example=bad-timecode#convert-title">Try the invalid-timecode sample</a>. It decodes as UTF-8, but fails the SubRip check in block 1.</p>
     <h3 id="srt-clock-range">Why does an SRT timestamp with 60 minutes or seconds fail?</h3>
-    <p>In a numbered SubRip block, the minute and second fields each run from <strong>00 to 59</strong>. The timestamp is a position on the timeline, not a duration in total minutes. For example, one hour is <code>01:00:00,000</code>. A period before the milliseconds is also rejected by this strict SRT check.</p>
+    <p>In a numbered SubRip block, the minute and second fields each run from <strong>00 to 59</strong>. The timestamp is a position on the timeline, not a duration in total minutes. For example, one hour is <code>01:00:00,000</code>. A period before the milliseconds is also rejected by this strict SRT check. <a href="/tools/srt-missing-cue-separator-review/#srt-period">Compare a period with a comma on line 6</a> to see why zero missing separators can still leave a cue unchecked.</p>
     <p>Paste this fictional block into <a href="./">Caption Preflight</a>. The file is readable, but line 2 has two different clock errors.</p>
     <pre style="overflow-x:auto"><code>1
 00:60:00,000 --&gt; 01:00:60,000
