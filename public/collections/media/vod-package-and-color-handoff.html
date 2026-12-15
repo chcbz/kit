@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Check a VOD media playlist and video color tags separately | Kit</title>
-<meta name="description" content="Two offline delivery checks for finished video: compare HLS EXTINF with target duration, then use FFprobe to read the declared video color tags.">
+<meta name="description" content="Check HLS playlist duration, video color tags, audio track order and timing with FFprobe examples. Compare stream start, end and duration without uploading video.">
 <!-- Kit guide share -->
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Kit">
@@ -38,7 +38,14 @@
   <p><a href="/tools/hls-implicit-byte-range-review/#example">Try the HLS byte-range example</a>. The first range declares 100 bytes at offset zero. The next range omits its offset and uses the same URI, so it starts at byte 100. The third also omits its offset but switches URI, so it remains unresolved. The tool only compares literal URI text; it never requests the resource or includes its URI in the report. Check initialization maps, HTTP range support and playback separately.</p>
   <h2 id="audio-endpoints">4. For a final MP4, compare the selected sound with picture</h2>
   <p><a href="/tools/ffprobe-av-endpoint-review/#example">Try the audio/video endpoint example</a>. Audio 1 starts 20 ms later and finishes 140 ms earlier than picture. Audio 2 is incomplete because its reported duration is absent. The same 40 ms threshold is applied to each endpoint. A pass only means the reported edges are close enough; it tells you nothing about lip sync in the middle of the edit.</p>
+  <h3>Same duration, different start: read the stream timestamps</h3>
+  <p>Run this on one file. Use the absolute <code>index</code> values in the report. Skip a video stream marked <code>attached_pic: 1</code>: a cover image is not the moving picture.</p>
+  <p><code>ffprobe -v error -show_entries stream=index,<wbr>codec_type,<wbr>start_time,<wbr>duration:<wbr>stream_disposition=attached_pic -of json "export.mp4"</code></p>
+  <p>Subtract picture time from audio time. If picture spans 0.000 to 30.000 seconds and audio spans 0.060 to 30.060, both durations are 30 seconds. The start and end differences are both +60 ms. If audio instead spans 0.000 to 29.940, the differences are 0 and −60 ms. A single duration comparison misses the first case.</p>
+  <p><a href="/tools/ffprobe-av-endpoint-review/#duration-gap">Try both timelines and the ±40 ms control</a>. The control starts 40 ms early and finishes 40 ms late. Both endpoints meet the inclusive limit, even though the audio lasts 80 ms longer. Do not substitute the container duration for a missing stream duration.</p>
   <h3 id="audio-order">Compare audio track order and channel counts separately</h3>
+  <p><code>ffprobe -v error -select_streams a -show_entries stream=index,<wbr>channels:<wbr>stream_tags=language -of json "export.mp4"</code></p>
+  <p>Use the audio-only JSON for this comparison, not the timing report above. Stream indices 1, 3 and 5 can be the first, second and third audio tracks. <a href="/tools/ffprobe-audio-order-handoff/#track-map">Compare a reversed export with two same-language mixes</a>. A repeated language and channel count is not enough to tell commentary from the main mix.</p>
   <p><a href="/tools/ffprobe-audio-order-handoff/#example">Open the fictional three-track plan</a>: English six channels, Spanish stereo, French stereo. Keep the plan fixed. Open the <a href="/tools/ffprobe-audio-order-handoff/fictional-missing-audio.ffprobe.json" download>two-track FFprobe readback</a>. Spanish was omitted from this synthetic export, so French moved into slot 2 and slot 3 is empty. The two positions flagged describe one omission in this exercise, not two independently missing languages.</p>
   <p>Open the <a href="/tools/ffprobe-audio-order-handoff/fictional-corrected-audio.ffprobe.json" download>corrected three-track readback</a> and rerun: the stream inventory now matches. The audio CSV reports positions, any absolute stream index and a fixed issue code. This checks declared tags and channel counts, not which track a player selects, the actual spoken language, channel routing, or whether the tracks are silent.</p>
   <h3 id="youtube-chapter-readiness">Check the last description chapter against the actual video end</h3>

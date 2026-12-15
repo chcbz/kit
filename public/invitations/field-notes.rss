@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Both tracks last 30 seconds. Why is the audio still 60 ms late?</title>
+      <link>https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html#audio-endpoints</link>
+      <guid>https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html#audio-endpoints</guid>
+      <pubDate>Tue, 15 Dec 2026 10:19:09 GMT</pubDate>
+      <category>Video delivery</category>
+      <description>Compare the stream starts before comparing durations. Try the two fictional FFprobe examples: a late start moves both endpoints, while a short tail moves only the end. Then test a third case where an 80 ms duration difference still satisfies a 40 ms limit at each end. The guide includes the commands for checking a local export and separating the main mix from alternate audio.</description>
+    </item>
+    <item>
       <title>A blank PDF extract can still contain a character</title>
       <link>https://kit.chcbz.net/tools/pdf-extracted-snippet-spacing-review/#blank-extraction</link>
       <guid>https://kit.chcbz.net/tools/pdf-extracted-snippet-spacing-review/#blank-extraction</guid>
