@@ -863,6 +863,29 @@ const ifcTool={id:'ifc-revision-globalid-inventory-review',title:'IFC revision G
   expected:ifcReport(compareIfcInventories({before:ifcBefore,after:ifcAfter}))};
 const edgeAfter='reference,row_key\n400,b\n" kept ",c\n001,a\n,d';
 const edgeControl='reference,row_key\n"400 ",b\n" kept ",c\n" 001",a\n"  ",d';
+const edgeTrial=(prefix,replacement)=>({
+  before:'row_key,reference\nx,"'+prefix+'A"',after:'row_key,reference\nx,'+replacement,
+  key:'row_key',valueColumn:'reference',delimiter:'comma'
+});
+const edgeTrials={mixedEdit:edgeTrial(' ','B'),trimOnly:edgeTrial(' ','A'),noBreak:edgeTrial('\u00a0','A')};
+function edgeDetail(x,y,prev,next){
+  // Diagnose these characters only at the edges. Do not normalize IDs or join keys.
+  const parts=s=>{
+    const space=c=>c===' '||c==='\t'||c==='\u00a0'||c==='\u202f';
+    let start=0,end=s.length;
+    while(start<end&&space(s[start]))start++;
+    while(end>start&&space(s[end-1]))end--;
+    return {core:s.slice(start,end),edge:s.slice(0,start)+s.slice(end)};
+  };
+  const a=parts(x),b=parts(y);
+  if(a.core===b.core){
+    const both=a.edge+b.edge;
+    const codes=[['\u00a0','U+00A0'],['\u202f','U+202F']].filter(([ch])=>both.includes(ch)).map(([,code])=>code);
+    return 'Nonbreaking space at an edge ('+codes.join(', ')+'). The text matches only after also ignoring these spaces.';
+  }
+  if(prev.head!==next.head||prev.tail!==next.tail)return 'Edge spacing and the remaining text both changed.';
+  return '';
+}
 const edgeIssues={...identifierIssues,edge_removed:'Only leading or trailing spaces/tabs removed',
   whitespace_only_cleared:'Spaces/tabs-only field became empty',edge_changed:'Only edge spaces/tabs changed, not a pure trim',
   other_value_changed:'Other text change; not an edge-only change'};
@@ -885,7 +908,7 @@ function edgeRoundtrip(input){
     const issue=prev.core!==next.core?'other_value_changed':!prev.core&&y===''?'whitespace_only_cleared':
       prev.head.endsWith(next.head)&&prev.tail.startsWith(next.tail)?'edge_removed':'edge_changed';
     if(issue!=='other_value_changed')edgeChanges++;
-    findings.push({a,b,issue});
+    findings.push({a,b,issue,detail:issue==='other_value_changed'&&findings.length<50?edgeDetail(x,y,prev,next):''});
   }
   return {paired,unchanged,edgeChanges,findings};
 }
@@ -894,7 +917,7 @@ function edgeReport(input){
   const at=(side,r)=>side+' record '+r.record+' (line '+r.start+(r.start===r.end?'':'–'+r.end)+')';
   return ['Exact unique key pairs: '+paired+'; unchanged selected fields: '+unchanged+'.',
     'Edge-only changes: '+edgeChanges+'; all findings: '+findings.length+'.',
-    ...findings.slice(0,50).map(({issue,a,b})=>[edgeIssues[issue],...(a?[at('before',a)]:[]),...(b?[at('after',b)]:[])].join(' · ')),
+    ...findings.slice(0,50).map(({issue,a,b,detail})=>[edgeIssues[issue],...(detail?[detail]:[]),...(a?[at('before',a)]:[]),...(b?[at('after',b)]:[])].join(' · ')),
     ...(findings.length>50?['First 50 shown. Download all finding positions.']:[]),edgeNote].join('\n');
 }
 const negativeBefore='row_key,amount,note\na,-5.20,"worksheet\ncheck"\nb,"-1,240.20",grouped\nc,unavailable,not numeric\nd,"\'-3.30",already prefixed';
@@ -2876,8 +2899,9 @@ globalThis.KitPack=[
      f('key','Exact heading of the separate stable key','row_key'),f('valueColumn','Exact heading of the field to check','reference'),f('delimiter','Field separator','comma')],
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    holdFailedFileInputs:true,discardPriorOnFile:true,
-   isFictionalRun:({before,after})=>csvSampleMatch(before,edgeBefore)||csvSampleMatch(after,edgeAfter,edgeControl),
-   repairedFixture:edgeControl,quickDemos:{fixed:{before:edgeBefore,after:edgeControl,key:'row_key',valueColumn:'reference',delimiter:'comma'}},
+   isFictionalRun:({before,after})=>csvSampleMatch(before,edgeBefore)||csvSampleMatch(after,edgeAfter,edgeControl)||
+     Object.values(edgeTrials).some(pair=>csvSampleMatch(before,pair.before)&&csvSampleMatch(after,pair.after)),
+   repairedFixture:edgeControl,quickDemos:{...edgeTrials,fixed:{before:edgeBefore,after:edgeControl,key:'row_key',valueColumn:'reference',delimiter:'comma'}},
    run:edgeReport,
    reviewCsv(input){
      const columns=row=>row?[row.record,row.start,row.end]:['','',''];
