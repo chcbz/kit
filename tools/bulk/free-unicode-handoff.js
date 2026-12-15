@@ -250,9 +250,18 @@ globalThis.KitPack=[
  {id:'unicode-normalized-concatenation-seam',title:'Unicode normalization concatenation seam check',zh:'Unicode 规范化拼接接缝核对',
   desc:'Compare normalizing each fragment before joining with normalizing the complete joined text. Shows where normalization crosses the join boundary, without rewriting a file.',zhDesc:'比较逐段规范化后拼接与拼接后统一规范化，揭示跨边界合成或重新排序；不改写文件。',evidence:[norm+'#Concatenation'],
   fields:[f('left','Left text fragment','Cafe'),f('right','Right text fragment','\u0301 noir'),f('form','Normalization form','NFC')],
+  quickDemos:{"reorder": {"left": "a\u0315", "right": "\u0300", "form": "NFD"}, "stable": {"left": "Caf\u00e9", "right": " noir", "form": "NFC"}},
+  isFictionalRun(input){return Object.values(this.quickDemos).some(d=>Object.entries(d).every(([k,v])=>input[k]===v));},
   run({left,right,form}){const n=mode(form),a=plain(left,'left fragment'),b=plain(right,'right fragment',true),split=a.normalize(n)+b.normalize(n),joined=(a+b).normalize(n);
-   return 'Separate-then-join equals join-then-normalize: '+(split===joined?'yes':'no')+'.\nSeparate: '+preview(split)+'\nTogether: '+preview(joined);},
-  expected:'Separate-then-join equals join-then-normalize: no.\nSeparate: "Café noir"\nTogether: "Café noir"'},
+   let difference='';
+   if(split!==joined){
+    const x=Array.from(split),y=Array.from(joined);
+    let i=0;while(x[i]===y[i])i++;
+    const show=v=>v===undefined?'end':'U+'+v.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+    difference='\nFirst difference at code point '+(i+1)+' (1-based): '+show(x[i])+' vs '+show(y[i])+'.';
+   }
+   return 'Separate-then-join equals join-then-normalize: '+(split===joined?'yes':'no')+'.\nSeparate: '+preview(split)+'\nTogether: '+preview(joined)+difference;},
+  expected:'Separate-then-join equals join-then-normalize: no.\nSeparate: "Café noir"\nTogether: "Café noir"\nFirst difference at code point 4 (1-based): U+0065 vs U+00E9.'},
  {id:'unicode-grapheme-selection-boundary-review',title:'Grapheme-safe selection boundary review',zh:'字素簇选区端点核对',
   desc:'Check whether two browser UTF-16 selection offsets split grapheme clusters. Expand outward to full clusters and preview the resulting selection. Uses the browser’s Unicode segmentation.',zhDesc:'核对两个浏览器 UTF-16 选区端点是否拆开字素簇，向外对齐后展示选区。分段采用当前浏览器的 Unicode 版本。',evidence:[grapheme+'#Grapheme_Cluster_Boundaries'],
   fields:[f('data','Text to select within','A👍🏽B'),f('start','Start UTF-16 offset','2'),f('end','End UTF-16 offset','4')],

@@ -211,6 +211,8 @@ globalThis.KitPack=[
  {id:'toml-single-line-string-escape-readback',title:'TOML single-line string escape readback',zh:'TOML 单行字符串转义回读',
   desc:'Decode one quoted TOML basic or literal single-line string. Shows how a backslash differs between quote styles and verifies Unicode escapes. Does not process multiline syntax.',zhDesc:'解码一个 TOML 单行 basic 或 literal 字符串，对照两种引号中的反斜杠含义并核对 Unicode 转义。不处理多行语法。',evidence:[t+'#string'],
   fields:[f('literal','One single-line quoted TOML token','"Caf\\u00E9\\\\logs"')],
+  quickDemos:{"literal": {"literal": "'part\\q'"}, "invalid": {"literal": "\"part\\q\""}, "escaped": {"literal": "\"part\\\\q\""}},
+  isFictionalRun(input){return Object.values(this.quickDemos).some(d=>Object.entries(d).every(([k,v])=>input[k]===v));},
   run({literal}){const s=raw(literal,'quoted string',10000).trim(),d=s[0],body=s.slice(1,-1);
    if(s.length<2||!['"',"'"].includes(d)||s.at(-1)!==d||/[\x00-\x08\x0A-\x1F\x7F]/.test(body))throw Error('Use one complete TOML single-line quoted string.');
    let decoded='';

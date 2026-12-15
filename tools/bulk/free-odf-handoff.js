@@ -82,6 +82,8 @@ globalThis.KitPack=[
  {id:'odf-encrypted-entry-size-metadata-review',title:'ODF encrypted entry size metadata review',zh:'ODF 加密成员存储方法与尺寸元数据核对',
   desc:'Audit already observed ODF encryption metadata: original plaintext length in manifest:size and ciphertext length in the ZIP size fields for a stored encrypted member. Does not handle passwords, decrypt, or verify integrity.',zhDesc:'核对已观测的 ODF 加密元数据：manifest:size 记原明文长度，ZIP 存储成员尺寸记密文字节。没有口令、解密或完整性校验。',evidence:[pkg+'#a_3_4_Encryption',pkg+'#attribute-manifest_size'],
   fields:[f('entry','Extracted fields as JSON: method, manifestSize, zipStored, zipOriginal, ciphertext','{"method":8,"manifestSize":1250,"zipStored":560,"zipOriginal":1250,"ciphertext":560}','area')],
+  quickDemos:{"stored": {"entry": "{\"method\":0,\"manifestSize\":900,\"zipStored\":40,\"zipOriginal\":40,\"ciphertext\":40}"}, "different": {"entry": "{\"method\":0,\"manifestSize\":901,\"zipStored\":40,\"zipOriginal\":40,\"ciphertext\":40}"}, "wrong": {"entry": "{\"method\":0,\"manifestSize\":900,\"zipStored\":40,\"zipOriginal\":900,\"ciphertext\":40}"}},
+  isFictionalRun(input){return Object.values(this.quickDemos).some(d=>Object.entries(d).every(([k,v])=>input[k]===v));},
   run({entry}){const a=json(entry,'encrypted entry metadata'),z=x=>uint(x,Number.MAX_SAFE_INTEGER),out=[];
    if(!obj(a)||!uint(a.method,65535)||!z(a.zipStored)||!z(a.zipOriginal)||!z(a.ciphertext)||a.manifestSize!==null&&!z(a.manifestSize))throw Error('Provide method, ZIP size fields, observed ciphertext length, and a manifest size or null.');
    if(a.method!==0)out.push('Encrypted ZIP member must be marked STORED (method 0).');
