@@ -28,3 +28,23 @@ test('reject malformed point, invalid bounds and ambiguous sources',()=>{
  for(const bad of ['1,2,3', '185,0,0,0','0,1,0,0','1,0,3,4&limit=2'])assert.throws(()=>tool.run({bbox:bad}));
  assert.throws(()=>tool.run({geojson:'{}',bbox}),/not both/);
 });
+test('STAC 3D: preserve the Z range in each window, not as longitude',()=>{
+ const input=tool.quickDemos.bboxHeight;
+ assert(tool.isFictionalRun(input));
+ assert(tool.isFictionalRun(tool.quickDemos.bboxAbove));
+ const pair=['177,-20,40,180,-16,1250','-180,-20,40,-178,-16,1250'];
+ assert.deepEqual(paths(input),pair);
+ assert.deepEqual(paths({geojson:tool.bboxSamples.height}),pair);
+ assert.match(tool.run(input),/Horizontal bbox: \[177,-20,-178,-16\]/);
+ assert.deepEqual(paths({bbox:'0,1,-420,2,3,8.84886e3'}),['0,1,-420,2,3,8848.86']);
+ assert.deepEqual(paths({bbox:'180,0,0,-178,1,0'}),['-180,0,0,-178,1,0']);
+ for(const point of ['-179,-18,40','180,-16,1250','-180,-20,800'])
+   assert.match(tool.run({...input,point}),/inside or on/);
+ assert.match(tool.run(tool.quickDemos.bboxAbove),/above the maximum/);
+ assert.match(tool.run({...input,point:'-179,-18,39.999999999'}),/below the minimum/);
+ assert.doesNotMatch(tool.run({...input,point:'0,-18,50'}),/inside or on|Horizontal position fits/);
+ assert.throws(()=>tool.run({...input,point:'0,0'}),/3D point/);
+ assert.throws(()=>tool.run({bbox:'0,0,1,1',point:'0,0,1'}),/2 comma-separated/);
+ for(const bbox of ['0,1,5,2,3,4','0,1,0,2,3,1e12','0,1,0,2,3,1e-10','0,1,0,2,3'])
+   assert.throws(()=>tool.run({bbox}));
+});

@@ -61,6 +61,12 @@ const cases = [
           const paths=()=>page.locator('#tool-output').inputValue().then(text=>text.split('\n').filter(s=>s.startsWith('/search?bbox=')));
           assert.deepEqual(await paths(),['/search?bbox=177,-20,180,-16','/search?bbox=-180,-20,-178,-16']);
           assert.equal(await page.evaluate(()=>window.demoRuns),0);
+          const threePaths=['/search?bbox=177,-20,40,180,-16,1250','/search?bbox=-180,-20,40,-178,-16,1250'];
+          await page.locator('[data-kit-demo="bboxHeight"]').press('Enter');
+          assert.deepEqual(await paths(),threePaths);
+          await page.locator('[data-kit-demo="bboxAbove"]').press('Enter');
+          assert.match(await page.inputValue('#tool-output'),/above the maximum/);
+          assert.equal(await page.evaluate(()=>window.demoRuns),0);
           await page.click('#tool-clear-example');
           await page.locator('#f-bbox').fill('[177,-20,-178,-16]');
           for (const [point, inside] of cases) {
@@ -99,7 +105,7 @@ const cases = [
             [tiny.replace('1e-7','1e-10'),/9 fractional digits/],
             [geo.replace(',"bbox":[177,-20,-178,-16]',''),/No top-level bbox/],
             [geo.replace(',"bbox":[177',' ,"b\\u0062ox":[177,-20,-178,-16],"bbox":[177'),/appears more than once/],
-            [geo.replace('[177,-20,-178,-16]','[177,-20,0,-178,-16,20]'),/four|4 comma-separated/],
+            [geo.replace('[177,-20,-178,-16]','[177,-20,21,-178,-16,20]'),/Minimum elevation/],
             [geo.replace('[177,-20,-178,-16]','[177.00000000001,-20,-178,-16]'),/9 fractional digits/],
           ]){
             await open(text);
@@ -128,6 +134,11 @@ const cases = [
             await page.locator('#tool-run').press('Enter');
             assert.match(await output.inputValue(),match);
           }
+          await page.fill('#f-point','');
+          await open(fs.readFileSync(path.join(stage||path.resolve(__dirname,'../public'),toolPath,'fictional-height.geojson'),'utf8'));
+          await status.getByText(/loaded locally/).waitFor();
+          await page.locator('#tool-run').press('Enter');
+          assert.deepEqual(await paths(),threePaths);
           assert.equal(await page.evaluate(()=>window.demoRuns),baseline);
         }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
@@ -135,5 +146,5 @@ const cases = [
       } finally { await page.close(); }
     }
   } finally { await browser.close(); }
-  console.log('320 px keyboard, script-off example, four offline readbacks and no analytics requests.');
+  console.log('320 px keyboard, script-off example, 2D and 3D offline readbacks and no analytics requests.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

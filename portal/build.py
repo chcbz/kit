@@ -795,7 +795,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/purchase-order-receiving/':'2026-12-14',
   'https://kit.chcbz.net/tools/csv-saved-mapping-header-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/excel-date-system-serial-readback/':'2026-12-13',
-  'https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/':'2026-12-13',
+  'https://kit.chcbz.net/tools/geojson-antimeridian-bbox-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/woo-flat-rate-class-coverage/':'2026-12-12',
   'https://kit.chcbz.net/tools/atom-entry-required-element-counts/':'2026-12-13',
   'https://kit.chcbz.net/tools/atom-entry-author-fallback/':'2026-12-13',

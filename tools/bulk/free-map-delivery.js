@@ -129,7 +129,7 @@ function lonLat(a,label){
   return a;
 }
 // Keep the original coordinate token: JSON.parse may round across an edge.
-function bboxNumber(raw,label){
+function bboxNumber(raw,label,height=false){
   const s=raw.trim();
   const m=s.length<=64&&/^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d{1,3}))?$/.exec(s);
   if(!m)throw Error(label+' needs decimal coordinates (up to 64 characters and 3 exponent digits).');
@@ -139,7 +139,8 @@ function bboxNumber(raw,label){
   const scale=9+Number(m[4]||0)-fraction.length;
   if(scale<0&&(-scale>=digits.length||/[^0]/.test(digits.slice(scale))))
     throw Error(label+' needs at most 9 fractional digits after expansion. No rounding was applied.');
-  if(digits.length+scale>12)throw Error(label+' has a coordinate outside the supported geographic range.');
+  if(height&&digits.length+scale>21)throw Error(label+' supports elevation up to 12 whole digits.');
+  if(!height&&digits.length+scale>12)throw Error(label+' has a coordinate outside the supported geographic range.');
   const exact=scale<0?digits.slice(0,scale):digits+'0'.repeat(scale);
   return (m[1]?-1n:1n)*BigInt(exact);
 }
@@ -147,14 +148,17 @@ function bboxParts(raw,n,label){
   const s=String(raw??'').trim();
   const array=s.startsWith('[')&&s.endsWith(']');
   const parts=(array?s.slice(1,-1):s).split(',');
-  if(parts.length!==n||parts.some(x=>/[\[\]]/.test(x)))throw Error(label+' needs '+n+' comma-separated values or a flat bracketed array of that length.');
-  return parts.map(x=>bboxNumber(x,label));
+  const allowed=n===4?[4,6]:[n];
+  if(!allowed.includes(parts.length)||parts.some(x=>/[\[\]]/.test(x)))throw Error(label+' needs '+allowed.join(' or ')+' comma-separated values or a flat bracketed array of that length.');
+  return parts.map((x,i)=>bboxNumber(x,label,parts.length%3===0&&i%3===2));
 }
 function bboxCorners(raw){
   const values=bboxParts(raw,4,'Bounding box');
-  const [w,s]=lonLat(values.slice(0,2),'Southwest corner'),[e,n]=lonLat(values.slice(2),'Northeast corner');
+  const axes=values.length/2;
+  const [w,s,low]=lonLat(values.slice(0,axes),'Southwest corner'),[e,n,high]=lonLat(values.slice(axes),'Northeast corner');
+  if(axes===3&&low>high)throw Error('Minimum elevation exceeds maximum elevation.');
   if(s>n)throw Error('South latitude exceeds north latitude.');
-  return [w,s,e,n];
+  return {w,s,e,n,low,high};
 }
 function declaredGeojsonBbox(raw){
   const text=String(raw??'').trim();
@@ -171,7 +175,7 @@ function declaredGeojsonBbox(raw){
     if(depth===1&&(previous==='{'||previous===',')&&value[0]==='"'&&JSON.parse(value)==='bbox'){
       if(box!==undefined)throw Error('The top-level bbox appears more than once.');
       const match=/^\s*:\s*(\[[^\[\]]*\])/.exec(text.slice(token.index+value.length));
-      if(!match)throw Error('The top-level bbox must be a flat array of four numbers.');
+      if(!match)throw Error('The top-level bbox must be a flat array of four or six numbers.');
       box=match[1];
     }
     if(value==='{'||value==='[')depth++;
@@ -245,17 +249,19 @@ globalThis.KitPack=[
    zhDesc:'按西南东北读取二维 GeoJSON bbox，东经小于西经按跨日期变更线，输出经度跨度及一个点是否落在框内。不判断多边形包含。',
    evidence:[geo+'#section-5.2'],
    fields:[f('geojson','Saved GeoJSON with a declared bbox (optional)','', 'area'),
-     f('bbox','Bounding box [west,south,east,north] or comma-separated','[177,-20,-178,-16]'),f('point','Point [longitude,latitude] (optional; leave blank for STAC paths)','[-179,-18]')],
+     f('bbox','BBox: west,south,east,north or west,south,minZ,east,north,maxZ','[177,-20,-178,-16]'),f('point','Point: longitude,latitude (add elevation in metres for 3D; blank for STAC paths)','[-179,-18]')],
    jsonFileExamples:{geojson:'{"type":"Point","bbox":[-179,-18,-179,-18],"coordinates":[-179,-18]}'},
    validateJsonFile(_field,text){declaredGeojsonBbox(text);},
    holdFailedFileInputs:true,
    failedFileLabels:{geojson:'GeoJSON'},
    quickDemos:{
+     bboxHeight:{geojson:'',bbox:'[177,-20,40,-178,-16,1250]',point:''},
+     bboxAbove:{geojson:'',bbox:'[177,-20,40,-178,-16,1250]',point:'[-179,-18,1251]'},
      bboxStac:{geojson:'',bbox:'[177,-20,-178,-16]',point:''},
      bboxEdge:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,1e-7]'},
      bboxOutside:{geojson:'',bbox:'[177,-1e-7,-178,1e-7]',point:'[179,101e-9]'}
    },
-   bboxSamples:{"wrapped":"{\"type\":\"MultiPoint\",\"bbox\":[177,-20,-178,-16],\"coordinates\":[[177,-20],[-178,-16]]}","sorted":"{\"type\":\"MultiPoint\",\"bbox\":[-178,-20,177,-16],\"coordinates\":[[177,-20],[-178,-16]]}"},
+   bboxSamples:{height:'{"type":"MultiPoint","bbox":[177,-20,40,-178,-16,1250],"coordinates":[[177,-20,40],[-178,-16,1250]]}',"wrapped":"{\"type\":\"MultiPoint\",\"bbox\":[177,-20,-178,-16],\"coordinates\":[[177,-20],[-178,-16]]}","sorted":"{\"type\":\"MultiPoint\",\"bbox\":[-178,-20,177,-16],\"coordinates\":[[177,-20],[-178,-16]]}"},
    isFictionalRun({geojson,bbox,point}){
      if(!bbox&&Object.values(this.bboxSamples).includes(String(geojson).trim()))return true;
      return !geojson&&Object.values(this.quickDemos).some(d=>bbox===d.bbox&&point===d.point);
@@ -267,11 +273,13 @@ globalThis.KitPack=[
    run({geojson,bbox,point}){
      const fromFile=String(geojson??'').trim();
      if(fromFile&&String(bbox??'').trim())throw Error('Use saved GeoJSON or manually entered bounds, not both.');
-     const [w,s,e,n]=fromFile?declaredGeojsonBbox(fromFile):bboxCorners(bbox);
+     const {w,s,e,n,low,high}=fromFile?declaredGeojsonBbox(fromFile):bboxCorners(bbox);
+     const three=low!==undefined;
      const wrap=e<w,limit=180n*unit;
-     const summary=(wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(wrap?360n*unit-w+e:e-w)+'°.';
+     const summary=(wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(wrap?360n*unit-w+e:e-w)+'°.'+
+       (three?'\nElevation: '+fmt(low)+' to '+fmt(high)+' m. Horizontal bbox: ['+[w,s,e,n].map(v=>fmt(v)).join(',')+'].':'');
      const ranges=wrap?[[w,limit],[-limit,e]].filter(([l,r])=>l<r):[[w,e]];
-     const windows=ranges.map(([l,r])=>[l,s,r,n].map(v=>fmt(v)).join(','));
+     const windows=ranges.map(([l,r])=>(three?[l,s,low,r,n,high]:[l,s,r,n]).map(v=>fmt(v)).join(','));
      const zero='Zero-width extent at ±180°. No positive-width boxes to split.';
      if(!String(point??'').trim()){
        if(!windows.length)return summary+'\n'+zero;
@@ -279,16 +287,17 @@ globalThis.KitPack=[
          ...windows.map(coords=>'/search?bbox='+coords),
          ...(windows.length===2?['Follow each next link separately. Merge by collection + Item ID.']:[])].join('\n');
      }
-     const [x,y]=lonLat(bboxParts(point,2,'Point'),'Point');
+     const [x,y,z]=lonLat(bboxParts(point,three?3:2,three?'3D point (longitude, latitude, elevation)':'Point'),'Point');
      const test=x=>wrap?x>=w||x<=e:x>=w&&x<=e;
-     const inside=(test(x)||((x===limit||x===-limit)&&test(-x)))&&y>=s&&y<=n;
+     const horizontal=(test(x)||((x===limit||x===-limit)&&test(-x)))&&y>=s&&y<=n;
+     const inside=horizontal&&(!three||(z>=low&&z<=high));
      let parts='';
      if(wrap){
        if(!windows.length)parts='\n'+zero;
        else if(windows.length===1)parts='\nEquivalent extent (±180° is one meridian): ['+windows[0]+']';
        else parts='\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n['+windows.join(']\n[')+']';
      }
-     return summary+'\nThe supplied point is '+(inside?'inside or on the boundary.':'outside the box.')+parts;
+     return summary+'\nThe supplied point is '+(inside?'inside or on the boundary.':'outside the box.')+(three&&horizontal&&!inside?' Horizontal position fits; elevation is '+(z<low?'below the minimum.':'above the maximum.'):'')+parts;
    },
    expected:'Crosses the antimeridian.\nLongitude span: 5°.\nThe supplied point is inside or on the boundary.\nNon-wrapping query boxes (use either match; for STAC, deduplicate by collection + Item ID):\n[177,-20,180,-16]\n[-180,-20,-178,-16]'},
   {id:'geojson-polygon-ring-winding-review',title:'GeoJSON polygon ring winding review',zh:'GeoJSON 多边形环闭合与绕向核对',

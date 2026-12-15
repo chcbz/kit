@@ -347,7 +347,7 @@
     "field": "bbox",
     "sample": "[177,-20,-178,-16]",
     "steps": [
-      "Open GeoJSON with declared bounds or enter the two-dimensional bounds by hand. Leave the point blank to generate relative STAC search paths, or enter longitude and latitude to test a point.",
+      "Open GeoJSON with declared bounds or enter four or six bounds. Leave the point blank for STAC paths. To test a point, match the box dimensions: longitude and latitude, plus elevation for 3D.",
       "Check that the reported span matches the intended extent; stop before treating an inside result as proof that the point lies inside a polygon."
     ]
   },
