@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Which of your artworks fit the same 8 × 10 frame?</title>
+      <link>https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief</guid>
+      <description>At 300 PPI, a 2400 × 3000 image fits exactly. A 3000 × 3000 square reaches the resolution target but loses 300 pixels from each side when centered and cropped to fill. Compare up to ten original images locally without preparing a spreadsheet.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Two 340 px barcodes: why is one quiet zone six pixels short?</title>
       <link>https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/#ean13-same-width</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/</guid>

@@ -413,7 +413,7 @@ def page(lang,selected=None):
   intro_html=describe(True)
  if selected=='print' and (OUT/'print-size-check/collection-guide-sample.html').is_file():
   single=l('one image','单张图片')
-  batch=l('up to 50 artworks from a spreadsheet','批量检查表格中的最多 50 幅作品')
+  batch=l('up to 10 images or 50 spreadsheet rows','一次检查最多 10 张图片或 50 行表格数据')
   def print_intro(one,many):
    return l(f'{len(included)} free browser tools. Check print sizes for {one} or {many}. Review bleed, paper and booklet layouts. No sign-up.',
             f'{len(included)} 个免费浏览器工具。核对{one}的印刷尺寸，或{many}。也可查出血、用纸和书册拼版。无需注册。')
