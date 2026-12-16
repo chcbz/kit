@@ -303,7 +303,13 @@ const linkedDeliveryFixtures={
  both:[['index.html',linkedFixtureHtml],['documents/Guide.txt','fictional technical instructions\n'],['documents/guide.txt','fictional quick instructions\n']]
 };
 const linkedDeliveryExpected='documents/Guide.txt\ndocuments/guide.txt';
-const pathCaseFixtures=[pathCaseSample,pathCaseClear,...Object.values({...reportArchiveFixtures,...linkedDeliveryFixtures}).map(rows=>rows.map(([name])=>name).join('\n'))];
+const unicodeExample=entries=>({entries,target:'',expectedPaths:''});
+const unicodeNames={
+  accentPair:unicodeExample('reports/caf\u00e9.csv\nreports/cafe\u0301.csv'),
+  eastAsianPairs:unicodeExample('\ud55c.txt\n\u1112\u1161\u11ab.txt\n\u314e\u314f\u3134.txt\n\u30d0.txt\n\u30cf\u3099.txt'),
+  separateFolders:unicodeExample('first/caf\u00e9.csv\nsecond/cafe\u0301.csv')
+};
+const pathCaseFixtures=[pathCaseSample,...Object.values(unicodeNames).map(x=>x.entries),pathCaseClear,...Object.values({...reportArchiveFixtures,...linkedDeliveryFixtures}).map(rows=>rows.map(([name])=>name).join('\n'))];
 const caseText=raw=>String(raw??'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const pathKey=s=>s.normalize('NFC').replace(/[A-Z]/g,c=>c.toLowerCase());
 const validCaseParts=(name,parts)=>name.length<=1024&&parts.length<=40&&parts.every(p=>p&&p!=='.'&&p!=='..'&&!/[\\:\u0000-\u001f\u007f]/.test(p)&&!p.endsWith('.')&&!p.endsWith(' '));
@@ -425,6 +431,7 @@ globalThis.KitPack=[
    zhDesc:'本地检查交付 ZIP，可加目标位置现有清单；按 NFC 与 ASCII 大小写折叠区分完全重名、比较后重名以及文件和目录的冲突。',
    evidence:[spec,'https://github.com/esaueng/OpenZCAD/issues/2368','https://github.com/marmelroy/Zip/issues/171','https://github.com/bjackerman/deckcraft/issues/13'],
    fields:[f('entries','Exact delivery ZIP entry names, one per line',pathCaseSample,'area'),f('target','Optional destination entry names, one per line',pathCaseTarget,'area'),f('expectedPaths','Optional expected file paths, one per line','','area')],clearFixture:pathCaseClear,
+   quickDemos:unicodeNames,
    reportArchiveFixtures,linkedDeliveryFixtures,linkedDeliveryExpected,
    readZipNames:(file,canceled)=>scormArchiveNames(file,canceled,{explicitUtf8:true,rejectEmpty:true}),holdFailedFileInputs:true,discardPriorOnFile:true,
    failedFileLabels:{entries:'delivery ZIP entry list',target:'destination entry list (or clear it to run without a destination)'},
