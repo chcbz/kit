@@ -113,6 +113,35 @@ async function readOpfParts(file,canceled,includeDirectory=false,allowEpub2=fals
   if(items.length>5000)throw Error('The manifest exceeds 5,000 items.');
   return {items,spine:spines[0],refs,root,archive,data};
 }
+async function readOverlayTimes(file,canceled){
+  const {root,items}=await readOpfParts(file,canceled);
+  const metadata=elementChildren(root,'metadata',opfNS);
+  if(metadata.length!==1)throw Error('Expected one OPF metadata element.');
+  const overlays=new Map(),ids=new Set();
+  for(const item of items){
+    const id=token(item.getAttribute('id'),'Manifest item');
+    if(ids.has(id))throw Error('Duplicate manifest item ID. Resolve it before matching durations.');
+    ids.add(id);
+    if(item.getAttribute('media-type')==='application/smil+xml')overlays.set('#'+id,null);
+  }
+  if(!overlays.size||overlays.size>1200)throw Error('Expected 1–1,200 SMIL manifest items.');
+  let total=null;
+  for(const m of elementChildren(metadata[0],'meta',opfNS)){
+    if(m.getAttribute('property')!=='media:duration')continue;
+    const key=m.getAttribute('refines');
+    if(key!==null&&!overlays.has(key))throw Error('A media:duration target does not match a local SMIL manifest ID.');
+    if((key===null?total:overlays.get(key))!==null)
+      throw Error('Duplicate '+(key===null?'package':'overlay')+' media:duration. Keep one declaration per target, even if the values agree.');
+    const match=/^(?:(\d{2,7}):)?([0-5]\d):([0-5]\d)(\.\d{1,6})?$/.exec(m.textContent.trim());
+    if(!match||m.children.length)throw Error('Expected HH:MM:SS or MM:SS with up to six fractional digits. Enter other times manually in seconds.');
+    const seconds=String(Number(match[1]||0)*3600+Number(match[2])*60+Number(match[3]))+(match[4]||'');
+    sec(seconds,'Declared duration');
+    if(key===null)total=seconds;else overlays.set(key,seconds);
+  }
+  const parts=[...overlays.values()];
+  if(total===null||parts.includes(null))throw Error('Missing media:duration. Check the package total and each SMIL manifest item.');
+  return {total,parts:parts.join('\n')};
+}
 const coverFixture=(matching)=>'<package xmlns="'+opfNS+'" version="3.0">\n'+
   '<metadata><meta name="cover" content="'+(matching?'front':'other')+'"/></metadata>\n'+
   '<manifest><item id="front" href="front.png" media-type="image/png" properties="cover-image"/>'+
@@ -1556,6 +1585,10 @@ globalThis.KitPack=[
    evidence:[spec+'#total-duration'],
    fields:[f('total','Package-wide duration in seconds','36.5'),f('parts','Document durations in seconds','14.25\n21.00','area'),
      f('anchors','Optional audiobook anchors: expected seconds, then observed seconds (two tab-separated columns)','','area')],
+   readOverlayTimes,
+   isFictionalRun({total,parts,anchors}){
+     return Number(total)===8&&/^4(?:\.0+)?\n4(?:\.0+)?$/.test(parts)&&!anchors;
+   },
    audiobookAnchorExample:{total:'53',parts:'8\n8\n18\n19',anchors:'3\t3\n9\t36'},
    run({total,parts,anchors}){
      const t=sec(total,'Package duration'),sum=rows(parts,'Overlay durations').reduce((n,[s,i])=>n+sec(s,'Line '+i),0n),d=t-sum;

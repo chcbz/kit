@@ -981,7 +981,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/duckdb-csv-bom-quoted-prefix-review/':'2026-12-13',
   'https://kit.chcbz.net/tools/pdf-rotated-page-userunit-size/':'2026-12-07',
   'https://kit.chcbz.net/tools/ocr-sidecar-page-coverage/':'2026-12-15',
-  'https://kit.chcbz.net/tools/epub-overlay-duration-total-tieout/':'2026-12-15',
+  'https://kit.chcbz.net/tools/epub-overlay-duration-total-tieout/':'2026-12-16',
   'https://kit.chcbz.net/tools/receipt-pilot-csv-capacity-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/receipt-close-export-scope-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/returns-disposition/':'2026-12-15',
