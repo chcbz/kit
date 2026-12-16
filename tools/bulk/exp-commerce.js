@@ -638,22 +638,25 @@ globalThis.KitPack=(()=>{
  const placementCsvHeader='Ref,Val,Package,PosX,PosY,Rot,Side';
  function kicadBomRows(raw){
   const [head,...records]=boundedCsvRecords(raw,'BOM',true);
-  if(head?.line!==1||head.cells.length!==5||head.cells.join(',')!=='Refs,Value,Footprint,Qty,DNP')
-   bail('BOM: use the KiCad CSV header Refs,Value,Footprint,Qty,DNP or the intent TSV template.');
+  const jlc=head?.cells.length===4&&head.cells.join(',')==='Comment,Designator,Footprint,LCSC Part #';
+  if(head?.line!==1||(!jlc&&(head.cells.length!==5||head.cells.join(',')!=='Refs,Value,Footprint,Qty,DNP')))
+   bail('BOM: use the KiCad CSV header Refs,Value,Footprint,Qty,DNP, the KiBot JLCPCB header Comment,Designator,Footprint,LCSC Part # or the intent TSV template.');
   if(!records.length)bail('Provide at least one BOM designator.');
   let expanded=0;
   return records.map(({line,cells})=>{
-   const [id,,,qty,dnp]=cells;
-   if(cells.length!==5)bail('BOM line '+line+': expected five columns. Quote a comma-separated Refs cell.');
+   if(jlc&&cells.length!==4)bail('BOM line '+line+': expected four KiBot JLCPCB columns. Quote a comma-separated Designator cell.');
+   if(!jlc&&cells.length!==5)bail('BOM line '+line+': expected five columns. Quote a comma-separated Refs cell.');
+   const id=cells[jlc?1:0],qty=cells[3],dnp=cells[4];
    const ids=id.split(/, */);
    // A literal family/series/terminal (SMB-19-A1) cannot start with
    // a numbered range endpoint. Do not infer or expand any ranges.
    if(ids.some(ref=>ref.length>64||!(/^[A-Za-z0-9][A-Za-z0-9_.+]*$/.test(ref)||
        /^[A-Za-z]+-\d+-[A-Za-z]+\d+$/.test(ref))))
     bail('BOM line '+line+': list each reference explicitly, without ranges. Use intent TSV for other literal hyphen formats.');
-   if(qty!==String(ids.length))bail('BOM line '+line+': Qty must equal the number of explicit references ('+ids.length+').');
+   if(!jlc&&qty!==String(ids.length))bail('BOM line '+line+': Qty must equal the number of explicit references ('+ids.length+').');
    expanded+=ids.length;
    if(expanded>2000)bail('Limit the BOM CSV to 2,000 references after expanding groups.');
+   if(jlc)return {line,cells:[id,'LISTED']};
    if(dnp!==''&&dnp!=='DNP')bail('BOM line '+line+': expected a blank or DNP. Use the intent TSV for other markers.');
    return {line,cells:[id,dnp||'FIT']};
   });
@@ -2296,10 +2299,11 @@ globalThis.KitPack=(()=>{
     const validate=(id,label)=>{if(!/^[A-Za-z0-9][A-Za-z0-9_.+-]{0,63}$/.test(id))bail(label+': use explicit references, not ranges or wildcard patterns.');};
     const a=new Map(),b=new Map(),findings=[];
     const note=(id,code,detail)=>findings.push([id,code,detail]);
-    const csvBom=/^\uFEFF?"?Refs"?,/.test(String(bom??''));
+    const csvBom=/^\uFEFF?"?(?:Refs|Comment)"?,/.test(String(bom??''));
     const bomRows=csvBom?kicadBomRows(bom):handoffRows(bom,'designators\tintent','BOM');
+    const membershipOnly=csvBom&&bomRows[0].cells[1]==='LISTED';
     for(const {cells:[raw,intent],line} of bomRows){
-     if(intent!=='FIT'&&intent!=='DNP')bail('BOM line '+line+': explicitly declare FIT or DNP.');
+     if(!membershipOnly&&intent!=='FIT'&&intent!=='DNP')bail('BOM line '+line+': explicitly declare FIT or DNP.');
      for(const id of raw.split(',').map(s=>s.trim())){
       validate(id,'BOM line '+line);
       if(!a.has(id))a.set(id,[]);
@@ -2324,8 +2328,9 @@ globalThis.KitPack=(()=>{
       dnp++;
       if(at.length)note(id,'dnp_in_placement','marked DNP but present in placement');
      }else{
-      fit++;
-      if(!at.length)note(id,'fit_missing','marked FIT but missing from supplied placement');
+      if(!membershipOnly)fit++;
+      if(!at.length&&membershipOnly)note(id,'listed_missing','listed in vendor BOM but absent from placement; check export scope');
+      else if(!at.length)note(id,'fit_missing','marked FIT but missing from supplied placement');
       else if(at.length===1)matched++;
      }
     }
@@ -2346,14 +2351,14 @@ globalThis.KitPack=(()=>{
     };
     const byBOM=uniqueFolded(a),byPlacement=uniqueFolded(b),hints=[];
     for(const [id,code] of findings){
-     if(code!=='fit_missing')continue;
+     if(code!=='fit_missing'&&code!=='listed_missing')continue;
      const key=id.toUpperCase(),other=byPlacement.get(key);
      if(byBOM.get(key)===id&&other)
       hints.push('Case-only difference (not matched): BOM line '+a.get(id)[0].line+' '+id+' vs placement line '+b.get(other)[0]+' '+other+'.');
     }
-    return {findings,text:[...(csvBom?['KiCad BOM CSV: blank DNP treated as FIT. Confirm the build variant.',
-      ...(bomRows.some(row=>row.cells[0].includes(','))?['Grouped BOM: every reference inherits its row’s DNP status. Verify all members share that intent.']:[])]:[]),'BOM references: '+a.size+' (unambiguous FIT '+fit+', DNP '+dnp+')','Placement references: '+b.size,
-     'FIT references present exactly once: '+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
+    return {findings,text:[...(membershipOnly?['KiBot JLCPCB BOM: membership only. No assembly intent inferred.']:csvBom?['KiCad BOM CSV: blank DNP treated as FIT. Confirm the build variant.',
+      ...(bomRows.some(row=>row.cells[0].includes(','))?['Grouped BOM: every reference inherits its row’s DNP status. Verify all members share that intent.']:[])]:[]),'BOM references: '+a.size+(membershipOnly?'':' (unambiguous FIT '+fit+', DNP '+dnp+')'),'Placement references: '+b.size,
+     (membershipOnly?'Unique listed references present exactly once: ':'FIT references present exactly once: ')+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
      ...hints,
      ...(findings.some(([,code])=>code==='dnp_in_placement')?[this.dnpReviewNote]:[])].join('\n')};
    },expected:'BOM references: 4 (unambiguous FIT 3, DNP 1)\nPlacement references: 4\nFIT references present exactly once: 2\nFindings: 3\nC1: marked DNP but present in placement\nU1: marked FIT but missing from supplied placement\nTP1: in placement but not in BOM\nA DNP reference in the placement file may be intentional. Confirm the export setting and the assembler’s instructions for this build before changing either file.'},

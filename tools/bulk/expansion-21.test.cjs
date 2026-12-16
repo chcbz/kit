@@ -190,3 +190,20 @@ test('KiCad BOM preserves literal terminal IDs without accepting compressed rang
  }
  assert.match(refs.run({bom:'designators\tintent\nC3-C18\tFIT',placement:'designator\nC3-C18'}),/Findings: 0/);
 });
+
+test('KiBot JLCPCB vendor groups are membership only, not fitted intent',()=>{
+ const bom='\uFEFF"Comment","Designator","Footprint","LCSC Part #"\r\n"private\nvalue","J1, J2",Demo,C123\r\nDemo,R1,Test,';
+ const placement='Designator,Val,Package,Mid X,Mid Y,Rotation,Layer\nJ1,a,b,1,2,0,top\nR1,a,b,1,2,0,top';
+ const x={bom,placement};
+ refs.validateCsvFile('bom',bom);
+ assert.match(refs.run(x),/membership only[\s\S]*BOM references: 3[\s\S]*exactly once: 2\nFindings: 1\nJ2: listed/);
+ for(const result of [refs.run(x),refs.reviewCsv(x),refs.detailCsv(x)])assert.doesNotMatch(result,/FIT|DNP|private|C123|fit_missing/);
+ assert.equal(refs.detailCsv(x),'bom_csv_start_lines,placement_csv_start_lines,issue_code\r\n2,,listed_missing\r\n');
+ assert.match(refs.run({...x,bom:bom.replace('J2','J1')}),/repeated BOM reference/);
+ assert.match(refs.run({...x,placement:placement.replace('J1','j1')}),/Case-only difference/);
+ for(const bad of [bom.replace('Designator','Refs'),bom.replace('J1, J2','J1-J2'),bom.replace('J1, J2',''),bom.replace('C123','C123,other'),bom.replace('J1, J2',Array(2001).fill('J1').join(','))]){
+   assert.throws(()=>refs.validateCsvFile('bom',bad));
+   assert.throws(()=>refs.run({bom:bad,placement}));
+ }
+ assert.throws(()=>refs.run({bom:'designators\tintent\nR1\tLISTED',placement}),/FIT or DNP/);
+});
