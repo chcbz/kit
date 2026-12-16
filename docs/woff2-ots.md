@@ -16,6 +16,31 @@ In this local reproduction the browser received HTML at a font URL. In DevTools,
 
 These are clues, not file type guarantees. The number identifies four bytes, not a response status or a particular server bug.
 
+## Is the HTML in the build or only in the download?
+
+A font response with status 200 can still be the site's home page. But changing routes cannot fix a file that already contains HTML in the build. Two reports illustrate the difference: [a saved error page](https://github.com/aasish-r/jarvis/issues/440) and [an inline stylesheet resolving to the SPA fallback](https://github.com/argoproj/argo-workflows/issues/17986).
+
+Use the [standalone script](../ops/check-woff2-delivery.cjs) with Node.js 22. It opens local files only. No install or project checkout is required if you save just the script.
+
+~~~sh
+# Before publishing, check the file that will actually ship.
+node check-woff2-delivery.cjs dist/fonts/site.woff2
+
+# After publishing, save the decoded response at the URL requested by the browser.
+# Substitute your own public font URL. Stop if the download fails.
+curl --fail --location --compressed --output response.bin https://example.org/fonts/site.woff2 &&
+  node check-woff2-delivery.cjs dist/fonts/site.woff2 response.bin
+~~~
+
+| Build | Response | Next check |
+| --- | --- | --- |
+| HTML prefix | Same HTML | Replace the source asset and verify the build input. Identical non-font files still fail. |
+| Signature and length match | HTML prefix | Check the final CSS URL, redirects and fallback routing. Do not assume the font converter is broken. |
+| Signature and length match | Same size, different bytes | Compare the exact release, variant and first differing byte offset. |
+| Signature and length match | Identical bytes | Investigate decoding, CORS and CSS selection separately. |
+
+Exit **0** means each file starts with the WOFF2 signature, has at least 48 bytes and matches its declared length, and any supplied pair is identical. Exit **1** means a failed check or unequal bytes. Exit **2** means usage or file error. Limit: 64 MiB per file. No paths or body excerpts are printed. This is not a full font validator. Prefer the [browser comparison](https://kit.chcbz.net/tools/woff2-header-length-readback/#compare-download) if you do not use Node.
+
 ## Why does Chromium report invalid sfntVersion: 1986359923?
 
 The decimal number is `0x76657273`, or `vers`. A version string alone is not proof of a pointer. Check for the complete first line `version https://git-lfs.github.com/spec/v1`. In a same-origin Chromium 151 test with HTTP 200 and `font/woff2` for both responses, a 130-byte pointer failed with that exact message. The corresponding 20,612-byte Roboto Latin 400 file loaded.
