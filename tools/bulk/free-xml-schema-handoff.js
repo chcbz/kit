@@ -4,6 +4,10 @@ const xml='https://www.w3.org/TR/xml/';
 const ns='https://www.w3.org/TR/xml-names/';
 const xsd='https://www.w3.org/TR/xmlschema11-1/';
 const dt='https://www.w3.org/TR/xmlschema11-2/';
+const spaceCases={
+  nbspEdges:{data:'"\\u00a0A\\u00a0"',mode:'collapse'},
+  plainEdges:{data:'" A "',mode:'collapse'}
+};
 function decimalReview({value,total,fraction}){
      const s=trim(value),m=/^[+-]?(?:(\d+)(?:\.(\d*))?|\.(\d+))$/.exec(s);
      if(!m||s.length>5000)throw Error('Use a plain decimal value without exponent (up to 5,000 characters).');
@@ -187,11 +191,16 @@ globalThis.KitPack=[
    zhDesc:'预览 XSD 字符串上的 preserve、replace、collapse。只处理 XML 空白，保留不间断空格等其他字符。',
    evidence:[dt+'#dc-whiteSpace'],
    fields:[f('data','One JSON string with optional escapes','"  alpha\\t  beta\\r\\n gamma  "'),f('mode','preserve, replace, or collapse','collapse')],
+   quickDemos:spaceCases,
+   isFictionalRun({data,mode}){
+     return trim(mode)==='collapse'&&Object.values(spaceCases).some(c=>JSON.parse(c.data)===string(data));
+   },
    run({data,mode}){
      const s=string(data),m=trim(mode);
      if(!['preserve','replace','collapse'].includes(m))throw Error('Use preserve, replace or collapse.');
      const a=m==='preserve'?s:s.replace(/[\t\r\n]/g,' '),v=m==='collapse'?a.replace(/ +/g,' ').replace(/^ | $/g,''):a;
-     return 'Facet: '+m+'.\nNormalized (JSON string): '+JSON.stringify(v)+'.\n'+(v===s?'Input did not change.':'Input changed.');
+     return 'Facet: '+m+'.\nNormalized (JSON string): '+JSON.stringify(v)+'.\n'+(v===s?'Input did not change.':'Input changed.')+
+       (v.includes('\u00a0')?'\nNon-breaking spaces (U+00A0) shown as escapes: '+JSON.stringify(v).replace(/\u00a0/g,'\\u00a0'):'');
    },expected:'Facet: collapse.\nNormalized (JSON string): "alpha beta gamma".\nInput changed.'},
   {id:'xsd-decimal-digit-facet-review',title:'XSD decimal totalDigits and fractionDigits review',zh:'XSD 小数 totalDigits 与 fractionDigits 核对',
    desc:'Check decimal value-space digit limits without binary rounding. Redundant fractional zeros are removed; leading fractional zeros still contribute to scale. Does not validate a whole schema or decimal pattern.',

@@ -1425,6 +1425,12 @@ test('XSD whiteSpace replace is character-wise; collapse preserves NBSP',()=>{
   assert.ok(run(id,{data,mode:'collapse'}).includes(JSON.stringify('\u00a0 A')));
   assert.ok(run(id,{data,mode:'replace'}).includes(JSON.stringify(' \u00a0   A ')));
 });
+test('XSD collapse distinguishes non-breaking spaces from spaces and literal escape text',()=>{
+  const id='xsd-whitespace-facet-preview',mode='collapse';
+  assert.match(run(id,{mode,data:'"\\u00a0A\\u00a0"'}),/Input did not change\.\n.*U\+00A0.*"\\u00a0A\\u00a0"$/);
+  assert.match(run(id,{mode,data:'" A "'}),/"A"\.\nInput changed\.$/);
+  assert.doesNotMatch(run(id,{mode,data:JSON.stringify('\\u00a0')}),/U\+00A0/);
+});
 test('XSD decimal digit facets measure value not lexical padding or binary float',()=>{
   const id='xsd-decimal-digit-facet-review';
   assert.match(run(id,{value:'0.0000010',total:'6',fraction:'6'}),/Minimum totalDigits: 6; minimum fractionDigits: 6/);
