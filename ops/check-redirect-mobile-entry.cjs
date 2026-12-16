@@ -30,6 +30,8 @@ const url='https://kit.chcbz.net/redirect-desk/check.html';
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
       assert.equal(await page.evaluate(()=>document.activeElement.id),'notice');
       await page.keyboard.press('Tab');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),"retry-file");
+      await page.keyboard.press("Tab");
       assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#csv-format-help');
       await page.click('#demo');
       assert.equal(await page.evaluate(()=>document.activeElement.id),'result-title');

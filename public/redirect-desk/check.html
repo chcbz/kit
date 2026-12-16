@@ -23,6 +23,11 @@
 <style>#by-record{font:inherit;width:9em;max-width:100%;padding:.55rem;border:1px solid #87968e;border-radius:6px}
 #finding-tools select{display:block;width:100%;max-width:28rem;font:inherit;padding:.55rem;color:inherit;background:white;border:1px solid #87968e;border-radius:6px}#finding-tools button{margin:0 .35rem .5rem 0;font-size:.88rem}#finding-tools button:disabled{opacity:.45;cursor:default}#finding-range{margin:.5rem 0}</style>
 <style>
+#result-jumps{display:none}
+#result:has(#finding-tools:not([hidden])) #result-jumps{display:flex;flex-wrap:wrap;gap:8px 16px}
+#result-jumps a{padding:6px 0}
+#result:has(#signoff-next[hidden]) a[href="#signoff-download"],#result:has(#offer[hidden]) a[href="#offer"]{display:none}
+#finding-tools,#offer,#signoff-download{scroll-margin-top:1rem}
 #notice{scroll-margin-block:1rem;overflow-wrap:anywhere}
 #notice:focus{outline:2px solid #84321a;outline-offset:3px}
 @media(max-width:540px){
@@ -59,14 +64,21 @@
 <p id="format-next" hidden><a href="#csv-format-help">See how to re-export without changing URLs</a></p>
 <p id="worksheet-next" hidden><a href="verify-signoff.html">Compare this completed worksheet with the revised redirect map</a>. Select the worksheet first and the separate two-column map second. Neither file is transferred.</p>
 <p id="seopress-next" hidden><a href="/tools/seopress-shopify-redirect-rule-review/#rule-transfer-example">Review this SEOPress rules file instead</a>. Choose the same file there; it is not sent or carried over.</p>
-<p><a href="./#redirect-template">Start with a blank Shopify CSV template</a> · <a href="signoff-invite.html#choose-csv">Which CSV should I use?</a> · <a href="signoff-invite.html#one-row-import">Troubleshoot a bulk import with one row first</a></p>
+<p><a href="./#redirect-template">Start with a blank Shopify CSV template</a></p>
+<details id="import-help"><summary>Import help: Shopify, Cloudflare or Statamic</summary>
+<p><a href="signoff-invite.html#choose-csv">Which CSV should I use?</a> · <a href="signoff-invite.html#one-row-import">Troubleshoot a bulk import with one row first</a></p>
 <p class="fine">Combining exports? <a href="signoff-invite.html#repeated-csv-header">Compare a repeated header with the corrected Shopify CSV</a>.</p>
 <p class="fine">Have a headerless Cloudflare Bulk Redirects list instead? <a href="/collections/commerce/soft-404-after-migration.html#cloudflare-bulk-redirect-csv">Use the separate Cloudflare example and launch worksheet</a>. This checker does not review cross-host rules.</p>
-<p class="fine">Importing into Statamic SEO Pro? <a href="/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles">Check the required headers and how blank enabled cells are handled</a>. The files in that guide are for testing the native importer on a disposable site, not for this Shopify checker.</p>
+<p class="fine">Importing into Statamic SEO Pro? <a href="/collections/commerce/soft-404-after-migration.html#statamic-redirect-csv-handles">Check the required headers and how blank enabled cells are handled</a>. The files in that guide are for testing the native importer on a disposable site, not for this Shopify checker.</p></details>
 <p class="fine">UTF-8 CSV or TSV · “Redirect from” and “Redirect to” · Up to 2 MiB / 10,000 records. Files stay in this browser. <a href="/privacy.html#portal-analytics">Analytics</a> count supported page opens and successful non-example checks without filenames, redirect paths or CSV data.</p>
 </section>
 <section id="result" hidden aria-labelledby="result-title"><div class="head"><h2 id="result-title" tabindex="-1">Findings</h2><button id="download">Download findings CSV</button></div>
 <p id="summary" role="status"></p>
+<nav id="result-jumps" aria-label="Go to results">
+<a href="#finding-tools">Filter findings</a>
+<a href="#signoff-download">Merchant sign-off CSV</a>
+<a href="#offer">Optional human review</a>
+</nav>
 <aside id="demo-decisions" hidden aria-labelledby="demo-decision-title">
 <h3 id="demo-decision-title">Six flagged records. Which ones need the shop owner?</h3>
 <p>Records 6–7 send the same old rug URL to different places. Ask the owner: replacement product or collection? Records 8–9 repeat the same mug redirect. Keep one copy; no destination choice is needed.</p>
@@ -88,14 +100,14 @@
 <button type="button" id="shared-download">Download shared destinations CSV</button>
 <p class="fine">For review only, not for Shopify import.</p>
 </div>
-<div id="offer" hidden><p class="fine" id="offer-scope"></p>
+<div id="offer" tabindex="-1" hidden><p class="fine" id="offer-scope"></p>
 <p><strong>What would a reviewer do?</strong> <span id="review-action"></span> You get a CSV with record numbers, owners and next steps, plus a short client note. No live store checks or changes. <a href="sample-review.html#review-delivery-preview" target="_blank" rel="noopener noreferrer">See a fictional delivery</a>.</p>
 <p><a id="offerLink" href="/inquire/?tool=redirect-desk" aria-describedby="offer-privacy"></a></p>
 <p class="fine" id="offer-privacy">Opening the inquiry carries over two editable counts and the scope result in this browser. It sends nothing. Please do not send client files or store URLs.</p>
 <details><summary>Copy your counts or check the review limits</summary>
 <p><a href="sample-review.html#review-scope" target="_blank" rel="noopener noreferrer">Review limits and examples (opens in a new tab)</a>. Your findings stay in this tab.</p>
 <div id="review-counts" hidden></div></details></div>
-<div id="finding-tools" hidden>
+<div id="finding-tools" tabindex="-1" hidden>
 <div id="rule-picker"><label for="by-rule">Show findings by type</label>
 <select id="by-rule" aria-controls="rows"></select></div>
 <label for="by-record">Find a CSV record</label>
