@@ -705,6 +705,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/rectangular-sheet-imposition/':'2026-12-14',
   'https://kit.chcbz.net/tools/redirect-utm-hop-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/robots-txt-user-agent-group-check/':'2026-12-15',
+  'https://kit.chcbz.net/tools/google-robots-txt-fetch-status-check/':'2026-12-16',
+  'https://kit.chcbz.net/tools/googlebot-robots-path-match/':'2026-12-16',
   'https://kit.chcbz.net/tools/rss-link-checkpoint-migration-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/rss-skip-window-utc-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/sequence-gap-list/':'2026-12-15',
