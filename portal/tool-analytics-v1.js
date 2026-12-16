@@ -697,6 +697,7 @@
     'dns-srv-priority-group-readback',
     'dns-soa-serial-rollover-order','dns-soa-negative-cache-ttl-preview',
     'sitemap-child-url-coverage-review',
+    'tiff-scan-page-orientation-readback',
     'pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review',
     'pcb-bom-placement-designator-check',
     'shot-handle-pull',
