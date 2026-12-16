@@ -80,6 +80,21 @@ const {chromium}=require(process.argv[2]||'playwright');
   }
   await p.fill('#f-length','123');
   assert(await p.isEnabled('#tool-run'));
+  const compareFile=(id,buffer)=>p.setInputFiles(id,{name:'PRIVATE.woff2',mimeType:'font/woff2',buffer});
+  const pair=p.locator('#woff-comparison'),before=await p.evaluate(()=>window.runs);
+  const html=Buffer.from('<!doctype html>PRIVATE');
+  await compareFile('#woff-original',html);await compareFile('#woff-copy',html);
+  await p.click('#woff-compare');await p.waitForSelector('#woff-compare:enabled');
+  assert.match(await pair.innerText(),/Original: possible HTML.*Download: possible HTML/);
+  await compareFile('#woff-original',font);
+  await p.evaluate(()=>document.getElementById('woff-compare').click());
+  await p.waitForSelector('#woff-compare:enabled');
+  assert.equal(await p.evaluate(()=>window.runs),before);
+  await p.click('#woff-compare');await p.waitForSelector('#woff-compare:enabled');
+  assert.match(await pair.innerText(),/Download: possible HTML.*offset 0/);
+  assert.doesNotMatch(await pair.innerText(),/PRIVATE/);
+  assert.equal(await p.evaluate(()=>window.runs),before+1);
+  await p.click('#woff-reset');assert.equal(await pair.innerText(),'');
   await p.evaluate(()=>{
     const read=Blob.prototype.arrayBuffer;
     Blob.prototype.arrayBuffer=function(){return new Promise(resolve=>{window.release=()=>resolve(read.call(this));});};

@@ -44,3 +44,19 @@ test('LFS hints require the complete v1 line, not just the OTS vers prefix',asyn
    await assert.rejects(readHeader(new Blob([wrong])),/1986359923.*Check the saved response/);
  }
 });
+
+test('separate bad builds from wrong responses without reporting text excerpts',async()=>{
+ const data=Buffer.alloc(80);data.write('wOF2');data.writeUInt32BE(80,8);
+ const original=new Blob([data]),html=new Blob(['<!doctype html>PRIVATE']);
+ for(const [file,hint] of [[html,/Download: possible HTML/],
+   [new Blob(['export default "PRIVATE"']),/Download: possible JavaScript/],
+   [new Blob(['version https://git-lfs.github.com/spec/v1\nPRIVATE']),/Download: Git LFS/],
+   [new Blob(['version https://git-lfs.github.com/spec/v10\nPRIVATE']),/Download: missing wOF2/]]){
+   const msg=await compare(original,file);
+   assert.match(msg,hint);assert.match(msg,/offset 0/);assert.doesNotMatch(msg,/PRIVATE/);
+ }
+ await assert.rejects(compare(html,html),e=>/Original: possible HTML.*Download: possible HTML.*build first/.test(e.message)&&!e.message.includes('PRIVATE'));
+ assert.match(await compare(original,original.slice(0,68)),/Download: header declares 80 bytes.*ends 12 bytes early/);
+ assert.equal(await compare(html,html,()=>false),'');
+ await assert.rejects(compare(original,{size:80,slice:()=>new Blob(['x'])}),/Incomplete file read/);
+});
