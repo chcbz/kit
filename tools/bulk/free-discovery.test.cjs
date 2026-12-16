@@ -2397,6 +2397,20 @@ test('DNS Null MX is distinct from absence or a root exchange at another prefere
   assert.match(run(id,{rows:'0 .\n00 .'}),/explicit no-mail service/);
   assert.match(run(id,{rows:'10 .'}),/not a valid Null MX/);
 });
+test('SRV unsigned boundaries and source lines include blank lines',()=>{
+  const id='dns-srv-priority-group-readback',check=rows=>run(id,{rows});
+  const sample='0 0 49152 edge.example.';
+  assert.ok(tools.get(id).isFictionalRun({rows:sample}));
+  assert.match(check(sample),/edge\.example\. port 49152, weight 0/);
+  for(const n of [0,32767,32768,65535])assert.ok(check(n+' '+n+' '+n+' host.example.').includes('port '+n+', weight '+n));
+  for(const [i,name] of ['Priority','Weight','Port'].entries())for(const bad of ['-1','65536']){
+    const parts=sample.split(' ');parts[i]=bad;
+    assert.throws(()=>check('\r\n'+sample+'\r\n \r\n'+parts.join(' ')),new RegExp('SRV line 4: '+name+' requires .*65535'));
+  }
+  assert.throws(()=>check(sample+'\n\n0 0 .'),/SRV line 3: expected 4 fields/);
+  assert.throws(()=>check('\n_a._tcp.example. 5 IN SRV '+sample+'\n_a._tcp.example. -1 IN SRV '+sample),/SRV line 3: TTL/);
+  assert.throws(()=>check(Array(499).fill(sample).join('\n')+'\n0 0 65536 last.example.'),/SRV line 500: Port/);
+});
 test('SRV full answer rows retain one owner and reject mixed layouts',()=>{
   const id='dns-srv-priority-group-readback',owner='_sip._tcp.example.';
   const a=owner+' 300 IN SRV 0 0 0 .',b=owner.toUpperCase()+' 300 in srv 10 50 5060 sip.example.';

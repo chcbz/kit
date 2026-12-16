@@ -18,21 +18,33 @@ function domain(raw,label,check=true){
   return {name:parts.join('.')+'.',parts};
 }
 function records(raw,width,label,parse){
-  const rows=String(raw??'').trim().split(/\r?\n/).filter(x=>x.trim());
+  const rows=[];
+  let line=0;
+  for(const text of String(raw??'').split(/\r\n?|\n/)){
+    line++;
+    if(text.trim())rows.push({text,line});
+  }
   if(!rows.length||rows.length>500)throw Error('Supply 1 to 500 '+label+' records.');
   const found=new Map();
   for(const [i,row] of rows.entries()){
-    const cols=row.trim().split(/\s+/);
-    if(cols.length!==width)throw Error(label+' row '+(i+1)+' has the wrong number of fields.');
-    const val=parse(cols);found.set(val.join(' '),val);
+    const cols=row.text.trim().split(/\s+/);
+    const prefix=label+' line '+row.line+': ';
+    if(cols.length!==width)throw Error(label==='SRV'?prefix+'expected '+width+' fields. Use one layout throughout.':label+' row '+(i+1)+' has the wrong number of fields.');
+    let val;
+    try{val=parse(cols);}
+    catch(error){
+      if(label!=='SRV')throw error;
+      throw Error(prefix+error.message);
+    }
+    found.set(val.join(' '),val);
   }
   return [...found.values()];
 }
 const mixedSrv='_sip._tcp.example. 300 IN SRV 0 0 0 .\n_sip._tcp.example. 300 IN SRV 10 50 5060 sip.example.';
 function srvRecords(raw){
-  const text=String(raw??'').trim();
+  const text=String(raw??'');
   if(text.length>160000)throw Error('Use at most 160,000 characters.');
-  const width=text.split(/\r?\n/,1)[0].split(/\s+/).length===8?8:4;
+  const width=text.trim().split(/\r\n?|\n/,1)[0].split(/\s+/).length===8?8:4;
   let owner;
   return records(text,width,'SRV',cols=>{
     if(width===8){
@@ -110,7 +122,7 @@ globalThis.KitPack=[
    evidence:[rfc(2782)],fields:[f('rows','Priority weight port absolute-target, one row per line','20 0 443 backup.example.\n10 30 443 east.example.\n10 10 443 west.example.','area')],
    isFictionalRun({rows}){
      const clean=s=>String(s).trim().replace(/\s+/g,' ').toLowerCase();
-     return [mixedSrv,...mixedSrv.split('\n'),'0 0 0 .','0 0 0 . 10 50 5060 sip.example.',this.fields[0][2]].some(s=>clean(s)===clean(rows));
+     return ['0 0 49152 edge.example.',mixedSrv,...mixedSrv.split('\n'),'0 0 0 .','0 0 0 . 10 50 5060 sip.example.',this.fields[0][2]].some(s=>clean(s)===clean(rows));
    },
    run({rows}){
      const set=srvRecords(rows);
