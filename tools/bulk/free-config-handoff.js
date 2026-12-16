@@ -27,14 +27,28 @@ function token(s){
 function flatMapping(source){
  const rows=[];
  const atom=/^(?:[A-Za-z0-9_.+~-]+|"[^"\\\x00-\x1f\x7f-\x9f]*"|'[^'\x00-\x1f\x7f-\x9f]*')/;
- for(const [i,line] of source.replace(/^\uFEFF/,'').split(/\r\n?|\n/).entries()){
+ const lines=source.replace(/^\uFEFF/,'').split(/\r\n?|\n/);
+ const note=lines[0]==='---';
+ const stop=note?lines.indexOf('---',1):lines.length;
+ if(stop<0)throw Error('Close the frontmatter with --- on its own line.');
+ let listAllowed=false;
+ for(let i=note?1:0;i<stop;i++){
+  const line=lines[i];
   if(/^ *(?:#.*)?$/u.test(line))continue;
+  if(listAllowed&&line.startsWith('  - ')){
+   const item=line.slice(4).replace(/^ +/,'');
+   const value=atom.exec(item)?.[0];
+   if(!value||value==='-'||!/^(?: +(?:#.*)?)?$/u.test(item.slice(value.length)))
+    throw Error('Line '+(i+1)+': use a simple scalar list item.');
+   continue;
+  }
   const invalid=()=>{throw Error('Line '+(i+1)+': use a flat YAML key: value pair or a JSON key inventory.');};
   const key=atom.exec(line)?.[0];
   if(!key||key.length>1000||['-','---','...'].includes(key))invalid();
   const rest=line.slice(key.length).replace(/^ +/,'');
   if(!/^:(?: |$)/.test(rest))invalid();
   const tail=rest.slice(1).replace(/^ +/,'');
+  listAllowed=note&&(!tail||tail.startsWith('#'));
   if(tail&&!tail.startsWith('#')){
    const value=atom.exec(tail)?.[0];
    if(!value||value==='-'||!/^(?: +(?:#.*)?)?$/u.test(tail.slice(value.length)))invalid();
@@ -131,7 +145,9 @@ globalThis.KitPack=[
   expected:'Core tag: !!str.\nResolved value: "on".'},
  {id:'yaml-core-literal-scalar-key-collision',title:'YAML Core scalar key collision review',zh:'YAML Core 纯量键规范值冲突核对',
   desc:'Check a copied mapping’s simple scalar keys for equal canonical tag and value. Distinguishes plain keys from already decoded quoted strings. Floating and complex keys are deliberately excluded.',zhDesc:'对复制的同一映射简单纯量键按标签和值查冲突，区分普通键和已解码的带引号字符串。不处理浮点或复杂键。',evidence:[y+'#3213-node-comparison',y+'#103-core-schema'],
-  fields:[f('keys','Flat YAML mapping or JSON [plain or string, key] pairs','[["plain","0xB"],["plain","11"],["string","11"],["plain","~"],["plain","null"]]','area')],
+  quickDemos:{repeatedTags:{keys:'---\ntags:\n  - draft\nstatus: open\ntags:\n  - review\n---\ntags: not-a-property'},mergedTags:{keys:'---\ntags:\n  - draft\n  - review\nstatus: open\n---\ntags: not-a-property'}},
+  isFictionalRun({keys}){return Object.values(this.quickDemos).some(x=>x.keys===keys);},
+  fields:[f('keys','Simple Markdown frontmatter, flat YAML mapping or JSON [plain or string, key] pairs','[["plain","0xB"],["plain","11"],["string","11"],["plain","~"],["plain","null"]]','area')],
   run({keys}){const source=raw(keys,'a mapping'),flat=!/^\s*\[/.test(source);
    const a=flat?flatMapping(source):array(keys,'key inventory',x=>Array.isArray(x)&&x.length===2&&['plain','string'].includes(x[0])&&str(x[1])&&!isolated.test(x[1])),found=new Map();
    if(!a.length)throw Error('Supply at least one key.');

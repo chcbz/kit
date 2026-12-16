@@ -1009,6 +1009,15 @@ test('Flat YAML checks preserve source lines without loading values or ignoring 
  for(const input of ['x:\n  a: value','k: [a,b]','---\nx: 1','a: &anchor value','x: 1\nx: *a','k: |','a:1','a: b:c','a: "unterminated','1.5: a','x: 1\n- item','a: 1\n'.repeat(1001)])
   assert.throws(()=>check(input));
 });
+test('Markdown frontmatter keeps physical lines, ignores prose and rejects unsupported lists',()=>{
+ const check=keys=>run('yaml-core-literal-scalar-key-collision',{keys});
+ assert.equal(check('\uFEFF---\r\ntags:\r\n  - draft\r\n# comment\r\n\r\n"tags":\r\n  - review\r\n---\r\ntags: prose\r\n---'),'Key rows: 2. Collision groups: 1.\n!!str "tags": lines 2, 6.');
+ assert.equal(check('---\ntags:\n  - draft\n  - review\nstatus: open\n---\ntags: prose'),'Key rows: 2. Collision groups: 0.');
+ for(const s of ['  - stray','x: open\n  - draft','x:\n  - name: one','x:\n  - [a,b]','x:\n  key: value','x: [draft, review]'])
+  assert.throws(()=>check('---\n'+s+'\n---'));
+ assert.throws(()=>check('---\nx: 1'),/Close the frontmatter/);
+ assert.throws(()=>check('tags:\n  - draft'));
+});
 test('YAML literal tail handling preserves leading empty lines and alias scopes reset',()=>{
   const b='yaml-literal-block-tail-chomping-preview',a='yaml-anchor-alias-document-order-review';
   assert.equal(run(b,{body:JSON.stringify('\n\n')}),'Strip (|-): ""\nClip (|): ""\nKeep (|+): "\\n\\n"');
