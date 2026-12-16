@@ -36,6 +36,30 @@ const site='https://kit.chcbz.net', path='/tools/ttml-media-frame-multiplier-rea
     await page.locator('#tool-run').click();
     assert.match(await page.locator('#tool-output').inputValue(),/24000\/1001 fps/);
     assert.equal(await page.evaluate(()=>window.realRuns),0);
+    const pairs=page.locator('#ttml-pairs');
+    await pairs.check();
+    await open(fixture);
+    await status.filter({hasText:'Loaded 1 paragraph'}).waitFor();
+    assert.equal(await timing.inputValue(),'36f\n72f');
+    await page.locator('#tool-run').click();
+    assert.match(await page.locator('#tool-output').inputValue(),/Line 1: 1[.]502 s[\s\S]*Line 2: 3[.]003 s/);
+    assert.equal(await page.evaluate(()=>window.realRuns),0);
+    const two=fixture.replace('</div>','<p begin="00:00:04:12" end="180f">PRIVATE CAPTION</p></div>');
+    await open(two);
+    await status.filter({hasText:'Loaded 2 paragraph'}).waitFor();
+    assert.equal(await timing.inputValue(),'36f\n72f\n00:00:04:12\n180f');
+    for(const [bad,reason] of [
+      [two.replace(' end="180f"',''),'Paragraph 2 needs an explicit end'],
+      [two.replace('180f','6s'),'Line 4:'],
+      [two.replace('04:12','04:30'),'frame index'],
+      [two.replace('</div>','<p/>'.repeat(49)+'</div>'),'1 to 50']
+    ]){
+      await open(bad.replace('frameRate="24"','frameRate="30"'));
+      await status.filter({hasText:reason}).waitFor();
+      assert.equal(await timing.inputValue(),'36f\n72f\n00:00:04:12\n180f');
+      assert.equal(await rate.inputValue(),'24');
+    }
+    await pairs.uncheck();
     const custom=fixture.replace('frameRate="24"','frameRate="30"').replace('Fictional caption.','PRIVATE CAPTION');
     await timing.fill('600f');
     await open(custom);

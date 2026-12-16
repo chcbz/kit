@@ -659,6 +659,7 @@
     ttmlFile.addEventListener('change',async()=>{
       const file=ttmlFile.files?.[0];
       if(!file)return;
+      const pairs=el('ttml-pairs')?.checked;
       ttmlFile.value='';markDraft();clear();
       const chosen=revision,status=el('tool-status');
       run.disabled=true;status.textContent='Reading TTML root parameters locally…';
@@ -680,8 +681,28 @@
           .map(([field,attr])=>[field,(root.getAttributeNS(ns,attr)||'').trim()]));
         if(Object.values(parameters).some(v=>!v))throw Error('The TTML root must explicitly declare timeBase, frameRate and frameRateMultiplier.');
         tool.validateTimingParameters(parameters);
+        if(pairs){
+          const body=Array.from(root.children).filter(x=>x.namespaceURI===root.namespaceURI&&x.localName==='body');
+          if(body.length!==1)throw Error('Expected one TTML body.');
+          const paragraphs=body[0].getElementsByTagNameNS(root.namespaceURI,'p');
+          if(!paragraphs.length||paragraphs.length>50)throw Error('Choose a file with 1 to 50 paragraphs or turn off pair import.');
+          const lines=[];
+          for(const p of paragraphs){
+            for(const key of ['begin','end']){
+              const value=(p.getAttribute(key)||'').trim();
+              if(!value)throw Error('Paragraph '+(Math.floor(lines.length/2)+1)+' needs an explicit '+key+'.');
+              lines.push(value);
+            }
+          }
+          if(lines.some(value=>/[\r\n]/.test(value)))throw Error('Expected one frame expression per attribute.');
+          parameters.times=lines.join('\n');
+          // Apply nothing until every offset and frame index passes the calculator.
+          tool.run(parameters);
+        }
         for(const [field,value] of Object.entries(parameters))el('f-'+field).value=value;
-        status.textContent='Root parameters loaded locally. No subtitle text or time expressions were copied.';
+        status.textContent=pairs?
+          'Loaded '+parameters.times.split('\n').length/2+' paragraph pair(s) locally. Select Run. Odd lines: begin; even lines: end.':
+          'Root parameters loaded locally. No subtitle text or time expressions were copied.';
       }catch(error){if(chosen===revision)status.textContent=error.message+' Existing fields were kept.';}
       finally{if(chosen===revision)run.disabled=false;}
     });
@@ -748,6 +769,10 @@
     fields[0]?.focus();
   });
   function isExample(entries){
+    if(tool.id==='ttml-media-frame-multiplier-readback'){
+      const {base,rate,multiplier,times}=Object.fromEntries(entries);
+      if(base==='media'&&rate==='24'&&multiplier==='1000 1001'&&times==='36f\n72f')return true;
+    }
     if(tool.id==='concat-list-builder'){
       const list=String(Object.fromEntries(entries).src||'').trim().replace(/\r\n?/g,'\n');
       if(list==='SC12A_SHB_T04_CAMA.mov\nSC12A_SHB_T03_CAMA.mov'||list==='SC12A_SHB_T03_CAMA.mov\nSC12A_SHB_T04_CAMA.mov')return true;

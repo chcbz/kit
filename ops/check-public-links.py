@@ -55,6 +55,7 @@ class Page(HTMLParser):
         self.csv_header_runner = False
         self.concat_runner = False
         self.pdfimages_runner = False
+        self.ttml_runner = False
         # HTML permits omitted head tags when the metadata precedes the body.
         self.in_head = True
         self.title_parts = None
@@ -135,6 +136,7 @@ class Page(HTMLParser):
                 self.csv_header_runner |= bool(re.fullmatch(r'/portal-assets/csv-header-runner-[a-f0-9]{12}\.js', script.path))
                 self.concat_runner |= bool(re.fullmatch(r'/portal-assets/concat-runner-[a-f0-9]{12}\.js', script.path))
                 self.pdfimages_runner |= bool(re.fullmatch(r'/portal-assets/pdfimages-runner-[a-f0-9]{12}\.js', script.path))
+                self.ttml_runner |= bool(re.fullmatch(r'/portal-assets/ttml-runner-[a-f0-9]{12}\.js', script.path))
 
     def handle_data(self, data):
         if self.title_parts is not None:
@@ -188,7 +190,7 @@ class Page(HTMLParser):
     def has_fragment(self, fragment):
         if fragment in self.ids or fragment.startswith(':~:'):
             return True
-        runner = self.runner or (self.csv_header_runner and self.tool == 'csv-import-header-collision-review') or (self.concat_runner and self.tool == 'concat-list-builder') or (self.pdfimages_runner and self.tool == 'pdfimages-effective-ppi-review')
+        runner = self.runner or (self.csv_header_runner and self.tool == 'csv-import-header-collision-review') or (self.concat_runner and self.tool == 'concat-list-builder') or (self.pdfimages_runner and self.tool == 'pdfimages-effective-ppi-review') or (self.ttml_runner and self.tool == 'ttml-media-frame-multiplier-readback')
         if not (runner and self.tool and self.fields):
             return False
         if fragment == 'example':
