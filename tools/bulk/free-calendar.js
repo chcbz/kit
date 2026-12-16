@@ -547,27 +547,41 @@ globalThis.KitPack=[
    desc:'Open a local .ics file or enter DATE-valued DTSTART and DTEND for one all-day event. Read the last included day and day count without uploading the file.',
    zhDesc:'在本机打开 .ics，或手工输入一个全天事件的 DATE 型起止日，查看最后包含日期和天数，不上传文件。',
    evidence:[ical+'#section-3.6.1'],
-   fields:[field('start','DTSTART date (YYYYMMDD)','20261101'),field('end','DTEND date or DURATION (optional: YYYYMMDD, P2D or P1W)','20261104')],
+   fields:[field('start','DTSTART date (YYYYMMDD)','20261101'),field('end','DTEND date or DURATION (optional: YYYYMMDD, P2D or P1W)','20261104'),field('week','First visible date of a 7-day view (optional: YYYYMMDD)','')],
    allDayFixtures:[allDayFixture(1),allDayFixture(2),allDayFixture(),allDayFixture(1,'20261025','20261026','fallback'),
-     allDayFixture(2,'20240228','20240301','leap').replace('DTEND;VALUE=DATE:20240301','DURATION:P2D')],
-   quickDemos:{fallback:{start:'20261025',end:'20261026'},leapDays:{start:'20240228',end:'P2D'},leapDate:{start:'20240228',end:'20240301'}},
-   isFictionalRun({start,end}){return Object.values(this.quickDemos).some(pair=>start===pair.start&&end===pair.end);},
+     allDayFixture(2,'20240228','20240301','leap').replace('DTEND;VALUE=DATE:20240301','DURATION:P2D'),
+     allDayFixture(3,'20261213','20261216','week')],
+   quickDemos:{priorWeek:{start:'20261213',end:'20261216',week:'20261214'},priorWeekDuration:{start:'20261213',end:'P3D',week:'20261214'},fallback:{start:'20261025',end:'20261026'},leapDays:{start:'20240228',end:'P2D'},leapDate:{start:'20240228',end:'20240301'}},
+   isFictionalRun({start,end,week=''}){return Object.values(this.quickDemos).some(pair=>
+     start===pair.start&&end===pair.end&&week===(pair.week||''));},
    async readAllDayFile(file){
      if(!file.size||file.size>allDayFileLimit)throw Error('Choose a nonempty UTF-8 .ics file of at most 100,000 bytes.');
      let text;
      try{text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());}
      catch{throw Error('Could not read a UTF-8 .ics file.');}
      const dates=allDayInputs(text),normalized=icsText(text).trimEnd();
-     return {dates,fictional:this.allDayFixtures.some(sample=>icsText(sample).trimEnd()===normalized)};
+     return {dates:{...dates,week:''},fictional:this.allDayFixtures.some(sample=>icsText(sample).trimEnd()===normalized)};
    },
-   run({start,end}){
+   run({start,end,week}){
      const explicit=String(end??'').trim()!=='';
      const a=date(start,'DTSTART'),b=exclusiveEnd(a,end);
      const days=(b-a)/86400000;
      if(days<=0)throw Error('Explicit DTEND must be after DTSTART.');
+     let visible='';
+     if(String(week??'').trim()){
+       const first=date(week,'First visible date').getTime();
+       const day=86400000;
+       if(new Date(first+6*day).getUTCFullYear()>9999)throw Error('Seven-day view exceeds the four-digit year range.');
+       const hits=[];
+       for(let i=0;i<7;i++){
+         const t=first+i*day;
+         if(t>=a.getTime()&&t<b.getTime())hits.push(new Date(t).toISOString().slice(0,10));
+       }
+       visible='\nDays in this view: '+hits.length+' of 7.'+(hits.length?'\n'+hits.join('\n'):'');
+     }
      return 'Last included day: '+new Date(b.getTime()-86400000).toISOString().slice(0,10)+'.\nCalendar days: '+days+'.'+
        (/^[+]?P/i.test(String(end).trim())?'\nEquivalent exclusive DTEND;VALUE=DATE:'+b.toISOString().slice(0,10).replace(/-/g,'')+'.':'')+
-       (explicit?'':'\nNo DTEND supplied: one calendar day, assuming there is no DURATION.');
+       (explicit?'':'\nNo DTEND supplied: one calendar day, assuming there is no DURATION.')+visible;
    },
    expected:'Last included day: 2026-11-03.\nCalendar days: 3.'},
   {id:'ical-physical-line-octet-review',title:'iCalendar folded line byte review',zh:'iCalendar 折行字节数复核',

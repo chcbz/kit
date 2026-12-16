@@ -23,3 +23,25 @@ test('reject mixed end properties, invalid units, duplicate and overflowing valu
  assert.throws(()=>tool.run({start:'99991231',end:'P1D'}),/year range/);
  assert.throws(()=>tool.run({start:'20240101',end:'P0W'}),/positive/);
 });
+
+test('visible days use overlap, including a Sunday start before the view',async()=>{
+ const {priorWeek,priorWeekDuration}=tool.quickDemos;
+ const {dates,fictional}=await file(tool.allDayFixtures[5]);
+ assert(fictional);
+ const out=tool.run(priorWeek);
+ assert.equal(out,tool.run({...dates,week:'20261214'}));
+ assert.match(out,/Days in this view: 2 of 7\.\n2026-12-14\n2026-12-15$/);
+ assert.ok(tool.run(priorWeekDuration).endsWith('2026-12-14\n2026-12-15'));
+ assert.ok(tool.isFictionalRun(priorWeek)&&!tool.isFictionalRun({...priorWeek,week:'20261215'}));
+});
+test('seven-day view handles both boundaries and dates over year and leap day',()=>{
+ const count=(week,start,end)=>tool.run({week,start,end}).match(/Days in this view: (\d)/)[1];
+ assert.equal(count('20261216','20261213','20261216'),'0');
+ assert.equal(count('20261216','20261223',''),'0');
+ assert.equal(count('20261216','20261222',''),'1');
+ assert.equal(count('20261229','20260101','20280101'),'7');
+ assert.equal(count('20240229','20240228','P2D'),'1');
+ assert.equal(count('99991225','99991231',''),'1');
+ assert.throws(()=>count('99991226','99991231',''),/year range/);
+ assert.throws(()=>count('20260229','20261231',''),/valid calendar/);
+});

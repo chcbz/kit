@@ -666,7 +666,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/http-content-location-target-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/http-disposition-utf8-filename-precedence/':'2026-12-15',
   'https://kit.chcbz.net/tools/http-retry-after-wait-readback/':'2026-12-15',
-  'https://kit.chcbz.net/tools/ical-all-day-dtend-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/ical-all-day-dtend-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/ical-timed-exclusive-end-local-day-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-feed-attachment-metadata-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/json-schema-dependent-required-review/':'2026-12-14',

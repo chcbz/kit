@@ -391,7 +391,7 @@
     'redirect-utm-hop-check':['#campaign-details'],
     'gif-loop-extension-readback':['#loop-offsets'],
     'webp-animation-frame-duration-review':['#webp-delay'],
-    'ical-all-day-dtend-readback':['#duration-end'],
+    'ical-all-day-dtend-readback':['#duration-end','#week-overlap'],
     'wav-riff-data-extent-review':['#wav-header-bounds','#wav-pad','#wav-stream'],
     'woff2-header-length-readback':['#woff-lfs','#compare-download','#ots-signature','#woff-file','#woff-ots'],
     'apng-frame-delay-readback':['#apng-play','#apng-delay-file','#f-pairs'],
@@ -599,6 +599,7 @@
       (id === 'csvw-composite-primary-key-duplicates' && ['#airport-alias-example','#conversation-billing-repeats'].includes(location.hash)) ||
       (id === 'bigquery-ndjson-physical-record-review' && ['#billing-log-completeness','#chronstream-framing'].includes(location.hash)) ||
       (id === 'ical-rrule-until-kind-review' && location.hash === '#task-migration-example') ||
+      (id === 'ical-all-day-dtend-readback' && entry === 'field_notes_rss' && location.hash === '#week-overlap') ||
       (id === 'ical-all-day-dtend-readback' && location.hash === '#calendar-days-not-hours') ||
       (id === 'catalog-capture-product-link-review' && location.hash === '#medusa-example') ||
       (id === 'catalog-product-gallery-readback' && ['#gallery-replacement-example','#gallery-worksheet','#maho-clone-example'].includes(location.hash)) ||

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why did a Sunday event disappear from Monday’s calendar?</title>
+      <link>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/?via=kit-field-notes#week-overlap</link>
+      <guid>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/#week-overlap</guid>
+      <pubDate>Wed, 16 Dec 2026 06:40:48 GMT</pubDate>
+      <category>Calendar handoff</category>
+      <description>Check a Sunday start against a Monday week view. Compare an exclusive Wednesday end with a three-day duration and download one fictional ICS event.</description>
+    </item>
+    <item>
       <title>Shopify says the product is available. Why is the selected option sold out?</title>
       <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#stock-vs-storefront</link>
       <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#stock-vs-storefront</guid>
