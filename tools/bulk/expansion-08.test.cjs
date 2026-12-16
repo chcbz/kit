@@ -68,3 +68,14 @@ test('audio readback exposes missing language, extra tracks and invalid ordering
  assert.match(t.run({...x,observed:observed([])}),/missing from report/);
  assert.throws(()=>t.run({...x,observed:observed([{index:4,channels:2},{index:4,channels:6}])}),/strictly increasing/);
 });
+
+test('root tag manifests cannot be expected or supplied as tag entries',()=>{
+ const [t,x]=samples('bagit-custom-tag-coverage');
+ for(const path of ['tagmanifest-sha256.txt','tagmanifest-sha512.txt','tagmanifest-md5.txt']){
+  assert.throws(()=>t.run({...x,inventory:'note.txt\n\n'+path}),/Inventory line 3: a tag manifest/);
+  assert.throws(()=>t.run({...x,listed:path}),/Manifest line 1: a tag manifest/);
+  assert.throws(()=>t.reviewCsv({...t.rawSample,listed:'f'.repeat(64)+'  '+path}),/Manifest line 1: a tag manifest/);
+ }
+ const inventory='manifest-sha256.txt\nmetadata/tagmanifest-sha256.txt\ntagmanifest-sha256.txt.bak';
+ assert.match(t.run({...x,inventory,listed:inventory}),/not listed: 0/);
+});

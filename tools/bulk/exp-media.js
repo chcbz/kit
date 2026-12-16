@@ -500,6 +500,8 @@ globalThis.KitPack=(()=>{
       if(p==='')continue;
       if(!p.trim()||p.length>400||/[\\:\u0000-\u001f\u007f]/.test(p)||p==='data'||p.startsWith('data/')||p.split('/').some(x=>!x||x==='.'||x==='..'))
        error(name+' line '+(i+1)+': enter a bag-relative tag-file path outside data/.');
+      if(/^tagmanifest-[a-z0-9]+\.txt$/.test(p))
+       error(name+' line '+(i+1)+': a tag manifest must not list itself or another root tag manifest. Exclude tag manifests from the expected paths too.');
       if(paths.has(p))error(name+' line '+(i+1)+': duplicate exact path.');
       paths.set(p,i+1);
      }
