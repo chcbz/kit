@@ -636,7 +636,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/docx-table-grid-width-tieout/':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-toc-fragment-target-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/ffprobe-audio-order-handoff/':'2026-12-15',
-  'https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/flac-cdda-cuesheet-sector-alignment/':'2026-12-15',
   'https://kit.chcbz.net/tools/flac-seekpoint-order-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/flac-seektable-metadata-readback/':'2026-12-15',

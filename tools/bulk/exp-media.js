@@ -848,9 +848,10 @@ globalThis.KitPack=(()=>{
    desc:'Compare selected audio streams’ reported starts and ends against one picture stream. Does not decode media, check lip sync, or infer missing timings.',
    zhDesc:'把选定音轨的报告起点和终点与一个画面流比较。不解码、不检查唇音同步，也不推断缺失时间。',
    evidence:['https://github.com/stefanVasilev17/media-os/issues/92','https://github.com/Arnot001/Pulse-Capture/pull/6','https://ffmpeg.org/ffprobe.html'],
-   fields:[['observed','JSON from: ffprobe -v error -show_entries stream=index,codec_type,start_time,duration:stream_disposition=attached_pic -of json FILE','{"streams":[{"index":0,"codec_type":"video","start_time":"0.000000","duration":"30.000000"},{"index":1,"codec_type":"audio","start_time":"0.020000","duration":"29.840000"},{"index":2,"codec_type":"audio","start_time":"0.000000"}]}','area'],
-    ['picture','Picture stream index (absolute)','0','text'],['audio','Audio stream indices, comma-separated (absolute)','1,2','text'],['tolerance','Maximum endpoint difference in milliseconds (inclusive)','40','number']],
+   fields:[['observed','JSON from: ffprobe -v error -show_entries stream=index,codec_type,start_time,duration:stream_disposition=attached_pic:format=duration -of json FILE','{"streams":[{"index":0,"codec_type":"video","start_time":"0.000000","duration":"30.000000"},{"index":1,"codec_type":"audio","start_time":"0.020000","duration":"29.840000"},{"index":2,"codec_type":"audio","start_time":"0.000000"}]}','area'],
+    ['picture','Picture stream index (absolute)','0','text'],['audio','Audio stream indices, comma-separated (absolute), or “none” for subtitles only','1,2','text'],['tolerance','Maximum endpoint difference in milliseconds (inclusive)','40','number']],
    quickDemos:{
+    lateSubtitle:{observed:'{"programs":[],"stream_groups":[],"streams":[{"index":0,"codec_type":"video","start_time":"0.000000","duration":"0.400000","disposition":{"attached_pic":0}},{"index":1,"codec_type":"subtitle","start_time":"0.000000","duration":"3.300000","disposition":{"attached_pic":0}}],"format":{"duration":"0.400000"}}',audio:'none',picture:'0',tolerance:'40'},
     sameLength:endpointCase('0.060000','30.000000'),shortTail:endpointCase('0','29.940000'),
     noStart:endpointCase(undefined,'29.940000'),atLimit:endpointCase('-0.040000','30.080000')
    },
@@ -861,7 +862,7 @@ globalThis.KitPack=(()=>{
    run({observed,picture,audio,tolerance}){
     const idx=v=>/^(?:0|[1-9]\d{0,8})$/.test(v),p=String(picture??'').trim(),audioText=String(audio??'');
     if(audioText.length>240)error('Choose up to 20 distinct audio indices.');
-    const ids=audioText.split(',').map(s=>s.trim()),tol=String(tolerance??'');
+    const ids=audioText.trim().toLowerCase()==='none'?[]:audioText.split(',').map(s=>s.trim()),tol=String(tolerance??'');
     if(!idx(p)||ids.length>20||!ids.every(idx)||new Set(ids).size!==ids.length||ids.includes(p))error('Provide one picture index and up to 20 distinct audio indices.');
     if(!/^(?:0|[1-9]\d{0,5})$/.test(tol))error('Use a nonnegative whole number of milliseconds (up to 999,999).');
     const raw=String(observed??'').replace(/^\uFEFF/,'');
@@ -901,7 +902,21 @@ globalThis.KitPack=(()=>{
      if(lengthGap!==null)notes.push('Audio '+id+' duration minus picture: '+fmt(lengthGap)+
       (missing?' (start or end unknown).':lengthGap===0n&&diffs[0]!==0n?' (same offset at both ends).':'.'));
     }
-    return ['Picture stream: '+p,'Tolerance: '+tol+' ms','Audio streams checked: '+ids.length,'Outside tolerance: '+over,'Incomplete timing: '+unknown,...notes].join('\n');
+    const subs=obj.streams.filter(s=>s.codec_type==='subtitle');
+    if(!ids.length&&!subs.length)error('No subtitle stream reported. Choose an audio index or include subtitle streams in the JSON.');
+    const summary=ids.length?['Picture stream: '+p,'Tolerance: '+tol+' ms','Audio streams checked: '+ids.length,'Outside tolerance: '+over,'Incomplete timing: '+unknown,...notes]:
+      ['Picture stream: '+p,'Audio comparison skipped.'];
+    if(subs.length){
+     const reported=decimal(obj.format?.duration);
+     summary.push('FFprobe format.duration: '+(reported!==null&&reported>0n?obj.format.duration+' s':'unknown'));
+     for(const sub of subs){
+      const end=endpoints(sub)[1],delta=end===null||base[1]===null?null:end-base[1];
+      summary.push('Subtitle '+sub.index+' end minus picture end: '+(delta===null?'unknown':fmt(delta)+
+       (delta>0n?' (later)':delta<0n?' (earlier)':' (same end)')));
+     }
+     summary.push('Reported stream endpoints only. Audio tolerance does not apply to subtitles. Verify actual cue times separately.');
+    }
+    return summary.join('\n');
    },expected:'Picture stream: 0\nTolerance: 40 ms\nAudio streams checked: 2\nOutside tolerance: 1\nIncomplete timing: 1\nAudio 1: start +20.000 ms; end -140.000 ms — outside tolerance\nAudio 1 duration minus picture: -160.000 ms.\nAudio 2: start 0.000 ms; end unknown — incomplete'}
  ];
 })();

@@ -361,7 +361,7 @@
     'webvtt-track-inline-timestamp-review':['#tag-capacity'],
     'webvtt-inline-timestamp-window':['#earlier-tags'],
     'ffprobe-audio-order-handoff':['#track-map'],
-    'ffprobe-av-endpoint-review':['#duration-gap'],
+    'ffprobe-av-endpoint-review':['#duration-gap','#late-subtitles'],
     'catalog-product-gallery-readback':['#featured-swap'],
     'catalog-shared-product-url-variant-review':['#url-collapse'],
     'bank-statement-export-balance-tieout':['#sign-gap'],
