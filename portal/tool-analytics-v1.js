@@ -700,6 +700,7 @@
     'tiff-scan-page-orientation-readback',
     'semver-release-precedence-readback',
     'bilingual-cue-pairer',
+    'excel-export-sheet-capacity-split',
     'pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review',
     'pcb-bom-placement-designator-check',
     'shot-handle-pull',
