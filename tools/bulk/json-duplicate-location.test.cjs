@@ -87,3 +87,23 @@ test('each repeated token links to the first spelling in its own object, even un
  assert.equal(hits[3].first.start,doc.lastIndexOf('"a"'));
  assert.equal(tool.duplicatePositions('[{"a":1},{"a":2}]').length,0);
 });
+
+test('JSONL checks records independently and redacts all output on a later bad record',()=>{
+ const run=(input,...args)=>require('node:child_process').spawnSync(process.execPath,
+  [require.resolve('../../ops/check-json-members.cjs'),'--jsonl',...args],{input,encoding:'utf8'});
+ const lines='{"id":1}\r\n{"id":2,"\\u0069d":3}\n';
+ assert.equal(run(lines).stdout,'duplicate_member 2:9\n');
+ assert.equal(run(lines).status,1);
+ assert.equal(run('{"id":1}\n{"id":2}\nnull\n42\n[]').status,0);
+ assert.equal(run('true\n{"😀":0,"😀":1}\n{"é":1,"e\\u0301":2}','--nfc','--lines').stdout,
+  'duplicate_member 2:9\nnfc_collision 3:2 3:8\n');
+ for(const tail of ['\n','{"private":','\ufeff{}','{\r}',Buffer.from([255]),' '.repeat(50000)+'0']){
+   const result=run(Buffer.concat([Buffer.from(lines),Buffer.from(tail)]));
+   assert.equal(result.status,2);assert.equal(result.stdout,'');
+   assert.match(result.stderr,/JSONL line 3\./);assert.doesNotMatch(result.stderr,/private/);
+ }
+ assert.equal(run('').status,2);
+ assert.equal(run('\ufeff{}').status,2);
+ assert.equal(run((' '.repeat(39998)+'{}\n').repeat(3)+lines).stdout,'duplicate_member 5:9\n');
+ assert.equal(run((' '.repeat(49998)+'{}\n').repeat(105)).status,2);
+});
