@@ -47,6 +47,8 @@ function physicalLines(data){const a=text(data).replace(/\r\n/g,'\n').split('\n'
    return {a,logical,out,ambiguous};
 }
 const memberCases={
+ mixedMembers:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nKIND:group\nMEMBER:mailto:team@example.org\nMEMBER:urn:uuid:bcad3471-bf5f-4d89-89a7-e09c49b14303\nEND:VCARD'},
+ extensionMembers:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nX-ADDRESSBOOKSERVER-KIND:group\nX-ADDRESSBOOKSERVER-MEMBER:urn:uuid:bcad3471-bf5f-4d89-89a7-e09c49b14303\nEND:VCARD'},
  missingKind:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nMEMBER:mailto:a@example.org\nEND:VCARD'},
  foldedGroup:{count:'',kind:'',card:'BEGIN:VCARD\nVERSION:4.0\nFN:Example\nKIND:group\nitem1.MEMB\n ER:mailto:a@example.org\nNOTE:MEMBER is not a property here\nEND:VCARD'}
 };
@@ -54,7 +56,8 @@ function memberSummary(card){
  const {logical,ambiguous}=physicalLines(card);
  if(ambiguous||!/^BEGIN:VCARD$/i.test(logical[0])||!/^VERSION:4\.0$/i.test(logical[1])||!/^END:VCARD$/i.test(logical.at(-1)))
   throw Error('Paste one vCard starting with BEGIN:VCARD and VERSION:4.0 and ending with END:VCARD, without blank lines.');
- let count=0,kind;
+ let count=0,kind,extensionKinds=0,extensionGroups=0;
+ const standard=[0,0,0],extensions=[0,0,0];
  for(const row of logical.slice(2,-1)){
   const match=/^(?:[a-z0-9-]+\.)?([a-z0-9-]+)(?=[:;])/i.exec(row);
   if(!match)throw Error('Check the property name or line folding.');
@@ -71,9 +74,28 @@ function memberSummary(card){
    kind=row.slice(i+1);
    if(!label.test(kind))throw Error('Expected a single nonempty KIND token.');
   }
-  if(key==='member')count++;
+  const value=row.slice(i+1);
+  if(key==='x-addressbookserver-kind'){
+   extensionKinds++;
+   if(/^group$/i.test(value))extensionGroups++;
+  }
+  if(key==='member'||key==='x-addressbookserver-member'){
+   if(key==='member')count++;
+   const bucket=key==='member'?standard:extensions;
+   bucket[/^mailto:/i.test(value)?0:/^urn:uuid:/i.test(value)?1:2]++;
+  }
  }
- return {count,kind};
+ const describe=([mail,uuid,other])=>'mailto: '+mail+'; urn:uuid: '+uuid+'; other or empty: '+other+'.';
+ const extra=extensions.reduce((a,b)=>a+b,0);
+ const notes=[];
+ if(count)notes.push('Standard MEMBER prefixes — '+describe(standard));
+ if(extensionKinds||extra){
+  notes.push('X-ADDRESSBOOKSERVER-KIND properties: '+extensionKinds+' (group: '+extensionGroups+').',
+   'X-ADDRESSBOOKSERVER-MEMBER properties: '+extra+'. '+describe(extensions),
+   'Extensions do not change the standard KIND or MEMBER count. Check importer support before assuming an empty group.');
+ }
+ if(count||extra)notes.push('Counts are property occurrences, not distinct people or verified addresses.');
+ return {count,kind,notes};
 }
 const nameCases={
  foldedName:{format:'property',data:'item1.N;LANGUAGE=en:Public\\,\n  Jr.;Jane,Jean;;Dr.;PhD'},
@@ -165,9 +187,9 @@ globalThis.KitPack=[
   fields:[f('card','Optional: one vCard 4.0 (overrides both fields below)','','area'),f('count','Number of MEMBER properties','2'),f('kind','Declared KIND (blank for default)','org')],
   quickDemos:memberCases,
   isFictionalRun({card,count,kind}){return card?Object.values(memberCases).some(x=>x.card===card.replace(/\r\n/g,'\n')):String(count)==='2'&&kind==='org';},
-  run({count,kind,card}){if(card)({count,kind}=memberSummary(card));const s=text(count).trim();if(!bounded(s,0,1000000))throw Error('Use a nonnegative MEMBER count up to 1,000,000.');
+  run({count,kind,card}){let notes=[];if(card)({count,kind,notes}=memberSummary(card));const s=text(count).trim();if(!bounded(s,0,1000000))throw Error('Use a nonnegative MEMBER count up to 1,000,000.');
    const k=String(kind??'').trim().toLowerCase()||'individual',n=Number(s);if(!label.test(k))throw Error('Use one KIND token.');
-   return 'Effective KIND: '+k+'. MEMBER properties: '+n+'.\n'+(k==='group'?'MEMBER is allowed, not required.':n?'Finding: MEMBER is allowed only for KIND group.':'No MEMBER restriction triggered.');},
+   return 'Effective KIND: '+k+'. MEMBER properties: '+n+'.\n'+(k==='group'?'MEMBER is allowed, not required.':n?'Finding: MEMBER is allowed only for KIND group.':'No MEMBER restriction triggered.')+(notes.length?'\n'+notes.join('\n'):'');},
   expected:'Effective KIND: org. MEMBER properties: 2.\nFinding: MEMBER is allowed only for KIND group.'},
  {id:'vcard-altid-logical-cardinality-review',title:'vCard ALTID logical cardinality review',zh:'vCard ALTID 备选属性基数核对',
   desc:'Count logical instances of one named property after grouping exact ALTID values. Applies a supplied min/max count. Rows without ALTID each count separately; does not infer property limits.',zhDesc:'按精确 ALTID 对同名属性分组计数，并与给定最小、最大基数比较。未填 ALTID 各计一条，不推断属性自身的限制。',evidence:[v+'#section-5.4'],
