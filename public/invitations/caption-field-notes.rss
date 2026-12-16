@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why FFprobe can report 400 ms for an MP4 with subtitles ending at 3.3 s</title>
+      <link>https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/#late-subtitles</link>
+      <guid>https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/#late-subtitles</guid>
+      <pubDate>Wed, 16 Dec 2026 04:42:28 GMT</pubDate>
+      <category>Subtitle handoff</category>
+      <description>Try a measured mov_text example. Compare the picture and subtitle endpoints, then see why a 1 ms change across the one-second boundary changed the MP4 duration reported by FFprobe 7.0.2 but not the cue text.</description>
+    </item>
+    <item>
       <title>Why stream 7 can be the second MKV font attachment</title>
       <link>https://kit.chcbz.net/tools/mkv-font-attachment-media-type-review/</link>
       <guid>https://kit.chcbz.net/tools/mkv-font-attachment-media-type-review/</guid>
