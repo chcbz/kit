@@ -244,7 +244,31 @@ function capturedPolicies(raw){
   throw Error('Expected data.productVariants.nodes (up to 100) and pageInfo.hasNextPage.');
  return page;
 }
-function inventoryPolicyReview({approved,capture}){
+const soldOutExample={
+ approved:JSON.stringify([restorePlan[1]]),
+ capture:JSON.stringify({data:{productVariants:{pageInfo:{hasNextPage:false},nodes:[
+  {id:restoreIds[1],inventoryPolicy:'DENY',inventoryItem:{tracked:true},inventoryQuantity:10,availableForSale:true}
+ ]}}}),
+ storefront:JSON.stringify({available:true,variants:[{id:91001,available:true},{id:91002,available:false}]})
+};
+function storefrontFlags(raw){
+ if(!raw?.trim())return null;
+ const {variants}=readPolicyJson(raw,'Ajax product')??{};
+ if(!Array.isArray(variants)||variants.length>250)throw Error('Expected one Ajax product with up to 250 variants. Keep just variants with id and available if the response is large.');
+ const flags=new Map();
+ for(const [i,row] of variants.entries()){
+  const id=row?.id;
+  if(!(Number.isSafeInteger(id)&&id>0)&&!(typeof id==='string'&&/^[1-9][0-9]{0,19}$/.test(id)&&id.trim()===id))
+   throw Error('Storefront row '+(i+1)+': use a positive safe integer ID or exact decimal string from the original response.');
+  const key='gid://shopify/ProductVariant/'+id;
+  if(flags.has(key))throw Error('Storefront row '+(i+1)+': repeated variant ID.');
+  flags.set(key,row.available);
+ }
+ return flags;
+}
+function inventoryPolicyReview({approved,capture,storefront}){
+ const flags=storefrontFlags(storefront);
+ let agree=0,disagree=0;
  const plan=approvedPolicies(approved),page=capturedPolicies(capture),findings=[];
  const targets=new Map(),observed=new Map();
  for(const row of plan)targets.set(row.id,(targets.get(row.id)||0)+1);
@@ -261,6 +285,16 @@ function inventoryPolicyReview({approved,capture}){
   if(hits.length!==1){unresolved++;add('duplicate_capture_id');continue;}
   const [[pos,saved]]=hits;
   if(!policyValue(saved.inventoryPolicy)){unresolved++;add('captured_policy_unknown',pos);continue;}
+  if(flags){
+   const ajax=flags.get(row.id);
+   if(!flags.has(row.id))add('ajax_variant_absent',pos,'context');
+   else if(typeof ajax!=='boolean'||typeof saved.availableForSale!=='boolean')add('availability_unknown',pos,'context');
+   else if(ajax===saved.availableForSale)agree++;
+   else{
+    disagree++;
+    add(ajax?'ajax_only_available':'admin_only_available',pos,'context');
+   }
+  }
   if(row.policy===saved.inventoryPolicy)matched++;
   else{
    drift++;
@@ -273,9 +307,13 @@ function inventoryPolicyReview({approved,capture}){
    else if(saved.inventoryQuantity<=0)add('continue_zero_or_negative',pos,'context');
   }
  }
- return {total:plan.length,more:page.pageInfo.hasNextPage,matched,drift,unresolved,findings};
+ return {total:plan.length,more:page.pageInfo.hasNextPage,matched,drift,unresolved,findings,availability:flags?{agree,disagree,missing:plan.length-agree-disagree}:null};
 }
 const policyMessages={
+ ajax_variant_absent:'variant not in supplied Ajax product; not evidence of sold out',
+ availability_unknown:'need Boolean Admin availableForSale and Ajax variant available',
+ admin_only_available:'Admin availableForSale is true but Ajax variant available is false',
+ ajax_only_available:'Admin availableForSale is false but Ajax variant available is true',
  duplicate_plan_id:'variant ID repeats in the approved plan',variant_not_in_capture:'variant not present in the supplied response',
  duplicate_capture_id:'variant ID repeats in the supplied response',captured_policy_unknown:'captured policy is missing or unrecognized',
  observed_continue_expected_deny:'observed CONTINUE, approved DENY',observed_deny_expected_continue:'observed DENY, approved CONTINUE',
@@ -344,13 +382,16 @@ globalThis.KitPack=[{
  desc:'Compare approved DENY or CONTINUE settings with saved Shopify variant fields. Flag settings that drifted or were not verified. No Admin calls, stock changes or checkout tests.',
  zhDesc:'按变体 ID 将批准的拒绝缺货销售／继续销售设置与 Shopify 已保存响应对照，找出不符或未核实设置。不连接后台、不改库存、不测试结账。',
  fields:[['approved','Approved variant IDs and policies JSON',JSON.stringify(policyPlanSample,null,2),'area'],
-  ['capture','One captured Shopify productVariants response JSON',JSON.stringify(policySnapshotSample,null,2),'area']],
+  ['capture','One captured Shopify productVariants response JSON',JSON.stringify(policySnapshotSample,null,2),'area'],
+  ['storefront','Optional: storefront Ajax product JSON (variants with id and available)','', 'area']],
  policyRestoreFixtures,
- quickDemos:Object.fromEntries(['stuck','sibling','restored'].map(key=>[key,{
+ quickDemos:{soldOut:soldOutExample,...Object.fromEntries(['stuck','sibling','restored'].map(key=>[key,{
   approved:policyRestoreFixtures.approved,capture:policyRestoreFixtures[key]
- }])),
+ }]))},
  acceptsJsonArray:true,
  isFictionalRun({approved,capture}){
+  if(restoreFixtureSignature(approved)===restoreFixtureSignature(soldOutExample.approved)&&
+     restoreFixtureSignature(capture)===restoreFixtureSignature(soldOutExample.capture))return true;
   return restoreFixtureSignature(approved)===restorePlanSignature&&restoreCaptureSignatures.has(restoreFixtureSignature(capture));
  },
  evidence:['https://shopify.dev/docs/api/admin-graphql/latest/enums/ProductVariantInventoryPolicy','https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant',
@@ -360,6 +401,8 @@ globalThis.KitPack=[{
  run(input){
   const r=inventoryPolicyReview(input);
   return ['Approved rows: '+r.total+'; matched: '+r.matched+'; policy differences: '+r.drift+'; unresolved: '+r.unresolved+'.',
+   ...(r.availability?['Admin vs storefront availability: agree '+r.availability.agree+'; differ '+r.availability.disagree+'; not compared '+r.availability.missing+'.',
+    'Check the same shop, market, variant and capture time. Only variants with a verified policy field are compared.']:[]),
    r.more?'More response pages exist. Missing variants were not verified.':'Only this response page was checked; missing variants were not verified.',
    'A policy or quantity result does not prove storefront availability or checkout behavior.',
    ...r.findings.slice(0,80).map(([i,j,code,kind])=>'Plan row '+i+(j?' / response row '+j:'')+': '+(kind?'context — ':'')+policyMessages[code]+'.'),

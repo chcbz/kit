@@ -836,7 +836,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/tilejson-scheme-request-row-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/tilejson-start-view-coverage-check/':'2026-12-12',
   'https://kit.chcbz.net/tools/shopify-product-csv-variant-target-review/':'2026-12-16',
-  'https://kit.chcbz.net/tools/shopify-variant-inventory-policy-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/shopify-variant-inventory-policy-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/ical-rrule-until-kind-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/stripe-charge-captured-amount-review/':'2026-12-10',
     'https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/':'2026-12-15',
