@@ -4,7 +4,7 @@ const {readFile}=require('node:fs/promises');
 const {chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sample.html',target='/inquire/?tool=print-size-check';
 (async()=>{
- const browser=await chromium.launch({executablePath:process.argv[3]});
+ const browser=await chromium.launch({executablePath:process.argv[3],args:['--disable-gpu','--js-flags=--jitless','--renderer-process-limit=2']});
  try {
   const p=await browser.newPage({viewport:{width:360,height:690}});
   let attempts=0;
@@ -257,6 +257,7 @@ const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sa
   assert.equal(submitted.get('tool'),'caption-preflight');
   assert.equal(submitted.get('note'),'Need a checklist for one English SRT brief.');
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),360);
+  await p.close();
   const restricted=await browser.newContext({viewport:{width:360,height:690}});
   await restricted.addInitScript(()=>{
    Object.defineProperty(navigator,'doNotTrack',{value:'1'});
@@ -287,6 +288,7 @@ const site='https://kit.chcbz.net',source='/print-size-check/collection-guide-sa
   assert.equal(await manualBrief.isHidden(),true);
   assert.equal(await manual.locator('#collection-brief-fallback').isHidden(),true);
   assert.equal(await manual.evaluate(()=>document.documentElement.scrollWidth),360);
+  await restricted.close();
   const plain=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:568}});
   await plain.route('**/*',r=>r.request().method()==='GET'&&new URL(r.request().url()).origin===site?r.continue():r.abort());
   const plainPage=await plain.newPage();

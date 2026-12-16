@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Digital Wall Art Print Size Guide: Seller Example and CSV | Kit</title>
-  <meta name="description" content="Check CSV dimensions, crops and 300 PPI pixel shortfalls for up to 50 artworks locally for free; the optional US$15 buyer guide covers up to 10.">
+  <title>Batch Print Size Checker for Wall Art: Images or CSV | Kit</title>
+  <meta name="description" content="Check 10 images against one print size or 50 artworks by CSV. See crops, borders and 300 PPI shortfalls locally. Optional US$15 buyer guide for up to 10.">
   <link rel="canonical" href="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Kit / CHCBZ">
   <meta property="og:url" content="https://kit.chcbz.net/print-size-check/collection-guide-sample.html">
-  <meta property="og:title" content="Digital Wall Art Print Size Guide: Seller Example and CSV | Kit">
-  <meta property="og:description" content="Check CSV dimensions, crops and 300 PPI pixel shortfalls for up to 50 artworks locally for free; the optional US$15 buyer guide covers up to 10.">
+  <meta property="og:title" content="Batch Print Size Checker for Wall Art: Images or CSV | Kit">
+  <meta property="og:description" content="Check 10 images against one print size or 50 artworks by CSV. See crops, borders and 300 PPI shortfalls locally. Optional US$15 buyer guide for up to 10.">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
   <script defer src="collection-brief.js?v=print-sheet-4"></script>
-  <script defer src="collection-brief-ui.js?v=print-sheet-4"></script>
+  <script defer src="collection-brief-ui.js?v=print-images-1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Print Size Check","item":"https://kit.chcbz.net/print-size-check/"},{"@type":"ListItem","position":3,"name":"Seller guide","item":"https://kit.chcbz.net/print-size-check/collection-guide-sample.html"}]}</script>
 <style>nav.kit-trail{display:block;font:500 .875rem/1.45 system-ui,sans-serif;overflow-wrap:anywhere}nav.kit-trail span[aria-hidden]{margin:0 .35em}nav.kit-trail [aria-current]{font-weight:650}@media print{nav.kit-trail{display:none}}</style>
 </head>
@@ -29,7 +29,7 @@
   <header>
     <p class="kicker">Fictional delivery sample · Digital wall art</p>
     <h1>A print size guide you can put on a listing.</h1>
-    <p>Check <a href="#worksheet-brief">up to 50 artworks from a spreadsheet or CSV</a> for free and download the results. The optional <strong>US$15 manual pilot</strong> turns dimensions for up to ten artworks into one English guide for your buyers. Here’s what the finished text looks like.</p>
+    <p>Check <a href="#worksheet-brief">up to 10 images or 50 artworks from a spreadsheet or CSV</a> for free and download the results. The optional <strong>US$15 manual pilot</strong> turns dimensions for up to ten artworks into one English guide for your buyers. Here’s what the finished text looks like.</p>
     <p>Use it for artwork you already have. The pilot does not create or resize files, build packaging, or certify them as print-ready.</p>
     <p><a class="cta" href="#scope">Check fit and ask about the US$15 guide</a> · <a href="#choose-guide-format">Already know which files fit? Use the free note</a></p>
   </header>
@@ -120,10 +120,22 @@
     <p>Check up to 50 artworks at a time for free. If you have more, make local copies and keep the same header in each. The US$15 pilot still covers one collection of up to 10 artworks; larger worksheets stay local and cannot be carried into an inquiry.</p>
     <div id="worksheet-brief">
       <h3>Check your completed worksheet locally</h3>
-      <p>Check up to 50 artworks free. Your CSV stays on this device.</p>
+      <p>Check 10 images or 50 CSV rows free. Files stay on this device.</p>
       <p>Starting from scratch? <a id="collection-start-template" href="collection-dimensions-template.csv" download>Download the editable CSV template</a>. Replace the fictional rows with your own file dimensions.</p>
       <p><label for="collection-worksheet">Open dimensions worksheet CSV</label><br><input type="file" id="collection-worksheet" accept=".csv,text/csv" disabled></p>
       <p>No worksheet? <a id="collection-blank-inquiry" href="/inquire/?tool=print-size-check">Ask about the US$15 guide without a CSV</a> (up to 10 artworks, no payment to inquire).</p>
+      <details id="collection-images-panel" hidden>
+        <summary>Check up to 10 images at one print size</summary>
+        <p>Choose original JPEG, PNG or WebP files up to 25 MiB each, without bleed. Width comes first. We use the dimensions reported by your browser; if it resizes images, enter the original pixels in the worksheet instead.</p>
+        <label for="collection-images">Choose artworks together</label>
+        <input id="collection-images" type="file" accept="image/png,image/jpeg,image/webp" multiple style="max-width:100%">
+        <p><label>Print width <input id="collection-target-width" size="6" inputmode="decimal" value="8"></label> ×
+        <label>Height <input id="collection-target-height" size="6" inputmode="decimal" value="10"></label>
+        <label>Unit <select id="collection-target-unit"><option value="in">inches</option><option value="cm">cm</option></select></label></p>
+        <button type="button" id="collection-measure" disabled>Check images</button>
+        <button type="button" id="collection-reset-images" hidden>Clear images</button>
+        <p>Image numbers follow the browser’s file order. Image 1 is line 2 in the report, after its header. No filenames are copied into the report or inquiry. Check one orientation at a time.</p>
+      </details>
       <p id="collection-demo-panel" hidden><button type="button" id="collection-demo">Try three sample artworks</button> No file needed. Line 4 shows why 300 PPI can still mean a crop.</p>
       <details id="collection-paste-panel" hidden>
         <summary>Paste from Excel or Google Sheets instead</summary>
@@ -150,7 +162,7 @@
         <h4>Private preview: ratio and 300 PPI when filling</h4>
         <p id="collection-fit-totals"></p>
         <button id="collection-fit-download" type="button" disabled>Download size checks (CSV)</button>
-        <p>Open a mismatched row to compare approximate centered crops and borders before bleed. Match results by the starting line in your CSV or pasted selection. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
+        <p>Open a mismatched row to compare approximate centered crops and borders before bleed. Match results by worksheet line or by image number in the preview. The report contains line numbers and flags only, not artwork names or dimensions. Rows without a requested size are marked <code>no_size</code> in the download.</p>
         <ul id="collection-fit-rows"></ul>
         <p>The list above shows only rows with a requested size. This is not a print proof and does not check the lab’s own target, bleed or actual sharpness. No rows, exact requested sizes or findings are carried into the inquiry.</p>
       </div>

@@ -65,7 +65,70 @@
   if(!pick){status.textContent='No worksheet selected.';return;}
   run(event,pick);
  });
- async function run(event,pick,text){
+ const images=document.getElementById('collection-images'),measure=document.getElementById('collection-measure');
+ const targets=['width','height','unit'].map(k=>document.getElementById('collection-target-'+k));
+ const clearImages=document.getElementById('collection-reset-images');
+ let batch=false;
+ function releaseImages(){
+  batch=false;images.value='';measure.disabled=true;clearImages.hidden=true;
+ }
+ function batchChanged(){
+  if(!images.files.length&&!batch)return;
+  batch=!!images.files.length;
+  if(batch)file.value='';
+  reset();clearImages.hidden=!batch;measure.disabled=!batch;
+  demo.disabled=batch||!!paste.value||!!file.files.length;
+  if(batch)status.textContent='Check the target width, height and unit, then select Check images.';
+ }
+ document.getElementById('collection-images-panel').hidden=false;
+ images.addEventListener('change',batchChanged);
+ for(const el of targets)el.addEventListener('input',batchChanged);
+ clearImages.addEventListener('click',()=>{images.value='';batchChanged();images.focus();});
+ paste.addEventListener('input',releaseImages);
+ check.addEventListener('click',releaseImages,true);
+ file.addEventListener('change',releaseImages);
+ async function dimensions(image){
+  if(!image.size||image.size>25*1024*1024)throw Error('Choose a nonempty file up to 25 MiB.');
+  const bytes=new Uint8Array(await image.slice(0,12).arrayBuffer());
+  const matches=(pos,seq)=>seq.every((v,i)=>bytes[pos+i]===v);
+  const mime=matches(0,[255,216,255])?'image/jpeg':
+   matches(0,[137,80,78,71,13,10,26,10])?'image/png':
+   matches(0,[82,73,70,70])&&matches(8,[87,69,66,80])?'image/webp':null;
+  if(!mime)throw Error('Choose a JPEG, PNG or WebP image.');
+  const bitmap=new Image(),url=URL.createObjectURL(image.slice(0,image.size,mime));
+  try{
+   bitmap.src=url;
+   await bitmap.decode();
+   if(!bitmap.naturalWidth||!bitmap.naturalHeight)throw Error();
+   return [bitmap.naturalWidth,bitmap.naturalHeight];
+  }catch{throw Error('Cannot read this image. Try an original export or use the worksheet.');}
+  finally{bitmap.removeAttribute('src');URL.revokeObjectURL(url);}
+ }
+ measure.addEventListener('click',async event=>{
+  const picks=Array.from(images.files);
+  if(!picks.length)return;
+  reset();
+  if(picks.length>10){status.textContent='Choose up to 10 images, or check up to 50 artworks by CSV.';return;}
+  const [x,y,unit]=targets.map(el=>el.value.trim().replace(',','.'));
+  if(![x,y].every(v=>/^(?:\d{1,4}(?:\.\d{1,3})?|\.\d{1,3})$/.test(v)&&Number(v)>0)){
+   status.textContent='Enter a positive width and height with up to four digits before the decimal and three after.';return;
+  }
+  const now=current,lines=[document.getElementById('collection-header').value],sizes=[];
+  measure.disabled=true;
+  try{
+   for(const [i,image] of picks.entries()){
+    status.textContent='Reading image '+(i+1)+' of '+picks.length+' locally…';
+    const size=await dimensions(image);
+    if(now!==current)return;
+    sizes.push(size);
+    lines.push(['Image '+(i+1),...size,x,y,unit].join('\t'));
+   }
+   await run(event,null,lines.join('\n'),sizes);
+  }catch(err){
+   if(now===current)status.textContent='Image '+(sizes.length+1)+': '+err.message+' No partial report was created.';
+  }finally{if(now===current)measure.disabled=false;}
+ });
+ async function run(event,pick,text,sizes=null){
   const now=current;
   status.textContent='Reading the worksheet locally…';
   try{
@@ -81,7 +144,9 @@
    status.textContent=summary+(findings.length?'': ' No requested print sizes to preview.')+(brief&&exampleRows?' Remove the fictional example rows before continuing.':'');
    for(const {line,sameShape,fillAt300,margins,shortfall} of findings){
     const row=document.createElement('li');
-    row.textContent=(pick?'CSV line ':event?'Selection line ':'Sample line ')+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
+    const origin=sizes?'Image '+(line-1)+' ('+sizes[line-2].join(' × ')+' px), line ':
+     pick?'CSV line ':event?'Selection line ':'Sample line ';
+    row.textContent=origin+line+': '+(sameShape?'exact aspect ratio':'crop to fill, or fit with borders')+
       '; filling the print '+(fillAt300?'reaches':'falls below')+' 300 PPI.';
     if(shortfall){
      const {minW,minH,missingW,missingH}=shortfall;
