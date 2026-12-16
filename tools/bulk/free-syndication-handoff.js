@@ -46,12 +46,18 @@ function rssPresence(text){
   items=children(channels[0],'item');
  }
  if(!items.length||items.length>1000)throw Error('Use a feed with 1 to 1,000 direct channel items.');
- const missing=[],blank=[],extensions=[];
+ const missing=[],blank=[],extensions=[],summaryOnly=[];
  items.forEach((item,i)=>{
-  const fields=[...children(item,'title'),...children(item,'description')];
+  const descriptions=children(item,'description'),fields=[...children(item,'title'),...descriptions];
+  const direct=Array.from(item.children);
+  const body=direct.filter(el=>el.namespaceURI==='http://purl.org/rss/1.0/modules/content/'&&el.localName==='encoded');
+  const hasText=el=>el.textContent.trim().length>0;
+  if(!descriptions.some(hasText)&&!body.some(hasText)&&direct.some(el=>
+    el.namespaceURI==='http://www.itunes.com/dtds/podcast-1.0.dtd'&&el.localName==='summary'&&hasText(el)))
+   summaryOnly.push(i+1);
   if(!fields.length){
    missing.push(i+1);
-   if(Array.from(item.children).some(el=>el.namespaceURI==='http://purl.org/rss/1.0/modules/content/'&&el.localName==='encoded'))
+   if(body.length)
     extensions.push(i+1);
   }
   else if(fields.every(el=>!el.textContent.trim()))blank.push(i+1);
@@ -61,6 +67,7 @@ function rssPresence(text){
   'Missing both title and description: '+missing.length+'.'+(missing.length?' Item numbers: '+list(missing)+'.':''),
   'Present but only empty or whitespace text: '+blank.length+'.'+(blank.length?' Item numbers: '+list(blank)+'.':''),
   ...(extensions.length?['Items with content:encoded but no RSS title or description: '+list(extensions)+'. Add a title or description directly under each item.']:[]),
+  ...(summaryOnly.length?['Compatibility note: itunes:summary has text but description and content:encoded have none. Item numbers: '+list(summaryOnly)+'. Readers that ignore the summary may show no episode notes.']:[]),
   'Item numbers start at 1. Text presence only; markup and feed validity are not checked.'].join('\n');
 }
 Object.assign(presence,{
