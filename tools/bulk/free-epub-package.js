@@ -1134,7 +1134,9 @@ const toneRows=[[[0,1],[1,2],[2,4]],[[0,1],[1.5,2.5],[2,4]]].map(rows=>
 const toneOverlays=toneRows.map((rows,i)=>smilFixture(rows)
  .replaceAll('demo.xhtml','part'+(i+1)+'.xhtml')
  .replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/part'+(i+1)+'.xhtml">'));
-smilExamples.push(...toneOverlays);
+const switchRows=[['../Audio/a.mp3','0s','2.5s'],['../Audio/a.mp3','2.5s','5s'],['../Audio/b.mp3','0s','4s']];
+const switchOverlay=smilFixture(switchRows).replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/demo.xhtml">');
+smilExamples.push(...toneOverlays,switchOverlay);
 const smilTimingBoundary='Continuity cues only, not EPUB conformance or playback findings. No audio, URL resolution, or different sibling sequences were checked.';
 function smilNanos(raw){
  if(typeof raw!=='string'||raw.length>40)return null;
@@ -1245,9 +1247,9 @@ globalThis.KitPack=[
    zhDesc:'从本地 EPUB 3 中选择一份已声明的 SMIL，或直接打开提取的 SMIL。核对相邻剪辑的间隙或重叠，不打开音频。',
    evidence:['https://github.com/w3c/epubcheck/issues/494',spec+'#sec-smil-audio-elem',spec+'#clock-examples'],
    fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl},smilUnverified:{capture:smilDemoUnverified}},
-   toneOverlays,fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,selectSmilMembers,smilMemberChoices,smilProjection,smilNanos,
+   switchOverlay,toneOverlays,fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,selectSmilMembers,smilMemberChoices,smilProjection,smilNanos,
    offlineInvalidFile:'epub-smil-continuity-file',
-   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo)].includes(capture);},
+   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo),smilDemo(switchRows)].includes(capture);},
    run:smilTimingReport,
    reviewCsv({capture}){
      const x=smilCapture(capture),rows=x.findings.map(([a,b,k])=>[a,b,k]);

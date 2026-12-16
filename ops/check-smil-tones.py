@@ -30,3 +30,18 @@ with ZipFile(folder/'three-tones.epub') as book:
             measured.append(5*sum(a<=0<b for a,b in zip(segment,segment[1:])))
         print(part, measured, 'Hz')
         assert all(abs(a-b)<=5 for a,b in zip(measured,expected))
+
+with ZipFile(folder/'stop-at-five.epub') as book:
+    root = ET.fromstring(book.read('EPUB/Timing/switch.smil'))
+    assert [(x.get('src'),x.get('clipBegin'),x.get('clipEnd')) for x in root.iter('{http://www.w3.org/ns/SMIL}audio')] == [
+        ('../Audio/a.mp3','0s','2.5s'), ('../Audio/a.mp3','2.5s','5s'), ('../Audio/b.mp3','0s','4s')]
+    assert book.read('EPUB/Audio/b.mp3') == raw
+    a = miniaudio.decode(book.read('EPUB/Audio/a.mp3'), nchannels=1, sample_rate=rate).samples
+    assert 30*rate <= len(a) < 30.1*rate
+    for start, hz in [(2.4,330),(6.06,1320)]:
+        seg = a[round(rate*start):round(rate*start)+rate//5]
+        actual = 5*sum(x<=0<y for x,y in zip(seg,seg[1:]))
+        assert abs(actual-hz) <= 5 and max(seg)>1500
+        print(start,actual,'Hz')
+    assert max(map(abs,a[5*rate:round(5.95*rate)])) < 100
+    assert max(map(abs,a[6*rate:round(6.5*rate)])) > 1500

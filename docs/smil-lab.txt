@@ -32,6 +32,11 @@ analytics script. It does not play or modify your book.
    2.5 seconds. Listen with a separate Media Overlay reader: the expected
    tones are low-middle-high, then low-high-high.
 
+6. Open stop-at-five.epub. Run switch.smil: one same-source boundary,
+   no findings. In an authored-audio reader, expect one continuous low
+   note and three rising notes. The high marker near 6 s of recording A
+   is outside its selected first 5 s. The checker does not test playback.
+
 For a faster summary, open the two-member example again and select
 Check up to 10 unchecked. Expect two checked and one flagged. Larger
 books take up to ten attempts per click in manifest order. Stop after
