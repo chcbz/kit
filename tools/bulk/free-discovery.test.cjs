@@ -4310,3 +4310,12 @@ test('DrawingML crop accepts a single literal tag, not arbitrary XML',()=>{
  assert.equal(check("<a:srcRect\n b='1' t = '100000' l='-2' />"),check('-2,100000,0,1'));
  for(const edges of ['<a:srcRect l="1" l="2"/>','<a:srcRect l="1%"/>','<a:srcRect l="2"r="1"/>','<a:srcRect x="1"/>','<a:srcRect t="2147483648"/>','<a:srcRect/><a:srcRect/>','<!DOCTYPE a><a:srcRect/>','<b:srcRect/>'])assert.throws(()=>check(edges));
 });
+
+test('COPY DEFAULT troubleshooting example isolates the missing fourth default',()=>{
+  const id='postgres-copy-csv-default-marker-review';
+  const record='__DEFAULT__,"__DEFAULT__",,__DEFAULT__';
+  const first='Column 1: use column default.\nColumn 2: literal DEFAULT marker (quoted).\nColumn 3: SQL NULL.\nColumn 4: ';
+  assert.equal(run(id),first+'DEFAULT requested but target has no default.');
+  assert.equal(run(id,{record:record.replace(/__DEFAULT__$/,'ordinary')}),first+'regular input value.');
+  assert.equal(run(id,{record:record.replace(/__DEFAULT__$/,'"__DEFAULT__"')}),first+'literal DEFAULT marker (quoted).');
+});
