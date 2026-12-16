@@ -119,7 +119,11 @@ const slug='zip-delivery-case-collision-review',url=host+'/tools/'+slug+'/';
     assert.match(await result.inputValue(),/Findings: 4\./);
     assert.equal(await page.evaluate(()=>document.activeElement.id),'tool-result');
     assert.equal(await page.getByRole('region',{name:'ZIP filename findings'}).count(),1);
-    assert(await page.locator('#tool-result').evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight;}));
+    // Scroll offsets round to whole CSS pixels. Keep the actual result label fully visible.
+    assert(await page.locator('#tool-result').evaluate(el=>{
+      const r=el.getBoundingClientRect(),label=el.querySelector('label').getBoundingClientRect();
+      return r.top>=-0.5&&r.top<innerHeight&&label.top>=0&&label.bottom<=innerHeight;
+    }));
     const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-review-csv').click()]);
     assert.equal(await fs.readFile(await download.path(),'utf8'),'source,line,other_source,other_line,issue_code\r\narchive,2,archive,1,folded_file_path\r\narchive,3,archive,4,file_directory_path\r\narchive,5,destination,1,existing_folded_path\r\narchive,6,destination,2,existing_same_path\r\n');
     await pick('entries',good);await run.click();
@@ -256,6 +260,12 @@ const slug='zip-delivery-case-collision-review',url=host+'/tools/'+slug+'/';
     const [folderReport]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-review-csv').click()]);
     assert.equal(await fs.readFile(await folderReport.path(),'utf8'),
       'source,line,other_source,other_line,issue_code\r\narchive,1,destination,2,existing_folded_directory_path\r\n');
+    await target.fill('Docs/Sub/guide.txt\nDocs/Sub/Guide.txt');
+    await run.click();
+    assert.match(await result.inputValue(),/Findings: 2\.[\s\S]*destination line 1: destination already has this exact file path[\s\S]*destination line 2: destination has a differently spelled file[\s\S]*part 3 \(ASCII letter case\)/);
+    const [dual]=await Promise.all([page.waitForEvent('download'),page.locator('#tool-review-csv').click()]);
+    assert.equal(await fs.readFile(await dual.path(),'utf8'),
+      'source,line,other_source,other_line,issue_code\r\narchive,1,destination,1,existing_same_path\r\narchive,1,destination,2,existing_folded_path\r\n');
   }finally{await browser.close();}
   console.log('ZIP collision: live guide, Gerber and RSS links; 360px offline imports, folded reports, empty-coverage warnings, redacted export and sample analytics exclusion passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

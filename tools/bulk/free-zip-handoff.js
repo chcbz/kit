@@ -385,9 +385,14 @@ function zipCaseAudit({entries,target,expectedPaths}){
    }
    const destinations=new Map();
    for(const candidate of destination)if(!destinations.has(candidate.path))destinations.set(candidate.path,candidate);
-   for(const row of archive)if(destination.length){
+   // A matching name must not mask a second spelling at the destination.
+   // Keep one witness per risk, without a cross product of both lists.
+   const [firstDestination,alternative]=destinations.values();
+   for(const row of archive)if(firstDestination){
     const exactDestination=destinations.get(row.path);
-    emit(row,exactDestination??destination[0],exactDestination?'existing_same_path':'existing_folded_path');
+    if(exactDestination)emit(row,exactDestination,'existing_same_path');
+    const alias=firstDestination.path===row.path?alternative:firstDestination;
+    if(alias)emit(row,alias,'existing_folded_path');
    }
   }
   if(archiveDir&&destination[0])emit(archiveDir,destination[0],'existing_file_directory_path');
