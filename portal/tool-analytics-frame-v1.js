@@ -211,6 +211,7 @@
     'sitemap-child-url-coverage-review',
     'tiff-scan-page-orientation-readback',
     'semver-release-precedence-readback',
+    'bilingual-cue-pairer',
     'pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review',
     'pcb-bom-placement-designator-check',
     'shot-handle-pull',
