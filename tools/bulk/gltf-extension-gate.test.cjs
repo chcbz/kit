@@ -2,7 +2,7 @@
 const A=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm');
 const {glb}=require('../../ops/gltf-extension-fixture.cjs');
 const [t]=vm.runInNewContext(fs.readFileSync(require.resolve('./free-gltf-extension-gate.js'),'utf8')+';KitPack',
- {TextDecoder,DataView});
+ {TextDecoder,TextEncoder,DataView});
 const manifest=t.fields[0][2],fake=(used,required)=>JSON.stringify({asset:{version:'2.0'},extensionsUsed:used,extensionsRequired:required});
 test('required, optional, blank inventory and subset findings stay separate',()=>{
  A.match(t.run({manifest,support:'-'}),/Required outside.*KHR_draco_mesh_compression\.\nOptional outside.*KHR_texture_basisu/);
@@ -52,4 +52,15 @@ test('duplicate root declarations cannot erase required extensions on paste or f
  }
  const safe=JSON.stringify({...JSON.parse(manifest),extras:[{extensionsRequired:[],label:'"}] "extensionsRequired": \\'}],note:'extensionsRequired'});
  A.match(t.run({manifest:safe,support:'-'}),/Required outside.*KHR_draco_mesh_compression/);
+});
+test('both key positions use original file bytes including BOM, UTF-8, CRLF and GLB framing',async()=>{
+ const first='"extensionsUsed"',second=String.raw`"extensionsU\u0073ed"`;
+ const text='\uFEFF  {\r\n"asset":{"version":"2.0"},"extras":"🌐汉字",'+first+':[],\r\n'+second+':[]}';
+ const bytes=Buffer.from(text);
+ for(const file of [bytes,glb(text)]){
+  const offsets=[first,second].map(k=>file.indexOf(k));
+  await A.rejects(t.readLocal(new Blob([file])),err=>err.message.includes('File byte offsets (zero-based): '+offsets.join(' and ')+'.'));
+ }
+ const pos=[first,second].map(k=>text.indexOf(k)+1);
+ A.throws(()=>t.run({manifest:text}),err=>err.message.includes('Editor positions (one-based UTF-16): '+pos.join(' and ')+'.'));
 });

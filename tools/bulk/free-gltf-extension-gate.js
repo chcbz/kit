@@ -12,9 +12,9 @@
   return value;
  }
  // Scan only after syntax validation. JSON.parse alone silently keeps the last list.
- function checkRootKeys(text){
+ function checkRootKeys(text,offset){
   let depth=0;
-  const seen=new Set();
+  const seen=new Map();
   for(let i=0;i<text.length;i++){
    const c=text[i];
    if(c==='{'||c==='[')depth++;
@@ -31,16 +31,22 @@
     if(text[j]!==':')continue;
     const name=JSON.parse(text.slice(start,i+1));
     if(!['asset','extensionsUsed','extensionsRequired'].includes(name))continue;
-    if(seen.has(name))throw Error('Duplicate top-level '+name+'. Resolve the conflicting keys in the original export before comparing support.');
-    seen.add(name);
+    if(seen.has(name)){
+     const first=seen.get(name);
+     const position=offset===undefined
+       ?'Editor positions (one-based UTF-16): '+(first+1)+' and '+(start+1)
+       :'File byte offsets (zero-based): '+[first,start].map(i=>offset+new TextEncoder().encode(text.slice(0,i)).length).join(' and ');
+     throw Error('Duplicate top-level '+name+'. '+position+'. Check the opening quotes in the original source.');
+    }
+    seen.set(name,start);
    }
   }
  }
- function parse(raw){
+ function parse(raw,offset){
   const text=trim(raw);
   if(!text||text.length>524288)throw Error('Open glTF 2.0 JSON of up to 512 KiB.');
   let doc;try{doc=JSON.parse(text);}catch{throw Error('Invalid glTF JSON.');}
-  checkRootKeys(text);
+  checkRootKeys(String(raw),offset);
   if(doc?.asset?.version!=='2.0'||Array.isArray(doc))throw Error('Expected a glTF 2.0 asset.');
   return {used:names(doc.extensionsUsed,'extensionsUsed'),required:names(doc.extensionsRequired,'extensionsRequired')};
  }
@@ -54,20 +60,21 @@
   }
   if(!Number.isSafeInteger(file.size)||file.size<4)throw Error('Choose a complete GLB 2.0 or glTF JSON file.');
   const first=await bytes(0,4);
-  let data;
+  let data,offset=0;
   if(first.getUint32(0)===0x676c5446){
    const h=await bytes(0,20),len=h.getUint32(12,true);
    if(h.getUint32(4,true)!==2||h.getUint32(8,true)!==file.size||
       h.getUint32(16)!==0x4a534f4e||!len||len%4||len>limit||20+len>file.size)
     throw Error('Expected a complete GLB 2.0 header and a bounded first JSON chunk (up to 512 KiB).');
-   data=await bytes(20,len);
+   offset=20;
+   data=await bytes(offset,len);
   }else{
    if(file.size>limit)throw Error('glTF JSON file exceeds 512 KiB.');
    data=await bytes(0,file.size);
   }
   let text;
-  try{text=new TextDecoder('utf-8',{fatal:true}).decode(data);}catch{throw Error('Expected UTF-8 glTF JSON.');}
-  const {used,required}=parse(text);
+  try{text=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(data);}catch{throw Error('Expected UTF-8 glTF JSON.');}
+  const {used,required}=parse(text,offset);
   return JSON.stringify({asset:{version:'2.0'},extensionsUsed:used,extensionsRequired:required},null,2);
  }
  const meshopt=['EXT_meshopt_compression','KHR_meshopt_compression'];
