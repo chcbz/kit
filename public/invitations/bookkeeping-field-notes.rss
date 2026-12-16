@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Both statements close at $1,000. Where did the $30 credit go?</title>
+      <link>https://kit.chcbz.net/tools/supplier-ap-balance-bridge-review/</link>
+      <guid>https://kit.chcbz.net/tools/supplier-ap-balance-bridge-review/</guid>
+      <pubDate>Wed, 16 Dec 2026 13:06:04 GMT</pubDate>
+      <category>Accounts payable</category>
+      <description>Compare a $30 credit plus a $90 payment with a single $120 payment. Recompute both balances, find the higher amount in each category and export only exception codes. Switch to the stale worksheet to see a separate calculation error.</description>
+    </item>
+    <item>
       <title>The worksheet balances. Why is one bank debit still wrong?</title>
       <link>https://kit.chcbz.net/tools/month-end-receipt-reply-control/#bank-debit</link>
       <guid>https://kit.chcbz.net/tools/month-end-receipt-reply-control/#bank-debit</guid>

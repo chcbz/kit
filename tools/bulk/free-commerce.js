@@ -61,6 +61,8 @@ function supplierActivityReport({rows}){
 }
 const bridgeColumns='source,currency,opening,invoices_gross,credits_gross,payments_gross,other_signed,calculated_closing,reported_closing,calculated_minus_reported'.split(',');
 const bridgeFixture=bridgeColumns.join(',')+'\nsupplier_statement,USD,1000.00,120.00,30.00,90.00,0.00,1000.00,1000.00,0.00\nap_ledger,USD,1000.00,120.00,0.00,120.00,0.00,1000.00,1000.00,0.00';
+const bridgeBalanced=bridgeFixture.replace('ap_ledger,USD,1000.00,120.00,0.00,120.00,','ap_ledger,USD,1000.00,120.00,30.00,90.00,');
+const bridgeStale=bridgeFixture.replace('90.00,0.00,1000.00,1000.00,0.00','90.00,0.00,970.00,1000.00,-30.00');
 function supplierBridge(input){
   const text=supplierActivityText(input);
   requireThat(text.length<=3000,'Use the two-source worksheet only (up to 3,000 characters).');
@@ -96,6 +98,27 @@ function supplierBridge(input){
   requireThat(a.currency===b.currency,'Both source rows must use the same currency.');
   return [a,b];
 }
+// Comparisons are of the gross fields as entered, not their signed effects on closing.
+const bridgeValueFields=['opening','invoices_gross','credits_gross','payments_gross','other_signed','reported_closing'];
+const bridgeSignature=rows=>JSON.stringify(supplierBridge(rows).map(row=>row.values.map(String)));
+const bridgeSamples=new Set([bridgeFixture,bridgeBalanced].map(bridgeSignature));
+function bridgeExceptions(pair){
+  const issues=[];
+  for(const [i,{values,computed,readback}] of pair.entries()){
+    const side=i?'ap_ledger':'supplier_statement';
+    if(computed!==values[5])issues.push([side,'reported_closing',computed>values[5]?'computed_higher':'computed_lower']);
+    for(const [field,issue] of readback)
+      issues.push([side,field,issue==='unreadable'?'unreadable':'stale_calculation']);
+  }
+  bridgeValueFields.forEach((field,j)=>{
+    const a=pair[0].values[j],b=pair[1].values[j];
+    if(a!==b)issues.push(['between_sources',field,a>b?'supplier_higher':'ap_higher']);
+  });
+  return issues;
+}
+function bridgeCsv({rows}){
+  return ['scope,field,finding',...bridgeExceptions(supplierBridge(rows)).map(r=>r.join(','))].join('\r\n')+'\r\n';
+}
 function supplierBridgeReport({rows}){
   const pair=supplierBridge(rows);
   const labels=['opening balance','invoice gross','credit gross','payment gross','other signed activity','reported closing balance'];
@@ -103,6 +126,12 @@ function supplierBridgeReport({rows}){
   return [...pair.map(({values,computed},i)=>
     (i?'AP ledger':'Supplier statement')+' roll-forward: '+(computed===values[5]?'matches its reported close.':'does not match its reported close.')),
     'Between sources: '+(differs.length?differs.join(', ')+' differ.':'no listed fields differ.'),
+    ...bridgeExceptions(pair).filter(([,field])=>bridgeValueFields.includes(field)).map(([scope,field,code])=>{
+      if(scope==='between_sources')return 'Higher '+labels[bridgeValueFields.indexOf(field)]+': '+(code==='supplier_higher'?'supplier statement.':'AP ledger.');
+      return (scope==='ap_ledger'?'AP ledger':'Supplier statement')+': recomputed close is '+(code==='computed_higher'?'above':'below')+' the reported close.';
+    }),
+    ...(pair[0].computed===pair[1].computed&&differs.some(label=>label!==labels[5])?
+      ['The differences offset in the recomputed close. Check the underlying documents before treating the balances as reconciled.']:[]),
     ...pair.flatMap(({row,readback})=>readback.map(([field,issue])=>'CSV data row '+row+': '+field+' '+issue+'; not used in the balance check.')),
     'Uses supplied summaries only. Not a transaction match or confirmation of scope.'].join('\n');
 }
@@ -123,11 +152,13 @@ globalThis.KitPack=[
     holdFailedFileInputs:true,discardPriorOnFile:true,failedFileLabels:{rows:'balance bridge worksheet'},
     validateTsvFile(_key,rows){supplierBridge(rows);},
     isFictionalRun({rows}){
-      try{return JSON.stringify(supplierBridge(rows).map(row=>row.values.map(String)))===JSON.stringify(supplierBridge(bridgeFixture).map(row=>row.values.map(String)));}
+      try{return bridgeSamples.has(bridgeSignature(rows));}
       catch{return false;}
     },
+    quickDemos:{bridgeOffset:{rows:bridgeFixture},bridgeAligned:{rows:bridgeBalanced},bridgeStale:{rows:bridgeStale}},
+    reviewCsv:bridgeCsv,
     run:supplierBridgeReport,
-    expected:'Supplier statement roll-forward: matches its reported close.\nAP ledger roll-forward: matches its reported close.\nBetween sources: credit gross, payment gross differ.\nUses supplied summaries only. Not a transaction match or confirmation of scope.'},
+    expected:'Supplier statement roll-forward: matches its reported close.\nAP ledger roll-forward: matches its reported close.\nBetween sources: credit gross, payment gross differ.\nHigher credit gross: supplier statement.\nHigher payment gross: AP ledger.\nThe differences offset in the recomputed close. Check the underlying documents before treating the balances as reconciled.\nUses supplied summaries only. Not a transaction match or confirmation of scope.'},
   {id:'supplier-ap-activity-summary-tieout',title:'Supplier statement vs AP activity summary',zh:'供应商对账单与应付分项汇总核对',
     desc:'Compare invoice, credit note, and payment counts and gross amounts in two prepared summaries. Flag offsetting differences even when net activity agrees, without opening supplier transaction files.',
     zhDesc:'核对同一供应商两份已汇总的发票、贷项和付款笔数及金额；净额相同也显示抵消的差异，不读取交易明细。',

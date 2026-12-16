@@ -39,3 +39,23 @@ test('quotes, order, line endings and redundant decimals do not turn the demo in
   assert.equal(t.isFictionalRun({rows:'\uFEFF'+[h,b,a].map(row=>row.split(',').map(v=>'"'+v.replace(/\.00$/,'')+'"').join(',')).join('\r\n')}),true);
   assert.equal(t.isFictionalRun({rows:sample.replace(',30.00,',',31.00,')}),false);
 });
+
+test('reversed sources, equal closes and different gross amounts preserve direction',()=>{
+  const {bridgeOffset,bridgeAligned,bridgeStale}=t.quickDemos;
+  const [h,a,b]=bridgeOffset.rows.split('\n');
+  const fields='between_sources,credits_gross,supplier_higher\r\nbetween_sources,payments_gross,ap_higher\r\n';
+  assert.equal(t.reviewCsv({rows:[h,b,a].join('\n')}),'scope,field,finding\r\n'+fields);
+  assert.match(run(bridgeOffset.rows),/differences offset/);
+  assert.doesNotMatch(run(bridgeAligned.rows),/differences offset/);
+  assert.equal(t.reviewCsv(bridgeAligned),'scope,field,finding\r\n');
+  assert.equal(t.reviewCsv(bridgeStale),'scope,field,finding\r\nsupplier_statement,calculated_closing,stale_calculation\r\nsupplier_statement,calculated_minus_reported,stale_calculation\r\n'+fields);
+  for(const input of Object.values(t.quickDemos))assert.equal(t.isFictionalRun(input),true);
+});
+test('one-cent mismatches and unreadable saved cells are redacted',()=>{
+  const rows=t.quickDemos.bridgeAligned.rows.replace('1000.00,1000.00,0.00','private,1000.01,').replace(/1000.00,1000.00,0.00$/,'1000.00,999.99,');
+  const csv=t.reviewCsv({rows});
+  assert.match(csv,/supplier_statement,reported_closing,computed_lower/);
+  assert.match(csv,/ap_ledger,reported_closing,computed_higher/);
+  assert.match(csv,/supplier_statement,calculated_closing,unreadable/);
+  assert.doesNotMatch(csv+run(rows),/private|USD|999|1000|differences offset/);
+});
