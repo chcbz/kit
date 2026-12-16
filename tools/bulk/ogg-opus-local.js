@@ -57,14 +57,30 @@
     }
     throw Error('Missing final audio page with the end-of-stream flag.');
   }
-  if(typeof module!=='undefined'&&module.exports){module.exports={parse,crc};return;}
+  // Keep the decimal offset exact even when the clock exceeds Number.MAX_SAFE_INTEGER.
+  function compareEnd(g,s,time){
+    g=g.trim();s=s.trim();
+    if(!/^\d{1,19}$/.test(g)||!/^\d{1,5}$/.test(s)||BigInt(g)>9223372036854775807n||
+       BigInt(s)>65535n||BigInt(g)<BigInt(s))throw Error('Check the granule and pre-skip fields above.');
+    const m=/^(\d{1,15})(?:\.(\d{1,9}))?(ms|s)?$/.exec(time.trim());
+    if(!m)throw Error('Enter seconds or ms, such as 1.001s or 1001ms, with up to nine decimal places.');
+    const digits=(m[2]||'').length+(m[3]==='ms'?3:0);
+    const scale=10n**BigInt(digits);
+    const diff=BigInt(m[1]+(m[2]||''))*48000n-(BigInt(g)-BigInt(s))*scale;
+    if(diff===0n)return 'Exact match on the 48 kHz clock.';
+    const abs=diff<0n?-diff:diff;
+    const fraction=String(abs%scale).padStart(digits,'0').replace(/0+$/,'');
+    const amount=String(abs/scale)+(fraction?'.'+fraction:'');
+    return 'Clip end is '+amount+(abs===scale?' sample':' samples')+' per channel '+
+      (diff>0n?'after':'before')+' the supplied page position.';
+  }
+  if(typeof module!=='undefined'&&module.exports){module.exports={parse,crc,compareEnd};return;}
   const el=id=>document.getElementById(id),file=el('opus-file'),status=el('opus-read'),run=el('tool-run');
   const fields=['granule','skip'].map(key=>el('f-'+key));
   if(!file||!run||run.disabled||fields.some(x=>!x))return;
   let revision=0;
   const cancel=()=>{revision++;run.disabled=false;status.textContent='';};
   for(const field of fields)field.addEventListener('input',cancel);
-  for(const id of ['tool-example','tool-clear-example'])el(id)?.addEventListener('click',cancel);
   file.addEventListener('change',async()=>{
     const pick=file.files[0];
     if(!pick)return;
@@ -83,4 +99,16 @@
     finally{if(ticket===revision)run.disabled=false;}
   });
   file.disabled=false;
+  const end=el('opus-end'),compare=el('opus-compare'),note=el('opus-delta');
+  if(!end||!compare||!note)return;
+  const clear=()=>{note.textContent='';};
+  for(const field of [...fields,end])field.addEventListener('input',clear);
+  for(const id of ['tool-example','tool-clear-example','tool-quick-example']){
+    el(id)?.addEventListener('click',()=>{cancel();clear();end.value='';});
+  }
+  compare.disabled=false;
+  compare.addEventListener('click',()=>{
+    try{note.textContent=compareEnd(fields[0].value,fields[1].value,end.value);}
+    catch(e){note.textContent=e.message;}
+  });
 })();

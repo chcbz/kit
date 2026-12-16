@@ -17,3 +17,19 @@ test('signed granule and exact integer above 2^53',()=>{
  assert.throws(()=>parse(stream(3,59971)),/sequential/);
  assert.equal(parse(stream(2,9007199254740993n)).granule,'9007199254740993');
 });
+
+const {compareEnd}=require('./ogg-opus-local.js');
+test('SMIL end vs sample clock without millisecond rounding',()=>{
+ const {granule,skip}=parse(sample);
+ for(const t of ['1','1.000s','1000ms'])assert.match(compareEnd(granule,skip,t),/Exact match/);
+ assert.match(compareEnd(granule,skip,'1001ms'),/48 samples per channel after/);
+ assert.match(compareEnd('48313','312','1s'),/1 sample per channel before/);
+ assert.match(compareEnd('48311','312','1s'),/1 sample per channel after/);
+ assert.match(compareEnd('0','0','0.000000001ms'),/0[.]000000048 samples/);
+ assert.match(compareEnd('9600000000000001','0','200000000000s'),/1 sample per channel before/);
+});
+test('reject invalid clocks, sentinels and unsupported units',()=>{
+ for(const t of ['','-1s','1m','1e4','00:01','1.1234567890'])assert.throws(()=>compareEnd('1','0',t));
+ for(const g of ['-1','1','9223372036854775808',''])assert.throws(()=>compareEnd(g,'2','1s'));
+ assert.throws(()=>compareEnd('70000','65536','1s'));
+});
