@@ -207,11 +207,23 @@ globalThis.KitPack=[
    desc:'Compare an observed count for one already matched particle with minOccurs and maxOccurs. Blank uses the schema defaults. Does not resolve choices, nested model groups or actual element matching.',
    zhDesc:'将已匹配的一个粒子的次数与 minOccurs/maxOccurs 比较，留空用默认值。不求解 choice、组嵌套或元素归属。',
    evidence:[xsd+'#cParticles'],
-   fields:[f('min','minOccurs (default 1)','1'),f('max','maxOccurs, unbounded, or blank','3'),f('seen','Already matched occurrences','4')],
+   fields:[f('min','minOccurs (default 1)','1'),f('max','maxOccurs, unbounded, or blank','3'),f('seen','Matched occurrences, one count per parent (up to 500)','4','area')],
+   quickDemos:{unevenParents:{min:'1',max:'1',seen:'0\n2'},balancedParents:{min:'1',max:'1',seen:'1\n1'}},
+   isFictionalRun({min,max,seen}){return min==='1'&&max==='1'&&['0\n2','1\n1'].includes(seen.replace(/\r\n?/g,'\n'));},
    run({min,max,seen}){
-     const lo=uint(trim(min)||'1','minOccurs'),raw=trim(max)||'1',hi=raw==='unbounded'?null:uint(raw,'maxOccurs'),n=uint(seen,'Occurrence count');
+     const lo=uint(trim(min)||'1','minOccurs'),raw=trim(max)||'1',hi=raw==='unbounded'?null:uint(raw,'maxOccurs');
      if(hi!==null&&lo>hi)throw Error('minOccurs exceeds maxOccurs.');
-     return 'Occurrence bound: '+lo+' through '+(hi===null?'unbounded':hi)+'.\nObserved: '+n+'. '+(n<lo?'Below the minimum by '+(lo-n)+'.':hi!==null&&n>hi?'Above the maximum by '+(n-hi)+'.':'Within bounds.');
+     const lines=seen.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n');
+     if(lines.length>500)throw Error('Use at most 500 counts, one per line.');
+     let below=0,above=0;
+     const details=lines.map((line,i)=>{
+       const n=uint(line,'Count on line '+(i+1));
+       if(n<lo)below++;
+       if(hi!==null&&n>hi)above++;
+       return (lines.length>1?'Line '+(i+1)+': ':'')+'Observed: '+n+'. '+(n<lo?'Below the minimum by '+(lo-n)+'.':hi!==null&&n>hi?'Above the maximum by '+(n-hi)+'.':'Within bounds.');
+     });
+     const summary=lines.length>1?'Counts: '+lines.length+'; below: '+below+'; above: '+above+'; within: '+(lines.length-below-above)+'.\n':'';
+     return 'Occurrence bound: '+lo+' through '+(hi===null?'unbounded':hi)+'.\n'+summary+details.join('\n');
    },offlineInvalid:{key:'min',value:'bad'},expected:'Occurrence bound: 1 through 3.\nObserved: 4. Above the maximum by 1.'},
   {id:'xsd-xsi-nil-nillable-review',title:'XSD xsi:nil and nillable review',zh:'XSD xsi:nil 与 nillable 声明核对',
    desc:'Check element nillability, xsi:nil lexical boolean, child content, and any fixed value for the nil rule. Character children include literal whitespace. Does not validate content for a non-nilled element.',
