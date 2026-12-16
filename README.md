@@ -27,7 +27,7 @@
 ## Try a worked example
 
 
-- [Shopify shows sold out with ten units in Admin](https://kit.chcbz.net/tools/shopify-variant-inventory-policy-readback/#sold-out-with-stock). Compare the selected variant, not the whole product. A sibling can still be available.
+- [Shopify shows sold out with ten units in Admin](https://kit.chcbz.net/tools/shopify-variant-inventory-policy-readback/#sold-out-with-stock). Compare the selected variant, not the whole product. A sibling can still be available. [Use the two-row comparison log](https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#stock-vs-storefront) to record which flag disagreed without changing stock.
 - [A 96-frame cut plays but the VFX pull is short](https://kit.chcbz.net/tools/shot-handle-pull/#missing-handles). Check the four frames beyond the edit separately from the frames you see during playback.
 
 - [Trace two Python import errors](docs/python-error-paths.md). Locate an unexpected nested key with jsonschema or identify the cell behind an openpyxl shared string error. Includes runnable checks and a pair of workbooks.

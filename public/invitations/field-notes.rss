@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Shopify says the product is available. Why is the selected option sold out?</title>
+      <link>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#stock-vs-storefront</link>
+      <guid>https://kit.chcbz.net/collections/commerce/variant-media-and-catalog-prices.html#stock-vs-storefront</guid>
+      <pubDate>Wed, 16 Dec 2026 05:41:55 GMT</pubDate>
+      <description>Compare two fictional captures of variant 91002. Admin reports ten units. The product is available because its sibling can be ordered, but the selected variant is not. Change only that variant’s Ajax availability flag and compare the result. The downloadable CSV shows what to record before anyone edits inventory policy.</description>
+      <category>Shopify</category>
+    </item>
+    <item>
       <title>Why an EPUB reader can play past clipEnd even with no timing gaps</title>
       <link>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#switch-recordings</link>
       <guid isPermaLink="false">kit:epub:stop-at-five</guid>
