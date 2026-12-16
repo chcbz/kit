@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),test=require('node:test'),assert=require('node:assert/strict');
 require('./free-shopify-stock-state.js');
 const [tool,guard,handoff,policy]=KitPack;
-const policyInput=()=>Object.fromEntries(policy.fields.map(([key,,sample])=>[key,JSON.parse(sample)]));
+const policyInput=()=>Object.fromEntries(policy.fields.filter(([key,,value])=>key!=='storefront'||value!=='').map(([key,,sample])=>[key,JSON.parse(sample)]));
 const policySerialize=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,JSON.stringify(v)]));
 test('inventory policy compares exact variant IDs, preserves unresolved rows and redacts the report',()=>{
  const input=policySerialize(policyInput());
