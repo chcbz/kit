@@ -85,3 +85,27 @@ test('tone book: equal durations can hide a skipped and repeated half second; bo
   }
  }
 });
+
+test('SMIL-only runtime keeps archive resolution, sample detection and reports without sibling tools',()=>{
+  const {smilRuntime}=require('../../ops/project-runtime.cjs');
+  const source=fs.readFileSync(path.join(__dirname,'free-epub-package.js'),'utf8');
+  const runtime=smilRuntime(source);
+  const isolated={TextDecoder};
+  vm.runInNewContext(runtime,isolated);
+  assert.equal(isolated.KitPack.length,1);
+  const one=isolated.KitPack[0];
+  assert.equal(one.id,tool.id);
+  assert.ok(require('node:zlib').gzipSync(runtime).length<7000);
+  for(const key of ['fixture','repairedFixture','unverifiedFixture','toneOverlays','quickDemos','fields'])
+    assert.equal(JSON.stringify(one[key]),JSON.stringify(tool[key]));
+  for(const input of [{capture:defaultCapture},...Object.values(tool.quickDemos),
+    {capture:capture([['voice.mp3','0s','3s',false],['voice.mp3','2s','4s',true]])}]){
+    assert.equal(one.run(input),tool.run(input));
+    assert.equal(one.reviewCsv(input),tool.reviewCsv(input));
+    assert.equal(one.isFictionalRun(input),tool.isFictionalRun(input));
+  }
+  const item={getAttribute:k=>k==='href'?'Timing/a%20b.smil':'application/smil+xml',hasAttributeNS:()=>false};
+  const archive={path:'EPUB/book.opf',hasMember:p=>p==='EPUB/Timing/a b.smil'};
+  assert.equal(one.smilMemberChoices([item],item,archive).choices[0].path,'EPUB/Timing/a b.smil');
+  assert.throws(()=>smilRuntime(source+'\nconst smilNs='),/Expected one boundary/);
+});

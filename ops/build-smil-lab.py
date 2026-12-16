@@ -11,7 +11,7 @@ assets = root / "public/portal-assets"
 
 def files():
     source = (page / "index.html").read_text(encoding="utf-8")
-    pack, = re.findall(r'/portal-assets/(kit-free-epub-package-[a-f0-9]+\.js)', source)
+    pack, = re.findall(r'/portal-assets/(kit-smil-runtime-[a-f0-9]{12}\.js)', source)
     reader, = re.findall(r'src="(smil-continuity-readback-v[0-9]+\.js)"', source)
     body = source[source.index("<header>"):source.index("<p>Public references:")]
     body = re.sub(r'<p class="muted"><a id="tool-example-link".*?</p>', '', body)

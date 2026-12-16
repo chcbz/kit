@@ -3,7 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),cryp
 const ROOT=path.resolve(__dirname,'..'), OUT=process.env.KIT_PORTAL_OUT || path.join(ROOT,'public');
 const addStockVarianceExport=require('../operations/stock-count/install-export.cjs');
 const {directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id:csvHeaderId,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime}=require('./csv-header-runtime.cjs');
-const csvRuntimes={
+const {smilId,smilRuntime}=require('./project-runtime.cjs');
+const isolatedRuntimes={
+  [smilId]: ['smil',smilRuntime],
   ...roundtripRuntimes,
   [directionId]: ['bank-direction',directionRuntime],
   [sqliteId]: ['sqlite-destination',sqliteRuntime],
@@ -4076,15 +4078,15 @@ for(const [file,count,theme,category,zhCategory] of configs){
       }catch(error){fail(loc,error.message);}
     }
     let runtimeBundle=bundle;
-    if(Object.hasOwn(csvRuntimes,t.id)){
-      const [slug,projectRuntime]=csvRuntimes[t.id];
+    if(Object.hasOwn(isolatedRuntimes,t.id)){
+      const [slug,projectRuntime]=isolatedRuntimes[t.id];
       const runtime=projectRuntime(source);
       const {KitPack}=vm.runInNewContext(runtime+'\n;({KitPack})',{TextDecoder,URL},{timeout:1500});
       const [isolated]=KitPack;
       const sample=Object.fromEntries(t.fields.map(([key,,value])=>[key,value]));
       if(KitPack.length!==1||isolated.id!==t.id||isolated.run(sample)!==t.expected||
          isolated.reviewCsv(sample)!==t.reviewCsv(sample)||gzipSync(runtime).length>10000)
-        fail(loc,'isolated CSV runtime is not equivalent or exceeds 10,000 gzip bytes');
+        fail(loc,'isolated tool runtime is not equivalent or exceeds 10,000 gzip bytes');
       runtimeBundle='kit-'+slug+'-runtime-'+hash(runtime)+'.js';
       artifacts.set('portal-assets/'+runtimeBundle,runtime);
     }
