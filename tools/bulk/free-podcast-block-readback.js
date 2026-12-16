@@ -4,7 +4,8 @@ globalThis.KitPack=(()=>{
  const states=['yes','no','absent','invalid'];
  function read(src){
   const s=String(src??'').trim();
-  if(s.length>40000)throw Error('Use up to 5,000 items.');
+  // 5,000 seven-letter states plus two header lines and line endings.
+  if(s.length>45100)throw Error('Use up to 5,000 items.');
   const rows=s.split(/\r?\n/),header=rows.shift().split('\t');
   if(header.length!==2||header[0]!=='channel_block'||!states.includes(header[1])||
      rows.shift()!=='item_block'||rows.length<1||rows.length>5000||rows.some(x=>!states.includes(x)))
@@ -27,9 +28,12 @@ globalThis.KitPack=(()=>{
   normalizeExample:(_key,v)=>String(v).trim().replace(/\r\n/g,'\n'),
   run({src}){
    const {channel,totals,items}=read(src);
+   const invalid=items.filter(x=>x.state==='invalid');
    const selected=items.filter(x=>x.state!=='absent');
    return ['Channel block: '+channel+'.',
     'Items: '+items.length+'; a Yes in scope: '+totals.signaled+'; review before interpreting: '+totals.review+'; no Yes seen: '+totals.no_yes_seen+'.',
+    'Invalid declarations (counted separately): channel '+(channel==='invalid'?'1':'0')+'; items '+invalid.length+'.'+
+     (invalid.length?' First invalid item: '+invalid[0].position+'.':''),
     ...selected.slice(0,100).map(x=>'Item '+x.position+': '+x.state+'.'),
     ...(selected.length>100?['First 100 non-absent item tags shown. Download the CSV for all positions.']:[]),
     'No Yes seen is not evidence that a feed or episode is public.'].join('\n');
@@ -38,6 +42,6 @@ globalThis.KitPack=(()=>{
    const {channel,items}=read(src);
    return ['item,channel_tag,item_tag,observed_signal',...items.map(x=>[x.position,channel,x.state,x.signal].join(','))].join('\r\n')+'\r\n';
   },
-  expected:'Channel block: no.\nItems: 4; a Yes in scope: 1; review before interpreting: 1; no Yes seen: 2.\nItem 1: yes.\nItem 3: invalid.\nItem 4: no.\nNo Yes seen is not evidence that a feed or episode is public.'
+  expected:'Channel block: no.\nItems: 4; a Yes in scope: 1; review before interpreting: 1; no Yes seen: 2.\nInvalid declarations (counted separately): channel 0; items 1. First invalid item: 3.\nItem 1: yes.\nItem 3: invalid.\nItem 4: no.\nNo Yes seen is not evidence that a feed or episode is public.'
  }];
 })();
