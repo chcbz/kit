@@ -53,19 +53,36 @@ def compare(published, candidate, expected_removed=()):
     return issues
 
 
+def check_revisions(candidate, revisions):
+    """Check only explicitly reviewed content edits, never file mtimes."""
+    issues = []
+    for stamp, loc in revisions:
+        expected = date.fromisoformat(stamp)
+        if expected.isoformat() != stamp:
+            raise ValueError(f'Expected YYYY-MM-DD for {loc}: {stamp!r}')
+        if loc not in candidate:
+            issues.append(f'Revised URL missing: {loc}')
+        elif candidate[loc] != expected:
+            issues.append(f"Expected lastmod {expected} for {loc}, got {candidate[loc] or 'missing'}")
+    return issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('published', help='Local snapshot of the current production sitemap')
     parser.add_argument('candidate', help='Sitemap from the staged release')
+    parser.add_argument('--expect-revision', action='append', nargs=2, default=[],
+                        metavar=('YYYY-MM-DD', 'URL'), help='Exact content revision date and canonical URL, repeatable')
     parser.add_argument('--expect-removed', action='append', default=[], metavar='URL',
                         help='Exact intentionally retired URL, repeatable')
     args = parser.parse_args()
     try:
         published, candidate = map(read_sitemap, (args.published, args.candidate))
+        revisions = check_revisions(candidate, args.expect_revision)
     except (ValueError, OSError, ET.ParseError) as exc:
         print(exc, file=sys.stderr)
         return 2
-    issues = compare(published, candidate, args.expect_removed)
+    issues = compare(published, candidate, args.expect_removed) + revisions
     for issue in issues:
         print(issue, file=sys.stderr)
     if issues:

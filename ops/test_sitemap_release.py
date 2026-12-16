@@ -41,3 +41,11 @@ class SitemapReleaseTest(unittest.TestCase):
                      '<url><loc>https://other.example/</loc></url>'):
             with self.subTest(body=body), self.assertRaises(ValueError):
                 self.parse(body)
+
+    def test_explicit_revisions_catch_unchanged_stale_or_missing_dates(self):
+        candidate = self.parse(self.row('/a/', '<lastmod>2026-12-11</lastmod>') + self.row('/b/'))
+        check = guard['check_revisions']
+        self.assertEqual(check(candidate, [('2026-12-11', SITE+'/a/')]), [])
+        self.assertEqual(len(check(candidate, [('2026-12-12', SITE+p) for p in ['/a/','/b/','/c/']])), 3)
+        with self.assertRaises(ValueError):
+            check(candidate, [('20261211', SITE+'/a/')])

@@ -148,6 +148,11 @@ missing or older editorial dates. For a sitemap-only candidate, run
 `python3.11 ops/check-sitemap-release.py /absolute/path/published.xml /absolute/path/candidate.xml`
 before copying it to production. A reviewed retirement may be listed explicitly
 with `--expect-removed <canonical-url>`; the option does not waive date checks.
+For substantial content changes, record the actual revision date in
+`editorial_updates` in `portal/build.py`. Append
+`--expect-revision YYYY-MM-DD <canonical-url>` to the release check for
+each changed page. This catches dates that stayed stale or absent across
+both builds. A deploy or analytics change alone does not justify a new date.
 
 To regression-test the built directory search with Playwright and Chromium installed, serve the rebuilt site on loopback and run `KIT_GUIDE_ORIGIN=http://127.0.0.1:8080 node portal/check-worked-guide-search.cjs`. This exercises both languages, exact guide links, offline typing, and searches that must not match.
 
