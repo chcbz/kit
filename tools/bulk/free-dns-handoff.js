@@ -182,8 +182,14 @@ globalThis.KitPack=[
    desc:'Compare old and proposed 32-bit SOA serials under RFC 1982, including rollover and the ambiguous half-space. Does not assume date-based formatting or query authoritative servers.',
    zhDesc:'按 RFC 1982 比较两个 32 位 SOA 序列号，处理回绕与差值恰为半空间的未定义情形。不假定日期命名，也不查服务器。',
    evidence:[rfc(1982)+'#section-3.2'],fields:[f('prior','Previous SOA serial','4294967294'),f('next','Proposed SOA serial','3')],
-   quickDemos:{soaBefore:{prior:'100',next:'2147483747'},soaHalf:{prior:'100',next:'2147483748'},soaAfter:{prior:'100',next:'2147483749'}},
-   isFictionalRun:({prior,next})=>Number(prior)===100&&[2147483747,2147483748,2147483749].includes(Number(next)),
+   quickDemos:{
+     wrapFive:{prior:'4294967294',next:'3'},
+     wrapHalf:{prior:'4294967294',next:'2147483646'},
+     wrapTie:{prior:'4294967294',next:'4294967294'},
+     soaBefore:{prior:'100',next:'2147483747'},soaHalf:{prior:'100',next:'2147483748'},soaAfter:{prior:'100',next:'2147483749'}},
+   isFictionalRun:({prior,next})=>
+     Number(prior)===4294967294&&[3,2147483646,4294967294].includes(Number(next))||
+     Number(prior)===100&&[2147483747,2147483748,2147483749].includes(Number(next)),
    run({prior,next}){
      const a=uint(prior,'Previous serial',U32),b=uint(next,'Proposed serial',U32),space=4294967296,d=(b-a+space)%space;
      return 'Forward distance modulo 2^32: '+d+'.\n'+(d===0?'The serials are equal.':d===space/2?'Serial order is undefined at exactly half the space.':d<space/2?'The proposed serial is newer.':'The proposed serial is older.')+
