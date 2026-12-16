@@ -292,7 +292,9 @@
     const promotedGuide=captionSample||Object.hasOwn(promotedGuideRoutes,id);
     const iiifSearchGuide=id==='iiif-search-target-guide';
     if ((!redirectReview&&!receiptPilot&&!receiptGuide&&!captureGuide&&!pdfTextGuide&&!catalogGuide&&!promotedGuide&&!iiifSearchGuide&&!ids.includes(id)&&!['caption-preflight','srt-utf8'].includes(id)) ||
-        (event!=='page_view' && !(captureGuide&&['kit_pilot_draft_click','kit_pilot_sample_click'].includes(event)) &&
+        (event!=='page_view' &&
+          !(id==='epub-smil-audio-clip-continuity-review'&&['kit_pilot_scope_view','kit_pilot_sample_click','kit_pilot_draft_click'].includes(event)) &&
+          !(captureGuide&&['kit_pilot_draft_click','kit_pilot_sample_click'].includes(event)) &&
           event!==((receiptPilot||redirectReview)?'kit_pilot_scope_view':(receiptGuide||catalogGuide||(promotedGuide&&!printOffer))?null:(captureGuide||pdfTextGuide||iiifSearchGuide)?'kit_guide_sample_click':'kit_tool_run')) ||
         typeof event!=='string') return;
     const receiptEntry=(receiptPilot&&['kit_invitations','kit_receipt_guide','kit_receipt_capacity','kit_receipt_scope','kit_bank_import_guide'].includes(entry))||

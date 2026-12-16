@@ -428,7 +428,7 @@
     'supplier-case-order':['#split-requests'],
     'pdf-page-size-outliers':['#trim-tolerance'],
     'srt-missing-cue-separator-review':['#srt-period'],
-    'epub-smil-audio-clip-continuity-review':['#clip-boundaries','#three-tones','#switch-recordings'],
+    'epub-smil-audio-clip-continuity-review':['#clip-boundaries','#three-tones','#switch-recordings','#smil-review-pilot'],
     'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
     'subtitle-millisecond-rounding-collapse-review':['#one-ms-tie'],
     'openapi-operation-parameter-override-review':['#query-required'],
@@ -720,8 +720,9 @@
     if (ready) send(kind);
     else pending.add(kind);
   }
-  if(redirectReview||receiptPilot){
-    const scope=document.getElementById(redirectReview?'redirect-review-scope':'pilot-offer-scope');
+  const smilReview=id==='epub-smil-audio-clip-continuity-review';
+  if(smilReview||redirectReview||receiptPilot){
+    const scope=document.getElementById(smilReview?'smil-review-scope':redirectReview?'redirect-review-scope':'pilot-offer-scope');
     if(scope&&typeof IntersectionObserver==='function'){
       let visible=false, recorded=false;
       const observe=()=>{
@@ -735,7 +736,17 @@
       observer.observe(scope);
       document.addEventListener('visibilitychange',observe);
     }
-  }else if(captureGuide||pdfTextGuide||iiifSearchGuide){
+  }
+  if(smilReview){
+    const sample=document.getElementById('smil-review-sample');
+    sample?.querySelector('summary')?.addEventListener('click',event=>{
+      if(event.isTrusted&&!sample.open)record('kit_pilot_sample_click');
+    });
+    document.getElementById('smil-review-pilot')?.querySelector('a[href^="mailto:"]')?.addEventListener('click',event=>{
+      if(event.isTrusted)record('kit_pilot_draft_click');
+    });
+  }
+  if(captureGuide||pdfTextGuide||iiifSearchGuide){
     let clicked = false;
     const samples = page.querySelectorAll(pdfTextGuide||iiifSearchGuide ? 'a[download]' : '#capture-example-index, #onboarding-example-index, #onboarding-example-image');
     for(const sample of samples)sample.addEventListener('click',event=>{
@@ -757,7 +768,7 @@
         record('kit_pilot_draft_click');
       });
     }
-  }else if(!receiptGuide&&!catalogGuide&&(!promotedGuide||(printOffer&&!entry))){
+  }else if(!redirectReview&&!receiptPilot&&!receiptGuide&&!catalogGuide&&(!promotedGuide||(printOffer&&!entry))){
     page.addEventListener('kit:real-tool-run', () => record('kit_tool_run'));
   }
   frame.src = relay + '/kit/tool-analytics-frame-v1.html' + (captureGuide ? '?v=qa-sample1' : '');
