@@ -453,14 +453,26 @@ function robotsPathCsv(input){
   ...results.filter(r=>retained.has(r.change)).map(r=>[r.row,r.change,r.prior?.line??'',r.after?.line??''].join(','))].join('\r\n')+'\r\n';
 }
 const robotsFetchFixture='200\n403\n429\n502\nnetwork-error';
+const robotsMimePair='200 text/html; charset=utf-8\n200 text/plain; charset=utf-8';
 function robotsFetchReview({observations}){
  const source=String(observations??'').trimEnd(),lines=source.split(/\r?\n/),results=[],kinds=new Set();
  if(!source.trim()||lines.length>100||source.length>4000)throw Error('Enter 1 to 100 saved robots.txt observations, one per line.');
  for(const [i,raw] of lines.entries()){
-  const s=raw.trim().toLowerCase().replace(/^http\/(?:1\.[01]|[23](?:\.0)?) ([2-5]\d\d)(?: [^\r\n]*)?$/,'$1');
+  const value=raw.trim().toLowerCase();
+  const typed=/^([2-5]\d\d)[ \t]+([a-z][a-z0-9.+_-]*\/[a-z0-9][a-z0-9.+_-]*)(?:[ \t]*;[ \t]*charset[ \t]*=[ \t]*(?:"[a-z0-9._-]+"|[a-z0-9._-]+))?$/.exec(value);
+  const s=typed?typed[1]:value.replace(/^http\/(?:1\.[01]|[23](?:\.0)?) ([2-5]\d\d)(?: [^\r\n]*)?$/,'$1');
   if(!s)continue;
   let kind,note;
   if(s==='network-error'){kind='network';note='No HTTP response. Google generally pauses crawling for DNS or network fetch failures and does not fall back to cached rules.';}
+  else if(typed&&s[0]==='2'&&s!=='204'&&s!=='205'){
+   if(['text/html','application/xhtml+xml'].includes(typed[2])){
+    kind='html';note='HTML content type. Check for a fallback page or a rewrite to index.html. Inspect the saved body before treating this as a rules file.';
+   }else if(typed[2]==='text/plain'){
+    kind='success';note='Plain text declared. Confirm that the body is the intended robots.txt; the media type does not verify the rules.';
+   }else{
+    kind='unexpected';note='Unexpected content type for robots.txt. Check for a plain-text response and inspect the saved body.';
+   }
+  }
   else if(/^2\d\d$/.test(s)){kind='success';note='Successful response. Review the actual received body; status alone does not prove a valid or permissive robots.txt.';}
   else if(s==='304'){kind='revalidation';note='Not Modified. Check the cached response this request validated; do not treat it as a new rules file or redirect.';}
   else if(/^3\d\d$/.test(s)){kind='redirect';note='Unresolved 3xx response. Capture the final response and verify the redirect chain separately.';}
@@ -1200,6 +1212,8 @@ globalThis.KitPack=[
    zhDesc:'比对 robots.txt 的 403、429、5xx、重定向和网络失败，区分抓取异常与规则限制，不上传 URL。',
    evidence:[robotsHttpDocs,'https://github.com/jwwoody/DAT-Angle-Ranking/issues/3','https://github.com/benjamincanac/whichcodingtools/issues/174'],
    fields:[['observations','Observed robots.txt status codes or HTTP status lines (one per line; use network-error if no HTTP response)',robotsFetchFixture,'area']],
+   quickDemos:{htmlFallback:{observations:robotsMimePair}},
+   isFictionalRun({observations}){return observations.trim().replace(/\r\n/g,'\n')===robotsMimePair;},
    run:robotsFetchReview,
    expected:'Mixed robots.txt fetch outcomes. Compare the same scheme, host, and port from each observation.\nLine 1 (200): Successful response. Review the actual received body; status alone does not prove a valid or permissive robots.txt.\nLine 2 (403): Google treats this as no valid robots.txt; this is not evidence of a Disallow rule.\nLine 3 (429): Fetch error. Google may pause crawling, then rely on a previous good copy depending on failure duration and cache.\nLine 4 (502): Fetch error. Google may pause crawling, then rely on a previous good copy depending on failure duration and cache.\nLine 5 (network-error): No HTTP response. Google generally pauses crawling for DNS or network fetch failures and does not fall back to cached rules.\nSaved responses only. This cannot tell which response Google fetched, which rules are cached, or whether a URL is indexed.'},
   {id:'canonical-header-html-conflict-check',title:'Conflicting Canonicals? Compare HTML and HTTP Link Headers',zh:'Canonical 冲突检查：HTML 与 HTTP Link 响应头',

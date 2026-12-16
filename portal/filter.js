@@ -285,7 +285,7 @@
     return 'tools/ical-rrule-until-kind-review';
    // Distinguish fetching robots.txt, selecting agents and matching a path.
    if(/\b(?:robots txt|googlebot)\b/.test(q)&&!/\b(?:generate|generator|online|live|verify ip|ip verification|crawl delay settings|bingbot|gptbot)\b|生成|在线|实时|抓取延迟设置|验证身份/.test(q)){
-    if(/\brobots txt\b/.test(q)&&/\b(?:[2345]\d\d|[45]xx|http status|status code|fetch(?:ing)? (?:failed|error|failure)|network error|timeout)\b|抓取失败|网络错误|状态码|超时/.test(q))
+    if(/\brobots txt\b/.test(q)&&/\b(?:[2345]\d\d|[45]xx|http status|status code|fetch(?:ing)? (?:failed|error|failure)|network error|timeout|(?:returns?|returning|serves?|serving|instead of) (?:the |an? )?html|text html|content type|html fallback)\b|抓取失败|网络错误|状态码|超时|(?:返回|变成)\s*html/.test(q))
      return 'tools/google-robots-txt-fetch-status-check';
     if(/\b(?:user agent groups?|which group|shared (?:allow|disallow)|multiple user agents|wildcard (?:rules?|groups?)|combin(?:e|ing|ed) groups?)\b|哪组规则|爬虫共用|通配符(?:规则|分组)|合并分组/.test(q))
      return 'tools/robots-txt-user-agent-group-check';

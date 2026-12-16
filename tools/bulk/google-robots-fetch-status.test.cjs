@@ -19,3 +19,19 @@ test('rejects invalid or potentially sensitive inputs without printing them',()=
     assert.throws(()=>run('200\n'+bad),{message:'Line 2: use an HTTP status from 200 to 599, or network-error. Do not paste URLs or full headers.'});
   assert.throws(()=>run('200\n'.repeat(101)),/1 to 100/);
 });
+
+test('same 200 can carry HTML or plain text without proving the body',()=>{
+ const pair=tool.quickDemos.htmlFallback;
+ assert.ok(tool.isFictionalRun(pair));
+ assert.match(run(pair.observations),/^Mixed[\s\S]*Line 1 \(200\): HTML content type[\s\S]*Line 2 \(200\): Plain text declared/);
+ assert.match(run('200 TEXT/HTML ; Charset = "UTF-8"'),/HTML content type/);
+ assert.match(run('200 application/xhtml+xml'),/HTML content type/);
+ assert.match(run('200 application/json'),/Unexpected content type/);
+ assert.doesNotMatch(run('200 application/private-code'),/private-code/);
+});
+test('error pages and cache validation retain the actual status semantics',()=>{
+ for(const code of [204,205,301,304,403,404,429,503])
+   assert.equal(run(code+' text/html'),run(String(code)));
+ assert.throws(()=>run('200 text/html; session=PRIVATE'),e=>!e.message.includes('PRIVATE'));
+ assert.throws(()=>run('200 https://example.org/robots.txt'),/Line 1/);
+});

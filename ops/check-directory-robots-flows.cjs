@@ -4,6 +4,9 @@ const site='https://kit.chcbz.net';
 const tools=['google-robots-txt-fetch-status-check','robots-txt-user-agent-group-check','googlebot-robots-path-match'].map(id=>'tools/'+id);
 const category=tools.map(()=>'commerce');
 const cases=[
+ ['robots.txt returning HTML','robots.txt 返回 HTML',0],
+ ['robots.txt text/html','robots.txt 变成 HTML',0],
+ ['robots.txt content type','robots.txt 的 Content-Type',0],
  ['robots.txt returns 403','robots.txt 返回 403',0],
  ['Googlebot robots.txt 429 vs 404','Googlebot robots.txt 429 和 404',0],
  ['robots.txt fetch failed','robots.txt 抓取失败',0],
