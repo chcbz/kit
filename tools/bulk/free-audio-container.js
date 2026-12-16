@@ -30,7 +30,7 @@ const fictionalRetagSignature='4f534c75916b39a1cc75669b0377c6f6';
 const seekTableExample={total:'9000',points:['0','4096','4096',String(uint64)]};
 const seekTableControl={total:'9000',points:['0','4096','8192',String(uint64)]};
 const seekExampleSignatures=[seekTableExample,seekTableControl,...[808,809].map(n=>({...seekTableControl,frameSamples:[4096,4096,n,0]}))].map(value=>JSON.stringify(value));
-const commentExamples=[[[0,34],[4,8],[1,9],[4,39]],[[0,34],[1,9],[4,39]],[[0,34],[4,40]],[[0,34],[4,73],[1,1026]]].map(x=>JSON.stringify(x));
+const commentExamples=[[[0,34],[4,8],[1,9],[4,39]],[[0,34],[1,9],[4,39]],[[0,34],[4,40]],[[0,34],[4,73],[1,1026]],[[0,34],[4,73]],[[0,34],[4,73],[1,0]]].map(x=>JSON.stringify(x));
 async function localFlacCommentLayout(file,canceled){
   const head=await flacPrefix(file,8);
   const blocks=[[0,34]];
@@ -59,11 +59,12 @@ function flacCommentReport(capture){
        (i===0?(pair[0]!==0||pair[1]!==34):(pair[0]<1||pair[0]>126))))
     throw Error('Open one native FLAC file or load the fictional example.');
   const positions=blocks.flatMap(([type],i)=>type===4?[i+1]:[]);
-  let end=4,padding=0,comments=0;
+  let end=4,padding=0,comments=0,emptyPads=0;
+  const padOffsets=[];
   const offsets=[];
   for(const [type,size] of blocks){
     if(type===4){comments+=size;offsets.push(end);}
-    if(type===1)padding+=size;
+    if(type===1){padOffsets.push(end);padding+=size;if(size===0)emptyPads++;}
     end+=4+size;
   }
   return ['Metadata blocks walked: '+blocks.length+'.','VORBIS_COMMENT blocks: '+positions.length+'.',
@@ -73,6 +74,10 @@ function flacCommentReport(capture){
     ...(offsets.length?['Comment header byte offsets (zero-based): '+offsets.join(', ')+'.']:[]),
     'Comment payload: '+comments+' bytes. Padding payload: '+padding+' bytes.',
     'First byte after metadata: offset '+end+' (zero-based). No frame presence inferred.',
+    ...(padOffsets.length?[
+      'PADDING blocks: '+padOffsets.length+' ('+emptyPads+' empty). Header bytes: '+4*padOffsets.length+'. Total including payload: '+(4*padOffsets.length+padding)+' bytes.',
+      'PADDING header byte offsets (zero-based): '+padOffsets.join(', ')+'.'
+    ]:['No PADDING block. No padding header bytes.']),
     'Headers only. No tags or audio frames were read; no tags were changed.'].join('\n');
 }
 async function localSeekTable(file,canceled){
@@ -341,7 +346,7 @@ globalThis.KitPack=[
    zhDesc:'核对原生 FLAC 是否声明多个 VORBIS_COMMENT 注释块，不读取标签值或解码音频；区别于同一块内的多个标签值。',
    evidence:[flac+'#section-8.6','https://github.com/quodlibet/mutagen/issues/692','https://github.com/ffrt-labs/gerson/pull/52'],
    fields:[f('capture','Local FLAC metadata block headers',commentExamples[0],'area')],
-   quickDemos:{flacDouble:{capture:commentExamples[0]},flacSingle:{capture:commentExamples[1]},beforeTags:{capture:commentExamples[2]},afterTags:{capture:commentExamples[3]}},
+   quickDemos:{flacDouble:{capture:commentExamples[0]},flacSingle:{capture:commentExamples[1]},beforeTags:{capture:commentExamples[2]},afterTags:{capture:commentExamples[3]},noPad:{capture:commentExamples[4]},zeroPad:{capture:commentExamples[5]}},
    readLocal:localFlacCommentLayout,isFictionalRun({capture}){return commentExamples.includes(capture);},
    run({capture}){return flacCommentReport(capture);},
    expected:flacCommentReport(commentExamples[0])},
