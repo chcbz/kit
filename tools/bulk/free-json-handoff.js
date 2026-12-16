@@ -262,6 +262,25 @@ globalThis.KitPack=[
    desc:'Compare one draft-07 or 2019-09 tuple with its 2020-12 revision. Spot dropped additionalItems rules, changed tuple slots, and an items tail that unexpectedly became unrestricted. Does not run a validator.',
    zhDesc:'对照同一个元组在 draft-07 或 2019-09 与 2020-12 的写法，定位尾项限制丢失、额外项目开放和前缀变化；不运行验证器。',
    evidence:[tupleGuide,'https://github.com/Apitomy/apitomy-data-models/issues/1229','https://github.com/pradeepmouli/x-to-zod/issues/232'],
+   quickDemos:{
+  "fixedExact": {
+    "legacy": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"array\",\"items\":[{\"type\":\"string\"}],\"additionalItems\":false,\"minItems\":1,\"maxItems\":1}",
+    "modern": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":false,\"minItems\":1,\"maxItems\":1}"
+  },
+  "fixedLost": {
+    "legacy": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"array\",\"items\":[{\"type\":\"string\"}],\"additionalItems\":false,\"minItems\":1,\"maxItems\":1}",
+    "modern": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"minItems\":1,\"maxItems\":1}"
+  },
+  "restExact": {
+    "legacy": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"array\",\"items\":[{\"type\":\"string\"}],\"additionalItems\":{\"type\":\"boolean\"},\"minItems\":1}",
+    "modern": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"items\":{\"type\":\"boolean\"},\"minItems\":1}"
+  },
+  "restLost": {
+    "legacy": "{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"array\",\"items\":[{\"type\":\"string\"}],\"additionalItems\":{\"type\":\"boolean\"},\"minItems\":1}",
+    "modern": "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"}],\"minItems\":1}"
+  }
+},
+   isFictionalRun({legacy,modern}){return Object.values(this.quickDemos).some(pair=>pair.legacy===legacy&&pair.modern===modern);},
    fields:[f('legacy','Original draft-07 or 2019-09 tuple JSON','{"items":[{"type":"integer"}],"additionalItems":false}','area'),
      f('modern','Delivered draft 2020-12 tuple JSON','{"prefixItems":[{"type":"integer"}],"additionalItems":false}','area')],
    run({legacy,modern}){
