@@ -45,6 +45,37 @@ function fromSrgb(channels){
   const c=channels.map(x=>x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4);
   return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
 }
+// OKLCH to OKLab to linear sRGB (D65), then channel clipping and 8-bit encoding.
+// https://bottosson.github.io/posts/oklab/#converting-from-linear-srgb-to-oklab
+function textContrastColor(value){
+  const s=String(value??'').trim();
+  if(!/^oklch\(/i.test(s))return {rgb:opaqueSrgb(value)};
+  const m=/^oklch\(([^()\r\n]{1,128})\)$/i.exec(s);
+  const parts=m?m[1].split('/'):[];
+  const tokens=(parts[0]||'').trim().split(/[ \t]+/);
+  if(parts.length>2||tokens.length!==3)
+    throw Error('Use oklch(lightness chroma hue) with numeric values, not variables or functions.');
+  if(parts.length===2&&!/^(?:1(?:\.0+)?|100(?:\.0+)?%)$/.test(parts[1].trim()))
+    throw Error('Alpha must be fully opaque. Use the final color after compositing.');
+  const [light,chroma,hue]=tokens;
+  const L=unitAlpha(light,'OKLCH lightness');
+  const C=chroma.endsWith('%')?number(chroma.slice(0,-1),'OKLCH chroma %',0,250)/250:
+    number(chroma,'OKLCH chroma',0,1);
+  const h=number(hue.replace(/deg$/i,''),'OKLCH hue in degrees',-36000,36000)*Math.PI/180;
+  const a=C*Math.cos(h),b=C*Math.sin(h);
+  const l=(L+0.3963377774*a+0.2158037573*b)**3;
+  const mid=(L-0.1055613458*a-0.0638541728*b)**3;
+  const short=(L-0.0894841775*a-1.291485548*b)**3;
+  const linear=[4.0767416621*l-3.3077115913*mid+0.2309699292*short,
+    -1.2684380046*l+2.6097574011*mid-0.3413193965*short,
+    -0.0041960863*l-0.7034186147*mid+1.707614701*short];
+  const bytes=linear.map(channel=>{
+    const x=Math.max(0,Math.min(1,channel));
+    return Math.round(255*(x<=0.0031308?12.92*x:1.055*x**(1/2.4)-0.055));
+  });
+  return {rgb:bytes.map(n=>n/255),hex:'#'+bytes.map(n=>n.toString(16).padStart(2,'0')).join(''),
+    clipped:linear.some(n=>n < -1e-7||n > 1+1e-7)};
+}
 function contrastSize(value){
   const s=String(value??'').trim();
   // CSS units: 72pt = 96px. Keep the full precision for the bold boundary.
@@ -52,7 +83,12 @@ function contrastSize(value){
   return number(/^[\d.]+px$/i.test(s)?s.slice(0,-2):s,'Font size',0.001,1024);
 }
 const lithosCase={text:'#ffffff',back:'#777777',size:'16px',bold:'no'};
-const lithosControls={whiteSmall:lithosCase,blackSmall:{...lithosCase,text:'#000000'},whiteLarge:{...lithosCase,size:'24px'}};
+const themeControls={
+  darkError:{text:'oklch(75% 0.1 35)',back:'oklch(34% 0.08 35)',size:'14.4px',bold:'no'},
+  lightError:{text:'oklch(50.5% 0.11 35)',back:'oklch(93% 0.04 35)',size:'14.4px',bold:'no'},
+  fallbackError:{text:'#e03e3e',back:'#fbe4e4',size:'14.4px',bold:'no'}
+};
+const lithosControls={...themeControls,whiteSmall:lithosCase,blackSmall:{...lithosCase,text:'#000000'},whiteLarge:{...lithosCase,size:'24px'}};
 const placeholderCase={ink:'rgba(0, 0, 0, 0.64)',back:'#ffffff',opacity:'0.5'};
 const placeholderControl={...placeholderCase,opacity:'1'};
 function placeholderContrast({ink,back,opacity}){
@@ -96,21 +132,34 @@ globalThis.KitPack=[
    zhDesc:'直接粘贴开发者工具里的不透明 sRGB 颜色和实际字号，核对 WCAG 2.2 AA 文本对比度阈值。不处理渐变、图片、透明合成或整页评估。',
    evidence:[doc+'contrast-minimum.html','https://www.w3.org/TR/WCAG22/#dfn-relative-luminance','https://www.w3.org/TR/css-color-4/#rgb-functions'],
    lithosCase,quickDemos:lithosControls,
-   fields:[f('text','Text color (opaque hex or CSS rgb)','#777777'),f('back','Background color (opaque hex or CSS rgb)','#ffffff'),
+   fields:[f('text','Text color (opaque hex, rgb or oklch)','#777777'),f('back','Background color (opaque hex, rgb or oklch)','#ffffff'),
      f('size','Rendered font size (px or pt)','16'),f('bold','Rendered face is bold','no')],
    isFictionalRun({text,back,size,bold}){
      if(bold!=='no')return false;
-     const a=opaqueSrgb(text),b=opaqueSrgb(back),px=contrastSize(size),solid=(rgb,value)=>rgb.every(c=>c===value);
+     // The demo replacement prompt also calls this on partial drafts.
+     let a,b,px;
+     try{a=textContrastColor(text).rgb;b=textContrastColor(back).rgb;px=contrastSize(size);}
+     catch{return false;}
+     const solid=(rgb,value)=>rgb.every(c=>c===value);
+     if(px===14.4&&Object.values(themeControls).some(d=>{
+       const x=textContrastColor(d.text).rgb,y=textContrastColor(d.back).rgb;
+       return a.every((c,i)=>c===x[i])&&b.every((c,i)=>c===y[i]);
+     }))return true;
      return (px===16&&solid(a,119/255)&&solid(b,1))||
        (solid(b,119/255)&&((px===16&&(solid(a,1)||solid(a,0)))||(px===24&&solid(a,1))));
    },
    run({text,back,size,bold}){
-     const a=fromSrgb(opaqueSrgb(text)),b=fromSrgb(opaqueSrgb(back)),px=contrastSize(size);
+     const fg=textContrastColor(text),bg=textContrastColor(back);
+     const a=fromSrgb(fg.rgb),b=fromSrgb(bg.rgb),px=contrastSize(size);
+     const note=(color,label)=>color.hex?'\n'+label+' as 8-bit sRGB: '+color.hex+
+       (color.clipped?' (out of gamut; channels clipped).':'.'):'';
      if(!['yes','no'].includes(bold))throw Error('Answer yes or no for bold.');
      const ratio=(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
      const big=bold==='yes'?px*3>=56:px>=24,limit=big?3:4.5;
      return 'Measured contrast: '+ratio.toFixed(6)+':1 (display rounded).\nText threshold: '+limit+':1 ('+(big?'large':'non-large')+' text).\n'+
-       (ratio>=limit?'Meets the checked text contrast threshold.':'Below the checked text contrast threshold.');
+       (ratio>=limit?'Meets the checked text contrast threshold.':'Below the checked text contrast threshold.')+
+       note(fg,'Text')+note(bg,'Background')+
+       (fg.hex||bg.hex?'\nEstimate for this sRGB conversion. Check the rendered colors near the threshold.':'');
    },expected:'Measured contrast: 4.478089:1 (display rounded).\nText threshold: 4.5:1 (non-large text).\nBelow the checked text contrast threshold.'},
   {id:'wcag-placeholder-alpha-contrast-readback',title:'Placeholder contrast after opacity and color alpha',zh:'输入框占位文字透明度与对比度核对',
    desc:'Check normal-size text in one enabled input or textarea. Read the computed placeholder color and isolated opacity, combine them over the field’s solid opaque sRGB background, then compare with 4.5:1.',
