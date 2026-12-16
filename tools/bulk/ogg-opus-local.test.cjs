@@ -33,3 +33,15 @@ test('reject invalid clocks, sentinels and unsupported units',()=>{
  for(const g of ['-1','1','9223372036854775808',''])assert.throws(()=>compareEnd(g,'2','1s'));
  assert.throws(()=>compareEnd('70000','65536','1s'));
 });
+
+test('non-final audio granules follow packet endings, not the continuation flag',()=>{
+ const split=(g,first=[])=>Buffer.concat([sample.subarray(0,94),
+   page(2,0,g,[...first,Buffer.alloc(255)]),page(3,5,59971,[Buffer.from([1])])]);
+ assert.equal(parse(split(-1)).pages,4);
+ for(const g of [0,4000,-2])assert.throws(()=>parse(split(g)),/Page 2 completes no audio packet/);
+ const complete=[Buffer.from([0xf8,255,254])];
+ assert.equal(parse(split(960,complete)).pages,4);
+ assert.throws(()=>parse(split(-1,complete)),/Expected a nonnegative granule/);
+ const damaged=split(4000);damaged[126]^=1;
+ assert.throws(()=>parse(damaged),/checksum/);
+});

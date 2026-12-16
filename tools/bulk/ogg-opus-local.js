@@ -48,6 +48,10 @@
         for(let i=p+27;i<body-1;i++)if(bytes[i]!==255)throw Error('Expected a separate OpusTags packet.');
         phase=continued?2:3;
         if(flags&4)throw Error('No audio after OpusTags.');
+      }else if(bytes.subarray(p+27,body).every(n=>n===255)&&position!==-1n){
+        throw Error('Page '+seq+' completes no audio packet. Expected granule -1, found '+position+'.');
+      }else if(!(flags&4)&&position<0n&&bytes.subarray(p+27,body).some(n=>n<255)){
+        throw Error('Page '+seq+' completes an audio packet. Expected a nonnegative granule.');
       }else if(flags&4){
         if(end!==bytes.length)throw Error('Chained streams or trailing bytes are not supported.');
         if(continued||end===body||position<BigInt(skip))throw Error('No usable final audio granule.');
