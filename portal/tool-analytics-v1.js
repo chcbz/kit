@@ -623,6 +623,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'flac-vorbis-comment-block-review',
     'wav-riff-data-extent-review',
     'json-i-json-duplicate-member-review',
     'amazon-listings-feed-issue-readback',
