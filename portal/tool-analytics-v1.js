@@ -347,11 +347,15 @@
   const route = promotedGuide ? promotedGuideRoute : iiifSearchGuide ? '/collections/print/iiif-search-target-readback.html' : redirectReview ? '/redirect-desk/sample-review.html' : receiptPilot ? '/receipt-gap-review/' : receiptGuide ? '/receipt-gap-review/workflow-invite.html' : captureGuide ? '/collections/commerce/questionnaire-full-page-capture-handoff.html' : catalogGuide ? '/collections/commerce/catalog-capture-product-link.html' : pdfTextGuide ? '/collections/print/pdf-text-extraction-proof.html' : caption ? '/caption-preflight/' : utf8 ? '/caption-preflight/utf8/' : signoff ? '/redirect-desk/signoff/' : checker ? '/redirect-desk/check.html' : compare ? '/redirect-desk/compare.html' : print ? '/print-size-check/' : '/tools/' + id + '/';
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
+    'json-schema-tuple-tail-migration-check':['#zod-rest'],
+    'postgres-sequence-setval-next-preview':['#sequence-state'],
+    'podcast-rss-pubdate-order-check':['#same-pubdate'],
+    'peppol-payable-amount-readback':['#missing-prepayment'],
     'shot-handle-pull':['#otio-cut','#missing-handles'],
     'ttml-media-frame-multiplier-readback':['#ttml-cue-pairs'],
     'ogg-opus-granule-position-readback':['#audio-clock','#opus-clip-end'],
     'opentype-loca-glyph-byte-span-review':['#font-trace','#space-width'],
-    'json-i-json-duplicate-member-review':['#unicode-names','#before-rewrite','#format-compare','#check-json-ci'],
+    'json-i-json-duplicate-member-review':['#staged-json','#unicode-names','#before-rewrite','#format-compare','#check-json-ci'],
     'openexr-display-data-window-check':['#exr-trace'],
     'podcast-rss-transcript-declaration-review':['#format-pair'],
     'mp4-sync-sample-table-readback':['#sync-coverage'],
@@ -681,6 +685,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'json-schema-tuple-tail-migration-check',
     'hls-webvtt-align-to-presentation-anchor',
     'yaml-core-literal-scalar-key-collision',
     'flac-vorbis-comment-block-review',
