@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why P1DT1H ends before PT25H in March and after it in October</title>
+      <link>https://kit.chcbz.net/tools/ical-nominal-duration-dst-readback/#day-then-hour</link>
+      <guid isPermaLink="false">kit:calendar:day-then-hour-paris</guid>
+      <pubDate>Wed, 16 Dec 2026 01:08:15 GMT</pubDate>
+      <description>Start at 10:00 in Paris on March 29 or October 25, 2025. Adding a calendar day and then an hour lands at 11:00 both times. Fixed 25-hour arithmetic lands at noon or 10:00. Try both transitions, then check whether your parser keeps days separate from elapsed hours.</description>
+    </item>
+    <item>
       <title>Is a WAV with a data size of 0xFFFFFFFF truncated?</title>
       <link>https://kit.chcbz.net/tools/wav-riff-data-extent-review/#wav-stream</link>
       <guid>https://kit.chcbz.net/tools/wav-riff-data-extent-review/</guid>
