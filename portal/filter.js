@@ -216,8 +216,23 @@
  const glyphSpan=q=>q.length<=200&&!/\b(?:woff2?|cff2?|svg)\b/.test(q)&&(
   (/\b(?:ttf|truetype|loca|glyf)\b/.test(q)&&/\bglyph (?:offsets?|byte range|length)\b|字形(?:偏移|字节范围|长度)/.test(q))||
   (/\b(?:zero byte|empty) glyph\b|零字节字形|空字形/.test(q)&&/\b(?:advance|width)\b|宽度/.test(q)));
+ // The frame calculator mentions SRT only to explain that it is not a converter.
+ const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  function taskPath(q){
   if(q.length<=200){
+   if(/\b(?:adr|audacity)\b/.test(q)&&
+      !/\b(?:architecture|decision|generate|generator|wav|mp3|synthesize|sound effect)\b|生成音频|生成提示音|架构/.test(q)&&
+      (/\b(?:three|3) beeps?\b|三声提示/.test(q)||
+       (/\badr\b/.test(q)&&/\b(?:clip start|project zero|pre ?roll|beep markers?|cue points?)\b|片段起点|预卷|提示点/.test(q))))
+    return 'tools/adr-three-beep';
+   if(!/\b(?:rrule|alarm|negative)\b|重复规则|负时长/.test(q)&&
+      (/\bp[1-9]\d{0,2}dt\d{1,4}(?:h|m|s)\b/.test(q)||
+       (/\b(?:icalendar|ical|ics|calendar)\b|日历/.test(q)&&/\b(?:dst|daylight saving)\b|夏令时/.test(q)&&
+        /\bdays? (?:then|and|plus) (?:an? )?hours?\b|一天再加一小时/.test(q))))
+    return 'tools/ical-nominal-duration-dst-readback';
+   if(/\bopus\b/.test(q)&&/\bclip ?end\b|片段结束|结束时间/.test(q)&&
+      /\b(?:samples?|clock|granule)\b|采样点|时钟/.test(q)&&!/\b(?:vorbis|encode|transcode)\b|转码/.test(q))
+    return 'tools/ogg-opus-granule-position-readback';
    if(/\b(?:otio|opentimelineio)\b/.test(q)&&
       /\b(?:available range|source range|handles?|exclusive end|inclusive end)\b|镜头余量|素材范围|剪辑范围|不包含结束帧/.test(q)&&
       !/\b(?:xml|transitions?|retime|convert timeline)\b|转场|变速/.test(q))
@@ -382,7 +397,9 @@
   // Clip continuity is checked inside one SMIL member; totals come from OPF metadata.
   if(q.length<=200&&/\b(?:epub3?|smil|media overlays?)\b|电子书|媒体叠加/.test(q)&&
      !/\b(?:svg|animation|convert|mp4|subtitles?)\b|动画|转换|字幕/.test(q)){
-   if(/\bclip ?(?:begin|end)\b|片段衔接/.test(q)||
+   if((/\b(?:read aloud|narration|media overlays?)\b|朗读/.test(q)&&
+       /\b(?:skips?|repeats?|missing|repeated) (?:words?|speech|sounds?)\b|漏字|跳字|重复词语/.test(q))||
+      /\bclip ?(?:begin|end)\b|片段衔接/.test(q)||
       (/\b(?:smil|audio|read aloud|media overlays?)\b|音频|朗读/.test(q)&&
        /\b(?:gaps?|overlaps?|overlapping|continuity)\b|重叠|间隙|结束时间/.test(q)))
     return 'tools/epub-smil-audio-clip-continuity-review';
@@ -394,7 +411,7 @@
    // A declared tick rate overrides the fallback based on the frame rate.
    if(/\b(?:ticks?|tickrate|subframerate|sub frame rate)\b|滴答|时基单位/.test(q))
     return 'tools/ttml-media-tick-cue-readback';
-   if(/\b(?:frame ?rate(?: ?multiplier)?|fps|1000 1001|23 976|29 97)\b|帧率|帧速率/.test(q))
+   if(/\b(?:frame ?rate(?: ?multiplier)?|fps|1000 1001|23 976|29 97|begin end frames?|frame pairs?|frames? to seconds)\b|帧率|帧速率|起止帧|段落帧时间/.test(q))
     return 'tools/ttml-media-frame-multiplier-readback';
   }
   if(q.length<=200&&/\b(?:srt|vtt|webvtt|subtitles?|captions?|cues?)\b|字幕/.test(q)&&
@@ -973,6 +990,7 @@
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
    const task=symptom&&x.url==='/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
+   if(x.url==='/tools/ttml-media-frame-multiplier-readback/'&&subtitleConversion(query))return [];
    if(x.url==='/tools/usps-postcard-dimension-screen/'&&postageOnly.test(query))return [];
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&x.url==='/tools/geojson-antimeridian-bbox-readback/')return [];
    return task||terms.every(t=>x.text.includes(t))?[{...x,score:relevance(x,query,terms,task)}]:[];
@@ -1006,6 +1024,7 @@
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
    const task=symptom&&node.dataset.tool===symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
+   if(node.dataset.tool==='tools/ttml-media-frame-multiplier-readback'&&textSearch&&subtitleConversion(query))continue;
    if(node.dataset.tool==='tools/usps-postcard-dimension-screen'&&postageOnly.test(query))continue;
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&node.dataset.tool==='tools/geojson-antimeridian-bbox-readback')continue;
    const matches=!query||(pathSearch?toolPath(item)===query:textSearch&&(task||terms.every(t=>text.includes(t))));
