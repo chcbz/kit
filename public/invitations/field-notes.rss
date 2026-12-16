@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why an EPUB reader can play past clipEnd even with no timing gaps</title>
+      <link>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#switch-recordings</link>
+      <guid isPermaLink="false">kit:epub:stop-at-five</guid>
+      <pubDate>Wed, 16 Dec 2026 03:26:00 GMT</pubDate>
+      <description>Try a nine-second read-aloud EPUB with two recordings. A low note should cross the first highlight change without breaking. A high beep buried in the unused part of the first file should never play. Compare a static SMIL check with what you hear.</description>
+      <category>EPUB</category>
+    </item>
+    <item>
       <title>Why P1DT1H ends before PT25H in March and after it in October</title>
       <link>https://kit.chcbz.net/tools/ical-nominal-duration-dst-readback/#day-then-hour</link>
       <guid isPermaLink="false">kit:calendar:day-then-hour-paris</guid>

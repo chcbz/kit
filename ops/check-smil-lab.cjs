@@ -49,6 +49,10 @@ const dir=path.resolve(process.argv[2]);
    assert(await page.isDisabled('#smil-summary'));
   }
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await page.locator('a[href^="mailto:"], #smil-review-pilot').count(),0);
+  await page.setInputFiles('#epub-smil-continuity-file',path.join(dir,'stop-at-five.epub'));
+  await page.selectOption('#epub-smil-member','0');
+  await run(/audio clips: 3[\s\S]*same-source pairs compared: 1[\s\S]*findings: 0/);
   assert.deepEqual(errors,[]);
   console.log('Offline file:// 320px: two members, CSV, three SMIL files, no remote requests.');
  }finally{await browser.close()}

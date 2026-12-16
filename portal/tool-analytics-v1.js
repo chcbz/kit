@@ -427,7 +427,7 @@
     'supplier-case-order':['#split-requests'],
     'pdf-page-size-outliers':['#trim-tolerance'],
     'srt-missing-cue-separator-review':['#srt-period'],
-    'epub-smil-audio-clip-continuity-review':['#clip-boundaries','#three-tones'],
+    'epub-smil-audio-clip-continuity-review':['#clip-boundaries','#three-tones','#switch-recordings'],
     'ttml-media-tick-cue-readback':['#tick-rate-seconds'],
     'subtitle-millisecond-rounding-collapse-review':['#one-ms-tie'],
     'openapi-operation-parameter-override-review':['#query-required'],
