@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Three feeds before, three after. Which subscription went missing?</title>
+      <link>https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/?via=kit-field-notes#opml-compare</link>
+      <guid>https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#opml-compare</guid>
+      <pubDate>Wed, 16 Dec 2026 07:11:24 GMT</pubDate>
+      <category>RSS and podcast migration</category>
+      <description>City and Arts moved. Science disappeared and Weather appeared. Compare two fictional OPML exports, then check your own before and after files locally. The CSV lists outline positions, not private feed addresses.</description>
+    </item>
+    <item>
       <title>Why did a Sunday event disappear from Monday’s calendar?</title>
       <link>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/?via=kit-field-notes#week-overlap</link>
       <guid>https://kit.chcbz.net/tools/ical-all-day-dtend-readback/#week-overlap</guid>

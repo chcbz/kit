@@ -4,8 +4,11 @@
   const picker=el('opml-file'),status=el('opml-file-status'),target=el('f-rows'),run=el('tool-run');
   const tool=globalThis.KitPack?.find(t=>t.id==='podcast-opml-feed-url-preflight');
   if(!picker||!status||!target||!tool)return;
-  let generation=0;
-  const cancel=()=>{generation++;run.disabled=false;status.textContent='';};
+  const fixtures=['before','after'].map(side=>el('opml-demo-'+side).value.trim());
+  let generation=0,fixtureRows=null;
+  const isSample=tool.isFictionalRun.bind(tool);
+  tool.isFictionalRun=input=>fixtureRows===input.rows||isSample(input);
+  const cancel=()=>{fixtureRows=null;generation++;run.disabled=false;status.textContent='';};
   target.addEventListener('input',cancel);
   el('tool-example').addEventListener('click',cancel);
   function extract(xml,feeds){
@@ -46,11 +49,12 @@
     run.disabled=true;
     status.textContent='Reading OPML locally…';
     try{
-      const {rows}=await readExport(file);
+      const {rows,fixture}=await readExport(file);
       if(token!==generation)return;
       tool.run({rows});
       target.value=rows;
       target.dispatchEvent(new Event('input',{bubbles:true}));
+      if(fixture)fixtureRows=rows;
       status.textContent='OPML loaded locally. Select Run to review the outline positions.';
     }catch(error){if(token===generation)status.textContent=error.message+' Existing inputs were kept.';}
     finally{if(token===generation)run.disabled=false;}
@@ -64,7 +68,7 @@
     catch{throw Error('Choose a UTF-8 OPML export.');}
     const feeds=[];
     const rows=extract(xml,feeds);
-    return {rows,feeds};
+    return {rows,feeds,fixture:fixtures.includes(xml.trim().replace(/\r\n?/g,'\n'))};
   }
   function compareExports(before,after){
     const available=new Map(),issues=[];
@@ -114,7 +118,7 @@
       if(current!==version)return;
       const result=compareExports(left.feeds,right.feeds);
       report.textContent=result.text;csv=result.csv;save.hidden=false;
-      if(event.isTrusted&&![left,right].every(x=>tool.isFictionalRun({rows:x.rows})))
+      if(event.isTrusted&&![left,right].every(x=>x.fixture||isSample({rows:x.rows})))
         diff.closest('main[data-ga4]')?.dispatchEvent(new Event('kit:real-tool-run'));
     }catch{
       if(current===version)report.textContent=side+': choose a valid UTF-8 OPML export up to 2 MiB. Run the single-file check for details.';
@@ -127,6 +131,17 @@
     a.download='opml-comparison.csv';a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   });
+  const demo=el('opml-equal-demo');
+  demo.addEventListener('click',()=>{
+    const lists=fixtures.map(xml=>{const feeds=[];extract(xml,feeds);return feeds;});
+    el('opml-demo-result').textContent=compareExports(...lists).text;
+  });
+  demo.disabled=false;
+  function revealComparison(){
+    if(location.hash==='#opml-compare')el('opml-compare').open=true;
+  }
+  window.addEventListener('hashchange',revealComparison);
+  revealComparison();
   picker.disabled=false;
   const inside=el('opml-nested'),beside=el('opml-siblings');
   if(!inside||!beside)return;
