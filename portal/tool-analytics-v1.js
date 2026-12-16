@@ -228,7 +228,7 @@
     'metric-frame-guide':['/print-size-check/metric-frame-guide.html','#nearest-vs-minimum','#forty-by-fifty','#raster-orientation','#higher-image-ppi','#metric-versus-inch','#postcard-size-label','#postcard-pdf-readback','#a1-a2-photo-print','#a1-a2-300-ppi','#a2-poster-150','#a2-bleed-pixel-check','#gimp-poster-fit-proof'],
     'html-video-webvtt-guide':['/caption-preflight/webvtt-for-html-video.html','#get-cue-by-id','#find-all-cue-matches','#disabled-text-track','#separate-numbered-webvtt-exports','#literal-webvtt-punctuation','#zero-duration','#speaker-minute-overlap','#served-vtt-check','#format-word-in-dialogue',
       '#cdn-captions','#cue-layout','#region-references','#cue-order','#one-digit-webvtt-hour','#written-line-budget','#cue-export-preservation','#literal-timing-arrow','#literal-browser-test','#webvtt-italic-tags','#classroom-starter','#inline-timestamp-before-remux'],
-    'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-separator-parser-readback','#srt-clock-range','#srt-alignment-markers','#zero-duration-srt','#reversed-srt-time','#srt-blank-looking-separator','#thai-font-test'],
+    'srt-upload-guide':['/caption-preflight/srt-upload-troubleshooting.html','#srt-encoding','#srt-format','#srt-block','#missing-glyphs','#plays-out-of-sync','#srt-separator-parser-readback','#srt-clock-range','#srt-alignment-markers','#zero-duration-srt','#reversed-srt-time','#srt-blank-looking-separator','#thai-font-test'],
     'media-collection':['/collections/media/','#tools'],
     'commerce-collection':['/collections/commerce/','#tools'],
     'print-collection':['/collections/print/','#tools'],

@@ -11,18 +11,34 @@
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools for commerce, print and media delivery"><meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=srt-clock-range1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=srt-symptoms1"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Caption Preflight","item":"https://kit.chcbz.net/caption-preflight/"},{"@type":"ListItem","position":3,"name":"Upload errors","item":"https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html"}]}</script>
 <style>nav.kit-trail{display:block;font:500 .875rem/1.45 system-ui,sans-serif;overflow-wrap:anywhere}nav.kit-trail span[aria-hidden]{margin:0 .35em}nav.kit-trail [aria-current]{font-weight:650}@media print{nav.kit-trail{display:none}}</style>
+<style>
+  .symptoms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.4rem;margin-top:1rem}
+  .symptoms a{display:flex;align-items:center;min-height:44px;padding:.1rem .7rem;background:#e7efe6;border-radius:.35rem}
+  .symptoms a:hover{background:#dce9dc}
+  main :target{scroll-margin-top:1rem}
+  @media print{.symptoms,header .cta{display:none}}
+</style>
 </head>
 <body><main data-kit-id="srt-upload-guide">
   <nav class="kit-trail" aria-label="Breadcrumb"><a href="/">Kit</a><span aria-hidden="true">›</span><a href="./">Caption Preflight</a><span aria-hidden="true">›</span><span aria-current="page">Upload errors</span></nav>
   <header>
     <p class="kicker">Subtitle delivery · Troubleshooting</p>
     <h1>Why won’t my SRT upload?</h1>
-    <p>A subtitle editor may open a file that an uploader rejects. Check the text encoding, the actual file format and the timecodes separately. Keep the original and work on a copy.</p>
+    <p>Check a numbered SRT for encoding and timecode errors in your browser. Your file stays on this device. Keep the original and work on a copy.</p>
+    <a class="cta" href="utf8/#convert-title">Check an SRT file locally</a>
+    <nav class="symptoms" aria-label="Find your subtitle problem">
+      <a href="#srt-encoding">Garbled accents or invalid UTF-8</a>
+      <a href="#srt-format">WebVTT or ASS renamed to .srt</a>
+      <a href="#srt-block">Cue number or timecode error</a>
+      <a href="#srt-blank-looking-separator">Two captions run together</a>
+      <a href="#missing-glyphs">Boxes instead of letters</a>
+      <a href="#plays-out-of-sync">Subtitles start late or drift</a>
+    </nav>
   </header>
-  <section>
+  <section id="srt-encoding" tabindex="-1">
     <h2>1. Accents look wrong, or the file isn’t UTF-8</h2>
     <p><a href="https://support.google.com/youtube/answer/2734698?hl=en">YouTube asks for plain UTF-8 in basic SubRip files</a>. If the source is known to be Windows-1252 or Windows-1256, choose that encoding, compare important names and punctuation with the original, then save a UTF-8 copy. If you do not know the source encoding, reopen it with the originating editor rather than guessing. Re-encoding does not restore characters that were already replaced and saved as <code>�</code>.</p>
     <p><a href="utf8/?example=windows-1252#convert-title">Try the Windows-1252 preview</a> and check that it shows “Café — €5.” before downloading.</p>
@@ -32,7 +48,7 @@
     <p><a href="utf8/?example=replacement#convert-title">Try a readable UTF-8 file containing a saved replacement character</a>. The warning shows an excerpt around the first <code>�</code>, even if it is well past the first cue. If it was not intentional, work from a copy made before the character was replaced.</p>
     <p id="unexpected-nul-in-paste"><strong>“Unexpected NUL” is a different problem.</strong> An invisible NUL (<code>U+0000</code>) can survive a copy even when the words look right. The <a href="/caption-preflight/">local SRT checker</a> stops and reports the physical line for pasted text; it does not guess the original encoding or make a partial report. Reopen the original in the editor that wrote it, export a new SubRip file as UTF-8, then check that file. A NUL alone does not prove the source was UTF-16.</p>
   </section>
-  <section>
+  <section id="srt-format" tabindex="-1">
     <h2>2. The .srt name doesn’t match the subtitle format</h2>
     <p>This is a format mismatch, not an encoding problem. If your uploader accepts WebVTT, use the original format and the proper extension. If it requests SRT, export as SubRip from your caption editor. Renaming the file does not change its content.</p>
     <p><a href="utf8/?example=renamed-vtt#convert-title">Try the renamed WebVTT sample</a>. It decodes, but the SRT converter declines to create a copy.</p>
@@ -42,7 +58,7 @@
     <p>If you see <code>[Script Info]</code>, <code>[Events]</code> and <code>Dialogue:</code> entries instead, the file may be ASS or SSA. <a href="utf8/?example=renamed-ass#convert-title">Try a renamed ASS sample</a>. Export SubRip from the source editor and check placement and effects against the original; basic SRT cannot carry every ASS/SSA feature.</p>
     <p id="srt-alignment-markers">If a genuine SRT still contains literal <code>{\an8}</code> after an ASS export, <a href="/tools/srt-ass-alignment-marker-review/?via=kit-srt-upload-guide">locate standalone and combined alignment markers</a>. Open your own UTF-8 file locally, or choose <strong>Run the fictional example</strong> to see the first cue repeat the same standalone marker on two physical lines. YouTube documents that basic SubRip uploads do not recognize style markup. Review the destination's rules and preview in the receiving player; a marker in the text does not establish rendering, and the check does not remove it.</p>
   </section>
-  <section>
+  <section id="srt-block" tabindex="-1">
     <h2>3. It’s readable but a numbered block won’t parse</h2>
     <p>Basic SubRip has a cue number, a range such as <code>00:00:00,000 --&gt; 00:00:02,000</code>, subtitle text and a blank line between blocks. Check the block named in the error. In the fixture below, milliseconds use a period instead of a comma. Re-export from the editor rather than replacing punctuation throughout the file.</p>
     <p><a href="utf8/?example=bad-timecode#convert-title">Try the invalid-timecode sample</a>. It decodes as UTF-8, but fails the SubRip check in block 1.</p>
@@ -72,7 +88,7 @@ Second subtitle line.</code></pre>
       <p>Seeing the same pattern in your file? <a href="/tools/srt-missing-cue-separator-review/?via=kit-srt-upload-guide#srt-separator-local-file">Open your SRT in the separator checker</a> and compare any flagged lines with the original. The file stays in your browser; the checker does not rewrite it.</p>
       <p>Back in <a href="./">Caption Preflight</a>, the broken file reports a second timecode on physical line 5 and does not give partial results. The separated control gives two cues to check against your delivery limits. This is a structural check, not a substitute for playback.</p>
     </details>
-    <p id="srt-blank-looking-separator">The separator looks empty but the destination still joins the cues? <a href="/tools/srt-missing-cue-separator-review/#srt-space-tab-example">Compare a line containing a space and tab with a truly empty line</a>. The checker keeps that compatibility warning separate from a missing separator. <a href="https://github.com/OpenMontageInc/OpenMontage/pull/712">OpenMontage documented this behavior</a> and updated its parser; a warning is not a prediction about your importer.</p>
+    <p id="srt-blank-looking-separator" tabindex="-1">The separator looks empty but the destination still joins the cues? <a href="/tools/srt-missing-cue-separator-review/#srt-space-tab-example">Compare a line containing a space and tab with a truly empty line</a>. The checker keeps that compatibility warning separate from a missing separator. <a href="https://github.com/OpenMontageInc/OpenMontage/pull/712">OpenMontage documented this behavior</a> and updated its parser; a warning is not a prediction about your importer.</p>
     <p>With the exact French files, the <a href="https://github.com/rodrigopolo/srtsync/blob/5e65519eed15f1a8a64c53f79ede619b34c3608f/src/parser.ts">pinned srtsync parser</a> treated the second cue’s number and timestamp as text in the first cue when the separator contained spaces and tabs. With an actually empty line, it returned two cues with their original timestamps. This is a test of that revision, not a claim about current srtsync versions or DataForge.</p>
     <p>If the first visible line is a timestamp or an export note, <a href="/tools/srt-import-header-numbering-review/#example">check the first header and numbering of the original file</a>. Some importers accept unnumbered tracks and others do not. Keep the original and confirm the receiver's requirement.</p>
     <h3 id="zero-duration-srt">The file parses, but a cue starts and ends at the same time</h3>
@@ -93,7 +109,7 @@ Second subtitle line.</code></pre>
     <p><a class="cta" href="utf8/#convert-title">Check your own file locally</a></p>
     <p>If it parses, <a href="./">check reading speed and timing separately</a>, then retry against the platform’s current rules. These file checks don’t inspect your video or guarantee acceptance.</p>
   </section>
-  <section id="missing-glyphs" aria-labelledby="missing-glyphs-heading">
+  <section id="missing-glyphs" tabindex="-1" aria-labelledby="missing-glyphs-heading">
     <h2 id="missing-glyphs-heading">Readable in a text editor, but boxes in the player?</h2>
     <p>First open the same file explicitly as UTF-8 in a text editor. If the letters are correct there but only one script becomes boxes on the target player, test font coverage or font fallback before converting the file again. A readable ASCII line cannot prove that the player has the required glyphs.</p>
     <h3 id="thai-font-test">Thai SRT shows boxes or “NO GLYPH” on TV</h3>
@@ -108,7 +124,7 @@ Second subtitle line.</code></pre>
       <li>If both copies show boxes only on the TV, try a player update or a font with Thai support. This comparison alone cannot identify the decoder or prove a font is missing.</li>
     </ul>
   </section>
-  <section id="plays-out-of-sync" aria-labelledby="sync-heading">
+  <section id="plays-out-of-sync" tabindex="-1" aria-labelledby="sync-heading">
     <h2 id="sync-heading">The file plays, but the subtitles are out of sync</h2>
     <p>Compare a spoken line near the start, middle and end of the actual delivery video. Re-saving a readable file as UTF-8 won’t move its cues.</p>
     <ul>

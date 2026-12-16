@@ -865,7 +865,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/idml-document-page-size-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/sqlite-csv-destination-column-review/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/utf8/':'2026-12-15',
-  'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-15',
+  'https://kit.chcbz.net/caption-preflight/srt-upload-troubleshooting.html':'2026-12-16',
   'https://kit.chcbz.net/tools/subtitle-millisecond-rounding-collapse-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/actual-firefly-dry-run-report-compare/':'2026-12-15',
   'https://kit.chcbz.net/tools/png-single-chunk-crc32-readback/':'2026-12-15',
