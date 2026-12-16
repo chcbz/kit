@@ -1028,7 +1028,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/http-if-range-strong-etag-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/gettext-msgfmt-default-eligibility/':'2026-12-15',
   'https://kit.chcbz.net/collections/print/iiif-search-target-readback.html':'2026-12-15',
-  'https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/':'2026-12-15',
+  'https://kit.chcbz.net/tools/geopackage-binary-header-wkb-offset/':'2026-12-16',
   'https://kit.chcbz.net/tools/mkv-font-attachment-media-type-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/receipt-installment-allocation-cap/':'2026-12-15',
   'https://kit.chcbz.net/tools/camt053-pagination-sequence-review/':'2026-12-11',
