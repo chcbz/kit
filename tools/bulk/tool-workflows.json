@@ -1795,7 +1795,7 @@
     "field": "src",
     "sample": "1\n00:00:01,000 --> 00:00:03,000\nWelcome!",
     "steps": [
-      "Choose the source and translated subtitle files for the same final cut, and paste each track into its corresponding input.",
+      "Open two UTF-8 SRT files or paste both tracks from the same cut. A failed import keeps the old text but blocks export until you edit or replace that track.",
       "Review the paired text against the video to confirm that each translation belongs with its source line; stop if the meanings do not match."
     ]
   },

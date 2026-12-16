@@ -96,9 +96,18 @@ list.at(-1).boundarySummary=input=>{
   const {included,l,r,omitted}=clipCues(input);
   return {kept:included.length,omitted,atIn:included.filter(c=>c.s<l).length,atOut:included.filter(c=>c.e>r).length};
 };
+function readPairTrack(text,label){
+  try{
+    const track=cues(text);
+    for(const [i,c] of track.entries()){
+      if(/^[ \t]*\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->[ \t]*\d{2}:\d{2}:\d{2}[.,]\d{3}/m.test(c.t))
+        bad('Cue '+(i+1)+' contains another timing line. Check for a missing blank line before the next cue.');
+    }
+    return track;
+  }catch(error){bad(label+' SRT: '+error.message)}
+}
 add('bilingual-cue-pairer','Bilingual Cue Pairer','双语字幕按轴合并','Stack two SRT tracks with identical cue boundaries; mismatches stop export.','将时间完全一致的双轨 SRT 逐条堆叠，时间不符则停止。',[sf,a('other','Translated SRT',sample.replace('Welcome!','欢迎！'))],({src,other})=>{
-  const read=(text,label)=>{try{return cues(text)}catch(error){bad(label+' SRT: '+error.message)}};
-  const x=read(src,'First'),y=read(other,'Translated');
+  const x=readPairTrack(src,'First'),y=readPairTrack(other,'Translated');
   const span=c=>clock(c.s)+' → '+clock(c.e);
   const signed=delta=>(delta>0?'+':'')+delta+' ms';
   const mismatch=(a,b,i)=>'Cue position '+(i+1)+' differs. First: '+span(a)+'; translated: '+span(b)+
@@ -119,6 +128,11 @@ add('bilingual-cue-pairer','Bilingual Cue Pairer','双语字幕按轴合并','St
     count>1?' '+count+' positional timing differences.':'')+' No SRT was created.');
   return srt(x.map((c,i)=>({...c,t:c.t+'\n'+y[i].t})));
 },sample+'\n欢迎！');
+Object.assign(list.at(-1),{
+  holdFailedFileInputs:true,
+  failedFileLabels:{src:'original SRT',other:'translated SRT'},
+  validateFile(key,text){readPairTrack(text,key==='src'?'First':'Translated')}
+});
 const driftFields=x=>x.split(x.includes(':')||x.includes(';')?';':',').map(v=>v.trim());
 const driftTime=(x,millis)=>x.includes(':')?BigInt(ms(x)):millis(x);
 const driftPair=(x,label)=>{
