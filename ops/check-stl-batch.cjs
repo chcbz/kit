@@ -63,6 +63,20 @@ const {chromium}=require(process.argv[2]||'playwright');
   assert(await p.isHidden('#stl-file-order'));
   assert(await p.evaluate(()=>window.slices.length>=60&&window.slices.every(([a,b])=>a===0&&b===84)));
   assert.deepEqual(calls,[]);
+  const binary=(n,pad=32)=>{
+   const buffer=Buffer.alloc(84+50*n);
+   buffer.fill(pad,0,80);buffer.write('solid private');buffer.writeUInt32LE(n,80);
+   return {name:'test.stl',mimeType:'model/stl',buffer};
+  };
+  const single=await run([binary(10)]);
+  assert.match(single,/584 bytes/);
+  assert.match(single,/line feed .*byte offset 80/);
+  const lines=await run([binary(9),binary(10),binary(11),binary(266),binary(10,0)]);
+  assert.equal(lines.match(/solid prefix count lf/g)?.length,2);
+  assert.match(lines,/File 2: exact length; solid prefix count lf/);
+  assert.match(lines,/File 4: exact length; solid prefix count lf/);
+  await p.getByText('Why does a 10-triangle binary STL open with zero triangles?').click();
+  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
   console.log('Offline STL batch, 84-byte reads, 50/51 limits, privacy, CSV and sample attribution passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

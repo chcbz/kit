@@ -11,6 +11,9 @@ function inspect({capture}){
   return {...r,needed,delta,complete:Math.floor((r.bytes-84)/50),remainder:(r.bytes-84)%50,
     finding:delta<0?'shorter_than_declaration':delta>0?'longer_than_declaration':'exact_length'};
 }
+function headerLabel(r){
+  return !r.solid?'other_prefix':r.countLF?'solid_prefix_count_lf':'solid_prefix';
+}
 function batch({capture}){
   if(!String(capture).trimStart().startsWith('['))return null;
   const files=JSON.parse(capture);
@@ -19,7 +22,7 @@ function batch({capture}){
    if(['short_header','looks_like_text','read_failed'].includes(x?.error))
     return [i+1,'not_checked',x.error,'not_checked'];
    const r=inspect({capture:JSON.stringify(x)});
-   return [i+1,r.finding,r.solid?'solid_prefix':'other_prefix',r.count?'nonzero_triangles':'zero_triangles'];
+   return [i+1,r.finding,headerLabel(r),r.count?'nonzero_triangles':'zero_triangles'];
   });
 }
 function show(input){
@@ -28,6 +31,7 @@ function show(input){
    const count=kind=>rows.filter(row=>row[1]===kind).length;
    return ['Files: '+rows.length+'. Exact length: '+count('exact_length')+'. Short: '+count('shorter_than_declaration')+
     '. Extra bytes: '+count('longer_than_declaration')+'. Not checked: '+count('not_checked')+'.',
+    ...(rows.some(row=>row[2]==='solid_prefix_count_lf')?['Count LF: a line feed in the triangle count can end a solid header before any NUL.']:[]),
     ...rows.map(([pos,...fields])=>'File '+pos+': '+fields.join('; ').replaceAll('_',' ')+'.'),caveat].join('\n');
   }
   const r=inspect(input);
@@ -37,6 +41,7 @@ function show(input){
       'Result: '+r.delta+' bytes beyond the declared end. Their meaning is not inferred.':
       'Result: file length matches the binary declaration.',
     ...(r.solid?['Header begins with “solid”; some readers may mistake it for text.']:[]),
+    ...(r.countLF?['The count contains a line feed (0x0A) at byte offset '+r.countLF+' before any NUL. A first-line detector may read this as an ASCII solid.']:[]),
     ...(r.count===0?['The header declares no triangles.']:[]),caveat].join('\n');
 }
 globalThis.KitPack=[{
@@ -59,14 +64,17 @@ globalThis.KitPack=[{
    const signature=String.fromCharCode(...data.subarray(0,80)).replace(/\u0000+$/,'');
    const fictional=(signature===header&&count===2&&[134,184,187].includes(file.size))||
      (signature==='solid '+header&&count===2&&file.size===184);
-   return JSON.stringify({bytes:file.size,count,solid,fictional});
+   // A line-based detector can hit LF in the little-endian count before any NUL.
+   const lf=data.indexOf(10);
+   const lineBreak=solid&&/\s/.test(signature[5]||'')&&lf>=80&&!data.subarray(0,lf).includes(0);
+   return JSON.stringify({bytes:file.size,count,solid,fictional,...(lineBreak?{countLF:lf}:{})});
  },
  run:show,
  reviewCsv(input){
    const rows=batch(input);
    if(rows)return ['file_position,length,header,declaration',...rows.map(row=>row.join(','))].join('\r\n')+'\r\n';
    const r=inspect(input);
-   return 'check,result\r\nlength,'+r.finding+'\r\nheader,'+(r.solid?'solid_prefix':'other_prefix')+
+   return 'check,result\r\nlength,'+r.finding+'\r\nheader,'+(headerLabel(r))+
      '\r\ndeclaration,'+(r.count===0?'zero_triangles':'nonzero_triangles')+'\r\n';
  },
  expected:'Declared triangles: 2. Expected file length: 184 bytes.\nObserved file length: 134 bytes (1 full record slot; 0 remainder bytes).\nResult: 50 bytes shorter than the header declares.\n'+caveat
