@@ -69,6 +69,10 @@ function letters(v){
   while(v){v--;out=String.fromCharCode(65+v%26)+out;v=Math.floor(v/26);}
   return out;
 }
+const gridExamples={
+  lastRow:{from:'B2',to:'B3',ref:'C1048576'},
+  fixedRow:{from:'B2',to:'B3',ref:'C$1048576'}
+};
 const billingControl='{"usage_units":100,"batch":"sample"}\n{"usage_units":100,"batch":"sample"}\n{"usage_units":275,"batch":"sample"}';
 const countBatch=n=>({json:['a','b','c'].slice(0,n).map(id=>JSON.stringify({id})).join('\n'),expectedCount:'3'});
 const countDemos={shortBatch:countBatch(2),fullBatch:countBatch(3)};
@@ -358,13 +362,23 @@ globalThis.KitPack=[
    zhDesc:'把含公式的单元格复制到本表另一位置时，检查一个 A1 引用会怎样变化。只改变未锁定的行列，不解析公式、范围或外链。',
    evidence:[ms+'switch-between-relative-absolute-and-mixed-references-dfec08cd-ae65-4f56-839e-5f0d8d0baca9',limits],
    fields:[f('from','Formula cell before copy','D8'),f('to','Formula cell after copy','F13'),f('ref','One reference used by the formula','$B8')],
+   quickDemos:gridExamples,
+   isFictionalRun:input=>Object.values(gridExamples).some(example=>Object.entries(example).every(([key,v])=>input[key]?.trim().toUpperCase()===v)),
    run({from,to,ref}){
      const a=cell(from,'Original formula cell'),b=cell(to,'Destination formula cell'),r=cell(ref,'Reference',true);
-     const col=r.col+(r.fixCol?0:b.col-a.col),row=r.row+(r.fixRow?0:b.row-a.row);
-     const next=col<1||col>16384||row<1||row>1048576?'#REF! (outside the worksheet grid)':r.fixCol+letters(col)+r.fixRow+row;
-     return 'Copied reference: '+next+'.\nFormula cell moved '+(b.col-a.col)+' column(s), '+(b.row-a.row)+' row(s).';
+     const dx=b.col-a.col,dy=b.row-a.row;
+     function copy(fixCol,fixRow){
+       const col=r.col+(fixCol?0:dx),row=r.row+(fixRow?0:dy);
+       return col<1||col>16384||row<1||row>1048576?'#REF!':fixCol+letters(col)+fixRow+row;
+     }
+     const next=copy(r.fixCol,r.fixRow);
+     const variants=[['',''],['$',''],['','$'],['$','$']].map(([x,y])=>
+       x+letters(r.col)+y+r.row+' → '+copy(x,y));
+     return ['Copied reference: '+next+(next==='#REF!'?' (outside the worksheet grid)':'')+'.',
+       'Formula cell moved '+dx+' column(s), '+dy+' row(s).',
+       'Compare locks (before → after):',...variants].join('\n');
    },
-   expected:'Copied reference: $B13.\nFormula cell moved 2 column(s), 5 row(s).'},
+   expected:'Copied reference: $B13.\nFormula cell moved 2 column(s), 5 row(s).\nCompare locks (before → after):\nB8 → D13\n$B8 → $B13\nB$8 → D$8\n$B$8 → $B$8'},
   {id:'excel-identifier-numeric-coercion-review',title:'Excel identifier numeric coercion review',zh:'Excel 商户标识数字化损失核对',
    desc:'Compare original digit-only identifiers with the reopened sheet readback as tab-separated pairs. Flags leading-zero or 15-digit precision risks and exact changes; does not infer lost digits from a damaged export.',
    zhDesc:'用 TSV 比对原始全数字编号和重新打开表格后的读值，标记前导零／十五位精度风险及精确变化；不从损坏结果猜回编号。',

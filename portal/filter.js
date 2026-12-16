@@ -242,6 +242,7 @@
     /\b(?:missing|short|insufficient|truncated)\b|不足|缺帧|缺少/.test(q)&&
     !/\b(?:retime|transitions?|convert)\b|变速|转场|转换/.test(q)]
  ];
+ function outsideExcelCopy(q){return /\b(?:deleted?|external|vlookup|indirect|across sheets|another sheet|repair|circular)\b|删除|跨表|外部|循环|修复/.test(q);}
  function taskPath(q){
   if(q.length<=200){
    const worked=handoffExamples.find(entry=>entry[4](q));
@@ -283,6 +284,11 @@
    if(!/\b(?:vtodo|exdate|count)\b|待办|例外日期/.test(q)&&
       (/\b(?:rrule|dtstart)\b/.test(q)&&/\buntil\b/.test(q)||/日历.*重复规则结束时间/.test(q)))
     return 'tools/ical-rrule-until-kind-review';
+   // Same-sheet A1 copy only; do not promise to fix a broken workbook.
+   if(/\bexcel\b/.test(q)&&!outsideExcelCopy(q)&&
+      (/\b(?:absolute|mixed|relative) (?:cell )?references?\b|混合引用|绝对引用|相对引用/.test(q)||
+       /\b(?:copy|copying|copied|fill down)\b|复制|下拉/.test(q)&&/\b(?:ref|references?|lock (?:row|column)|dollar sign)\b|引用|锁定行|锁定列|美元符号/.test(q)))
+    return 'tools/excel-mixed-reference-copy-readback';
    // Distinguish fetching robots.txt, selecting agents and matching a path.
    if(/\b(?:robots txt|googlebot)\b/.test(q)&&!/\b(?:generate|generator|online|live|verify ip|ip verification|crawl delay settings|bingbot|gptbot)\b|生成|在线|实时|抓取延迟设置|验证身份/.test(q)){
     if(/\brobots txt\b/.test(q)&&/\b(?:[2345]\d\d|[45]xx|http status|status code|fetch(?:ing)? (?:failed|error|failure)|network error|timeout|(?:returns?|returning|serves?|serving|instead of) (?:the |an? )?html|text html|content type|html fallback)\b|抓取失败|网络错误|状态码|超时|(?:返回|变成)\s*html/.test(q))
@@ -1070,6 +1076,7 @@
   const matches=otherIndex.flatMap(x=>{
    if(pathSearch)return pathKey(x.url)===query?[{...x,score:1000}]:[];
    const task=symptom&&x.url==='/'+symptom+'/'?900:taskScore(x.tasks,query,wordQuery);
+   if(x.url==='/tools/excel-mixed-reference-copy-readback/'&&outsideExcelCopy(query))return [];
    if(x.url==='/tools/ttml-media-frame-multiplier-readback/'&&subtitleConversion(query))return [];
    if(x.url==='/tools/usps-postcard-dimension-screen/'&&postageOnly.test(query))return [];
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&x.url==='/tools/geojson-antimeridian-bbox-readback/')return [];
@@ -1104,6 +1111,7 @@
    const {node,text,category}=item;
    const outsideCategory=filter!=='all'&&filter!==category;
    const task=symptom&&node.dataset.tool===symptom?900:textSearch?taskScore(item.tasks,query,wordQuery):0;
+   if(node.dataset.tool==='tools/excel-mixed-reference-copy-readback'&&textSearch&&outsideExcelCopy(query))continue;
    if(node.dataset.tool==='tools/ttml-media-frame-multiplier-readback'&&textSearch&&subtitleConversion(query))continue;
    if(node.dataset.tool==='tools/usps-postcard-dimension-screen'&&postageOnly.test(query))continue;
    if(symptom==='tools/geojson-antimeridian-line-jump-check'&&node.dataset.tool==='tools/geojson-antimeridian-bbox-readback')continue;

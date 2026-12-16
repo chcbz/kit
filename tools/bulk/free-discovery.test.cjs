@@ -3404,6 +3404,16 @@ test('Excel copy retains each independently locked axis and handles grid overflo
   assert.match(run(id,{ref:'$XFD$1048576'}),/^Copied reference: \$XFD\$1048576/);
   assert.match(run(id,{from:'B2',to:'A1',ref:'A2'}),/^Copied reference: #REF!/);
 });
+test('Excel copy compares four lock patterns at the final row and column',()=>{
+  const tool=tools.get('excel-mixed-reference-copy-readback');
+  const {lastRow,fixedRow}=tool.quickDemos;
+  assert.ok(tool.isFictionalRun(lastRow)&&tool.isFictionalRun(fixedRow));
+  assert.ok(!tool.isFictionalRun({...fixedRow,to:'B4'}));
+  assert.match(tool.run(lastRow),/^Copied reference: #REF! \(outside the worksheet grid\)\./);
+  assert.match(tool.run(fixedRow),/^Copied reference: C\$1048576\./);
+  assert.deepEqual(tool.run({from:'B2',to:'C3',ref:'XFD1048576'}).split('\n').slice(3),
+    ['XFD1048576 → #REF!','$XFD1048576 → #REF!','XFD$1048576 → #REF!','$XFD$1048576 → $XFD$1048576']);
+});
 test('Excel numeric coercion flags exact changes without reconstructing or echoing the identifiers',()=>{
   const id='excel-identifier-numeric-coercion-review';
   assert.equal(run(id,{ids:'000012\t000012\n01234\t1.234E+3'}),'Line 1: exact readback; numeric import risk: leading zeros.\nLine 2: readback changed; numeric import risk: leading zeros.');
