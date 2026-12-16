@@ -367,6 +367,7 @@
     'bank-csv-transaction-id-overlap-check':['#id-counts'],
     'flac-streaminfo-md5-handoff-review':['#signature-difference'],
     'flac-vorbis-comment-block-review':['#metadata-end'],
+    'yaml-core-literal-scalar-key-collision':['#note-properties'],
     'flac-seektable-metadata-readback':['#frame-span'],
     'flac-seekpoint-order-review':['#last-sample'],
     'ical-nominal-duration-dst-readback':['#day-length','#day-then-hour'],
@@ -623,6 +624,7 @@
   // Bare links on these verified external landings can carry an origin
   // signal. Never copy the referrer or infer the specific GitHub listing.
   const githubLandings = [
+    'yaml-core-literal-scalar-key-collision',
     'flac-vorbis-comment-block-review',
     'wav-riff-data-extent-review',
     'json-i-json-duplicate-member-review',
