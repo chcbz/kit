@@ -37,6 +37,11 @@ test('ZIP report navigation requires a trusted submission with a visible complet
   assert.equal(panel.hidden,false);
   assert.equal(panel.open,false);
   assert.equal(panel.children[1].children[0].label,'archive 2 vs destination 1');
+  output.value='archive line 1 path part 2: reserved device.\narchive line 1 path part 2: character.\nexpected line 2: missing.\ndestination line 3 path part 1: character.\narchive line 3 vs archive line 2: alias.';
+  refresh();
+  assert.deepEqual(panel.children[1].children.map(o=>o.label),[
+    'archive 1 · part 2','expected 2','destination 3 · part 1','archive 3 vs archive 2'
+  ]);
   report.hidden=true;
   refresh();
   assert.equal(panel.hidden,true);

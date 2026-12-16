@@ -24,7 +24,7 @@ const slug='zip-delivery-case-collision-review',url=host+'/tools/'+slug+'/';
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_HTML,contentType:'text/html'});
       if(process.env.KIT_ZIP_STAGED_ASSET&&u.origin===host&&/^\/portal-assets\/kit-free-zip-handoff-[a-f0-9]+\.js$/.test(u.pathname))
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_ASSET,contentType:'application/javascript'});
-      if(process.env.KIT_ZIP_STAGED_FOCUS&&u.href===url+'zip-delivery-result-focus-v1.js')
+      if(process.env.KIT_ZIP_STAGED_FOCUS&&u.href===url+'zip-delivery-result-focus-v2.js')
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_FOCUS,contentType:'application/javascript'});
       if(!stage&&((u.origin===host&&!u.pathname.startsWith('/api/'))||u.origin===relay))return route.continue();
       if(u.origin==='https://www.googletagmanager.com'&&u.pathname==='/gtag/js')return route.fulfill({contentType:'application/javascript',body:'/* intercepted */'});
@@ -230,6 +230,14 @@ const slug='zip-delivery-case-collision-review',url=host+'/tools/'+slug+'/';
     await expand('zip-collision-delivery-names');
     await entries.fill('private-archive.txt');await expectedPaths.fill('private-checklist.txt');await run.click();
     assert.match(await result.inputValue(),/present exactly once: 0 of 1/);
+    const inspector=page.locator('#zip-local-pair');
+    assert.doesNotMatch(await inspector.textContent(),/private-/);
+    await inspector.locator('summary').click();
+    await inspector.locator('bdi').waitFor();
+    assert.equal(await inspector.locator('bdi').textContent(),'private-checklist.txt');
+    await inspector.locator('summary').click();
+    await inspector.locator('bdi').waitFor({state:'detached'});
+    assert.doesNotMatch(await inspector.textContent(),/private-/);
     await checklistFrame.waitForFunction(()=>window.dataLayer?.some(x=>x[1]==='kit_tool_run'&&x[2]?.kit_entry==='field_notes_rss'),null,{timeout:5000,polling:50});
     const checklistEvents=await checklistFrame.evaluate(()=>window.dataLayer.filter(x=>x[0]==='event'));
     assert.deepEqual(checklistEvents.map(x=>x[1]),['page_view','kit_tool_run']);
