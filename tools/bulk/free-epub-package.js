@@ -1235,12 +1235,26 @@ function smilMemberChoices(items,root,archive){
  }
  return {choices,skipped};
 }
+function smilAudioEntries(items,root,archive){
+ const entries=[],seen=new Set();
+ for(const [i,item] of items.entries()){
+   if(!/^audio\/[a-z0-9.+-]+$/i.test(item.getAttribute('media-type')||''))continue;
+   if([root,item.parentElement,item].some(el=>el?.hasAttributeNS(xmlNs,'base')))continue;
+   const path=relativeOpfMember(archive.path,item.getAttribute('href'));
+   if(!path||seen.has(path))continue;
+   const info=archive.memberInfo?.(path);
+   if(!info)continue;
+   seen.add(path);
+   entries.push({position:i+1,path,...info});
+ }
+ return entries;
+}
 async function selectSmilMembers(file,canceled){
  const {items,root,archive}=await readOpfParts(file,canceled,true);
  if(!archive)throw Error('Choose an EPUB 3 archive or an extracted SMIL file.');
  const {choices,skipped}=smilMemberChoices(items,root,archive);
  if(!choices.length)throw Error('No supported SMIL member is declared and present in this EPUB. Open the extracted SMIL if available.');
- return {choices,skipped,async read(index){
+ return {choices,skipped,audio:smilAudioEntries(items,root,archive),async read(index){
    const choice=choices[index];
    if(!Number.isSafeInteger(index)||!choice)throw Error('Choose a declared SMIL member.');
    return readSmilContinuity(new Blob([await archive.readMember(choice.path,131072)]));

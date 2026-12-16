@@ -1,5 +1,31 @@
 'use strict';
 (()=>{
+async function compareSmilRecording(entry,file,canceled){
+ const delta=file.size-entry.size;
+ const label='EPUB directory: '+entry.size+' bytes. Standalone: '+file.size+' bytes. ';
+ if(delta!==0)return label+'The EPUB entry is '+Math.abs(delta)+' bytes '+(delta>0?'smaller':'larger')+'. Check the export and file selection. Size alone cannot establish missing playback time.';
+ if(!file.size)return label+'Both sizes are zero. Check for an empty recording.';
+ if(file.size>256*1024*1024)return label+'Sizes match. CRC comparison is limited to 256 MiB.';
+ const table=new Uint32Array(256);
+ for(let i=0;i<256;i++){
+   let value=i;
+   for(let n=0;n<8;n++)value=(value>>>1)^((value&1)?0xedb88320:0);
+   table[i]=value;
+ }
+ let crc=-1;
+ for(let i=0;i<file.size;i+=524288){
+   if(canceled())return '';
+   const end=Math.min(i+524288,file.size);
+   const data=new Uint8Array(await file.slice(i,end).arrayBuffer());
+   if(canceled())return '';
+   if(data.length!==end-i)throw Error('Incomplete audio read.');
+   for(let j=0;j<data.length;j++)crc=(crc>>>8)^table[(crc^data[j])&255];
+ }
+ return label+(((crc^-1)>>>0)===entry.crc?
+   'Size and CRC-32 match the directory. This does not verify the embedded bytes or playback.':
+   'Same size, different CRC-32. Check for a different export, tag change or stale ZIP metadata.');
+}
+  if(typeof module==='object'&&module.exports){module.exports=compareSmilRecording;return;}
   const el=id=>document.getElementById(id);
   const main=el('epub-smil-continuity-file')?.closest('main[data-kit-id]');
   const tool=globalThis.KitPack?.find(t=>t.id===main?.dataset.kitId);
@@ -124,7 +150,43 @@
     capture.dispatchEvent(new Event('input',{bubbles:true}));
     run.disabled=true;next.disabled=true;revisit.disabled=true;
   }
+  const track=el('smil-audio-member'),original=el('smil-audio-original');
+  const compare=el('smil-compare-audio'),audioStatus=el('smil-audio-status');
+  let audioVersion=0;
+  function resetAudio(){
+    ++audioVersion;original.value='';original.disabled=compare.disabled=track.disabled=true;
+    track.replaceChildren();audioStatus.textContent='Open an EPUB with declared audio to compare recordings.';
+  }
+  resetAudio();
+  function showAudio(){
+    if(!book.audio.length){audioStatus.textContent='No supported local audio entries found in this manifest.';return;}
+    track.add(new Option('Choose a recording',''));
+    for(const [i,entry] of book.audio.entries()){
+      const option=new Option('Manifest '+entry.position+' · '+entry.path,String(i));
+      track.add(option);
+    }
+    track.disabled=false;audioStatus.textContent='';
+  }
+  track.addEventListener('change',()=>{
+    ++audioVersion;original.value='';original.disabled=track.value==='';compare.disabled=true;audioStatus.textContent='';
+  });
+  original.addEventListener('change',()=>{
+    ++audioVersion;compare.disabled=!original.files.length;audioStatus.textContent='';
+  });
+  compare.addEventListener('click',async()=>{
+    const file=original.files[0],entry=book?.audio[track.value];
+    if(!file||!entry||compare.disabled)return;
+    const token=++audioVersion;
+    compare.disabled=true;audioStatus.textContent='Comparing locally…';
+    try{
+      const report=await compareSmilRecording(entry,file,()=>token!==audioVersion);
+      if(token===audioVersion)audioStatus.textContent=report;
+    }catch{
+      if(token===audioVersion)audioStatus.textContent='Cannot read the standalone file. Select it again.';
+    }finally{if(token===audioVersion)compare.disabled=false;}
+  });
   function clearBook(){
+    resetAudio();
     ++source;++operation;running=false;stopping=false;book=null;checked.clear();failed.clear();noTiming.clear();showProgress();
     chooser.replaceChildren();chooser.disabled=true;choiceGroup.hidden=true;
   }
@@ -162,7 +224,7 @@
       }
       const result=await tool.selectSmilMembers(file,()=>source!==token);
       if(token!==source)return;
-      book=result;
+      book=result;showAudio();
       chooser.add(new Option('Choose one declared SMIL member',''));
       for(const [index,{position,path}] of result.choices.entries()){
         const label='Manifest '+position+' · '+(path.length>72?'…'+path.slice(-71):path);

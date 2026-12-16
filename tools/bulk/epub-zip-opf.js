@@ -137,7 +137,12 @@ async function kitZipMetadata(file,canceled,rootfile,{format,index,selected,incl
   // An exact central-directory lookup, not a URL resolution or directory write.
   const data=await member(path,'The selected '+selected+' is absent from the '+format+' ZIP.');
   return includeDirectory?{data,path,hasMember:name=>members.has(name),
-    ...(format==='EPUB'?{memberNames:()=>members.keys(),readMember:(name,cap)=>member(name,'The selected metadata member is absent from the EPUB ZIP.',cap)}: {})}:data;
+    ...(format==='EPUB'?{memberNames:()=>members.keys(),memberInfo:name=>{
+      const m=members.get(name);
+      if(!m||m.disk||(m.flags&~0x080e)||![0,8].includes(m.method)||m.expanded===0xffffffff||
+         m.compressed===0xffffffff||m.offset+30+m.compressed>start||(m.method===0&&m.expanded!==m.compressed))return null;
+      return {size:m.expanded,crc:m.crc};
+    },readMember:(name,cap)=>member(name,'The selected metadata member is absent from the EPUB ZIP.',cap)}: {})}:data;
 }
 globalThis.KitEpubZip=(file,canceled,rootfile,includeDirectory=false)=>
   kitZipMetadata(file,canceled,rootfile,{format:'EPUB',index:'META-INF/container.xml',selected:'OPF package',includeDirectory});

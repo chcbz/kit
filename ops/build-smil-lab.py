@@ -35,7 +35,7 @@ def files():
     yield "LICENSE", (root / "LICENSE").read_bytes()
     for name in (pack, "tool.css", "tool-runner.js"):
         yield name, (assets / name).read_bytes()
-    for name in (reader, "epub-zip-opf-v1.js", "fictional-overlay-selection.epub", "three-tones.epub", "stop-at-five.epub",
+    for name in (reader, "epub-zip-opf-v2.js", "fictional-overlay-selection.epub", "three-tones.epub", "stop-at-five.epub",
                  "fictional-clip-timing.smil", "fictional-clip-contiguous.smil",
                  "fictional-clip-missing-end.smil"):
         yield name, (page / name).read_bytes()

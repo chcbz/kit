@@ -52,3 +52,10 @@ Reloading, opening a new file or selecting a sample resets review progress.
 Online walkthrough and updates (optional):
 https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries
 https://github.com/chcbz/kit
+
+Optional recording comparison
+Open an EPUB and expand the recording comparison. Select a declared
+audio entry and the corresponding standalone export. Compare recording
+uses ZIP directory metadata, not the bytes of the embedded audio.
+A size mismatch or a different CRC-32 is a reason to investigate,
+not proof of lost playback time. No result is added to the timing CSV.
