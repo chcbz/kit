@@ -283,9 +283,15 @@
    if(!/\b(?:vtodo|exdate|count)\b|待办|例外日期/.test(q)&&
       (/\b(?:rrule|dtstart)\b/.test(q)&&/\buntil\b/.test(q)||/日历.*重复规则结束时间/.test(q)))
     return 'tools/ical-rrule-until-kind-review';
-   if(/\brobots txt\b/.test(q)&&!/\b(?:http|status|fetch|generator|generate)\b|生成|状态码/.test(q)&&
-      /\b(?:user agent groups?|which group|shared (?:allow|disallow)|multiple user agents)\b|哪组规则|爬虫共用/.test(q))
-    return 'tools/robots-txt-user-agent-group-check';
+   // Distinguish fetching robots.txt, selecting agents and matching a path.
+   if(/\b(?:robots txt|googlebot)\b/.test(q)&&!/\b(?:generate|generator|online|live|verify ip|ip verification|crawl delay settings|bingbot|gptbot)\b|生成|在线|实时|抓取延迟设置|验证身份/.test(q)){
+    if(/\brobots txt\b/.test(q)&&/\b(?:[2345]\d\d|[45]xx|http status|status code|fetch(?:ing)? (?:failed|error|failure)|network error|timeout)\b|抓取失败|网络错误|状态码|超时/.test(q))
+     return 'tools/google-robots-txt-fetch-status-check';
+    if(/\b(?:user agent groups?|which group|shared (?:allow|disallow)|multiple user agents|wildcard (?:rules?|groups?)|combin(?:e|ing|ed) groups?)\b|哪组规则|爬虫共用|通配符(?:规则|分组)|合并分组/.test(q))
+     return 'tools/robots-txt-user-agent-group-check';
+    if(/\b(?:blocked by robots txt|(?:urls?|pages?|paths?) (?:are )?blocked|which (?:robots txt )?rule wins|query string match|allow vs disallow|rule precedence)\b|被\s*robots txt\s*(?:屏蔽|阻止|拦截)|哪条规则生效|查询参数匹配|路径被拦截|允许与禁止优先级/.test(q))
+     return 'tools/googlebot-robots-path-match';
+   }
    if(/\bpostgres(?:ql)?\b/.test(q)&&/\b(?:copy|csv)\b/.test(q)&&!/\b(?:header|copy to)\b|表头|导出/.test(q)){
     if(/\bdefault (?:marker|value|token)\b|默认值标记/.test(q))
      return 'tools/postgres-copy-csv-default-marker-review';
