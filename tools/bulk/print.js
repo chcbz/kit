@@ -343,11 +343,8 @@
       [txt('grain','Grain axis: width or height','height'),txt('halve','Dimension halved: width or height','width')],x=>{const g=oneOf(x,'grain',['width','height']),h=oneOf(x,'halve',['width','height']);const crease=h==='width'?'height':'width';return 'Crease runs along sheet '+crease+'.\nOrientation: '+(crease===g?'with the grain':'across the grain')+'.';},'Crease runs along sheet height.\nOrientation: with the grain.'),
     entry('weighted-mat-borders','Bottom-weighted mat borders','卡纸下加重边距','Use mat outside size, actual cut window and extra bottom border vs top. Gives four visible borders; ignores bevel thickness.','输入卡纸外框、窗口及底边比顶边多出的宽度，计算四边距；不含斜切厚度。',
       [num('outerW','Outer mat width (mm)',400),num('outerH','Outer mat height (mm)',500),num('windowW','Cut window width (mm)',280),num('windowH','Cut window height (mm)',380),num('extra','Extra bottom vs top (mm)',12)],x=>{
-        const w=sheetMicros(x,'outerW',true)-sheetMicros(x,'windowW',true);
-        const h=sheetMicros(x,'outerH',true)-sheetMicros(x,'windowH',true),d=sheetMicros(x,'extra');
-        need(w>0n&&h>d,'Window and extra bottom must leave positive borders.');
-        const side=halfMatDimension(w);
-        return 'Left / right: '+side+' / '+side+' mm\nTop / bottom: '+halfMatDimension(h-d)+' / '+halfMatDimension(h+d)+' mm';
+        const {side,top,bottom}=matLayout(x);
+        return 'Left / right: '+side+' / '+side+' mm\nTop / bottom: '+top+' / '+bottom+' mm';
       },'Left / right: 60 / 60 mm\nTop / bottom: 54 / 66 mm'),
     entry('moulding-stock-cutlist','Four-rail moulding stock count','四根框条原材数','From long-point rail lengths, usable stick length and per-rail waste, find minimum sticks for one frame. No offcut joins; include your measured mitre/end-trim loss.','对一个画框四根长尖端框条穷举原材数；填写每根所需的斜切及锯损余量，不拼接。',
       [num('long','One long rail, long point (mm)',800),num('short','One short rail, long point (mm)',600),num('stick','Usable stock stick (mm)',1800),num('loss','Waste allowance per rail (mm)',3)],x=>{const a=pos(x,'long'),b=pos(x,'short'),bar=pos(x,'stick'),k=val(x,'loss');need(a>=b&&a+k<=bar,'Long rail must be the longer length and fit a stick with its waste.');const lens=[a+k,a+k,b+k,b+k];let best=4;
@@ -598,6 +595,20 @@
        return 'Step: '+fmt(360/views,3)+'°\nViews: '+angles.map(v=>fmt(v,2)+'°').join(', ')+'\nOne loop: '+fmt(views/fps,3)+' s';
       },'Step: 45°\nViews: 0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°\nOne loop: 0.667 s')
   ];
+  function matLayout(x){
+    const width=sheetMicros(x,'outerW',true),height=sheetMicros(x,'outerH',true);
+    const w=width-sheetMicros(x,'windowW',true),h=height-sheetMicros(x,'windowH',true),d=sheetMicros(x,'extra');
+    need(w>0n&&h>d,'Window and extra bottom must leave positive borders.');
+    // Keep the doubled distances integral, even when a border ends in 0.0000005 mm.
+    return {side:halfMatDimension(w),top:halfMatDimension(h-d),bottom:halfMatDimension(h+d),
+      rightMark:halfMatDimension(2n*width-w),bottomMark:halfMatDimension(2n*height-h-d)};
+  }
+  KitPack.find(x=>x.id==='weighted-mat-borders').reviewCsv=x=>{
+    const m=matLayout(x);
+    return ['window_edge,measure_from,position_mm,border_mm',
+      'left,left,'+m.side+','+m.side,'right,left,'+m.rightMark+','+m.side,
+      'top,top,'+m.top+','+m.top,'bottom,top,'+m.bottomMark+','+m.bottom].join('\r\n')+'\r\n';
+  };
   const tube=KitPack.find(x=>x.id==='poster-tube-clearance');
   const rollSample={roll:'300',dia:'40',depth:'320',bore:'50',wrap:'2'};
   tube.quickDemos={thickPads:{...rollSample,pad:'11'},exactPads:{...rollSample,pad:'10'}};

@@ -15,3 +15,12 @@ test('equal nominal decimal dimensions cannot acquire a floating point border',(
  a.match(run({outerH:'0.3',windowH:'0.1',extra:'0.199999'}),/Top \/ bottom: 0\.0000005 \/ 0\.1999995 mm/);
  a.throws(()=>run({extra:'119.9999999'}),/up to six decimal places/);
 });
+
+test('mat window marks share an origin; border widths do not',()=>{
+ a.equal(t.reviewCsv(inputs),'window_edge,measure_from,position_mm,border_mm\r\n'+
+   'left,left,60,60\r\nright,left,340,60\r\ntop,top,54,54\r\nbottom,top,434,66\r\n');
+ a.match(t.reviewCsv({...inputs,extra:'0'}),/top,top,60,60\r\nbottom,top,440,60/);
+ a.match(t.reviewCsv({...inputs,windowW:'399.999999',extra:'119.999999'}),
+   /right,left,399\.9999995,0\.0000005\r\ntop,top,0\.0000005,0\.0000005\r\nbottom,top,380\.0000005,119\.9999995/);
+ a.throws(()=>t.reviewCsv({...inputs,extra:'120'}),/must leave positive borders/);
+});
