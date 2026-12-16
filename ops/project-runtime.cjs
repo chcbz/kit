@@ -32,4 +32,34 @@ function smilRuntime(source){
   ]);
 }
 
-module.exports={projectRuntime,smilId,smilRuntime};
+
+// Both PCB tools use the shared bounded CSV reader. The reference check
+// also accepts ASCII POS, while coordinate comparison uses decimal math.
+const bomId='pcb-bom-placement-designator-check';
+const placementId='pcb-placement-coordinate-readback';
+const pcbShared=[
+  [' const bail=', ' const wooPairsHeader='],
+  [' const pcbCsv=', ' const whole='],
+  [' const handoffRows=', ' const labelCase='],
+  [' function boundedCsvRecords(', ' const weightHeader='],
+];
+function bomRuntime(source){
+  return projectRuntime(source,bomId,placementId,[
+    ...pcbShared,
+    [' const placementCsvHeader=', ' function placementDecimal('],
+  ]);
+}
+function placementRuntime(source){
+  return projectRuntime(source,placementId,{marker:' ];'},[
+    ...pcbShared,
+    [' const placementTsvHeader=', ' function kicadBomRows('],
+    [' function kicadPlacementRecords(', ' function placementDesignators('],
+    [' function placementDecimal(', ' const shippingCases='],
+  ]);
+}
+const pcbRuntimes={
+  [bomId]:['pcb-bom',bomRuntime],
+  [placementId]:['pcb-placement',placementRuntime],
+};
+
+module.exports={projectRuntime,smilId,smilRuntime,pcbRuntimes};
