@@ -646,8 +646,11 @@ globalThis.KitPack=(()=>{
    const [id,,,qty,dnp]=cells;
    if(cells.length!==5)bail('BOM line '+line+': expected five columns. Quote a comma-separated Refs cell.');
    const ids=id.split(/, */);
-   if(ids.some(ref=>!/^[A-Za-z0-9][A-Za-z0-9_.+]{0,63}$/.test(ref)))
-    bail('BOM line '+line+': list each reference explicitly, without ranges. Use the intent TSV for literal hyphens.');
+   // A literal family/series/terminal (SMB-19-A1) cannot start with
+   // a numbered range endpoint. Do not infer or expand any ranges.
+   if(ids.some(ref=>ref.length>64||!(/^[A-Za-z0-9][A-Za-z0-9_.+]*$/.test(ref)||
+       /^[A-Za-z]+-\d+-[A-Za-z]+\d+$/.test(ref))))
+    bail('BOM line '+line+': list each reference explicitly, without ranges. Use intent TSV for other literal hyphen formats.');
    if(qty!==String(ids.length))bail('BOM line '+line+': Qty must equal the number of explicit references ('+ids.length+').');
    expanded+=ids.length;
    if(expanded>2000)bail('Limit the BOM CSV to 2,000 references after expanding groups.');

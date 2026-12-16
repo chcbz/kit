@@ -176,3 +176,17 @@ test('Grouped BOM rejects ambiguous ranges, wrong counts and oversized groups at
   assert.throws(()=>refs.run({bom:bad,placement}));
  }
 });
+
+test('KiCad BOM preserves literal terminal IDs without accepting compressed ranges',()=>{
+ const bom='Refs,Value,Footprint,Qty,DNP\n"SMB-19-A1, SMB-19-K1",Clip,Demo,2,';
+ const placement='Ref,Val,Package,PosX,PosY,Rot,Side\nSMB-19-A1,Clip,Demo,0,0,0,top\nSMB-19-K1,Clip,Demo,1,0,0,top';
+ refs.validateCsvFile('bom',bom);
+ assert.match(refs.run({bom,placement}),/Findings: 0/);
+ assert.match(refs.detailCsv({bom,placement:placement.split('\n').slice(0,2).join('\n')}),/2,,fit_missing/);
+ assert.match(refs.detailCsv({bom:bom+'DNP',placement}),/2,3,dnp_in_placement/);
+ assert.throws(()=>refs.validateCsvFile('bom',bom.replace(',2,',',1,')),/Qty/);
+ for(const id of ['C3-C18','R1-3','SMB-19-A1-SMB-19-K1','SMB-19-A1-2','A'.repeat(60)+'-1-B1']){
+  assert.throws(()=>refs.validateCsvFile('bom',bom.replace('SMB-19-A1',id)),/without ranges/);
+ }
+ assert.match(refs.run({bom:'designators\tintent\nC3-C18\tFIT',placement:'designator\nC3-C18'}),/Findings: 0/);
+});
