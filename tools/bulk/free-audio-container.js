@@ -384,6 +384,8 @@ globalThis.KitPack=[
    zhDesc:'检查 CD-DA FLAC CUESHEET 的轨道或索引偏移能否被 588 样本整除。每行填原偏移；不把轨道和相对索引换算到同一时间线。',
    evidence:[flac+'#section-8.7.1',flac+'#section-8.7.1.1'],
    fields:[f('offsets','Sample offsets (one per line)','0\n1176\n2000','area')],
+   quickDemos:{separateOffsets:{offsets:'1765\n587'},alignedOffsets:{offsets:'1764\n588'}},
+   isFictionalRun({offsets}){return /^(?:1765\s+587|1764\s+588)$/.test(String(offsets).trim());},
    run({offsets}){
      const a=rows(offsets),out=[];
      for(const [raw,i] of a){

@@ -609,6 +609,8 @@ if manifest.exists() and not args.directories_only:
  root[:]=sorted(root,key=lambda n:(n.findtext(tag('loc')) or '').startswith('https://kit.chcbz.net/tools/'))
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/tools/png-ihdr-sample-depth-readback/':'2026-12-16',
+  'https://kit.chcbz.net/tools/json-patch-array-move-index-preview/':'2026-12-16',
   'https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/':'2026-12-16',
   'https://kit.chcbz.net/tools/mbtiles-zoom-coverage-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/wholesale-tier-order/':'2026-12-16',
@@ -638,7 +640,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/epub-toc-fragment-target-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/ffprobe-audio-order-handoff/':'2026-12-15',
   'https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/':'2026-12-16',
-  'https://kit.chcbz.net/tools/flac-cdda-cuesheet-sector-alignment/':'2026-12-15',
+  'https://kit.chcbz.net/tools/flac-cdda-cuesheet-sector-alignment/':'2026-12-16',
   'https://kit.chcbz.net/tools/flac-seekpoint-order-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/flac-seektable-metadata-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/flac-streaminfo-audio-field-readback/':'2026-12-15',

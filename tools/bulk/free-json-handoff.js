@@ -420,6 +420,13 @@ globalThis.KitPack=[
    zhDesc:'预览 RFC 6902 对顶层数组直接元素的一次 move：先移除，再按缩短后的数组下标插入；用 - 追加。不处理嵌套路径或多操作补丁。',
    evidence:[rfc(6902,'4.4'),rfc(6902,'4.1')],
    fields:[f('array','Top-level JSON array','["A","B","C","D"]','area'),f('from','Move from zero-based index','1'),f('to','Destination index after removal, or -','3')],
+   quickDemos:{
+    checklistMove:{array:'["draft","review","ship"]',from:'0',to:'1'},
+    checklistAppend:{array:'["draft","review","ship"]',from:'0',to:'-'}
+   },
+   isFictionalRun({array,from,to}){
+    return from==='0'&&['1','-','2'].includes(to)&&/^\s*\[\s*"draft"\s*,\s*"review"\s*,\s*"ship"\s*\]\s*$/.test(array);
+   },
    run({array,from,to}){
      const val=unique(parse(array,'Array'),'Array');
      if(val.kind!=='array')throw Error('Supply a top-level array.');

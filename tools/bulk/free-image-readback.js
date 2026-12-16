@@ -144,9 +144,12 @@ globalThis.KitPack=[
    run({color,depth}){
      const type=integer(color,'Color type',0,255), d=integer(depth,'Bit depth',0,255);
      if(!Object.hasOwn(depths,type))return 'Color type '+type+' is not defined for PNG.';
-     const allowed=depths[type];
+     const allowed=depths[type], count={0:1,2:3,3:1,4:2,6:4}[type];
+     const bits=!allowed.includes(d)?'':type===3?
+       ' Stored palette index: '+d+' bits per pixel before packing.':
+       ' Stored sample bits per pixel: '+count+' × '+d+' = '+(count*d)+'.';
      return 'Type '+type+' allows '+allowed.join(', ')+'. Depth '+d+(allowed.includes(d)?' is allowed.':' is not allowed.')+
-       (type===3?' Indexed PNG also requires PLTE (not checked here).':'');
+       (type===3?' Indexed PNG also requires PLTE (not checked here).':'')+bits;
    },
    expected:'Type 3 allows 1, 2, 4, 8. Depth 16 is not allowed. Indexed PNG also requires PLTE (not checked here).'},
   {id:'apng-frame-canvas-containment',title:'APNG frame canvas containment',zh:'APNG 帧画布边界核对',
