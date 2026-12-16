@@ -647,7 +647,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/geotiff-single-nodata-tag-fit/':'2026-12-14',
   'https://kit.chcbz.net/tools/gettext-mo-byte-order-revision/':'2026-12-14',
   'https://kit.chcbz.net/tools/gettext-mo-table-bounds-review/':'2026-12-14',
-  'https://kit.chcbz.net/tools/gif-frame-disposal-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/gif-frame-disposal-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/gif-loop-extension-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/gs1-kilogram-ai-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/gs1-variable-price-ai-readback/':'2026-12-15',

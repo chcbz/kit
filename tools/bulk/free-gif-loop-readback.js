@@ -94,6 +94,25 @@ const loopExample=i=>({capture:JSON.stringify(inspect(Uint8Array.from(fixtures[i
 const scope='Reads file declarations only; viewers may ignore or override them. Pixel data is not decoded.';
 const disposalNames=['unspecified (0)','keep (1)','restore to background (2)','restore to previous (3)'];
 const disposalScope='Reads GIF image blocks and their graphic control declarations. Does not decode pixels or predict a viewer.';
+// Geometry only: compare consecutive image descriptors, not a loop seam.
+function keptAreas(screen,rectangles){
+ const inside=([x,y,w,h])=>x+w<=screen[0]&&y+h<=screen[1];
+ const overlap=(a,w,b,v)=>Math.max(0,Math.min(a+w,b+v)-Math.max(a,b));
+ const notes=[];
+ for(let i=0;i+1<rectangles.length;i++){
+   const a=rectangles[i],b=rectangles[i+1];
+   if(a[4]!==1)continue;
+   const label='Image '+(i+1)+' → '+(i+2)+': ';
+   if(!inside(a)||!inside(b)){
+     notes.push(label+'outside logical screen; comparison skipped.');
+     continue;
+   }
+   const area=a[2]*a[3]-overlap(a[0],a[2],b[0],b[2])*overlap(a[1],a[3],b[1],b[3]);
+   if(area)notes.push(label+area+(area===1?' pixel':' pixels')+' outside the next rectangle.');
+ }
+ return 'Keep (1) checks: '+(notes.length?notes.join('\n'):'no uncovered areas found.')+
+   '\nGeometry only. Transparent pixels can leave trails even inside the next rectangle.';
+}
 function disposalSummary(capture){
  let s;try{s=JSON.parse(capture);}catch{throw Error('Open a local GIF or use the fictional example.');}
  const u16=n=>Number.isInteger(n)&&n>=0&&n<=65535;
@@ -146,11 +165,12 @@ globalThis.KitPack=[{
  run({capture}){
    const {screen,rectangles}=disposalSummary(capture);
    return 'Logical screen: '+screen.join(' × ')+' px. Image blocks: '+rectangles.length+'.\n'+
-    'Restore to previous: '+rectangles.filter(r=>r[4]===3).length+'.\n'+disposalScope+'\n\n'+
+    'Restore to previous: '+rectangles.filter(r=>r[4]===3).length+'.\n'+disposalScope+'\n'+keptAreas(screen,rectangles)+'\n\n'+
     rectangles.map(([x,y,w,h,mode],i)=>'Image '+(i+1)+': ('+x+', '+y+'), '+w+' × '+h+' px; '+
      (mode===null?'no graphic control':disposalNames[mode]||'reserved disposal ('+mode+')')+'.').join('\n');
  },
  expected:'Logical screen: 2 × 1 px. Image blocks: 3.\nRestore to previous: 1.\n'+disposalScope+
+  '\nKeep (1) checks: no uncovered areas found.\nGeometry only. Transparent pixels can leave trails even inside the next rectangle.'+
   '\n\nImage 1: (0, 0), 1 × 1 px; keep (1).\nImage 2: (0, 0), 1 × 1 px; restore to previous (3).\nImage 3: (1, 0), 1 × 1 px; keep (1).'
 }];
 })();

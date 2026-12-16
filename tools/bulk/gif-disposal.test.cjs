@@ -37,3 +37,17 @@ test('GIF distinguishes absent, zero and reserved disposal; rejects incomplete b
  bytes[19+2]=3;
  await assert.rejects(read(bytes),/four-byte/);
 });
+
+test('only kept, in-screen patches are counted against the next image, never the loop seam',async()=>{
+ const raw=await read(tool.fixtures[0]);
+ assert.match(tool.run({capture:raw}),/Image 2 → 3: 1 pixel outside the next rectangle/);
+ const compare=(rectangles,screen=[10,10])=>tool.run({capture:JSON.stringify({screen,rectangles,fictional:false})});
+ const a=[0,0,4,3,1], b=[2,1,4,3,1];
+ assert.match(compare([a,b]),/Image 1 → 2: 8 pixels outside/);
+ assert.match(compare([b,a]),/Image 1 → 2: 8 pixels outside/);
+ assert.match(compare([a,[4,0,2,3,1]]),/12 pixels outside/);
+ assert.match(compare([a,b],[5,5]),/outside logical screen; comparison skipped/);
+ for(const mode of [null,0,2,3,4,7])assert.doesNotMatch(compare([[0,0,4,3,mode],b]),/→/);
+ assert.doesNotMatch(compare([b,[0,0,10,10,1]]),/→/);
+ assert.doesNotMatch(compare([a]),/→/);
+});
