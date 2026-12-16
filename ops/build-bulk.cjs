@@ -5681,6 +5681,15 @@ for(const hash of ['#empty-row-groups','#f-groups']){
      [base+'?private=x'+hash,base+hash+'-private'].some(href=>ownedLandingMessage(href,id)!=='[]'))
     fail(id,'only fixed, untagged Parquet examples and input bookmarks may count');
 }
+for(const [id,anchor] of [['ical-nominal-duration-dst-readback','day-then-hour'],
+                          ['ogg-opus-granule-position-readback','opus-clip-end'],
+                          ['ttml-media-frame-multiplier-readback','ttml-cue-pairs']]){
+  const base='/tools/'+id+'/',hash='#'+anchor;
+  if(!artifacts.get('tools/'+id+'/index.html').includes('id="'+anchor+'"')||
+     ownedLandingMessage(base+hash,id)!==JSON.stringify([['kit-ga-v1',id,'page_view']])||
+     [base+'?private=x'+hash,base+hash+'-private'].some(href=>ownedLandingMessage(href,id)!=='[]'))
+    fail(id,'only allow the exact public timing bookmark');
+}
 const iiifProofId='iiif-image-output-limit-check';
 for(const [id,route,hash] of [
   ['caption-preflight','/caption-preflight/','#caption-input-heading'],

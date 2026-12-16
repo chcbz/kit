@@ -347,7 +347,8 @@
   // Recognize only fixed labels at the release destination. Never forward a query value.
   const ownedBareBookmarks = {
     'shot-handle-pull':['#otio-cut'],
-    'ogg-opus-granule-position-readback':['#audio-clock'],
+    'ttml-media-frame-multiplier-readback':['#ttml-cue-pairs'],
+    'ogg-opus-granule-position-readback':['#audio-clock','#opus-clip-end'],
     'opentype-loca-glyph-byte-span-review':['#font-trace','#space-width'],
     'json-i-json-duplicate-member-review':['#unicode-names','#before-rewrite','#format-compare','#check-json-ci'],
     'openexr-display-data-window-check':['#exr-trace'],
@@ -368,7 +369,7 @@
     'flac-vorbis-comment-block-review':['#metadata-end'],
     'flac-seektable-metadata-readback':['#frame-span'],
     'flac-seekpoint-order-review':['#last-sample'],
-    'ical-nominal-duration-dst-readback':['#day-length'],
+    'ical-nominal-duration-dst-readback':['#day-length','#day-then-hour'],
     'ical-timed-exclusive-end-local-day-review':['#end-clock'],
     'robots-txt-user-agent-group-check':['#selected-rules'],
     'webvtt-region-reference-review':['#layout-case'],
