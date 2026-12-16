@@ -78,3 +78,12 @@ test('standalone download: mixed line endings, UTF-16 columns and optional NFC',
    assert.equal(invalid.status,2);assert.equal(invalid.stdout,'');
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('each repeated token links to the first spelling in its own object, even under duplicate parents',()=>{
+ const doc='{"x":{"\\u0061":1,"a":2,"a":3},\r\n"x":{"😀":1,"a":4,"\\u0061":5}}';
+ const hits=tool.duplicatePositions(doc);
+ assert.deepEqual(hits.map(h=>doc.slice(h.first.start,h.first.end)),['"\\u0061"','"\\u0061"','"x"','"a"']);
+ assert.deepEqual(hits.map(h=>[h.first.line,h.first.column]),[[1,7],[1,7],[1,2],[2,13]]);
+ assert.equal(hits[3].first.start,doc.lastIndexOf('"a"'));
+ assert.equal(tool.duplicatePositions('[{"a":1},{"a":2}]').length,0);
+});

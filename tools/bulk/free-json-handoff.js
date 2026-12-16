@@ -10,7 +10,7 @@ const localeDotDemo='{"checkout":{"title":"Nested label"},"checkout.title":"Lite
 const reportPathDemo='{"product":{"code":"nested-001"},"product.code":"literal-002"}';
 const reportPathReversed='{"product.code":"literal-002","product":{"code":"nested-001"}}';
 // Preserve source slices and number lexemes; a JS Number must never change a customer identifier.
-function parse(raw,label,nfc){
+function parse(raw,label,nfc,locateFirst=false){
   const s=String(raw??'');
   if(!s||s.length>50000)throw Error(label+' requires JSON of up to 50,000 characters.');
   const dup=[],str=/"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"/y,
@@ -27,6 +27,8 @@ function parse(raw,label,nfc){
       i++;space();
       const obj=c==='{',end=obj?'}':']',members=obj?new Map():[];
       const normalized=nfc&&obj?new Map():null;
+      // Paths may repeat under duplicate parents. Match only inside this object.
+      const first=locateFirst&&obj?new Map():null;
       if(s[i]!==end)while(true){
         if(obj){
           const at=i,key=JSON.parse(token(str)),keyEnd=i,p=path+'/'+encodeToken(key);
@@ -38,8 +40,11 @@ function parse(raw,label,nfc){
           }
           space();if(s[i++]!==':')fail();
           const val=node(p,depth+1);
-          if(members.has(key))dup.push([p,at+1,keyEnd]);
-          else members.set(key,val);
+          if(members.has(key))dup.push([p,at+1,keyEnd,first?.get(key)]);
+          else{
+            members.set(key,val);
+            if(first)first.set(key,[at,keyEnd]);
+          }
         }else members.push(node(path+'/'+members.length,depth+1));
         space();
         if(s[i]===end)break;
@@ -92,7 +97,7 @@ function localeDotReview(raw){
  return {leaves,arrays,other,collisions:[...groups].filter(([,members])=>members.length>1)};
 }
 function duplicateLocations(doc){
-  const {s,dup}=parse(doc,'Source');
+  const {s,dup}=parse(doc,'Source',null,true);
   const starts=[0];
   for(let i=0;i<s.length;i++){
     if(s[i]==='\r'||s[i]==='\n'){
@@ -100,16 +105,18 @@ function duplicateLocations(doc){
       starts.push(i+1);
     }
   }
-  // Traversal can find an inner duplicate before its enclosing duplicate key.
-  return dup.sort((a,b)=>a[1]-b[1]).map(([path,pos,end])=>{
-    const start=pos-1;
+  function location(start,end){
     let low=0,high=starts.length;
     while(low+1<high){
       const mid=(low+high)>>1;
       if(starts[mid]<=start)low=mid;else high=mid;
     }
-    return {path,start,end,line:low+1,column:start-starts[low]+1};
-  });
+    return {start,end,line:low+1,column:start-starts[low]+1};
+  }
+  // Traversal can find an inner duplicate before its enclosing duplicate key.
+  return dup.sort((a,b)=>a[1]-b[1]).map(([path,pos,end,first])=>({
+    path,...location(pos-1,end),first:location(...first)
+  }));
 }
 function serialize(node){
   if(node.kind==='scalar')return node.literal;

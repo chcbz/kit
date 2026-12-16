@@ -35,6 +35,7 @@
  const el=id=>document.getElementById(id);
  const form=el('tool-form'),input=el('f-doc'),result=el('tool-result');
  const group=el('json-locate'),select=el('json-duplicate-position'),button=el('json-locate-button');
+ const original=el('json-first-button'),pair=el('json-pair');
  const tool=globalThis.KitPack?.find(x=>x.id==='json-i-json-duplicate-member-review');
  if(!form||!input||!result||!group||!select||!button||!tool)return;
  let positions=[],snapshot='';
@@ -76,12 +77,23 @@
    : 'Separate NFC check: no additional collisions.';
   if(!positions.length)return;
   select.replaceChildren(...positions.map(({line,column},i)=>new Option('Line '+line+', column '+column,String(i))));
+  describePair();
   group.hidden=false;
  });
- button.addEventListener('click',()=>{
-  const selected=positions[Number(select.value)];
-  if(!selected||group.hidden||result.hidden||snapshot!==input.value)return;
+ function describePair(){
+  const item=positions[Number(select.value)];
+  if(!item)return;
+  const where=key=>'line '+key.line+', column '+key.column;
+  pair.textContent='First: '+where(item.first)+'. Repeat: '+where(item)+'.';
+ }
+ select.addEventListener('change',describePair);
+ function locate(first){
+  const item=positions[Number(select.value)];
+  if(!item||group.hidden||result.hidden||snapshot!==input.value)return;
+  const selected=first?item.first:item;
   input.focus();input.setSelectionRange(selected.start,selected.end);
-  el('tool-status').textContent='Selected the repeated key at line '+selected.line+', column '+selected.column+'. Source unchanged.';
- });
+  el('tool-status').textContent='Selected the '+(first?'first':'repeated')+' key at line '+selected.line+', column '+selected.column+'. Source unchanged.';
+ }
+ original.addEventListener('click',()=>locate(true));
+ button.addEventListener('click',()=>locate(false));
 })();
