@@ -42,3 +42,14 @@ test('meshopt comparison agrees with required-name checks for all four receivers
   }
  }
 });
+test('duplicate root declarations cannot erase required extensions on paste or file import',async()=>{
+ const repeated=String.raw`{"asset":{"version":"2.0"},"extensionsUsed":["KHR_draco_mesh_compression"],"extensionsRequired":["KHR_draco_mesh_compression"],"extensionsRequir\u0065d" : []}`;
+ A.throws(()=>t.run({manifest:repeated,support:'-'}),/Duplicate top-level extensionsRequired/);
+ for(const input of [repeated,glb(repeated)])await A.rejects(t.readLocal(new Blob([input])),/Duplicate top-level extensionsRequired/);
+ for(const key of ['asset','extensionsUsed']){
+  const json='{"'+key+'":null,'+manifest.slice(1);
+  A.throws(()=>t.run({manifest:json}),new RegExp('Duplicate top-level '+key));
+ }
+ const safe=JSON.stringify({...JSON.parse(manifest),extras:[{extensionsRequired:[],label:'"}] "extensionsRequired": \\'}],note:'extensionsRequired'});
+ A.match(t.run({manifest:safe,support:'-'}),/Required outside.*KHR_draco_mesh_compression/);
+});

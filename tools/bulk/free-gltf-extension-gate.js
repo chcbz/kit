@@ -11,10 +11,36 @@
    throw Error(label+' must be a list of distinct extension names.');
   return value;
  }
+ // Scan only after syntax validation. JSON.parse alone silently keeps the last list.
+ function checkRootKeys(text){
+  let depth=0;
+  const seen=new Set();
+  for(let i=0;i<text.length;i++){
+   const c=text[i];
+   if(c==='{'||c==='[')depth++;
+   else if(c==='}'||c===']')depth--;
+   else if(c==='"'){
+    const start=i++;
+    while(i<text.length&&text[i]!=='"'){
+     if(text[i]==='\\')i++;
+     i++;
+    }
+    if(depth!==1)continue;
+    let j=i+1;
+    while(j<text.length&&/\s/.test(text[j]))j++;
+    if(text[j]!==':')continue;
+    const name=JSON.parse(text.slice(start,i+1));
+    if(!['asset','extensionsUsed','extensionsRequired'].includes(name))continue;
+    if(seen.has(name))throw Error('Duplicate top-level '+name+'. Resolve the conflicting keys in the original export before comparing support.');
+    seen.add(name);
+   }
+  }
+ }
  function parse(raw){
   const text=trim(raw);
   if(!text||text.length>524288)throw Error('Open glTF 2.0 JSON of up to 512 KiB.');
   let doc;try{doc=JSON.parse(text);}catch{throw Error('Invalid glTF JSON.');}
+  checkRootKeys(text);
   if(doc?.asset?.version!=='2.0'||Array.isArray(doc))throw Error('Expected a glTF 2.0 asset.');
   return {used:names(doc.extensionsUsed,'extensionsUsed'),required:names(doc.extensionsRequired,'extensionsRequired')};
  }
