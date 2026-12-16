@@ -1,0 +1,3 @@
+case,market,locale,admin_utc,ajax_utc,approved_variant_id,selected_variant_id,inventory_quantity,approved_policy,saved_policy,admin_available_for_sale,ajax_product_available,ajax_variant_available,comparison
+fictional mismatch,CA,en-CA,2026-12-01T09:00:00Z,2026-12-01T09:00:12Z,91002,91002,10,DENY,DENY,true,true,false,admin_only_available
+fictional control,CA,en-CA,2026-12-01T09:00:00Z,2026-12-01T09:00:12Z,91002,91002,10,DENY,DENY,true,true,true,agree

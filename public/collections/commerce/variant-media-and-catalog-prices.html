@@ -11,6 +11,16 @@
 <main data-kit-id="shopify-catalog-guide" data-ga4>
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>After a catalog import, check what each variant actually got</h1>
+  <nav aria-label="Shopify troubleshooting">
+    <strong>What changed after import?</strong>
+    <ul>
+      <li><a href="#stock-vs-storefront">In stock in Admin, sold out online</a></li>
+      <li><a href="#inventory-policy">Customers can still buy at zero stock</a></li>
+      <li><a href="#variant-link-id">The link selects the wrong option</a></li>
+      <li><a href="#product-visibility">The whole product is missing</a></li>
+      <li><a href="#variant-images">A variant lost its image</a> or <a href="#fixed-price-handoff">shows the wrong price</a></li>
+    </ul>
+  </nav>
   <p id="json-upsert-preview">Still preparing a JSON feed for an incremental import? <a href="/tools/catalog-json-sku-price-upsert-preview/#example">Preview SKU and price decisions before the import</a>. In the example A changes price, C is added, and omitted B should stay under upsert rules. Verify that rule in the real importer; a replace-all feed or JSON Merge Patch may behave differently.</p>
   <h2 id="variant-import-receipt">First, check whether the import reported an outcome for each variant</h2>
   <p>A product-level success message is not a variant receipt. In a <a href="https://github.com/craftcms/feed-me/issues/1059">reported Craft Commerce import</a>, product fields updated while a variant with a conflicting SKU did not, and the importer log showed no error. Before retrying, keep the submitted variant keys, any explicit row-level outcomes, and a fresh export for the same batch scope.</p>
@@ -54,7 +64,7 @@
     <tr><td><code>0007</code></td><td><code>0007</code></td><td>Passes the literal SKU check only. Confirm variant, stock field and location separately.</td></tr></tbody>
   </table>
   <p><a href="/tools/sku-leading-zero-match-review/">Compare your own two SKU columns locally</a>. Paste one SKU per line, without headers. Try both rows above as separate runs: the first should flag one padding group; the second should flag none. The check does not change stock or authorize a supplier mapping. Keep the original text, and require an explicit, variant-specific mapping to resolve a mismatch. <a href="https://help.shopify.com/en/manual/products/details/sku">Shopify’s SKU guidance</a> recommends exact matches with third-party systems.</p>
-  <h2>1. Compare variant image assignments, not product gallery slots</h2>
+  <h2 id="variant-images">1. Compare variant image assignments, not product gallery slots</h2>
   <p>If both files use the same handles and SKUs, <a href="/tools/shopify-variant-image-readback/">open both Shopify Product CSVs locally</a>. Use the variant image URL column, not the product gallery URL. If the keys changed or there are duplicates, make two TSVs with independently verified stable keys instead. <a href="/tools/shopify-variant-image-readback/#example">Try the blue/green shirt example</a>: the blue variant points to the wrong URL and the green variant has no assigned image. It might still show a gallery fallback.</p>
   <p lang="zh-CN">变体图片错配时，可打开导入前后两份商品 CSV，按相同的商品 handle 和唯一 SKU 对照。图库图片不代表变体已分配图片。报告仅含行号和问题码。</p>
   <p>Compare expected final CDN addresses. Changing a query string or rehosting the same image can make the literal URL differ. The checker never requests the images or repeats their URLs in the report. Check storefront display separately.</p>
@@ -128,6 +138,7 @@
       id
       inventoryPolicy
       inventoryQuantity
+      availableForSale
       inventoryItem { tracked }
     }
     pageInfo { hasNextPage endCursor }
@@ -135,6 +146,15 @@
 }</code></pre>
   <p><a href="/tools/shopify-variant-inventory-policy-readback/?via=kit-shopify-guide#example">Compare approved and captured inventory policies</a>. The fictional response contains a tracked, zero-quantity variant set to CONTINUE instead of the approved DENY, plus a variant missing from the supplied page. Read another page if necessary; do not substitute DENY for a missing result. Verify the intended market and variant separately after any authorized change; this does not test cart or checkout.</p>
   <p lang="zh-CN">ERP 禁售或库存为零，都不能证明 Shopify 已停止接单。拿批准的变体 ID 和缺货规则逐条核对；缺页或重号保持未核实，店面和结账需另外验证。</p>
+  <h3 id="stock-vs-storefront">Shopify shows 10 in stock but the selected option says sold out</h3>
+  <p><a href="/tools/shopify-variant-inventory-policy-readback/#sold-out-with-stock">Open the comparison and choose “Try 10 in stock, sold out online”</a>. In this fictional capture, a shopper opens <code>?variant=91002</code>. The product looks available because its other option, <code>91001</code>, is available. Reading the first row would clear the wrong variant.</p>
+  <ol>
+    <li><strong>Check the selection.</strong> Compare the approved ID with the option actually selected on the signed-out page. If they differ, <a href="/tools/shopify-variant-id-drift-review/#variant-case">compare IDs before and after import</a> before investigating stock.</li>
+    <li><strong>Read the same ID twice.</strong> In the <a href="https://shopify.dev/docs/api/admin-graphql/latest/objects/ProductVariant">Admin variant</a> response above, look for the ID ending in <code>/91002</code>. Its quantity is 10 and <code>availableForSale</code> is true. In the intended locale’s <a href="https://shopify.dev/docs/api/ajax/reference/product">Ajax product JSON</a>, find <code>variants</code> entry <code>91002</code>. Its <code>available</code> is false. A missing row is unknown, not false.</li>
+    <li><strong>Report the disagreement.</strong> Expect zero policy differences and one availability difference (<code>admin_only_available</code> in the findings CSV). This is not evidence that the approved <code>DENY</code> policy needs changing. Recheck the market, eligible fulfillment locations and capture times with the store owner. Neither snapshot tests checkout.</li>
+  </ol>
+  <p><a href="shopify-variant-availability-log.csv" download>Download the comparison log with two fictional rows (CSV)</a>. The second row changes only the Ajax flag for a matching control. Replace both examples before handoff. Import ID columns as text, keep unavailable evidence blank, and leave credentials and customer details out. This log is not a Shopify import file.</p>
+  <p lang="zh-CN">后台有库存、前台却售罄时，先确认实际选中的变体，再按同一 ID 比较两份快照。商品可售不代表每个选项都可售；缺行也不等于售罄。</p>
   <h3 id="inventory-policy-restore">After unblocking one variant, check that its original policy was restored</h3>
   <p>The <a href="https://github.com/microsoft/BCApps/issues/10758#issuecomment-7384199071">Business Central connector discussion</a> asks whether unblocking should restore the merchant’s original policy without changing other variants. This is an acceptance check for a merchant-approved restoration plan, not a claim that the connector already restores it.</p>
   <ol>
