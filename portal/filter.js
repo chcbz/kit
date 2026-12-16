@@ -220,6 +220,25 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  function taskPath(q){
   if(q.length<=200){
+   // These DNS helpers work on supplied values, not live lookups.
+   if(!/\b(?:lookup|resolve|online|live|propagation|nameservers?)\b|查询|在线|解析器/.test(q)){
+    if(/\bsrv\b/.test(q)&&/\b(?:dot target|root target|priority|priorities|weight|service names?)\b|点目标|根目标|优先级|权重|服务名/.test(q))
+     return 'tools/dns-srv-priority-group-readback';
+    if(/\bmx\b/.test(q)&&/\b(?:null mx|no mail|dot target|mail disabled)\b|空\s*mx|不接收邮件|点目标/.test(q))
+     return 'tools/dns-null-mx-rrset-review';
+    if(/\b(?:nxdomain|nodata|soa)\b/.test(q)&&/\b(?:negative cach\w*|minimum)\b|否定缓存|负缓存|最小值/.test(q))
+     return 'tools/dns-soa-negative-cache-ttl-preview';
+    if(/\bcaa\b/.test(q)&&/\b(?:critical|flags?|reserved bits?)\b|关键标志|保留位/.test(q))
+     return 'tools/dns-caa-issuer-critical-flag-review';
+    if(/\b(?:ipv6|ip6 arpa)\b/.test(q)&&/\b(?:ptr|reverse|reversed|nibbles?)\b|反向|反转/.test(q)&&!/\b(?:ipv4|delegation)\b|委派/.test(q))
+     return 'tools/dns-ipv6-ptr-owner-readback';
+    if(/\btxt\b/.test(q)&&/\b(?:dns|records?)\b|记录/.test(q)&&/\b(?:bytes?|octets?|segments?|255)\b|字节|分段/.test(q))
+     return 'tools/dns-txt-segment-octet-review';
+    if(/\bdns\b/.test(q)&&/\b(?:labels?|wire)\b|域名线格式|标签/.test(q)&&/\b(?:bytes?|octets?|length|63|255)\b|长度|字节/.test(q))
+     return 'tools/dns-name-wire-octet-budget';
+    if(/\b(?:svcb|https records?)\b|https\s*记录/.test(q)&&/\bmandatory\b|必需(?:键|参数)/.test(q))
+     return 'tools/dns-svcb-mandatory-key-membership';
+   }
    // Route handoff questions by their specific task, not the format alone.
    if(/\bbagit\b/.test(q)&&!/\b(?:generate|create|rehash|calculate hashes)\b|生成|计算哈希/.test(q)){
     if(/\b(?:tagmanifest|tag manifest|tag files?)\b|标签(?:文件|清单)/.test(q))
