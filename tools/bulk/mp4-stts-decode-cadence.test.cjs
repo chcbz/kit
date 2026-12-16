@@ -40,3 +40,20 @@ test('ordered intervals keep zero deltas and exact 64-bit values',()=>{
  assert.match(tie.reviewCsv(x),/2,4294967296,4294967296,0,18446744065119617025,18446744065119617025/);
  assert.throws(()=>tie.reviewCsv({...x,ticks:'?'}));
 });
+
+test('one-based lookup follows ordered runs without expanding samples or changing CSV',()=>{
+ const {mixedThird:m,uniformThird:u}=tie.quickDemos;
+ assert.match(tie.run(m),/Sample 3 in run 2: decode ticks \[1000, 2500\)/);
+ assert.match(tie.run(u),/Sample 3 in run 1: decode ticks \[2000, 3000\)/);
+ assert.equal(tie.reviewCsv(m),tie.reviewCsv(tie.quickDemos.mixed));
+ assert.equal(tie.isFictionalRun(m),true);
+ const run=ordinal=>tie.run({...m,ordinal});
+ assert.match(run('1'),/\[0, 500\)/);
+ assert.match(run('2'),/\[500, 1000\)/);
+ assert.match(run('4'),/\[2500, 4000\)/);
+ assert.match(run('5'),/outside the supplied stts/);
+ assert.throws(()=>run('0'),/Sample number/);
+ assert.equal(run(' '),tie.run(tie.quickDemos.mixed));
+ const x={...m,table:'4294967295,4294967295\n1,0',ordinal:'4294967296'};
+ assert.match(tie.run(x),/\[18446744065119617025, 18446744065119617025\).*empty interval/);
+});

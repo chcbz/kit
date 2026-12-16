@@ -258,9 +258,12 @@ globalThis.KitPack=[
    desc:'Sum one extracted stts time-to-sample table with sample_count × sample_delta per row. Compare totals with supplied sample count and decode ticks. Does not apply composition offsets, edits or fragmented timing.',
    zhDesc:'从一个已提取的 stts 表按逐行 sample_count × sample_delta 汇总，与给定样本数和解码 tick 比对。不包含合成偏移、编辑列表或分片时序。',
    evidence:[box,'https://github.com/abema/go-mp4/blob/master/box_types_iso14496_12.go'],
-   fields:[f('table','One sample_count,sample_delta per line','90,1001\n10,2002','area'),f('count','Expected total samples','100'),f('ticks','Expected decode ticks','110000')],
+   fields:[f('table','One sample_count,sample_delta per line','90,1001\n10,2002','area'),f('count','Expected total samples','100'),f('ticks','Expected decode ticks','110000'),
+     f('ordinal','Sample number to locate (optional, first = 1)','')],
    handcheckExample,
-   quickDemos:controls({count:'4',ticks:'4000'}),
+   quickDemos:{...controls({count:'4',ticks:'4000'}),
+     mixedThird:{table:equalTables.mixed,count:'4',ticks:'4000',ordinal:'3'},
+     uniformThird:{table:equalTables.uniform,count:'4',ticks:'4000',ordinal:'3'} },
    reviewCsv(input){
      this.run(input);
      let samples=0n,ticks=0n;
@@ -272,11 +275,20 @@ globalThis.KitPack=[
      return rows.join('\r\n')+'\r\n';
    },
    isFictionalRun({table,count,ticks}){return equalTable(table)||String(table).trim().replace(/\r\n/g,'\n')===handcheckExample.table&&String(count).trim()==='30'&&String(ticks).trim()==='30000';},
-   run({table,count,ticks}){
+   run({table,count,ticks,ordinal}){
      const expected=unsigned(count,'Expected sample count'),duration=unsigned(ticks,'Expected duration');
-     let c=0n,t=0n;
-     for(const [n,d] of timingRows(table)){c+=n;t+=n*d;}
-     return 'Table sample count: '+c+' (difference '+(c-expected)+').\nTable decode duration: '+t+' ticks (difference '+(t-duration)+').';
+     const wanted=String(ordinal??'').trim()?unsigned(ordinal,'Sample number',1n):null;
+     let c=0n,t=0n,position='';
+     for(const [index,[n,d]] of timingRows(table).entries()){
+       if(wanted!==null&&wanted>c&&wanted<=c+n){
+         const start=t+(wanted-c-1n)*d;
+         position='\nSample '+wanted+' in run '+(index+1)+': decode ticks ['+start+', '+(start+d)+').'+
+           (d===0n?' Zero delta: empty interval.':'');
+       }
+       c+=n;t+=n*d;
+     }
+     if(wanted!==null&&!position)position='\nSample '+wanted+' is outside the supplied stts rows.';
+     return 'Table sample count: '+c+' (difference '+(c-expected)+').\nTable decode duration: '+t+' ticks (difference '+(t-duration)+').'+position;
    },expected:'Table sample count: 100 (difference 0).\nTable decode duration: 110110 ticks (difference 110).'},
   {id:'mp4-stts-decode-cadence-review',title:'MP4 stts decode cadence vs nominal frame rate',zh:'MP4 stts 解码间隔与标称帧率核对',
    desc:'Group sample deltas from a video track’s extracted stts table. Compare exact average decode samples per second with an optional nominal rate, without assuming equal durations.',
