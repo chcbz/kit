@@ -103,15 +103,23 @@ globalThis.KitPack=[
    desc:'Check a WOFF2 header’s declared total length against the actual complete file size and its reported compressed data length. Do not use the decoded totalSfntSize. This does not unpack the font or check the table directory.',
    zhDesc:'比较 WOFF2 头部声明总字节数、完整文件长度及压缩数据长度。不要填解压后 totalSfntSize；不解包或校验目录。',
    evidence:['https://www.w3.org/TR/WOFF2/#woff20Header'],
-   fields:[f('length','Header length (total WOFF2 bytes)','20480'),f('observed','Measured full file bytes','20452'),f('compressed','Header totalCompressedSize','20380')],
-   run({length,observed,compressed}){
+   fields:[f('length','Header length (total WOFF2 bytes)','20480'),f('observed','Measured full file bytes','20452'),f('compressed','Header totalCompressedSize','20380'),f('tables','Header numTables (optional, byte 12)','')],
+   run({length,observed,compressed,tables}){
      const declared=integer(length,'Header length',48,4294967295),actual=integer(observed,'Measured full size',1,4294967295);
      const payload=integer(compressed,'Compressed data length',1,4294967295);
+     const count=String(tables??'').trim()?integer(tables,'Header numTables',1,65535):null;
+     const floor=2*(count??1);
+     const room=actual-48-payload;
+     const minimum=count===null?'At least one table needs 2 bytes.':'Minimum directory space for '+count+' table(s): '+floor+' bytes.';
+     const detail=room<0?'The fixed header plus compressed data alone cannot fit in the measured file.':
+       'Space after subtracting header and compressed data: '+room+' bytes.';
+     const verdict=room<floor?'The table directory cannot fit in the measured file.':
+       'The minimum fits. Actual directory size, optional blocks and font validity are not checked.';
      return 'Header minus measured length: '+(declared>actual?'+':'')+(declared-actual)+' bytes.\n'+
-       (payload+48>actual?'The fixed header plus compressed data alone cannot fit in the measured file.':
-         'The fixed header plus compressed data can fit; directory and optional block space were not checked.');
+       detail+'\n'+minimum+'\n'+verdict+
+       (actual!==declared&&declared<48+payload+floor?'\nThe declared length is too small for these fields.':'');
    },
-   expected:'Header minus measured length: +28 bytes.\nThe fixed header plus compressed data can fit; directory and optional block space were not checked.'},
+   expected:'Header minus measured length: +28 bytes.\nSpace after subtracting header and compressed data: 24 bytes.\nAt least one table needs 2 bytes.\nThe minimum fits. Actual directory size, optional blocks and font validity are not checked.'},
   {id:'opentype-windows-glyph-clip-review',title:'OpenType Windows glyph clip review',zh:'OpenType Windows 字形裁切复核',
    desc:'Compare one glyph’s vertical bounds in font units to the OS/2 Windows clipping region above and below the baseline. Useful where a receiving app uses usWinAscent and usWinDescent; not a line-spacing, shaping, or renderer test.',
    zhDesc:'用字体单位把一个字形的垂直包围盒与 OS/2 Windows 基线上下裁切界限比对。仅适用于采用该界限的接收端，不实测行距、排版或渲染。',

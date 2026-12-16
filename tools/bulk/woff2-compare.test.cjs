@@ -25,12 +25,12 @@ test('wrong web font responses give actionable signatures without exposing page 
  }
 });
 test('replacement bytes get a conditional hint only with mismatched size and the first 48 bytes are the read limit',async()=>{
- const bytes=Buffer.alloc(80);bytes.write('wOF2');bytes.writeUInt32BE(80,8);bytes.writeUInt32BE(10,20);bytes.write('\uFFFD',30);
+ const bytes=Buffer.alloc(80);bytes.write('wOF2');bytes.writeUInt32BE(80,8);bytes.writeUInt32BE(10,20);bytes.writeUInt16BE(258,12);bytes.write('\uFFFD',30);
  const read=data=>({size:data.length,slice(a,b){assert.deepEqual([a,b],[0,48]);return new Blob([data.subarray(a,b)]);}});
  const hints=[];
- assert.deepEqual(await readHeader(read(bytes),x=>hints.push(x)),[80,80,10]);
+ assert.deepEqual(await readHeader(read(bytes),x=>hints.push(x)),[80,80,10,258]);
  assert.equal(hints.length,0);
- assert.deepEqual(await readHeader(read(bytes.subarray(0,75)),x=>hints.push(x)),[80,75,10]);
+ assert.deepEqual(await readHeader(read(bytes.subarray(0,75)),x=>hints.push(x)),[80,75,10,258]);
  assert.match(hints[0],/EF BF BD.*not proof/);
 });
 

@@ -41,6 +41,12 @@ curl --fail --location --compressed --output response.bin https://example.org/fo
 
 Exit **0** means each file starts with the WOFF2 signature, has at least 48 bytes and matches its declared length, and any supplied pair is identical. Exit **1** means a failed check or unequal bytes. Exit **2** means usage or file error. Limit: 64 MiB per file. No paths or body excerpts are printed. This is not a full font validator. Prefer the [browser comparison](https://kit.chcbz.net/tools/woff2-header-length-readback/#compare-download) if you do not use Node.
 
+## My WOFF2 length matches. Why can the directory still be too short?
+
+[Check minimum table directory space](https://kit.chcbz.net/tools/woff2-header-length-readback/#woff-directory-space) in the browser. Read a local file, or try 148 bytes for both declared and measured length. With 97 bytes of compressed data and two tables, only **3 bytes** remain: 148 − 48 − 97. Each [table entry](https://www.w3.org/TR/WOFF2/#table_dir_format) needs a flags byte and at least one byte for origLength. Two entries cannot fit. Change only the compressed size to 96: four bytes remain, enough for the lower bound but not necessarily the actual directory.
+
+The standalone delivery CLI checks signature, length and byte identity, not this directory lower bound. Neither test decompresses a font.
+
 ## Why does Chromium report invalid sfntVersion: 1986359923?
 
 The decimal number is `0x76657273`, or `vers`. A version string alone is not proof of a pointer. Check for the complete first line `version https://git-lfs.github.com/spec/v1`. In a same-origin Chromium 151 test with HTTP 200 and `font/woff2` for both responses, a 130-byte pointer failed with that exact message. The corresponding 20,612-byte Roboto Latin 400 file loaded.

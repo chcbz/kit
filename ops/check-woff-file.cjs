@@ -9,6 +9,7 @@ const {chromium}=require(process.argv[2]||'playwright');
   p.setDefaultTimeout(4500);
   await p.route('**/*',route=>{
    const u=new URL(route.request().url());
+   if(route.request().method()!=='GET')return route.abort();
    if(u.origin!==host||/analytics|\/api\//.test(u.pathname))return route.abort();
    const f=stage+u.pathname+(u.pathname.endsWith('/')?'index.html':'');
    return stage&&fs.existsSync(f)?route.fulfill({path:f}):route.continue();
@@ -58,6 +59,7 @@ const {chromium}=require(process.argv[2]||'playwright');
   for(const [buffer,delta] of [[font,'0'],[font.subarray(0,-28),'+28'],[Buffer.concat([font,Buffer.alloc(4)]),'-4']]){
     await select(buffer);
     await status.filter({hasText:'loaded locally'}).waitFor();
+    assert.equal(await p.inputValue('#f-tables'),String(font.readUInt16BE(12)));
     assert.equal(await p.inputValue('#f-compressed'),String(font.readUInt32BE(20)));
     assert.equal(await p.inputValue('#f-observed'),String(buffer.length));
     await p.click('#tool-run');
@@ -76,6 +78,15 @@ const {chromium}=require(process.argv[2]||'playwright');
     await status.filter({hasText:expected}).waitFor();
     assert(await p.isDisabled('#tool-run'));
     assert.equal(await p.inputValue('#tool-output'),'');
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  for(const [compressed,pattern] of [[97,/directory cannot fit/],[96,/minimum fits/]]){
+    const sample=Buffer.alloc(148);sample.write('wOF2');sample.writeUInt32BE(148,8);
+    sample.writeUInt16BE(2,12);sample.writeUInt32BE(compressed,20);
+    await select(sample);await status.filter({hasText:'loaded locally'}).waitFor();
+    assert.equal(await p.inputValue('#f-tables'),'2');
+    await p.click('#tool-run');
+    assert.match(await p.inputValue('#tool-output'),pattern);
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await p.fill('#f-length','123');
