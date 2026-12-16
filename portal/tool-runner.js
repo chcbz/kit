@@ -681,6 +681,7 @@
           .map(([field,attr])=>[field,(root.getAttributeNS(ns,attr)||'').trim()]));
         if(Object.values(parameters).some(v=>!v))throw Error('The TTML root must explicitly declare timeBase, frameRate and frameRateMultiplier.');
         tool.validateTimingParameters(parameters);
+        let spanSummary;
         if(pairs){
           const body=Array.from(root.children).filter(x=>x.namespaceURI===root.namespaceURI&&x.localName==='body');
           if(body.length!==1)throw Error('Expected one TTML body.');
@@ -697,11 +698,11 @@
           if(lines.some(value=>/[\r\n]/.test(value)))throw Error('Expected one frame expression per attribute.');
           parameters.times=lines.join('\n');
           // Apply nothing until every offset and frame index passes the calculator.
-          tool.run(parameters);
+          spanSummary=tool.checkParagraphPairs(parameters);
         }
         for(const [field,value] of Object.entries(parameters))el('f-'+field).value=value;
         status.textContent=pairs?
-          'Loaded '+parameters.times.split('\n').length/2+' paragraph pair(s) locally. Select Run. Odd lines: begin; even lines: end.':
+          'Loaded '+parameters.times.split('\n').length/2+' paragraph pair(s) locally. '+spanSummary+' Select Run. Odd lines: begin; even lines: end.':
           'Root parameters loaded locally. No subtitle text or time expressions were copied.';
       }catch(error){if(chosen===revision)status.textContent=error.message+' Existing fields were kept.';}
       finally{if(chosen===revision)run.disabled=false;}

@@ -18,3 +18,14 @@ test('nominal-hour offsets scale while whole clock seconds do not',()=>{
  }
  assert.equal(run({times:'36f\n00:00:01:12\n24000f'}),t.expected);
 });
+
+test('check paragraph spans on the exact clock, not rounded milliseconds',()=>{
+ const check=times=>t.checkParagraphPairs({...t.quickDemos.hour24,times});
+ assert.match(check('36f\n72f'),/paragraph 1, 1\.502 s/);
+ assert.match(check('36f\n72f\n00:00:04:12\n108f'),/paragraph 2, 0\.004 s/);
+ assert.match(check('0.000001f\n0.000002f'),/under 0\.001 s/);
+ for(const pair of ['0.000002f\n0.000001f','24f\n00:00:01:00','36f\n36.000000f'])
+  assert.throws(()=>check('1f\n2f\n'+pair),/Paragraph 2:.*end after begin/);
+ assert.throws(()=>check('36f'),/begin and end/);
+ assert.match(run({times:'72f\n36f'}),/Line 2: 1\.502 s/);
+});

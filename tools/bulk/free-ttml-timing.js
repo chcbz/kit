@@ -23,7 +23,7 @@ function timingParameters({base,rate,multiplier}){
 const hourDemos=Object.fromEntries([24,30].map(rate=>['hour'+rate,{
   base:'media',rate:String(rate),multiplier:'1000 1001',times:(rate*3600)+'f\n01:00:00:00'
 }]));
-function run({base,rate,multiplier,times}){
+function run({base,rate,multiplier,times},checkPairs=false){
   const {rateN,numer,denom}=timingParameters({base,rate,multiplier}),effective=rateN*numer;
   const input=String(times??'').replace(/^\uFEFF/,'').trimEnd();
   if(input.length>12000)throw Error('Enter time expressions within 12,000 characters.');
@@ -35,6 +35,8 @@ function run({base,rate,multiplier,times}){
   const fps='Decimal rate (rounded): '+scaled/1000000n+'.'+String(scaled%1000000n).padStart(6,'0')+' fps.';
   if(!input.trim())return [label,fps,'Rate only. No time expressions checked.'].join('\n');
   const results=[];
+  let start,shortest;
+  if(checkPairs&&(lines.length%2||lines.some(line=>!line.trim())))throw Error('Each paragraph needs a begin and end.');
   for(const [i,line] of lines.entries()){
     const value=line.trim();
     if(!value)continue;
@@ -52,8 +54,23 @@ function run({base,rate,multiplier,times}){
     }else error('use a frame offset such as 36f or a frame clock such as 00:00:01:12; ticks, subframes and drop-frame labels are not supported.');
     const divided=scale*effective;
     const correct=seconds*divided+frames*denom;
+    if(checkPairs){
+      // All frame fractions have at most six places. Compare on one
+      // exact clock before rounding; rounded endpoints can hide a reversal.
+      const at=correct*(1000000n/scale);
+      if(i%2===0)start=at;
+      else{
+        const span=at-start,paragraph=(i+1)/2;
+        if(span<=0n)throw Error('Paragraph '+paragraph+': this preview requires end after begin.');
+        if(!shortest||span<shortest.span)shortest={paragraph,span};
+      }
+    }
     const change=frames*(denom-numer);
     results.push('Line '+(i+1)+': '+millis(correct,divided)+' s relative to its time container; '+millis(change,divided,true)+' s vs ignoring multiplier.');
+  }
+  if(checkPairs){
+    const seconds=millis(shortest.span,1000000n*effective);
+    return 'Shortest end minus begin: paragraph '+shortest.paragraph+', '+(seconds==='0.000'?'under 0.001':seconds)+' s (before parent timing or dur).';
   }
   return [label,fps,...results,'Rounded to milliseconds; ancestor timing is not included.'].join('\n');
 }
@@ -121,8 +138,9 @@ globalThis.KitPack=[
      return !!sample && norm(base)===sample.base && norm(multiplier)===sample.multiplier &&
        (!norm(times)||norm(times)===norm(sample.times));
    },
+   checkParagraphPairs:values=>run(values,true),
    validateTimingParameters:timingParameters,
-   run,
+   run:values=>run(values),
    expected:'Effective frame rate: 24000/1001 fps.\nDecimal rate (rounded): 23.976024 fps.\nLine 1: 1.502 s relative to its time container; +0.002 s vs ignoring multiplier.\nLine 2: 1.501 s relative to its time container; +0.001 s vs ignoring multiplier.\nLine 3: 1001.000 s relative to its time container; +1.000 s vs ignoring multiplier.\nRounded to milliseconds; ancestor timing is not included.'}
 ];
 })();

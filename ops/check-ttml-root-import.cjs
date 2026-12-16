@@ -40,6 +40,7 @@ const site='https://kit.chcbz.net', path='/tools/ttml-media-frame-multiplier-rea
     await pairs.check();
     await open(fixture);
     await status.filter({hasText:'Loaded 1 paragraph'}).waitFor();
+    assert.match(await status.innerText(),/paragraph 1, 1[.]502 s/);
     assert.equal(await timing.inputValue(),'36f\n72f');
     await page.locator('#tool-run').click();
     assert.match(await page.locator('#tool-output').inputValue(),/Line 1: 1[.]502 s[\s\S]*Line 2: 3[.]003 s/);
@@ -50,6 +51,8 @@ const site='https://kit.chcbz.net', path='/tools/ttml-media-frame-multiplier-rea
     assert.equal(await timing.inputValue(),'36f\n72f\n00:00:04:12\n180f');
     for(const [bad,reason] of [
       [two.replace(' end="180f"',''),'Paragraph 2 needs an explicit end'],
+      [two.replace('180f','1f'),'Paragraph 2: this preview requires end after begin'],
+      [two.replace('180f','00:00:04:12'),'Paragraph 2: this preview requires end after begin'],
       [two.replace('180f','6s'),'Line 4:'],
       [two.replace('04:12','04:30'),'frame index'],
       [two.replace('</div>','<p/>'.repeat(49)+'</div>'),'1 to 50']
