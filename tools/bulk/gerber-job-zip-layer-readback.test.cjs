@@ -75,3 +75,15 @@ test('one-file import refuses ambiguous jobs, bad CRC, unsupported paths and ove
   await assert.rejects(read(make([[path,' '.repeat(100001),8]])),/oversized/);
   await assert.rejects(t.readJobArchive(make([member]),()=>true),/canceled/);
 });
+
+test('a basename elsewhere is a clue, not a resolved path',()=>{
+ const {otherFolder,correctFolder}=t.quickDemos;
+ for(const input of [otherFolder,correctFolder])assert.equal(t.isFictionalRun(input),true);
+ assert.match(t.run(otherFolder),/Job row 2 \(L2\): path missing from zip\. Same filename elsewhere in ZIP: 1 entry/);
+ assert.equal(t.reviewCsv(otherFolder),'job_row,copper_layer,issue\r\n2,2,path_missing_from_zip\r\n');
+ assert.match(t.run(correctFolder),/Findings: 0/);
+ const two={...otherFolder,entries:otherFolder.entries+'\nprivate/In1_Cu.g1'};
+ assert.match(t.run(two),/elsewhere in ZIP: 2 entries/);
+ assert.doesNotMatch(t.run(two)+t.reviewCsv(two),/private|In1_Cu|backup/);
+ assert.doesNotMatch(t.run({...otherFolder,entries:otherFolder.entries+'\nin1_cu.g1'}),/elsewhere/);
+});

@@ -26,3 +26,15 @@ test('rejects malformed header, row and status; an empty template is not a pass'
  assert.throws(()=>t.run({source:head+'\n12,x,ref,net,net,MATCH,'}),/eight fields/);
  assert.throws(()=>t.run({source:head+'\n12,x,ref,"unclosed'}),/malformed quoted/);
 });
+
+test('locate an invisible difference without exporting either value',()=>{
+ const {nonbreakingSpace,plainSpace}=t.quickDemos;
+ for(const input of [nonbreakingSpace,plainSpace])assert.equal(t.isFictionalRun(input),true);
+ assert.match(t.run(nonbreakingSpace),/code point 3 \(label: space; listing: no-break space\)/);
+ assert.match(t.run(plainSpace),/Rows to review: 0/);
+ assert.equal(t.reviewCsv(nonbreakingSpace),'line,first_line,issue\r\n2,,match_values_differ\r\n');
+ const source=head+'\nprivate,key,photo,🍐 A,X,EDIT,🍐\u202fA,\nprivate,key2,ref,long,lon,MATCH,,';
+ assert.match(t.run({source}),/code point 2 \(label: space; proposed: narrow no-break space\)/);
+ assert.match(t.run({source}),/code point 4 \(label: other character; listing: end of text\)/);
+ assert.doesNotMatch(t.run({source})+t.reviewCsv({source}),/private|🍐|long/);
+});

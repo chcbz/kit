@@ -57,8 +57,9 @@ const gerberBad=gerberExample(true),gerberGood=gerberExample(false);
 const gerberBadZip=[gerberJobName,gerberPaths[0],gerberPaths[3],'Edge_Cuts.gm1'].join('\n');
 const gerberGoodZip=[gerberJobName,...gerberPaths,'Edge_Cuts.gm1'].join('\n');
 const gerberCaseZip=gerberGoodZip+'\nin1_cu.g1';
+const gerberMovedZip=gerberGoodZip.replace('In1_Cu.g1','backup/In1_Cu.g1');
 const gerberExampleKeys=new Set([gerberBad,gerberGood].map(e=>JSON.stringify(JSON.parse(e))));
-const gerberNameKeys=new Set([gerberBadZip,gerberGoodZip,gerberCaseZip].map(scormExampleKey));
+const gerberNameKeys=new Set([gerberBadZip,gerberGoodZip,gerberCaseZip,gerberMovedZip].map(scormExampleKey));
 function isGerberExampleField(key,value){
   if(key==='jobPath')return value===gerberJobName;
   if(key==='entries')return gerberNameKeys.has(scormExampleKey(value));
@@ -91,8 +92,11 @@ function gerberReview({job,entries,jobPath}){
   const names=input.split(/\r\n?|\n/).filter(name=>name&&!name.endsWith('/'));
   if(!names.length||names.length>2000||names.some(name=>!gerberPath(name)))
     throw Error('Provide 1–2,000 literal file paths without absolute paths, parent segments or backslashes.');
+  const basenames=new Map(),elsewhere=new Map();
   const exact=new Map(),folded=new Map(),issues=[],roles=new Set(),seenPaths=new Set();
   for(const name of names){
+    const leaf=name.slice(name.lastIndexOf('/')+1);
+    basenames.set(leaf,(basenames.get(leaf)||0)+1);
     exact.set(name,(exact.get(name)||0)+1);
     const lower=asciiFold(name);
     folded.set(lower,(folded.get(lower)||0)+1);
@@ -101,6 +105,10 @@ function gerberReview({job,entries,jobPath}){
   function checkPath(path,row,layer,jobMember=false){
     const count=exact.get(path)||0;
     const foldedCount=folded.get(asciiFold(path))||0;
+    if(!foldedCount&&!jobMember){
+      const hits=basenames.get(path.slice(path.lastIndexOf('/')+1));
+      if(hits)elsewhere.set(row,hits);
+    }
     if(count>1)issue(row,layer,jobMember?'job_duplicate_zip_entries':'duplicate_zip_entries');
     else if(!count)issue(row,layer,foldedCount?
       (jobMember?'job_case_only_zip_match':'case_only_zip_match'):(jobMember?'job_missing_from_zip':'path_missing_from_zip'));
@@ -128,7 +136,7 @@ function gerberReview({job,entries,jobPath}){
     checkPath(path,row,layer);
   });
   for(let layer=1;layer<=layers;layer++)if(!roles.has(layer))issue('',layer,'missing_copper_declaration');
-  return {layers,declared:roles.size,issues};
+  return {layers,declared:roles.size,issues,elsewhere};
 }
 async function scormArchiveNames(file,canceled=()=>false,{explicitUtf8=false,rejectEmpty=false}={}){
   const need=(ok,message)=>{if(!ok)throw Error(message);};
@@ -565,6 +573,10 @@ globalThis.KitPack=[
    evidence:['https://www.ucamco.com/en/gerber/gerber-job-file','https://github.com/2AMLogic/kicad-tools/issues/3562','https://github.com/tscircuit/circuit-json-to-gerber/issues/78'],
    fields:[f('job','Original Gerber Job JSON',gerberBad,'area'),f('entries','Exact ZIP entry names, one per line',gerberBadZip,'area'),
      f('jobPath','Gerber Job member path inside this ZIP (optional)',gerberJobName)],
+   quickDemos:{
+     otherFolder:{job:gerberGood,entries:gerberMovedZip,jobPath:gerberJobName},
+     correctFolder:{job:gerberGood,entries:gerberGoodZip,jobPath:gerberJobName}
+   },
    goodJob:gerberGood,goodEntries:gerberGoodZip,caseEntries:gerberCaseZip,discardPriorOnFile:true,holdFailedFileInputs:true,
    preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,isFictionalField:isGerberExampleField,
    clearExamplePeersWhen(key,value){return Boolean(String(value).trim())&&!isGerberExampleField(key,value);},
@@ -587,9 +599,10 @@ globalThis.KitPack=[
        isGerberExampleField('entries',lines.map(name=>name.slice(prefix.length)).join('\n'));
    },
    run(input){
-     const {layers,declared,issues}=gerberReview(input);
+     const {layers,declared,issues,elsewhere}=gerberReview(input);
      return ['Job declares '+layers+' copper layers; recognized in-range layer numbers: '+declared+'.','Findings: '+issues.length+'.',
-       ...issues.slice(0,80).map(([i,l,c])=>(i?'Job row '+i+(l?' (L'+l+')':''):l?'L'+l:'Job member')+': '+c.replaceAll('_',' ')+'.'),
+       ...issues.slice(0,80).map(([i,l,c])=>(i?'Job row '+i+(l?' (L'+l+')':''):l?'L'+l:'Job member')+': '+c.replaceAll('_',' ')+'.'+
+         (c==='path_missing_from_zip'&&elsewhere.has(i)?' Same filename elsewhere in ZIP: '+elsewhere.get(i)+' entr'+(elsewhere.get(i)===1?'y':'ies')+'. Check the folder; no substitute selected.':'')),
        ...(issues.length>80?['Showing 80 findings; download the CSV for all positions.']:[]),
        'Directory names and job declarations only. Does not verify Gerber contents, drill requirements or fabrication readiness.'].join('\n');
    },

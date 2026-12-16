@@ -438,11 +438,21 @@ globalThis.KitPack=(()=>{
   hold_has_proposed_text:'hold contains a proposed edit; do not apply it'
  };
  const packagingNorm=raw=>String(raw??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
+ const packagingSpaceDemo=space=>({source:packagingHeaders+'\nDEMO-003,net_content,front,50 mL,50'+space+'mL,MATCH,,'});
+ const packagingDemos={nonbreakingSpace:packagingSpaceDemo('\u00a0'),plainSpace:packagingSpaceDemo(' ')};
+ function packagingDifference(label,other,field){
+  const describe=c=>c===undefined?'end of text':c===' '?'space':c==='\u00a0'?'no-break space':
+   c==='\u202f'?'narrow no-break space':c==='\u200b'?'zero-width space':/\s/u.test(c)?'other whitespace':'other character';
+  const a=Array.from(label),b=Array.from(other);
+  let i=0;
+  while(i<a.length&&a[i]===b[i])i++;
+  return ' First difference at code point '+(i+1)+' (label: '+describe(a[i])+'; '+field+': '+describe(b[i])+').';
+ }
  function packagingReview(raw){
   const [head,...rows]=boundedCsvRecords(raw,'Packaging review',true);
   if(head?.cells.join(',')!==packagingHeaders||head.cells.length!==8) bail('Use the eight-column packaging worksheet with the original header order.');
   if(!rows.length)bail('Enter at least one worksheet row.');
-  const counts={MATCH:0,EDIT:0,HOLD_UNREADABLE:0,HOLD_NO_LABEL_VALUE:0},findings=[],seen=new Map(),flagged=new Set();
+  const hints=new Map(),counts={MATCH:0,EDIT:0,HOLD_UNREADABLE:0,HOLD_NO_LABEL_VALUE:0},findings=[],seen=new Map(),flagged=new Set();
   for(const {line,cells} of rows){
    const [sku,field,ref,label,listing,decision,proposed]=cells;
    if(cells.length!==8||!sku?.trim()||!field?.trim()||sku!==sku.trim()||field!==field.trim()||/[\u0000-\u001f\u007f]/.test(sku+field))
@@ -460,15 +470,15 @@ globalThis.KitPack=(()=>{
     if(!ref.trim())add('missing_evidence_reference');
     if(!label.trim())add('blank_label_for_confirmed_decision');
     if(decision==='MATCH'){
-     if(label!==listing)add('match_values_differ');
+     if(label!==listing){add('match_values_differ');hints.set(line,packagingDifference(label,listing,'listing'));}
      if(proposed.length)add('match_has_proposed_text');
     }else{
      if(label===listing)add('edit_no_literal_difference');
-     if(proposed!==label)add('edit_proposal_not_label');
+     if(proposed!==label){add('edit_proposal_not_label');hints.set(line,packagingDifference(label,proposed,'proposed'));}
     }
    }
   }
-  return {total:rows.length,counts,flagged:flagged.size,findings};
+  return {total:rows.length,counts,flagged:flagged.size,findings,hints};
  }
  const nativeCatalogColumns=['Catalog Title','SKU','Handle','Fixed Price','Compare At'];
  const overwriteColumns=['Vendor','Tags','SEO Title','SEO Description'];
@@ -2195,12 +2205,15 @@ globalThis.KitPack=(()=>{
    zhDesc:'本地打开按 SKU 和字段记录的包装校对表，分开标记图片不可读、标签未载明与可编辑事项，并复核人工结论是否符合已录文字。',
    evidence:['https://www.freelancer.com/api/projects/0.1/projects/40852452/?full_description=true','https://github.com/openfoodfacts/openfoodfacts-server/issues/4501','https://github.com/openfoodfacts/openfoodfacts-server/issues/2037'],
    fields:[['source','Local packaging label worksheet CSV',packagingExample,'area']],
+   quickDemos:packagingDemos,
+   isFictionalRun({source}){return Object.values(packagingDemos).some(d=>packagingNorm(source)===d.source);},
    validateCsvFile(_key,text){packagingReview(text);},holdFailedFileInputs:true,discardPriorOnFile:true,normalizeExample:(_key,raw)=>packagingNorm(raw),
    run({source}){
-    const {total,counts:c,findings,flagged}=packagingReview(source);
+    const {total,counts:c,findings,flagged,hints}=packagingReview(source);
     return ['Worksheet rows: '+total+'. Recorded MATCH: '+c.MATCH+'; EDIT: '+c.EDIT+'; holds: '+(c.HOLD_UNREADABLE+c.HOLD_NO_LABEL_VALUE)+'.',
      'Rows to review: '+flagged+'; findings: '+findings.length+'.',
-     ...findings.slice(0,80).map(([n,p,code])=>'Line '+n+': '+packagingLabels[code]+(p?' (first at line '+p+')':'')+'.'),
+     ...findings.slice(0,80).map(([n,p,code])=>'Line '+n+': '+packagingLabels[code]+(p?' (first at line '+p+')':'')+'.'+
+      (code==='match_values_differ'||code==='edit_proposal_not_label'?hints.get(n):'')),
      ...(findings.length>80?['First 80 findings shown. The CSV includes every finding.']:[]),
      'Checks worksheet decisions only. No photos, compliance, variant identity, or live listings were verified.'].join('\n');
    },

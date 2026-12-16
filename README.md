@@ -75,6 +75,8 @@ The examples use fictional data and require no account. [Subscribe to Field Note
 
 | Symptom | What to compare |
 | --- | --- |
+| All four copper layers are declared but L2 is missing | [Compare Gerber Job paths with ZIP entries](https://kit.chcbz.net/tools/gerber-job-zip-layer-readback/). Choose **Move L2 into backup** to see why the same filename in another folder is not a match. |
+| A listing marked MATCH looks identical to the label | [Check the label worksheet](https://kit.chcbz.net/tools/packaging-label-listing-log-review/). Choose **Run with a no-break space** to locate the mismatch in `50 mL` without exporting product text. |
 | Two ZIP filenames look identical | [Inspect the first differing Unicode character](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#zip-unicode-compare). Open the pair locally; the exported report omits both paths. |
 | A blank field changes after a spreadsheet save | [Compare PostgreSQL COPY classifications](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#spreadsheet-save). With the default CSV settings, an unquoted empty field is NULL and `""` is an empty string. |
 | Two CSV files become one after unzipping | [Check the ZIP file list](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#example) for duplicate paths and case differences such as `orders/Day.csv` and `orders/day.csv`. A collision warning is not a simulation of your filesystem. |
