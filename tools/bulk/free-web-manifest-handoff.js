@@ -32,7 +32,38 @@ function iconPurposeInput(data,requireIcons=false){
 }
 add('web-manifest-start-url-resolution','Web manifest start_url resolution','Web Manifest 启动 URL 解析','Resolve start_url relative to the manifest location, then check against the owner document origin. Reports the default when the candidate fails.','按清单地址解析 start_url，并检查所属文档的源，候选失败时报告回退。','start_url-member','Object with document, manifest and optional start_url',{document:'https://app.example/web/install',manifest:'https://cdn.example/app.webmanifest',start_url:'/start'},x=>{const d=need(x.document),m=need(x.manifest),u=parsed(x.start_url,m);return 'Effective start URL: '+(u&&u.origin===d.origin?u.href:d.href+' (document fallback)')+'.';},'Effective start URL: https://app.example/web/install (document fallback).');
 add('web-manifest-effective-scope-preview','Web manifest effective scope preview','Web Manifest 生效导航范围预览','Resolve a proposed scope against the manifest URL and test the processed start URL; show its directory fallback if necessary.','基于清单 URL 解析 scope，以已处理的启动 URL 检查是否匹配，必要时显示目录回退。','scope-member','Object with manifest, processed start URL and optional raw scope',{manifest:'https://app.example/assets/app.webmanifest',start:'https://app.example/shop/index?launch=1',scope:'/assets/'},x=>{const m=need(x.manifest),s=need(x.start),scope=parsed(x.scope,m);if(scope){scope.search='';scope.hash='';}const keep=scope&&inside(s,scope);return 'Effective scope: '+(keep?scope.href:new URL('.',s).href+' (start directory fallback)')+'.';},'Effective scope: https://app.example/shop/ (start directory fallback).');
-add('web-manifest-navigation-prefix-boundary','Web manifest navigation prefix boundary','Web Manifest 导航前缀边界核对','Test which links remain in an already processed scope, including surprising path-prefix matches without a trailing slash.','检查链接是否仍在既定 scope 内，特别是没有末尾斜线时的意外前缀匹配。','dfn-within-scope','Object with processed scope URL and targets (relative to scope or absolute)',{scope:'https://app.example/shop',targets:['/shop/item','/shopping','https://cdn.example/shop']},x=>{const s=need(x.scope),targets=arr(x.targets);if(!targets.length)throw Error('Give one or more targets.');return lines(targets.map(t=>{const u=need(t,s),hit=inside(u,s),sibling=hit&&!s.pathname.endsWith('/')&&u.pathname!==s.pathname&&!u.pathname.startsWith(s.pathname+'/');return u.href+': '+(hit?(sibling?'in scope (prefix-only match)':'in scope'):'out of scope')+'.';}));},'https://app.example/shop/item: in scope.\nhttps://app.example/shopping: in scope (prefix-only match).\nhttps://cdn.example/shop: out of scope.');
+add('web-manifest-navigation-prefix-boundary','Web manifest navigation prefix boundary','Web Manifest 导航前缀边界核对','Test which links remain in an already processed scope, including surprising path-prefix matches without a trailing slash.','检查链接是否仍在既定 scope 内，特别是没有末尾斜线时的意外前缀匹配。','dfn-within-scope','Object with processed scope URL and targets (relative to scope or absolute)',{scope:'https://app.example/shop',targets:['/shop/item','/shopping','https://cdn.example/shop']},x=>{
+ const original=need(x.scope),targets=arr(x.targets);
+ if(!targets.length)throw Error('Give one or more targets.');
+ const next=own(x,'compareScope')?need(x.compareScope):null;
+ const describe=(u,scope)=>{
+  if(!inside(u,scope))return 'out of scope';
+  const prefix=!scope.pathname.endsWith('/')&&u.pathname!==scope.pathname&&!u.pathname.startsWith(scope.pathname+'/');
+  return prefix?'in scope (prefix-only match)':'in scope';
+ };
+ let lost=0,gained=0;
+ const rows=targets.map(t=>{
+  const u=need(t,original),before=describe(u,original);
+  if(!next)return u.href+': '+before+'.';
+  if(inside(u,original)!==inside(u,next)){
+   if(inside(u,next))gained++;else lost++;
+  }
+  return u.href+': '+before+' → '+describe(u,next)+'.';
+ });
+ return (next?'Targets: '+targets.length+'; left scope: '+lost+'; entered scope: '+gained+'; unchanged membership: '+(targets.length-lost-gained)+'.\n':'')+lines(rows);
+},'https://app.example/shop/item: in scope.\nhttps://app.example/shopping: in scope (prefix-only match).\nhttps://cdn.example/shop: out of scope.');
+const scopeTrial=(scope,compareScope)=>({data:JSON.stringify({
+ scope:'https://app.example'+scope,compareScope:'https://app.example'+compareScope,
+ targets:['/shop/item','/shopping','/shop','https://cdn.example/shop']
+},null,2)});
+const scopeTrials={scopeSlash:scopeTrial('/shop','/shop/'),scopeWiden:scopeTrial('/shop/','/shop')};
+Object.assign(pack.at(-1),{
+ quickDemos:scopeTrials,
+ isFictionalRun({data}){
+  const normalized=JSON.stringify(JSON.parse(data));
+  return [this.fields[0][2],...Object.values(scopeTrials).map(x=>x.data)].some(v=>JSON.stringify(JSON.parse(v))===normalized);
+ }
+});
 add('web-manifest-install-id-migration','Web manifest install ID migration check','Web Manifest 安装标识迁移核对','Compare effective application identities for old and new manifests. Use processed start URLs; the manifest host or path is not the ID base.','比较新旧清单的有效应用标识。输入已处理的启动 URL，清单自身的路径不作 ID 基准。','id-member','Old and new {start,id} records, omitting id when absent',{old:{start:'https://app.example/app/#welcome'},new:{start:'https://app.example/new/',id:'/app/'}},x=>{const a=obj(x.old),b=obj(x.new),p=id(need(a.start),a.id),q=id(need(b.start),b.id);return 'Old: '+p+'\nNew: '+q+'\n'+(p===q?'Identity preserved.':'Different install identities.');},'Old: https://app.example/app/\nNew: https://app.example/app/\nIdentity preserved.');
 add('web-manifest-shortcut-target-coverage','Web manifest shortcut target coverage','Web Manifest 快捷方式地址覆盖检查','Review base shortcut names and URLs against the processed navigation scope. Does not process localized names or icons.','核对基础快捷方式名称及 URL 是否符合已处理导航范围，不处理本地化名称和图标。','dfn-process-the-shortcuts-member','Object with manifest, processed scope and shortcuts array',{manifest:'https://app.example/shop/app.webmanifest',scope:'https://app.example/shop/',shortcuts:[{name:'Orders',url:'orders'},{name:'Account',url:'/account'}]},x=>{const m=need(x.manifest),s=need(x.scope),a=arr(x.shortcuts);if(!a.length)throw Error('Give at least one shortcut.');return lines(a.map((entry,i)=>{const e=obj(entry),u=parsed(e.url,m);return 'Shortcut '+(i+1)+': '+(typeof e.name!=='string'||!e.name.trim()?'no nonempty name':!u?'invalid target':!inside(u,s)?'outside scope':'in scope')+'.';}));},'Shortcut 1: in scope.\nShortcut 2: outside scope.');
 add('web-manifest-display-mode-fallback','Web manifest display mode fallback','Web Manifest 显示模式回退预览','Walk the standard display fallback chain with supplied browser capabilities. Does not account for extensions, active UI mode, or OS behavior.','基于提供的浏览器能力遍历标准回退链，不考察扩展、实际界面模式或系统行为。','dfn-fallback-chain','Object with display and supported display modes',{display:'fullscreen',supported:['minimal-ui','browser']},x=>{const p=modes.includes(x.display)?x.display:'browser',a=arr(x.supported);if(a.some(v=>!modes.includes(v)))throw Error('Use standard display mode names.');const chain=modes.slice(modes.indexOf(p)),chosen=chain.find(v=>v==='browser'||a.includes(v));return 'Chain: '+chain.join(' → ')+'. Chosen: '+chosen+'.';},'Chain: fullscreen → standalone → minimal-ui → browser. Chosen: minimal-ui.');
