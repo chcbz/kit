@@ -818,6 +818,8 @@ function page(t,theme,category,bundle,runner){
     'openapi-operation-id-uniqueness-review':['Find duplicate operationId values in OpenAPI JSON','Find duplicate operationId values across paths, inline callbacks and OpenAPI 3.1 webhooks. Read local JSON, see missing IDs and count skipped references.'],
     'json-feed-attachment-metadata-review':['JSON Feed attachment checker for podcast episodes','Paste one episode or an entire JSON Feed. Check audio URLs, MIME types, file sizes and durations locally. See why attachments: null differs from an empty array.'],
     'apng-frame-delay-readback':['APNG duration calculator: total the frame delays','Open an animated PNG locally to check frame counts and calculate one play from fcTL delays. See why a zero denominator means 100, not zero seconds.'],
+    'protobuf-wire-field-key-readback':['Protobuf tag decoder and encoder: field number, wire type and hex','Decode a Protobuf field key in hex. See how each varint byte contributes to the tag, then split it into a field number and wire type. Runs locally.'],
+    'ttml-media-frame-multiplier-readback':['TTML frameRateMultiplier calculator: 23.976 and 29.97 fps','Calculate the exact TTML frame rate and compare offsets with clock times. Import up to 50 begin/end pairs locally to check drift at 1000 1001.'],
     'woff2-header-length-readback':['WOFF2 checker: failed to decode downloaded font and OTS errors','Check a WOFF2 download for HTML or JavaScript instead of font bytes, decode invalid sfntVersion 1008813135, and compare the file with your original locally.'],
     'opentype-style-flag-agreement-review':['OpenType style checker: compare fsSelection and macStyle','Open a TTF or OTF locally to compare Bold and Italic flags in OS/2 and head. Check for conflicting Regular flags without uploading the font.'],
     'pdfimages-effective-ppi-review':['PDF image PPI checker: maximum print size from pdfimages','Paste pdfimages -list to find low-resolution PDF images by page. See the maximum print width and height in inches and mm at your target PPI.'],
@@ -903,7 +905,8 @@ function page(t,theme,category,bundle,runner){
     'podcast-transcript-json-timing-check':['Check Podcasting 2.0 JSON transcript times after trimming audio','Compare transcript segments with the final episode duration. See which segments cross the cut or start after it. Check numeric seconds locally and export positions.'],
     'gltf-required-extension-receiver-check':['glTF and GLB extension checker: what does my viewer need?','Open a GLB or glTF JSON locally. Compare extensionsRequired and extensionsUsed with your viewer’s support list to find missing required extensions.']
   }[t.id];
-  const previewTitle=preview?e(preview[0]):title,previewDescription=preview?e(preview[1]):e(t.desc);
+  const previewTitle=t.id==='lyric-lrc-subtitles'?'LRC to SRT Converter':preview?e(preview[0]):title;
+  const previewDescription=preview?e(preview[1]):e(t.desc);
   const runnerUrl=t.id==='ttml-media-frame-multiplier-readback'?'ttml-runner-'+runner+'.js':t.id==='pdfimages-effective-ppi-review'?'pdfimages-runner-'+runner+'.js':t.id==='csv-import-header-collision-review'?'csv-header-runner-'+runner+'.js':t.id==='concat-list-builder'?'concat-runner-'+runner+'.js':'tool-runner.js?v='+runner;
   const [collection,collectionName,moreZh]=categoryLinks[theme];
   const collectionPath='/collections/'+collection+'/';
@@ -3003,7 +3006,7 @@ print(len(ids))</code></pre>
         ?all:tag+' data-clear-value="'+first+'"'+options);
   const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'${measured.has(t.id)?"; frame-src https://metrics.chcbz.net":''}${pdfIntent||pdfBoxes||pdfScan||t.id==='pdf-page-trim-origin-outliers'||t.id==='pdf-proof-final-trim-bleed-review'||t.id==='pdf-page-label-catalog-readback'?"; worker-src 'self'":''}">
-<title>${t.id==='protobuf-wire-field-key-readback'?'Protobuf tag decoder and encoder: field number, wire type and hex':lrc?'LRC to SRT Converter':t.id==='ttml-media-frame-multiplier-readback'?'TTML frameRateMultiplier calculator: 23.976 and 29.97 fps':previewTitle} · Kit</title><meta name="description" content="${t.id==='protobuf-wire-field-key-readback'?'Decode a Protobuf field key in hex. See how each varint byte contributes to the tag, then split it into a field number and wire type. Runs locally.':t.id==='ttml-media-frame-multiplier-readback'?'Calculate the exact TTML frame rate from ttp:frameRate and frameRateMultiplier. Compare frame offsets with clock times and see drift when 1000 1001 is ignored.':previewDescription}"><link rel="canonical" href="${url}">
+<title>${previewTitle} · Kit</title><meta name="description" content="${previewDescription}"><link rel="canonical" href="${url}">
 ${notesFeed?`<link rel="alternate" type="application/rss+xml" title="${notesTitle}" href="https://kit.chcbz.net/invitations/${notesFeed}.rss">`:''}<meta property="og:type" content="website"><meta property="og:site_name" content="Kit / CHCBZ"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${previewTitle} · Kit"><meta property="og:description" content="${previewDescription}">
 <meta property="og:image" content="${image}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
