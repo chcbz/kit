@@ -53,7 +53,7 @@
     if(!glyph)throw Error('No nonzero glyph mapping for this code point. Try a different code point.');
     return glyph;
   }
-  async function readLoca(file,id){
+  async function readLoca(file,id,clip=false){
     if(!file)throw Error('Choose a local TrueType font first.');
     const unicode=/^U\+([0-9a-f]{4,6})$/i.exec(id);
     if(!unicode&&!/^\d{1,5}$/.test(id))throw Error('Enter a decimal glyph ID or a Unicode value such as U+0020.');
@@ -107,6 +107,18 @@
     if(lo>hi||hi*scale>glyf.size)throw Error('This loca pair is reversed or extends beyond glyf.');
     const result={format,lo,hi,size:glyf.size,start:glyf.offset+lo*scale,end:glyf.offset+hi*scale};
     if(unicode)result.glyph=gid;
+    if(clip){
+      // OS/2 uses unsigned positive extents. The glyf header uses signed
+      // coordinates and can be absent entirely (e.g. a space).
+      if(lo===hi)throw Error('Empty glyph: no stored outline bounds. Try a different glyph.');
+      if(result.end-result.start<10)throw Error('Truncated glyph header.');
+      const os=requireTable('OS/2',78);
+      const win=await view(os.offset+74,4),box=await view(result.start,10);
+      if(box.getInt16(0)===0)throw Error('Zero contours: no outline to compare.');
+      const min=box.getInt16(4),max=box.getInt16(8);
+      if(min>max)throw Error('Stored glyph yMin exceeds yMax.');
+      return {glyph:gid,ascent:win.getUint16(0),descent:win.getUint16(2),min,max};
+    }
     // Horizontal metrics are optional for this range check. A missing metric is
     // not a zero advance. Tail glyphs reuse only the last long metric's width.
     const hhea=tables.get('hhea'),hmtx=tables.get('hmtx');
@@ -126,7 +138,8 @@
   const el=id=>document.getElementById(id);
   const file=el('loca-file'),gid=el('loca-id'),read=el('loca-read'),status=el('loca-status'),run=el('tool-run');
   if(!file||!run||run.disabled)return;
-  const fields=['format','lo','hi','size'];
+  const clip=file.hasAttribute('data-clip');
+  const fields=clip?['ascent','descent','min','max']:['format','lo','hi','size'];
   let revision=0,updating=false;
   function reset(){
     revision++;
@@ -137,7 +150,7 @@
     updating=true;
     try{
       for(const key of fields)el('f-'+key).value=values[key]??'';
-      el('f-format').dispatchEvent(new Event('input',{bubbles:true}));
+      el('f-'+fields[0]).dispatchEvent(new Event('input',{bubbles:true}));
     }finally{updating=false;}
   }
   function invalidate(){
@@ -161,9 +174,13 @@
     run.disabled=true;
     status.textContent='Reading the selected pair locally…';
     try{
-      const values=await readLoca(file.files[0],gid.value.trim());
+      const values=await readLoca(file.files[0],gid.value.trim(),clip);
       if(token!==revision)return;
       fill(values);
+      if(clip){
+        status.textContent='Glyph '+values.glyph+': stored OS/2 and glyf bounds loaded. Select Run to compare both edges.';
+        return;
+      }
       const m=values.metric;
       const details=m?'Stored advance: '+m.advance+' font units; left side bearing: '+m.bearing+
         ' font units.'+(m.advanceGlyph<(values.glyph??Number(gid.value))?' Width reused from glyph '+m.advanceGlyph+'.':''):

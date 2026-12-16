@@ -27,6 +27,8 @@
 
 ## Try a worked example
 
+- [Why does Ø have two different heights?](docs/truetype-stored-bounds.md) Compare the stored TrueType glyph bounds with an unscaled FreeType control box, then [check both Windows clipping edges](https://kit.chcbz.net/tools/opentype-windows-glyph-clip-review/#input-heading) locally.
+
 - [Find missing RSS subscriptions when both OPML files have three feeds](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#opml-compare). Run the fictional comparison or download the [original](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-before.opml) and [new export](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-after.opml). Two URLs match. Before position 2 and after position 3 differ. A URL change can look like a removal and an addition; no feeds are contacted.
 
 

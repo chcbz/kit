@@ -107,3 +107,30 @@ test('Unicode cmap 12: supplementary group and invalid scalar or table',async()=
   await assert.rejects(lookup(b,'U+1F600'),/Malformed/);
   assert.equal((await lookup(b,'1')).lo,2);
 });
+
+function clipFont(format=0){
+  const b=Buffer.alloc(262),src=font(format,format?[0,10,10,12]:[0,5,5,6]);
+  src.copy(b,0,0,76);src.copy(b,92,76);b.writeUInt16BE(5,4);
+  for(let p=20;p<76;p+=16)b.writeUInt32BE(b.readUInt32BE(p)+16,p);
+  b.write('OS/2',76);b.writeUInt32BE(184,84);b.writeUInt32BE(78,88);
+  b.writeUInt16BE(900,258);b.writeUInt16BE(250,260);
+  b.writeInt16BE(-1,172);b.writeInt16BE(-270,176);b.writeInt16BE(930,180);
+  return b;
+}
+const bounds=(b,id='0')=>read(new Blob([b]),id,true);
+test('OS/2 extents are unsigned, glyph bounds signed; both loca widths',async()=>{
+ for(const f of [0,1]){
+   const b=clipFont(f);
+   assert.deepEqual(await bounds(b),{glyph:0,ascent:900,descent:250,min:-270,max:930});
+   b.writeUInt16BE(65535,260);b.writeInt16BE(1,172);
+   assert.equal((await bounds(b)).descent,65535);
+   await assert.rejects(bounds(b,'1'),/Empty glyph/);
+   await assert.rejects(bounds(b,'2'),/Truncated glyph/);
+ }
+});
+test('no guessed vertical bounds for malformed or missing fields',async()=>{
+ const b=clipFont();
+ b.writeInt16BE(0,172);await assert.rejects(bounds(b),/Zero contours/);
+ b.writeInt16BE(1,172);b.writeInt16BE(931,176);await assert.rejects(bounds(b),/exceeds/);
+ b.writeUInt32BE(77,88);await assert.rejects(bounds(b),/Missing or truncated OS/);
+});

@@ -684,7 +684,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/opentype-head-core-field-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/opentype-hmtx-tail-metric-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/opentype-loca-glyph-byte-span-review/':'2026-12-15',
-  'https://kit.chcbz.net/tools/opentype-windows-glyph-clip-review/':'2026-12-15',
+  'https://kit.chcbz.net/tools/opentype-windows-glyph-clip-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/pandoc-citation-id-library-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/pdf-extracted-snippet-spacing-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/png-adam7-pass-coverage-review/':'2026-12-14',
