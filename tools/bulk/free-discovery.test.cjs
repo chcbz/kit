@@ -4351,3 +4351,17 @@ test('podcast GUID changes of ownership use positions only and ignore ambiguous 
  for(const after of [rss(['1:1','private']),rss(['2:3','private'],['skip','private']),rss(['2:3','private'],['2:3','other'])])
   assert.doesNotMatch(run(id,{before:old,after}),/same GUID/);
 });
+
+test('COPY CSV spreadsheet round trip compares classes, not values, under identical policies',()=>{
+  const id='postgres-copy-csv-null-review';
+  const pair={record:'secret,,"",note',saved:'"secret","","","note"'};
+  const result=run(id,pair);
+  assert.match(result,/After save: 1 .*\nColumn 2: SQL NULL -> empty string/);
+  assert.doesNotMatch(result,/secret|note/);
+  assert.match(run(id,{...pair,forceNull:'2,3'}),/After save: 0 /);
+  assert.match(run(id,{...pair,forceNull:'*',forceNotNull:'*'}),/Column 2: empty string -> SQL NULL/);
+  assert.match(run(id,{marker:'NA',record:'"NA",a',saved:'NA,b'}),/Column 1: nonempty text -> SQL NULL/);
+  assert.match(run(id,{record:'"a,b",x',saved:'"a,b", '}),/After save: 0 /);
+  assert.throws(()=>run(id,{...pair,saved:'x,y'}),/Different column counts/);
+  assert.throws(()=>run(id,{...pair,saved:'"oops'}),/Unclosed/);
+});

@@ -309,20 +309,34 @@ globalThis.KitPack=[
    evidence:['https://www.postgresql.org/docs/18/sql-copy.html#SQL-COPY-CSV-FORMAT','https://github.com/cockroachdb/cockroach/issues/85575'],
    fields:[f('record','One CSV record (comma delimiter)','invoice-12,,"","paid, online"','area'),f('marker','NULL marker (blank is the CSV default)',''),
      f('forceNull','FORCE_NULL positions in COPY order (optional, e.g. 2,4 or *)',''),
-     f('forceNotNull','FORCE_NOT_NULL positions in COPY order (optional, e.g. 2,4 or *)','')],
-   isFictionalRun:({record})=>['invoice-12,,"","paid, online"','NA,"NA",ordinary'].includes(String(record??'').replace(/\r?\n$/,'')),
+     f('forceNotNull','FORCE_NOT_NULL positions in COPY order (optional, e.g. 2,4 or *)',''),
+     f('saved','Optional: same record after spreadsheet save (same column order)','', 'area')],
+   isFictionalRun:({record})=>['XY,,"",note','invoice-12,,"","paid, online"','NA,"NA",ordinary'].includes(String(record??'').replace(/\r?\n$/,'')),
    offlineInvalid:{key:'record',value:'"not closed'},
-   run({record,marker,forceNull,forceNotNull}){
+   run({record,marker,forceNull,forceNotNull,saved}){
      const nullValue=copyNullMarker(marker);
      const values=copyCsvRecord(record);
      const alwaysNull=forcePositions(forceNull,values.length,'FORCE_NULL');
      const preserve=forcePositions(forceNotNull,values.length,'FORCE_NOT_NULL');
-     return values.map(({value,quoted},i)=>{
+     const classify=({value,quoted},i)=>{
        const kind=value!==nullValue?(value===''?'empty text':'text'):
          quoted?(alwaysNull(i)?'SQL NULL (FORCE_NULL)':'text matching the NULL marker (quoted)'):
          preserve(i)?(value===''?'empty text (FORCE_NOT_NULL)':'text matching the NULL marker (FORCE_NOT_NULL)'):'SQL NULL';
-       return 'Column '+(i+1)+': '+kind+'.';
-     }).join('\n');
+       return {kind,category:kind.startsWith('SQL NULL')?'SQL NULL':value===''?'empty string':'nonempty text'};
+     };
+     const before=values.map(classify);
+     const detail=before.map(({kind},i)=>'Column '+(i+1)+': '+kind+'.').join('\n');
+     if(!saved)return detail;
+     const after=copyCsvRecord(saved);
+     if(after.length!==values.length)throw Error('Different column counts. Compare the same record in the same column order.');
+     const changes=[];
+     after.forEach((field,i)=>{
+       const from=before[i].category,to=classify(field,i).category;
+       if(from!==to)changes.push('Column '+(i+1)+': '+from+' -> '+to+'.');
+     });
+     return ['After save: '+changes.length+' field classification change(s).',
+       ...changes,'Same COPY options for both rows. Nonempty text values are not compared.',
+       '', 'Original record:',detail].join('\n');
    },expected:'Column 1: text.\nColumn 2: SQL NULL.\nColumn 3: text matching the NULL marker (quoted).\nColumn 4: text.'},
   {id:'postgres-copy-csv-default-marker-review',title:'PostgreSQL COPY CSV DEFAULT marker preflight',zh:'PostgreSQL COPY CSV DEFAULT 标记预检',
    desc:'Check which fields request a destination default, which are SQL NULL, and which keep the marker as literal text. Flag default requests on columns without a default. One standard CSV record; no database connection, type checking or FORCE options.',
