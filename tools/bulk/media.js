@@ -388,12 +388,25 @@ add('shot-handle-pull','VFX Handle Pull','特效镜头余量抽取','Calculate i
  const sourceNote=sourceRate?'OTIO source: '+sourceFirst+'–'+sourceLast+' inclusive; exclusive end '+(sourceLast+1)+'.\n':'';
  const rateNote=sourceRate&&otio?'Matching OTIO rate: '+sourceRate+' fps.\n':
    sourceRate||otio?'Manual frame pair: confirm it uses the OTIO rate.\n':'';
- return sourceNote+cutNote+rateNote+summary+(missingHead||missingTail?'\nSource limit: '+missingHead+' head / '+missingTail+' tail requested handle frames unavailable.':'');
-},'Pull 1001–1058 (58 frames); handles 4 head / 8 tail\nSource limit: 4 head / 0 tail requested handle frames unavailable.');
+ const span=(a,b)=>a===b?String(a):a+'–'+b;
+ const outside=[
+  missingHead?'head '+span(first-missingHead,first-1):'',
+  missingTail?'tail '+span(last+1,last+missingTail):''
+ ].filter(Boolean);
+ const detail=outside.length?'\nRequested outside source (inclusive): '+outside.join('; ')+'.':'';
+ return sourceNote+cutNote+rateNote+summary+(missingHead||missingTail?'\nSource limit: '+missingHead+' head / '+missingTail+' tail requested handle frames unavailable.':'')+detail;
+},'Pull 1001–1058 (58 frames); handles 4 head / 8 tail\nSource limit: 4 head / 0 tail requested handle frames unavailable.\nRequested outside source (inclusive): head 997–1000.');
 otioExamples.otioBoth={...otioExamples.otioEdge,src:JSON.stringify({
  OTIO_SCHEMA:'TimeRange.1',duration:{OTIO_SCHEMA:'RationalTime.1',rate:24,value:10},
  start_time:{OTIO_SCHEMA:'RationalTime.1',rate:24,value:1001}
 },null,2)};
+const fixtureRange=(start,duration)=>JSON.stringify({
+ OTIO_SCHEMA:'TimeRange.1',start_time:{OTIO_SCHEMA:'RationalTime.1',value:start,rate:24},
+ duration:{OTIO_SCHEMA:'RationalTime.1',value:duration,rate:24}
+},null,2);
+for(const [name,first,count] of [['shotA',1001,56],['shotB',2001,56],['shotBShort',2001,52]]){
+ otioExamples[name]={src:fixtureRange(first,count),cut:fixtureRange(first+4,48),h:'4'};
+}
 list.at(-1).quickDemos=otioExamples;
 list.at(-1).isFictionalRun=({src,cut,h})=>Object.values(otioExamples).some(d=>d.src===src&&d.h===String(h)&&d.cut===cut);
 list.at(-1).reviewCsv=input=>{

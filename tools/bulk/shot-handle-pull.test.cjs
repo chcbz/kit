@@ -4,8 +4,8 @@ require('./media.js');
 const tool=KitPack.find(t=>t.id==='shot-handle-pull');
 const run=(src,cut,h)=>tool.run({src,cut,h});
 test('reports source-limited handles separately at each boundary',()=>{
-  assert.equal(run('1001,1120','1003,1080',12),'Pull 1001–1092 (92 frames); handles 2 head / 12 tail\nSource limit: 10 head / 0 tail requested handle frames unavailable.');
-  assert.equal(run('1001,1100','1003,1098',5),'Pull 1001–1100 (100 frames); handles 2 head / 2 tail\nSource limit: 3 head / 3 tail requested handle frames unavailable.');
+  assert.equal(run('1001,1120','1003,1080',12),'Pull 1001–1092 (92 frames); handles 2 head / 12 tail\nSource limit: 10 head / 0 tail requested handle frames unavailable.\nRequested outside source (inclusive): head 991–1000.');
+  assert.equal(run('1001,1100','1003,1098',5),'Pull 1001–1100 (100 frames); handles 2 head / 2 tail\nSource limit: 3 head / 3 tail requested handle frames unavailable.\nRequested outside source (inclusive): head 998–1000; tail 1101–1103.');
 });
 test('valid full handles and single-frame cuts retain inclusive counts',()=>{
   assert.equal(run('1,10','3,7',2),'Pull 1–9 (9 frames); handles 2 head / 2 tail');
@@ -55,4 +55,18 @@ test('OTIO available range and cut are checked on one clock for report, CSV and 
  }
  assert.throws(()=>tool.run({...pair,src:'{"OTIO_SCHEMA":"Clip.2"}'}),/Source:/);
  assert.throws(()=>tool.run({...pair,src:pair.src.replace('10,','9,').replace('10\n','9\n')}),/inside/);
+});
+
+test('96 cut frames still fit when shot B is missing its four tail handles',()=>{
+ const {shotA:a,shotB:b,shotBShort:s}=tool.quickDemos;
+ assert.equal(b.cut,s.cut);
+ for(const x of [a,b,s])assert(tool.isFictionalRun(x));
+ assert.equal(JSON.parse(a.cut).duration.value+JSON.parse(s.cut).duration.value,96);
+ assert.equal(tool.pullRange(a),'1001,1056');
+ assert.equal(tool.pullRange(b),'2001,2056');
+ assert.equal(tool.pullRange(s),'2001,2052');
+ assert.match(tool.run(s),/Requested outside source \(inclusive\): tail 2053–2056\./);
+ assert.match(tool.reviewCsv(s),/2001,2052,2005,2052,2001,2052,52,4,4,0,0,4,,/);
+ assert.match(run('0,4','0,4',1),/head -1; tail 5\./);
+ assert.doesNotMatch(tool.run(b),/outside source/);
 });
