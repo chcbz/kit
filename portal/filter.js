@@ -247,6 +247,19 @@
   if(q.length<=200){
    const worked=handoffExamples.find(entry=>entry[4](q));
    if(worked)return 'tools/'+worked[0];
+   if(/\bopml\b/.test(q)&&!/\b(?:convert\w*|csv|json|merge|generate|deduplicate)\b|合并|转换|生成|去重|转 (?:csv|json)/.test(q)&&
+      /\b(?:compare|diff|missing|skipped|lost|fewer|feed count|xmlurl|before and after)\b|对比|比较|丢失|缺少|漏掉|数量|跳过/.test(q))
+    return 'tools/podcast-opml-feed-url-preflight';
+   if(/\bjson\b/.test(q)&&!/\b(?:schema|jsonl|ndjson|array elements|duplicate values|uniqueitems)\b|数组元素|重复值/.test(q)&&
+      /\b(?:(?:duplicate|repeated) (?:object )?(?:keys?|members?|names?)|both occurrences of (?:a |the )?json key)\b|重复(?:键|成员)|键名重复|同一个键出现两次/.test(q))
+    return 'tools/json-i-json-duplicate-member-review';
+   if(/\bshopify\b/.test(q)&&/\b(?:discount ?allocations?|discountapplication index|allocatedamountset)\b|折扣(?:分摊|分配)/.test(q)&&
+      !/\b(?:eligibility|refunds?|stacking|exchange rate)\b|资格|退款|叠加|汇率/.test(q))
+    return 'tools/shopify-order-discount-allocation-tieout';
+   if(!/\b(?:svg|animation|mp4|video|css)\b|视频|动画/.test(q)&&
+      (/\bopf\b|电子书|\bepub3?\b/.test(q)&&/\b(?:overlay duration|duration mismatch|duplicate durations?|media duration|missing duration)\b|时长(?:声明|不一致|重复)|重复时长/.test(q)||
+       /\bmedia duration refines\b|缺少 media duration 声明/.test(q)))
+    return 'tools/epub-overlay-duration-total-tieout';
    // These DNS helpers work on supplied values, not live lookups.
    if(!/\b(?:lookup|resolve|online|live|propagation|nameservers?)\b|查询|在线|解析器/.test(q)){
     if(/\bsrv\b/.test(q)&&/\b(?:dot target|root target|priority|priorities|weight|service names?)\b|点目标|根目标|优先级|权重|服务名/.test(q))
@@ -482,8 +495,8 @@
   // Clip continuity is checked inside one SMIL member; totals come from OPF metadata.
   if(q.length<=200&&/\b(?:epub3?|smil|media overlays?)\b|电子书|媒体叠加/.test(q)&&
      !/\b(?:svg|animation|convert|mp4|subtitles?)\b|动画|转换|字幕/.test(q)){
-   if((/\b(?:read aloud|narration|media overlays?)\b|朗读/.test(q)&&
-       /\b(?:skips?|repeats?|missing|repeated) (?:words?|speech|sounds?)\b|漏字|跳字|重复词语/.test(q))||
+   if((/\b(?:read aloud|read along|narration|audio|media overlays?)\b|朗读|跟读/.test(q)&&
+       /\b(?:skips?|repeats?|missing|repeated) (?:a )?(?:words?|speech|sounds?)\b|漏字|跳字|重复词语|重复字/.test(q))||
       /\bclip ?(?:begin|end)\b|片段衔接/.test(q)||
       (/\b(?:smil|audio|read aloud|media overlays?)\b|音频|朗读/.test(q)&&
        /\b(?:gaps?|overlaps?|overlapping|continuity)\b|重叠|间隙|结束时间/.test(q)))
