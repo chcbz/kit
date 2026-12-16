@@ -874,6 +874,8 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/json-schema-unevaluated-property-coverage/':'2026-12-16',
   'https://kit.chcbz.net/tools/dns-soa-negative-cache-ttl-preview/':'2026-12-16',
   'https://kit.chcbz.net/tools/weighted-mat-borders/':'2026-12-16',
+  'https://kit.chcbz.net/tools/semver-release-precedence-readback/':'2026-12-16',
+  'https://kit.chcbz.net/tools/npm-full-caret-stable-window/':'2026-12-16',
   'https://kit.chcbz.net/tools/moulding-stock-cutlist/':'2026-12-16',
   'https://kit.chcbz.net/tools/tiff-scan-page-orientation-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/sitemap-uncompressed-limit-review/':'2026-12-16',

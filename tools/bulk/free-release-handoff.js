@@ -14,15 +14,32 @@ function semver(v){
   return {core:m.slice(1,4).map(BigInt),pre,build:m[5]};
 }
 const triple=(a,b)=>cmp(a[0],b[0])||cmp(a[1],b[1])||cmp(a[2],b[2]);
-function preCompare(a,b){
-  if(!a.length||!b.length)return cmp(!a.length,!b.length);
-  for(let i=0;i<Math.min(a.length,b.length);i++){
-    const x=a[i],y=b[i],nx=digits(x),ny=digits(y);
-    const c=nx&&ny?cmp(BigInt(x),BigInt(y)):nx!==ny?(nx?-1:1):cmp(x,y);
-    if(c)return c;
+function precedence(left,right){
+  const a=semver(left),b=semver(right);
+  for(let i=0;i<3;i++){
+    const order=cmp(a.core[i],b.core[i]);
+    if(order)return [order,'First difference: '+['major','minor','patch'][i]+' version.'];
   }
-  return cmp(a.length,b.length);
+  if((a.pre.length===0)!==(b.pre.length===0))
+    return [a.pre.length?-1:1,'For the same core version, a release outranks a prerelease.'];
+  for(let i=0;i<Math.min(a.pre.length,b.pre.length);i++){
+    const x=a.pre[i],y=b.pre[i];
+    if(x===y)continue;
+    const nx=digits(x),ny=digits(y),at='Prerelease identifier '+(i+1)+': ';
+    if(nx&&ny)return [cmp(BigInt(x),BigInt(y)),at+'compare as whole numbers.'];
+    if(nx!==ny)return [nx?-1:1,at+'numeric identifiers sort below nonnumeric identifiers.'];
+    return [cmp(x,y),at+'compare in ASCII order, not natural sort order.'];
+  }
+  if(a.pre.length!==b.pre.length)return [cmp(a.pre.length,b.pre.length),'Matching prerelease prefix: the longer identifier list has higher precedence.'];
+  return [0,a.build===b.build?'The version labels match after trimming outer whitespace.':
+    'Only the build metadata differs. Equal precedence does not imply identical artifacts.'];
 }
+const versionPairs={
+  numericRC:{left:'1.0.0-rc.2',right:'1.0.0-rc.10'},
+  joinedRC:{left:'1.0.0-rc2',right:'1.0.0-rc10'},
+  buildTie:{left:'1.0.0+ci.2',right:'1.0.0+ci.10'},
+  largeRC:{left:'1.0.0-rc.9007199254740992',right:'1.0.0-rc.9007199254740993'}
+};
 const screenshotSample='desktop-001.png\nmobile-001.png\ndesktop-002.png\ndesktop-003.png\nmobile-003.pdf\nmobile-003.png\nmobile-004.png\nnotes.txt';
 function captureCoverage({steps,files}){
   const total=String(steps??'').trim(),raw=String(files??'');
@@ -85,12 +102,13 @@ globalThis.KitPack=[
    zhDesc:'按 SemVer 2.0.0 比较两个严格版本：预发布数字标识按数字比较，构建元数据不参与排序。用于判断迁移或发布是否真正推进版本；不解依赖范围。',
    evidence:['https://semver.org/#semantic-versioning-specification-semver'],
    fields:[f('left','First released version','2.0.0-rc.10+build.3'),f('right','Second released version','2.0.0-rc.2+build.9')],
+   quickDemos:versionPairs,
+   isFictionalRun:({left,right})=>Object.values(versionPairs).some(p=>p.left===String(left).trim()&&p.right===String(right).trim()),
    run({left,right}){
-     const a=semver(left),b=semver(right),core=triple(a.core,b.core),order=core||preCompare(a.pre,b.pre);
+     const [order,reason]=precedence(left,right);
      return (order?'First version has '+(order<0?'lower':'higher')+' precedence.':'Both versions have equal precedence.')+
-       '\n'+(core?'The MAJOR.MINOR.PATCH tuple decides the order.':order?'The prerelease identifiers decide the order.':'Core and prerelease precedence are tied.')+
-       '\nBuild metadata does not affect precedence.';
-   },expected:'First version has higher precedence.\nThe prerelease identifiers decide the order.\nBuild metadata does not affect precedence.'},
+       '\n'+reason+'\nBuild metadata does not affect precedence.';
+   },expected:'First version has higher precedence.\nPrerelease identifier 2: compare as whole numbers.\nBuild metadata does not affect precedence.'},
   {id:'npm-full-caret-stable-window',title:'npm full-version caret stable window',zh:'npm 完整版本脱字符范围核对',
    desc:'Expand one full caret range such as ^0.4.2 and test a stable candidate against its bounds. Supports only full stable version triples (optional build metadata), not partials, prereleases, range unions or package resolution.',
    zhDesc:'展开 ^0.4.2 这类完整脱字符约束，并核对一个稳定候选版本。仅支持完整稳定三段版（可带构建元数据），不解部分版、预发布、组合范围或依赖。',
