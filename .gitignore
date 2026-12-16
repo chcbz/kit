@@ -30,6 +30,7 @@
 !/ops/build-*.cjs
 !/ops/build-site.sh
 !/ops/check-public-links.py
+!/ops/check-tool-entry-views.cjs
 !/ops/check-sitemap-release.py
 !/ops/check-promoted-share-cards.cjs
 !/ops/check-srt-webvtt-result-focus.cjs

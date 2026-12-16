@@ -25,7 +25,7 @@ else
 fi
 "$kit_python" portal/build.py
 node ops/check-directory-copy.cjs
-"$kit_python" ops/check-public-links.py
+"$kit_python" ops/check-public-links.py --check-tool-entries
 "$kit_python" ops/check-sitemap-robots.py
 "$kit_python" ops/check-llms-index.py
 "$kit_python" ops/check-sitemap-images.py

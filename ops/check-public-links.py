@@ -6,6 +6,7 @@ import html
 import json
 import re
 import sys
+import subprocess
 from collections import Counter, deque
 from html.parser import HTMLParser
 from pathlib import Path
@@ -50,6 +51,8 @@ class Page(HTMLParser):
         self.duplicate_ids = []
         self.links = []
         self.tool = None
+        self.analytics = False
+        self.measured = False
         self.fields = []
         self.runner = False
         self.csv_header_runner = False
@@ -123,6 +126,7 @@ class Page(HTMLParser):
                 self.links.append((self.getpos()[0], attrs['href']))
         if tag == 'main':
             self.tool = attrs.get('data-kit-id')
+            self.measured = 'data-ga4' in attrs
         if 'data-field' in attrs:
             self.fields.append(attrs)
         if tag == 'script':
@@ -132,6 +136,7 @@ class Page(HTMLParser):
                                                'importmap', 'speculationrules'}:
                 self.inline_script = [self.getpos(), []]
             if not script.netloc and not script.scheme:
+                self.analytics |= script.path == '/portal-assets/tool-analytics-v1.js'
                 self.runner |= script.path == '/portal-assets/tool-runner.js'
                 self.csv_header_runner |= bool(re.fullmatch(r'/portal-assets/csv-header-runner-[a-f0-9]{12}\.js', script.path))
                 self.concat_runner |= bool(re.fullmatch(r'/portal-assets/concat-runner-[a-f0-9]{12}\.js', script.path))
@@ -225,7 +230,7 @@ def tool_breadcrumb_failures(source, name, url):
         yield 'structured tool breadcrumb differs from manifest'
 
 
-def main(root):
+def main(root, check_entries=False):
     pages = {path.relative_to(root).as_posix(): Page(path.read_text(encoding='utf-8'))
              for path in sorted(root.rglob('*.html'))}
     checked = 0
@@ -310,6 +315,7 @@ def main(root):
             if not page or not any(urljoin(HOST + '/' + entry, href) == url for _, href in page.links):
                 failures.add((entry, 0, url, 'missing topical RSS subscription link'))
     print(f'Topical RSS: {len(topics_by_page)} landing and entry pages checked')
+    entry_ids, entry_sources = {}, {}
     for rel, links in sources:
         source = rel[:-len('index.html')] if Path(rel).name == 'index.html' else rel
         for line, href in links:
@@ -328,6 +334,13 @@ def main(root):
                     failures.add((rel, line, href, 'missing fragment'))
             if path.resolve().is_relative_to(root):
                 key = path.relative_to(root).as_posix()
+                if (check_entries and key in pages and target.path.startswith('/tools/')
+                        and target.path.endswith('/') and not href.startswith('#') and (pages[key].analytics or pages[key].measured)):
+                    if not pages[key].analytics:
+                        failures.add((key, 0, '', 'missing analytics script on measured tool'))
+                    url = target.geturl()
+                    entry_ids[url] = pages[key].tool
+                    entry_sources.setdefault(url, (rel, line))
                 if rel in graph and key in pages and key != rel:
                     graph[rel].add(key)
     if (root / 'sitemap.xml').is_file():
@@ -373,6 +386,14 @@ def main(root):
                 visible[depth[key]] += 1
         print(f'Sitemap SEO metadata: {len(known_urls)} bare URLs checked')
         print('Sitemap HTML path depth from homepages: '+', '.join(f'{n} click(s): {count}' for n, count in sorted(visible.items())))
+    if check_entries:
+        if not entry_ids:
+            sys.exit('No measured tool entries found')
+        checker = Path(__file__).with_name('check-tool-entry-views.cjs')
+        missing = json.loads(subprocess.check_output(['node', str(checker)], input=json.dumps(entry_ids).encode()))
+        for url in missing:
+            failures.add((*entry_sources[url], url, 'expected one canonical view from a measured tool link'))
+        print(f'HTML and RSS tool entries: {len(entry_ids)} distinct URLs including exclusions, {len(missing)} missing views')
     for rel, line, href, reason in sorted(failures):
         print(f'{rel}:{line}: {reason}: {href}')
     print(f'{len(pages)} pages, {checked} same-origin links, {len(failures)} unresolved')
@@ -380,7 +401,8 @@ def main(root):
 
 
 if __name__ == '__main__':
-    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / 'public').resolve()
+    check_entries = sys.argv[1:] == ['--check-tool-entries']
+    root = Path(sys.argv[1] if len(sys.argv) > 1 and not check_entries else Path(__file__).resolve().parent.parent / 'public').resolve()
     if not (root / 'index.html').is_file():
         sys.exit(f'No index.html in {root}')
-    sys.exit(main(root))
+    sys.exit(main(root, check_entries))
