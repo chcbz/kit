@@ -49,7 +49,7 @@
 <header><nav class="kit-trail" aria-label="Breadcrumb"><a href="/">Kit</a><span aria-hidden="true">›</span><a href="./">Redirect Desk</a><span aria-hidden="true">›</span><span aria-current="page">CSV checker</span></nav></header>
 <p class="eyebrow">MIGRATION QA &nbsp;/&nbsp; SHOPIFY CSV</p>
 <h1>Check a Shopify redirect CSV before import</h1>
-<p class="intro">Spot loops, extra hops and <a href="#shared-help">many redirects to one destination</a>. Download findings for free, plus a merchant sign-off CSV when an old path has conflicting targets. Your CSV stays in this browser; live URLs are not tested.</p>
+<p class="intro"><a href="#deleted-products">Decide which deleted products need a redirect</a>. Spot loops, extra hops and <a href="#shared-help">many redirects to one destination</a>. Download findings for free, plus a merchant sign-off CSV when an old path has conflicting targets. Your CSV stays in this browser; live URLs are not tested.</p>
 <section aria-labelledby="input-title"><h2 id="input-title">Check a redirect map</h2>
 <noscript><p role="note">The CSV checker needs JavaScript to read your file locally. If you leave JavaScript off, <a href="sample-review.html">read a worked example and download its review packet</a>.</p></noscript>
 <div class="actions"><input class="hidden-input" type="file" id="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"><label for="file" class="file-label">CSV / TSV</label><button id="demo">Try example</button></div>
@@ -150,6 +150,18 @@
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
 <p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
+<section id="deleted-products" aria-labelledby="deleted-products-title">
+<h3 id="deleted-products-title">Should I redirect every deleted Shopify product that returns 404?</h3>
+<p>No. Check the old storefront URL first, then decide whether a replacement serves the same shopper. In this fictional inventory, only one of three paths belongs in the redirect CSV.</p>
+<ul>
+<li><strong>404 with a replacement.</strong> The old rug at <code>/old-rug</code> moved to <code>/products/rug</code>. Confirm the replacement loads and matches the original, then include the pair.</li>
+<li><strong>404 without a replacement.</strong> The lamp at <code>/retired-lamp</code> is gone for good. Leave the 404, update internal links and omit this row. Do not send shoppers to the homepage just to clear a report.</li>
+<li><strong>Still live.</strong> <code>/old-returns</code> serves the correct policy with status 200. Keep the page. Shopify redirects apply to broken URLs, not working pages.</li>
+</ul>
+<p><a href="deleted-product-decisions.csv" download>Download the three decisions (CSV)</a>. Edit a copy for your team. Do not import this worksheet. Copy only approved pairs into the <a href="shopify-redirect-template.csv" download>two-column Shopify template</a>.</p>
+<p><a href="?example=one-row-import#result" target="_blank" rel="noopener">Check the resulting one-row map</a>. Expect one redirect and no file findings. If the rug has no substitute either, omit that pair too. The checker cannot test live pages, choose replacements or explain a traffic drop.</p>
+<p>Sources: <a href="https://help.shopify.com/en/manual/online-store/menus-and-links/url-redirect">Shopify URL redirects</a> and <a href="https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors">Google guidance for missing pages</a>.</p>
+</section>
 <section id="shared-help"><h3>Should many old URLs redirect to the homepage?</h3>
 <p>Two retired rug variants might belong on one replacement product page. A lamp and a returns policy both pointing to <code>/</code> deserve a closer look. Run the example and expand each destination to see which old URLs point to it. Compare the old page intent with the actual destination before approving either group. See <a href="https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes">Google’s site move guidance</a>.</p>
 <button id="shared-demo" type="button">Compare two fictional destination groups</button>

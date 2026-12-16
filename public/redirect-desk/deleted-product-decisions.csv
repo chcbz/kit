@@ -1,0 +1,4 @@
+Old path,Observed HTTP status,Replacement path,Decision,Reason
+/old-rug,404,/products/rug,Include,Same product at a new path
+/retired-lamp,404,,Omit,Discontinued without a substitute
+/old-returns,200,,Omit,Correct policy is still live
