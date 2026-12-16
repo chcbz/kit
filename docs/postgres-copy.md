@@ -1,0 +1,51 @@
+# PostgreSQL COPY CSV: why did a blank skip the column default?
+
+A value missing from the **column list** and an empty field in the **record** are different. In PostgreSQL 18, an omitted column gets its default. An included column with an unquoted empty CSV field normally gets SQL NULL, even if the column has a default.
+
+## Three fields, three outcomes
+
+[Open the DEFAULT checker](https://kit.chcbz.net/tools/postgres-copy-csv-default-marker-review/#input-heading). Use the record below, DEFAULT marker `__DEFAULT__`, a blank NULL marker, and column defaults `yes,no,yes,no`. The third column has a default so you can see that it is **not** used.
+
+```csv
+__DEFAULT__,"__DEFAULT__",,ordinary
+```
+
+| COPY position | What the [temporary table](../public/collections/commerce/postgres-copy-default-fixture.sql) receives |
+| --- | --- |
+| 1 | The column default, `configured` |
+| 2 | The literal text `__DEFAULT__` because it was quoted |
+| 3 | SQL NULL, not the default `not used` |
+| 4 | The text `ordinary` |
+
+Change only the final field to unquoted `__DEFAULT__`. Position 4 now requests a default its target does not have. This explains **unexpected default marker in COPY data**. Quoting it stores text instead; that is only a fix if the marker itself is the intended value.
+
+## Why did quoted NA become NULL?
+
+Use the [NULL checker](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#input-heading) for this separate import. Set the NULL marker to `NA` and paste `NA,"NA",ordinary`. The [FORCE fixture](../public/collections/commerce/postgres-copy-force-null-fixture.sql) declares the quoted column first but puts it **second** in the COPY list. PostgreSQL takes column names; the checker takes positions in that list.
+
+| FORCE_NULL | FORCE_NOT_NULL | Position 1 | Position 2 |
+| --- | --- | --- | --- |
+| blank | blank | SQL NULL | text NA |
+| 2 | 1 | text NA | SQL NULL |
+| 1 | 2 | SQL NULL | text NA |
+
+The last row looks like the first. This one input cannot distinguish swapped options from no options. To tell them apart, reverse the quotes: use `"NA",NA,ordinary`. With no options the first field is text; with FORCE_NULL on position 1 it becomes SQL NULL.
+
+## Verify without production data
+
+From the repository root, run the checker cases in Node.js 22. This reads the actual example rows and does not start PostgreSQL.
+
+```sh
+node --test tools/bulk/copy-fixtures.test.cjs
+```
+
+For an independent check, point psql at a **disposable PostgreSQL 18 database** and run the unmodified scripts. Each creates a temporary table and rolls back.
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f public/collections/commerce/postgres-copy-default-fixture.sql
+psql -X -v ON_ERROR_STOP=1 -f public/collections/commerce/postgres-copy-force-null-fixture.sql
+```
+
+Look for `configured | __DEFAULT__ | t | ordinary` and `NA | t | ordinary`. Each `t` comes from an explicit `IS NULL` test. An empty-looking cell alone doesn't distinguish NULL from an empty string.
+
+These checks preview one standard CSV record, not type conversions, constraint checks or the result of a default expression. See [PostgreSQL 18 COPY](https://www.postgresql.org/docs/18/sql-copy.html) for other formats and options.
