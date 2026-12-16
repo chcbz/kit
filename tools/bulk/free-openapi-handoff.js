@@ -179,7 +179,9 @@ globalThis.KitPack=[
        m.set(s,k);
      }
      const order=[v.join('/'),v[0]+'/*','*/*'],chosen=order.find(k=>m.has(k));
-     return 'Observed media type: '+v.join('/')+'.\n'+(chosen?'Most specific supplied key: '+JSON.stringify(m.get(chosen))+'.':'No supplied bare content key matches.');
+     return 'Observed media type: '+v.join('/')+'.\n'+(chosen?'Most specific supplied key: '+JSON.stringify(m.get(chosen))+'.':'No supplied bare content key matches.')+
+       (v[0]==='application'&&v[1].endsWith('+json')&&chosen!==order[0]&&m.has('application/json')
+         ?'\nThe +json suffix does not make application/json an exact match. Check for '+order[0]+' in this content map.':'');
    },expected:'Observed media type: application/json.\nMost specific supplied key: "application/json".'},
   {id:'openapi-security-requirement-alternatives',title:'OpenAPI security requirement alternatives review',zh:'OpenAPI 安全要求备选声明核对',
    desc:'Check which documented AND/OR security alternatives a set of already satisfied scheme names covers. Detects optional anonymous branches; no credentials, OAuth scope evaluation, or requests.',
