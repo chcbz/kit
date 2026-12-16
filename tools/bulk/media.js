@@ -318,7 +318,10 @@ function labelCsvCells(line){
   const parsed=labelCsvLine.exec(line);
   return parsed?.slice(1).map(value=>(value.startsWith('"')?value.slice(1,-1).replace(/""/g,'"'):value).trim());
 }
-add('audacity-label-ranges','Audacity Region Label Export','Audacity 区间标签导出','Paste start and end times in decimal seconds or clock notation, plus a label, to make an Audacity label file.','粘贴起止秒数或时分秒时间码及标签，生成 Audacity 标签文件。',[a('src','Three columns: start time, end time, label','1.25\t2.5\tRoom tone\n3\t3\tPickup')],({src})=>{
+const audacityPointsDemo='1.25\t1.25\tRoom tone\n2.5\t2.5\tEnd A\n3\t3\tPickup\n4.75\t4.75\tEnd B';
+const compareLabelTime=(a,b)=>a.whole-b.whole||(a.significant===b.significant?0:a.significant>b.significant?1:-1);
+add('audacity-label-ranges','Audacity Region Label Export','Audacity 区间标签导出','Paste start and end times in decimal seconds or clock notation, plus a label, to make an Audacity label file.','粘贴起止秒数或时分秒时间码及标签，生成 Audacity 标签文件。',[a('src','Three columns: start time, end time, label','1.25\t2.5\tRoom tone\n3\t3\tPickup'),f('mode','Output mode','keep')],({src,mode='keep'})=>{
+  if(mode!=='keep'&&mode!=='pairs')bad('Choose whether to keep the original labels or pair points.');
   const lines=String(src??'').replace(/^\uFEFF/u,'').replace(/\r\n?/g,'\n').split('\n');
   const opening=lines.find(line=>line.trim());
   const csv=labelHeader(labelCsvCells(opening??'')??[]);
@@ -334,18 +337,33 @@ add('audacity-label-ranges','Audacity Region Label Export','Audacity 区间标�
     if(header)return [];
     let l,r;
     try{l=labelTime(s);r=labelTime(e)}catch(err){bad(row+err.message)}
-    const direction=r.whole-l.whole||(r.significant===l.significant?0:r.significant>l.significant?1:-1);
+    const direction=compareLabelTime(r,l);
     if(direction<0||/[\x00-\x1f\x7f]/.test(t))bad(row+'Invalid range or label');
     if(direction>0&&l.text===r.text)bad(row+'Region is shorter than the label format can represent. Use equal times for a point label.');
-    return l.text+'\t'+r.text+'\t'+t;
+    if(mode==='pairs'&&direction!==0)bad(row+'Expected a point with equal start and end. Choose Keep to preserve existing regions.');
+    return {l,r,t,row};
   });
   if(!labels.length)bad('Enter at least one label row.');
-  return labels.join('\n');
+  const line=(start,end,name)=>start.text+'\t'+end.text+'\t'+name;
+  if(mode==='keep')return labels.map(x=>line(x.l,x.r,x.t)).join('\n');
+  const regions=[];
+  for(let i=0;i<labels.length;i+=2){
+    const start=labels[i],end=labels[i+1];
+    if(i&&compareLabelTime(start.l,labels[i-1].l)<0)bad(start.row+'This pair starts before the previous pair ends. Check the order.');
+    if(!end)bad(start.row+'No closing point. Supply an even number of point labels.');
+    if(compareLabelTime(end.l,start.l)<=0)bad(end.row+'The closing point must be later than its opening point.');
+    if(end.l.text===start.l.text)bad(end.row+'Both points round to the same microsecond. No region was created.');
+    regions.push(line(start.l,end.l,start.t));
+  }
+  return regions.join('\n');
 },'1.250000\t2.500000\tRoom tone\n3.000000\t3.000000\tPickup');
 // Use the same parsing rules for worked-example comparisons, regardless of
 // headings, delimiter or time representation. This comparison stays local.
 const audacityExampleRun=list.at(-1).run;
-list.at(-1).normalizeExample=(_key,value)=>audacityExampleRun({src:value});
+list.at(-1).normalizeExample=(key,value)=>{if(key!=='src')return value;try{return audacityExampleRun({src:value});}catch{return null;}};
+list.at(-1).quickDemos={keepPoints:{src:audacityPointsDemo,mode:'keep'},pairPoints:{src:audacityPointsDemo,mode:'pairs'}};
+const audacityExamplePoints=audacityExampleRun({src:audacityPointsDemo});
+list.at(-1).isFictionalRun=({src})=>{try{return audacityExampleRun({src})===audacityExamplePoints;}catch{return false;}};
 add('drop-frame-slate','29.97 DF Slate Timecode','29.97 掉帧场记时间码','Convert zero-based actual frame count to SMPTE 29.97 drop-frame within one day.','实际帧序号转单日内 29.97 DF 时间码；零基。',[n('frame','Actual frame index','1800')],({frame})=>{const v=int(frame,0,2589407),r=v%17982,t=v+18*Math.floor(v/17982)+2*Math.max(0,Math.floor((r-2)/1798));return pad(Math.floor(t/108000))+':'+pad(Math.floor(t/1800)%60)+':'+pad(Math.floor(t/30)%60)+';'+pad(t%30)},'00:01:00;02');
 // Only the standalone TimeRange.1 emitted by the OTIO JSON adapter.
 function otioRange(text,label){
