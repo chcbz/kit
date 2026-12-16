@@ -207,3 +207,16 @@ test('KiBot JLCPCB vendor groups are membership only, not fitted intent',()=>{
  }
  assert.throws(()=>refs.run({bom:'designators\tintent\nR1\tLISTED',placement}),/FIT or DNP/);
 });
+
+test('Shopify variant ambiguity shows bounded physical before lines without inventing a unique match',()=>{
+ const t=tools.get('shopify-product-csv-variant-target-review');
+ const {twoOriginals:a,oneOriginal:b}=t.quickDemos;
+ assert.match(t.run(a),/DUPLICATE_BEFORE_TARGET\. Before lines: 2, 3\./);
+ assert.equal(t.reviewCsv(a),'draft_line,unique_before_line,issue_code\r\n2,,DUPLICATE_BEFORE_TARGET\r\n');
+ assert.match(t.run(b),/exact existing targets: 1; review: 0/);
+ assert(t.isFictionalRun(a)&&t.isFictionalRun(b));
+ const many={...a,before:a.before.replace('Mug','"Mug\nSample"')+'\nmug,,Color,Teal,A3'.repeat(5)};
+ assert.match(t.run(many),/Before lines: 2, 4, 5, 6, 7 \(first 5 of 7\)/);
+ assert.doesNotMatch(t.run(many)+t.reviewCsv(many),/Teal|Sample|A9/);
+ assert.equal(t.run(sample(t)),t.expected);
+});

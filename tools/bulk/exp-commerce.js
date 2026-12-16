@@ -540,6 +540,12 @@ globalThis.KitPack=(()=>{
   before:variantTargetHeader+'\nsample-board,Board,Color,Blue,Size,M,001\nsample-board,,Color,Blue,Size,L,002',
   draft:variantTargetHeader+'\nsample-board,Board,Color,Blue,Size,M,011\nsample-board,,Color,Blue,,,012\nsample-board,,Color,Black,Size,M,013\nsample-board,,Color,Blue,Size,M,014\nsample-board,,Color,Blue,Size,L,016\nsample-new,New,Color,Green,Size,L,015',
  };
+ const mugHeader='Handle,Title,Option1 name,Option1 value,SKU\n';
+ const mugOriginal=mugHeader+'mug,Mug,Color,Teal,A1',mugUpdate=mugHeader+'mug,Mug,Color,Teal,A9';
+ const variantControls={
+  twoOriginals:{before:mugOriginal+'\nmug,,Color,Teal,A2',draft:mugUpdate},
+  oneOriginal:{before:mugOriginal,draft:mugUpdate}
+ };
  const variantTargetFields=new Set(['sku','variant sku','weight value (grams)','variant grams','price','variant price','compare-at price','variant compare at price','barcode','variant barcode']);
  function variantTargetRows(key,raw){
   const label=key==='before'?'Before':'Draft';
@@ -573,7 +579,10 @@ globalThis.KitPack=(()=>{
    const group=lookup(groups,row.handle);
    if(row.signature){
     const first=group.get(row.signature);
-    group.set(row.signature,{count:(first?.count||0)+1,line:first?.line??row.line});
+    if(first){
+     first.count++;
+     if(first.lines.length<5)first.lines.push(row.line);
+    }else group.set(row.signature,{count:1,line:row.line,lines:[row.line]});
     shortest.set(row.handle,Math.min(row.width,shortest.get(row.handle)??row.width));
    }
   }
@@ -581,6 +590,7 @@ globalThis.KitPack=(()=>{
    const group=lookup(repeated,row.handle);
    group.set(row.signature,(group.get(row.signature)||0)+1);
   }
+  const conflicts=new Map();
   let linked=0,skipped=0,review=0;
   for(const row of draft){
    if(!row.check){skipped++;continue;}
@@ -590,10 +600,15 @@ globalThis.KitPack=(()=>{
     !group.size?'NO_BASELINE_OPTION_PAIRS':target?.count>1?'DUPLICATE_BEFORE_TARGET':
     !target?'OPTION_COMBINATION_NOT_SEEN_BEFORE':
     repeated.get(row.handle).get(row.signature)>1?'DUPLICATE_DRAFT_TARGET':'';
+   if(out==='DUPLICATE_BEFORE_TARGET')conflicts.set(row.line,target);
    if(out){review++;issues.push([row.line,target?.count===1?target.line:'',out]);}else linked++;
   }
   const text=[`Draft rows: ${draft.length}; exact existing targets: ${linked}; review: ${review}; no option or supported variant values supplied: ${skipped}.`,
-   ...issues.map(([line,,code])=>'Draft line '+line+': '+code+'.'),'Compares literal option names and values under the same handle; it does not validate import acceptance, price, or inventory. No CSV was imported.'].join('\n');
+   ...issues.map(([line,,code])=>{
+    const hit=conflicts.get(line);
+    const hint=hit?' Before lines: '+hit.lines.join(', ')+(hit.count>5?' (first 5 of '+hit.count+')':'')+'.':'';
+    return 'Draft line '+line+': '+code+'.'+hint;
+   }),'Compares literal option names and values under the same handle; it does not validate import acceptance, price, or inventory. No CSV was imported.'].join('\n');
   return {text,issues};
  }
  const nativeCatalogExample='Catalog Title,SKU,Handle,Fixed Price,Compare At,Published\n"Spring, CA",0001,tee,24.950,29.00,TRUE\n"Spring, CA",0002,tee,0,,TRUE\n"Spring, CA",0003,tee,,,FALSE';
@@ -2018,7 +2033,9 @@ globalThis.KitPack=(()=>{
    evidence:['https://help.shopify.com/en/manual/products/import-export/using-csv','https://community.shopify.com/t/how-do-you-update-just-the-information-in-one-column-of-your-product-data/586838'],
    fields:[['before','Before: original Shopify Product CSV',variantTargetDemo.before,'area'],['draft','Draft: Shopify Product CSV to update',variantTargetDemo.draft,'area']],
    validateCsvFile:variantTargetRows,
-   isFictionalRun:input=>Object.entries(variantTargetDemo).some(([key,value])=>overwriteNorm(input[key])===value),
+   quickDemos:variantControls,
+   isFictionalRun:input=>[variantTargetDemo,...Object.values(variantControls)].some(demo=>
+    Object.entries(demo).some(([key,value])=>overwriteNorm(input[key])===value)),
    run:input=>variantTargetCompare(input).text,
    reviewCsv:input=>['draft_line,unique_before_line,issue_code',...variantTargetCompare(input).issues.map(row=>row.join(','))].join('\r\n')+'\r\n',
    expected:'Draft rows: 6; exact existing targets: 1; review: 5; no option or supported variant values supplied: 0.\nDraft line 2: DUPLICATE_DRAFT_TARGET.\nDraft line 3: INCOMPLETE_OPTION_PAIRS.\nDraft line 4: OPTION_COMBINATION_NOT_SEEN_BEFORE.\nDraft line 5: DUPLICATE_DRAFT_TARGET.\nDraft line 7: HANDLE_NOT_SEEN_BEFORE.\nCompares literal option names and values under the same handle; it does not validate import acceptance, price, or inventory. No CSV was imported.'},
