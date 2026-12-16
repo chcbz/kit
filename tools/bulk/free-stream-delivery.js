@@ -607,6 +607,11 @@ function layoutReport(raw,file=false){
   if(rows.length>60)messages.push('Only the first 60 findings are shown.');
   return {rows,text:[summary,...messages].join('\n')};
 }
+const mappedClip='WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:05.000,MPEGTS:900000\n\n00:06.000 --> 00:08.000\nCount <00:07.000>two';
+const syncExamples={
+  fullProgramme:{reference:'900000',elapsed:'00:10.000',source:mappedClip},
+  trimmedClip:{reference:'900000',elapsed:'00:00.000',source:mappedClip}
+};
 const wrapExample={
   reference:'8589934502',elapsed:'00:10.000',
   source:'WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:0\n\n00:00.500 --> 00:01.500\nA <00:01.000>line'
@@ -651,8 +656,8 @@ globalThis.KitPack=[
    fields:[f('reference','Known MPEGTS reference (90 kHz ticks)','900000'),f('elapsed','Presentation time of that reference','00:10.000'),
     f('source','Segment WebVTT with explicit X-TIMESTAMP-MAP','WEBVTT\nX-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:900000\n\nintro\n00:00.500 --> 00:01.500 align:start\nA <00:01.000>line','area')],
    offlineInvalid:{key:'source',value:'WEBVTT'},
-   quickDemos:{wrapExample},
-   isFictionalRun({source}){return String(source).replace(/\r\n?/g,'\n').trim()===wrapExample.source;},
+   quickDemos:{wrapExample,...syncExamples},
+   isFictionalRun({source}){return [wrapExample.source,mappedClip].includes(String(source).replace(/\r\n?/g,'\n').trim());},
    validateVttFile:timedSegment,
    run:alignedWebVtt,
    expected:'WEBVTT\n\nintro\n00:00:10.500 --> 00:00:11.500 align:start\nA <00:00:11.000>line'},

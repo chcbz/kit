@@ -650,7 +650,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/hls-variant-bandwidth-aggregate/':'2026-12-15',
   'https://kit.chcbz.net/tools/hls-variant-rendition-group-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/hls-vod-target-duration-review/':'2026-12-15',
-  'https://kit.chcbz.net/tools/hls-webvtt-align-to-presentation-anchor/':'2026-12-15',
+  'https://kit.chcbz.net/tools/hls-webvtt-align-to-presentation-anchor/':'2026-12-16',
   'https://kit.chcbz.net/tools/hls-webvtt-segment-cue-coverage/':'2026-12-15',
   'https://kit.chcbz.net/tools/http-405-allow-method-header-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/http-content-location-target-readback/':'2026-12-15',

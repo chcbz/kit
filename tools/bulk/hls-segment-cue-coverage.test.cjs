@@ -92,3 +92,15 @@ test('33-bit rollover shifts inline times; malformed timestamps stop conversion'
  }
  assert.equal(align.run({...anchor,source:anchor.source.split('\n\n')[0]}),'WEBVTT');
 });
+
+test('one mapped segment, two origins: subtract LOCAL and shift inline tags only once',()=>{
+ const {fullProgramme,trimmedClip}=align.quickDemos;
+ assert.equal(fullProgramme.source,trimmedClip.source);
+ for(const [input,start] of [[fullProgramme,11],[trimmedClip,1]]){
+   assert(align.isFictionalRun({...input,source:input.source.replaceAll('\n','\r\n')+'\r\n'}));
+   const time=n=>'00:00:'+String(n).padStart(2,'0')+'.000';
+   const aligned=align.run(input);
+   assert.equal(aligned,'WEBVTT\n\n'+time(start)+' --> '+time(start+2)+'\nCount <'+time(start+1)+'>two');
+   assert.throws(()=>align.run({...input,source:aligned}),/explicit X-TIMESTAMP-MAP/);
+ }
+});
