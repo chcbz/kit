@@ -6187,7 +6187,7 @@
     "field": "start",
     "sample": "2025-03-29T09:00:00Z",
     "steps": [
-      "Enter the resolved start with seconds and a known offset, a positive whole day or week duration, and the calendar zone.",
+      "Enter the resolved start with seconds and a known offset, a duration such as P1D, P1DT1H or P2W, and the calendar zone.",
       "Compare the nominal and fixed ends; if the target clock time is skipped or repeated, stop and check the importer policy."
     ]
   },

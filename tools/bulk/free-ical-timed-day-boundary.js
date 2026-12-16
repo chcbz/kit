@@ -51,15 +51,21 @@ function isFictionalRun(input){
 const durDemo={start:'2025-03-29T09:00:00Z',duration:'P1D',zone:'Europe/Paris'};
 const durationTrials={
  parisSpring:durDemo,
+ mixedSpring:{...durDemo,duration:'P1DT1H'},
+ mixedFall:{...durDemo,duration:'P1DT1H',start:'2025-10-25T10:00:00+02:00'},
  parisFall:{...durDemo,start:'2025-10-25T10:00:00+02:00'},
  halfHour:{...durDemo,start:'2025-04-05T10:00:00+11:00',zone:'Australia/Lord_Howe'},
  repeat:{...durDemo,start:'2027-11-06T01:30:00-04:00',zone:'America/New_York'},
  gap:{...durDemo,start:'2027-03-13T02:30:00-05:00',zone:'America/New_York'}
 };
 function durationRun({start:raw,duration,zone:rawZone}){
- const start=instant(raw,'Start'),zone=clean(rawZone),m=/^P([1-9]\d{0,2})([DW])$/.exec(clean(duration));
+ const start=instant(raw,'Start'),zone=clean(rawZone);
+ // RFC 5545 section 3.3.6: weeks stand alone. A day may precede time units.
+ const m=/^P([1-9]\d{0,2})(W|D(?:T(?=\d)(?:(\d{1,4})H)?(?:(\d{1,4})M)?(?:(\d{1,4})S)?)?)$/.exec(clean(duration));
  const days=m?Number(m[1])*(m[2]==='W'?7:1):0;
- if(days<1||days>366)throw Error('Enter a positive iCalendar whole-day or whole-week duration, up to 366 days (e.g. P1D or P2W).');
+ if(days<1||days>366||(m[3]&&m[5]&&!m[4]))throw Error('Use positive days or weeks up to 366 days. Days may include time (P1DT1H, P1DT30M); use up to four digits per time unit. Include minutes between hours and seconds.');
+ const tail=((Number(m[3]||0)*60+Number(m[4]||0))*60+Number(m[5]||0))*1000;
+ const mixed=m[2].startsWith('DT');
  if(!/^(?:UTC|[A-Za-z_]+(?:\/[A-Za-z0-9_+\-]+)+)$/.test(zone))throw Error('Use UTC or a named IANA zone, such as Europe/Paris.');
  let fmt;
  try{fmt=new Intl.DateTimeFormat('en-CA',{timeZone:zone,calendar:'iso8601',numberingSystem:'latn',
@@ -76,22 +82,31 @@ function durationRun({start:raw,duration,zone:rawZone}){
  const iso=t=>new Date(t).toISOString().replace('.000Z','Z');
  const civil=t=>iso(t).replace('T',' ').replace(/Z$/,'');
  const end=t=>civil(wall(t))+' local / '+iso(t);
- const exact=start+days*dayMs;
+ const exact=start+days*dayMs+tail;
+ const finish=ms=>{
+  if(new Date(wall(ms)).getUTCFullYear()>2099)throw Error('Use local start and end dates within 2000–2099.');
+  return end(ms);
+ };
  // Exhaustively test whole-minute offsets. This includes non-hour DST shifts.
  const candidates=[];
  for(let offset=14*60;offset>=-14*60;offset--){
   const possible=target-offset*minuteMs;
   if(wall(possible)===target)candidates.push(possible);
  }
- const out=['Start: '+end(start)+'.','Nominal target local time: '+civil(target)+'.',
+ const out=mixed?['Start: '+end(start)+'.','Calendar step: '+civil(target)+' local, then add '+elapsed(tail)+' elapsed.',
+  'Fixed '+elapsed(days*dayMs+tail)+': '+finish(exact)+'.']:
+  ['Start: '+end(start)+'.','Nominal target local time: '+civil(target)+'.',
   'Fixed '+(days*24)+' elapsed hours: '+end(exact)+'.'];
  if(candidates.length===1){
-  const nominal=candidates[0],delta=(exact-nominal)/minuteMs;
-  out.push('Nominal '+clean(duration)+': '+end(nominal)+'.','Elapsed to nominal end: '+elapsed(nominal-start)+'.',
+  const nominal=candidates[0]+tail,delta=(exact-nominal)/minuteMs;
+  out.push('Nominal '+clean(duration)+': '+finish(nominal)+'.','Elapsed to nominal end: '+elapsed(nominal-start)+'.',
     delta?'Fixed end is '+Math.abs(delta)+' minutes '+(delta>0?'later':'earlier')+' than the nominal end.':'Both end instants agree.');
  }else if(!candidates.length)out.push('No matching instant for the nominal clock time in this zone; no offset selected.');
- else out.push('Ambiguous nominal clock time; no offset selected. Matching instants: '+candidates.map(iso).join(', ')+'.',
-  'Elapsed to each candidate in order: '+candidates.map(t=>elapsed(t-start)).join('; ')+'.');
+ else{
+  out.push('Ambiguous nominal clock time; no offset selected. Matching instants: '+candidates.map(iso).join(', ')+'.');
+  if(mixed)out.push('After the elapsed step, in the same order: '+candidates.map(t=>finish(t+tail)).join('; ')+'.');
+  out.push('Elapsed to each candidate in order: '+candidates.map(t=>elapsed(t+tail-start)).join('; ')+'.');
+ }
  out.push('Uses browser time-zone rules and whole-minute offsets; does not read VTIMEZONE or expand recurrences.');
  return out.join('\n');
 }

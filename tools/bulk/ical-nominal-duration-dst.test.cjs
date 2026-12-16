@@ -20,7 +20,26 @@ test('skipped and repeated local clock times do not silently pick a UTC offset',
  assert.match(t.run({zone,duration,start:'2026-10-31T01:30:00-04:00'}),/Ambiguous nominal clock time; no offset selected. Matching instants: 2026-11-01T05:30:00Z, 2026-11-01T06:30:00Z/);
 });
 test('out-of-scope duration kinds and date range are rejected',()=>{
- for(const duration of ['P0D','P367D','PT24H','P1DT1H','P1M','-P1D','P53W'])assert.throws(()=>t.run({...demo,duration}),/up to 366 days/);
+ for(const duration of ['P0D','P367D','PT24H','P1WT1H','P1DT','P1DT1H1S','P1DT1M1H','P1DT2.5H','P1M','-P1D','P53W'])assert.throws(()=>t.run({...demo,duration}),/up to 366 days/);
  assert.throws(()=>t.run({...demo,start:'1999-12-31T14:00:00Z'}),/2000–2099/);
  assert.throws(()=>t.run({...demo,zone:'Private/Unknown'}),/Unknown IANA zone in this browser/);
+});
+
+test('day then elapsed hour vs fixed 25 hours across both Paris transitions',()=>{
+ for(const [key,hour,utc] of [['mixedSpring','12','09'],['mixedFall','10','10']]){
+  const input=t.quickDemos[key],out=t.run(input);
+  assert(out.includes('Fixed 25 h 0 min: '+(key==='mixedSpring'?'2025-03-30':'2025-10-26')+' '+hour+':00:00'));
+  assert.match(out,/Nominal P1DT1H: .* 11:00:00 local/);
+  assert(out.includes('T'+utc+':00:00Z.'));
+  assert(t.isFictionalRun(input));
+ }
+});
+test('resolve calendar step before adding elapsed time, including gaps and folds',()=>{
+ const mixed=(input,duration)=>t.run({...input,duration});
+ assert.match(mixed(t.quickDemos.gap,'P1DT30M'),/No matching instant/);
+ assert.match(mixed(t.quickDemos.repeat,'P1DT1H'),/After the elapsed step.*06:30:00Z.*07:30:00Z/);
+ assert.match(mixed({...demo,start:'2025-03-29T01:30:00+01:00'},'P1DT1H0M1S'),/Nominal P1DT1H0M1S: .*03:30:01 local/);
+ assert.match(mixed(demo,'P1DT30M5S'),/10:30:05 local/);
+ assert.match(mixed(demo,'P1DT45S'),/10:00:45 local/);
+ assert.throws(()=>mixed({...demo,start:'2099-12-30T10:00:00Z'},'P1DT24H'),/2099/);
 });

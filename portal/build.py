@@ -793,7 +793,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/tools/web-manifest-launch-handler-drift-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/ical-recurrence-override-key-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/ical-recurrence-range-roundtrip-check/':'2026-12-07',
-  'https://kit.chcbz.net/tools/ical-nominal-duration-dst-readback/':'2026-12-15',
+  'https://kit.chcbz.net/tools/ical-nominal-duration-dst-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/campaign-tag-coverage/':'2026-12-07',
   'https://kit.chcbz.net/collections/media/pcm-storage-width.html':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html':'2026-12-15',
