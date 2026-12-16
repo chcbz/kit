@@ -824,6 +824,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/web-manifest-start-url-resolution/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-effective-scope-preview/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-install-id-migration/':'2026-12-16',
+  'https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-icon-png-sizes-check/':'2026-12-16',
   'https://kit.chcbz.net/tools/mail-one-click-unsubscribe-header-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/zip-local-file-data-start-readback/':'2026-12-16',

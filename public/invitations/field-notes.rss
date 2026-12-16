@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why 300 px square artwork can clip in a 512 px maskable icon</title>
+      <link>https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/</link>
+      <guid>https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/#mask-placement</guid>
+      <pubDate>Wed, 16 Dec 2026 13:28:28 GMT</pubDate>
+      <category>Web apps</category>
+      <description>Compare a logo that only needs moving with one that needs scaling. Check the four corners of a 288 px square after adding 112 px of padding.</description>
+    </item>
+    <item>
       <title>Turn four Audacity point labels into two regions without filling the gap</title>
       <link>https://kit.chcbz.net/tools/audacity-label-ranges/</link>
       <guid>https://kit.chcbz.net/tools/audacity-label-ranges/#point-pair-example</guid>

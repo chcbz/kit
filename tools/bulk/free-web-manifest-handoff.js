@@ -102,7 +102,40 @@ pack.push({
    [position,status,tokens.join(' ')].join(','))].join('\r\n')+'\r\n';
  }
 });
-add('web-manifest-maskable-artwork-bounds','Maskable icon artwork safe-zone bounds','Maskable 图标关键图形安全区','Check whether a supplied artwork rectangle is fully inside the manifest maskable safe circle. It does not inspect image pixels or assume corners contain artwork.','判断粘贴的关键图形矩形是否整体位于安全圆内，不读取像素，也不假定角落一定有图形。','icons-with-maskable-purpose','Object with width, height, left, top, right and bottom pixel coordinates',{width:100,height:100,left:20,top:20,right:80,bottom:80},x=>{const a=['width','height','left','top','right','bottom'].map(k=>x[k]);if(a.some(v=>!Number.isSafeInteger(v)||v<0||v>100000))throw Error('Use pixel integers in 0..100000.');const [w,h,l,t,r,b]=a;if(!(w&&h&&l<r&&t<b&&r<=w&&b<=h))throw Error('Use a positive artwork rectangle inside the image.');const dx=Math.max(Math.abs(2*l-w),Math.abs(2*r-w)),dy=Math.max(Math.abs(2*t-h),Math.abs(2*b-h)),radius=0.4*Math.min(w,h);return 'Safe radius: '+radius+' px. Artwork rectangle '+(25*(dx*dx+dy*dy)<=16*Math.min(w,h)**2?'fits.':'extends outside the safe circle.');},'Safe radius: 40 px. Artwork rectangle extends outside the safe circle.');
+add('web-manifest-maskable-artwork-bounds','Maskable icon artwork safe-zone bounds','Maskable 图标关键图形安全区','Check whether a supplied artwork rectangle is fully inside the manifest maskable safe circle. It does not inspect image pixels or assume corners contain artwork.','判断粘贴的关键图形矩形是否整体位于安全圆内，不读取像素，也不假定角落一定有图形。','icons-with-maskable-purpose','Object with width, height, left, top, right and bottom pixel coordinates',{width:100,height:100,left:20,top:20,right:80,bottom:80},x=>{const a=['width','height','left','top','right','bottom'].map(k=>x[k]);if(a.some(v=>!Number.isSafeInteger(v)||v<0||v>100000))throw Error('Use pixel integers in 0..100000.');const [w,h,l,t,r,b]=a;if(!(w&&h&&l<r&&t<b&&r<=w&&b<=h))throw Error('Use a positive artwork rectangle inside the image.');
+ // Work in doubled edge coordinates: the mask radius is 2/5 of the short side.
+ const side=Math.min(w,h),limit=16*side**2;
+ const fits=(x,y,right,bottom)=>{
+  const dx=Math.max(Math.abs(2*x-w),Math.abs(2*right-w));
+  const dy=Math.max(Math.abs(2*y-h),Math.abs(2*bottom-h));
+  return 25*(dx*dx+dy*dy)<=limit;
+ };
+ const intro='Safe radius: '+(2*side/5)+' px. Artwork rectangle ';
+ if(fits(l,t,r,b))return intro+'fits.';
+ const outside=intro+'extends outside the safe circle. ';
+ function centered(width,height){
+  const left=Math.floor((w-width)/2),top=Math.floor((h-height)/2);
+  if(fits(left,top,left+width,top+height))
+   return 'left '+left+', top '+top+', right '+(left+width)+', bottom '+(top+height)+'.';
+ }
+ const move=centered(r-l,b-t);
+ if(move)return outside+'Move without resizing: '+move;
+ // A square cannot have a diagonal larger than the diameter. Try integer
+ // edges nearest the center, accounting for odd image and box dimensions.
+ for(let n=Math.floor(Math.sqrt(limit/50));n>0;n--){
+  const box=centered(n,n);
+  if(box)return outside+'Moving alone cannot fit this box. Scale proportionally inside a '+n+' × '+n+' px square: '+box;
+ }
+ return outside+'No whole-pixel square fits. Use a larger canvas.';
+},'Safe radius: 40 px. Artwork rectangle extends outside the safe circle. Moving alone cannot fit this box. Scale proportionally inside a 56 × 56 px square: left 22, top 22, right 78, bottom 78.');
+const maskBox=pack.at(-1),maskDemo=(left,top,right,bottom)=>({data:JSON.stringify({width:512,height:512,left,top,right,bottom},null,2)});
+maskBox.quickDemos={maskMove:maskDemo(0,0,240,240),maskShrink:maskDemo(106,106,406,406),maskFit:maskDemo(112,112,400,400)};
+maskBox.isFictionalRun=({data})=>{
+ try{
+  const x=obj(JSON.parse(data));
+  return Object.values(maskBox.quickDemos).some(d=>Object.entries(JSON.parse(d.data)).every(([k,v])=>x[k]===v));
+ }catch{return false;}
+};
 add('web-manifest-icon-source-url-resolution','Web manifest icon source URL resolution','Web Manifest 图标源地址解析','Resolve supplied icon src values relative to the manifest. Flag sources outside this HTTP(S) readback’s scope; permissions and file availability are not tested.','按清单地址解析图标 src；提示非 HTTP(S) 或无法解析的地址，不测试权限和文件。','processing-image-resources','Object with manifest URL and icons array containing src',{manifest:'https://app.example/assets/app.webmanifest',icons:[{src:'icon.png'},{src:'/shared/logo.svg'},{}]},x=>{const m=need(x.manifest),a=arr(x.icons);if(!a.length)throw Error('Give at least one icon record.');return lines(a.map((v,i)=>{const e=obj(v),u=parsed(e.src,m);return 'Icon '+(i+1)+': '+(u?u.href:own(e,'src')?'invalid or unsupported URL':'src missing');}));},'Icon 1: https://app.example/assets/icon.png\nIcon 2: https://app.example/shared/logo.svg\nIcon 3: src missing');
 const moveFixture={before:'https://app.example/demo/site.webmanifest',after:'https://app.example/demo/config/site.webmanifest',icons:[
  {src:'icon-192.png'},{src:'icon-512.png'},{src:'icon-maskable-512.png'},{src:'/shared/logo.svg'}
