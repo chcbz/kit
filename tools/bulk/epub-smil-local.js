@@ -9,6 +9,8 @@
   const capture=el('f-capture'),run=el('tool-run');
   let source=0,operation=0,book;
   const summary=el('smil-summary'),revisit=el('smil-revisit');
+  const batch=el('smil-batch'),stop=el('smil-stop');
+  let running=false,stopping=false;
   const flagged=counts=>counts?.slice(2).some(n=>n>0);
   const failed=new Set(),checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
   summary.addEventListener('click',()=>{
@@ -25,6 +27,10 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
   function showProgress(){
+    batch.disabled=running||!book||checked.size+failed.size>=book.choices.length;
+    stop.hidden=!running;
+    stop.disabled=stopping;
+    if(running){next.disabled=revisit.disabled=summary.disabled=true;return;}
     summary.disabled=!book||(!checked.size&&!failed.size);
     const marked=[...checked].filter(([,counts])=>flagged(counts));
     revisit.disabled=!book||!marked.some(([key])=>key!==chooser.value);
@@ -42,15 +48,58 @@
   main.addEventListener('submit',event=>{
     if(event.target!==el('tool-form')||!book||!chooser.value||!capture.value||
        run.disabled||el('tool-result').hidden||!el('tool-output').value)return;
-    if(!checked.has(chooser.value)){
-      // The successful report has validated this projection. Retain counts only.
-      const {clips,checked:pairs,findings,unresolved}=JSON.parse(capture.value);
-      const count=kind=>findings.filter(row=>row[2]===kind).length;
-      checked.set(chooser.value,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved]);
-      const item=chooser.selectedOptions[0];
-      item.textContent=(flagged(checked.get(chooser.value))?'Checked · flagged · ':'Checked · ')+item.textContent;
-    }
+    record(chooser.value,capture.value);
     showProgress();
+  });
+  function record(key,value){
+    if(checked.has(key))return;
+    const {clips,checked:pairs,findings,unresolved}=JSON.parse(value);
+    const count=kind=>findings.filter(row=>row[2]===kind).length;
+    checked.set(key,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved]);
+    const item=chooser.options[Number(key)+1];
+    item.textContent=(flagged(checked.get(key))?'Checked · flagged · ':'Checked · ')+item.textContent;
+  }
+  function markFailed(key){
+    if(!key||checked.has(key)||failed.has(key))return;
+    failed.add(key);
+    const item=chooser.options[Number(key)+1];
+    item.textContent='Read error · '+item.textContent;
+  }
+  stop.addEventListener('click',()=>{stopping=true;stop.disabled=true;});
+  batch.addEventListener('click',async event=>{
+    if(!book||batch.disabled)return;
+    const token=++operation,queue=[];
+    for(let i=0;i<book.choices.length&&queue.length<10;i++){
+      if(!checked.has(String(i))&&!failed.has(String(i)))queue.push(i);
+    }
+    running=true;stopping=false;chooser.disabled=true;chooser.value='';
+    clearCapture();showProgress();
+    let attempted=0,errors=0,reported=false;
+    for(const index of queue){
+      if(stopping)break;
+      status.textContent='Checking '+(attempted+1)+' of '+queue.length+' locally…';
+      const key=String(index);
+      try{
+        const value=await book.read(index);
+        if(token!==operation)return;
+        tool.run({capture:value});
+        record(key,value);
+        // One trusted batch action, never one event per chapter or a sample run.
+        if(!reported&&event.isTrusted&&main.hasAttribute('data-ga4')&&!tool.isFictionalRun({capture:value})){
+          reported=true;
+          main.dispatchEvent(new Event('kit:real-tool-run'));
+        }
+      }catch{
+        if(token!==operation)return;
+        markFailed(key);errors++;
+      }
+      attempted++;
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(token!==operation)return;
+    }
+    running=false;chooser.disabled=false;showProgress();
+    status.textContent=(stopping&&attempted<queue.length?'Stopped. ':'Batch complete. ')+
+      (attempted-errors)+' reports added; '+errors+' read errors. Select a member and Run for clip positions.';
   });
   function move(toFlagged){
     if(!book||(toFlagged?revisit:next).disabled)return;
@@ -73,13 +122,13 @@
     run.disabled=true;next.disabled=true;revisit.disabled=true;
   }
   function clearBook(){
-    ++source;++operation;book=null;checked.clear();failed.clear();showProgress();
+    ++source;++operation;running=false;stopping=false;book=null;checked.clear();failed.clear();showProgress();
     chooser.replaceChildren();chooser.disabled=true;choiceGroup.hidden=true;
   }
   main.addEventListener('kit:example-loaded',()=>{clearBook();status.textContent='';run.disabled=false;});
   async function read(load,label){
     const token=++operation;
-    clearCapture();status.textContent='Reading '+label+' locally…';
+    clearCapture();batch.disabled=true;status.textContent='Reading '+label+' locally…';
     try{
       const value=await load();
       if(token!==operation)return;
@@ -91,11 +140,7 @@
       status.textContent='Local SMIL loaded. Select Run to review this member.';
     }catch(error){
       if(token!==operation)return;
-      if(book&&chooser.value&&!checked.has(chooser.value)&&!failed.has(chooser.value)){
-        failed.add(chooser.value);
-        const option=chooser.selectedOptions[0];
-        option.textContent='Read error · '+option.textContent;
-      }
+      if(book)markFailed(chooser.value);
       status.textContent=error.message;
       showProgress();
     }
@@ -126,7 +171,7 @@
     }catch(error){if(token===source)status.textContent=error.message;}
   });
   chooser.addEventListener('change',()=>{
-    if(!book)return;
+    if(!book||running)return;
     if(chooser.value===''){
       ++operation;clearCapture();showProgress();status.textContent='Choose one declared SMIL member.';return;
     }

@@ -16,6 +16,7 @@ if [[ ! -f public/collections/media/index.html ]]; then
 fi
 "$kit_python" ops/build-csv-import-pack.py
 node ops/build-bulk.cjs
+"$kit_python" ops/build-smil-lab.py --check
 kit_media_dir="$PWD/public/collections/media"
 if [[ -e "$kit_media_dir/fictional-back-channel-id.wav" || -e "$kit_media_dir/fictional-side-channel-id.wav" ]]; then
   node ops/build-wav-channel-id-slate.cjs "$kit_media_dir" --verify

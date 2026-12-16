@@ -16,6 +16,7 @@ def files():
     body = source[source.index("<header>"):source.index("<p>Public references:")]
     body = re.sub(r'<p class="muted"><a id="tool-example-link".*?</p>', '', body)
     body = re.sub(r'<p>Checking the package rather than a recording\?.*?</p>', '', body)
+    body = re.sub(r'<p>Using Ogg Opus narration\? <a href="/tools/ogg-opus-granule-position-readback/#opus-clip-end">[^<]*</a>[^<]*</p>', '', body)
     body = body.replace(' target="_blank"', '')
     if re.search(r'(?:href|src)="(?:/|https?:)', body) or 'analytics' in body:
         raise ValueError("Unexpected online dependency")
@@ -43,6 +44,14 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: python3 ops/build-smil-lab.py OUTPUT.zip")
     payload = list(files())
+    if sys.argv[1] == '--check':
+        names = {name for name, _ in payload}
+        html = dict(payload)['index.html'].decode()
+        for ref in re.findall(r'(?:src|href)="([^"]+)"', html):
+            if not ref.startswith('#') and ref not in names:
+                raise ValueError('Missing offline SMIL asset: ' + ref)
+        print('Offline SMIL lab: all local links and scripts packaged.')
+        sys.exit(0)
     with zipfile.ZipFile(sys.argv[1], "x") as archive:
         for name, content in payload:
             info = zipfile.ZipInfo("epub-smil-lab/" + name)
