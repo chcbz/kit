@@ -48,6 +48,14 @@
   </section>
   <h2>Narration timing</h2>
   <p id="media-overlay-clip-continuity">If the spine order is correct but adjacent narration clips sound choppy or repeat words, <a href="/tools/epub-smil-audio-clip-continuity-review/#example">review gaps and overlaps in the extracted SMIL</a>, or open the final EPUB and choose one declared SMIL. In the <a href="/tools/epub-smil-audio-clip-continuity-review/fictional-overlay-selection.epub" download>metadata-only training archive</a>, chapter A has two findings, chapter B has none, and the undeclared member is never listed. The tool compares only neighbouring clips that name the same source within a sequence. Confirm timing and intentional pauses in the target reader separately.</p>
+  <h3 id="file-clock">How do I turn audiobook timestamps into SMIL clipBegin and clipEnd?</h3>
+  <p>A seek target and a clip ending at the same instant can belong to different files. Suppose A lasts 5 seconds and B lasts 4. Your editor shows one continuous nine-second timeline. The <a href="https://www.w3.org/TR/epub-33/#sec-smil-audio-elem">SMIL audio element</a> uses offsets inside the recording named by its <code>src</code>.</p>
+  <ul>
+    <li><strong>2.5 to 5 s:</strong> use A, <code>clipBegin="2.5s"</code> and <code>clipEnd="5s"</code>. Seeking to 5 s selects B at zero. Do not copy that zero into A’s end time.</li>
+    <li><strong>5 to 9 s:</strong> use B from 0 to 4 s. Do not add the five seconds of A to either offset.</li>
+    <li><strong>4.8 to 5.3 s:</strong> the narration crosses files. The two audio portions are A from 4.8 to 5 s and B from 0 to 0.3 s. Together they still cover 500 ms. Check the text targets when splitting the narration.</li>
+  </ul>
+  <p>For each file, intersect its time span with the paragraph interval, discard empty intersections, then subtract the file start from both ends. Keep playback conveniences such as a rewind before a seek out of the export. If you only know paragraph starts, confirm the final end separately. A recording can contain an unused tail, as in the listening test below.</p>
   <h3 id="switch-test">Does narration continue after the last word of a clip?</h3>
   <p>First try <a href="/tools/epub-smil-audio-clip-continuity-review/#switch-recordings">Stop at five, a nine-second EPUB with two recordings</a>. Use authored audio rather than text-to-speech. Keep the volume low.</p>
   <ul>
