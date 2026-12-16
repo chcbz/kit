@@ -995,7 +995,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/media/vod-package-and-color-handoff.html':'2026-12-15',
   'https://kit.chcbz.net/tools/hls-webvtt-timestamp-map-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/csv-money-integer-scale-readback/':'2026-12-07',
-  'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-13',
+  'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/pandas-merge-null-key-preview/':'2026-12-15',
   'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-15',
   'https://kit.chcbz.net/tools/csv-logical-record-width-review/':'2026-12-15',
