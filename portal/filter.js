@@ -220,6 +220,31 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  // A symptom should select both the checker and its matching worked example.
  const handoffExamples=[
+  ['json-schema-tuple-tail-migration-check','zod-rest',
+   'Compare Zod tuple exports with and without a rest rule','对照 Zod 元组导出前后的剩余项规则（英文）',
+   q=>/\bzod\b/.test(q)&&/\b(?:tuple|prefixitems|additionalitems)\b|元组/.test(q)&&
+    /\b(?:json schema|rest|maxitems|prefixitems|additionalitems|2020 12)\b|剩余项|尾项|导出/.test(q)&&
+    !/\b(?:generate|generator|typescript|infer)\b|生成|推断/.test(q)],
+  ['peppol-payable-amount-readback','missing-prepayment',
+   'Check a full balance on an invoice that was already paid','核对已付款发票仍显示全额应付的原因（英文）',
+   q=>(/\bbr co 16\b/.test(q)||/\b(?:peppol|ubl)\b/.test(q)&&
+    /\b(?:prepaidamount|prepaid|prepayment|already paid|paid in full|bt 113|bt 115|payableamount)\b|预付|已付款|全额应付/.test(q))&&
+    !/\b(?:xml validator|generator|generate|send invoice)\b|生成|发送|验签/.test(q)],
+  ['postgres-sequence-setval-next-preview','sequence-state',
+   'Compare the first ID after restoring a PostgreSQL sequence','对照 PostgreSQL 恢复后的第一个序列值（英文）',
+   q=>/\b(?:pg sequences|setval|postgres(?:ql)? sequence|nextval)\b/.test(q)&&
+    /\b(?:last value null|is called|duplicate key|restore|returns null)\b|恢复|主键冲突|空值/.test(q)&&
+    !/\b(?:permissions?|grant|privileges?)\b|权限/.test(q)],
+  ['podcast-rss-pubdate-order-check','same-pubdate',
+   'Find podcast episodes that share the same UTC timestamp','检查播客中发布时间相同的单集（英文）',
+   q=>/\b(?:rss|podcast)\b|播客/.test(q)&&
+    /\b(?:same|identical|duplicate|tied) (?:pubdates?|timestamps?|release dates?|publication dates?)\b|发布时间相同|相同发布时间|发布时间重复|同一时间发布/.test(q)&&
+    !/\b(?:guid|enclosure|urls?)\b|链接/.test(q)],
+  ['json-i-json-duplicate-member-review','staged-json',
+   'Check the staged JSON file before a formatter runs','在格式化前检查暂存区 JSON 重复键（英文）',
+   q=>/\bjson\b/.test(q)&&/\b(?:pre commit|staged|git add)\b|暂存区|提交前/.test(q)&&
+    /\b(?:duplicate|repeated) (?:json )?(?:keys?|members?)\b|重复键|键名重复/.test(q)&&
+    !/\b(?:jsonl|ndjson|schema)\b/.test(q)],
   ['shopify-variant-inventory-policy-readback','sold-out-with-stock',
    'Compare Shopify Admin and storefront availability for one variant','核对 Shopify 同一变体的后台与前台可售状态（英文）',
    q=>/\bshopify\b/.test(q)&&!/\b(?:hide|badge|badges|labels?|notifications?|apps?|waitlist|theme|preorder)\b|隐藏|标签|通知|主题|预售/.test(q)&&

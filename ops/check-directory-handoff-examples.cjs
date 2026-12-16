@@ -1,10 +1,29 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const site='https://kit.chcbz.net';
-const tools=['shopify-variant-inventory-policy-readback','zip-delivery-case-collision-review','postgres-copy-csv-null-review','shot-handle-pull'].map(t=>'tools/'+t);
-const links=['sold-out-with-stock','zip-unicode-compare','spreadsheet-save','missing-handles'].map((hash,i)=>'/'+tools[i]+'/#'+hash);
-const categories=['commerce','commerce','commerce','media'];
+const tools=['shopify-variant-inventory-policy-readback','zip-delivery-case-collision-review','postgres-copy-csv-null-review','shot-handle-pull','json-schema-tuple-tail-migration-check','peppol-payable-amount-readback','postgres-sequence-setval-next-preview','podcast-rss-pubdate-order-check','json-i-json-duplicate-member-review'].map(t=>'tools/'+t);
+const links=['sold-out-with-stock','zip-unicode-compare','spreadsheet-save','missing-handles','zod-rest','missing-prepayment','sequence-state','same-pubdate','staged-json'].map((hash,i)=>'/'+tools[i]+'/#'+hash);
+const categories=['commerce','commerce','commerce','media','commerce','commerce','commerce','media','commerce'];
 const cases=[
+ ['Zod tuple JSON Schema','Zod 元组导出',4],
+ ['Zod prefixItems rest','Zod 元组剩余项',4],
+ ['Zod tuple maxItems','Zod 元组尾项',4],
+ ['BR-CO-16 error','BR-CO-16 报错',5],
+ ['Peppol prepaid amount missing','Peppol 预付款丢失',5],
+ ['UBL invoice already paid','UBL 已付款发票',5],
+ ['pg_sequences last_value NULL','pg_sequences 返回空值',6],
+ ['setval is_called false','setval 恢复 is_called',6],
+ ['PostgreSQL sequence restore duplicate key','PostgreSQL sequence 恢复主键冲突',6],
+ ['RSS same pubDate','播客发布时间相同',7],
+ ['podcast identical timestamps','播客同一时间发布',7],
+ ['podcast duplicate release dates','播客发布时间重复',7],
+ ['pre-commit duplicate JSON keys','提交前 JSON 重复键',8],
+ ['staged JSON duplicate keys','暂存区 JSON 键名重复',8],
+ ['Zod tuple TypeScript infer','Zod 元组类型推断',-1],
+ ['Peppol XML validator','Peppol 生成发票',-1],
+ ['pg_sequences permissions','pg_sequences 权限',-1],
+ ['RSS duplicate GUID','播客链接重复',-1],
+ ['JSON pre-commit formatter','JSON 提交前格式化',-1],
  ['Shopify sold out but in stock','Shopify 后台有库存前台售罄',0],
  ['Shopify availableForSale true but available false','Shopify 后台可售前台不可售',0],
  ['Shopify product.js available:false','Shopify 商品有库存却缺货',0],
