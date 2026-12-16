@@ -43,6 +43,12 @@ function epochPairsReport({pairs}){
     'An exact shift suggests an epoch mismatch; it does not prove the cause. No workbook, timestamps, durations or keys were checked.'
   ].join('\n');
 }
+function worksheetPlan({count,headers,columns}){
+  const n=whole(count,'Data records'),h=whole(headers,'Header rows',1048576n),c=whole(columns,'Columns');
+  if(!c||h===1048576n)throw Error('Provide at least one column and leave room for data rows.');
+  const capacity=1048576n-h;
+  return {n,h,c,capacity,sheets:n?(n+capacity-1n)/capacity:1n};
+}
 function whole(raw,label,max=999999999999n){
   const s=String(raw??'').trim();
   if(!/^\d{1,12}$/.test(s)||BigInt(s)>max)throw Error(label+' needs a whole number from 0 to '+max+'.');
@@ -326,12 +332,29 @@ globalThis.KitPack=[
    zhDesc:'按每张表预留的表头行计算至少需要的工作表数，单独检查列上限。不打开或分拆工作簿。',
    evidence:[limits],
    fields:[f('count','Data records, excluding repeated headers','1048576'),f('headers','Header rows on every worksheet','1'),f('columns','Columns in the export','25')],
-   run({count,headers,columns}){
-     const n=whole(count,'Data records'),h=whole(headers,'Header rows',1048576n),c=whole(columns,'Columns');
-     if(!c||h===1048576n)throw Error('Provide at least one column and leave room for data rows.');
-     const capacity=1048576n-h;
+   quickDemos:{
+     lastColumn:{count:'1048576',headers:'1',columns:'16384'},
+     oneOver:{count:'1048576',headers:'1',columns:'16385'}
+   },
+   isFictionalRun(input){
+     return Object.values(this.quickDemos).some(example=>Object.keys(example).every(k=>input[k]===example[k]));
+   },
+   reviewCsv(input){
+     const {n,h,c,capacity,sheets}=worksheetPlan(input);
+     const lines=['status,first_sheet,last_sheet,first_source_record,last_source_record,headers_per_sheet,data_rows_per_sheet,columns'];
+     if(c>16384n)lines.push(['column_overflow','','','','',h,'',c].join(','));
+     else if(!n)lines.push(['empty',1,1,'','',h,0,c].join(','));
+     else{
+       const add=(first,last,size)=>lines.push(['plan',first,last,(first-1n)*capacity+1n,(last-1n)*capacity+size,h,size,c].join(','));
+       if(sheets>10000n)add(1n,sheets-1n,capacity);
+       else for(let i=1n;i<sheets;i++)add(i,i,capacity);
+       add(sheets,sheets,(n-1n)%capacity+1n);
+     }
+     return lines.join('\r\n')+'\r\n';
+   },
+   run(input){
+     const {n,c,capacity,sheets}=worksheetPlan(input);
      if(c>16384n)return 'Column overflow: '+(c-16384n)+' beyond 16,384. Splitting only by rows will not fit.';
-     const sheets=n?(n+capacity-1n)/capacity:1n;
      return 'Data row capacity per worksheet: '+capacity+'.\nWorksheets needed: '+sheets+'.\nData rows on the last worksheet: '+(n?(n-1n)%capacity+1n:0n)+'.';
    },
    expected:'Data row capacity per worksheet: 1048575.\nWorksheets needed: 2.\nData rows on the last worksheet: 1.'},
