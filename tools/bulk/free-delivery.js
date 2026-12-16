@@ -329,6 +329,22 @@ function serialGuidRows(value,label){
   }
   return {count:lines.length,excluded,groups,usable,issues:issues.sort((a,b)=>a[0]-b[0]).map(([item,msg])=>label+' item '+item+': '+msg)};
 }
+// Only trace a GUID when each snapshot assigns it to one usable key.
+function guidMoves(before,after,position){
+  const owners=entries=>{
+    const map=new Map();
+    for(const [key,entry] of entries)
+      map.set(entry.guid,map.has(entry.guid)?null:{key,at:entry[position]});
+    return map;
+  };
+  const a=owners(before),b=owners(after),notes=[],unit=position==='row'?'line':'item';
+  for(const [guid,old] of a){
+    const next=b.get(guid);
+    if(old&&next&&old.key!==next.key)
+      notes.push('Before '+unit+' '+old.at+' / after '+unit+' '+next.at+': same GUID, different episode key. Check numbering or reassignment.');
+  }
+  return notes;
+}
 function compareSerialGuids(before,after){
   const a=serialGuidRows(before,'Before'),b=serialGuidRows(after,'After');
   need(guidExample('before',before)===guidExample('after',after),'Use both fictional RSS files together, or replace the fictional side with a real export.');
@@ -342,7 +358,7 @@ function compareSerialGuids(before,after){
   }
   for(const [key,entry] of b.usable)if(!a.usable.has(key))unpaired.push('After item '+entry.item+(a.groups.has(key)?': counterpart cannot be matched safely.':': no usable numbered counterpart found in the before snapshot.'));
   return ['RSS items: '+a.count+' before / '+b.count+' after; bonus/trailer skipped: '+a.excluded+' before / '+b.excluded+' after.',
-    'Unchanged matched GUIDs: '+same+'. Changed matched GUIDs: '+hits.length+'.',...hits,...a.issues,...b.issues,...unpaired,
+    'Unchanged matched GUIDs: '+same+'. Changed matched GUIDs: '+hits.length+'.',...hits,...a.issues,...b.issues,...unpaired,...guidMoves(a.usable,b.usable,'item'),
     'Provisional matches assume both exports use unchanged numbering for the same show. Unpaired items do not prove an episode was removed or added.'].join('\n');
 }
 function windowBox(value,label){
@@ -618,6 +634,10 @@ globalThis.KitPack=[
     fields:[field('before','Before migration: episode_key TAB guid',guidTSV.before,'area'),
       field('after','After migration: same episode keys and decoded GUIDs',guidTSV.after,'area')],
     normalizeExample:(side,value)=>guidExample(side,value)?guidTSV[side]:value,
+    isFictionalRun({before,after}){
+      const demo=text=>/^episode_key\tguid\nE[12]\ttag:[ab]\nE[12]\ttag:[ab]$/.test(String(text).trim().replace(/\r\n?/g,'\n'));
+      return demo(before)&&demo(after);
+    },
     run({before,after}){
       if(isGuidSnapshot(before)||isGuidSnapshot(after))return compareSerialGuids(before,after);
       const a=rows(before,'Before'),b=rows(after,'After'),out=[...a.out,...b.out];
@@ -629,7 +649,7 @@ globalThis.KitPack=[
         else same++;
       }
       for(const [key,current] of b.found)if(!a.found.has(key))out.push('After line '+current.row+': new episode key, no previous GUID to compare.');
-      return ['Unchanged matched GUIDs: '+same+'.',...out].join('\n');
+      return ['Unchanged matched GUIDs: '+same+'.',...out,...guidMoves(a.found,b.found,'row')].join('\n');
     },
     expected:'Unchanged matched GUIDs: 1.\nBefore line 3 / after line 2: GUID changed.\nBefore line 4: episode key is absent after migration.\nAfter line 4: new episode key, no previous GUID to compare.'},
   {id:'openexr-display-data-window-check',title:'OpenEXR display and data window check',zh:'OpenEXR 显示及数据窗口交接',

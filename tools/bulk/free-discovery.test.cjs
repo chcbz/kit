@@ -4319,3 +4319,21 @@ test('COPY DEFAULT troubleshooting example isolates the missing fourth default',
   assert.equal(run(id,{record:record.replace(/__DEFAULT__$/,'ordinary')}),first+'regular input value.');
   assert.equal(run(id,{record:record.replace(/__DEFAULT__$/,'"__DEFAULT__"')}),first+'literal DEFAULT marker (quoted).');
 });
+
+test('podcast GUID changes of ownership use positions only and ignore ambiguous identities',()=>{
+ const id='podcast-feed-guid-continuity',header='episode_key\tguid\n';
+ const before=header+'one\tsecret-X\n\ntwo\tsecret-Y';
+ const swap=run(id,{before,after:header+'one\tsecret-Y\ntwo\tsecret-X'});
+ assert.match(swap,/Before line 2 \/ after line 3: same GUID, different episode key/);
+ assert.match(swap,/Before line 4 \/ after line 2: same GUID/);
+ assert.doesNotMatch(swap,/secret-/);
+ for(const pair of [[before,header+'one\tsecret-X\nnew\tsecret-X'],[header+'x\tsecret-X\ny\tsecret-X',before]])
+  assert.doesNotMatch(run(id,{before:pair[0],after:pair[1]}),/same GUID/);
+ const rss=(...rows)=>'kit-serial-guid-v1\n'+rows.map(x=>JSON.stringify(x)).join('\n');
+ const old=rss(['skip','bonus'],['1:1','private']);
+ const moved=run(id,{before:old,after:rss(['2:3','private'])});
+ assert.match(moved,/Before item 2 \/ after item 1: same GUID/);
+ assert.doesNotMatch(moved,/private/);
+ for(const after of [rss(['1:1','private']),rss(['2:3','private'],['skip','private']),rss(['2:3','private'],['2:3','other'])])
+  assert.doesNotMatch(run(id,{before:old,after}),/same GUID/);
+});
