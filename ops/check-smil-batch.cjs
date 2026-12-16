@@ -27,6 +27,17 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   await p.context().setOffline(true);
   await p.evaluate(()=>{window.runs=0;document.addEventListener('kit:real-tool-run',()=>window.runs++,true)});
   const file='#epub-smil-continuity-file',batch='#smil-batch',status='#epub-smil-continuity-status';
+  // Keep long guides below the controls. Test both shipped examples after
+  // moving their buttons outside the form, including the sample exclusion.
+  const positions=await p.evaluate(()=>['#epub-smil-continuity-file','#tool-run','#smil-examples']
+    .map(key=>document.querySelector(key).getBoundingClientRect().top));
+  assert.ok(positions[0]<positions[1]&&positions[1]<positions[2]);
+  assert.ok(positions[0]<2*720,'File chooser is more than two screens down');
+  for(const [key,expected] of [['smilContinuousControl',/findings: 0/],['smilUnverified',/unsupported boundaries: 1; findings: 0/]]){
+    await p.click('[data-kit-demo="'+key+'"]');
+    assert.match(await p.inputValue('#tool-output'),expected);
+  }
+  assert.equal(await p.evaluate(()=>window.runs),0);
   const open=async data=>{await p.setInputFiles(file,data);await p.waitForSelector(batch+':enabled')};
   const custom={name:'book.epub',mimeType:'application/epub+zip',buffer};
   const done=()=>p.locator(status).filter({hasText:'Batch complete'}).waitFor();
