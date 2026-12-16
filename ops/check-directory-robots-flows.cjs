@@ -1,9 +1,20 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const site='https://kit.chcbz.net';
-const tools=['google-robots-txt-fetch-status-check','robots-txt-user-agent-group-check','googlebot-robots-path-match'].map(id=>'tools/'+id);
+const tools=['google-robots-txt-fetch-status-check','robots-txt-user-agent-group-check','googlebot-robots-path-match','wcag-text-contrast-size-threshold'].map(id=>'tools/'+id);
 const category=tools.map(()=>'commerce');
 const cases=[
+ ['GPTBot appears twice in robots.txt','GPTBot 在 robots.txt 出现两次',1],
+ ['robots.txt repeated user agents','robots.txt 重复爬虫',1],
+ ['robots.txt conflicting Allow Disallow','robots.txt 规则冲突',1],
+ ['robots.txt same pattern different groups','robots.txt 同一规则不同分组',1],
+ ['Bingbot multiple groups','Bingbot 重复分组',1],
+ ['OKLCH contrast checker','OKLCH 对比度检查',3],
+ ['WCAG AA oklch font size','OKLCH 字号 WCAG AA',3],
+ ['OKLCH text contrast dark theme','暗色主题 OKLCH 文字对比度',3],
+ ['GPTBot IP verification','GPTBot IP 验证',-1],
+ ['OKLCH palette generator','OKLCH 调色板生成器',-1],
+ ['OKLCH to hex converter','OKLCH 转换 HEX',-1],
  ['robots.txt returning HTML','robots.txt 返回 HTML',0],
  ['robots.txt text/html','robots.txt 变成 HTML',0],
  ['robots.txt content type','robots.txt 的 Content-Type',0],

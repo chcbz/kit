@@ -302,6 +302,13 @@
       (/\b(?:absolute|mixed|relative) (?:cell )?references?\b|混合引用|绝对引用|相对引用/.test(q)||
        /\b(?:copy|copying|copied|fill down)\b|复制|下拉/.test(q)&&/\b(?:ref|references?|lock (?:row|column)|dollar sign)\b|引用|锁定行|锁定列|美元符号/.test(q)))
     return 'tools/excel-mixed-reference-copy-readback';
+   if(/\boklch\b/.test(q)&&/\b(?:contrast|wcag|aa)\b|对比度/.test(q)&&
+      !/\b(?:alpha|transparent|opacity|gradient|aaa|converter|convert|palette)\b|透明|渐变|转换|调色/.test(q))
+    return 'tools/wcag-text-contrast-size-threshold';
+   if(/\b(?:robots txt|gptbot|googlebot|bingbot)\b/.test(q)&&
+      /\b(?:repeated user agents?|duplicate user agents?|same (?:pattern|user agent)|conflicting (?:allow|rules)|appears twice|merge groups|multiple groups)\b|重复(?:爬虫|分组|规则)|同一(?:爬虫|规则)|规则冲突|出现两次/.test(q)&&
+      !/\b(?:generate|generator|ip|live|online|fetch|status|[45]\d\d|html)\b|生成|在线|实时|抓取失败|状态码/.test(q))
+    return 'tools/robots-txt-user-agent-group-check';
    // Distinguish fetching robots.txt, selecting agents and matching a path.
    if(/\b(?:robots txt|googlebot)\b/.test(q)&&!/\b(?:generate|generator|online|live|verify ip|ip verification|crawl delay settings|bingbot|gptbot)\b|生成|在线|实时|抓取延迟设置|验证身份/.test(q)){
     if(/\brobots txt\b/.test(q)&&/\b(?:[2345]\d\d|[45]xx|http status|status code|fetch(?:ing)? (?:failed|error|failure)|network error|timeout|(?:returns?|returning|serves?|serving|instead of) (?:the |an? )?html|text html|content type|html fallback)\b|抓取失败|网络错误|状态码|超时|(?:返回|变成)\s*html/.test(q))
