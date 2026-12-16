@@ -16,3 +16,19 @@ test('sub-centimetre and sub-centesimal negatives retain their sign and field',(
 test('invalid measurements do not produce a verdict',()=>{
   for(const [edits,error] of [[{roll:'0'},/roll: enter a positive dimension/],[{wrap:'-1'},/wrap: enter a decimal/],[{roll:'500.0000001'},/up to six decimal places/],[{bore:'10000001'},/dimensions must be within/]])assert.throws(()=>run(edits),error);
 });
+
+test('minimum tube dimensions double the pads and radial wrap independently',()=>{
+ const {thickPads,exactPads}=tube.quickDemos;
+ assert.equal(tube.reviewCsv(thickPads).split('\r\n').slice(1).join('|'),
+   'length,300,11,322,320,-2,short|diameter,40,2,44,50,6,positive|');
+ assert.match(tube.reviewCsv(exactPads),/length,300,10,320,320,0,zero_clearance/);
+ assert.match(tube.run(thickPads),/does not fit$/);
+ assert.match(tube.run(exactPads),/Geometry: fits$/);
+ assert.ok(tube.isFictionalRun(exactPads));
+ assert.ok(!tube.isFictionalRun({...exactPads,wrap:'2.1'}));
+});
+test('do not round away a one-millionth shortfall or export invalid measurements',()=>{
+ const sample={...tube.quickDemos.thickPads,bore:'43.999999'};
+ assert.match(tube.reviewCsv(sample),/44,43.999999,-0.000001,short/);
+ assert.throws(()=>tube.reviewCsv({...sample,roll:'=300'}));
+});

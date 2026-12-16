@@ -131,6 +131,15 @@
     const fraction=String(tenthsOfMicros%10000000n).padStart(7,'0').replace(/0+$/,'');
     return String(tenthsOfMicros/10000000n)+(fraction?'.'+fraction:'');
   }
+  function tubeDimensions(x){
+    const axis=(tube,roll,padding)=>{
+      const inside=sheetMicros(x,tube,true),bare=sheetMicros(x,roll,true),layer=sheetMicros(x,padding);
+      const required=bare+2n*layer,clearance=inside-required;
+      return {clearance,values:[bare,layer,required,inside,clearance].map(formatMillionths).concat(
+        clearance<0n?'short':clearance===0n?'zero_clearance':'positive')};
+    };
+    return [axis('depth','roll','pad'),axis('bore','dia','wrap')];
+  }
   function galleryRowPlan(x){
     const raw=String(x.widths??'').trim();
     const parts=raw.includes(',')?raw.split(',').map(v=>v.trim()):raw.split(/\s+/);
@@ -352,8 +361,7 @@
       },'Clear gap: 200 mm\nLeft edges from wall start: 100, 600, 1200 mm'),
     entry('poster-tube-clearance','Poster tube clearance check','卷画邮筒净空','Check measured rolled length and diameter against usable tube depth and inside diameter, allowing end pads and wrap thickness. Geometry only, not transit protection.','用卷品实测外径和长度、护垫和包绕厚度，检查邮筒内部两个方向的余量；不保证防损。',
       [num('roll','Roll length along tube (mm)',500),num('dia','Measured roll diameter (mm)',55),num('depth','Clear tube depth, caps fitted (mm)',540),num('bore','Tube inside diameter (mm)',65),num('pad','Padding at each end (mm)',12),num('wrap','Radial wrapping thickness (mm)',3)],x=>{
-        const axial=sheetMicros(x,'depth',true)-sheetMicros(x,'roll',true)-2n*sheetMicros(x,'pad');
-        const diametral=sheetMicros(x,'bore',true)-sheetMicros(x,'dia',true)-2n*sheetMicros(x,'wrap');
+        const [{clearance:axial},{clearance:diametral}]=tubeDimensions(x);
         return 'Axial clearance: '+formatMillionths(axial)+' mm\nDiametral clearance: '+formatMillionths(diametral)+' mm\nGeometry: '+(axial>=0n&&diametral>=0n?'fits':'does not fit');
       },'Axial clearance: 16 mm\nDiametral clearance: 4 mm\nGeometry: fits'),
     entry('duplex-card-back-map','Duplex card back registration map','双面卡片背面版位对照','Enter the front press-sheet grid of card IDs, one row per line, plus the physical flip axis. Returns matching back positions viewed from the back; not printer-driver or artwork rotation instructions.','输入正面卡片编号矩阵和纸张实际翻转方向，给出从背面观察时每个版位对应的编号；不替代打印驱动设置，也不旋转图文。',
@@ -590,6 +598,15 @@
        return 'Step: '+fmt(360/views,3)+'°\nViews: '+angles.map(v=>fmt(v,2)+'°').join(', ')+'\nOne loop: '+fmt(views/fps,3)+' s';
       },'Step: 45°\nViews: 0°, 45°, 90°, 135°, 180°, 225°, 270°, 315°\nOne loop: 0.667 s')
   ];
+  const tube=KitPack.find(x=>x.id==='poster-tube-clearance');
+  const rollSample={roll:'300',dia:'40',depth:'320',bore:'50',wrap:'2'};
+  tube.quickDemos={thickPads:{...rollSample,pad:'11'},exactPads:{...rollSample,pad:'10'}};
+  tube.isFictionalRun=x=>Object.values(tube.quickDemos).some(sample=>
+    Object.keys(sample).every(k=>String(x[k]??'').trim()===sample[k]));
+  tube.reviewCsv=x=>[
+    'axis,bare_roll_mm,added_each_side_mm,minimum_inside_mm,actual_inside_mm,clearance_mm,fit',
+    ...tubeDimensions(x).map(({values},i)=>[i?'diameter':'length',...values].join(','))
+  ].join('\r\n')+'\r\n';
   const cutSheet=KitPack.find(x=>x.id==='rectangular-sheet-imposition');
   cutSheet.plan=sheetPlan;
   cutSheet.quickDemos={hundredPieces:{pieces:'100'}};
