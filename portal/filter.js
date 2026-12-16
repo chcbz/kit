@@ -220,6 +220,34 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  function taskPath(q){
   if(q.length<=200){
+   // Route handoff questions by their specific task, not the format alone.
+   if(/\bbagit\b/.test(q)&&!/\b(?:generate|create|rehash|calculate hashes)\b|生成|计算哈希/.test(q)){
+    if(/\b(?:tagmanifest|tag manifest|tag files?)\b|标签(?:文件|清单)/.test(q))
+     return 'tools/bagit-custom-tag-coverage';
+    if(/\bpayload oxum\b|载荷(?:文件数|字节数)/.test(q))
+     return 'tools/bagit-payload-oxum-readback';
+    if(/\b(?:payload manifest|manifest sha(?:256|512) txt)\b|载荷清单/.test(q))
+     return 'tools/bagit-payload-manifest-inventory-review';
+   }
+   if(/\b(?:gpkg|geopackage)\b/.test(q)&&/\b(?:wkb|envelope)\b|包围盒/.test(q)&&
+      /\b(?:start|offset|blob|length|size|bytes?|header)\b|起点|字节|偏移|长度/.test(q))
+    return 'tools/geopackage-binary-header-wkb-offset';
+   if(/\b(?:podcast|rss)\b|播客/.test(q)&&/\b(?:pubdate|episodes?)\b|单集|发布时间/.test(q)&&
+      /\b(?:newest first|oldest first|order|out of sequence)\b|顺序|排序/.test(q))
+    return 'tools/podcast-rss-pubdate-order-check';
+   if(!/\b(?:vtodo|exdate|count)\b|待办|例外日期/.test(q)&&
+      (/\b(?:rrule|dtstart)\b/.test(q)&&/\buntil\b/.test(q)||/日历.*重复规则结束时间/.test(q)))
+    return 'tools/ical-rrule-until-kind-review';
+   if(/\brobots txt\b/.test(q)&&!/\b(?:http|status|fetch|generator|generate)\b|生成|状态码/.test(q)&&
+      /\b(?:user agent groups?|which group|shared (?:allow|disallow)|multiple user agents)\b|哪组规则|爬虫共用/.test(q))
+    return 'tools/robots-txt-user-agent-group-check';
+   if(/\bpostgres(?:ql)?\b/.test(q)&&/\b(?:copy|csv)\b/.test(q)&&!/\b(?:header|copy to)\b|表头|导出/.test(q)){
+    if(/\bdefault (?:marker|value|token)\b|默认值标记/.test(q))
+     return 'tools/postgres-copy-csv-default-marker-review';
+    if(/\bforce (?:not )?null\b|强制非空/.test(q)||
+       (/\b(?:empty|quoted|unquoted)\b|空字符串|引号/.test(q)&&/\bnull\b|空值/.test(q)))
+     return 'tools/postgres-copy-csv-null-review';
+   }
    if(/\b(?:adr|audacity)\b/.test(q)&&
       !/\b(?:architecture|decision|generate|generator|wav|mp3|synthesize|sound effect)\b|生成音频|生成提示音|架构/.test(q)&&
       (/\b(?:three|3) beeps?\b|三声提示/.test(q)||
