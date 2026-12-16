@@ -24,12 +24,24 @@ function parsePointer(text,allowMissingFinal=false){
     throw Error('Expected a basic v1 pointer: version, lower-case SHA-256 oid, and size, in that order. Legacy and extension pointers are outside scope.');
   return {hash:oid.slice(11),bytes:size(declared.slice(5))};
 }
+const variants=new Map([
+  ['artifact: CRLF pointer','CRLF line endings'],
+  ['artifact: Hawser pointer','the legacy Hawser version URL'],
+  ['artifact: Hawser CRLF pointer','the legacy Hawser version URL and CRLF line endings']
+]);
 async function readArtifact(file){
   const initial=new TextDecoder('utf-8',{ignoreBOM:true}).decode(await file.slice(0,1024).arrayBuffer());
   if(/^\uFEFF?version https:\/\/(?:git-lfs|hawser)\.github\.com\/spec\//.test(initial)){
     try{
       if(file.size>=1024)throw Error('Beyond pointer byte limit.');
-      parsePointer(initial);
+      const legacy=initial.startsWith('version https://hawser.github.com/spec/v1\n')||
+        initial.startsWith('version https://hawser.github.com/spec/v1\r\n');
+      const crlf=initial.includes('\r\n');
+      // Diagnose only a complete three-line pointer. Never normalize the asset for hashing.
+      const normalized=initial.replace(/\r\n/g,'\n');
+      parsePointer(legacy?header+normalized.slice(normalized.indexOf('\n')):normalized);
+      if(legacy)return crlf?'artifact: Hawser CRLF pointer':'artifact: Hawser pointer';
+      if(crlf)return 'artifact: CRLF pointer';
       return initial===pointer?samplePointer:basic;
     }catch{return unparsed;}
   }
@@ -61,6 +73,7 @@ globalThis.KitPack=[{
     const e=String(expected??'').replace(/\r\n/g,'\n');
     const o=String(observed??'').trim().replace(/\r\n/g,'\n');
     if(o===basic||o===samplePointer)return 'The selected file is a basic Git LFS v1 pointer, not the materialized asset. Check the packaging step and verify the replacement asset separately.';
+    if(variants.has(o))return 'The selected file looks like pointer text with '+variants.get(o)+', not a supported canonical basic v1 pointer. Retrieve the materialized asset and compare its size and SHA-256 before shipping.';
     if(o===unparsed)return 'The selected file starts with an LFS version header, but is not a supported canonical basic v1 pointer. Inspect its raw bytes; do not treat it as a verified asset.';
     const lines=/^size ([0-9]+)(?:\nsha256 ([a-fA-F0-9]{64}))?$/.exec(o);
     if(!lines)throw Error('Open a release file or paste size N and, on the next line, sha256 HASH.');

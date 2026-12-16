@@ -975,7 +975,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/music-usage-cue-sheet/':'2026-12-14',
   'https://kit.chcbz.net/tools/png-chunk-type-property-bits/':'2026-12-14',
   'https://kit.chcbz.net/tools/image-alt-backlog/':'2026-12-14',
-  'https://kit.chcbz.net/tools/git-lfs-release-artifact-readback/':'2026-12-14',
+  'https://kit.chcbz.net/tools/git-lfs-release-artifact-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/bagit-payload-oxum-readback/':'2026-12-14',
   'https://kit.chcbz.net/tools/json-pointer-exact-value-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/csv-import-receipt-key-tieout/':'2026-12-16',

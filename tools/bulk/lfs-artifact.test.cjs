@@ -36,3 +36,13 @@ test('oversize asset consumes only a prefix and requests independent SHA-256',as
     arrayBuffer(){throw Error('Never read the whole oversize asset.');}};
   assert.equal(await tool.readLfsArtifact(large),'size 33554433');
 });
+
+test('diagnose historical version and CRLF separately only for otherwise complete pointers',async()=>{
+  const legacy=expected.replace('git-lfs.github.com','hawser.github.com');
+  const report=async raw=>tool.run({observed:await tool.readLfsArtifact(new Blob([raw]))});
+  assert.match(await report(legacy),/legacy Hawser version URL, not/);
+  assert.match(await report(expected.replaceAll('\n','\r\n')),/with CRLF line endings, not/);
+  assert.match(await report(legacy.replaceAll('\n','\r\n')),/Hawser version URL and CRLF/);
+  for(const raw of [legacy.trimEnd(),legacy+'extra\n',legacy.replace('size 32','size 03'),legacy.replace('sha256','sha1')])
+    assert.doesNotMatch(await report(raw),/Hawser|CRLF|SHA-256 match/);
+});
