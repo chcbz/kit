@@ -521,6 +521,10 @@
       (id === 'purchase-uom-net-receipt-review' && ['#purchase-uom-input','#purchase-uom-file','#purchase-uom-exercise','#f-rows'].includes(location.hash)) ||
       (id === 'ifc-revision-globalid-inventory-review' && location.hash === '#ifc-before-file') ||
       (id === 'epub-spine-manifest-reference-review' && location.hash === '#opf-spine-input') ||
+      (id === 'pcm-payload-size' && location.hash === '#short-clips') ||
+      (id === 'month-end-receipt-reply-control' && location.hash === '#bank-debit') ||
+      (id === 'csv-negative-apostrophe-roundtrip-review' && location.hash === '#decimal-comma') ||
+      (id === 'excel-mixed-reference-copy-readback' && location.hash === '#last-row') ||
       (id === 'receipt-close-export-scope-check' && location.hash === '#regional-date-example') ||
       (id === 'stripe-balance-transaction-fee-tieout' && ['#dispute-balance-example','#zero-fee-details'].includes(location.hash)) ||
       (id === 'ustar-path-field-split-review' && location.hash === '#equal-byte-paths') ||
