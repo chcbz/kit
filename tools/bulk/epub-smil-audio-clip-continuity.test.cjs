@@ -121,3 +121,14 @@ test('Stop at five checks the internal boundary, not the file switch',()=>{
  assert(tool.isFictionalRun(input));
  assert(!tool.isFictionalRun({capture:capture(rows)}));
 });
+
+test('no par is distinct from positions with no audio and from a single timed clip',()=>{
+ for(const [rows,code] of [[[],'no_par'],[[null,null],'no_direct_audio']]){
+   const input={capture:capture(rows)};
+   assert.match(tool.run(input),/No audio boundaries to compare/);
+   assert.equal(tool.reviewCsv(input),'prior_par,current_par,issue\r\n,,'+code+'\r\n');
+ }
+ const single={capture:capture([['x.mp3','0s','1s',false]])};
+ assert.doesNotMatch(tool.run(single),/No audio boundaries/);
+ assert.equal(tool.reviewCsv(single),'prior_par,current_par,issue\r\n');
+});

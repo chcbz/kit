@@ -10,7 +10,7 @@ const xml='<smil xmlns="http://www.w3.org/ns/SMIL" version="3.0"><body><seq>'+
 const names=Array.from({length:12},(_,i)=>'private-'+i+'.smil');
 const opf='<package xmlns="http://www.idpf.org/2007/opf" version="3.0"><manifest>'+
  names.map((name,i)=>'<item id="s'+i+'" href="'+name+'" media-type="application/smil+xml"/>').join('')+'</manifest><spine/></package>';
-const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['EPUB/'+x,i===2?'<broken>':xml,8])});
+const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['EPUB/'+x,i===2?'<broken>':i===3?xml.replace(/<par>.*<\/par>/,''):i===4?xml.replace(/<audio [^>]+>/g,''):xml,8])});
 (async()=>{
  const b=await chromium.launch({executablePath:process.argv[3],args:['--disable-gpu','--js-flags=--jitless']});
  try{
@@ -42,10 +42,17 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   const rows=fs.readFileSync(await dl.path(),'utf8').trim().split('\r\n');
   assert.equal(rows.length,13);assert(!rows.join('').includes('private'));
   assert.equal(rows[3],'3,read_error,,,,,,');assert.equal(rows[11],'11,unchecked,,,,,,');
+  assert.equal(rows[4],'4,no_par,0,0,0,0,0,0');
+  assert.equal(rows[5],'5,no_direct_audio,0,0,0,0,0,0');
+  assert.match(await p.innerText('#smil-progress'),/Flagged: 2 of 9/);
   assert.equal(rows[10],'10,checked,2,1,0,0,0,0');
   await p.click(batch);await done();assert(await p.isDisabled(batch));
   assert.match(await p.innerText('#smil-progress'),/^11 of 12.*Read errors: 1/);
   assert.equal(await p.evaluate(()=>window.runs),offline?0:2);
+  for(const message of ['No SMIL par elements','No direct SMIL audio child']){
+    await p.click('#smil-revisit');await p.click('#tool-run');
+    assert.ok((await p.inputValue('#tool-output')).includes(message));
+  }
   await open(custom);
   await p.evaluate(()=>{document.querySelector('#smil-batch').click();document.querySelector('#smil-stop').click()});
   await p.locator(status).filter({hasText:'Stopped.'}).waitFor();

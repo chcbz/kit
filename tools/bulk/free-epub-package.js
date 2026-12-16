@@ -1210,7 +1210,7 @@ async function readSmilContinuity(file){
  const body=elementChildren(root,'body',smilNs);
  if(body.length!==1)throw Error('Expected one top-level SMIL body.');
  const pars=Array.from(body[0].getElementsByTagNameNS(smilNs,'par'));
- if(!pars.length||pars.length>1600)throw Error('Use a document with 1–1,600 SMIL par positions.');
+ if(pars.length>1600)throw Error('Use a document with at most 1,600 SMIL par positions.');
  const projected=pars.map((par,i)=>{
    const audio=elementChildren(par,'audio',smilNs);
    if(audio.length>1)throw Error('Par '+(i+1)+': more than one direct SMIL audio child is outside this check.');
@@ -1249,7 +1249,7 @@ async function selectSmilMembers(file,canceled){
 const smilDemoGap=smilDemo(smilExampleRows),smilDemoControl=smilDemo(smilControlRows),smilDemoUnverified=smilDemo(smilUnverifiedRows);
 function smilCapture(raw){
  let c;try{c=JSON.parse(raw);}catch{}
- if(!c||![c.positions,c.clips,c.checked,c.unresolved].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1600)||c.positions<1||c.clips>c.positions||
+ if(!c||![c.positions,c.clips,c.checked,c.unresolved].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1600)||c.clips>c.positions||
     c.checked+c.unresolved>Math.max(0,c.clips-1)||!Array.isArray(c.findings)||c.findings.length>c.positions*2||
     (c.unresolved||Object.hasOwn(c,'pending'))&&(!Array.isArray(c.pending)||c.pending.length!==c.unresolved||
       !c.pending.every((n,i,a)=>Number.isSafeInteger(n)&&n>=2&&n<=c.positions&&(i===0||n>a[i-1])))||
@@ -1261,6 +1261,11 @@ function smilCapture(raw){
 }
 function smilTimingReport({capture}){
  const x=smilCapture(capture);
+ if(!x.clips)return [
+   'SMIL par positions: '+x.positions+'; audio clips: 0.',
+   x.positions?'No direct SMIL audio child was found in any par. Check whether narration was intended.':'No SMIL par elements in the body. Check whether this section was meant to have an overlay.',
+   'No audio boundaries to compare. This is not a playback pass or a validation verdict.'
+ ].join('\n');
  const seconds=delta=>{const a=delta<0n?-delta:delta;return String(a/1000000000n)+(a%1000000000n?'.'+String(a%1000000000n).padStart(9,'0').replace(/0+$/,''):'');};
  return ['SMIL par positions: '+x.positions+'; audio clips: '+x.clips+'.',
   'Adjacent same-source pairs compared: '+x.checked+'; omitted or unsupported boundaries: '+x.unresolved+'; findings: '+x.findings.length+'.',
@@ -1282,6 +1287,7 @@ globalThis.KitPack=[
    run:smilTimingReport,
    reviewCsv({capture}){
      const x=smilCapture(capture),rows=x.findings.map(([a,b,k])=>[a,b,k]);
+     if(!x.clips)rows.push(['','',x.positions?'no_direct_audio':'no_par']);
      for(const right of x.pending??[])rows.push([right-1,right,'unverified_boundary']);
      rows.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
      return ['prior_par,current_par,issue',...rows.map(([a,b,k])=>[a||'',b,k].join(','))].join('\r\n')+'\r\n';
