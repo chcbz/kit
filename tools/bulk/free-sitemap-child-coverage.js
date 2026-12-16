@@ -105,7 +105,7 @@ globalThis.KitPack=[{
  clearExamplePeersWhen(key,value){return key==='captured'&&this.normalizeExample(key,value)!==sample.captured;},
  preserveEditedExamplePeers:true,
  examplePeerNotice:'The untouched fictional approval list was cleared. Add your own list to check for missing pages.',
- quickDemos:{fixed:{...sample,captured:sample.captured.replace('post-2\thttps://example.com/b','post-2\thttps://example.com/c')}},
+ quickDemos:{mixed:sample,fixed:{...sample,captured:sample.captured.replace('post-2\thttps://example.com/b','post-2\thttps://example.com/c')}},
  isFictionalRun({captured}){
   const urls=lines(captured,'Captured locs').map(([row])=>row.split('\t')[1]?.trim()).join('\n');
   const demo=sample.captured.split('\n').map(row=>row.split('\t')[1]).join('\n');
