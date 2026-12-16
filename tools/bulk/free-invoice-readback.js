@@ -66,6 +66,11 @@ const roundingNames={
   absolute_adjustments_above_limit:'absolute rounding total exceeds the limit',
   export_total_mismatch:'exported total differs even after all listed adjustments'
 };
+const prepaidExamples={
+ omittedPaid:{gross:'120.00',prepaid:'',rounding:'',found:'120.00',recorded:'120.00'},
+ includedPaid:{gross:'120.00',prepaid:'120.00',rounding:'',found:'0.00',recorded:'120.00'},
+ partialPaid:{gross:'120.00',prepaid:'25.00',rounding:'-0.02',found:'94.98',recorded:'30.00'}
+};
 globalThis.KitPack=[
   {id:'export-rounding-adjustment-guard',title:'Export rounding adjustment guard',zh:'导出补差舍入金额复核',
    desc:'Check whether rounding rows are hiding a difference between the exported total and ordinary line amounts. Use one currency, signed decimals and an explicit maximum. The checker does not change the export or determine accounting policy.',
@@ -101,9 +106,20 @@ globalThis.KitPack=[
    zhDesc:'按 BR-CO-16 对照含税总额减预付加舍入差额。所有金额须已使用同一发票币种且最多两位小数；不处理 XML、换汇或付款。',
    evidence:[base+'BR-CO-16/'],
    fields:[field('gross','BT-112 Invoice total with VAT','118.40'),field('prepaid','BT-113 Prepaid amount (blank = 0)','10'),
-     field('rounding','BT-114 Rounding adjustment (blank = 0)','-0.05'),field('found','BT-115 Exported payable','108.40')],
-   run({gross,prepaid,rounding,found}){
-     return review('payable',money(gross,'Total with VAT')-money(prepaid,'Prepaid',true)+money(rounding,'Rounding',true),money(found,'Exported payable'));
+     field('rounding','BT-114 Rounding adjustment (blank = 0)','-0.05'),field('found','BT-115 Exported payable','108.40'),
+     field('recorded','Independent amount already paid at invoice issue (optional; blank skips comparison)','')],
+   quickDemos:prepaidExamples,
+   isFictionalRun(input){return Object.values(prepaidExamples).some(example=>Object.keys(example).every(key=>input[key]===example[key]));},
+   run({gross,prepaid,rounding,found,recorded}){
+     const total=money(gross,'Total with VAT'),paid=money(prepaid,'Prepaid',true),
+       adjust=money(rounding,'Rounding',true),due=money(found,'Exported payable');
+     const report=review('payable',total-paid+adjust,due);
+     if(!String(recorded??'').trim())return report;
+     const ledger=money(recorded,'Independent paid amount');
+     return report+'\nBT-113 minus independent paid amount: '+fmt(paid-ledger)+
+       (paid===ledger?' (matches).':' (differs).')+
+       '\n'+review('payable using independent amount',total-ledger+adjust,due)+
+       '\nComparison only. Check the invoice date, currency and payment allocation before changing either record.';
    },
    expected:'Expected payable: 108.35.\nReadback minus expected: +0.05.'},
   {id:'peppol-tax-exclusive-total-readback',title:'Peppol tax-exclusive invoice total readback',zh:'Peppol 未税发票总额核对',
