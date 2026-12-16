@@ -3,7 +3,8 @@
 const pg='https://www.postgresql.org/docs/current/', sq='https://www.sqlite.org/fileformat.html';
 const f=(key,label,value,type='text')=>[key,label,value,type];
 const cycleCase=(cycle,called)=>({value:'9',called,increment:'4',min:'2',max:'10',cycle});
-const cycleCases={wrap:cycleCase('yes','true'),stop:cycleCase('no','true'),uncalled:cycleCase('yes','false')};
+const restoredSequence={value:'42',called:'false',increment:'1',min:'1',max:'100',cycle:'no',edge:'42'};
+const cycleCases={restoredSequence,advanced:{...restoredSequence,called:'true'},gap:{...restoredSequence,called:'true',value:'40'},wrap:cycleCase('yes','true'),stop:cycleCase('no','true'),uncalled:cycleCase('yes','false')};
 const bigWal='377f0683002de2180000100000000000123456782345678928393d4ff2578c91';
 const walTrials={walBad:{header:bigWal.slice(0,-1)+'0'},walGood:{header:bigWal}};
 const fireflyRef='https://github.com/JacobYZ/actual-to-firefly/blob/2cc0c90d98204f753ce8c5387d7edb6e7010f7e0/src/actual_to_firefly/migrator.py#L758-L795';
@@ -380,17 +381,36 @@ globalThis.KitPack=[
    zhDesc:'用 is_called、增量、上下限和 CYCLE 计算 setval 后第一次 nextval。不考虑缓存值或并发，不改序列或生成 SQL。',
    evidence:[pg+'functions-sequence.html',pg+'sql-createsequence.html'],
    fields:[f('value','setval value','500'),f('called','is_called (true or false)','true'),f('increment','INCREMENT BY','10'),
-     f('min','MINVALUE','1'),f('max','MAXVALUE','505'),f('cycle','CYCLE (yes or no)','no')],
+     f('min','MINVALUE','1'),f('max','MAXVALUE','505'),f('cycle','CYCLE (yes or no)','no'),
+     f('edge','Existing ID boundary (optional): MAX(id) for positive steps, MIN(id) for negative steps','')],
    quickDemos:cycleCases,
-   isFictionalRun(input){return Object.values(cycleCases).some(x=>Object.keys(x).every(k=>input[k]===x[k]));},
-   run({value,called,increment,min,max,cycle}){
+   isFictionalRun(input){return Object.values(cycleCases).some(x=>(input.edge??'')===(x.edge??'')&&Object.keys(x).every(k=>input[k]===x[k]));},
+   run({value,called,increment,min,max,cycle,edge}){
      const v=i64(value,'Set value'),step=i64(increment,'Increment'),lo=i64(min,'Minimum'),hi=i64(max,'Maximum');
      if(lo>=hi||v<lo||v>hi||step===0n)throw Error('Expected valid bounds, an in-range set value and a nonzero increment.');
      if(!['true','false'].includes(called)||!['yes','no'].includes(cycle))throw Error('Enter true or false for is_called and yes or no for CYCLE.');
-     if(called==='false')return 'First nextval: '+v+' (is_called is false).';
-     const n=v+step;
-     if(n>=lo&&n<=hi)return 'First nextval: '+n+'.';
-     return cycle==='yes'?'First nextval: '+(step>0n?lo:hi)+' (cycle wrap).':'First nextval would fail: the sequence bound is reached and CYCLE is off.';
+     const boundary=String(edge??'').trim()?i64(edge,'Existing ID boundary'):null;
+     const preview=used=>{
+       const n=used?v+step:v;
+       const wrap=n<lo||n>hi;
+       if(wrap&&cycle==='no')return 'would fail: the sequence bound is reached and CYCLE is off.';
+       const candidate=wrap?(step>0n?lo:hi):n;
+       const state=!used?' (is_called is false)':wrap?' (cycle wrap)':'';
+       let note='';
+       if(boundary!==null){
+         const name=step>0n?'MAX(id)':'MIN(id)';
+         if(candidate===boundary)note=' Matches '+name+': this ID already exists.';
+         else if(step>0n?candidate>boundary:candidate<boundary)
+           note=' Beyond '+name+': this ID is absent from the supplied snapshot.';
+         else note=' '+name+' alone cannot tell whether this ID exists. Check this ID directly.';
+       }
+       return String(candidate)+state+'.'+note;
+     };
+     const first=preview(called==='true');
+     const result='First nextval'+(first.startsWith('would fail')?' ':': ')+first;
+     if(boundary===null)return result;
+     return result+'\nAlternative with is_called = '+(called==='true'?'false':'true')+': '+preview(called!=='true')+
+       '\nAssumes the supplied boundary is exact for a nonempty table. One call only; no live table or concurrent writes checked.';
    },expected:'First nextval would fail: the sequence bound is reached and CYCLE is off.'},
   {id:'postgres-varchar-character-fit-review',title:'PostgreSQL varchar character fit review',zh:'PostgreSQL varchar 字符数适配核对',
    desc:'Compare one UTF-8 string with varchar(n) for a direct assignment and an explicit cast. Counts Unicode code points, not bytes or user-perceived graphemes. Does not check other constraints or assign data.',
