@@ -50,6 +50,16 @@
         <p id="bwf-time-reference">If the handoff is Broadcast WAV, <a href="/tools/bwf-bext-time-reference-handoff/#bwf-clock-example">check the original and delivered <code>bext</code> sample clocks</a>. One hour is 172,800,000 samples at 48 kHz but 158,760,000 at 44.1 kHz. The old count can survive a conversion while shifting the declared start by over five minutes. After checking the headers, confirm placement in the recipient’s actual editor. This check does not read iXML or XMP.</p>
         <p>Check the final file size before a strict upload limit. This calculation does not inspect files or estimate compressed formats. For a subsecond clip, <a href="/tools/pcm-payload-size/#worked-example">try the 44.1 kHz half-frame example</a> to see how the estimate rounds to whole frames.</p>
       </section>
+      <section id="clip-rounding">
+        <h2>Two 5 ms clips vs one 10 ms WAV: where do the extra 46 bytes come from?</h2>
+        <p>Try these silent, 16-bit mono files at 44,100 Hz. Each has a minimal 44-byte header. Other WAV headers can be longer.</p>
+        <ul>
+          <li><a href="/tools/pcm-payload-size/silent-221.wav" download>221-frame WAV</a>: 442 bytes of audio plus 44 bytes = 486 bytes. Two copies occupy 972 bytes of file content.</li>
+          <li><a href="/tools/pcm-payload-size/silent-441.wav" download>441-frame WAV</a>: 882 bytes of audio plus 44 bytes = 926 bytes.</li>
+        </ul>
+        <p>Each nominal 5 ms clip rounds from 220.5 to 221 frames. Two independent estimates add one frame (2 bytes) and a second header (44 bytes). Splitting 441 actual frames without adding or dropping samples would instead give 220 and 221 frames. Only the extra header remains in that case.</p>
+        <p><a href="/tools/pcm-payload-size/#short-clips">Compare clip counts in the PCM calculator</a>. Try 48,000 Hz instead: each 5 ms clip is exactly 240 frames, so the payload difference disappears.</p>
+      </section>
       <section id="channel-id-slate">
         <h2>Check which speaker actually plays each tone</h2>
         <p>Download the <a href="fictional-back-channel-id.wav" download>back-surround slate (1.73 MB)</a> and the <a href="fictional-side-channel-id.wav" download>side-surround slate (1.73 MB)</a>. Both are three-second, six-channel, 48 kHz PCM WAVs. The audio samples match exactly; only the declared speaker mask changes.</p>

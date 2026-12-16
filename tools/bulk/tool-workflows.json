@@ -1779,8 +1779,8 @@
     "field": "dur",
     "sample": "10",
     "steps": [
-      "Use the recording settings and planned elapsed duration for one take, including every channel that will be stored.",
-      "Before allocating space, add container overhead and any additional takes or backups separately, then compare the total with available storage."
+      "Enter the duration of one clip and all stored channels. Use a count above one for equal-length clips.",
+      "Add headers, metadata and backups separately before budgeting disk space."
     ]
   },
   "png-plte-entry-capacity-review": {

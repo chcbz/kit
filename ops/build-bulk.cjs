@@ -898,6 +898,7 @@ function page(t,theme,category,bundle,runner){
     'mp4-box-header-size-readback':['MP4 box size checker: does a UUID or mdat box fit the file?','Calculate remaining bytes from file size and box offset. Check 32-bit and extended MP4 box sizes, UUID user types, payload length and missing bytes.'],
     'pdf-extracted-snippet-spacing-review':['PDF text extraction checker: missing text or extra spaces?','Compare paired snippets by page without uploading a PDF. Distinguish empty output from whitespace, locate zero-width spaces and soft hyphens, and export issue codes.'],
     'bank-csv-monthly-date-shift-review':['Bank CSV date order: find swapped months even when totals match','Compare DD/MM and MM/DD monthly totals locally. Spot months with equal counts and amounts but different transactions, then trace the outgoing CSV lines.'],
+    'pcm-payload-size':['PCM file size calculator: separate clips vs one take','Estimate uncompressed audio bytes from sample rate, channels, container bits and seconds. Compare rounding per clip with one continuous take, excluding headers.'],
     'month-end-receipt-reply-control':['Does the receipt worksheet match the bank debit?','Check supported and open amounts by payment, then compare the original debit with an independent bank CSV. Download line numbers and issue codes only.'],
     'csv-negative-apostrophe-roundtrip-review':['CSV export added an apostrophe to negative amounts?','Compare two exports by row key. Find new apostrophes on negative numbers and see whether the digits or spelling also changed. Supports decimal commas.'],
     'excel-mixed-reference-copy-readback':['Excel formula copy checker: $ locks and #REF!','See how one Excel reference changes when you copy a formula. Compare relative, mixed and absolute references and spot moves outside the worksheet.'],
@@ -2009,7 +2010,7 @@ print(len(ids))</code></pre>
   }:bleed?{w:100,h:150,left:2,right:5,top:4,bottom:3}:drift?{
     src:driftDemo,
     old:'1000,9000',now:'1000,9400',checkpoint:'5000,5200,25'
-  }:booklet?{pages:16,sheet:0}:chapters?{src:'0:00 Opening\n0:01.250 Demo',end:'0:03'}:audacity?{src:audacityDemo}:adr?{start:'00:01:00,250'}:pcm?{rate:'44100',ch:'2',bits:'24',dur:'0.175'}:
+  }:booklet?{pages:16,sheet:0}:chapters?{src:'0:00 Opening\n0:01.250 Demo',end:'0:03'}:audacity?{src:audacityDemo}:adr?{start:'00:01:00,250'}:pcm?{rate:'44100',ch:'2',bits:'24',dur:'0.175',clips:'1'}:
     t.id==='linear-barcode-quiet-zone-proof'?{...Object.fromEntries(t.fields.map(([key,,value])=>[key,value])),uncertainty:'0.02'}:
     t.id==='bagit-custom-tag-coverage'?t.rawSample:{};
   const exampleFragment=!adr&&!quote&&!pcm&&!aspectExamples&&!t.normalizedHeaderExample&&!t.trimDeclarationExample&&t.fields.every(([key])=>Object.hasOwn(guideExample,key))?'worked-example':'example';
@@ -3198,6 +3199,7 @@ ${t.id==='edition-number-slips'?'<section><h2>Does a different print size restar
 ${t.id==='delivery-serial-audit'?'<p>Preparing an approved range of art prints? <a href="/tools/edition-number-slips/">Print consecutive edition slips on A4 or US Letter</a>. This does not allocate or reserve serials.</p>':''}
 ${t.id==='print-lot-defect-tally'?'<p>For a numbered fine-art run, <a href="/tools/edition-number-slips/">prepare slips for the accepted copies</a> only after checking your edition register.</p>':''}
 ${t.id==='weighted-mat-borders'?'<p>Cutting the frame too? <a href="/tools/moulding-stock-cutlist/">Plan moulding from measured long-point rail lengths</a>, not the mat opening.</p>':''}
+${pcm?'<section id="short-clips"><h2>Why can two 5 ms clips use more bytes than one 10 ms take?</h2><p>At 44.1 kHz, 5 ms is 220.5 frames. Rounding up twice gives 442 frames. Rounding once for 10 ms gives 441. At 16-bit mono that is 884 versus 882 bytes before headers.</p><button type="button" data-kit-demo="shortTakes" disabled>Compare two 5 ms clips</button><p>This models separately rounded durations, not splitting an existing recording. <a href="/collections/media/pcm-storage-width.html#clip-rounding">Download the tiny WAV examples and check the full file sizes</a>.</p></section>':''}
 ${t.id==='month-end-receipt-reply-control'?'<section id="bank-debit"><h2>Why can a balanced worksheet still disagree with the bank?</h2><p>Row 3 has $0 supported and $10 open. That adds up to the $10 on the worksheet. An independent bank export shows $11 for the same payment, so the worksheet passes its own arithmetic check but the debit differs.</p><button type="button" data-kit-demo="differentDebit" disabled>Try the $11 bank row</button> <button type="button" data-kit-demo="sameDebit" disabled>Compare a $10 bank row</button><p>Both examples are fictional. Expand the optional bank input to compare them. For real files, verify the row mapping, account, cutoff and currency. Investigate differences rather than editing the bank export to make it balance. A match does not verify receipts or approve posting.</p></section>':''}
 ${t.id==='csv-negative-apostrophe-roundtrip-review'?'<section id="decimal-comma"><h2>Did the CSV export change more than the apostrophe?</h2><p>In this semicolon export the original amount is <code>-5,20</code>. Compare <code>&#39;-5,21</code> with <code>&#39;-5,20</code>. Both have a new leading apostrophe, but only the first changes the last digit.</p><button type="button" data-kit-demo="changedDigits" disabled>Try changed digits</button> <button type="button" data-kit-demo="sameDigits" disabled>Compare prefix only</button><p>Check the saved files against the source before removing a prefix. A spelling difference is not always a change in value. This comparison does not reconcile totals or determine which export is correct.</p></section>':''}
 ${t.id==='excel-mixed-reference-copy-readback'?'<section id="last-row"><h2>Why does copying an Excel formula give #REF!?</h2><p>One possible cause is a reference moving off the sheet. Copy a formula from B2 to B3: the formula moves down one row, so C1048576 would point to row 1,048,577. Excel stops at 1,048,576.</p><button type="button" data-kit-demo="lastRow" disabled>Try C1048576</button> <button type="button" data-kit-demo="fixedRow" disabled>Compare C$1048576</button><p>In C$1048576 the dollar sign fixes the row. In $C1048576 it fixes only the column, so this downward copy still fails. Choose the lock that points to the intended data, not just one that avoids an error.</p></section>':''}
@@ -4328,6 +4330,18 @@ for(const [file,count,theme,category,zhCategory] of configs){
         artifacts.set(base+'fictional-span-'+length+'.flac',clip);
       }
       artifacts.set(base+'flac-seek-local-v1.js',fs.readFileSync(path.join(ROOT,'tools/bulk/local-image-readback.js')));
+    }
+    if(t.id==='pcm-payload-size'){
+      // Silent mono fixtures: two bytes per frame, no optional RIFF chunks.
+      for(const frames of [221,441]){
+        const wav=Buffer.alloc(44+2*frames);
+        wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);
+        wav.writeUInt32LE(16,16);wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);
+        wav.writeUInt32LE(44100,24);wav.writeUInt32LE(88200,28);
+        wav.writeUInt16LE(2,32);wav.writeUInt16LE(16,34);
+        wav.write('data',36);wav.writeUInt32LE(2*frames,40);
+        artifacts.set('tools/'+t.id+'/silent-'+frames+'.wav',wav);
+      }
     }
     if(t.id==='wav-riff-data-extent-review'||t.id==='wav-pcm-header-consistency'){
       const base='tools/'+t.id+'/';

@@ -554,7 +554,7 @@ list.at(-1).normalizeExample=(key,value)=>{
   return String(BigInt(match[1]||0))+(fraction?'.'+fraction:'');
  }catch{return value;}
 };
-add('pcm-payload-size','PCM Recording Payload','PCM 录音容量','Calculate uncompressed PCM payload bytes from sample rate, channels, byte-aligned depth and seconds; excludes headers.','按采样率、声道、整字节位深与时长计算 PCM 字节，不含文件头。',[n('rate','Sample rate (Hz)','48000'),n('ch','Channels','2'),n('bits','Container bits per sample','24'),n('dur','Seconds','10')],({rate,ch,bits,dur})=>{
+add('pcm-payload-size','PCM Recording Payload','PCM 录音容量','Calculate uncompressed PCM payload bytes from sample rate, channels, byte-aligned depth and seconds; excludes headers.','按采样率、声道、整字节位深与时长计算 PCM 字节，不含文件头。',[n('rate','Sample rate (Hz)','48000'),n('ch','Channels','2'),n('bits','Container bits per sample','24'),n('dur','Seconds per clip','10'),n('clips','Equal clips (optional, defaults to 1)','1')],({rate,ch,bits,dur,clips})=>{
   const b=int(bits,8,64);if(b%8)bad('Use byte-aligned depth');
   const value=String(dur??'').trim(),m=/^\+?(\d*)(?:\.(\d*))?$/.exec(value);
   if(!m||!(m[1]||m[2])||value.length>40)bad('Seconds: enter a decimal duration from 0 to 86400.');
@@ -564,8 +564,21 @@ add('pcm-payload-size','PCM Recording Payload','PCM 录音容量','Calculate unc
   if(seconds>86400n*scale)bad('Seconds: enter a decimal duration from 0 to 86400.');
   const product=BigInt(int(rate,1,768000))*seconds;
   const frames=(2n*product+scale)/(2n*scale);
-  return frames*BigInt(int(ch,1,256)*(b/8))+' bytes PCM payload';
+  const stride=BigInt(int(ch,1,256)*(b/8));
+  const raw=String(clips??'').trim()||'1';
+  if(!/^\d{1,7}$/.test(raw)||+raw<1||+raw>1000000)bad('Clips: use a whole number from 1 to 1000000.');
+  const count=BigInt(raw);
+  if(count===1n)return frames*stride+' bytes PCM payload';
+  const separate=frames*count,continuous=(2n*product*count+scale)/(2n*scale);
+  return ['Each clip: '+frames+' frames, '+frames*stride+' bytes',
+    count+' separate clips: '+separate+' frames, '+separate*stride+' bytes',
+    'One continuous take: '+continuous+' frames, '+continuous*stride+' bytes',
+    'Separate minus continuous: '+(separate-continuous)*stride+' bytes',
+    'PCM only; headers excluded.'].join('\n');
 },'2880000 bytes PCM payload');
+const shortTakes={rate:'44100',ch:'1',bits:'16',dur:'0.005',clips:'2'};
+list.at(-1).quickDemos={shortTakes};
+list.at(-1).isFictionalRun=input=>Object.entries(shortTakes).every(([k,v])=>Number(input[k])===Number(v));
 add('loudness-gain-cap','Loudness Gain With Peak Cap','响度增益与峰值余量','Estimate constant gain using measured integrated LUFS and true peak; no limiting or audio analysis.','基于已测 LUFS 与真峰值估算常量增益，不分析音频或执行限幅。',[n('l','Measured LUFS','-21'),n('t','Target LUFS','-16'),n('p','Measured dBTP','-3'),n('c','Peak ceiling dBTP','-1')],({l,t,p,c})=>{
   const fixed=(raw,label)=>{
     const s=req(raw,label+' is required.');
