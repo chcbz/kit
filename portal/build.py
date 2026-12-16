@@ -609,6 +609,7 @@ if manifest.exists() and not args.directories_only:
  root[:]=sorted(root,key=lambda n:(n.findtext(tag('loc')) or '').startswith('https://kit.chcbz.net/tools/'))
  # Editorial dates only; a catalog rebuild is not a content update.
  editorial_updates={
+  'https://kit.chcbz.net/tools/stripe-balance-transaction-fee-tieout/':'2026-12-16',
   'https://kit.chcbz.net/tools/mbtiles-zoom-coverage-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/wholesale-tier-order/':'2026-12-16',
   'https://kit.chcbz.net/tools/xml10-character-codepoint-review/':'2026-12-16',

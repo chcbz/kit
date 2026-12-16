@@ -519,7 +519,7 @@
       (id === 'ifc-revision-globalid-inventory-review' && location.hash === '#ifc-before-file') ||
       (id === 'epub-spine-manifest-reference-review' && location.hash === '#opf-spine-input') ||
       (id === 'receipt-close-export-scope-check' && location.hash === '#regional-date-example') ||
-      (id === 'stripe-balance-transaction-fee-tieout' && location.hash === '#dispute-balance-example') ||
+      (id === 'stripe-balance-transaction-fee-tieout' && ['#dispute-balance-example','#zero-fee-details'].includes(location.hash)) ||
       (id === 'ustar-path-field-split-review' && location.hash === '#equal-byte-paths') ||
       (id === 'web-manifest-icon-png-sizes-check' && ['#manifest-sizes-local','#manifest-sizes-file','#manifest-icon-png-file'].includes(location.hash)) ||
       (id === 'docx-template-variable-run-split-review' && location.hash === '#variable-run-example') ||

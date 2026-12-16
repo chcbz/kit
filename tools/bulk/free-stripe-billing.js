@@ -8,6 +8,9 @@ const demoBalance=(id,amount,fee,net,fees)=>({id:'txn_KitDemo'+id,object:'balanc
   ...(fees===undefined?{}:{fee_details:fees.map(amount=>({amount,currency:'usd'}))})});
 const balanceExample=JSON.stringify([demoBalance('A',10000,320,9680,[290,30]),demoBalance('B',-10000,-290,-9710,[-290]),
   demoBalance('C',10000,320,9680,[290]),demoBalance('D',10000,320,9700)],null,2);
+const zeroFee=demoBalance('ZeroFee',700,0,700,[]);
+const zeroFeeEmpty=JSON.stringify(zeroFee,null,2);
+const zeroFeeNull=JSON.stringify({...zeroFee,fee_details:null},null,2);
 const disputeBalanceRows=[
   {...demoBalance('DisputeDebit',-6500,1500,-8000,[1500]),reporting_category:'dispute'},
   {...demoBalance('DisputeReversal',6500,0,6500,[]),reporting_category:'dispute_reversal'}
@@ -388,10 +391,10 @@ globalThis.KitPack=[
    fields:[field('data','Saved balance transaction object, array or list response JSON',balanceExample,'area')],
    acceptsJsonArray:true,validateJsonFile:(_key,value)=>{balanceBatch(value);},
    normalizeExample:balanceExampleSignature,
-   quickDemos:{disputeBalanceControl:{data:disputeBalanceControl},disputeBalanceMismatch:{data:disputeBalanceMismatch}},
+   quickDemos:{zeroFeeNull:{data:zeroFeeNull},zeroFeeEmpty:{data:zeroFeeEmpty},disputeBalanceControl:{data:disputeBalanceControl},disputeBalanceMismatch:{data:disputeBalanceMismatch}},
    isFictionalRun({data}){
      const signature=balanceExampleSignature('data',data);
-     return [disputeBalanceControl,disputeBalanceMismatch].some(sample=>signature===balanceExampleSignature('data',sample));
+     return [zeroFeeNull,zeroFeeEmpty,disputeBalanceControl,disputeBalanceMismatch].some(sample=>signature===balanceExampleSignature('data',sample));
    },
    run:balanceSummary,
    reviewCsv:({data})=>['record_position,check,status,issue',...balanceReview(data).issues.map(r=>[r.pos,r.side,r.state,r.code].join(','))].join('\r\n')+'\r\n',
