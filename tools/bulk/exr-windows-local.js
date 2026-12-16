@@ -1,4 +1,6 @@
 'use strict';
+// DisplayWindow reference cases: ../../docs/exr-coverage.md
+// Try the same checks locally: https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace
 (()=>{
   const limit=1024*1024;
   function windows(bytes){
@@ -143,8 +145,16 @@
         }
       }
       rows=loaded;
-      if(files.length>1){
-        const report=compare(rows);
+      const report=compare(rows);
+      const single=rows.length===1;
+      position.hidden=single;
+      for(const label of position.labels)label.hidden=single;
+      el('exr-csv').hidden=single;
+      if(single){
+        coverageCsv=report.coverageCsv;
+        const [shared,missing,extra]=coverage(rows[0]);
+        el('exr-summary').textContent='Shared pixels: '+shared+'. Display outside data: '+missing+'. Data outside display: '+extra+'.';
+      }else{
         csv=report.csv;coverageCsv=report.coverageCsv;
         el('exr-summary').textContent=report.summary;
         report.flags.forEach((row,i)=>{
@@ -154,8 +164,8 @@
           const opt=new Option((i+1)+' · '+note+' · '+files[i].name,String(i));
           opt.disabled=!rows[i];position.add(opt);
         });
-        group.hidden=false;
       }
+      group.hidden=false;
       inspect(0);
     }catch(e){if(ticket===revision)status.textContent=e.message;}
     finally{if(ticket===revision)run.disabled=false;}

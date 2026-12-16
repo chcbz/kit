@@ -1,4 +1,6 @@
 'use strict';
+// DisplayWindow reference cases: ../../docs/exr-coverage.md
+// Try the same checks locally: https://kit.chcbz.net/tools/openexr-display-data-window-check/#exr-trace
 const test=require('node:test'),assert=require('node:assert/strict'),windows=require('./exr-windows-local.js');
 require('./free-delivery.js');
 const tool=globalThis.KitPack.find(t=>t.id.startsWith('openexr-'));
