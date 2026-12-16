@@ -130,6 +130,11 @@ function defaultReview(playlist){
       return {rows,text:out.join('\n')||'No duplicate names, duplicate defaults, matching AUTOSELECT profiles or explicit default/autoselect conflicts in '+count+' rendition tags.'};
 }
 
+const cueExamples={
+  beforeWrap:{map:'X-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:45000',cue:'00:00.000 --> 00:01.250'},
+  acrossWrap:{map:'X-TIMESTAMP-MAP=LOCAL:00:00.000,MPEGTS:8589889592',cue:'00:00.000 --> 00:01.250'},
+  beforeLocal:{map:'X-TIMESTAMP-MAP=MPEGTS:45000,LOCAL:00:01.000',cue:'00:00.000 --> 00:01.250'}
+};
 globalThis.KitPack=[
   {id:'hls-variant-rendition-group-check',title:'HLS variant audio and subtitle group reference check',zh:'HLS 变体音轨与字幕分组引用核对',
     desc:'Open or paste one HLS multivariant playlist. Find missing or wrong-type rendition group references on EXT-X-STREAM-INF lines, and inconsistent CLOSED-CAPTIONS=NONE. No URL requests or playback tests.',
@@ -173,16 +178,35 @@ globalThis.KitPack=[
     desc:'Translate one local subtitle cue time using an HLS X-TIMESTAMP-MAP anchor. Reports the mapped 90 kHz timestamp modulo 2³³; it cannot infer the wrap epoch or synchronization from media.',
     zhDesc:'按 HLS 的 X-TIMESTAMP-MAP 将单个字幕时刻转为 90 kHz 时间戳（模 2³³）。不推断回卷周期，也不检查媒体同步。',
     evidence:[rfc+'#section-3.5'],
-    fields:[field('map','X-TIMESTAMP-MAP line','X-TIMESTAMP-MAP=LOCAL:00:00:01.000,MPEGTS:900000'),field('cue','Cue start time in the same WebVTT segment','00:00:02.250')],
+    quickDemos:cueExamples,
+    isFictionalRun({map,cue}){return Object.values(cueExamples).some(ex=>ex.map===map&&ex.cue===cue);},
+    fields:[field('map','X-TIMESTAMP-MAP line','X-TIMESTAMP-MAP=LOCAL:00:00:01.000,MPEGTS:900000'),field('cue','Cue start or timing line from the same WebVTT segment','00:00:02.250')],
     run({map,cue}){
       const raw=String(map??'').trim();
       const m=/^X-TIMESTAMP-MAP=(?:LOCAL:([^,]+),MPEGTS:(\d+)|MPEGTS:(\d+),LOCAL:([^,]+))$/.exec(raw);
       requireThat(m,'Use one X-TIMESTAMP-MAP line with LOCAL and MPEGTS values.');
       const base=whole(m[2]||m[3],'MPEGTS anchor',modulus-1n);
-      const delta=clock(String(cue??'').trim())-clock(m[1]||m[4]);
+      const line=String(cue??'').trim();
+      const interval=/^(\S+)[ \t]+-->[ \t]+(\S+)(?:[ \t]+[^\r\n]*)?$/.exec(line);
+      requireThat(!line.includes('-->')||(interval&&line.indexOf('-->')===line.lastIndexOf('-->')),'Paste one cue timing line with spaces around -->.');
+      const start=clock(interval?interval[1]:line);
+      const delta=start-clock(m[1]||m[4]);
       const exact=base+delta*90n;
       const mapped=(exact%modulus+modulus)%modulus;
       const wraps=(exact-mapped)/modulus;
+      if(interval){
+        const duration=clock(interval[2])-start;
+        requireThat(duration>0n,'Cue end must be later than cue start on the local clock.');
+        const end=exact+duration*90n;
+        const endValue=(end%modulus+modulus)%modulus;
+        const crossed=(end-endValue)/modulus-wraps;
+        return 'Mapped MPEGTS start: '+mapped+' ticks. End: '+endValue+' ticks.'+
+          '\nLocal duration: '+duration+' ms ('+duration*90n+' ticks at 90 kHz).'+
+          '\nBefore wrapping: '+exact+' to '+end+' ticks relative to the supplied anchor.'+
+          '\n33-bit boundaries crossed from start to end: '+crossed+'.'+
+          (crossed?' Use the local duration, not the difference of the wrapped values.':'')+
+          '\nCue settings ignored. The absolute wrap epoch and media sync are not established.';
+      }
       return 'Mapped MPEGTS (90 kHz, 33-bit): '+mapped+
         '\nCue minus LOCAL: '+delta+' ms ('+delta*90n+' ticks)'+
         '\nAnchor plus offset before wrapping: '+exact+

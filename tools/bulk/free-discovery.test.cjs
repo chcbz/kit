@@ -3905,6 +3905,19 @@ test('HLS names are grouped by both TYPE and GROUP-ID; quoted commas stay intact
   assert.throws(()=>run(id,{playlist:playlist+',DEFAULT=NO'}),/repeated/);
   assert.throws(()=>run(id,{playlist:'#EXTM3U\n#EXTINF:6,\nseg.aac'}),/No EXT-X-MEDIA/);
 });
+test('HLS cue intervals use local duration before 33-bit wrap, including negative start offsets',()=>{
+ const t=tools.get('hls-webvtt-timestamp-map-readback'),d=t.quickDemos;
+ for(const x of Object.values(d))assert(t.isFictionalRun(x));
+ assert.match(t.run(d.beforeWrap),/start: 45000 ticks. End: 157500 ticks.[\s\S]*start to end: 0/);
+ for(const x of [d.acrossWrap,d.beforeLocal]){
+  const out=t.run({...x,cue:x.cue+' align:start'});
+  assert.match(out,/start: 8589889592 ticks. End: 67500 ticks.[\s\S]*1250 ms \(112500 ticks[\s\S]*start to end: 1/);
+ }
+ assert.match(t.run({...d.acrossWrap,cue:'00:00.000 --> 00:00.500'}),/End: 0 ticks/);
+ assert.match(t.run({...d.beforeWrap,cue:'00:00.000 --> 54:00:00.000'}),/start to end: 2/);
+ for(const cue of ['00:01.000 --> 00:01.000','00:01.000 --> 00:00.001','00:00.000-->00:01.000','00:00.000 --> 00:01.000 --> 00:02.000','00:00.000 --> 00:01.000\ntext'])
+  assert.throws(()=>t.run({...d.acrossWrap,cue}));
+});
 test('HLS timestamp conversion checks both sides of the 33-bit wrap and rejects invalid timestamps',()=>{
   const id='hls-webvtt-timestamp-map-readback';
   assert.match(run(id,{map:'X-TIMESTAMP-MAP=MPEGTS:8589934591,LOCAL:00:00.000',cue:'00:00.001'}),/^Mapped MPEGTS \(90 kHz, 33-bit\): 89\n/);
