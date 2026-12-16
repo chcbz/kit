@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two 340 px barcodes: why is one quiet zone six pixels short?</title>
+      <link>https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/#ean13-same-width</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/</guid>
+      <description>Download the two EAN-13 test PNGs. Open the local measurement panel above the calculator to compare 27/28 px and 33/22 px margins. Only the second meets the supplied 11X and 7X minima at 3 px per module. This compares digital margins, not print quality or scanning.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>One logo, two print resolutions: which placement needs attention?</title>
       <link>https://kit.chcbz.net/tools/pdfimages-effective-ppi-review/#reused-image</link>
       <guid isPermaLink="true">https://kit.chcbz.net/tools/pdfimages-effective-ppi-review/</guid>

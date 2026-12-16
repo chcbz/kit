@@ -708,6 +708,7 @@ function page(t,theme,category,bundle,runner){
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const notesFeed={
     'press-colour-station-count':'print-field-notes',
+    'linear-barcode-quiet-zone-proof':'print-field-notes',
     'pdfimages-effective-ppi-review':'print-field-notes',
     'paper-gsm-sample':'print-field-notes',
     'print-run-paper-mass':'print-field-notes',
