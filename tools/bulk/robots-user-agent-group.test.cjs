@@ -46,3 +46,18 @@ test('aggregate selected rule line numbers only, including mixed shared and sepa
  assert.doesNotMatch(out,/private|\/x|\/y/);
  assert.throws(()=>tool.validateTsvFile('source','<html>error</html>'),/Line 1/);
 });
+
+test('merge selected groups before comparing opposite rules, with original line numbers',()=>{
+ const {repeatedBot,wildcardTie}=tool.quickDemos;
+ assert.match(tool.run(repeatedBot),/Same pattern: Allow lines 5; Disallow lines 2\./);
+ assert.match(tool.run(wildcardTie),/Same pattern: Allow lines 2; Disallow lines 4\./);
+ const body='User-agent: Bot\r\nAllow: /hidden # note\r\nDisallow: /hidden\r\nAllow: /other\r\nUser-agent: BOT\r\nAllow: /hidden\r\nDisallow: /other\r\nDisallow: /hidden';
+ const result=run(body,'Bot');
+ assert.match(result,/both Allow and Disallow: 2\.\nSame pattern: Allow lines 2, 6; Disallow lines 3, 8\.\nSame pattern: Allow lines 4; Disallow lines 7\./);
+ assert.doesNotMatch(result,/hidden|other|note/i);
+});
+test('exclude empty rules, unrelated agents, separate fallback and nonidentical patterns',()=>{
+ const text='User-agent: *\nAllow: /\nUser-agent: Googlebot\nDisallow: /\nAllow:\nDisallow:\nAllow: /A\nDisallow: /a\nAllow: /long/\nDisallow: /long/*\nUser-agent: X\nAllow: /';
+ assert.doesNotMatch(run(text),/Same pattern|equivalent rules/);
+ assert.doesNotMatch(run('User-agent: *\nDisallow: /\nDisallow: /'),/Same pattern/);
+});

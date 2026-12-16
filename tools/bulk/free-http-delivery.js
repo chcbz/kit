@@ -297,6 +297,8 @@ function parseRobotsGroups(source){
  return {groups,orphans};
 }
 const robotsGroupDemos={
+ repeatedBot:{agent:'GPTBot',source:'User-agent: GPTBot\nDisallow: /\n\nUser-agent: gptbot\nAllow: /\nDisallow: /draft/'},
+ wildcardTie:{agent:'ExampleBot',source:'User-agent: *\nAllow: /shop/\nUser-agent: *\nDisallow: /shop/\nUser-agent: OtherBot\nDisallow: /'},
  sharedBot:{agent:'Googlebot',source:'User-agent: *\nSitemap: https://example.org/sitemap.xml\nUser-agent: Googlebot\nDisallow: /'},
  separateBot:{agent:'Googlebot',source:'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nAllow: /'},
  emptyBot:{agent:'Googlebot',source:'User-agent: *\nDisallow: /\nUser-agent: Googlebot\nDisallow:'}
@@ -319,6 +321,19 @@ function robotsGroupReview({agent,source}){
   const empty=chosen.filter(r=>!r.value);
   if(empty.length)lines.push('Empty rule lines '+positions(empty)+' supply no path pattern.');
   if(!chosen.some(r=>r.value))lines.push('No nonempty path rules in the selected groups.');
+  // Compare only selected nonempty literals. Paths remain case-sensitive and private.
+  const patterns=new Map();
+  for(const rule of chosen){
+   if(!rule.value)continue;
+   if(!patterns.has(rule.value))patterns.set(rule.value,{allow:[],disallow:[]});
+   patterns.get(rule.value)[rule.kind].push(rule);
+  }
+  const ties=[...patterns.values()].filter(pair=>pair.allow.length&&pair.disallow.length);
+  if(ties.length){
+   lines.push('Identical patterns with both Allow and Disallow: '+ties.length+'.');
+   for(const pair of ties)lines.push('Same pattern: Allow lines '+positions(pair.allow)+'; Disallow lines '+positions(pair.disallow)+'.');
+   lines.push('RFC 9309 recommends Allow for equivalent rules. A more specific matching rule can still win.');
+  }
  }
  if(specific.some(g=>fallback.includes(g)))lines.push('The selected token and wildcard share a group. Its rules apply to both.');
  if(specific.length&&fallback.some(g=>!specific.includes(g)))lines.push('Specific groups do not inherit rules from a separate wildcard group.');
