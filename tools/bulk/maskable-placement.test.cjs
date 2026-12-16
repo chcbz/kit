@@ -24,8 +24,16 @@ test('integer square agrees with exhaustive corner search on odd and even canvas
   for(let n=1;n<=Math.min(w,h);n++)
    for(let x=0;x+n<=w;x++)for(let y=0;y+n<=h;y++)
     if([[x,y],[x+n,y],[x,y+n],[x+n,y+n]].every(([i,j])=>Math.hypot(i-w/2,j-h/2)<=Math.min(w,h)*0.4+1e-9))best=n;
-  const result=run(w,h,0,0,w,h);
+  const result=run(w,h,0,0,Math.min(w,h),Math.min(w,h));
   if(best)a.ok(result.includes(best+' × '+best+' px square'),result);
   else a.match(result,/No whole-pixel/);
  }
+});
+test('wide and tall marks preserve more size without stretching',()=>{
+ a.match(run(512,512,51,179,461,333),/382 × 144 px: left 65, top 184, right 447, bottom 328/);
+ a.match(run(512,512,65,184,447,328),/rectangle fits/);
+ a.match(run(512,512,179,51,333,461),/144 × 382/);
+ a.match(run(192,192,19,67,173,125),/142 × 54/);
+ a.match(run(192,192,25,69,167,123),/rectangle fits/);
+ a.match(run(512,512,0,0,512,1),/408 × 1 px/);
 });

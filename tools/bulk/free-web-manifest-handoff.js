@@ -120,6 +120,22 @@ add('web-manifest-maskable-artwork-bounds','Maskable icon artwork safe-zone boun
  }
  const move=centered(r-l,b-t);
  if(move)return outside+'Move without resizing: '+move;
+ const width=r-l,height=b-t,long=Math.max(width,height);
+ if(width!==height){
+  // For an integer long edge, round the short edge outward. Nearest-centre
+  // corner distance never decreases as either integer span grows.
+  const size=n=>[Math.ceil(n*width/long),Math.ceil(n*height/long)];
+  let lo=0,hi=long;
+  while(hi-lo>1){
+   const mid=Math.floor((hi+lo)/2);
+   if(centered(...size(mid)))lo=mid;
+   else hi=mid;
+  }
+  if(lo){
+   const [cw,ch]=size(lo);
+   return outside+'Moving alone cannot fit this box. Preserve the aspect ratio and fit inside '+cw+' × '+ch+' px: '+centered(cw,ch)+' The shorter edge is rounded up for clearance. Do not stretch the artwork.';
+  }
+ }
  // A square cannot have a diagonal larger than the diameter. Try integer
  // edges nearest the center, accounting for odd image and box dimensions.
  for(let n=Math.floor(Math.sqrt(limit/50));n>0;n--){
