@@ -722,6 +722,7 @@
   let observedEntry = entry;
   // An origin only describes the incoming site, never a particular placement.
   const editorial = {
+    'json-patch-array-move-index-preview':['https://jsonpatch.com','jsonpatch_origin'],
     'opentype-loca-glyph-byte-span-review':['https://toolindex.org','toolindex_origin'],
     'woff2-header-length-readback':['https://typedesignresources.com','type_design_origin'],
     'geotiff-single-nodata-tag-fit':['https://gisuser.com','gisuser_origin'],

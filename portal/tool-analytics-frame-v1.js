@@ -321,7 +321,8 @@
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const stacEntry=entry==='stac_index_origin'&&id==='geojson-antimeridian-bbox-readback';
     const khronosEntry=entry==='khronos_origin'&&id==='gltf-required-extension-receiver-check';
-    const editorialEntry=(id==='opentype-loca-glyph-byte-span-review'&&entry==='toolindex_origin')||
+    const editorialEntry=(id==='json-patch-array-move-index-preview'&&entry==='jsonpatch_origin')||
+      (id==='opentype-loca-glyph-byte-span-review'&&entry==='toolindex_origin')||
       (id==='woff2-header-length-readback'&&entry==='type_design_origin')||
       (id==='geotiff-single-nodata-tag-fit'&&entry==='gisuser_origin')||
       (id==='geojson-antimeridian-bbox-readback'&&entry==='geospatial_directory_origin')||
