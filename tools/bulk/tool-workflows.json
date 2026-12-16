@@ -2723,8 +2723,8 @@
     "field": "data",
     "sample": "{\n  \"items\": [\n    {\n      \"id\": \"1\",\n      \"content_text\": \"News\"\n    },\n    {\n      \"id\": \"2\",\n      \"summary\": \"Interview\",\n      \"attachments\": [\n        {\n          \"url\": \"https://a.example/2.mp3\",\n          \"mime_type\": \"audio/mpeg\",\n          \"duration_in_seconds\": -1\n        }\n      ]\n    }\n  ]\n}",
     "steps": [
-      "Paste a JSON Feed with up to 500 items and 500 attachment entries total, or just one attachment array. Item and attachment numbers start at 1. Missing attachments are optional.",
-      "Resolve each reported metadata finding in the source feed, then verify the actual file and its availability separately before publication."
+      "Paste a feed, one item with attachments, or the attachment array itself. Up to 500 items and 500 attachments total. Numbering starts at 1.",
+      "In a feed, an omitted attachments field or an empty array means no files. null is not an array. If -1 means unknown, omit duration_in_seconds. Test playback separately."
     ]
   },
   "http-if-range-strong-etag-review": {

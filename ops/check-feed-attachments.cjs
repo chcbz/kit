@@ -1,0 +1,21 @@
+const assert=require('node:assert/strict');
+require('../tools/bulk/free-syndication-handoff.js');
+const t=KitPack.find(v=>v.id==='json-feed-attachment-metadata-review');
+const check=x=>t.run({data:JSON.stringify(x)});
+const audio={url:'https://example.org/one%20two.mp3',mime_type:'audio/mpeg',duration_in_seconds:0.25,size_in_bytes:0};
+assert.equal(t.run({data:t.fields[0][2]}),t.expected);
+assert.match(check({attachments:[audio]}),/Item[s]: 1.*Attachment entries: 1\.\n?.*\nNo findings/);
+assert.match(check({attachments:null}),/Item 1: attachments must be an array/);
+assert.match(check({items:[{},{attachments:[]}]}),/empty\): 2\.\nNo attachments/);
+assert.match(check([]),/Empty array/);
+assert.match(check([audio]),/^No findings/);
+assert.throws(()=>check({}),/single item/);
+assert.throws(()=>check({items:null}),/JSON array/);
+assert.throws(()=>check({items:[],attachments:[]}),/not both/);
+for(const url of ['http:example.org','https:///test','https://a/b c','https://user:pw@a','https://a/\nb','https://a/\\test'])
+ assert.match(check([{...audio,url}]),/absolute HTTP/);
+assert.match(check({attachments:[null,{...audio,size_in_bytes:1.25,duration_in_seconds:-1}]}),/Findings: 3/);
+const items=[{attachments:Array(500).fill(null)}];
+assert.match(check({items}),/Findings: 500/);
+assert.throws(()=>check({items:[...items,{attachments:[audio]}]}),/500 attachment/);
+console.log('JSON Feed attachment regression checks passed');
