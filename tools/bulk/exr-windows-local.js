@@ -44,6 +44,17 @@
     if(!result.display||!result.data)throw Error('Both displayWindow and dataWindow are required.');
     return result;
   }
+  // Calculate coverage within each file, independent of changes vs the first.
+  function coverage(row){
+    if(!row)return null;
+    const a=row.display.split(',').map(Number),b=row.data.split(',').map(Number);
+    // Each inclusive span fits a Number exactly; the product may reach 2^64.
+    const span=(lo,hi)=>BigInt(Math.max(0,hi-lo+1));
+    const area=r=>span(r[0],r[2])*span(r[1],r[3]);
+    const shared=span(Math.max(a[0],b[0]),Math.min(a[2],b[2]))*
+      span(Math.max(a[1],b[1]),Math.min(a[3],b[3]));
+    return [shared,area(a)-shared,area(b)-shared];
+  }
   function compare(rows){
     const first=rows[0];
     if(!first)throw Error('The reference header is unreadable. Select a readable file first.');
@@ -60,7 +71,14 @@
       '. Data changes: '+count(2)+'. Aspect changes: '+count(3)+'. Unreadable: '+
       flags.filter(row=>row[0]==='unreadable').length+'. Aspect comparisons unavailable: '+
       flags.filter(row=>row[3]==='unknown').length+'.';
-    return {flags,csv,summary};
+    const pixels=rows.map(coverage);
+    const coverageCsv='position,status,shared_pixels,display_outside_data,data_outside_display\r\n'+
+      pixels.map((counts,i)=>[i+1,...(counts?['read',...counts]:['unreadable','','',''])].join(',')+'\r\n').join('');
+    const countFiles=predicate=>pixels.filter(p=>p&&predicate(...p)).length;
+    const totals=' Files with uncovered display pixels: '+countFiles((_,missing)=>missing>0n)+
+      '. With data beyond display: '+countFiles((_,m,extra)=>extra>0n)+
+      '. With no overlap: '+countFiles(shared=>shared===0n)+'.';
+    return {flags,csv,coverageCsv,summary:summary+totals};
   }
   windows.compare=compare;
   if(typeof module!=='undefined'&&module.exports){module.exports=windows;return;}
@@ -68,11 +86,11 @@
   const fields=['display','data'].map(key=>el('f-'+key));
   if(!file||!run||run.disabled||fields.some(x=>!x))return;
   const group=el('exr-group'),position=el('exr-position');
-  let revision=0,rows=[],csv='',internal=false;
+  let revision=0,rows=[],csv='',coverageCsv='',internal=false;
   const cancel=()=>{
     if(internal)return;
     revision++;run.disabled=false;status.textContent='';
-    rows=[];csv='';position.replaceChildren();group.hidden=true;
+    rows=[];csv='';coverageCsv='';position.replaceChildren();group.hidden=true;
   };
   function inspect(i){
     const result=rows[i];
@@ -90,13 +108,15 @@
     status.textContent=(rows.length>1?'File '+(i+1)+'. ':'')+'Both windows loaded. '+aspect+' Select Run to compare them.';
   }
   position.addEventListener('change',()=>{if(rows[position.selectedIndex])inspect(position.selectedIndex);});
-  el('exr-csv').addEventListener('click',()=>{
-    if(!csv)return;
+  function download(text,name){
+    if(!text)return;
     const a=document.createElement('a');
-    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    a.download='exr-window-changes.csv';a.click();
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+    a.download=name;a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
-  });
+  }
+  el('exr-csv').addEventListener('click',()=>download(csv,'exr-window-changes.csv'));
+  el('exr-coverage').addEventListener('click',()=>download(coverageCsv,'exr-pixel-coverage.csv'));
   for(const field of fields)field.addEventListener('input',cancel);
   for(const button of el('exr-import').querySelectorAll('[data-kit-demo]'))
     button.addEventListener('click',cancel,true);
@@ -125,7 +145,7 @@
       rows=loaded;
       if(files.length>1){
         const report=compare(rows);
-        csv=report.csv;
+        csv=report.csv;coverageCsv=report.coverageCsv;
         el('exr-summary').textContent=report.summary;
         report.flags.forEach((row,i)=>{
           const labels=['display','data','aspect'].filter((_,k)=>row[k+1]==='changed');

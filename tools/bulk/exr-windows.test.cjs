@@ -60,3 +60,13 @@ test('batch comparison separates drift, incomplete aspect evidence and unreadabl
  assert.equal(windows.compare([windows(header(a,b)),first]).flags[1][3],'unknown');
  assert.throws(()=>windows.compare([null,first]),/reference/);
 });
+
+test('coverage includes reference, identical shifted frames, disjoint windows and unreadable rows',()=>{
+ const {shifted,corner,disjoint}=tool.quickDemos;
+ const report=windows.compare([shifted,shifted,null,corner,disjoint]);
+ assert.equal(report.coverageCsv,'position,status,shared_pixels,display_outside_data,data_outside_display\r\n'+
+  '1,read,119301,699,699\r\n2,read,119301,699,699\r\n3,unreadable,,,\r\n4,read,1,10200,119999\r\n5,read,0,60000,120000\r\n');
+ assert.match(report.summary,/uncovered display pixels: 4. With data beyond display: 4. With no overlap: 1/);
+ const full='-2147483648,-2147483648,2147483647,2147483647';
+ assert.match(windows.compare([{display:full,data:full}]).coverageCsv,/1,read,18446744073709551616,0,0/);
+});
