@@ -33,13 +33,36 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   return result;
  }
+ async function trial(source,expected){
+  assert.ok(await page.isHidden('#arrow-save'));
+  await page.click('#arrow-simulate');
+  assert.ok(await page.isVisible('#arrow-save'));
+  assert.equal(await input.inputValue(),source);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const [copy]=await Promise.all([page.waitForEvent('download'),page.click('#arrow-save')]);
+  assert.equal(copy.suggestedFilename(),'one-change-test.vtt');
+  assert.equal(read(await copy.path(),'utf8'),expected);
+  return page.textContent('#arrow-summary');
+ }
  const missing=read('public/caption-preflight/webvtt-missing-cue-separator-example.vtt','utf8');
  assert.match(await check(missing,[5]),/Cue blocks scanned: 2. Payload lines with a raw arrow: 1/);
  assert.match(await page.textContent('#arrow-location'),/missing blank/);
+ assert.match(await trial(missing,missing.replace('Head\n','Head\n\n')),/Test copy: Cue blocks scanned: 3[.] Payload lines with a raw arrow: 0/);
+ assert.equal(await page.inputValue('#tool-output').then(x=>x.includes('Cue blocks scanned: 2')),true);
+
  assert.match(await check(missing.replace('Head\n','Head\n\n'),[]),/Cue blocks scanned: 3. Payload lines with a raw arrow: 0/);
  await page.click('#arrow-next');assert.match(await page.textContent('#arrow-location'),/No flagged/);
  const track='WEBVTT\n\n00:00.000 --> 00:02.000\nFirst --&gt; second --> third\nOnly --&gt; here\n';
  await check(track,[4,4]);
+ assert.match(await trial(track,track.replace('second -->','second --&gt;')),/Test copy: Cue blocks scanned: 1[.] Payload lines with a raw arrow: 0/);
+ await input.fill(track.replace('second','updated'));
+ assert.ok(await page.isHidden('#arrow-save'));
+ assert.equal(await page.textContent('#arrow-summary'),'');
+ await check('WEBVTT\n\n00:00.000 --> 00:01.000\nTest\n00:75.000 --> 00:76.000\nMore',[5]);
+ await page.click('#arrow-simulate');
+ assert.match(await page.textContent('#arrow-summary'),/could not be checked/);
+ assert.ok(await page.isHidden('#arrow-save'));
+
  const multiple='WEBVTT\n\nNOTE ignored -->\n\n00:00.000 --> 00:02.000\nA --&gt; 猫🎤 --> B --> C\nD --> E';
  const result=await check(multiple,[]);
  assert.match(result,/Payload lines with a raw arrow: 2\./);
@@ -49,6 +72,11 @@ try{
   assert.deepEqual(await input.evaluate(f=>[f.selectionStart,f.selectionEnd]),[at,at+3]);
   assert.equal(await input.inputValue(),multiple);
  }
+ await page.click('#arrow-next');
+ assert.match(await trial(multiple,multiple.replace('--> B','--&gt; B')),/Test copy: Cue blocks scanned: 1[.] Payload lines with a raw arrow: 2/);
+ await page.click('#arrow-next');
+ await trial(multiple,multiple.replace('--> C','--&gt; C'));
+ assert.equal(await page.inputValue('#tool-output'),result);
  const [file]=await Promise.all([page.waitForEvent('download'),page.click('#tool-review-csv')]);
  assert.deepEqual(read(await file.path(),'utf8').trim().split(/\r?\n/).slice(1),['5,6,raw_arrow_in_payload','5,7,raw_arrow_in_payload']);
  await input.fill(track);

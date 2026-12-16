@@ -760,7 +760,7 @@ globalThis.KitPack=[
   {id:'webvtt-cue-payload-arrow-review',title:'WebVTT raw arrow in cue text check',zh:'WebVTT 字幕正文时间箭头误用检查',
    desc:'Find raw timing arrows inside WebVTT cue bodies before a player can drop the text. Open one local file or paste it; report only original line numbers, not caption text. Does not rewrite the file.',
    zhDesc:'找出 WebVTT 字幕正文中未转义的时间分隔符，避免播放器吞掉字幕。从本地打开或粘贴，只报告原始行号，不输出正文或改写文件。',
-   evidence:[vtt+'#cue-payload','https://github.com/NakileSolutions/Steno/issues/214'],
+   evidence:[vtt+'#cue-payload','https://github.com/GetSteno/Steno/issues/214'],
    fields:[f('source','Complete WebVTT document',rawArrowExample,'area')],
    validateVttFile:payloadArrows,discardPriorOnFile:true,offlineInvalid:{key:'source',value:'not a VTT'},
    run({source}){

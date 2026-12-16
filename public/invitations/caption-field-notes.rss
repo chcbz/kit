@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>WebVTT: should you escape the arrow or add a blank line?</title>
+      <link>https://kit.chcbz.net/tools/webvtt-cue-payload-arrow-review/#arrow-or-separator</link>
+      <guid>https://kit.chcbz.net/tools/webvtt-cue-payload-arrow-review/</guid>
+      <pubDate>Wed, 16 Dec 2026 11:23:46 GMT</pubDate>
+      <category>Subtitle handoff</category>
+      <description>Preview one change to a fictional VTT. Escaping a dialogue arrow keeps two blocks; restoring a missing blank separator reveals a third. Recheck a test copy in the target player.</description>
+    </item>
+    <item>
       <title>Why FFprobe can report 400 ms for an MP4 with subtitles ending at 3.3 s</title>
       <link>https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/#late-subtitles</link>
       <guid>https://kit.chcbz.net/tools/ffprobe-av-endpoint-review/#late-subtitles</guid>
