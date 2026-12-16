@@ -261,6 +261,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
   return {results,summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. No parser row number was used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
 }
+const blankHeaderSample='\nid,qty\nA,3';
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
 const pandasEofSample='id,note,status\n1,"top\nbottom",done\n2,"left\nright","open\n3,done,ok';
 const pandasEofFixed=pandasEofSample.replace('"open\n','"open"\n');
@@ -1538,7 +1539,15 @@ function blankRecordAudit({data,delimiter='comma',header='yes'}){
     counts[kind]++;
     findings.push([i+1,start,end,fields,blankTypes[kind]]);
   }
-  return {count:all.length-skip,counts,findings};
+  const notes=[];
+  if(skip&&all[0].blankLine){
+    const next=all.findIndex(r=>!r.blankLine);
+    notes.push('Header warning: record 1 is a blank physical line. The counts above exclude it as the header.');
+    notes.push(next<0?'Skipping blank lines first leaves no header candidate.':
+      'Skip blank physical lines first, then use record '+(next+1)+' (starts on line '+all[next].start+') as the header: '+(all.length-counts[0]-2)+' data row'+(all.length-counts[0]===3?'':'s')+'. Check that this is the intended header.');
+    findings.unshift([1,1,1,all[0].fields,'blank_header']);
+  }
+  return {count:all.length-skip,counts,findings,notes};
 }
 const headerExample='order_id,"Product, title",price,"price",';
 const rHeaders=(data,observed)=>({data,observed,delimiter:'comma',matching:'exact',observedDelimiter:'source'});
@@ -3380,16 +3389,17 @@ globalThis.KitPack=[
    fields:[f('data','Original CSV or TSV excerpt',blankRecordSample,'area'),
      f('delimiter','CSV separator','comma'),f('header','Exclude the first logical record as a header','yes')],
    validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   isFictionalRun:({data})=>String(data??'').replace(/^\ufeff/,'').replace(/\r\n?/g,'\n').replace(/\n$/,'')===blankRecordSample,
+   quickDemos:{blankHeader:{data:blankHeaderSample,delimiter:'comma',header:'yes'}},
+   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankHeaderSample),
    run(input){
-     const {count,counts:[blank,empty,space],findings}=blankRecordAudit(input);
+     const {count,counts:[blank,empty,space],findings,notes}=blankRecordAudit(input);
      const labels=['blank physical line','all fields empty','only spaces or tabs in fields'];
      return ['Data records kept without dropping any: '+count+'.',
        'If dropping only blank physical lines: '+(count-blank)+'.',
        'If also dropping all-empty field records: '+(count-blank-empty)+'.',
-       'If also dropping space-or-tab-only records: '+(count-blank-empty-space)+'.',
+       'If also dropping space-or-tab-only records: '+(count-blank-empty-space)+'.',...notes,
        'Records to review: '+findings.length+'.',
-       ...findings.slice(0,80).map(([i,start,end,,code])=>'Record '+i+' (physical '+(start===end?'line '+start:'lines '+start+'–'+end)+'): '+labels[blankTypes.indexOf(code)]+'.'),
+       ...findings.slice(0,80).map(([i,start,end,,code])=>'Record '+i+' (physical '+(start===end?'line '+start:'lines '+start+'–'+end)+'): '+(code==='blank_header'?'blank line excluded as header':labels[blankTypes.indexOf(code)])+'.'),
        ...(findings.length>80?['First 80 shown; download the positions CSV for the rest.']:[])].join('\n');
    },
    reviewCsv(input){return ['source_record,start_line,end_line,field_count,issue',...blankRecordAudit(input).findings.map(row=>row.join(','))].join('\r\n')+'\r\n';},

@@ -968,6 +968,7 @@ function page(t,theme,category,bundle,runner){
     'product-variant-option-publish-order-review':['Variant option updates: find an update order or a blocked swap','Compare current and planned product variants. Trace separate option cycles by row, spot duplicate combinations and see which changes can proceed one at a time.'],
     'podcast-rss-transcript-declaration-review':['Podcast RSS transcript checker: duplicate tags and MIME types','Open a saved feed to spot repeated podcast:transcript tags, missing declarations and one URL labeled with different formats. No transcript links are fetched.'],
     'podcast-transcript-json-timing-check':['Check Podcasting 2.0 JSON transcript times after trimming audio','Compare transcript segments with the final episode duration. See which segments cross the cut or start after it. Check numeric seconds locally and export positions.'],
+    'csv-blank-record-count-review':['CSV row count mismatch: blank lines before the header','Compare CSV row counts when a blank first line takes the header slot. Separate empty fields, whitespace and quoted newlines. Download positions without values.'],
     'gltf-required-extension-receiver-check':['glTF and GLB extension checker: what does my viewer need?','Open a GLB or glTF JSON locally. Compare extensionsRequired and extensionsUsed with your viewer’s support list to find missing required extensions.']
   }[t.id];
   const previewTitle=t.id==='lyric-lrc-subtitles'?'LRC to SRT Converter':preview?e(preview[0]):title;
@@ -3724,7 +3725,8 @@ ${t.id==='gif-loop-extension-readback'?'<p>If the animation repeats correctly bu
 ${t.id==='sqlite-wal-frame-size-readback'?'<p>Migrating from Actual Budget? A WAL frame is not a transaction. <a href="/tools/actual-firefly-dry-run-report-compare/">Compare the dry-run counts and warnings for Firefly III</a> before using a different backup.</p>':''}
 ${t.id==='hls-variant-bandwidth-aggregate'?'<p>After checking alternate audio bandwidth, <a href="/tools/hls-rendition-default-audit/">compare default and AUTOSELECT flags for main audio and commentary</a> in the same master playlist.</p>':''}
 <nav class="more-tools" aria-label="Chinese directory"><a href="/zh${collectionPath}" lang="zh-CN">${e(moreZh)}</a></nav>
-${notesFeed?`<p><a href="/invitations/${notesFeed}.rss">Subscribe to ${notesTitle} (RSS)</a></p>`:''}<footer>Inputs stay in this browser. No sign-up. <a href="/privacy.html">Privacy</a></footer></main></body></html>\n`;
+${notesFeed?`<p><a href="/invitations/${notesFeed}.rss">Subscribe to ${notesTitle} (RSS)</a></p>`:''}${t.id==='csv-blank-record-count-review'?'<section id="blank-before-header"><h2>Why does my CSV import have one extra row?</h2><p>Start with a blank line, then <code>id,qty</code> and <code>A,3</code>. If line 1 takes the header slot, both later records count as data. Skip blank lines first and line 2 becomes the header, leaving just one data row.</p><button type="button" data-kit-demo="blankHeader" disabled>Compare 2 rows vs 1</button><p>Check the header position before removing rows. A line containing <code>,</code>, two quote marks or a space is not a blank physical line. A newline inside quotes stays in its field.</p></section>':''}
+<footer>Inputs stay in this browser. No sign-up. <a href="/privacy.html">Privacy</a></footer></main></body></html>\n`;
   return {html,exampleFragment};
 }
 const slugs=new Set(), english=new Set(), chinese=new Set(), artifacts=new Map();
