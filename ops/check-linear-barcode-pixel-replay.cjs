@@ -13,6 +13,8 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
    if (req.method()!=='GET'||origin!=='https://kit.chcbz.net'||new URL(req.url()).pathname.startsWith('/api/')) return route.abort();
    if (process.env.KIT_BARCODE_STAGE_HTML && req.isNavigationRequest() && req.url().split('#')[0]===url)
     return route.fulfill({path:process.env.KIT_BARCODE_STAGE_HTML,contentType:'text/html'});
+   if (process.env.KIT_BARCODE_STAGE_PNG && req.url()===url+'barcode-png-row-v1.js')
+    return route.fulfill({path:process.env.KIT_BARCODE_STAGE_PNG,contentType:'application/javascript'});
    if (process.env.KIT_BARCODE_STAGE_FOCUS && req.url()===url+'barcode-result-focus-v1.js')
     return route.fulfill({path:process.env.KIT_BARCODE_STAGE_FOCUS,contentType:'application/javascript'});
    if (process.env.KIT_BARCODE_STAGE_BUNDLE && /\/kit-exp-print-[a-f0-9]{12}\.js$/.test(req.url()))
@@ -23,11 +25,13 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
   await page.getByRole('link',{name:'Compare two 340 px EAN-13 exports with one click each'}).click();
   assert.equal(page.url(),url+'#ean13-same-width');
   const pngs = [['9-9',27,28],['11-7',33,22]];
+  const samples=[];
   for (const [name,left,right] of pngs) {
    const link=page.locator(`a[download][href$="fictional-ean13-padding-${name}.png"]`);
    const [download]=await Promise.all([page.waitForEvent('download'),link.click()]);
    assert.equal(download.suggestedFilename(),`fictional-ean13-padding-${name}.png`);
-   const png=(await fs.readFile(await download.path())).toString('base64');
+   samples.push(await download.path());
+   const png=(await fs.readFile(samples.at(-1))).toString('base64');
    assert.deepEqual(await page.evaluate(async base64=>{
     const image=await createImageBitmap(new Blob([Uint8Array.from(atob(base64),c=>c.charCodeAt(0))],{type:'image/png'}));
     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
@@ -78,6 +82,36 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
   assert.equal(readback.focus,'tool-output');
   assert.ok(readback.overflow<=1,'Long decisions should wrap without horizontal scrolling');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),360);
+  await page.setViewportSize({width:320,height:720});
+  await page.click('#barcode-from-png summary');
+  await page.evaluate(()=>{window.realRuns=0;document.querySelector('main').addEventListener('kit:real-tool-run',()=>realRuns++);});
+  const file=page.locator('#barcode-png'),apply=page.locator('#barcode-apply');
+  for(const [i,[name,left,right]] of pngs.entries()){
+   await file.setInputFiles(samples[i]);
+   await apply.waitFor();
+   assert.ok((await page.innerText('#barcode-readout')).includes('Left '+left+' px; right '+right+' px; narrowest black run 3 px'));
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+   page.once('dialog',d=>d.dismiss());
+   await apply.click();
+   assert.equal(await field('unit').inputValue(),i===0?'mm':'px');
+   assert.equal(await field('left').inputValue(),i===0?'3.50':'27');
+   page.once('dialog',d=>d.accept());
+   await apply.click();
+   assert.equal(await page.locator('#tool-result').isHidden(),true);
+   for(const [key,value] of Object.entries({unit:'px',module:'3',left:String(left),right:String(right),minLeft:'11',minRight:'7',uncertainty:''}))
+    assert.equal(await field(key).inputValue(),value);
+   await page.click('#tool-run');
+   assert.match(await result.inputValue(),i===0?/shift the symbol right 6 px/:/Right: 22 px measured; 21 px required; meets/);
+  }
+  assert.equal(await page.evaluate(()=>realRuns),0);
+  await file.setInputFiles(samples[0]);await apply.waitFor();
+  await file.setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
+  await page.locator('#barcode-readout').filter({hasText:'not changed'}).waitFor();
+  assert.ok(await apply.isHidden());
+  assert.equal(await field('left').inputValue(),'33');
+  await field('left').fill('32');await page.click('#tool-run');
+  assert.equal(await page.evaluate(()=>realRuns),1);
+  console.log('320px PNG measurement, confirmation, stale preview removal and fictional exclusion passed.');
   console.log('360px: guide link and two original PNG downloads verified; offline sample, manual mm, error focus, unit reset.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
