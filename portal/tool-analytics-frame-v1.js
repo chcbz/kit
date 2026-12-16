@@ -221,6 +221,7 @@
     'odoo-external-id-model-scope-review',
     'openexr-display-data-window-check','openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
     'woff2-header-length-readback','epub-smil-audio-clip-continuity-review',
+    'postgres-copy-csv-null-review','postgres-copy-csv-end-marker-review','postgres-copy-csv-default-marker-review','xml-encoding-prefix-declaration-review',
     'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',

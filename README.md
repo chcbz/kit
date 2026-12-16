@@ -185,7 +185,7 @@ If a result or worked example is hard to reproduce, [report it as a public GitHu
 
 ## Original prototype: Redirect Desk
 
-[Redirect Desk](https://kit.chcbz.net/redirect-desk/) checks CSV redirect maps before a store migration. Try the [live checker](https://kit.chcbz.net/redirect-desk/check.html) or the [merchant sign-off example](https://kit.chcbz.net/redirect-desk/verify-signoff.html?example=rug-loop#launch-export). The original buyer hypothesis was freelancers handling WooCommerce-to-Shopify migrations. They could use the check on each new project, while an individual merchant might only need it once. The experiment therefore tested per-project pricing before a subscription.
+[Redirect Desk](https://kit.chcbz.net/redirect-desk/) checks CSV redirect maps before a store migration. Try the [live checker](https://kit.chcbz.net/redirect-desk/check.html) or the [merchant sign-off example](https://kit.chcbz.net/redirect-desk/verify-signoff.html?example=launch-scope#launch-export). Compare an approved path missing from the revision with a path that leads to a loop. The original buyer hypothesis was freelancers handling WooCommerce-to-Shopify migrations. They could use the check on each new project, while an individual merchant might only need it once. The experiment therefore tested per-project pricing before a subscription.
 
 To try the prototype, open the root `index.html` in a browser. Select **Try example** or open your own UTF-8 CSV. Keep `preflight.js` alongside `index.html`. No installation, internet connection, or store access is required. See `example-map.csv` for the sample input and `example-findings.csv` for the example report. Run `node --test preflight.test.cjs` to check the prototype's rules.
 

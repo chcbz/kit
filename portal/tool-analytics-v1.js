@@ -213,7 +213,7 @@
       '#png-background-palette-exercise','#rounding-plug','#python-field-notes','#catalog-capture-handoff',
       '#locale-handoff','#software-release-handoff','#web-manifest','#woo-update-identity'],
     'pwa-open-with-guide':['/collections/commerce/pwa-open-with-handoff.html','#declaration','#retest','#handoff'],
-    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#date-order-monthly-totals','#dbt-seed-identifier-readback','#csv-quoted-tab-delimiter','#duckdb-csv-bom','#duckdb-parquet-footer-counts','#parquet-logical-types','#csv-wrong-field-count-after-multiline','#chronstream-diagnostic-readback','#stream-default-order','#sqlite-affinity-csv-identifiers','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
+    'spreadsheet-export-guide':['/collections/commerce/spreadsheet-export-readback.html','#csv-parser-fixtures','#csv-position-only-handoff','#php-csv-trailing-backslash','#date-order-monthly-totals','#dbt-seed-identifier-readback','#csv-quoted-tab-delimiter','#duckdb-csv-bom','#duckdb-parquet-footer-counts','#parquet-logical-types','#csv-wrong-field-count-after-multiline','#chronstream-diagnostic-readback','#stream-default-order','#sqlite-affinity-csv-identifiers','#xlsx-sheet-tab-readback','#rapidcsv-empty-line-readback','#csv-repeated-header-row','#spreadsheet-refresh-stale-rows','#preview-save-duplicate',
       '#wix-import-readback','#chronstream-acceptance','#csv-writer-bare-cr','#csv-excel-separator-line','#excel-unicode-text','#csv-invoice-line-key','#csv-multiline-roundtrip','#csv-exact-line-endings','#integer-money-readback','#download-filename-contract','#csv-redirected-output','#csv-inferred-type-order','#prettytable-preamble-readback','#new-negative-apostrophe','#csv-parser-acceptance-receipt','#csv-excerpt-line-offset'],
     'csv-r-header-guide':['/collections/commerce/r-read-csv-duplicate-column-names.html','#reproduce','#readr','#header-only','#acceptance'],
     'refund-void-guide':['/collections/commerce/refund-and-void-credit-handoff.html','#shopify-allocation-readback','#refund-period-cutoff','#before-sending'],
@@ -398,7 +398,8 @@
     'podcast-opml-feed-url-preflight':['#opml-compare'],
     'ical-all-day-dtend-readback':['#duration-end','#week-overlap'],
     'wav-riff-data-extent-review':['#wav-header-bounds','#wav-pad','#wav-stream'],
-    'woff2-header-length-readback':['#woff-lfs','#compare-download','#ots-signature','#woff-file','#woff-ots'],
+    'xml-encoding-prefix-declaration-review':['#xml-bom-conflict'],
+    'woff2-header-length-readback':['#woff-lfs','#woff-directory-space','#compare-download','#ots-signature','#woff-file','#woff-ots'],
     'apng-frame-delay-readback':['#apng-play','#apng-delay-file','#f-pairs'],
     'csv-field-edge-space-roundtrip-review':['#space-or-edit'],
     'podcast-rss-release-date-migration-diff':['#guid-coverage'],
@@ -493,7 +494,10 @@
     'pcb-placement-coordinate-readback':['#kicad-csv-example'],
     'pdf-page-trim-origin-outliers':['#local-trim-origin-pdf'],
     'pdf-proof-final-trim-bleed-review':['#pdfcpu-bleed-example','#local-proof-pdfs'],
-    'postgres-copy-csv-null-review':['#both-force-options'],
+    'postgres-copy-csv-null-review':['#both-force-options','#spreadsheet-save'],
+    'postgres-copy-csv-end-marker-review':['#copy-marker-case'],
+    'bigquery-ndjson-physical-record-review':['#manifest-gap'],
+    'sitemap-lastmod-change-review':['#clean-rebuild','#lastmod-time-zones'],
     'shopify-variant-inventory-policy-readback':['#sold-out-with-stock'],
     'sqlite-csv-destination-column-review':['#sqlite-metadata-file','#import-header-file'],
     'srt-webvtt-export':['#speaker-overlap-example'],
@@ -521,7 +525,7 @@
     : iiifSearchGuide ? (!location.search || entry !== null) && ['', '#worked-example', '#feedback', '#zh'].includes(location.hash)
     : pdfTextGuide ? (!location.search || entry !== null) && ['', '#continuous-txt-readback', '#public-pdf-control-readback', '#adjacent-word-lists', '#editable-table-readback', '#excel-table-readback', '#unreadable-form-values', '#section-key-table-diff', '#single-rule-wrapped-description', '#screenshot-pdf-text-layer', '#print-tail-page', '#scan-orientation'].includes(location.hash)
     : caption
-    ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' ||
+    ? entry === 'kit_srt_timing_guide' || entry === 'kit_webvtt_guide' || (!location.search && location.hash === '#caption-input-heading') ||
       (location.hash==='#results' && ['?example=srt-overlap','?example=srt-touching',
         '?example=srt-nested-overlap','?example=srt-stacked-overlap','?example=srt-blink-gap',
         '?example=japanese-line','?example=japanese-wrap','?example=emoji-split','?example=emoji-joined','?example=duration-errors','?example=long-cue'].includes(location.search)) ||
@@ -710,6 +714,7 @@
     'odoo-external-id-model-scope-review',
     'openexr-display-data-window-check','openapi-operation-id-uniqueness-review','opentype-style-flag-agreement-review',
     'woff2-header-length-readback','epub-smil-audio-clip-continuity-review',
+    'postgres-copy-csv-null-review','postgres-copy-csv-end-marker-review','postgres-copy-csv-default-marker-review','xml-encoding-prefix-declaration-review',
     'csv-r-header-guide',
     'xsd-decimal-digit-facet-review',
     'dxf-insunits-handoff-review','dxf-reference-line-length-review',
