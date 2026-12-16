@@ -903,19 +903,24 @@
 <!-- More RSS examples -->
 <section id="field-note-archive">
 <h2>More worked examples by topic</h2>
-<details><summary>Media (10)</summary><ul>
+<details><summary>Media (14)</summary><ul>
 <li><a href="/tools/subsampled-crop-grid-review/#example">Check a crop before sending a subsampled export</a></li>
+<li><a href="/tools/lufs-meter-verdict-compare/#dual-mono">Compare two FFmpeg loudness readings on the same mono tone</a></li>
 <li><a href="/tools/flac-vorbis-comment-block-review/#flac-comment-examples">Count FLAC comment blocks without reading the tags</a></li>
 <li><a href="/tools/webvtt-cue-time-order-review/#example">Find out-of-order cues after joining WebVTT exports</a></li>
 <li><a href="/tools/subtitle-offset-copy/#worked-example">Fix a constant subtitle offset without pushing cues before zero</a></li>
-<li><a href="/tools/lufs-meter-verdict-compare/#dual-mono">Compare two FFmpeg loudness readings on the same mono tone</a></li>
+<li><a href="/tools/wav-riff-data-extent-review/#wav-stream">Is a WAV with a data size of 0xFFFFFFFF truncated?</a></li>
 <li><a href="/tools/blackdetect-approved-interval-review/#example">Keep intentional black out of a video exception handoff</a></li>
+<li><a href="/tools/mp4-sync-sample-table-readback/#sync-coverage">MP4 stss vs stts: why sync sample 9 has no decode time</a></li>
 <li><a href="/tools/mp4-elst-leading-empty-edit-review/#edit-list-exercise">MP4: why removing three seconds of empty edit leaves the media start unchanged</a></li>
 <li><a href="/tools/sdh-voiceover-marker-review/#example">Review SDH voice-generation cues without editing the master</a></li>
+<li><a href="/tools/contact-sheet-layout/#example">Ten thumbnails, twelve slots: where does frame 10 land?</a></li>
+<li><a href="/tools/openexr-display-data-window-check/#exr-trace">Three EXR frames, identical windows, three different pixel shapes</a></li>
 <li><a href="/tools/mp4-stts-decode-duration-tieout/#same-totals">Two MP4 tracks average 30 samples per second. Does sample 3 start at the same tick?</a></li>
 <li><a href="/collections/media/portrait-mp4-orientation-handoff.html">Two vertical-looking MP4s can store different frame sizes</a></li>
 </ul></details>
-<details><summary>Print and design (19)</summary><ul>
+<details><summary>Print and design (23)</summary><ul>
+<li><a href="/tools/pdf-extracted-snippet-spacing-review/#blank-extraction">A blank PDF extract can still contain a character</a></li>
 <li><a href="/tools/pdf-trim-overlay-origin-review/#example">Align the trim before interpreting a PDF overlay shift</a></li>
 <li><a href="/tools/poster-seam-artwork-review/#example">Check a tiled poster seam near lettering</a></li>
 <li><a href="/tools/pdf-all-page-bleed-minimum-review/#example">Check a uniform PDF bleed minimum across every page</a></li>
@@ -935,14 +940,18 @@
 <li><a href="/tools/epub-toc-spine-coverage-review/#example">The chapter is in the ebook but not in the table of contents</a></li>
 <li><a href="/tools/epub-toc-spine-coverage-review/#expected-toc-destinations">The EPUB TOC links the right chapter but the wrong section</a></li>
 <li><a href="/collections/print/pptx-slide-size-and-notes-preview.html">Two 16:9 PowerPoint exports can have different slide sizes</a></li>
+<li><a href="/tools/woff2-header-length-readback/">Two WOFF2 files, the same size, one changed byte</a></li>
+<li><a href="/tools/epub-smil-audio-clip-continuity-review/#switch-recordings">Why an EPUB reader can play past clipEnd even with no timing gaps</a></li>
+<li><a href="/tools/geopackage-binary-header-wkb-offset/">Why the same GeoPackage point starts its WKB at offset 8 or 40</a></li>
 </ul></details>
-<details><summary>Commerce and data (44)</summary><ul>
+<details><summary>Commerce and data (54)</summary><ul>
 <li><a href="/tools/odoo-external-id-model-scope-review/#example">A duplicate Odoo External ID can look safe after deduplication</a></li>
 <li><a href="/collections/commerce/shopify-discount-code-triage.html#fictional-controls">A missing Shopify discount field is not a rejected code</a></li>
 <li><a href="/tools/openapi-server-variable-substitution-review/#example">A valid region override cannot fix an invalid OpenAPI default</a></li>
 <li><a href="/tools/zip-delivery-case-collision-review/#expected-archive-paths">A ZIP with no duplicate names can still be missing a file</a></li>
 <li><a href="/tools/csv-bank-date-order-preflight/#impossible-date-evidence">April 31 is an error, not evidence for day-first dates</a></li>
 <li><a href="/tools/atom-archive-previous-chain-review/#archive-xml-base">Atom prev-archive: resolve the link against its XML base</a></li>
+<li><a href="/tools/bank-confirmed-ledger-split-check/">Both exports total 266.90. Why do two payments still disagree?</a></li>
 <li><a href="/tools/wholesale-tier-order/#threshold-check">Can 20 units cost less than 19 on a wholesale quote?</a></li>
 <li><a href="/tools/bank-csv-payment-multiplicity-review/#non-ascii-payee-demo">Can a CSV import collapse two different non-ASCII payees?</a></li>
 <li><a href="/tools/zip-delivery-case-collision-review/#report-archive-case">Can a ZIP contain two CSV members with the same folded name?</a></li>
@@ -959,6 +968,8 @@
 <li><a href="/tools/gettext-po-source-duplicate-key-review/#example">Find the original PO lines behind a duplicate gettext key</a></li>
 <li><a href="/tools/json-schema-oneof-branch-outcome-review/#oneof-number">JSON Schema: why 2 fails oneOf but 2.5 passes</a></li>
 <li><a href="/tools/csv-multiline-field-roundtrip-review/#quoted-bare-cr">One byte in a quoted CSV note can change the value without changing the record count</a></li>
+<li><a href="/tools/pcb-bom-placement-designator-check/">One resistor, two findings: R1 in the BOM and r1 in placement</a></li>
+<li><a href="/tools/postgres-sequence-setval-next-preview/">PostgreSQL setval: when the next value is 2, 9 or an error</a></li>
 <li><a href="/tools/protobuf-wire-field-key-readback/#example">Protobuf: AA 01 and A8 01 identify the same field, not the same wire type</a></li>
 <li><a href="/tools/merchant-sale-price-window-readback/#example">Read a Merchant Center sale window before changing the price</a></li>
 <li><a href="/tools/shopify-inventory-level-page-handoff/#example">Review a Shopify inventory page handoff without contacting the store</a></li>
@@ -973,14 +984,21 @@
 <li><a href="/redirect-desk/compare.html?example=new-conflicts#results">Trace each new redirect conflict back to the original CSV</a></li>
 <li><a href="/tools/ustar-path-field-split-review/#equal-byte-paths">Two 256-byte paths, only one fits plain ustar</a></li>
 <li><a href="/tools/xlsx-worksheet-literal-cell-storage-review/#xlsx-display-storage">Two Excel cells display 00125. Only one stores the zeros.</a></li>
+<li><a href="/tools/cbor-integer-argument-width-readback/">Two ways to write −24 in CBOR, one preferred encoding</a></li>
 <li><a href="/tools/csv-bank-date-order-preflight/#example">When a bank CSV date is valid in the wrong month</a></li>
+<li><a href="/tools/openapi-operation-id-uniqueness-review/#worked-example">When a callback repeats an OpenAPI operationId</a></li>
 <li><a href="/tools/shopify-variant-link-id-readback/#example">When a Shopify link and the selected variant disagree</a></li>
 <li><a href="/tools/csv-debit-credit-column-preflight/#example">When both debit and credit are filled on one bank CSV row</a></li>
 <li><a href="/tools/postgres-copy-writer-column-order-review/#example">When PostgreSQL COPY succeeds but swaps two text columns</a></li>
 <li><a href="/tools/bank-csv-posted-date-cutoff-review/#example">When the posted date crosses the statement cutoff</a></li>
 <li><a href="/tools/bank-csv-transaction-id-overlap-check/#example">When two bank CSV exports cover the same transactions</a></li>
 <li><a href="/tools/postgres-copy-csv-default-marker-review/#example">Which PostgreSQL CSV field is asking for a column default?</a></li>
+<li><a href="/tools/gettext-msgfmt-default-eligibility/">Why a blank-looking translation survives msgfmt</a></li>
+<li><a href="/tools/csvw-string-list-separator-preview/">Why a leading space keeps NA from matching a CSVW null marker</a></li>
+<li><a href="/tools/http-if-range-strong-etag-review/">Why a matching ETag can still restart a download</a></li>
 <li><a href="/tools/xlsx-worksheet-literal-cell-storage-review/#example">Why setting a damaged Excel value back to Text does not restore it</a></li>
+<li><a href="/tools/cbor-indefinite-string-chunk-readback/#worked-example">Why splitting é between two CBOR text chunks fails</a></li>
+<li><a href="/tools/zip-delivery-case-collision-review/#zip-unicode-compare">ZIP filenames: why two spellings of café can collide after Unicode normalization</a></li>
 </ul></details>
 </section>
 <!-- End RSS examples -->

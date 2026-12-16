@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>MP4 stss vs stts: why sync sample 9 has no decode time</title>
+      <link>https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/?via=kit-field-notes#sync-coverage</link>
+      <guid>https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/#sync-coverage</guid>
+      <pubDate>Wed, 16 Dec 2026 08:52:42 GMT</pubDate>
+      <category>Video timing</category>
+      <description>Choose Compare 12 sizes with 8 timings. Sync samples 1 and 5 have decode intervals, but sample 9 only fits the size table. Switch to 12 with 12 to see its interval. Open a local non-fragmented MP4 to inspect the first five explicit sync rows. Decode ticks are not presentation times.</description>
+    </item>
+    <item>
+      <title>ZIP filenames: why two spellings of café can collide after Unicode normalization</title>
+      <link>https://kit.chcbz.net/tools/zip-delivery-case-collision-review/?via=kit-field-notes#zip-unicode-compare</link>
+      <guid>https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#zip-unicode-compare</guid>
+      <pubDate>Wed, 16 Dec 2026 08:52:42 GMT</pubDate>
+      <category>Archive delivery</category>
+      <description>Compare a single accented letter with a base letter followed by a combining accent. Try the Korean and Japanese pairs, then put the names in separate folders. A match under NFC is a reason to check the destination, not proof of an overwrite.</description>
+    </item>
+    <item>
       <title>Three feeds before, three after. Which subscription went missing?</title>
       <link>https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/?via=kit-field-notes#opml-compare</link>
       <guid>https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#opml-compare</guid>
