@@ -72,3 +72,13 @@ test('coverage includes reference, identical shifted frames, disjoint windows an
  const full='-2147483648,-2147483648,2147483647,2147483647';
  assert.match(windows.compare([{display:full,data:full}]).coverageCsv,/1,read,18446744073709551616,0,0/);
 });
+
+test('extra width or height need not cover the opposite edge',()=>{
+ const {widerGap,widerFull}=tool.quickDemos;
+ assert.match(tool.run(widerGap),/outside data window: 10\.\nData pixels outside display window: 30\.[\s\S]*Wider data still misses 1 display column/);
+ assert.match(tool.run(widerFull),/outside data window: 0\.\nData pixels outside display window: 30\./);
+ assert.doesNotMatch(tool.run(widerFull),/still misses/);
+ assert.match(tool.run({...widerGap,data:'0,2,9,12'}),/Taller data still misses 2 display row/);
+ assert.doesNotMatch(tool.run({...widerGap,data:'-3,1,9,9'}),/Wider data/);
+ assert.doesNotMatch(tool.run({...widerGap,data:'10,0,30,9'}),/still misses/);
+});

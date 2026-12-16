@@ -679,6 +679,8 @@ globalThis.KitPack=[
     zhDesc:'本地读取 EXR 文件头或输入显示窗口和数据窗口坐标。即使宽高相同，也能按边核对缺失像素和视野外区域。',
     evidence:['https://openexr.com/en/latest/TechnicalIntroduction.html'],
     quickDemos:{
+      widerGap:{display:'0,0,9,9',data:'-3,0,8,9'},
+      widerFull:{display:'0,0,9,9',data:'-3,0,9,9'},
       shifted:{display:'1,1,400,300',data:'0,0,399,299'},
       corner:{display:'399,299,499,399',data:'0,0,399,299'},
       disjoint:{display:'400,0,599,299',data:'0,0,399,299'}
@@ -698,7 +700,9 @@ globalThis.KitPack=[
       return 'Display window: '+w+' × '+h+' px.\nData window: '+dw+' × '+dh+
         ' px.\nDisplay pixels outside data window: '+(w*h-intersection)+
         '.\nData pixels outside display window: '+(dw*dh-intersection)+'.'+
-        (intersection===0n?'\nNo shared pixels.':'\nShared pixels: '+intersection+' ('+iw+' × '+ih+'). Inclusive bounds: '+shared.join(',')+'.\nMissing display edges (px): '+edges(a,b)+'.\nData beyond display (px): '+edges(b,a)+'.');
+        (intersection===0n?'\nNo shared pixels.':'\nShared pixels: '+intersection+' ('+iw+' × '+ih+'). Inclusive bounds: '+shared.join(',')+'.\nMissing display edges (px): '+edges(a,b)+'.\nData beyond display (px): '+edges(b,a)+'.'+
+          (dw>w&&iw<w?'\nWider data still misses '+(w-iw)+' display column(s). Compare the inclusive x bounds.':'')+
+          (dh>h&&ih<h?'\nTaller data still misses '+(h-ih)+' display row(s). Compare the inclusive y bounds.':''));
     },
     expected:'Display window: 1920 × 1080 px.\nData window: 1920 × 1080 px.\nDisplay pixels outside data window: 10800.\nData pixels outside display window: 10800.\nShared pixels: 2062800 (1910 × 1080). Inclusive bounds: 0,0,1909,1079.\nMissing display edges (px): left 0, top 0, right 10, bottom 0.\nData beyond display (px): left 10, top 0, right 0, bottom 0.'}
 ];
