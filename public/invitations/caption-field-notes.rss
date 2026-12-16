@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>A −15 second gap between SRT pages with no overlapping cues</title>
+      <link>https://kit.chcbz.net/tools/srt-paginated-export-boundary-review/</link>
+      <guid>https://kit.chcbz.net/tools/srt-paginated-export-boundary-review/</guid>
+      <pubDate>Wed, 16 Dec 2026 13:12:15 GMT</pubDate>
+      <category>Subtitle handoff</category>
+      <description>Compare a 10–15 second cue with a 0–4 second cue. The clock goes backward but the intervals never intersect. Run the overlap-only example to see why checking just the last cue on the previous page can also be misleading.</description>
+    </item>
+    <item>
       <title>SRT subtitles are 750 ms late. Which sign should you use?</title>
       <link>https://kit.chcbz.net/tools/subtitle-offset-copy/</link>
       <guid>https://kit.chcbz.net/tools/subtitle-offset-copy/</guid>

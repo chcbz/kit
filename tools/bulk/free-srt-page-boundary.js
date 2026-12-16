@@ -12,6 +12,20 @@ const overlap={
     sample(2,'00:00:01,000','00:00:02,000','A shorter last cue.'),
   next:sample(3,'00:00:03,000','00:00:04,000','The next page starts here.')
 };
+const reversed={
+  prior:sample(1,'00:00:10,000','00:00:15,000','Later in the recording.'),
+  next:sample(2,'00:00:00,000','00:00:04,000','Earlier in the recording.')
+};
+// Starts on each page are sorted. Skip expired intervals, not the whole page.
+// Touching endpoints do not share any playback time.
+function firstIntersection(left,right){
+  let i=0;
+  for(const cue of right){
+    while(i<left.length&&left[i].end<=cue.start)i++;
+    if(i===left.length)break;
+    if(left[i].start<cue.end)return [left[i],cue];
+  }
+}
 const normalized=value=>String(value??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
 const stamp='([0-9]{2}):([0-5][0-9]):([0-5][0-9]),([0-9]{3})';
 const timing=new RegExp('^'+stamp+'[ \\t]+-->[ \\t]+'+stamp+'$');
@@ -44,13 +58,14 @@ function compare({prior,next}){
   const last=left.at(-1),first=right[0],latest=left.reduce((a,b)=>b.end>a.end?b:a);
   const delta=first.start-latest.end,out=[];
   if(first.start<=last.start)out.push([last.line,first.line,'start_did_not_advance']);
-  if(delta<0)out.push([latest.line,first.line,'cross_page_overlap']);
+  const crossing=delta<0&&firstIntersection(left,right);
+  if(crossing)out.push([crossing[0].line,crossing[1].line,'cross_page_overlap']);
   if(first.number!==last.number+1)out.push([last.line,first.line,'number_not_consecutive']);
   return {left,right,delta,out};
 }
 const labels={
   start_did_not_advance:'Following page does not start after the earlier page’s last cue start.',
-  cross_page_overlap:'Following page starts before an earlier-page cue ends.',
+  cross_page_overlap:'These two cues share playback time.',
   number_not_consecutive:'Following page’s first cue number is not one greater than the earlier page’s last number.'
 };
 const note='Boundary checks only. Use adjacent pages that are meant to share one timeline and numbering. Review intentional overlaps or gaps manually.';
@@ -61,14 +76,15 @@ globalThis.KitPack=[{
   evidence:['https://github.com/fossasia/voxbento/issues/1472','https://www.loc.gov/preservation/digital/formats/fdd/fdd000569.shtml'],
   fields:[['prior','Earlier SRT page',prior,'area'],['next','Following SRT page',reset,'area']],
   control,
-  quickDemos:{pageReset:{prior,next:reset},pageControl:control,pageOverlap:overlap},
-  isFictionalRun(values){return Object.keys(overlap).every(key=>normalized(values[key])===overlap[key]);},
+  quickDemos:{pageReset:{prior,next:reset},pageControl:control,pageOverlap:overlap,pageReversed:reversed},
+  isFictionalRun(values){return [overlap,reversed,control,{prior,next:reset}].some(pair=>Object.keys(pair).every(key=>normalized(values[key])===pair[key]));},
   holdFailedFileInputs:true,failedFileLabels:{prior:'earlier page',next:'following page'},
   validateFile(key,value){parse(value,key==='prior'?'Earlier page':'Following page');},
   run(values){
     const {left,right,delta,out}=compare(values);
     return ['Earlier page cues: '+left.length+'; following page cues: '+right.length+'.',
       'Following first start minus earlier latest end: '+(delta>0?'+':'')+delta+' ms.',
+      ...(delta<0&&!out.some(row=>row[2]==='cross_page_overlap')?['The timeline goes backward, but no cue intervals overlap. Check page order and time origins.']:[]),
       'Boundary findings: '+out.length+'.',...out.map(([a,b,code])=>'Earlier line '+a+' / following line '+b+': '+labels[code]),note].join('\n');
   },
   reviewCsv(values){

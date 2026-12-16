@@ -192,7 +192,8 @@ function placement(c){
 const rawArrowExample='WEBVTT\n\n00:00:00.000 --> 00:00:01.000\n<v R&amp;D &lt;x&gt;>a &lt; b &amp; c --> d</v>\n\n00:00:01.000 --> 00:00:02.000\nTail';
 const lineBudgetSample='WEBVTT\n\n00:01.000 --> 00:04.000\n<v Narrator>Wait &amp; listen.</v>\nThe lights are on.\nOpen the blue door.\n\n00:05.000 --> 00:08.000\nThis fictional sentence is intentionally too long.';
 const lineBudgetRepaired=lineBudgetSample.replace('The lights are on.\nOpen the blue door.','The lights are on. Open the blue door.').replace('sentence is intentionally','sentence is\nintentionally');
-const lineBudgetLabel={line_limit:'written line count exceeds the selected limit',width_limit:'text code points exceed the selected line limit',unsupported_markup:'width not checked: cue contains unsupported markup or references',raw_arrow:'cue not checked: a raw arrow may be hiding a boundary'};
+const partialBudget='WEBVTT\n\n00:00.000 --> 00:05.000\n<ruby>A<rt>B</rt></ruby>\n1234567890';
+const lineBudgetLabel={unsupported_line:'this line was not measured: unsupported markup or reference',line_limit:'written line count exceeds the selected limit',width_limit:'text code points exceed the selected line limit',unsupported_markup:'width not checked: cue contains unsupported markup or references',raw_arrow:'cue not checked: a raw arrow may be hiding a boundary'};
 const vttTextEntities={'&amp;':'&','&lt;':'<','&gt;':'>','&nbsp;':'\u00a0','&lrm;':'\u200e','&rlm;':'\u200f'};
 function budgetText(line){
   let text='',at=0;
@@ -230,15 +231,19 @@ function lineBudgetReview({source,maxLines,maxChars}){
     const payload=c.payload?c.payload.split('\n'):[];
     if(payload.length>lines)hits.push([c.line,'','line_limit',payload.length]);
     const widths=payload.map(budgetText);
-    if(widths.some(n=>n===null)){hits.push([c.line,'','unsupported_markup']);return;}
-    measured++;
-    widths.forEach((n,i)=>{if(n>chars)hits.push([c.line,c.line+i+1,'width_limit',n]);});
+    if(widths.length&&widths.every(n=>n===null)){hits.push([c.line,'','unsupported_markup']);return;}
+    if(!widths.includes(null))measured++;
+    widths.forEach((n,i)=>{
+      if(n===null)hits.push([c.line,c.line+i+1,'unsupported_line']);
+      else if(n>chars)hits.push([c.line,c.line+i+1,'width_limit',n]);
+    });
   },{inspectPayload:true});
   return {blocks,checked,measured,hits};
 }
 function lineBudgetReport(input){
   const {blocks,checked,measured,hits}=lineBudgetReview(input);
   return ['Cue blocks: '+blocks+'; line counts checked: '+checked+'; widths checked: '+measured+'. Findings: '+hits.length+'.',
+    ...(hits.some(r=>r[2]==='unsupported_line')?['The width count includes fully measured cues only. Supported lines in partially measured cues are still checked.']:[]),
     ...hits.slice(0,80).map(([timing,payload,issue,n])=>'Timing line '+timing+(payload?' / text line '+payload:'')+': '+lineBudgetLabel[issue]+(n?' ('+n+')':'')+'.'),
     ...(hits.length>80?['First 80 shown. Download all finding positions.']:[]),
     'Counts written lines and code points, not player wrapping, pixel width or reading speed.'].join('\n');
@@ -752,8 +757,13 @@ globalThis.KitPack=[
    zhDesc:'本地打开 WebVTT，分别核对每条字幕的书写行数和每行字符上限。只报告原始位置，不模拟播放器换行或改写字幕。',
    evidence:[vtt+'#cue-payload','https://github.com/NapkinStack/kitokey/issues/1029','https://github.com/bfidelin/subtitle-fusion/issues/13'],
    fields:[f('source','Complete WebVTT document',lineBudgetSample,'area'),f('maxLines','Maximum written lines per cue','2','number'),f('maxChars','Maximum code points per written line','42','number')],
+   quickDemos:{
+     mixedWidth:{source:partialBudget,maxLines:'2',maxChars:'5'},
+     withinWidth:{source:partialBudget,maxLines:'2',maxChars:'10'},
+     reflowed:{source:lineBudgetRepaired,maxLines:'2',maxChars:'42'}
+   },
    repairedFixture:lineBudgetRepaired,validateVttFile(source){scanCues(source,()=>{});},discardPriorOnFile:true,offlineInvalid:{key:'source',value:'not a VTT'},
-   isFictionalRun({source}){return [lineBudgetSample,lineBudgetRepaired].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
+   isFictionalRun({source}){return [lineBudgetSample,lineBudgetRepaired,partialBudget].includes(String(source??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd());},
    run:lineBudgetReport,
    reviewCsv(input){return 'timing_line,payload_line,issue\r\n'+lineBudgetReview(input).hits.map(row=>row.slice(0,3).join(',')+'\r\n').join('');},
    expected:'Cue blocks: 2; line counts checked: 2; widths checked: 2. Findings: 2.\nTiming line 3: written line count exceeds the selected limit (3).\nTiming line 8 / text line 9: text code points exceed the selected line limit (50).\nCounts written lines and code points, not player wrapping, pixel width or reading speed.'},

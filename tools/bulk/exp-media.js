@@ -52,6 +52,7 @@ globalThis.KitPack=(()=>{
    return {id,start,end,text:lines.join('\n')};
   });
  };
+ const sdhSample='1\n00:00:01,000 --> 00:00:02,000\n[door closes]\n\n2\n00:00:03,000 --> 00:00:04,000\nALEX: We are ready.\n\n3\n00:00:05,000 --> 00:00:07,000\n♪ Closing theme ♪';
  const note='1\n00:00:01,000 --> 00:00:02,020\nFirst cue.\n\n2\n00:00:04,000 --> 00:00:05,100\nSecond cue.';
  // Compare the original markup too. Only one unchanged whole-cue wrapper
  // is eligible; never flatten nested tags or move a speaker marker.
@@ -342,13 +343,16 @@ globalThis.KitPack=(()=>{
    desc:'List cue positions containing brackets, music symbols or your exact speaker labels. Review before sending dialogue to a voice system, without changing the accessibility captions.',
    zhDesc:'按条列出带方括号、音符或指定确切说话人标签的字幕，便于配音前复核；不改无障碍字幕。',
    evidence:['https://github.com/SubtitleEdit/subtitleedit/issues/14106','https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide'],
-   fields:[['src','SRT to review locally','1\n00:00:01,000 --> 00:00:02,000\n[door closes]\n\n2\n00:00:03,000 --> 00:00:04,000\nALEX: We are ready.\n\n3\n00:00:05,000 --> 00:00:07,000\n♪ Closing theme ♪','area'],
+   fields:[['src','SRT to review locally',sdhSample,'area'],
     ['speakers','Known speaker names, one per line (exact spelling, no colon)','ALEX\nNarrator','area']],
+   quickDemos:{soundOnly:{src:sdhSample,speakers:''},withSpeaker:{src:sdhSample,speakers:'ALEX'}},
+   isFictionalRun({src}){return String(src).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim()===sdhSample;},
+   validateFile(_key,value){srt(value,'Input');},holdFailedFileInputs:true,failedFileLabels:{src:'SRT'},
    run({src,speakers}){
     const raw=String(speakers??'');
     if(raw.length>3000)error('Paste up to 3,000 characters of speaker names.');
     const names=raw.split(/\r\n?|\n/).map(x=>x.trim()).filter(Boolean),known=new Set(names);
-    if(!known.size||known.size!==names.length||names.some(x=>x.length>60||/[:\[\]\u0000-\u001f]/u.test(x)))error('Enter unique plain speaker labels without brackets or colons.');
+    if(known.size!==names.length||names.some(x=>x.length>60||/[:\[\]\u0000-\u001f]/u.test(x)))error('Enter unique plain speaker labels without brackets or colons.');
     const cues=srt(src,'Input'),rows=[];
     for(const [i,cue] of cues.entries()){
      const kinds=new Set();
@@ -360,7 +364,7 @@ globalThis.KitPack=(()=>{
      }
      if(kinds.size)rows.push('Cue position '+(i+1)+': '+[...kinds].join(', '));
     }
-    return ['Cues checked: '+cues.length,'Cues to review: '+rows.length,...rows].join('\n');
+    return ['Cues checked: '+cues.length,'Cues to review: '+rows.length,...(!known.size?['Speaker matching off: no names supplied.']:[]),...rows].join('\n');
    },expected:'Cues checked: 3\nCues to review: 3\nCue position 1: bracket marker\nCue position 2: known speaker prefix\nCue position 3: music marker'},
   {id:'podcast-rss-chapters-readiness',title:'Podcasting 2.0 chapter file publication review',zh:'Podcasting 2.0 外置章节发布复核',
    desc:'Review an existing RSS-linked chapter JSON for timing, hidden markers and link portability before upload. Does not fetch the URLs or verify RSS delivery.',
