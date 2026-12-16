@@ -12,24 +12,26 @@ The intersection is 399 × 299 = 119,301 pixels. The last column and last row of
 
 [Expected coverage CSV for all 16 files](exr-coverage.csv) assumes picker order t01 through t16. Position means selection order, not frame number. Unreadable rows have blank counts, not zero. The checker reads at most 1 MiB per single-part flat file. Check the delivery specification before treating a crop or overscan as an error.
 
-## Verify locally with Node.js 22
+## Check a long OpenEXR sequence from the terminal
 
-From this repository's root, set the last argument to your local DisplayWindow directory. No packages or network access required.
+Use Node.js 22 in the repository root. No dependencies, uploads or browser picker. For a zero-padded sequence in a POSIX shell, run these commands with fresh output paths. Shell redirection truncates existing files.
 
 ```sh
-node - /path/to/DisplayWindow <<'JS'
-const fs = require('node:fs');
-const path = require('node:path');
-const windows = require('./tools/bulk/exr-windows-local.js');
-const rows = Array.from({length:16}, (_, i) => {
-  const name = 't' + String(i+1).padStart(2,'0') + '.exr';
-  return windows(fs.readFileSync(path.join(process.argv[2], name)));
-});
-const report = windows.compare(rows);
-const lf = text => text.replace(/\r\n/g, '\n');
-require('node:assert/strict').equal(lf(report.coverageCsv), lf(fs.readFileSync('docs/exr-coverage.csv', 'utf8')));
-console.log(report.summary);
-JS
+node tools/bulk/exr-sequence.cjs -- shot/*.exr > coverage.csv
+node tools/bulk/exr-sequence.cjs --changes -- shot/*.exr > changes.csv
+```
+
+The shell supplies the order. Position 1 is the reference; no frame numbers are inferred. Unlike the browser picker, the command accepts more than 100 files, subject to the OS argument limit. It reads one regular file at a time, starting at 4 KiB and stopping at a complete header or 1 MiB. The CSV and summary omit paths. The summary goes to stderr.
+
+- Exit 0: all window pairs read, **not** a pass on crop, aspect or delivery rules.
+- Exit 1: at least one later input unreadable. Keep its row; never interpret blanks as zero.
+- Exit 2: invalid arguments or unreadable reference. No report. Do not silently switch reference frames.
+
+To verify against the 16 reference files, put only t01 through t16 in DisplayWindow and run:
+
+```sh
+node tools/bulk/exr-sequence.cjs -- DisplayWindow/t??.exr > observed.csv
+node -e "const read = p => require('node:fs').readFileSync(p,'utf8').replace(/\r\n/g,'\n'); require('node:assert/strict').equal(read('observed.csv'), read('docs/exr-coverage.csv'))"
 ```
 
 Against t01: 15 display changes, one data change, two aspect changes. Across the set: 12 files with uncovered display pixels, 10 with data outside the display, four with no intersection. These groups overlap.
