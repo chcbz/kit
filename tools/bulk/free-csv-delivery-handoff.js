@@ -927,6 +927,9 @@ const negativeAfter='amount,row_key,note\n"-1,240.20",b,grouped\n"\'-5.20",a,sam
 const negativeRepaired=negativeAfter.replace('"\'-5.20"','-5.20');
 const negativeSpelling={dot:/^-(?:\d+|[1-9]\d{0,2}(?:,\d{3})+)(?:\.\d+)?(?![\s\S])/,
   comma:/^-(?:\d+|[1-9]\d{0,2}(?:\.\d{3})+)(?:,\d+)?(?![\s\S])/};
+const commaTrial=value=>({before:'entry;value\nq7;-5,20',after:"entry;value\nq7;'-5,"+value,
+  key:'entry',amount:'value',delimiter:'semicolon',numberStyle:'comma'});
+const commaTrials={changedDigits:commaTrial('21'),sameDigits:commaTrial('20')};
 const negativeIssues={...identifierIssues,prefix_added:'Apostrophe added; the negative spelling is otherwise identical',
   prefix_added_spelling_changed:'Apostrophe added and the negative spelling also changed'};
 function negativeRoundtrip(input){
@@ -2902,7 +2905,9 @@ globalThis.KitPack=[
      f('key','Exact heading of the separate stable key','row_key'),f('amount','Exact heading of the numeric column','amount'),
      f('delimiter','Field separator','comma'),f('numberStyle','Amount spelling','dot')],repairedFixture:negativeRepaired,
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
-   isFictionalRun:({before,after})=>csvSampleMatch(before,negativeBefore)||csvSampleMatch(after,negativeAfter,negativeRepaired),
+   quickDemos:commaTrials,
+   isFictionalRun:({before,after})=>Object.values(commaTrials).some(pair=>csvSampleMatch(before,pair.before)&&csvSampleMatch(after,pair.after))||
+     csvSampleMatch(before,negativeBefore)||csvSampleMatch(after,negativeAfter,negativeRepaired),
    run:negativeReport,
    reviewCsv(input){
      const cells=row=>row?[row.record,row.start,row.end]:['','',''];

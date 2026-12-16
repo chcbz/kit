@@ -4,6 +4,8 @@ globalThis.KitPack=(()=>{
  const teachingHeader='sample_type,bank_row,payment_usd,candidate_receipt_rows_before_reply,fictional_reply_or_evidence,document_amount_supported_usd,amount_still_unallocated_usd,review_status,next_action';
  const bankHeader='bank_source_row,payment_date,description,outgoing_amount,currency';
  const sample=header+'\n18,USD,84.10,7 and 12,12,84.10,0.00,Supported,\n21,USD,34.80,,,0.00,34.70,Open,Ask for the fare receipt\n27,USD,148.00,16 and 17,16,59.00,89.10,Partial,Ask what the rest covered';
+ const bankTrial=debit=>({src:header+'\n3,USD,10.00,,,0.00,10.00,Open,',bank:bankHeader+'\n3,,,'+debit+',USD'});
+ const bankTrials={differentDebit:bankTrial('11.00'),sameDebit:bankTrial('10.00')};
  const bankExample='18,USD,8410;21,USD,3480;27,USD,14800';
  const teachingExample='18,USD,8410,8410,0;21,USD,3480,0,3480;27,USD,14800,5900,8900';
  const fail=(line,message)=>{throw Error('CSV line '+line+': '+message);};
@@ -439,6 +441,8 @@ globalThis.KitPack=(()=>{
   zhDesc:'在浏览器本地打开票据回复 CSV，找出已佐证金额加未核销额不等于原支出的行，即使表尾总额刚好平衡。',
   evidence:['https://www.freelancer.com/api/projects/0.1/projects/40838502/?full_description=true','https://kit.chcbz.net/receipt-gap-review/workflow-invite.html#reply-control'],
   fields:[['src','Completed reply worksheet CSV',sample,'area'],['bank','Independent bank reference CSV (optional)','','area']],
+  quickDemos:bankTrials,
+  isFictionalRun:({src,bank})=>Object.values(bankTrials).some(pair=>pair.src===src&&pair.bank===bank),
   bankHeader,
   validateCsvFile:(key,src)=>{if(key==='bank')bankRows(src);else analyze(src);},
   normalizeExample(key,src){

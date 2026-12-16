@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The worksheet balances. Why is one bank debit still wrong?</title>
+      <link>https://kit.chcbz.net/tools/month-end-receipt-reply-control/#bank-debit</link>
+      <guid>https://kit.chcbz.net/tools/month-end-receipt-reply-control/#bank-debit</guid>
+      <pubDate>Wed, 16 Dec 2026 06:16:56 GMT</pubDate>
+      <category>Bookkeeping</category>
+      <description>Try the same $10 worksheet against two fictional bank rows. Compare a $1 discrepancy with an exact match and download only line references and issue codes.</description>
+    </item>
+    <item>
+      <title>Was it just an apostrophe, or did the amount change too?</title>
+      <link>https://kit.chcbz.net/tools/csv-negative-apostrophe-roundtrip-review/#decimal-comma</link>
+      <guid>https://kit.chcbz.net/tools/csv-negative-apostrophe-roundtrip-review/#decimal-comma</guid>
+      <pubDate>Wed, 16 Dec 2026 06:16:55 GMT</pubDate>
+      <category>Bookkeeping</category>
+      <description>Compare two semicolon exports of a negative decimal-comma amount. One changes a digit as well as adding the prefix. Check the source before editing either file.</description>
+    </item>
+    <item>
       <title>Two receipts, zero overpayments: was the second receipt checked?</title>
       <link>https://kit.chcbz.net/tools/receipt-installment-allocation-cap/</link>
       <guid>https://kit.chcbz.net/tools/receipt-installment-allocation-cap/</guid>

@@ -29,3 +29,12 @@ test('ambiguous and missing keys are not paired; invalid headers and malformed r
  for(const bad of [{before:'row_key,amount,amount\na,-1,1'},{after:'row_key,amount\na,-1,1'},{numberStyle:'constructor'}])
   assert.throws(()=>tool.run({...opts,...bad}),/exactly once|width differs|Choose dot or comma/);
 });
+
+test('decimal comma demos distinguish changed digits from a prefix alone',()=>{
+ const {changedDigits,sameDigits}=tool.quickDemos;
+ assert.equal(changedDigits.before,sameDigits.before);
+ assert.equal(tool.reviewCsv(changedDigits),header+'2,2,2,2,2,2,prefix_added_spelling_changed\r\n');
+ assert.equal(tool.reviewCsv(sameDigits),header+'2,2,2,2,2,2,prefix_added\r\n');
+ assert.ok(tool.isFictionalRun(sameDigits)&&tool.isFictionalRun(changedDigits));
+ assert.ok(!tool.isFictionalRun({...changedDigits,after:changedDigits.after.replace('21','22')}));
+});

@@ -249,3 +249,15 @@ test('unassigned coverage respects physical lines, duplicate keys, export privac
  assert.match(csv,/3,,duplicate_receipt_key\r\n4,,duplicate_receipt_key\r\n6,,no_allocation_supplied/);
  assert.ok(csv.endsWith('26,,no_allocation_supplied\r\n'));
 });
+
+test('balanced worksheet can disagree with a bank row without exposing its value',()=>{
+ const {differentDebit,sameDebit}=tool.quickDemos;
+ assert.equal(differentDebit.src,sameDebit.src);
+ for(const input of [differentDebit,sameDebit]){
+  assert.ok(tool.isFictionalRun(input));
+  assert.match(tool.run(input),/Rows checked: 1; mismatches: 0/);
+ }
+ assert.equal(tool.reviewCsv(differentDebit),'source,csv_line,issue,paired_bank_csv_line\r\nworksheet,2,original_debit_differs,2\r\n');
+ assert.equal(tool.reviewCsv(sameDebit),'source,csv_line,issue,paired_bank_csv_line\r\n');
+ assert.ok(!tool.isFictionalRun({...sameDebit,bank:sameDebit.bank.replace('10.00','10.01')}));
+});
