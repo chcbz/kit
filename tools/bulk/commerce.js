@@ -876,6 +876,15 @@ csv('wholesale-tier-order','Wholesale tier quote','批发阶梯价试算',
   const fmtCents=cents=>cents/100n+'.'+(cents%100n).toString().padStart(2,'0');
   const [minimum,price]=tiers[i];
   const out=['Tier '+minimum+'+: '+fmtCents(price)+' each','Merchandise total: '+fmtCents(total(q,price))];
+  // With nonnegative all-units prices only a later tier minimum can beat
+  // the requested total. Ascending order keeps the smaller quantity on ties.
+  let best=total(q,price),units=q;
+  for(let k=i+1;k<tiers.length;k++){
+   const [at,cents]=tiers[k],cost=total(at,cents);
+   if(cost<best){best=cost;units=at;}
+  }
+  if(units>q)out.push('Lower total at '+units+' units (+'+(units-q)+'): '+fmtCents(best)+'. Save '+fmtCents(total(q,price)-best)+' vs '+q+' requested. Verify stock and order multiples.');
+  else if(i+1<tiers.length)out.push('No higher tier minimum costs less than '+q+' requested.');
   for(const j of [i,i+1]){
    if(j<1||j>=tiers.length)continue;
    const [at,newPrice]=tiers[j], before=total(at-1,tiers[j-1][1]),after=total(at,newPrice);
@@ -883,7 +892,7 @@ csv('wholesale-tier-order','Wholesale tier quote','批发阶梯价试算',
      (after<before?' Total drops by '+fmtCents(before-after)+'.':after===before?' Total is unchanged.':''));
   }
   return out.join('\n');
- },'Tier 12+: 8.00 each\nMerchandise total: 160.00\nThreshold 12: 11 units = 104.50; 12 units = 96.00. Total drops by 8.50.\nThreshold 48: 47 units = 376.00; 48 units = 348.00. Total drops by 28.00.',
+ },'Tier 12+: 8.00 each\nMerchandise total: 160.00\nNo higher tier minimum costs less than 20 requested.\nThreshold 12: 11 units = 104.50; 12 units = 96.00. Total drops by 8.50.\nThreshold 48: 47 units = 376.00; 48 units = 348.00. Total drops by 28.00.',
  [field('qty','Order quantity','20')]);
 csv('discount-stack-audit','Coupon stacking replay','优惠叠加复算','Apply percentage and fixed coupons in row order to one subtotal; round each step to cents and floor at zero.','按行顺序叠加百分比和固定额优惠，每步四舍五入到分，金额不低于零。','code,type,value','WELCOME,percent,10\nGIFT,fixed,5',(rows,{subtotal})=>{
  const start=money(subtotal,'Subtotal');
