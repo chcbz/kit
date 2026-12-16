@@ -10,13 +10,13 @@
   let source=0,operation=0,book;
   const summary=el('smil-summary'),revisit=el('smil-revisit');
   const flagged=counts=>counts?.slice(2).some(n=>n>0);
-  const checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
+  const failed=new Set(),checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
   summary.addEventListener('click',()=>{
-    if(!book||!checked.size)return;
+    if(!book||(!checked.size&&!failed.size))return;
     const rows=['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries'];
     for(const [i,member] of book.choices.entries()){
       const counts=checked.get(String(i));
-      rows.push(member.position+','+(counts?'checked,'+counts.join(','):'unchecked,,,,,,'));
+      rows.push(member.position+','+(counts?'checked,'+counts.join(','):failed.has(String(i))?'read_error,,,,,,':'unchecked,,,,,,'));
     }
     const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');
@@ -25,16 +25,18 @@
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   });
   function showProgress(){
-    summary.disabled=!book||!checked.size;
+    summary.disabled=!book||(!checked.size&&!failed.size);
     const marked=[...checked].filter(([,counts])=>flagged(counts));
     revisit.disabled=!book||!marked.some(([key])=>key!==chooser.value);
     if(!book){progress.textContent='';next.disabled=true;return;}
     const count=book.choices.length;
     progress.textContent=checked.size+' of '+count+' available members checked in this session.'+
+      (failed.size?' Read errors: '+failed.size+'. Select an affected member to retry.':'')+
       ' Flagged: '+marked.length+' of '+checked.size+' checked (includes unverified boundaries).'+
       (book.skipped?' '+book.skipped+' declaration(s) omitted.':'')+
       ' Checked means a report was produced, not that playback passed.';
-    next.disabled=!checked.has(chooser.value)||checked.size===count||run.disabled;
+    next.disabled=checked.size+failed.size===count||
+      (!failed.has(chooser.value)&&!checked.has(chooser.value));
   }
   // The shared form runner produces the report synchronously before bubbling.
   main.addEventListener('submit',event=>{
@@ -56,7 +58,7 @@
     const start=chooser.value===''?-1:Number(chooser.value);
     for(let step=1;step<=count;step++){
       const value=String((start+step)%count);
-      if(value===chooser.value||(toFlagged?!flagged(checked.get(value)):checked.has(value)))continue;
+      if(value===chooser.value||(toFlagged?!flagged(checked.get(value)):checked.has(value)||failed.has(value)))continue;
       chooser.value=value;
       chooser.dispatchEvent(new Event('change'));
       chooser.focus();
@@ -71,7 +73,7 @@
     run.disabled=true;next.disabled=true;revisit.disabled=true;
   }
   function clearBook(){
-    ++source;++operation;book=null;checked.clear();showProgress();
+    ++source;++operation;book=null;checked.clear();failed.clear();showProgress();
     chooser.replaceChildren();chooser.disabled=true;choiceGroup.hidden=true;
   }
   main.addEventListener('kit:example-loaded',()=>{clearBook();status.textContent='';run.disabled=false;});
@@ -81,9 +83,22 @@
     try{
       const value=await load();
       if(token!==operation)return;
+      if(book&&failed.delete(chooser.value)){
+        const option=chooser.selectedOptions[0];
+        option.textContent=option.textContent.replace(/^Read error · /,'');
+      }
       capture.value=value;run.disabled=false;showProgress();
       status.textContent='Local SMIL loaded. Select Run to review this member.';
-    }catch(error){if(token===operation){status.textContent=error.message;showProgress();}}
+    }catch(error){
+      if(token!==operation)return;
+      if(book&&chooser.value&&!checked.has(chooser.value)&&!failed.has(chooser.value)){
+        failed.add(chooser.value);
+        const option=chooser.selectedOptions[0];
+        option.textContent='Read error · '+option.textContent;
+      }
+      status.textContent=error.message;
+      showProgress();
+    }
   }
   fileInput.addEventListener('change',async()=>{
     const file=fileInput.files?.[0];
