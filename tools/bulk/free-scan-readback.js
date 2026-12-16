@@ -136,11 +136,14 @@ function tiffOrientationRows(capture){
   });
   return {format:data.format,pages};
 }
+// For each display corner (TL, TR, BL, BR), where is it in storage?
+const cornerMap=['TL TR BL BR','TR TL BR BL','BR BL TR TL','BL BR TL TR',
+  'TL BL TR BR','BL TL BR TR','BR TR BL TL','TR BR TL BL'];
 function tiffOrientationReport({capture}){
   const {format,pages}=tiffOrientationRows(capture);
   const lines=pages.map(({w,h,o,dw,dh,transform},i)=>
     'Page '+(i+1)+': stored '+w+' × '+h+'; Orientation '+(o??'absent (default 1)')+
-    '; display '+dw+' × '+dh+'; '+transform+'.');
+    '; display '+dw+' × '+dh+'; '+transform+'. Display corners (TL TR BL BR) from storage: '+cornerMap[(o??1)-1]+'.');
   return [format+' main IFDs: '+lines.length+'.',...lines,
     'Tag-based prediction only. No image decode, sub-IFD review or target reader verification.'].join('\n');
 }
@@ -162,8 +165,9 @@ globalThis.KitPack=[
    zhDesc:'转为 PDF 前，核对每个主图像目录的存储与标签显示尺寸、旋转及镜像。文件不上送，不解码像素。',
    evidence:[tiffSpec,'https://libtiff.gitlab.io/libtiff/specification/bigtiff.html','https://github.com/storytold/pdfcraft/issues/4997','https://github.com/opencv/opencv/pull/30638'],
    fields:[field('capture','Local TIFF orientation readback',JSON.stringify(tiffExample),'area')],
+   isFictionalRun:({capture})=>capture===JSON.stringify(tiffExample)||capture===JSON.stringify({format:'TIFF',pages:cornerMap.map((_,i)=>[3,2,i+1])}),
    offlineInvalidFile:'tiff-scan-file',readLocal:readTiffOrientations,run:tiffOrientationReport,reviewCsv:tiffOrientationCsv,
-   expected:'TIFF main IFDs: 3.\nPage 1: stored 3 × 2; Orientation 1; display 3 × 2; none.\nPage 2: stored 3 × 2; Orientation 6; display 2 × 3; rotate 90° clockwise.\nPage 3: stored 3 × 2; Orientation 7; display 2 × 3; reflect across the anti-diagonal.\nTag-based prediction only. No image decode, sub-IFD review or target reader verification.'},
+   expected:'TIFF main IFDs: 3.\nPage 1: stored 3 × 2; Orientation 1; display 3 × 2; none. Display corners (TL TR BL BR) from storage: TL TR BL BR.\nPage 2: stored 3 × 2; Orientation 6; display 2 × 3; rotate 90° clockwise. Display corners (TL TR BL BR) from storage: BL TL BR TR.\nPage 3: stored 3 × 2; Orientation 7; display 2 × 3; reflect across the anti-diagonal. Display corners (TL TR BL BR) from storage: BR TR BL TL.\nTag-based prediction only. No image decode, sub-IFD review or target reader verification.'},
   {id:'png-phys-density-readback',title:'PNG pHYs pixel density readback',zh:'PNG pHYs 像素密度核对',
    desc:'Interpret PNG pHYs X and Y densities and the unit specifier. Convert metre densities to PPI, or report pixel aspect only when the unit is unknown. Does not measure print quality or set metadata.',
    zhDesc:'解读 PNG pHYs 的横纵密度与单位。米制换算 PPI，未知单位只给像素宽高比；不判断印刷质量，也不写元数据。',

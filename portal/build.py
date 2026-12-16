@@ -869,6 +869,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/cbor-integer-argument-width-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/sitemap-child-url-coverage-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/csv-blank-record-count-review/':'2026-12-16',
+  'https://kit.chcbz.net/tools/tiff-scan-page-orientation-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/sitemap-uncompressed-limit-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/amazon-listings-feed-issue-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/cbor-indefinite-string-chunk-readback/':'2026-12-15',

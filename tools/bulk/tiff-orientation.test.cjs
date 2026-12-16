@@ -66,3 +66,20 @@ test('BigTIFF inline RATIONAL and a near-threshold value do not truncate to the 
   a.writeUInt16BE(282,44);
   await assert.rejects(density.readLocal(local(a)),/duplicate resolution/);
 });
+
+test('all eight TIFF transforms move asymmetric corners in display order',async()=>{
+  const a=make(false,true),reads=[];
+  const capture=await tool.readLocal(local(a,reads));
+  assert.ok(tool.isFictionalRun({capture}));
+  assert.ok(!tool.isFictionalRun({capture:capture.replace('[3,2,1]','[5,2,1]')}));
+  assert.ok(reads.every(([,end])=>end<=a.length-48));
+  const report=tool.run({capture}).split('\n');
+  const corners={TL:0,TR:102,BL:153,BR:255};
+  const expected=[[0,102,153,255],[102,0,255,153],[255,153,102,0],[153,255,0,102],
+    [0,153,102,255],[153,0,255,102],[255,102,153,0],[102,255,0,153]];
+  for(let i=0;i<8;i++){
+    assert.deepEqual([...a.subarray(a.length-48+6*i,a.length-42+6*i)],[0,51,102,153,204,255]);
+    assert.ok(report[i+1].includes('Orientation '+(i+1)+'; display '+(i<4?'3 × 2':'2 × 3')));
+    assert.deepEqual(report[i+1].match(/from storage: (.*)\./)[1].split(' ').map(k=>corners[k]),expected[i]);
+  }
+});

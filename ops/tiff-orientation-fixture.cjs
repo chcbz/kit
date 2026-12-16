@@ -1,7 +1,7 @@
 'use strict';
-module.exports=function(density){
+module.exports=function(density,allTags=false){
   const pixels=Buffer.from([0,51,102,153,204,255]);
-  const orientations=density?[1,1,1,1]:[1,6,7],entries=11,dir=2+(density?14:entries)*12+4,first=8;
+  const orientations=density?[1,1,1,1]:allTags?[1,2,3,4,5,6,7,8]:[1,6,7],entries=11,dir=2+(density?14:entries)*12+4,first=8;
   const rats=first+orientations.length*dir,strip=rats+(density?48:0);
   const file=Buffer.alloc(strip+orientations.length*pixels.length);
   file.write('II');file.writeUInt16LE(42,2);file.writeUInt32LE(first,4);
