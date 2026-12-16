@@ -1,6 +1,8 @@
 (() => {
 'use strict';
 const allocationSample='item\t0\tUSD\t1.20\tKWD\t0.369\nitem\t0\tUSD\t0.30\tKWD\t0.092\nshipping\t1\tUSD\t2.00\tKWD\t0.615';
+const splitIndex='item\t2\tUSD\t1.10\tCAD\t1.40\nshipping\t2\tUSD\t0.50\tCAD\t0.60';
+const sharedItem=splitIndex.replace('shipping','item');
 const allocationControl='item\t0\tUSD\t1.50\tKWD\t0.461\nshipping\t1\tUSD\t2.00\tKWD\t0.615';
 const norm=s=>String(s??'').replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,'');
 const factor=1_000_000_000n;
@@ -39,8 +41,11 @@ function summarize(input){
 }
 function report({rows}){
   const d=summarize(rows);
+  const itemIndices=new Set(d.groups.filter(g=>g.target==='item').map(g=>g.index));
+  const conflicts=d.groups.filter(g=>g.target==='shipping'&&itemIndices.has(g.index)).map(g=>g.index);
   const pair=g=>d.shop+' '+amount(g.shop)+' shop; '+d.buyer+' '+amount(g.buyer)+' presentment';
   return ['Allocation rows: '+d.rows+'; target/application groups: '+d.groups.length+'.',
+    ...(conflicts.length?['Check targetType: '+conflicts.length+' application index(es) on both items and shipping: '+conflicts.slice(0,20).join(', ')+(conflicts.length>20?' (first 20)':'')+'. Verify the saved order and index mapping before using these separate totals.']:[]),
     'Items: '+(d.itemTotal.rows?pair(d.itemTotal):'no rows supplied')+'.',
     'Shipping: '+(d.shippingTotal.rows?pair(d.shippingTotal):'no rows supplied')+'.',
     ...d.groups.slice(0,80).map(g=>(g.target==='item'?'Item':'Shipping')+' application '+g.index+' ('+g.rows+' rows): '+pair(g)+'.'),
@@ -55,7 +60,8 @@ globalThis.KitPack=[{
   evidence:['https://shopify.dev/docs/api/admin-graphql/latest/objects/DiscountAllocation','https://shopify.dev/docs/api/admin-graphql/latest/interfaces/DiscountApplication','https://github.com/fivetran/dbt_shopify/issues/128','https://github.com/Dactopus/dactopus-data-models/issues/7'],
   fields:[['rows','Prepared discount allocation rows (TSV, one saved order, no header)',allocationSample,'area']],
   cleanFixture:allocationControl,
-  isFictionalRun({rows}){return [allocationSample,allocationControl].includes(norm(rows));},
+  quickDemos:{splitIndex:{rows:splitIndex},sharedItem:{rows:sharedItem}},
+  isFictionalRun({rows}){return [allocationSample,allocationControl,splitIndex,sharedItem].includes(norm(rows));},
   validateTsvFile(_key,rows){summarize(rows);},
   run:report,
   reviewCsv({rows}){
