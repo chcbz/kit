@@ -3,22 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Receipt Gap Review — $29 month-end pilot · Kit</title>
-  <meta name="description" content="See a sample missing-receipt list for a one-account month-end close. Register interest in a proposed $29 manual review.">
+  <title>Missing receipt request template and $29 review pilot · Kit</title>
+  <meta name="description" content="Download a free client request template and sample exceptions CSV. See how to ask about missing receipts, equal totals and combined payments at month-end.">
   <link rel="canonical" href="https://kit.chcbz.net/receipt-gap-review/">
   <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Bookkeeping" href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Kit / CHCBZ">
   <meta property="og:url" content="https://kit.chcbz.net/receipt-gap-review/">
-  <meta property="og:title" content="Receipt Gap Review — proposed US$29 pilot · Kit">
-  <meta property="og:description" content="Already have a bank CSV and a separate receipt index? Preview a fictional client follow-up and tell us whether you’d buy a manual review. No upload or checkout.">
+  <meta property="og:title" content="Missing receipt request template and $29 review pilot · Kit">
+  <meta property="og:description" content="Download a free client request template and sample exceptions CSV. See how to ask about missing receipts, equal totals and combined payments at month-end.">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kit / CHCBZ browser tools and worked examples">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <link rel="stylesheet" href="pilot-form.css?v=exports-first1">
+  <link rel="stylesheet" href="pilot-form.css?v=sample-first2">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=receipt-bank-entry1"></script>
   <script defer src="price-feedback.js?v=answer-path3"></script>
   <script defer src="/inquire/submit.js?v=receipt-blank-email1"></script>
@@ -26,20 +26,41 @@
 <body>
 <main data-kit-id="receipt-gap-review">
   <nav aria-label="Site"><a href="/">← Kit directory</a></nav>
-  <header>
-    <p class="kicker">Bookkeeping pilot · Interest check</p>
-    <h1>Know which receipts to chase at month-end</h1>
-    <p>A manual review of your bank CSV and separate receipt or invoice index. You get an exceptions CSV and draft questions for your client.</p>
-    <p id="pilot-header-price"><strong>Proposed price: US$29</strong> for one month, one account, one currency and up to 100 rows per export.</p>
+  <header class="receipt-intro">
+    <p class="kicker">Month-end bookkeeping</p>
+    <h1>Ask for missing receipts without sending the ledger</h1>
+    <p>Try the <a href="#example">free client template</a> or explore a manual review of your bank CSV and separate receipt or invoice index.</p>
+    <p id="pilot-header-price"><strong>Proposed review: US$29.</strong> One month, one account, one currency. Up to 100 rows per export. No upload or payment.</p>
     <a class="cta" href="#interest">Answer the US$29 interest check</a>
     <p><a href="#pilot-preview-example">Preview the CSV row and client draft</a> · <a href="#one-item-check">Check if you already have what you need</a></p>
     <p id="pilot-outside-scope" class="muted">No receipt entry, multi-account reconciliation, or signed financial review.</p>
-    <p class="muted">An interest check, not an order. No charge or files requested. <a href="#deliverables">What’s included</a> · <a href="#choose-review">Choose the check that fits your records</a>.</p>
+    <p class="muted">Not an order. <a href="#deliverables">What’s included</a> · <a href="#choose-review">Choose the check that fits your records</a>.</p>
   </header>
+  <section aria-labelledby="example">
+    <h2 id="example">Missing receipt request template</h2>
+    <p><a class="request-download" href="client-receipt-request-template.txt" download>Download the free client message (TXT)</a>
+      Replace the brackets, keep one question per payment and use your usual secure channel. No email required.</p>
+    <h3>Three fictional payments, three different questions</h3>
+    <p>Keep the bank row in your notes. Send only the payment details and the question. These examples are not matches to post.</p>
+    <dl class="sample-list receipt-cases">
+      <dt><strong>Bank row 18 · US$84.10 · Needs confirmation</strong></dt>
+      <dd>Receipt rows 7 and 12 have the same total. <q>For the Dec 4 Harbor Office payment of US$84.10, did you settle the Nov 28 document, the Dec 3 document or something else?</q></dd>
+      <dt><strong>Bank row 21 · US$34.80 · Missing evidence</strong></dt>
+      <dd>No candidate in the index. Check the export filters first. <q>Could you share the receipt for the Dec 9 Pier Transit fare of US$34.80 through our usual secure channel?</q></dd>
+      <dt><strong>Bank row 27 · US$148.00 · Possible combined payment</strong></dt>
+      <dd>Receipt rows 16 and 17 add up to the debit. <q>Did the Dec 14 Seabrook Parts payment of US$148.00 cover both the US$59.00 and US$89.00 documents?</q> An exact sum is a candidate, not confirmation. <a href="workflow-invite.html#payment-shapes">See how this differs from an installment</a>.</dd>
+    </dl>
+    <p><a href="sample-exceptions.csv" download>Download the sample exception list (CSV)</a> · <a href="receipt-review-worksheet.csv" download>Download a blank review worksheet (CSV)</a> · <a href="fictional-client-follow-up.txt" download>Download the fictional client follow-up (TXT)</a></p>
+    <p><a href="workflow-invite.html#after-reply">See how the bookkeeper records a partial reply</a> without marking the remaining invoices as paid. The proposed review hands off the initial exceptions; this follow-through example is free.</p>
+    <p><a href="workflow-invite.html#reply-control">Check the worked subtotal before and after the reply</a>: compare supported and unallocated amounts by bank row, not just in total.</p>
+    <p>Already have confirmed allocations? <a href="/tools/receipt-installment-allocation-cap/">Use the free receipt allocation check</a> to see whether several payments draw more than the amount on one receipt. You do not need to express interest to run this check.</p>
+    <p>For your own manual review, add one row per payment you need to follow up on. Record the row numbers from both source files, then write one question the client can answer. The worksheet does not match or upload receipts.</p>
+    <p class="muted">No scans, OCR, bank logins, ledger changes, audit sign-off or tax advice.</p>
+    <p><a href="#interest">Would this save you work on a real close? Review the US$29 pilot.</a></p>
+  </section>
   <section aria-labelledby="choose-review">
     <h2 id="choose-review">Start with what your second file contains</h2>
     <p id="one-item-check" tabindex="-1"><strong>Try one unresolved payment in your current workflow first.</strong> Can your client identify the payment by date, description and amount, tell what to send, and see what’s still open after a partial reply? If they can, keep using that workflow. If not, the one-off review may fit when you already have both exports and want an exceptions CSV and draft follow-up, without giving us access to your bookkeeping app.</p>
-    <p>Still need help and have both independent exports? <a href="#interest">Read the limits and answer the US$29 interest check</a>. No files or payment.</p>
     <ul>
       <li><strong>A receipt or invoice index:</strong> If you need a client-ready list of evidence to chase, <a href="#inputs">check whether your two exports fit the US$29 review</a>.</li>
       <li><strong>Posted ledger rows:</strong> If you already know which rows belong to each bank payment, <a href="/tools/bank-confirmed-ledger-split-check/?via=kit-receipt-offer">check the assigned totals locally for free</a>. If those links are not confirmed, <a href="workflow-invite.html#bank-versus-ledger">use the separate bank-versus-ledger worksheet</a>. Neither path checks for missing receipts.</li>
@@ -58,7 +79,6 @@
       <li><strong>Client-ready questions:</strong> ask for specific evidence without forwarding the whole ledger.</li>
     </ul>
     <p><a href="pilot-scope-card.txt" download>Download the US$29 scope card (TXT)</a> to review or forward for approval without including any close or client data.</p>
-    <p>Would you use this handoff for a real close? <a href="#inputs">Check whether your two exports fit the proposed US$29 review</a>.</p>
   </section>
   <section id="inputs" aria-labelledby="inputs-title">
     <h2 id="inputs-title">Do you already have the two inputs?</h2>
@@ -86,25 +106,6 @@
       <p>If the bank CSV mixes outgoing payments with transfers or credits, <a href="workflow-invite.html#before-chasing">try the fictional scope-triage example and free blank worksheet</a>. Keep unclear rows separate instead of treating every debit as a missing receipt.</p>
     </details>
     <p>Both exports fit and you’d buy the handoff for a specific close? <a href="#interest">Answer the US$29 interest check without uploading files</a>.</p>
-  </section>
-  <section aria-labelledby="example">
-    <h2 id="example">Preview the exception list</h2>
-    <p>Three fictional payments. These are questions to resolve, not matches to post.</p>
-    <dl class="sample-list">
-      <dt><strong>Bank row 18 · US$84.10 · Needs confirmation</strong></dt>
-      <dd>Receipt rows 7 and 12 have the same total. Ask: “Which document did this payment settle?”</dd>
-      <dt><strong>Bank row 21 · US$34.80 · Missing evidence</strong></dt>
-      <dd>No candidate receipt in the index. Ask: “Can you provide the receipt for this payment?”</dd>
-      <dt><strong>Bank row 27 · US$148.00 · Possible combined payment</strong></dt>
-      <dd>Receipt rows 16 and 17 show US$59.00 and US$89.00. Ask: “Did this one payment cover both documents?” An exact sum is a candidate, not confirmation. <a href="workflow-invite.html#payment-shapes">See how this differs from an installment</a>.</dd>
-    </dl>
-    <p><a href="sample-exceptions.csv" download>Download the sample exception list (CSV)</a> · <a href="receipt-review-worksheet.csv" download>Download a blank review worksheet (CSV)</a> · <a href="fictional-client-follow-up.txt" download>Download the fictional client follow-up (TXT)</a></p>
-    <p><a href="workflow-invite.html#after-reply">See how the bookkeeper records a partial reply</a> without marking the remaining invoices as paid. The proposed review hands off the initial exceptions; this follow-through example is free.</p>
-    <p><a href="workflow-invite.html#reply-control">Check the worked subtotal before and after the reply</a>: compare supported and unallocated amounts by bank row, not just in total.</p>
-    <p>Already have confirmed allocations? <a href="/tools/receipt-installment-allocation-cap/">Use the free receipt allocation check</a> to see whether several payments draw more than the amount on one receipt. You do not need to express interest to run this check.</p>
-    <p>For your own manual review, add one row per payment you need to follow up on. Record the row numbers from both source files, then write one question the client can answer. The worksheet does not match or upload receipts.</p>
-    <p class="muted">No scans, OCR, bank logins, ledger changes, audit sign-off or tax advice.</p>
-    <p><a href="#interest">Would this save you work on a real close? Review the US$29 pilot.</a></p>
   </section>
   <section id="interest" aria-labelledby="interest-title">
     <h2 id="interest-title">Would you buy this?</h2>
