@@ -501,7 +501,7 @@
     'webvtt-cue-payload-arrow-review':['#arrow-or-separator'],
     'webvtt-export-cue-preservation-review':['#cue-edge-whitespace-example'],
     'xlsx-workbook-date-system-readback':['#excel-date-time-pair'],
-    'zip-delivery-case-collision-review':['#windows-zip-names'],
+    'zip-delivery-case-collision-review':['#windows-zip-names','#zip-unicode-compare'],
   };
   const signoffSearch = ['', '?example=two-targets', '?ref=producthunt', '?utm_source=producthunt'];
   const validLocation = printOffer ? entry === 'kit_print_results' || (!location.search && ['',...promotedGuideBookmarks].includes(location.hash)) : redirectReview
