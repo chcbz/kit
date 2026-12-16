@@ -16,7 +16,32 @@ test('ZIP report navigation requires a trusted submission with a visible complet
   const elements = {'#tool-form':form,'#tool-run':run,'#tool-result':report,'#tool-output':output};
   let submit;
   const main = {querySelector:id=>elements[id],addEventListener:(name,fn)=>{assert.equal(name,'submit');submit=fn;}};
-  vm.runInNewContext(fs.readFileSync(require.resolve('./zip-delivery-result-focus.js'),'utf8'),{document:{querySelector:()=>main}});
+  let panel,refresh;
+  output.after=node=>{panel=node;};
+  const document = {querySelector:()=>main,createElement:()=>({
+    style:{},children:[],append(...nodes){this.children.push(...nodes);},
+    setAttribute(){},addEventListener(){},replaceChildren(){this.children=[];},
+    add(option){this.children.push(option);}
+  })};
+  class MutationObserver {
+    constructor(fn){refresh=fn;}
+    observe(node,opts){assert.equal(node,report);assert.equal(opts.attributeFilter[0],'hidden');}
+  }
+  class Option {constructor(label){this.label=label;}}
+  vm.runInNewContext(fs.readFileSync(require.resolve('./zip-delivery-result-focus.js'),'utf8'),{
+    document,MutationObserver,Option
+  });
+  assert.equal(panel.hidden,true);
+  output.value='archive line 2 vs destination line 1: conflict.';
+  refresh();
+  assert.equal(panel.hidden,false);
+  assert.equal(panel.open,false);
+  assert.equal(panel.children[1].children[0].label,'archive 2 vs destination 1');
+  report.hidden=true;
+  refresh();
+  assert.equal(panel.hidden,true);
+  assert.equal(panel.children[1].children.length,0);
+  report.hidden=false;
   assert.deepEqual(calls.splice(0),[['aria-label','ZIP filename findings']]);
   submit({target:{},isTrusted:true});
   submit({target:form,isTrusted:false});
