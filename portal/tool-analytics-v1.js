@@ -205,7 +205,7 @@
   const signoffLaunchExample = id === 'redirect-signoff-verifier' && location.hash === '#launch-export';
   const promotedGuideRoutes = {
     'vod-package-guide':['/collections/media/vod-package-and-color-handoff.html','#byte-ranges','#audio-endpoints','#audio-order','#youtube-chapter-readiness','#black-frame-readback','#mp4-leading-edit','#mp4-media-clock-versus-edit-duration','#mp4-extended-uuid-header','#live-playlist-handoff','#subtitle-segment-coverage','#mpegts-wrap','#subtitle-anchor-alignment','#adjacent-subtitle-segments','#gif-loop-readback'],
-    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#pandas-anti-nulls','#pandas-eof-engines','#quoted-empty-engines','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#tsv-commas','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
+    'csv-blank-record-guide':['/collections/commerce/csv-blank-records-pandas.html','#nrows-vs-chunksize','#pandas-anti-nulls','#pandas-eof-engines','#quoted-empty-engines','#fastcsv-line-numbers','#pandas-line-three','#source-field-counts','#quoted-header-separator','#tsv-commas','#missing-final-field','#na-markers','#pandas-append-readback','#merge-null-keys','#merge-different-headings','#zh-note'],
       'print-collection-offer':['/print-size-check/collection-guide-sample.html','#scope','#listing','#listing-handoff','#worksheet-template','#worksheet-brief','#choose-guide-format','#delivery-readback','#buyer-download','#listing-ratio-label'],
     'kit-invitations-page':['/invitations/','#receiver-readbacks','#pilot-samples','#recent-handoff-feedback',
       '#computed-contrast','#input-format-examples','#label-in-name-boundaries','#manifest-icon-png-sizes',
@@ -457,6 +457,7 @@
     'shapefile-dbf-cpg-encoding-readback':['#cpg-sidecar-example'],
     'panorama-tile-budget':['#capture-check'],
     'iiif-image-output-limit-check':['#client-service-limit-proof','#exact-ratio-fit'],
+    'csv-blank-record-count-review':['#source-count'],
     'csv-identifier-roundtrip-review':['#identifier-before','#pandas-append-identifiers','#identifier-scientific-notation'],
     'atom-entry-alternate-link-fallback':['#atom-example'],
     'atom-entry-author-fallback':['#atom-example'],

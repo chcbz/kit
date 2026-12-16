@@ -14,6 +14,7 @@
   <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
   <p><a href="/tools/csv-blank-record-count-review/#example">Try the nine-line CSV in your browser</a> and select <strong>Run</strong>. Or <a href="#quoted-empty-engines">compare the pandas C and Python engines</a> if one import lost a row.</p>
+  <p>Exactly 10,000 rows? <a href="#nrows-vs-chunksize">Check whether the export or the preview stopped there</a>.</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
   <p>Import stops at EOF? <a href="#pandas-eof-engines">Trace an unclosed quote with both pandas engines</a>.</p>
   <p>Seeing a field count error instead? <a href="#source-field-counts">Find the original lines before skipping bad rows</a> or <a href="#missing-final-field">distinguish a missing field from an empty one</a>.</p>
@@ -39,6 +40,29 @@ False True  6 6
 True  False 5 0
 True  True  5 4</code></pre>
   <p>Here, <code>skip_blank_lines=True</code> drops line 5, but not the empty-field records on lines 6–7, the space-containing record on line 8, or the multiline record on lines 2–4. <code>keep_default_na</code> changes how empty strings are represented, not the number of rows in this fixture. To test a different import, rerun with its real engine, version, delimiter and options; these results are not a cross-parser rule.</p>
+  <h2 id="nrows-vs-chunksize">Why does pandas read only 10,000 rows from my CSV?</h2>
+  <p><code>nrows=10000</code> stops after at most 10,000 data rows. <code>chunksize=10000</code> lets you keep reading. If you only inspect the first chunk, the two results can look identical. Reopen the file without <code>nrows</code> and count every chunk.</p>
+  <p>Try this in pandas 2.3.3. Both synthetic exports have a header and one quoted note spanning two lines. The second export has three more records. Each read starts at the beginning.</p>
+  <pre style="max-width:100%;overflow:auto"><code>from io import StringIO
+import pandas as pd
+
+header = &quot;id,note\n&quot;
+rows = [&#x27;1,&quot;first\nsecond&quot;\n&#x27;] + [f&quot;{i},ok\n&quot; for i in range(2, 10004)]
+for size in (10000, 10003):
+    text = header + &quot;&quot;.join(rows[:size])
+    preview = pd.read_csv(StringIO(text), nrows=10000)
+    with pd.read_csv(StringIO(text), chunksize=10000) as reader:
+        batches = [len(chunk) for chunk in reader]
+    print(len(text.splitlines()), len(preview), batches, sum(batches))</code></pre>
+  <p>Output: physical lines, preview rows, chunk sizes, total parsed data rows.</p>
+  <pre style="max-width:100%;overflow:auto"><code>10002 10000 [10000] 10000
+10005 10000 [10000, 3] 10003</code></pre>
+  <ul>
+    <li><strong>10,000 total:</strong> if the source shows 10,003 for the same filters and snapshot, three records are unaccounted for. Check the export limit, pagination and parser settings before retrying.</li>
+    <li><strong>10,003 total:</strong> the preview hid the last three rows. The count matches, but compare IDs to rule out duplicates replacing missing rows.</li>
+  </ul>
+  <p>For a real file, replace each <code>StringIO(text)</code> with the same file path. Match the header, blank-line and bad-line policies in <a href="https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html">pandas.read_csv</a>. Counting physical lines minus one overcounts both examples because of the quoted newline.</p>
+  <p><a href="/tools/csv-blank-record-count-review/#source-count">Compare an export with its source total in the browser</a> using the small examples or your own CSV. Use the chunked Python check for files beyond the tool limits.</p>
   <h2 id="quoted-empty-engines">Does pandas skip a row containing just <code>""</code>?</h2>
   <p><strong>With <code>skip_blank_lines=True</code>, the engine matters.</strong> Change only line 5 of the <a href="/tools/csv-blank-record-count-review/fictional-blank-records.csv" download>nine-line CSV</a> from a blank line to <code>""</code>. The C engine returns six data rows; the Python engine returns five. The blank line inside the note on lines 2–4 stays in the note in both cases.</p>
   <p>These results matched in pandas 2.3.3 and 3.1.2. Counts exclude the header. A single quoted empty field is not a complete two-field record.</p>
