@@ -1,0 +1,32 @@
+"""After a site build, uv run --script ops/check-smil-tones.py. Synthetic Kit fixture only."""
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["miniaudio==1.61"]
+# ///
+from pathlib import Path
+from zipfile import ZipFile
+from xml.etree import ElementTree as ET
+import miniaudio
+
+folder = Path(__file__).resolve().parents[1] / 'public/tools/epub-smil-audio-clip-continuity-review'
+rate = 44100
+with ZipFile(folder/'three-tones.epub') as book:
+    raw = book.read('EPUB/Audio/tones.mp3')
+    samples = miniaudio.decode(raw, nchannels=1, sample_rate=rate).samples
+    assert len(samples) >= rate * 4
+    for part, expected in [(1, [440,660,880]), (2, [440,880,880])]:
+        root = ET.fromstring(book.read(f'EPUB/Timing/part{part}.smil'))
+        clips = []
+        for audio in root.iter('{http://www.w3.org/ns/SMIL}audio'):
+            assert audio.get('src') == '../Audio/tones.mp3'
+            start, end = [round(rate*float(audio.get(k).removesuffix('s'))) for k in ('clipBegin','clipEnd')]
+            clips.append(samples[start:end])
+        assert sum(map(len, clips)) == 4 * rate and len(clips) == 3
+        measured = []
+        for clip in clips:
+            active = [i for i,v in enumerate(clip) if abs(v)>1500]
+            mid = (min(active)+max(active))//2
+            segment = clip[mid-rate//10:mid+rate//10]
+            measured.append(5*sum(a<=0<b for a,b in zip(segment,segment[1:])))
+        print(part, measured, 'Hz')
+        assert all(abs(a-b)<=5 for a,b in zip(measured,expected))

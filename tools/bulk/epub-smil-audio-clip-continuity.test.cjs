@@ -68,3 +68,20 @@ test('archive choices are declared, local, present, unique and retain OPF positi
   assert.deepEqual(JSON.parse(JSON.stringify(choices)),[{position:2,path:'EPUB/one.smil'},{position:4,path:'EPUB/two name.smil'}]);
   assert.equal(skipped,4);
 });
+
+test('tone book: equal durations can hide a skipped and repeated half second; both members are examples',()=>{
+ for(const [index,xml] of tool.toneOverlays.entries()){
+  const rows=[...xml.matchAll(/<audio src="([^"]+)" clipBegin="([^"]+)" clipEnd="([^"]+)"/g)]
+    .map(([,src,start,end],i)=>[src,start,end,i>0]);
+  assert.equal(rows.length,3);
+  assert.equal(rows.reduce((sum,[,a,b])=>sum+tool.smilNanos(b)-tool.smilNanos(a),0n),4000000000n);
+  const input={capture:JSON.stringify(tool.smilProjection(rows,true))};
+  assert.equal(tool.isFictionalRun(input),true);
+  assert.equal(tool.isFictionalRun({capture:capture(rows)}),false);
+  if(index===0)assert.match(tool.run(input),/findings: 0/);
+  else {
+   assert.match(tool.run(input),/0\.5 s gap/);
+   assert.match(tool.run(input),/0\.5 s overlap/);
+  }
+ }
+});

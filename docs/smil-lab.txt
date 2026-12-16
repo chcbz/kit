@@ -27,6 +27,11 @@ analytics script. It does not play or modify your book.
    but one unverified boundary. Compare fictional-clip-contiguous.smil.
    The original two findings are in fictional-clip-timing.smil.
 
+5. Open three-tones.epub. Both overlays add up to four seconds. The first
+   has no findings. The second omits 1 to 1.5 seconds and repeats 2 to
+   2.5 seconds. Listen with a separate Media Overlay reader: the expected
+   tones are low-middle-high, then low-high-high.
+
 For your own work, open an EPUB 3 or an extracted UTF-8 SMIL file. Check
 adjacent sibling par elements pointing to the same literal relative audio
 source. No comparison across chapters. Unsupported declarations may be
