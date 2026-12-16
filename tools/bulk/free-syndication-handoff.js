@@ -35,23 +35,32 @@ function rssPresence(text){
  if(text.length>1000000)throw Error('Use at most 1,000,000 characters.');
  if(/<!DOCTYPE|<!ENTITY|\u0000/i.test(text))throw Error('Use RSS XML without DTDs or entity declarations.');
  const doc=new DOMParser().parseFromString(text,'application/xml'),root=doc.documentElement;
- if(doc.querySelector('parsererror')||root.localName!=='rss'||root.namespaceURI||root.getAttribute('version')!=='2.0')
-  throw Error('Open well-formed RSS 2.0 XML, not Atom, RSS 1.0 or a feed URL.');
+ const single=root.localName==='item'&&!root.namespaceURI;
+ if(doc.querySelector('parsererror')||(!single&&(root.localName!=='rss'||root.namespaceURI||root.getAttribute('version')!=='2.0')))
+  throw Error('Use well-formed RSS 2.0 XML or one unnamespaced item. Include xmlns declarations for any prefixes.');
  const children=(node,name)=>Array.from(node.children).filter(el=>!el.namespaceURI&&el.localName===name);
- const channels=children(root,'channel');
- if(channels.length!==1)throw Error('Expected one direct RSS channel.');
- const items=children(channels[0],'item');
+ let items=[root];
+ if(!single){
+  const channels=children(root,'channel');
+  if(channels.length!==1)throw Error('Expected one direct RSS channel.');
+  items=children(channels[0],'item');
+ }
  if(!items.length||items.length>1000)throw Error('Use a feed with 1 to 1,000 direct channel items.');
- const missing=[],blank=[];
+ const missing=[],blank=[],extensions=[];
  items.forEach((item,i)=>{
   const fields=[...children(item,'title'),...children(item,'description')];
-  if(!fields.length)missing.push(i+1);
+  if(!fields.length){
+   missing.push(i+1);
+   if(Array.from(item.children).some(el=>el.namespaceURI==='http://purl.org/rss/1.0/modules/content/'&&el.localName==='encoded'))
+    extensions.push(i+1);
+  }
   else if(fields.every(el=>!el.textContent.trim()))blank.push(i+1);
  });
  const list=a=>a.slice(0,60).join(', ')+(a.length>60?' (first 60 shown)':'');
  return ['RSS items checked: '+items.length+'.',
   'Missing both title and description: '+missing.length+'.'+(missing.length?' Item numbers: '+list(missing)+'.':''),
   'Present but only empty or whitespace text: '+blank.length+'.'+(blank.length?' Item numbers: '+list(blank)+'.':''),
+  ...(extensions.length?['Items with content:encoded but no RSS title or description: '+list(extensions)+'. Add a title or description directly under each item.']:[]),
   'Item numbers start at 1. Text presence only; markup and feed validity are not checked.'].join('\n');
 }
 Object.assign(presence,{
