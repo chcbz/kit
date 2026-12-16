@@ -538,7 +538,11 @@ globalThis.KitPack=[
       field('head','Final HEAD response headers','HTTP/2 200\ncontent-type: audio/mpeg\ncontent-length: 4182200\naccept-ranges: bytes','area'),
       field('range','Final GET headers or the complete Kit curl output','HTTP/2 206\ncontent-type: audio/mpeg\ncontent-range: bytes 0-1/4182210\ncontent-length: 2','area'),
       field('received','Measured GET body bytes (leave blank with Kit curl output)','2')],
-    quickDemos:{rangeDiff:byteDemo('audio/mp4'),rangeSame:byteDemo('audio/mpeg')},
+    quickDemos:{rangeDiff:byteDemo('audio/mp4'),rangeSame:byteDemo('audio/mpeg'),
+      rangeIgnored:{feed:'300000000',head:'HTTP/2 200\nContent-Length: 300000000\nAccept-Ranges: bytes',
+        range:'HTTP/2 200\nContent-Length: 300000000\n\nKIT_BODY_BYTES=0 KIT_CURL_EXIT=63',received:''},
+      rangeEmpty:{feed:'9000',head:'HTTP/2 200\nContent-Length: 9000',
+        range:'HTTP/2 416\nContent-Range: bytes */0\nContent-Length: 175',received:''}},
     isFictionalRun:enclosureExample,
     run(v){
       const full=bytes(v.feed,'RSS enclosure length'),head=capture(v.head,'HEAD'),{range,body,exit}=rangeCapture(v.range);
@@ -560,6 +564,24 @@ globalThis.KitPack=[
       if(hs===200){
         if(!h.has('content-length'))out.push('HEAD omitted Content-Length; it does not independently confirm the RSS length.');
         else if(length(h.get('content-length'),'HEAD Content-Length')!==full)out.push('HEAD Content-Length does not match RSS enclosure length.');
+      }
+      if(rs===200){
+        if(r.has('content-length')){
+          const announced=length(r.get('content-length'),'GET Content-Length');
+          out.push('HTTP 200 advertises '+announced+' bytes, not a measured transfer size.');
+          if(announced!==full)out.push('GET Content-Length differs from the RSS enclosure length.');
+        }
+        if(exit===63)out.push('curl exit 63: file size limit exceeded. Keep the cap in place. A zero transfer count does not establish an empty episode.');
+      }
+      if(rs===416){
+        const rejected=/^bytes \*\/(\d{1,15})$/i.exec(r.get('content-range')||'');
+        if(!rejected)out.push('No usable bytes */N total in the 416 response. Do not use the error body length as the episode size.');
+        else{
+          const total=BigInt(rejected[1]);
+          out.push('HTTP 416 reports '+total+' bytes for the selected representation. The error body length is separate.');
+          if(total!==full)out.push('The 416 total differs from the RSS enclosure length.');
+          if(total>0n)out.push('Byte zero exists at this length. Verify the requested range and the final response belong together.');
+        }
       }
       if(rs===206){
         need(!exit,'The captured curl run did not finish successfully; capture the range again.');
