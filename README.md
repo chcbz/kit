@@ -26,6 +26,10 @@
 
 ## Try a worked example
 
+
+- [Shopify shows sold out with ten units in Admin](https://kit.chcbz.net/tools/shopify-variant-inventory-policy-readback/#sold-out-with-stock). Compare the selected variant, not the whole product. A sibling can still be available.
+- [A 96-frame cut plays but the VFX pull is short](https://kit.chcbz.net/tools/shot-handle-pull/#missing-handles). Check the four frames beyond the edit separately from the frames you see during playback.
+
 - [Trace two Python import errors](docs/python-error-paths.md). Locate an unexpected nested key with jsonschema or identify the cell behind an openpyxl shared string error. Includes runnable checks and a pair of workbooks.
 
 - [Why can a pandas anti join drop both blank orders?](https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#pandas-anti-nulls) Try the [three CSV examples](https://kit.chcbz.net/tools/pandas-merge-null-key-preview/#null-anti-join), or run [the comparison script](docs/pandas-merge-check.py) with `uv run docs/pandas-merge-check.py` and Node.js 22. It checks missing-key counts, not total rows, across 75 cases and six join types.
@@ -64,6 +68,8 @@ The examples use fictional data and require no account. [Subscribe to Field Note
 
 | Symptom | What to compare |
 | --- | --- |
+| Two ZIP filenames look identical | [Inspect the first differing Unicode character](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#zip-unicode-compare). Open the pair locally; the exported report omits both paths. |
+| A blank field changes after a spreadsheet save | [Compare PostgreSQL COPY classifications](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#spreadsheet-save). With the default CSV settings, an unquoted empty field is NULL and `""` is an empty string. |
 | Two CSV files become one after unzipping | [Check the ZIP file list](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#example) for duplicate paths and case differences such as `orders/Day.csv` and `orders/day.csv`. A collision warning is not a simulation of your filesystem. |
 | A long ID looks different after saving | [Compare the same rows by a separate key](https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/#identifier-scientific-notation). `00012300` and `1.23E+4` represent the same number, but not the same text key. |
 | Only some imported dates are four years off | [Run the three-row date example](https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/#example). Adding 1,462 days to every date would fix one row and break a correct one. |

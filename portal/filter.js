@@ -218,8 +218,34 @@
   (/\b(?:zero byte|empty) glyph\b|零字节字形|空字形/.test(q)&&/\b(?:advance|width)\b|宽度/.test(q)));
  // The frame calculator mentions SRT only to explain that it is not a converter.
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
+ // A symptom should select both the checker and its matching worked example.
+ const handoffExamples=[
+  ['shopify-variant-inventory-policy-readback','sold-out-with-stock',
+   'Compare Shopify Admin and storefront availability for one variant','核对 Shopify 同一变体的后台与前台可售状态（英文）',
+   q=>/\bshopify\b/.test(q)&&!/\b(?:hide|badge|badges|labels?|notifications?|apps?|waitlist|theme|preorder)\b|隐藏|标签|通知|主题|预售/.test(q)&&
+    (/\b(?:sold out|out of stock|available false)\b|售罄|缺货|不可售/.test(q)&&
+     /\b(?:in stock|inventory|admin|product js|availableforsale|stock available)\b|库存|后台/.test(q))],
+  ['zip-delivery-case-collision-review','zip-unicode-compare',
+   'Inspect ZIP names that look identical but use different Unicode characters','查看 ZIP 同形文件名的 Unicode 差异（英文）',
+   q=>/\bzip\b/.test(q)&&!/\b(?:convert|rename|repair|password|encrypt|extractor)\b|改名|转换|修复|密码/.test(q)&&
+    (/\bnfc\b/.test(q)&&/\bnfd\b/.test(q)||
+     (/\b(?:file ?names?|paths?|entries)\b|文件名|路径/.test(q)&&/\b(?:look identical|look the same|normalization|normalisation|code points?)\b|看起来一样|规范化|码点/.test(q))||
+     /\bunicode normali[sz]ation collisions?\b/.test(q))],
+  ['postgres-copy-csv-null-review','spreadsheet-save',
+   'Compare NULL and empty strings before and after a CSV save','对照 CSV 保存前后的 NULL 与空字符串（英文）',
+   q=>/\bpostgres(?:ql)?\b/.test(q)&&/\b(?:copy|csv)\b/.test(q)&&
+    /\b(?:excel|spreadsheet|quote all|all fields quoted)\b|表格|全部加引号/.test(q)&&
+    /\b(?:null|empty strings?)\b|空字符串|空值/.test(q)&&!/\b(?:header|delimiter|default marker)\b|表头|分隔符/.test(q)],
+  ['shot-handle-pull','missing-handles',
+   'Distinguish short VFX handles from missing sequence files','区分镜头余量不足和序列文件缺失（英文）',
+   q=>/\b(?:otio|opentimelineio|vfx)\b/.test(q)&&/\bhandles?\b|余量/.test(q)&&
+    /\b(?:missing|short|insufficient|truncated)\b|不足|缺帧|缺少/.test(q)&&
+    !/\b(?:retime|transitions?|convert)\b|变速|转场|转换/.test(q)]
+ ];
  function taskPath(q){
   if(q.length<=200){
+   const worked=handoffExamples.find(entry=>entry[4](q));
+   if(worked)return 'tools/'+worked[0];
    // These DNS helpers work on supplied values, not live lookups.
    if(!/\b(?:lookup|resolve|online|live|propagation|nameservers?)\b|查询|在线|解析器/.test(q)){
     if(/\bsrv\b/.test(q)&&/\b(?:dot target|root target|priority|priorities|weight|service names?)\b|点目标|根目标|优先级|权重|服务名/.test(q))
@@ -563,6 +589,7 @@
   (/\b(?:meta|http equiv)\b|元标签/.test(q)&&/\b(?:charset|encoding|utf 8|content type)\b|编码声明|字符集/.test(q)||
    /\btext html charset utf 8\b/.test(q));
  const guideMatches=[
+  ...handoffExamples.map(([slug,anchor,en,zh,match])=>['/tools/'+slug+'/#'+anchor,en,zh,[],q=>q.length<=200&&match(q)]),
   ['/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case',
    'EPUBCheck RSC-001: check a missing chapter for a ZIP path case mismatch','EPUBCheck RSC-001：核对章节路径大小写（英文）',
    [],q=>/\brsc ?001\b/.test(q)||/\bepub(?:check)?\b|电子书/.test(q)&&/\b(?:file|chapter|path|zip)\b|章节|路径|文件/.test(q)&&/\b(?:case mismatch|case sensitive|filename case|path case|file not found)\b|大小写|找不到文件/.test(q)],
