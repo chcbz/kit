@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two podcast chapters at 00:00: which marker came first?</title>
+      <link>https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/?via=kit-field-notes#duplicate-chapter-start</link>
+      <guid>https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/#duplicate-chapter-start</guid>
+      <pubDate>Wed, 16 Dec 2026 12:49:29 GMT</pubDate>
+      <category>Podcast handoff</category>
+      <description>Run the 120-second example with Opening and Interview both at zero. The report points back to chapter 1. Move only Interview to one second to see the difference, then use the actual cut in your own recording. Count hidden markers when locating the two entries in JSON.</description>
+    </item>
+    <item>
       <title>MP4 stss vs stts: why sync sample 9 has no decode time</title>
       <link>https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/?via=kit-field-notes#sync-coverage</link>
       <guid>https://kit.chcbz.net/tools/mp4-sync-sample-table-readback/#sync-coverage</guid>

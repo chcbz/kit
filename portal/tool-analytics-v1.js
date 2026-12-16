@@ -642,6 +642,8 @@
       (id === 'podcast-feed-move-301-check' && ['#feed-move-capture','#input-heading'].includes(location.hash)) ||
       (id === 'podcast-feed-guid-continuity' && location.hash === '#serial-guid-inputs') ||
       (id === 'podcast-rss-enclosure-attribute-check' && location.hash === '#enclosure-file-input') ||
+      (id === 'podcast-rss-chapters-readiness' && location.hash === '#duplicate-chapter-start' && (!location.search || entry === 'field_notes_rss' || entry === 'kit_invitations')) ||
+      (id === 'podcast-rss-itunes-block-readback' && location.hash === '#block-scope' && !location.search) ||
       (id === 'podcast-rss-itunes-block-readback' && location.hash === '#block-example') ||
       (id === 'podcast-rss-transcript-declaration-review' && location.hash === '#transcript-rss-input') ||
       (id === 'stripe-charge-refund-cumulative-readback' && location.hash === '#refund-local-inputs') ||
