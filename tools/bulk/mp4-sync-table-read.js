@@ -59,7 +59,7 @@ globalThis.KitMp4SyncTable=async function(file,canceled=()=>false){
   // A valid sync ordinal is bounded by the size table, but the timing
   // table offers an independent declaration of the number of samples.
   const timingBoxes=table.filter(row=>row.type==='stts');
-  let timing=null;
+  let timing=null,runs;
   if(timingBoxes.length){
     const t=timingBoxes[0], length=t.end-t.start;
     timing='invalid';
@@ -69,6 +69,7 @@ globalThis.KitMp4SyncTable=async function(file,canceled=()=>false){
         if(rows>16000)timing='limit';
         else{
           const values=await read(t.start+8,rows*8);
+          runs=values;
           timing=0;
           for(let i=0;i<rows;i++){
             const n=values.getUint32(i*8);
@@ -86,5 +87,24 @@ globalThis.KitMp4SyncTable=async function(file,canceled=()=>false){
   if(sync.end-sync.start!==8+entries*4)throw Error('The stss row count does not match its stated box length.');
   if(entries>16000)throw Error('This checker reads at most 16,000 explicit sync rows.');
   const values=await read(sync.start+8,entries*4);
-  return {count,points:Array.from({length:entries},(_,i)=>values.getUint32(i*4)),timing};
+  const points=Array.from({length:entries},(_,i)=>values.getUint32(i*4));
+  const result={count,points,timing};
+  if(entries&&Number.isSafeInteger(timing)){
+    // Keep the original row order even for decreasing or repeated ordinals.
+    const preview=points.slice(0,5).map(()=>null);
+    let prior=0,tick=0n;
+    for(let offset=0;offset<runs.byteLength;offset+=8){
+      const n=runs.getUint32(offset),delta=BigInt(runs.getUint32(offset+4));
+      for(let i=0;i<preview.length;i++){
+        const sample=points[i];
+        if(sample>count||sample<=prior||sample>prior+n)continue;
+        const start=tick+BigInt(sample-prior-1)*delta;
+        preview[i]=[String(start),String(start+delta)];
+      }
+      prior+=n;
+      tick+=BigInt(n)*delta;
+    }
+    result.preview=preview;
+  }
+  return result;
 };

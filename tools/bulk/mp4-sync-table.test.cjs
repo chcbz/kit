@@ -71,3 +71,19 @@ test('offline examples use the same captures as the binary controls',async()=>{
    assert.equal(tool.isFictionalRun(demo),true);
  }
 });
+
+test('first five sync rows preserve order, skip uncovered ordinals and keep zero deltas',async()=>{
+ const raw=fixture([3,1,3,8,4,2],{timing:[2,1,1]});
+ const at=raw.indexOf('stts')+16;
+ [500,1500,0].forEach((d,i)=>raw.writeUInt32BE(d,at+8*i));
+ const capture=await parse(raw);
+ assert.deepEqual(JSON.parse(capture).preview,[['1000','2500'],['0','500'],['1000','2500'],null,['2500','2500']]);
+ assert.match(tool.run({capture}),/Row 5: sample 4 .+zero delta/);
+ assert.equal(JSON.parse(await parse(fixture([1],{timing:[1,0]}))).preview,undefined);
+ assert.deepEqual(JSON.parse(await parse(fixture([13],{timing:14}))).preview,[null]);
+});
+test('large decode ticks stay exact without expanding billions of samples',async()=>{
+ const raw=fixture([0xffffffff],{count:0xffffffff,timing:0xffffffff});
+ raw.writeUInt32BE(0xffffffff,raw.indexOf('stts')+16);
+ assert.deepEqual(JSON.parse(await parse(raw)).preview,[['18446744060824649730','18446744065119617025']]);
+});

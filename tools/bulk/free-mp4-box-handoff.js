@@ -47,10 +47,10 @@ function nominalRate(raw){
  if(!m)throw Error('Use an integer or fraction such as 30 or 30000/1001 for nominal rate.');
  return [unsigned(m[1],'Nominal numerator',1n,U32),unsigned(m[2]||'1','Nominal denominator',1n,U32)];
 }
-const fictionalSync={count:12,points:[],timing:null},fictionalSyncControl={count:12,points:[1,5,9],timing:12},fictionalSyncAbsent={count:12,points:null,timing:null};
-const fictionalSyncMismatch={...fictionalSyncControl,timing:8};
+const fictionalSync={count:12,points:[],timing:null},fictionalSyncControl={count:12,points:[1,5,9],timing:12,preview:[['0','1'],['4','5'],['8','9']]},fictionalSyncAbsent={count:12,points:null,timing:null};
+const fictionalSyncMismatch={...fictionalSyncControl,timing:8,preview:[['0','1'],['4','5'],null]};
 const fictionalSyncKeys=[fictionalSync,fictionalSyncControl,fictionalSyncAbsent,fictionalSyncMismatch,
-  {...fictionalSyncControl,timing:null}].map(x=>JSON.stringify(x));
+  {count:12,points:[1,5,9],timing:null}].map(x=>JSON.stringify(x));
 function syncTableReport(capture){
  let a;
  if(String(capture??'').length<=180000)try{a=JSON.parse(capture);}catch{}
@@ -84,6 +84,14 @@ function syncTableReport(capture){
      if(uncovered.length>20)lines.push('Showing the first 20 uncovered rows.');
    }
    if(findings.length>80)lines.push('Showing the first 80 findings.');
+   if(Array.isArray(a.preview)){
+     const intervals=[];
+     a.preview.slice(0,Math.min(a.points.length,5)).forEach((pair,i)=>{
+       if(!Array.isArray(pair)||pair.length!==2||!pair.every(x=>typeof x==='string'&&/^\d{1,20}$/.test(x)))return;
+       intervals.push('Row '+(i+1)+': sample '+a.points[i]+' ['+pair[0]+', '+pair[1]+')'+(pair[0]===pair[1]?' (zero delta)':''));
+     });
+     if(intervals.length)lines.push('Decode ticks for covered rows among the first five (end excluded, not presentation time):',...intervals);
+   }
  }
  return [...lines,'Sample-table declarations only. Does not verify keyframes, seek speed, or playback.'].join('\n');
 }
