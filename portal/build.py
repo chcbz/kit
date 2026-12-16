@@ -691,7 +691,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/podcast-feed-move-301-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-rss-enclosure-attribute-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-rss-episode-art-preflight/':'2026-12-15',
-  'https://kit.chcbz.net/tools/podcast-rss-pubdate-order-check/':'2026-12-15',
+  'https://kit.chcbz.net/tools/podcast-rss-pubdate-order-check/':'2026-12-16',
   'https://kit.chcbz.net/tools/podcast-rss-release-date-migration-diff/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-rss-serial-episode-number-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-rss-transcript-declaration-review/':'2026-12-15',

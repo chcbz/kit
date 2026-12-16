@@ -1,6 +1,7 @@
 'use strict';
 globalThis.KitPack=(()=>{
  const header='pubDate',sample=header+'\nSat, 07 Sep 2024 12:00:00 +0000\nSat, 07 Sep 2024 09:00:00 -0400\nFri, 06 Sep 2024 00:00 GMT\n-\n!\nSun, 07 Sep 2024 10:00 GMT\n31 Feb 2024 00:00 GMT';
+ const tieSample=header+'\nSat, 07 Sep 2024 12:00 +0000\nSat, 07 Sep 2024 08:00 -0400\nSat, 07 Sep 2024 11:59 GMT';
  const months='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ');
  const weekdays='sun mon tue wed thu fri sat'.split(' ');
  const named={ut:0,gmt:0,est:-300,edt:-240,cst:-360,cdt:-300,mst:-420,mdt:-360,pst:-480,pdt:-420};
@@ -25,7 +26,7 @@ globalThis.KitPack=(()=>{
   const lines=src.split('\n');
   if(src.length>150000||lines.shift()!==header||!lines.length||lines.length>1500)
    throw Error('Use the sample pubDate column with 1–1,500 rows.');
-  const findings=[],seconds=new Map();
+  const findings=[],seconds=new Map(),groups=new Map();
   let previous=null, comparable=0;
   for(const [index,rawValue] of lines.entries()){
    const value=rawValue.trim(),item=index+1;
@@ -36,13 +37,15 @@ globalThis.KitPack=(()=>{
    if(code)add(code);
    if(utc===undefined||code)continue;
    comparable++;
+   if(!groups.has(utc))groups.set(utc,[]);
+   groups.get(utc).push(item);
    if(previous&&utc>previous.utc){
     seconds.set(item,(utc-previous.utc)/1000);
     add('newer',previous.item);
    }
    previous={utc,item};
   }
-  return {count:lines.length,comparable,findings,seconds};
+  return {count:lines.length,comparable,findings,seconds,ties:[...groups.values()].filter(items=>items.length>1)};
  }
  const pairHeader='podcast-pubdate-pairs';
  const pairRows=rows=>[pairHeader,...rows.map(row=>JSON.stringify(row))].join('\n');
@@ -109,11 +112,15 @@ const trialField=(key,text)=>Object.values(pairExamples).some(pair=>pair[key]===
   desc:'Open a saved podcast RSS feed to check dates and find episodes that break newest-first order after timezone conversion. No upload or player-order prediction.',
   zhDesc:'本地打开播客 RSS，核对发布日期及换算时区后打破“最新在前”顺序的条目。不上传、不预测播放器展示顺序。',
   evidence:['https://www.rssboard.org/rss-specification#ltpubdategtSubelementOfLtitemgt','https://github.com/AntennaPod/AntennaPod/issues/7267'],
+  quickDemos:{tiedDates:{src:tieSample}},
+  isFictionalRun({src}){return [sample,tieSample].includes(String(src).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim());},
   fields:[['src','One pubDate per item, in saved feed order',sample,'area']],
   normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/\n+$/,''),
   run({src}){
-   const {count,comparable,findings,seconds}=review(src);
+   const {count,comparable,findings,seconds,ties}=review(src);
    return ['RSS items: '+count+'; comparable dates: '+comparable+'; findings: '+findings.length+'.',
+    ...(ties.length?['Shared publication times: '+ties.length+' UTC group(s), '+ties.reduce((n,a)=>n+a.length,0)+' items. Dates alone cannot order tied episodes. Not errors; excluded from CSV.',
+     ...ties.map(items=>'Same instant: items '+items.join(', ')+'.')]:[]),
     ...findings.slice(0,100).map(([item,code,prior])=>'Item '+item+': '+meanings[code]+(prior?' ('+prior+'). UTC difference: +'+seconds.get(item)+(seconds.get(item)===1?' second':' seconds'):'')+'.'),
     ...(findings.length>100?['First 100 findings shown; download the CSV for all findings.']:[])].join('\n');
   },

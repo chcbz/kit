@@ -35,3 +35,19 @@ test('never resolves duplicate or unusable GUIDs and never exports GUIDs or date
  assert.doesNotMatch(csv,/PRIVATE|2024/);
  assert.throws(()=>diff.run({before:'podcast-pubdate-pairs\n{}',after:args.after}),/Before item 1/);
 });
+
+test('tied instants are informational, independent of inversion and invalid rows',()=>{
+ const a='Mon, 01 Jan 2024 01:00 +0200',b='Sun, 31 Dec 2023 18:00 EST',c='31 Dec 2023 22:59 GMT';
+ const input=rows(a,c,'-',b,c,a,'Sun, 01 Jan 2024 01:00 +0200');
+ const result=tool.run(input);
+ assert.match(result,/2 UTC group\(s\), 5 items/);
+ assert.match(result,/Same instant: items 1, 4, 6\.\nSame instant: items 2, 5\./);
+ assert.equal(tool.reviewCsv(input),'item,finding,previous_item\r\n3,missing,\r\n4,newer,2\r\n6,newer,5\r\n7,weekday,\r\n');
+ assert.doesNotMatch(result,/2024|2023|EST/);
+ const demo=tool.quickDemos.tiedDates;
+ assert.equal(tool.isFictionalRun(demo),true);
+ assert.equal(tool.isFictionalRun(input),false);
+ assert.match(tool.run(demo),/findings: 0\.\nShared publication times:/);
+ assert.equal(tool.reviewCsv(demo),'item,finding,previous_item\r\n');
+ assert.match(tool.run(rows(...Array(1500).fill(a))),/1499, 1500\./);
+});
