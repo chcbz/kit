@@ -45,6 +45,19 @@ test('CSV receipt ignores unrelated batches when checking banner evidence',()=>{
   assert.match(t.run(partial),/Receipt coverage: 1\/2 submitted keys. Unresolved: 2 \(1 missing, 1 pending\)/);
   assert.doesNotMatch(t.run({...input,receipt:input.receipt+'\n0001\tupdated\n0002\trejected'}),/Unresolved/);
 });
+test('Receipt bounds keep skipped and unrelated rows fixed and never infer actions from presence',()=>{
+ const t=tools.get('csv-import-receipt-key-tieout');
+ for(const [claimed,pattern] of [['0',/Below the confirmed/],['2',/0 of 2 unresolved/],['3',/1 of 2 unresolved/],['4',/2 of 2 unresolved/],['5',/Above the maximum/]]){
+  const s=t.run({...t.quickDemos.matches,claimed});
+  assert.match(s,/Possible final applied count: 2 to 4/);
+  assert.match(s,pattern);
+ }
+ for(const x of Object.values(t.quickDemos))assert.ok(t.isFictionalRun(x));
+ const noRows={submitted:'record_key\nprivate-1',receipt:'record_key\tstatus',saved:'record_key\nprivate-1'};
+ assert.match(t.run(noRows),/Possible final applied count: 0 to 1/);
+ assert.doesNotMatch(t.run(noRows),/private-1|Within range|Above the maximum/);
+ assert.doesNotMatch(t.run({...noRows,receipt:noRows.receipt+'\nprivate-1\trejected'}),/Possible final applied count/);
+});
 test('CSV Save receipt example keeps present-but-skipped separate from applied',()=>{
   const t=tools.get('csv-import-receipt-key-tieout');
   const input={claimed:'1'};

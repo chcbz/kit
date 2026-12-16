@@ -66,8 +66,20 @@ function audit(input){
    (Number(raw)===matchedApplied?' Counts agree; that alone does not prove persistence.':' Counts differ; confirm scope and meaning.');
  const coverage=noReceipt||pending?
   [`Receipt coverage: ${covered}/${submitted.size} submitted keys. Unresolved: ${noReceipt+pending} (${noReceipt} missing, ${pending} pending). Check these rows before retrying.`]:[];
+ // Bounds assume a single batch, fixed final statuses and at most one action per key.
+ const upper=matchedApplied+noReceipt+pending;
+ const range=[];
+ if(upper>matchedApplied){
+  range.push(`Possible final applied count: ${matchedApplied} to ${upper} (at most one action per submitted key; only unresolved rows can change).`);
+  if(raw!==''){
+   const needed=Number(raw)-matchedApplied;
+   range.push(needed<0?'Below the confirmed count. Check batch scope and what the banner counts.':
+    Number(raw)>upper?'Above the maximum even if every unresolved row applies. Check for retries or a different batch.':
+    `Within range, not verified. To reach the banner total, ${needed} of ${upper-matchedApplied} unresolved rows must apply.`);
+  }
+ }
  const text=[`Submitted keys: ${submitted.size}; applied and present: ${presentApplied}; applied but not seen: ${missingApplied}; non-applied receipts: ${nonApplied}; no receipt: ${noReceipt}.`,
-  `Out of submitted scope: ${extraReceipt} receipt rows, ${extraSaved} saved rows.`,banner,...coverage,...out,
+  `Out of submitted scope: ${extraReceipt} receipt rows, ${extraSaved} saved rows.`,banner,...coverage,...range,...out,
   'Presence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.'].join('\n');
  return {text,findings};
 }
@@ -82,6 +94,9 @@ globalThis.KitPack=[{
  fields:[['submitted','Submitted record keys',fixtures.submitted,'area'],
   ['receipt','Saved per-row receipt',fixtures.receipt,'area'],['saved','Keys from saved results',fixtures.saved,'area'],
   ['claimed','Optional applied count from the banner','4','text']],
+ quickDemos:{
+  matches:{...fixtures,claimed:'2'},possible:{...fixtures,claimed:'3'},exceeds:{...fixtures,claimed:'5'}
+ },
  validateTsvFile(key,raw){parse(raw,key);},
  holdFailedFileInputs:true,
  failedFileLabels:{submitted:'submitted keys',receipt:'receipt',saved:'saved keys'},
@@ -93,6 +108,6 @@ globalThis.KitPack=[{
  reviewCsv(input){
   return ['submitted_line,receipt_line,saved_line,issue_code',...audit(input).findings.map(x=>x.join(','))].join('\r\n')+'\r\n';
  },
- expected:'Submitted keys: 5; applied and present: 1; applied but not seen: 1; non-applied receipts: 2; no receipt: 1.\nOut of submitted scope: 1 receipt rows, 1 saved rows.\nBanner applied: 4; receipt applied for submitted keys: 2. Counts differ; confirm scope and meaning.\nReceipt coverage: 4/5 submitted keys. Unresolved: 2 (1 missing, 1 pending). Check these rows before retrying.\nSubmitted line 3 / receipt line 2: APPLIED_KEY_NOT_SEEN.\nSubmitted line 4 / receipt line 4: SKIPPED (key present; not proof of an applied action).\nSubmitted line 5 / receipt line 5: PENDING.\nSubmitted line 6: NO_RECEIPT.\nReceipt line 6: OUTSIDE_SUBMITTED_KEYS.\nSaved line 4: OUTSIDE_SUBMITTED_KEYS.\nPresence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.',
+ expected:'Submitted keys: 5; applied and present: 1; applied but not seen: 1; non-applied receipts: 2; no receipt: 1.\nOut of submitted scope: 1 receipt rows, 1 saved rows.\nBanner applied: 4; receipt applied for submitted keys: 2. Counts differ; confirm scope and meaning.\nReceipt coverage: 4/5 submitted keys. Unresolved: 2 (1 missing, 1 pending). Check these rows before retrying.\nPossible final applied count: 2 to 4 (at most one action per submitted key; only unresolved rows can change).\nWithin range, not verified. To reach the banner total, 2 of 2 unresolved rows must apply.\nSubmitted line 3 / receipt line 2: APPLIED_KEY_NOT_SEEN.\nSubmitted line 4 / receipt line 4: SKIPPED (key present; not proof of an applied action).\nSubmitted line 5 / receipt line 5: PENDING.\nSubmitted line 6: NO_RECEIPT.\nReceipt line 6: OUTSIDE_SUBMITTED_KEYS.\nSaved line 4: OUTSIDE_SUBMITTED_KEYS.\nPresence is not proof of a write or an updated value. Check batch filters and timing before treating a missing key as a failure.',
 }];
 })();
