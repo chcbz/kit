@@ -16,3 +16,10 @@ test('Unicode comparisons distinguish NFC from compatibility and retain full pat
  assert.match(t.run(separateFolders),/Findings: 0\./);
  assert.match(t.run(eastAsianPairs),/Findings: 2\.\narchive line 2 vs archive line 1:[^\n]+\narchive line 5 vs archive line 4:/);
 });
+
+test('Windows example separates a leaf name from a parent directory',()=>{
+ const {windowsParts,renamedParts}=t.quickDemos;
+ assert.match(t.run(windowsParts),/Findings: 2\.\narchive line 1 path part 2: reserved Windows device name\.\narchive line 2 path part 1: reserved Windows device name\./);
+ assert.match(t.run(renamedParts),/Findings: 0\./);
+ assert.doesNotMatch(t.reviewCsv(windowsParts),/NUL|COM1|front|photos/);
+});

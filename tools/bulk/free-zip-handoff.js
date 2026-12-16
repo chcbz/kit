@@ -305,6 +305,8 @@ const linkedDeliveryFixtures={
 const linkedDeliveryExpected='documents/Guide.txt\ndocuments/guide.txt';
 const unicodeExample=entries=>({entries,target:'',expectedPaths:''});
 const unicodeNames={
+ windowsParts:{entries:'photos/NUL.txt\nCOM1/front.jpg',target:'',expectedPaths:''},
+ renamedParts:{entries:'photos/empty.txt\ncamera-1/front.jpg',target:'',expectedPaths:''},
   accentPair:unicodeExample('reports/caf\u00e9.csv\nreports/cafe\u0301.csv'),
   eastAsianPairs:unicodeExample('\ud55c.txt\n\u1112\u1161\u11ab.txt\n\u314e\u314f\u3134.txt\n\u30d0.txt\n\u30cf\u3099.txt'),
   separateFolders:unicodeExample('first/caf\u00e9.csv\nsecond/cafe\u0301.csv')
