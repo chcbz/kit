@@ -795,7 +795,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/pdf-production-box-audit/':'2026-12-16',
   'https://kit.chcbz.net/tools/perfect-bind-cover-spine/':'2026-12-07',
   'https://kit.chcbz.net/tools/webvtt-cue-identifier-uniqueness-review/':'2026-12-16',
-  'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-07',
+  'https://kit.chcbz.net/tools/webvtt-style-block-boundary-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/webvtt-track-inline-timestamp-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/dxf-insunits-handoff-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-path-parameter-binding-review/':'2026-12-15',

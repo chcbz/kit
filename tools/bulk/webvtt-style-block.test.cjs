@@ -32,3 +32,17 @@ test('a stylesheet can retain its first rule while losing the next rule',()=>{
  const cueId='WEBVTT\n\nSTYLE\n00:00.000 --> 00:01.000\nFirst\n\nSTYLE\n::cue {}';
  assert.equal(t.reviewCsv({source:cueId}),'source_line,issue_code\r\n7,late_style\r\n');
 });
+test('skip leading CSS comments but report the selector line, not a note, cue ID or comment text',()=>{
+ const split=fixture('split');
+ const withPrefix=prefix=>split.replace('::cue { background',prefix+'::cue { background');
+ const report=source=>t.reviewCsv({source});
+ const head='source_line,issue_code\r\n';
+ const commented=withPrefix('/* highlight */\n');
+ assert.equal(report(commented),head+'7,split_style_rule\r\n');
+ assert.equal(report(commented.replace('\n\n/*','\n/*')),head);
+ assert.equal(report(withPrefix(' /* a */ /* b */ ')),head+'6,split_style_rule\r\n');
+ assert.equal(report(withPrefix('/* ::cue {\n */\n\t').replaceAll('\n','\r\n')),head+'8,split_style_rule\r\n');
+ for(const prefix of ['/* unclosed\n','NOTE\n','text\n','/* id */\n00:00.000 --> 00:01.000\n'])
+  assert.equal(report(withPrefix(prefix)),head);
+ assert.equal(report(fixture('detached').replace('::cue','/* x */\n::cue')),head+'3,empty_style\r\n6,detached_cue_rule\r\n');
+});

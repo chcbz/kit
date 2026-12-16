@@ -20,6 +20,24 @@ const reason={
  late_style:'STYLE is after a recognizable cue; keep style blocks before the first cue.',
  arrow_in_style:'A raw arrow occurs in STYLE; check for a missing blank separator or invalid CSS text.'
 };
+// A detached rule can begin after a CSS comment. Stop at the first other token.
+function detachedLine(lines,start,end){
+ let comment=false;
+ for(let j=start;j<end;j++){
+  const line=lines[j];
+  let i=0;
+  while(i<line.length){
+   if(comment){
+    const close=line.indexOf('*/',i);
+    if(close<0)break;
+    i=close+2;comment=false;
+   }else if(/[ \t\f]/.test(line[i]))i++;
+   else if(line.startsWith('/*',i)){comment=true;i+=2;}
+   else return /^::cue(?:-region)?(?=\s|\(|\{)/.test(line.slice(i))?j+1:0;
+  }
+ }
+ return 0;
+}
 function review(source){
  const text=norm(source);
  if(text.length>160000||text.includes('\u0000'))throw Error('Use one UTF-8 WebVTT text track of at most 160,000 characters, without NUL bytes.');
@@ -49,8 +67,9 @@ function review(source){
    if(!hasCss)findings.push([start+1,'empty_style']);
    priorStyle=hasCss?'split_style_rule':'detached_cue_rule';
    body.forEach((line,offset)=>{if(line.includes('-->'))findings.push([start+offset+2,'arrow_in_style']);});
-  }else if(pending&&/^\s*::cue(?:-region)?(?=\s|\(|\{)/.test(first)){
-   findings.push([start+1,pending]);priorStyle=pending;
+  }else if(pending){
+   const line=detachedLine(lines,start,i);
+   if(line){findings.push([line,pending]);priorStyle=pending;}
   }
  }
  return {styles,cues,findings};
