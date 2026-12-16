@@ -1526,11 +1526,22 @@ function mergeNullReview({left,right,key,markers,rightKey='',rightMarkers=''}){
   const l=a.found.length,r=b.found.length,pairs=l*r;
   return {a,b,pairs,leftCount:pairs||l,rightCount:pairs||r,outerCount:pairs||(l+r)};
 }
+const shortExport='id,note\n101,"two\nlines"\n102,done';
+const fullExport=shortExport+'\n103,done';
+function compareSourceCount(raw,actual){
+  const text=String(raw??'').trim();
+  if(!text)return [];
+  if(!/^[0-9]{1,15}$/.test(text))throw Error('Enter the source total as 1–15 digits without separators, or leave it blank.');
+  const expected=Number(text),gap=expected-actual;
+  return ['Source total: '+expected+'; exported data records before dropping blanks: '+actual+'.',
+    gap===0?'Counts match. Equal totals cannot rule out missing or duplicated records.':
+      'Export has '+Math.abs(gap)+' '+(gap>0?'fewer':'extra')+' record'+(Math.abs(gap)===1?'':'s')+'. Check the header, blank rows, filters, snapshot time and export limits.'];
+}
 const blankTypes=['blank_physical_line','empty_fields','space_or_tab_only'];
 function blankRecordAudit({data,delimiter='comma',header='yes'}){
   if(String(data??'').includes('\0'))throw Error('Use UTF-8 CSV text, not a spreadsheet or binary file.');
   if(!['yes','no'].includes(header))throw Error('Choose whether to exclude the first record as a header.');
-  const all=records(data,dialect(delimiter),true), findings=[];
+  const all=records(data,dialect(delimiter),true,false,0,false,1000000,{recordLimit:25000}), findings=[];
   const counts=[0,0,0],skip=header==='yes'?1:0;
   for(let i=skip;i<all.length;i++){
     const {blankLine,cells,start,end,fields}=all[i];
@@ -3387,14 +3398,18 @@ globalThis.KitPack=[
    zhDesc:'排查 CSV 导入前后行数差异：区分空白物理行、全空字段记录与仅空格或制表符的字段。比较不同计数规则，保留引号内换行。',
    evidence:[rfc+'#section-2','https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html','https://www.papaparse.com/docs#config'],
    fields:[f('data','Original CSV or TSV excerpt',blankRecordSample,'area'),
-     f('delimiter','CSV separator','comma'),f('header','Exclude the first logical record as a header','yes')],
-   validateCsvFile(_key,text){if(text.length>140000)throw Error('Choose a CSV excerpt of at most 140,000 characters.');},
-   quickDemos:{blankHeader:{data:blankHeaderSample,delimiter:'comma',header:'yes'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankHeaderSample),
+     f('delimiter','CSV separator','comma'),f('header','Exclude the first logical record as a header','yes'),
+     f('sourceTotal','Source data records (optional)','')],
+   maxInputChars:1000000,holdFailedFileInputs:true,failedFileLabels:{data:'CSV'},
+   validateCsvFile(_key,text){if(text.length>1000000)throw Error('Choose a CSV of at most 1,000,000 characters.');},
+   quickDemos:{blankHeader:{data:blankHeaderSample,delimiter:'comma',header:'yes'},
+     shortExport:{data:shortExport,delimiter:'comma',header:'yes',sourceTotal:'3'},
+     fullExport:{data:fullExport,delimiter:'comma',header:'yes',sourceTotal:'3'}},
+   isFictionalRun:({data})=>csvSampleMatch(data,blankRecordSample,blankHeaderSample,shortExport,fullExport),
    run(input){
      const {count,counts:[blank,empty,space],findings,notes}=blankRecordAudit(input);
      const labels=['blank physical line','all fields empty','only spaces or tabs in fields'];
-     return ['Data records kept without dropping any: '+count+'.',
+     return [...compareSourceCount(input.sourceTotal,count),'Data records kept without dropping any: '+count+'.',
        'If dropping only blank physical lines: '+(count-blank)+'.',
        'If also dropping all-empty field records: '+(count-blank-empty)+'.',
        'If also dropping space-or-tab-only records: '+(count-blank-empty-space)+'.',...notes,
