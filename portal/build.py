@@ -993,7 +993,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/protobuf-wire-field-key-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/purchase-uom-net-receipt-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/purchase-receipt-pack-label-quantity-review/':'2026-12-07',
-  'https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/':'2026-12-07',
+  'https://kit.chcbz.net/tools/podcast-rss-chapters-readiness/':'2026-12-16',
   'https://kit.chcbz.net/tools/podcast-rss-itunes-block-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/flac-streaminfo-md5-handoff-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/catalog-gtin-normalized-sharing-review/':'2026-12-07',

@@ -18,7 +18,13 @@ globalThis.KitPack=(()=>{
  const chapterSignature=raw=>{
   try{return JSON.stringify(JSON.parse(String(raw).replace(/^\uFEFF/,'')));}catch{return '';}
  };
- const trimChapterDemos={trimStale:{duration:'90',src:trimChapters(95)},trimControl:{duration:'90',src:trimChapters(90)}};
+ const chapterPair=startTime=>({duration:'120',src:JSON.stringify({version:'1.2.0',chapters:[
+  {startTime:0,title:'Opening'},{startTime,title:'Interview'}
+ ]},null,2)});
+ const trimChapterDemos={
+  trimStale:{duration:'90',src:trimChapters(95)},trimControl:{duration:'90',src:trimChapters(90)},
+  duplicateStart:chapterPair(0),distinctStart:chapterPair(1)
+ };
  const trimChapterSignatures=new Set(Object.values(trimChapterDemos).map(d=>chapterSignature(d.src)));
  const nucleusProbe=JSON.stringify({streams:[
   {index:1,codec_name:'subrip',disposition:{default:1,forced:0},tags:{language:'eng',title:'English'}},
@@ -373,7 +379,7 @@ globalThis.KitPack=(()=>{
     if(typeof doc?.version!=='string'||!doc.version.trim()||!Array.isArray(doc.chapters)||!doc.chapters.length||doc.chapters.length>2000)
      error('Need a nonempty version string and 1 to 2,000 chapter objects.');
     const notes=[];let hidden=0,last=-Infinity;
-    const starts=new Set();
+    const starts=new Map();
     const numeric=v=>typeof v==='number'&&Number.isFinite(v);
     for(const [i,c] of doc.chapters.entries()){
      const note=m=>notes.push('Chapter '+(i+1)+': '+m);
@@ -382,8 +388,9 @@ globalThis.KitPack=(()=>{
      if(!numeric(start)||start<0||start>=Number(limit))note('startTime must be numeric and inside the episode');
      else{
       if(start<last)note('startTime moves backward in file order');
-      if(starts.has(start))note('duplicate startTime');
-      starts.add(start);last=start;
+      if(starts.has(start))note('duplicate startTime (first seen at chapter '+starts.get(start)+')');
+      else starts.set(start,i+1);
+      last=start;
      }
      if(Object.hasOwn(c,'endTime')&&(!numeric(end)||end<=0||end>Number(limit)||(numeric(start)&&end<=start)))note('endTime must follow the start and stay within the episode');
      if(Object.hasOwn(c,'toc')&&typeof c.toc!=='boolean')note('toc must be a boolean');
