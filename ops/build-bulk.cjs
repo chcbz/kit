@@ -707,6 +707,7 @@ function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const notesFeed={
+    'epub-smil-audio-clip-continuity-review':'epub-field-notes',
     'perfect-bind-cover-spine':'print-field-notes',
     'press-colour-station-count':'print-field-notes',
     'linear-barcode-quiet-zone-proof':'print-field-notes',
@@ -739,7 +740,7 @@ function page(t,theme,category,bundle,runner){
     'ttml-media-frame-multiplier-readback':'caption-field-notes'
   }[t.id]??(
     ['mp4-elst-leading-empty-edit-review','protobuf-wire-field-key-readback','rss-item-title-description-coverage'].includes(t.id)?'field-notes':null);
-  const notesTitle={'print-field-notes':'Kit Field Notes: Print Production','caption-field-notes':'Kit Field Notes: Caption Delivery',
+  const notesTitle={'epub-field-notes':'Kit Field Notes: EPUB Production','print-field-notes':'Kit Field Notes: Print Production','caption-field-notes':'Kit Field Notes: Caption Delivery',
     'python-field-notes':'Kit Field Notes: Python','bookkeeping-field-notes':'Kit Field Notes: Bookkeeping'}[notesFeed]||'Kit Field Notes';
   const preview={
     'json-schema-required-presence-review':['JSON Schema required: missing property vs null, false or zero','Test which required names are missing in a JSON object. Compare a case mismatch with a present null, false or zero without evaluating a full schema.'],

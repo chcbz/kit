@@ -896,7 +896,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/press-colour-station-count/':'2026-12-15',
   'https://kit.chcbz.net/tools/stripe-monthly-anchor-day-preview/':'2026-12-15',
   'https://kit.chcbz.net/tools/filename-title-fit-preserve-extension/':'2026-12-15',
-  'https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html':'2026-12-15',
+  'https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html':'2026-12-17',
   'https://kit.chcbz.net/tools/epub-opf-cover-declaration-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/merchant-feed-expiry-refresh-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/epub-package-identifier-reference-readback/':'2026-12-14',

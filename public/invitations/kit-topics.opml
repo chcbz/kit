@@ -6,6 +6,7 @@
   <body>
     <outline type="rss" text="Kit Field Notes: Bookkeeping" title="Kit Field Notes: Bookkeeping" xmlUrl="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/" />
     <outline type="rss" text="Kit Field Notes: Caption Delivery" title="Kit Field Notes: Caption Delivery" xmlUrl="https://kit.chcbz.net/invitations/caption-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#caption-field-notes" />
+    <outline type="rss" text="Kit Field Notes: EPUB Production" title="Kit Field Notes: EPUB Production" xmlUrl="https://kit.chcbz.net/invitations/epub-field-notes.rss" htmlUrl="https://kit.chcbz.net/collections/print/epub-primary-reading-order.html" />
     <outline type="rss" text="Kit Field Notes: Website Migration" title="Kit Field Notes: Website Migration" xmlUrl="https://kit.chcbz.net/invitations/migration-field-notes.rss" htmlUrl="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html" />
     <outline type="rss" text="Kit Field Notes: Print Production" title="Kit Field Notes: Print Production" xmlUrl="https://kit.chcbz.net/invitations/print-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#print-field-notes" />
     <outline type="rss" text="Kit Field Notes: Python" title="Kit Field Notes: Python" xmlUrl="https://kit.chcbz.net/invitations/python-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#python-field-notes" />

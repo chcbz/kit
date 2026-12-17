@@ -15,6 +15,7 @@ from xml.etree import ElementTree
 
 HOST = 'https://kit.chcbz.net'
 TOPIC_FEED_ENTRIES = {
+    'epub-field-notes': ('collections/print/epub-container-and-isbn-handoff.html', 'collections/print/epub-primary-reading-order.html', 'tools/epub-smil-audio-clip-continuity-review/index.html'),
     'print-field-notes': ('collections/print/font-and-spot-plate-handoff.html',),
     'migration-field-notes': ('redirect-desk/index.html', 'redirect-desk/check.html',
                               'collections/commerce/soft-404-after-migration.html'),

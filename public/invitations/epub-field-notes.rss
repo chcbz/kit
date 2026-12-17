@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Kit Field Notes: EPUB Production</title>
+    <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html</link>
+    <description>Test EPUB reading order, package errors and read-aloud timing with small examples and expected results.</description>
+    <language>en</language>
+    <atom:link href="https://kit.chcbz.net/invitations/epub-field-notes.rss" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Same EPUB recordings, different seek targets when clipEnd is absent?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#file-clock</link>
+      <guid isPermaLink="false">kit:epub-two-recording-seek</guid>
+      <pubDate>Thu, 17 Dec 2026 03:55:03 GMT</pubDate>
+      <category>EPUB</category>
+      <description>Compare three short EPUBs with the same audio. Use the twelve-row worksheet to distinguish the chapter clock from a position inside recording B.</description>
+    </item>
+    <item>
+      <title>Is a smaller EPUB audio entry missing narration?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#media-overlay-clip-continuity</link>
+      <guid isPermaLink="false">kit:epub-three-tones-title-tag</guid>
+      <pubDate>Thu, 17 Dec 2026 02:58:21 GMT</pubDate>
+      <category>EPUB production</category>
+      <description>Compare one EPUB and two MP3s. Adding an ID3 title changes the size by 32 bytes without changing any audio frames. Check the recording before editing SMIL boundaries.</description>
+    </item>
+    <item>
+      <title>Why an EPUB reader can play past clipEnd even with no timing gaps</title>
+      <link>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#switch-recordings</link>
+      <guid isPermaLink="false">kit:epub:stop-at-five</guid>
+      <pubDate>Wed, 16 Dec 2026 03:26:00 GMT</pubDate>
+      <description>Try a nine-second read-aloud EPUB with two recordings. A low note should cross the first highlight change without breaking. A high beep buried in the unused part of the first file should never play. Compare a static SMIL check with what you hear.</description>
+      <category>EPUB</category>
+    </item>
+    <item>
+      <title>EPUBCheck RSC-001: the chapter exists, but one letter changed</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case</guid>
+      <pubDate>Tue, 15 Dec 2026 18:01:03 GMT</pubDate>
+      <description>Compare two 1,995-byte books with identical contents. Changing the case of a ZIP entry triggers a missing file error. Trace the path from manifest item 2 and verify the repair with EPUBCheck.</description>
+      <category>Digital publishing</category>
+    </item>
+    <item>
+      <title>EPUB read-aloud: a 200 ms gap, a 250 ms overlap and an unknown boundary</title>
+      <link>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries</link>
+      <guid>https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries</guid>
+      <pubDate>Tue, 15 Dec 2026 01:05:00 GMT</pubDate>
+      <category>EPUB</category>
+      <description>Compare three fictional SMIL files. Subtract adjacent timestamps within one recording, then remove a clipEnd to see why zero confirmed findings can still leave a transition unverified. No book upload required.</description>
+    </item>
+    <item>
+      <title>EPUBCheck RSC-005: fix the XHTML encoding declaration, not the manifest</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#rsc-005-meta</guid>
+      <pubDate>Mon, 14 Dec 2026 10:16:00 GMT</pubDate>
+      <description>Compare two tiny EPUB 3 books. The chapter fails at line 7; removing one redundant meta element clears the specific encoding error in EPUBCheck 5.4.0 without changing the OPF media type.</description>
+      <category>Digital publishing</category>
+    </item>
+    <item>
+      <title>A matching InDesign page size is not an EPUB sign-off</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#indesign-interview-handoff</guid>
+      <pubDate>Tue, 08 Dec 2026 13:49:00 +0000</pubDate>
+      <description>Use a fictional mixed-size IDML and a blank handoff worksheet. Identify the mismatched source page, then explicitly record whether the final EPUB reading order and target reader were checked.</description>
+      <category>Print and EPUB handoff</category>
+    </item>
+    <item>
+      <title>Two valid EPUBs can carry different legacy titles</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#legacy-title-readback</link>
+      <guid isPermaLink="false">kit:epub:opf-legacy-title-readback</guid>
+      <description>Inspect two fictional EPUB exports that share the same OPF and XHTML contents. Only the legacy NCX title differs, and both pass the tested structural validator.</description>
+      <category>EPUB handoff</category>
+    </item>
+    <item>
+      <title>Equal EPUB and audiobook totals can hide a 27-second jump</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#audiobook-position</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#audiobook-position</guid>
+      <description>Use the same spoken phrase and an independently checked audiobook position. The fictional forward and reverse mapping agrees with itself but still jumps to the wrong track offset.</description>
+      <category>Electronic book delivery</category>
+    </item>
+    <item>
+      <title>Locate the invisible characters behind an EPUBCheck RSC-016 failure</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#xml-characters</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#xml-characters</guid>
+      <description>Open two fictional UTF-8 chapters locally: the original contains a vertical tab and a form feed on line 3; the repaired file has neither. The tool only locates literal forbidden XML characters; rerun EPUBCheck after repair.</description>
+      <category>EPUB package handoff</category>
+    </item>
+    <item>
+      <title>Check a same-chapter EPUB jump after a heading rename</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#chapter-fragments</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#chapter-fragments</guid>
+      <description>Compare two fictional XHTML chapter files, one before and one after repair. Find a stale fragment and a duplicate target without uploading chapter text. This checks only bare anchors in the selected chapter, not the complete EPUB.</description>
+      <category>EPUB package handoff</category>
+    </item>
+    <item>
+      <title>Find the EPUB spine position behind OPF-049</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#spine-manifest-references</link>
+      <guid>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html#spine-manifest-references</guid>
+      <pubDate>Sat, 05 Dec 2026 14:34:00 GMT</pubDate>
+      <description>A four-item fictional OPF distinguishes missing, ambiguous and empty references. A separate EPUB 2 exercise shows why the legacy navigation pointer is not a reading-order position. The findings CSV omits IDs and filenames; validate the final book separately.</description>
+      <category>EPUB package handoff</category>
+    </item>
+    <item>
+      <title>EPUB delivery: read back the first ZIP member and the distributor ISBN</title>
+      <link>https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html</guid>
+      <description>Compare two downloadable EPUBs that differ in ZIP member order, then try an edition whose distributor has a valid-looking but different ISBN. Local checks do not replace full book validation.</description>
+      <category>Digital publishing handoff</category>
+    </item>
+    <item>
+      <title>Did the EPUB extractor place chapter 10 before chapter 1?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/collections/print/epub-primary-reading-order.html</guid>
+      <description>Compare approved and actual reading order with a fictional handoff. Download the two fictional OPFs and locally load their primary spine IDs. Export affected positions and issue types without chapter IDs; no ebook upload.</description>
+      <category>Digital publishing handoff</category>
+    </item>
+  </channel>
+</rss>

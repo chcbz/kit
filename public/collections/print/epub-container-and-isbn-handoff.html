@@ -17,6 +17,7 @@
 <meta property="og:image:alt" content="EPUB: Does the book match its distributor record? Inspect the package, ISBN and contents.">
 <meta name="twitter:card" content="summary_large_image">
 <!-- End guide share -->
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: EPUB Production" href="https://kit.chcbz.net/invitations/epub-field-notes.rss">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/epub-container-and-isbn-handoff.html">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <script defer src="/portal-assets/tool-analytics-v1.js?v=directory-pages1"></script>
@@ -140,5 +141,6 @@
   <h3 id="xml-characters">When EPUBCheck RSC-016 names an invalid XML character</h3>
   <p>Extract the named OPF, NCX or XHTML member, then <a href="/tools/epub-xml-forbidden-character-locator/#example">locate literal forbidden characters locally</a>. The <a href="/tools/epub-xml-forbidden-character-locator/fictional-invalid.xhtml" download>fictional failing chapter</a> contains a vertical tab (U+000B) and a form feed (U+000C). The <a href="/tools/epub-xml-forbidden-character-locator/fictional-repaired.xhtml" download>chapter with both control characters removed</a> has none. Tabs and ordinary line endings are allowed and are not findings.</p>
   <p>Correct the unwanted character at the source and re-export, then rerun EPUBCheck. A zero count rules out this literal-character problem only: invalid character references, unclosed tags, package errors and rendering failures are separate checks.</p>
+  <p><a href="/invitations/epub-field-notes.rss">Follow EPUB production examples by RSS</a> for sample books, audio timing checks and EPUBCheck fixes.</p>
 </main>
 </html>
