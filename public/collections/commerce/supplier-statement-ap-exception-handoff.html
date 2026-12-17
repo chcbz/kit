@@ -26,6 +26,7 @@
       <p><a class="cta" href="/receipt-gap-review/supplier-ap-exception-template.csv" download>Download the blank AP exception template (CSV)</a></p>
       <p><a href="#cutoff-evidence">Check whether both reports use the same cutoff</a> · <a href="#balance-bridge">Check opening-to-closing balances</a></p>
       <p><a href="#ambiguous-credit-reference">Try the repeated-credit-reference acceptance case</a></p>
+      <p><a href="#payment-rounding">Check invoice prepayments and rounding in Excel</a></p>
     </header>
     <section aria-labelledby="worked-case">
       <h2 id="worked-case">Worked example: two exports close at US$1,000</h2>
@@ -75,6 +76,16 @@
       </ol>
       <p>This is a free synthetic acceptance fixture, not a statement of how any particular ERP behaves. The download contains no customer data or spreadsheet formulas.</p>
       <p><a href="/receipt-gap-review/ap-exception-manual-test-card.txt" download>Download the manual acceptance card (.txt)</a>. It gives four checkpoints with room for observed results, and separates differences from checks blocked by the receiving system.</p>
+    </section>
+    <section aria-labelledby="payment-rounding">
+      <h2 id="payment-rounding">The invoice adds up. Why is the amount due still different?</h2>
+      <p><a href="ap-payment-rounding-review.xlsx" download>Download the two-sheet payment and rounding workbook (XLSX)</a>. Save a private copy and change the blue cells. Each sheet uses a separate fictional example, one currency and amounts to two decimal places. Parentheses indicate negative amounts.</p>
+      <h3>Check what was paid before the invoice was issued</h3>
+      <p>Choose <strong>Partial payment with rounding</strong> in the <a href="/tools/peppol-payable-amount-readback/#missing-prepayment">Peppol amount due checker</a>. The invoice passes the <a href="https://docs.peppol.eu/poacc/billing/3.0/rules/ubl-tc434/BR-CO-16/">BR-CO-16 calculation</a>: 120.00 including VAT, less 25.00 paid, plus a negative adjustment of 0.02, leaves 94.98. But the ledger shows 30.00 already applied. If that allocation belongs to this invoice at issue, the expected balance is 89.98.</p>
+      <p>Record the 5.00 difference and ask for the payment allocation and its effective date. A later payment is not evidence that the invoice was wrong. The workbook compares amounts, not UBL files.</p>
+      <h3>Check what the rounding rows hide</h3>
+      <p>In the <a href="/tools/export-rounding-adjustment-guard/#example">export rounding example</a>, two lines total 180.00. A 20.00 adjustment brings the export to 200.00. The arithmetic balances, but the checker flags the row, the original difference and the absolute adjustment total against a 0.05 limit.</p>
+      <p>Now look at the workbook’s <strong>Adjustments</strong> comparison column. Two entries of 0.04 and −0.04 net to zero but total 0.08 in absolute value. That exceeds the example limit by 0.03. Ask for the original lines rather than deleting the adjustments. Use your own documented tolerance, not this example as a policy.</p>
     </section>
     <section aria-labelledby="compare-rows">
       <h2 id="compare-rows">What to keep in the exception list</h2>
