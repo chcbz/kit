@@ -707,6 +707,7 @@ function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const notesFeed={
+    'perfect-bind-cover-spine':'print-field-notes',
     'press-colour-station-count':'print-field-notes',
     'linear-barcode-quiet-zone-proof':'print-field-notes',
     'pdfimages-effective-ppi-review':'print-field-notes',

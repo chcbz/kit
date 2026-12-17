@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Paperback cover 1.2 mm too narrow after a page-count change?</title>
+      <link>https://kit.chcbz.net/tools/perfect-bind-cover-spine/#export-width-check</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/tools/perfect-bind-cover-spine/#export-width-check</guid>
+      <pubDate>Thu, 17 Dec 2026 02:32:38 GMT</pubDate>
+      <description>Two 152.4 mm panels and 6.35 mm total outer bleed stay fixed. Your printer revises the spine from 10 to 11.2 mm. Compare the old 321.15 mm PDF width with the revised 322.35 mm target, then download a binder review. Leave the paper thickness blank. Fictional dimensions, not a paper formula.</description>
+      <category>Print handoff</category>
+    </item>
+    <item>
       <title>Which of your artworks fit the same 8 × 10 frame?</title>
       <link>https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief</link>
       <guid isPermaLink="true">https://kit.chcbz.net/print-size-check/collection-guide-sample.html#worksheet-brief</guid>
