@@ -281,6 +281,9 @@
    if(/\bshopify\b/.test(q)&&/\b(?:discount ?allocations?|discountapplication index|allocatedamountset)\b|折扣(?:分摊|分配)/.test(q)&&
       !/\b(?:eligibility|refunds?|stacking|exchange rate)\b|资格|退款|叠加|汇率/.test(q))
     return 'tools/shopify-order-discount-allocation-tieout';
+   const diagnostic=overlayDiagnostic(q);
+   if(diagnostic==='clip')return 'tools/epub-smil-audio-clip-continuity-review';
+   if(diagnostic==='total')return 'tools/epub-overlay-duration-total-tieout';
    if(!/\b(?:svg|animation|mp4|video|css)\b|视频|动画/.test(q)&&
       (/\bopf\b|电子书|\bepub3?\b/.test(q)&&/\b(?:overlay duration|duration mismatch|duplicate durations?|media duration|missing duration)\b|时长(?:声明|不一致|重复)|重复时长/.test(q)||
        /\bmedia duration refines\b|缺少 media duration 声明/.test(q)))
@@ -652,11 +655,24 @@
    return 'caption-preflight';
   return '';
  }
+ // EPUBCheck compares one interval (008/009) or the package sum (016).
+ function overlayDiagnostic(q){
+  if(q.length>200||/\b(?:svg|animation|medical|video|mp4|convert|css)\b|视频|动画|转换/.test(q))return '';
+  const context=/\b(?:epub(?:check|3)?|smil|media overlays?|clipbegin|clipend)\b|电子书|媒体叠加/.test(q);
+  const code=/\bmed ?(008|009|016)\b/.exec(q);
+  if(code&&(context||/^(?:error )?med ?\d{3}$/.test(q)))return code[1]==='016'?'total':'clip';
+  if(context&&(/\bclipbegin\b/.test(q)&&/\bclipend\b/.test(q)&&/\b(?:after|before|equal|equals|same)\b/.test(q)||
+     /\b(?:zero (?:length|duration) clip|reversed clip times?)\b|结束时间早于开始时间|片段零时长|片段时间倒置/.test(q)))return 'clip';
+  return '';
+ }
  const epubEncoding=q=>/\bmeta element in encoding declaration state\b/.test(q)||
   /\b(?:epub(?:check)?|xhtml|rsc ?005)\b|电子书/.test(q)&&
   (/\b(?:meta|http equiv)\b|元标签/.test(q)&&/\b(?:charset|encoding|utf 8|content type)\b|编码声明|字符集/.test(q)||
    /\btext html charset utf 8\b/.test(q));
  const guideMatches=[
+  ['/collections/print/epub-primary-reading-order.html#med-009',
+   'EPUBCheck MED-008 and MED-009: compare four SMIL clips','EPUBCheck MED-008 和 MED-009：对照四本示例书的音频时间（英文）',
+   [],q=>overlayDiagnostic(q)==='clip'],
   ...handoffExamples.map(([slug,anchor,en,zh,match])=>['/tools/'+slug+'/#'+anchor,en,zh,[],q=>q.length<=200&&match(q)]),
   ['/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case',
    'EPUBCheck RSC-001: check a missing chapter for a ZIP path case mismatch','EPUBCheck RSC-001：核对章节路径大小写（英文）',
