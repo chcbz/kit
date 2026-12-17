@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Three Shopify redirect rows, two paths and no target changes</title>
+      <link>https://kit.chcbz.net/redirect-desk/compare.html?example=repeat-import#results</link>
+      <guid isPermaLink="false">kit:redirect-pair-counts</guid>
+      <pubDate>Thu, 17 Dec 2026 06:18:09 GMT</pubDate>
+      <category>Website migration</category>
+      <description>Compare two fictional imports. Find the exact pair copied from record 2 to record 4 and export a before-and-after count sheet without exposing client URLs.</description>
+    </item>
+    <item>
       <title>Can I extend a fast subtitle without hitting the next cue?</title>
       <link>https://kit.chcbz.net/caption-preflight/#caption-input-heading</link>
       <guid isPermaLink="false">kit:srt-cps-gap</guid>

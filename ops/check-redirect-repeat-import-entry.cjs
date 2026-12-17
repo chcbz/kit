@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=r
 const {chromium}=require(process.argv[2]||'playwright');
 const site='https://kit.chcbz.net',desk=site+'/redirect-desk/';
 const guide=site+'/collections/commerce/soft-404-after-migration.html#redirect-import-second-pass';
-const local=process.argv[4],sourcePaths=new Set([new URL(guide).pathname,'/redirect-desk/compare.html','/redirect-desk/compare.js']);
+const local=process.argv[4],sourcePaths=new Set(['/redirect-desk/preflight.js',new URL(guide).pathname,'/redirect-desk/compare.html','/redirect-desk/compare.js']);
 (async()=>{
   const browser=await chromium.launch({executablePath:process.argv[3]});
   try{
@@ -32,6 +32,17 @@ const local=process.argv[4],sourcePaths=new Set([new URL(guide).pathname,'/redir
     assert.match(await demo.locator('#summary').textContent(),/No path or target differences/);
     assert.deepEqual(await demo.locator('input[type=file]').evaluateAll(inputs=>inputs.map(i=>i.files.length)),[0,0,0]);
     await ctx.setOffline(true);
+    const counts=demo.locator('#repeat-summary');
+    assert.match(await counts.textContent(),/more copies: 1; fewer copies: 0.*baseline 1 → revision 2/);
+    for(const reversed of [false,true]){
+      if(reversed)await demo.locator('#reverse-comparison').click();
+      const [report]=await Promise.all([demo.waitForEvent('download'),demo.locator('#save-repeats').click()]);
+      assert.equal(report.suggestedFilename(),reversed?'redirect-pair-counts-reversed.csv':'redirect-pair-counts.csv');
+      const text=await fs.readFile(await report.path(),'utf8');
+      assert.ok(text.endsWith(reversed?'"2","1","2 4","2"':'"1","2","2","2 4"'));
+      assert.doesNotMatch(text,/older-guide|help|faq/);
+    }
+    await demo.locator('#reverse-comparison').click();
     await demo.getByRole('button',{name:'Check this revised CSV'}).click();
     assert.match(await demo.locator('#revision-preflight-status').textContent(),/^Fictional revised map: 3 records; 1 flagged record/);
     assert.ok(await demo.locator('#revision-review-offer').isHidden());

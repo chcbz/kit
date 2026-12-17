@@ -963,7 +963,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-16',
   'https://kit.chcbz.net/redirect-desk/signoff/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/signoff-invite.html':'2026-12-13',
-  'https://kit.chcbz.net/redirect-desk/compare.html':'2026-12-13',
+  'https://kit.chcbz.net/redirect-desk/compare.html':'2026-12-17',
   'https://kit.chcbz.net/redirect-desk/verify-signoff.html':'2026-12-13',
   'https://kit.chcbz.net/tools/xlsx-workbook-date-system-readback/':'2026-12-14',
   'https://kit.chcbz.net/tools/xlsx-import-epoch-shift-review/':'2026-12-13',

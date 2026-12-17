@@ -72,8 +72,16 @@
     return RedirectQA.isExample(after)||examples.some(pair=>pair.includes(normalize(after)));
   }
   function render(before,after,example=false,initialFilter='all',reversed=false,coverage=null) {
-    const {baseline,revision,rows}=RedirectQA.compare(...(reversed?[after,before]:[before,after]),true);
-    active={before,after,example,reversed,coverage};offset=0;
+    const {baseline,revision,rows,repeats}=RedirectQA.compare(...(reversed?[after,before]:[before,after]),true,true);
+    active={before,after,example,reversed,coverage,repeats};offset=0;
+    const repeatPanel=el('repeat-counts');
+    repeatPanel.hidden=!repeats.length;
+    const first=repeats[0];
+    const more=repeats.filter(r=>r.revised.length>r.original.length).length;
+    el('repeat-summary').textContent=first?
+      'Shared pairs with more copies: '+more+'; fewer copies: '+(repeats.length-more)+'. '+
+      'First change: baseline '+first.original.length+' → revision '+first.revised.length+
+      '. See the record numbers before removing any row.':'';
     revisionInput=after;
     clearRevisionCheck();
     el('revision-preflight').hidden=reversed;
@@ -177,6 +185,13 @@
     const a=document.createElement('a');a.href=url;a.download=active?.reversed?name.replace(/\.csv$/,'-reversed.csv'):name;a.click();
     setTimeout(()=>URL.revokeObjectURL(url),1500);
   }
+  el('save-repeats').addEventListener('click',()=>{
+    if(!active)return;
+    download(active.repeats,'redirect-pair-counts.csv',pairs=>RedirectQA.asCsv([
+      ['baseline copies','revised copies','baseline CSV records','revised CSV records'],
+      ...pairs.map(({original,revised})=>[original.length,revised.length,original.join(' '),revised.join(' ')])
+    ]));
+  });
   el('save').addEventListener('click',()=>download(report,'redirect-map-revision-review.csv'));
   el('approved-coverage-save').addEventListener('click',()=>{
     if(!active?.coverage||active.reversed)return;

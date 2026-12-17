@@ -399,12 +399,23 @@ const RedirectQA = (() => {
       return found;
     }catch(error){throw Error(label+': '+error.message);}
   }
-  function compare(before,after,trace=false) {
+  function compare(before,after,trace=false,includeRepeats=false) {
+    if(includeRepeats)trace=true;
+    const repeats=[];
     const baseline=collectTargets(before,'Baseline',trace),revision=collectTargets(after,'Revised map',trace);
     if(!baseline.size)throw Error('Baseline: choose a map with at least one redirect record.');
     const rows=[];
     for(const source of new Set([...baseline.keys(),...revision.keys()])){
       const previous=baseline.get(source),next=revision.get(source);
+      // Compare only exact pairs present in both files. A deleted pair
+      // is not evidence of duplicate cleanup, even if it appeared twice.
+      if(includeRepeats && previous && next){
+        for(const [target,original] of previous){
+          const revised=next.get(target);
+          if(revised && original.length!==revised.length)
+            repeats.push({original,revised});
+        }
+      }
       let kind;
       if(!next)kind='Removed';
       else if(next.size>1)kind='Multiple revised targets';
@@ -420,7 +431,7 @@ const RedirectQA = (() => {
       }
       rows.push(row);
     }
-    return {baseline:baseline.size,revision:revision.size,rows};
+    return {baseline:baseline.size,revision:revision.size,rows,...(includeRepeats?{repeats}:{})};
   }
   function compareReport(rows) {
     return asCsv([['Change','Old path','Baseline targets','Revised targets'],...rows.map(r=>[r.kind,r.source,r.before.join('\n'),r.after.join('\n')])]);
