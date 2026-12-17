@@ -10,7 +10,7 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Media delivery tools","item":"https://kit.chcbz.net/collections/media/"},{"@type":"ListItem","position":3,"name":"Compare SHA-256 delivery manifests","item":"https://kit.chcbz.net/collections/media/compare-sha256-delivery-manifests.html"}]}</script>
   <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
   <link rel="stylesheet" href="/portal-assets/pilot.css">
-  <script defer src="/portal-assets/tool-analytics-v1.js?v=promoted-landings1"></script>
+  <script defer src="/portal-assets/tool-analytics-v1.js?v=zipcheck1"></script>
 </head>
 <body>
   <main data-kit-id="sha256-delivery-guide">
@@ -66,6 +66,7 @@
         <pre><code>Docs/A.txt
 docs/B.txt</code></pre>
         <p>No complete file path repeats. The checker nevertheless flags lines 2 and 1 because the implied parent directories have the same comparison key. A case-insensitive destination may combine the folder trees, not necessarily overwrite either file. Use one agreed directory spelling and check references to both files. This is not an extraction or checksum test.</p>
+        <p>Already lost a document? <a href="#zip-before-staging">Check for missing paths before comparing digests</a>.</p>
         <h3>Download four ZIP fixtures with expected findings</h3>
         <p>Keep the destination and expected-path fields empty. Open each ZIP with the local delivery picker, or list its stored member names with <code>unzip -Z1</code>. None of these tests requires extracting files.</p>
         <ul>
@@ -77,6 +78,20 @@ docs/B.txt</code></pre>
         <p><a href="zip-filename-portability-fixtures.sha256" download>Download the SHA-256 manifest for all four ZIPs</a>. In a directory containing the downloads under their original names, run <code>sha256sum -c zip-filename-portability-fixtures.sha256</code> to confirm you have the same archive bytes. A matching hash does not mean the archive has no filename findings.</p>
         <p>The payload bytes are unchanged within each pair. These small synthetic fixtures distinguish two filename portability cases; they do not certify an extractor, destination filesystem or archival package.</p>
         <p>The <a href="https://github.com/AtlasOfLivingAustralia/ux-ui/issues/603">Atlas of Living Australia’s directory-case report</a> documents missing content across Linux and case-insensitive macOS processing. The two paths above are fictional and do not reproduce its deployment.</p>
+      </section>
+      <section id="zip-before-staging" aria-labelledby="zip-before-staging-title">
+        <h2 id="zip-before-staging-title">Can a ZIP pass a checksum check and still be missing a file?</h2>
+        <p>Yes. A matching digest confirms that you received the archive the sender hashed. If two files became one during staging, that digest describes an incomplete delivery. Save a required file list from the source before packaging.</p>
+        <p>Download the <a href="zip-required-documents.txt" download>two required paths</a> and both fictional archives below. Do not extract them. In the <a href="/tools/zip-delivery-case-collision-review/?via=kit-checksum-guide#expected-archive-paths">browser checker</a>, paste the list into Expected paths, leave the destination empty and run each archive separately.</p>
+        <ul>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-linked-incomplete.zip" download>One document</a>: only one exact match. Checklist line 2 requests <code>documents/guide.txt</code>, but archive entry 2 is <code>documents/Guide.txt</code>. Look for <code>expected_alias_only</code>.</li>
+          <li><a href="/tools/zip-delivery-case-collision-review/fictional-linked-both.zip" download>Both documents</a>: two exact matches, but archive entries 3 and 2 collide after ASCII case folding. Look for <code>folded_file_path</code>. Rename one source, update references and revise the checklist before rebuilding.</li>
+        </ul>
+        <h3>Run the same check in CI</h3>
+        <p>Download <a href="https://github.com/chcbz/kit/releases/tag/zip-delivery-v1.0.0">kit-zip-delivery.cjs</a> and use Node.js 22. Run each command separately from the download folder. Both examples exit with status 1 for different reasons.</p>
+        <pre><code>node kit-zip-delivery.cjs fictional-linked-incomplete.zip zip-required-documents.txt
+node kit-zip-delivery.cjs fictional-linked-both.zip zip-required-documents.txt</code></pre>
+        <p>Exit 0 means no filename findings, not that every file has the correct contents. Extra unrelated files are allowed. Exit 2 means the check did not complete. See the <a href="https://github.com/chcbz/kit/blob/zip-delivery-v1.0.0/docs/zip-delivery.md">corrected example and limits</a>.</p>
       </section>
       <section id="checksum-copy-counts" aria-labelledby="checksum-copy-counts-title">
         <h2 id="checksum-copy-counts-title">Equal file counts can hide a missing copy</h2>

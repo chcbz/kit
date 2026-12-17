@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The ZIP checksum matches. Where did the second document go?</title>
+      <link>https://kit.chcbz.net/collections/media/compare-sha256-delivery-manifests.html#zip-before-staging</link>
+      <guid isPermaLink="false">kit:zip-required-files-before-staging</guid>
+      <pubDate>Thu, 17 Dec 2026 03:10:11 GMT</pubDate>
+      <category>File delivery</category>
+      <description>Compare two fictional ZIPs with the same required paths. One lacks an exact match and the other contains a case collision. Run both checks in a browser or in CI without extracting the archives.</description>
+    </item>
+    <item>
       <title>Is a smaller EPUB audio entry missing narration?</title>
       <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#media-overlay-clip-continuity</link>
       <guid isPermaLink="false">kit:epub-three-tones-title-tag</guid>
