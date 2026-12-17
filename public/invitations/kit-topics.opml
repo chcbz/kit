@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>Kit Field Notes by topic</title>
+  </head>
+  <body>
+    <outline type="rss" text="Kit Field Notes: Bookkeeping" title="Kit Field Notes: Bookkeeping" xmlUrl="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/" />
+    <outline type="rss" text="Kit Field Notes: Caption Delivery" title="Kit Field Notes: Caption Delivery" xmlUrl="https://kit.chcbz.net/invitations/caption-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#caption-field-notes" />
+    <outline type="rss" text="Kit Field Notes: Website Migration" title="Kit Field Notes: Website Migration" xmlUrl="https://kit.chcbz.net/invitations/migration-field-notes.rss" htmlUrl="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html" />
+    <outline type="rss" text="Kit Field Notes: Print Production" title="Kit Field Notes: Print Production" xmlUrl="https://kit.chcbz.net/invitations/print-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#print-field-notes" />
+    <outline type="rss" text="Kit Field Notes: Python" title="Kit Field Notes: Python" xmlUrl="https://kit.chcbz.net/invitations/python-field-notes.rss" htmlUrl="https://kit.chcbz.net/invitations/#python-field-notes" />
+  </body>
+</opml>
