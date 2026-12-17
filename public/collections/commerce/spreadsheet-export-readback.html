@@ -78,6 +78,23 @@
     </ul>
     <p>This checks an already typed row against an observed type order; it does not import CSV, infer types, or validate an IoTDB table. For a real handoff, capture the receiver’s emitted name, type and category together and check a known row. Two swapped fields of the same type need a separate name or value check. Verify the accepted rows in the target before running the full batch.</p>
   </section>
+  <section id="json-decimal-import">
+    <h2>Why does Python jsonschema reject 4.02 as a multiple of 0.01?</h2>
+    <p>Check how the export was decoded before rounding a price or changing the schema. The <a href="https://github.com/python-jsonschema/jsonschema/issues/1234">4.02 example</a> fails with Python 3.11, jsonschema 4.25.1 and the default JSON decoder. Binary floating-point division gives a quotient just below 402. The decimal values divide exactly.</p>
+    <p>Read both the schema and instance from the original JSON text. Converting a rounded float back to a decimal cannot recover lost digits.</p>
+    <pre><code>import json
+from decimal import Decimal
+from jsonschema import Draft202012Validator
+
+rule = json.loads('{"multipleOf":0.01}', parse_float=Decimal)
+price = json.loads('4.02', parse_float=Decimal)
+print(Draft202012Validator(rule).is_valid(price))  # True</code></pre>
+    <p>Try the <a href="/tools/json-schema-exact-multipleof-preview/#input-heading">exact multipleOf check</a> with 4.02 and step 0.01, then change the price to 4.021. The second value fails even with decimal arithmetic. Rounding it to cents before validation would hide the extra digit.</p>
+    <h3>Why did two different values fail uniqueItems?</h3>
+    <p>Paste <code>[9007199254740992.0,9007199254740993.0]</code> in the <a href="/tools/json-schema-uniqueitems-equality-review/#input-heading">JSON array equality checker</a>. Expect zero repeated groups. Python’s default decoder reads both as the same float. Remove both <code>.0</code> suffixes and Python reads two distinct integers instead. For identifiers, preserve strings at the source if the receiving contract calls for strings.</p>
+    <p>For a real duplicate, try <code>[{"x":1,"y":2},{"y":2.0,"x":1e0}]</code>. The different property order and numeric spellings do not change the values. Expect one repeated group at indices 0 and 1.</p>
+    <p><a href="json-schema-controls.py" download>Download the Python validation examples</a>. In a disposable Python 3.11 environment, install <code>jsonschema==4.25.1</code> and run <code>python json-schema-controls.py</code>. The final ten results compare five inputs using float and Decimal. These checks use short numbers with decimal precision 28, not a general fix for every numeric keyword or precision limit.</p>
+  </section>
   <section id="spreadsheet-refresh-stale-rows">
     <h2>Check what a smaller refresh leaves behind</h2>
     <p>When a workbook tab should replace its data on every refresh, start with a wide result, then narrow the filter and refresh the <strong>same</strong> tab. A clean test on a fresh sheet cannot show whether an old value survives. <a href="spreadsheet-refresh-acceptance.csv" download>Download the blank refresh acceptance worksheet (CSV)</a> and record expected keys from the source independently of the workbook. Compare only the agreed output region, not the entire sheet or adjacent formulas.</p>

@@ -7,6 +7,16 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why does Python jsonschema reject 4.02 as a multiple of 0.01?</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#json-decimal-import</link>
+      <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#json-decimal-import</guid>
+      <pubDate>Thu, 17 Dec 2026 04:29:59 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <category>JSON Schema</category>
+      <description>Run five comparisons with float and Decimal. Catch an extra price digit and check how two distinct JSON numbers can become a duplicate before validation starts.</description>
+    </item>
+    <item>
       <title>Three XLSX cell references, two strings: which lookup fails?</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#xlsx-sheet-tab-readback</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#xlsx-sheet-tab-readback</guid>
