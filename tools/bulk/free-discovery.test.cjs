@@ -1335,6 +1335,17 @@ test('JSON Schema string length respects Unicode characters but not grapheme com
   assert.match(run(id,{data:JSON.stringify('e\u0301😀'),max:'3'}),/3; UTF-16 units: 4.*\nCharacter count fits/);
   assert.throws(()=>run(id,{data:'"\\uD800"'}),/complete Unicode/);
 });
+test('JSON Schema normalization previews keep the original bound result first',()=>{
+  const t=tools.get('json-schema-string-length-codepoint-review');
+  const {combiningAccent:c,composedAccent:p}=t.quickDemos;
+  assert(t.isFictionalRun(c)&&t.isFictionalRun(p));
+  assert.match(t.run(c),/2; UTF-16 units: 2\.\nAbove maxLength\.\nIf normalized to NFC: 1 code point\. Character count fits/);
+  assert.match(t.run(p),/Character count fits.*\nIf normalized to NFD: 2 code points\. Above maxLength/);
+  assert.match(t.run({...c,min:'2',max:''}),/NFC: 1 code point\. Below minLength/);
+  assert.equal(t.run({...p,data:'"😀"'}),'Unicode code points: 1; UTF-16 units: 2.\nCharacter count fits the supplied bounds.');
+  assert(!t.run({...p,data:'"private-é"'}).includes('private'));
+  assert.equal(t.run({...p,min:'2'}).match(/contradictory/g).length,2);
+});
 test('JSON Schema multipleOf compares negative and scientific exact decimals without float',()=>{
   const id='json-schema-exact-multipleof-preview';
   const tool=tools.get(id),{negativeInstance,negativeStep,notDivisible}=tool.quickDemos;

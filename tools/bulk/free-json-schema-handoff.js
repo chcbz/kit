@@ -88,6 +88,10 @@ function fingerprint(x,visit,d=0){
   return JSON.stringify(x);
 }
 const describe=xs=>xs.map(x=>JSON.stringify(x)).join(', ');
+const accentCases={
+  combiningAccent:{data:'"e\\u0301"',min:'0',max:'1'},
+  composedAccent:{data:'"\\u00e9"',min:'0',max:'1'}
+};
 globalThis.KitPack=[
   {id:'json-schema-required-presence-review',title:'JSON Schema required property presence review',zh:'JSON Schema 必填属性存在性核对',
    desc:'Check presence of the listed required properties, separately noting those whose value is null. Required tests presence; a separate type or other constraint can reject a null value.',
@@ -215,13 +219,24 @@ globalThis.KitPack=[
    zhDesc:'按 Unicode 字符统计 JSON 字符串长度并比对 minLength/maxLength，不按 UTF-16 单元或视觉字形计。拒绝孤立代理码位。',
    evidence:[validation+'#name-minlength',validation+'#name-maxlength'],
    fields:[f('data','String as a JSON value','"A😀e\\u0301"'),f('min','minLength; blank defaults to 0','0'),f('max','maxLength; blank has no limit','3')],
+   quickDemos:accentCases,
+   isFictionalRun:({data})=>Object.values(accentCases).some(x=>x.data===data)||data==='"A😀e\\u0301"',
    run({data,min,max}){
      const s=parse(data,'string'),lo=optional(min,'minLength')??0,hi=optional(max,'maxLength');
      if(typeof s!=='string'||/[\uD800-\uDFFF]/u.test(s))throw Error('Use a JSON string containing complete Unicode code points.');
+     const verdict=n=>hi!==null&&hi<lo?'No string can satisfy these contradictory bounds.':
+       n<lo?'Below minLength.':hi!==null&&n>hi?'Above maxLength.':'Character count fits the supplied bounds.';
      const n=[...s].length;
-     return 'Unicode code points: '+n+'; UTF-16 units: '+s.length+'.\n'+
-       (hi!==null&&hi<lo?'No string can satisfy these contradictory bounds.':n<lo?'Below minLength.':hi!==null&&n>hi?'Above maxLength.':'Character count fits the supplied bounds.');
-   },expected:'Unicode code points: 4; UTF-16 units: 5.\nAbove maxLength.'},
+     const lines=['Unicode code points: '+n+'; UTF-16 units: '+s.length+'.',verdict(n)];
+     for(const form of ['NFC','NFD']){
+       const alternate=s.normalize(form);
+       if(alternate===s)continue;
+       const count=[...alternate].length;
+       lines.push('If normalized to '+form+': '+count+' code point'+(count===1?'':'s')+'. '+verdict(count));
+     }
+     if(lines.length>2)lines.push('The first result uses the original string. Normalization is not a JSON Schema length rule.');
+     return lines.join('\n');
+   },expected:'Unicode code points: 4; UTF-16 units: 5.\nAbove maxLength.\nIf normalized to NFC: 3 code points. Character count fits the supplied bounds.\nThe first result uses the original string. Normalization is not a JSON Schema length rule.'},
   {id:'json-schema-exact-multipleof-preview',title:'JSON Schema exact decimal multipleOf review',zh:'JSON Schema 精确小数 multipleOf 核对',
    desc:'Check whether a number divided by a positive multipleOf constraint is an exact integer. Handles decimal and scientific notation without floating-point rounding or numeric coercion.',
    zhDesc:'判断输入数值除以正数 multipleOf 是否为整数。支持小数与科学记数法，不做浮点近似或字符串强制转换。',
