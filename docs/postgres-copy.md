@@ -19,6 +19,32 @@ __DEFAULT__,"__DEFAULT__",,ordinary
 
 Change only the final field to unquoted `__DEFAULT__`. Position 4 now requests a default its target does not have. This explains **unexpected default marker in COPY data**. Quoting it stores text instead; that is only a fix if the marker itself is the intended value.
 
+## Does doubling a backslash escape a CSV default marker?
+
+No. In this example the CSV quote and escape characters are both `"`. The backslash has no special escaping role in the CSV field. With `DEFAULT '\D'` and `NULL '\N'`, compare this one row:
+
+```csv
+\D,"\D",\\D,,\N
+```
+
+| Field | Stored value | Why |
+| --- | --- | --- |
+| `\D` | `applied` | The unquoted marker requests the first column's default. |
+| `"\D"` | `\D` | CSV quotes keep the marker as text. |
+| `\\D` | `\\D` | Both backslashes remain, so this is not the marker. |
+| Unquoted blank | Empty string | The NULL marker is now `\N`, not a blank. |
+| `\N` | SQL NULL | The unquoted NULL marker matches. |
+
+[Open the two examples](https://kit.chcbz.net/tools/postgres-copy-csv-default-marker-review/#copy-default-reproduce) and choose **Check the five fields**. Then try the other button. Removing only the quotes in column 2 requests a default on `quoted_value`, which has none. If you meant to store a single backslash followed by D, quote the marker rather than doubling the slash.
+
+To check the stored values, run [copy-backslash.sql](copy-backslash.sql) from the repository root in a fresh session against a disposable database:
+
+```sh
+psql -X -v ON_ERROR_STOP=1 -f docs/copy-backslash.sql
+```
+
+Expect five `t` values and a rollback. The script sets `standard_conforming_strings` locally for the SQL literals; that setting does not rewrite the CSV row. We verified the five comparisons and the missing-default error with PostgreSQL 17.5 and 18.3 in PGlite using its file adapter, not the inline psql client.
+
 ## Why did quoted NA become NULL?
 
 Use the [NULL checker](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#input-heading) for this separate import. Set the NULL marker to `NA` and paste `NA,"NA",ordinary`. The [FORCE fixture](../public/collections/commerce/postgres-copy-force-null-fixture.sql) declares the quoted column first but puts it **second** in the COPY list. PostgreSQL takes column names; the checker takes positions in that list.
