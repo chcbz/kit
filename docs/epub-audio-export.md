@@ -14,6 +14,23 @@ tail -c +33 three-tones-title.mp3 | cmp - three-tones-original.mp3
 
 No output and exit code 0 mean the remaining bytes match. The 32-byte offset is specific to this fixture; do not use it to strip tags from other recordings.
 
+## Same MP3s, different seek results?
+
+[Download three 20-second EPUBs and a seek worksheet](https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#file-clock). The files vary the presence of SMIL clip ends. Their titles and identifiers differ so you can import them side by side. To compare their two audio members byte for byte, save all three in one directory and run:
+
+```python
+from zipfile import ZipFile
+
+for audio in ("EPUB/Audio/a.mp3", "EPUB/Audio/b.mp3"):
+    tracks = []
+    for label in ("both", "neither", "second"):
+        with ZipFile(f"seek-{label}.epub") as book:
+            tracks.append(book.read(audio))
+    print(audio, "identical" if tracks[0] == tracks[1] == tracks[2] else "different")
+```
+
+Both tracks should report identical across editions. At 75% the intended position is 15 seconds into the chapter, or five seconds into recording B. Equality of the MP3s does not establish that the reader maps the seek correctly.
+
 ## Try three controlled exports offline
 
 Extract the [1.4.0 ZIP](https://github.com/chcbz/kit/releases/tag/epub-smil-lab-v1.4.0). In the folder containing `three-tones.epub`, run this Python 3 example once. It reads only the synthetic fixture and creates three new files without overwriting existing ones. The two altered files are test inputs only; do not play or publish them.

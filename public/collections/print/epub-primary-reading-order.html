@@ -65,6 +65,22 @@
     <li><strong>4.8 to 5.3 s:</strong> the narration crosses files. The two audio portions are A from 4.8 to 5 s and B from 0 to 0.3 s. Together they still cover 500 ms. Check the text targets when splitting the narration.</li>
   </ul>
   <p>For each file, intersect its time span with the paragraph interval, discard empty intersections, then subtract the file start from both ends. Keep playback conveniences such as a rewind before a seek out of the export. If you only know paragraph starts, confirm the final end separately. A recording can contain an unused tail, as in the listening test below.</p>
+  <h3>Why does seeking to 0% play the second recording?</h3>
+  <p>A correct chapter duration does not prove that a reader knows where each recording ends. Try these three fictional EPUBs with the same two recordings and a declared 20-second overlay. A and B each contain ten seconds of synthetic notes. Start at low volume and select recorded narration, not text-to-speech.</p>
+  <ol>
+    <li><a href="seek-both.epub" download>Both ends explicit</a>: A and B each have <code>clipEnd="10s"</code>. Establish this baseline first.</li>
+    <li><a href="seek-neither.epub" download>Both ends omitted</a>: neither audio element supplies an end. The reader needs to account for the recording durations.</li>
+    <li><a href="seek-second.epub" download>Only B explicit</a>: A omits the end. If the reader shows ten seconds instead of twenty, record that separately from where playback starts.</li>
+  </ol>
+  <p><a href="seek-checks.csv" download>Download the 12-row seek worksheet (CSV)</a>. Seek within the narrated chapter, not the book’s page progress. At normal speed the intended targets are:</p>
+  <ul>
+    <li>0%: A at 0 seconds, 330 Hz.</li>
+    <li>25%: A at 5 seconds, 440 Hz.</li>
+    <li>50%: B at 0 seconds, 660 Hz. This is the exact handoff.</li>
+    <li>75%: B at 5 seconds, 880 Hz.</li>
+  </ul>
+  <p>Compare the in-app and lock-screen controls where supported. Record the first sustained tone and highlighted paragraph; mark unavailable controls as not tested. Allow for decoder padding and seek rounding. These are intended positions, not results from a particular device.</p>
+  <p>The <a href="/tools/epub-smil-audio-clip-continuity-review/">SMIL continuity checker</a> compares adjacent clips on the same recording. Here A and B use different files, so there is no same-file boundary to certify. Inspect the two audio elements separately. This exercise is based on the <a href="https://github.com/smyhlin/HolosReader/issues/736">reported two-recording seek scenario</a>, not a reproduction on that reader.</p>
   <h3 id="switch-test">Does narration continue after the last word of a clip?</h3>
   <p>First try <a href="/tools/epub-smil-audio-clip-continuity-review/#switch-recordings">Stop at five, a nine-second EPUB with two recordings</a>. Use authored audio rather than text-to-speech. Keep the volume low.</p>
   <ul>

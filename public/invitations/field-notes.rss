@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Same EPUB recordings, different seek targets when clipEnd is absent?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#file-clock</link>
+      <guid isPermaLink="false">kit:epub-two-recording-seek</guid>
+      <pubDate>Thu, 17 Dec 2026 03:55:03 GMT</pubDate>
+      <category>EPUB</category>
+      <description>Compare three short EPUBs with the same audio. Use the twelve-row worksheet to distinguish the chapter clock from a position inside recording B.</description>
+    </item>
+    <item>
       <title>The PWA opens my file. Why can I still see browser controls?</title>
       <link>https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html#handoff</link>
       <guid isPermaLink="false">kit:pwa-launch-display-mode-probe</guid>
