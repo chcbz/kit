@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PCB assembly handoff: KiCad .pos, BOM and placement checks | Kit</title>
-<meta name="description" content="Check KiCad .pos exports against approved BOM intent without CSV conversion. Find DNP errors and compare placement CSV rotation across 0°.">
+<meta name="description" content="Compare KiCad BOM and .pos files or a JLCPCB CPL. Catch missing fitted parts and unexpected DNP placements even when counts match. Check rotation across 0°.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/pcb-bom-and-placement-handoff.html">
@@ -19,6 +19,7 @@
 <main style="overflow-wrap:anywhere">
   <nav aria-label="Related pages"><a href="/collections/commerce/">Commerce tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Check what gets fitted before checking where it goes</h1>
+  <p>Using a JLCPCB CPL? <a href="#jlcpcb-cpl-count">Check why matching counts can still hide two problems</a>.</p>
   <p>Reviewing a placement CSV? <a href="#kicad-rotation-across-zero">Check a 359° to 1° rotation across zero</a>.</p>
   <p>Running a named assembly variant? <a href="#kicad-variant-pos-readback">Check the KiCad 10 position export for both extra DNP and missing fitted parts</a>.</p>
   <section aria-labelledby="pcb-ready-to-check">
@@ -52,6 +53,14 @@ R1&#9;FIT
 R2&#9;FIT
 C1&#9;DNP</pre>
   <p>This compares the exported references against independently approved intent. It does not read the variant definitions or certify that a position export used the intended flags.</p>
+  <h3 id="jlcpcb-cpl-count">Why does a JLCPCB CPL with the right row count still disagree with the BOM?</h3>
+  <p>Count fitted references, not grouped BOM rows. In this fictional KiCad export, line 2 groups R1, R2 and R3 as fitted. Line 3 groups C1 and C2 as do not populate (DNP). For this exercise only, assume every fitted reference should appear once and both DNP references should be absent.</p>
+  <ol>
+    <li>Download the <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-grouped-bom.csv" download>grouped BOM</a> and the <a href="fictional-cpl-swap.csv" download>three-row placement CSV</a>. Open both in the <a href="/tools/pcb-bom-placement-designator-check/#kicad-bom-file">BOM and placement checker</a> and select Run.</li>
+    <li>Look for two findings: R3 is missing, and C1 appears on line 4 of the CPL. Only two of the three fitted references match. Compare the line-only export with the <a href="fictional-cpl-expected.csv" download>expected findings CSV</a>. The first blank placement cell means there was no matching placement, not that the BOM row was empty.</li>
+    <li>Keep the same BOM and load the <a href="fictional-cpl-control.csv" download>three-row control CPL</a>. Run again. The last designator is R3 instead of C1. All three fitted references now match, so the line-only CSV has a header and no findings.</li>
+  </ol>
+  <p><strong>Do not rename a part in a production file to clear a warning.</strong> The control deliberately keeps the same example coordinates, side and rotation. A name match says nothing about those <a href="https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly">placement fields</a>. Confirm the build option and DNP policy, then regenerate from the approved design and compare the placement preview before ordering.</p>
   <h3 id="line-only-findings">Share a finding without sharing reference designators</h3>
   <p>A DNP reference in a placement export is a review item, not automatically an error. <a href="https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html#component_placement_files">KiCad can include or exclude it</a>; check the export setting and ask the assembler which convention applies to this build. Keep a missing FIT reference separate from that question.</p>
   <p>Choose <strong>Download line-only CSV</strong> after running the reference check. It contains physical start lines from the BOM TSV and the supplied placement file, plus fixed issue codes. A blank side means no matching entry; <code>2|2</code> means the same reference was entered twice on one grouped line. Count quoted CSV continuations as physical lines when looking up a finding. The example has BOM line 3 and placement line 4 for the DNP conflict. The detailed findings CSV still includes designators.</p>
