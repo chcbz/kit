@@ -4,7 +4,10 @@ const pg='https://www.postgresql.org/docs/current/', sq='https://www.sqlite.org/
 const f=(key,label,value,type='text')=>[key,label,value,type];
 const cycleCase=(cycle,called)=>({value:'9',called,increment:'4',min:'2',max:'10',cycle});
 const restoredSequence={value:'42',called:'false',increment:'1',min:'1',max:'100',cycle:'no',edge:'42'};
-const cycleCases={restoredSequence,advanced:{...restoredSequence,called:'true'},gap:{...restoredSequence,called:'true',value:'40'},wrap:cycleCase('yes','true'),stop:cycleCase('no','true'),uncalled:cycleCase('yes','false')};
+const cycleCases={
+ delayedWrap:{...cycleCase('yes','true'),edge:'6'},
+ skipEdge:{...cycleCase('yes','true'),edge:'7'},
+ restoredSequence,advanced:{...restoredSequence,called:'true'},gap:{...restoredSequence,called:'true',value:'40'},wrap:cycleCase('yes','true'),stop:cycleCase('no','true'),uncalled:cycleCase('yes','false')};
 const bigWal='377f0683002de2180000100000000000123456782345678928393d4ff2578c91';
 const walTrials={walBad:{header:bigWal.slice(0,-1)+'0'},walGood:{header:bigWal}};
 const fireflyRef='https://github.com/JacobYZ/actual-to-firefly/blob/2cc0c90d98204f753ce8c5387d7edb6e7010f7e0/src/actual_to_firefly/migrator.py#L758-L795';
@@ -410,11 +413,28 @@ globalThis.KitPack=[
        }
        return String(candidate)+state+'.'+note;
      };
+     // Position in the initial progression, then in the repeating one after CYCLE.
+     // PostgreSQL restarts at the opposite bound, not at the overshoot modulo range.
+     const callAtBoundary=()=>{
+       if(boundary<lo||boundary>hi)return null;
+       const start=called==='true'?1n:0n;
+       const delta=boundary-v;
+       if(delta%step===0n&&delta/step>=start)return 1n+delta/step-start;
+       if(cycle==='no')return null;
+       const limit=step>0n?hi:lo,restart=step>0n?lo:hi;
+       if((boundary-restart)%step!==0n)return null;
+       const initialCount=(limit-v)/step+1n-start;
+       return initialCount+1n+(boundary-restart)/step;
+     };
      const first=preview(called==='true');
      const result='First nextval'+(first.startsWith('would fail')?' ':': ')+first;
      if(boundary===null)return result;
+     const hit=callAtBoundary(),label=step>0n?'MAX(id)':'MIN(id)';
+     const horizon=hit===null?'No call reaches '+label+' = '+boundary+' with these settings.':
+       'Call '+hit+' first reaches '+label+' = '+boundary+'.';
      return result+'\nAlternative with is_called = '+(called==='true'?'false':'true')+': '+preview(called!=='true')+
-       '\nAssumes the supplied boundary is exact for a nonempty table. One call only; no live table or concurrent writes checked.';
+       '\nSelected settings: '+horizon+
+       '\nOnly the supplied snapshot boundary is tested. Other IDs can collide. Assumes no cached values, concurrent calls or resets.';
    },expected:'First nextval would fail: the sequence bound is reached and CYCLE is off.'},
   {id:'postgres-varchar-character-fit-review',title:'PostgreSQL varchar character fit review',zh:'PostgreSQL varchar 字符数适配核对',
    desc:'Compare one UTF-8 string with varchar(n) for a direct assignment and an explicit cast. Counts Unicode code points, not bytes or user-perceived graphemes. Does not check other constraints or assign data.',
