@@ -1299,7 +1299,7 @@
     "field": "pages",
     "sample": "160",
     "steps": [
-      "Prepare the final text page count, measured text stock caliper and cover trim width from the same planned edition.",
+      "Enter the trim width of one panel. If your printer supplied the spine width, enter it below and leave pages and caliper blank. Otherwise enter both to estimate the spine.",
       "Compare the estimate with any binder supplied spine width and resolve a discrepancy with the binder before finalizing the cover artwork."
     ]
   },

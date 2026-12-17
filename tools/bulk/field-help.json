@@ -372,7 +372,7 @@
   "perfect-bind-cover-spine": {
     "field": "caliper",
     "sample": "0.105",
-    "help": "Enter the measured thickness of one text-paper sheet in millimetres, not the thickness of the whole book block."
+    "help": "Use the measured thickness of one text-paper sheet, not the book block. Leave blank if using only the spine width from your printer."
   },
   "poster-tube-clearance": {
     "field": "wrap",

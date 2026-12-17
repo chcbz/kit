@@ -278,15 +278,21 @@
         num('binder','Binder-specified spine width (mm, optional)',''),
         num('outerBleed','Total left and right outer bleed (mm)',''),
         num('pdfWidth','Exported full PDF page width (mm)','')],x=>{
-        const p=qty(x,'pages'),t=sheetMicros(x,'caliper',true),w=sheetMicros(x,'coverW',true);
-        need(p%2===0,'Text pages must be even.');
-        const estimate=BigInt(p/2)*t,d=formatMillionths;
         const supplied=String(x.binder??'').trim()!=='';
+        const hasPages=String(x.pages??'').trim()!=='',hasCaliper=String(x.caliper??'').trim()!=='';
+        need(supplied||hasPages&&hasCaliper,'Enter a binder-specified spine or both text pages and sheet caliper.');
+        need(hasPages||!hasCaliper,'Enter text pages to use the sheet caliper, or leave both blank.');
+        const p=hasPages?qty(x,'pages'):null,w=sheetMicros(x,'coverW',true);
+        if(hasPages)need(p%2===0,'Text pages must be even.');
+        const estimate=hasCaliper?BigInt(p/2)*sheetMicros(x,'caliper',true):null,d=formatMillionths;
         const spine=supplied?sheetMicros(x,'binder',true):estimate;
-        const difference=spine-estimate;
-        const comparison=supplied?'\nSpine used (binder input): '+d(spine)+' mm\nBinder input minus estimate: '+(difference>0n?'+':'')+d(difference)+' mm':'';
         const trim=2n*w+spine;
-        const base='Estimated spine: '+d(estimate)+' mm'+comparison+'\nSpine folds from left: '+d(w)+' and '+d(w+spine)+' mm\nTrimmed spread width: '+d(trim)+' mm';
+        const lines=[estimate===null?'No caliper estimate.':'Estimated spine: '+d(estimate)+' mm'];
+        if(supplied){
+          lines.push('Spine used (binder input): '+d(spine)+' mm');
+          if(estimate!==null)lines.push('Binder input minus estimate: '+(spine>estimate?'+':'')+d(spine-estimate)+' mm');
+        }
+        const base=lines.join('\n')+'\nSpine folds from left: '+d(w)+' and '+d(w+spine)+' mm\nTrimmed spread width: '+d(trim)+' mm';
         const hasBleed=String(x.outerBleed??'').trim()!=='',hasPdf=String(x.pdfWidth??'').trim()!=='';
         if(!hasBleed&&!hasPdf)return base;
         need(supplied,'Enter the binder-specified spine before comparing an exported PDF width.');
@@ -299,9 +305,16 @@
           'Width only. Confirm actual PDF boxes, height, bleed placement and the printer template separately.'].join('\n');
       },
       'Estimated spine: 8.4 mm\nSpine folds from left: 148 and 156.4 mm\nTrimmed spread width: 304.4 mm');
-      tool.normalizeExample=(key,value)=>['binder','outerBleed','pdfWidth'].includes(key)&&value===''?'':
-        key==='pages'?String(qty({pages:value},key)):sheetMicros({[key]:value},key,key!=='outerBleed').toString();
+      tool.normalizeExample=(key,value)=>{
+        if(value==='')return '';
+        try{return key==='pages'?String(qty({pages:value},key)):sheetMicros({[key]:value},key,key!=='outerBleed').toString();}
+        catch{return 'invalid:'+String(value);}
+      };
+      const wrap={pages:'',caliper:'',coverW:'152.4',binder:'11.2',outerBleed:'6.35',pdfWidth:'321.15'};
+      tool.quickDemos={oldWrap:wrap,revisedWrap:{...wrap,pdfWidth:'322.35'}};
       tool.isFictionalRun=x=>{
+        if(Object.values(tool.quickDemos).some(d=>Object.entries(d).every(([k,v])=>
+          tool.normalizeExample(k,String(x[k]??''))===tool.normalizeExample(k,v))))return true;
         const fixture={pages:'24',caliper:'0.0815',coverW:'148',binder:'1.2',outerBleed:'6.35'};
         try{return Object.entries(fixture).every(([key,v])=>tool.normalizeExample(key,String(x[key]??''))===tool.normalizeExample(key,v))&&
           ['297.2','303.55'].some(v=>tool.normalizeExample('pdfWidth',String(x.pdfWidth??''))===tool.normalizeExample('pdfWidth',v));}
@@ -310,8 +323,8 @@
       tool.binderReviewText=(x,fictional=false)=>{
         const result=tool.run(x), hasBinder=String(x.binder??'').trim()!=='';
         return [(fictional?'FICTIONAL EXAMPLE — ':'')+'Perfect-bound cover spread · binder review',
-          '', 'Text pages: '+qty(x,'pages')+' (excludes the cover)',
-          'Measured sheet caliper: '+formatMillionths(sheetMicros(x,'caliper',true))+' mm per sheet',
+          '', String(x.pages??'').trim()?'Text pages: '+qty(x,'pages')+' (excludes the cover)':'Text pages: not supplied',
+          String(x.caliper??'').trim()?'Measured sheet caliper: '+formatMillionths(sheetMicros(x,'caliper',true))+' mm per sheet':'Measured sheet caliper: not supplied',
           'Trim width per cover panel: '+formatMillionths(sheetMicros(x,'coverW',true))+' mm',
           'Width basis: '+(hasBinder?'Binder width entered by operator (not verified here)':'Caliper estimate only; awaiting binder width'),
           '',result,'', 'Fold positions are measured from the left trim edge.',

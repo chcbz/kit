@@ -81,3 +81,15 @@ test('the exact whole-unit maximum and verdict agree at every tested defect boun
   assert.throws(()=>run(1,1,'100.000000000001'),/between 0% and 100%/);
   assert.equal(t.run(example(t)),t.expected);
 });
+
+test('a printer template alone can check the revised cover; no inferred paper thickness',()=>{
+  const t=find('perfect-bind-cover-spine'),{oldWrap,revisedWrap}=t.quickDemos;
+  assert.match(t.run(oldWrap),/No caliper estimate.*\nSpine used.*11\.2 mm[\s\S]*short by 1\.2 mm/);
+  assert.doesNotMatch(t.run(oldWrap),/minus estimate/);
+  assert.match(t.run(revisedWrap),/exact match/);
+  assert.match(t.binderReviewText(oldWrap,true),/Text pages: not supplied\nMeasured sheet caliper: not supplied/);
+  assert.match(t.binderReviewText({...oldWrap,pages:'224'}),/Text pages: 224/);
+  assert(t.isFictionalRun(oldWrap)&&t.isFictionalRun({...revisedWrap,binder:'11.200'}));
+  assert(!t.isFictionalRun({...oldWrap,pdfWidth:'321.16'}));
+  for(const x of [{binder:''},{binder:0},{caliper:'0.1'},{pages:'13'},{pages:'224',caliper:'0'}])assert.throws(()=>t.run({...oldWrap,...x}));
+});
