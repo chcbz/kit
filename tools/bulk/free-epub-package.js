@@ -898,10 +898,22 @@ function checkTocTicket(expected,d){
     throw Error('Open the EPUB again to compare its TOC destinations.');
   const byKey=new Map(dest.map(([p,h,present])=>[JSON.stringify([p,h]),present]));
   const byPath=new Set(dest.map(r=>r[0])),findings=[];
+  // The path may have an ASCII case typo. Never fold fragments or accept a
+  // near match. Competing declared spellings suppress the hint.
+  const caseKey=(p,h)=>JSON.stringify([p.replace(/[A-Z]/g,c=>c.toLowerCase()),h]);
+  const candidates=new Map();
+  for(const [path,fragment,present] of dest){
+    const folded=caseKey(path,fragment);
+    candidates.set(folded,present&&!candidates.has(folded));
+  }
   let matched=0;
   for(const [line,key,member] of rows){
     if(byKey.get(key)===true)matched++;
-    else findings.push([line,byKey.has(key)?'member_absent':byPath.has(member)?'other_fragment':'not_declared']);
+    else{
+      const code=byKey.has(key)?'member_absent':byPath.has(member)?'other_fragment':'not_declared';
+      const hint=code==='not_declared'&&candidates.get(caseKey(...JSON.parse(key)))===true;
+      findings.push([line,code,hint]);
+    }
   }
   return {checked:rows.length,matched,findings};
 }
@@ -922,7 +934,8 @@ function tocCoverageReport(input){
     ...findings.slice(0,80).map(([pos,code])=>'Spine entry '+pos+': '+(code==='not_linked'?'no TOC link targets this document':'could not identify a unique delivered primary XHTML document')+'.'),
     ...(findings.length>80?['The CSV includes all finding positions.']:[]),tocBoundary,
     ...(ticket?['Expected destination lines matched: '+ticket.matched+' of '+ticket.checked+'.',
-      ...ticket.findings.slice(0,80).map(([line,code])=>'Expected line '+line+': '+tocTicketIssues[code]+'.'),
+      ...ticket.findings.slice(0,80).map(([line,code,hint])=>'Expected line '+line+': '+tocTicketIssues[code]+'.'+
+        (hint?' One declared path differs only in ASCII letter case. Check the folder and file spelling.':'')),
       ...(ticket.findings.length>80?['The CSV includes all expected-destination findings.']:[]),
       'Compares declared destination text after path and URL decoding. Does not verify that a fragment ID exists in the chapter.']:[])].join('\n');
 }

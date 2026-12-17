@@ -15,3 +15,25 @@ test('the same link points to zero, one or two exact IDs in the selected chapter
    assert.equal(tool.anchorVariants[name].split('id="section-b"').length-1,count);
  assert.match(tool.anchorVariants.case,/id="Section-B"/);
 });
+
+const coverage=KitPack.find(t=>t.id==='epub-toc-spine-coverage-review');
+test('Case hints never turn missing expected destinations into accepted links',()=>{
+ const capture=coverage.fields[0][2];
+ const x={capture,expected:'\nEPUB/One.xhtml'};
+ assert.match(coverage.run(x),/matched: 0 of 1[\s\S]*Expected line 2: .*ASCII letter case/);
+ assert.equal(coverage.reviewCsv(x),'spine_entry,expected_line,issue_code\r\n2,,not_linked\r\n,2,not_declared\r\n');
+ assert.doesNotMatch(coverage.run(x),/EPUB\/|\.xhtml/);
+ assert.match(coverage.run({capture,expected:'EPUB/one.xhtml'}),/matched: 1 of 1/);
+});
+test('Case hints require one declared spelling, same fragment and an existing ZIP member',()=>{
+ const report=(destinations,expected='EPUB/One.xhtml#part')=>coverage.run({expected,
+  capture:JSON.stringify({states:['linked'],links:destinations.length,others:0,destinations})});
+ const one=['EPUB/one.xhtml','part',true],hint=/ASCII letter case/;
+ assert.match(report([one]),hint);
+ assert.match(report([one],'epub/%4Fne.xhtml#part'),hint);
+ for(const other of [[...one.slice(0,2),false],['EPUB/one.xhtml','Part',true],['EPUB/One.xhtml','part',false]])
+  assert.doesNotMatch(report([other]),hint);
+ assert.doesNotMatch(report([one,['EPUB/ONE.xhtml','part',true]]),hint);
+ assert.doesNotMatch(report([one,['EPUB/One.xhtml','other',true]]),hint);
+ assert.doesNotMatch(report([['EPUB/é.xhtml','part',true]],'EPUB/É.xhtml#part'),hint);
+});
