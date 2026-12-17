@@ -797,7 +797,7 @@ async function readTocAnchors(file,canceled=()=>false){
     const {ids,folded}=cache.get(path);
     if(!ids){findings.push([total,'unchecked_xhtml']);continue;}
     const n=ids.get(id)||0;
-    if(!n&&/^top$/i.test(id)){whole++;topFallbacks++;continue;}
+    if(!n&&/^top$/i.test(id))topFallbacks++;
     checked++;
     if(!n&&/^[\x21-\x7e]+$/.test(id)&&folded.has(id.toLowerCase()))caseHints.push(total);
     if(n!==1)findings.push([total,n?'duplicate_id':'missing_id']);
@@ -813,7 +813,7 @@ function anchorCapture(capture){
      !Array.isArray(findings)||findings.length>total-whole||!findings.every((x,i)=>Array.isArray(x)&&x.length===2&&
      count(x[0])&&x[0]>0&&x[0]<=total&&(!i||findings[i-1][0]<x[0])&&Object.hasOwn(anchorIssues,x[1])))
     throw Error('Invalid EPUB TOC target readback.');
-  if(r.topFallbacks!==undefined&&(!count(r.topFallbacks)||r.topFallbacks>whole))
+  if(r.topFallbacks!==undefined&&(!count(r.topFallbacks)||r.topFallbacks>findings.filter(([,code])=>code==='missing_id').length))
     throw Error('Invalid EPUB TOC fallback count.');
   const attempted=findings.filter(([,c])=>c==='missing_id'||c==='duplicate_id').length;
   if(attempted>checked||findings.length-attempted!==total-checked-whole)throw Error('Invalid EPUB TOC target totals.');
@@ -828,7 +828,7 @@ function anchorReport({capture}){
   return ['TOC links: '+total+'; exact fragment checks: '+checked+'; document-level only: '+whole+'; findings: '+findings.length+'.',
     'Confirmed target problems: '+problems+'; not verified: '+notVerified+'.',
     ...(!checked?['No exact fragment IDs checked.']:[]),
-    ...(topFallbacks?['Document-top fallbacks without an exact ID: '+topFallbacks+'. Verify the intended jump in a reader.']:[]),
+    ...(topFallbacks?['Missing #top IDs (possible document-top fallback): '+topFallbacks+'. A reader may still jump to the top. Check the source ID and run EPUBCheck.']:[]),
     ...findings.slice(0,80).map(([pos,code])=>'TOC link '+pos+': '+anchorIssues[code]+'.'+(code==='missing_id'&&hints.has(pos)?' A case-only ASCII match exists in this file. Check capitalization.':'')),
     ...(findings.length>80?['First 80 shown. Download all finding positions.']:[]),anchorBoundary].join('\n');
 }
