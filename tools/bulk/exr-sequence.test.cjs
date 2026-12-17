@@ -21,6 +21,30 @@ test('sequence preserves argument positions and bounds reads across a long shot'
   }
   fixture('private.exr', 5000);
   fixture('oversize.exr', 1024*1024);
+  const shifted = fs.readFileSync(path.join(cwd, 'private.exr'));
+  const start = shifted.indexOf(Buffer.from('displayWindow\0box2i\0')) + Buffer.byteLength('displayWindow\0box2i\0') + 4;
+  shifted.writeInt32LE(-1, start);
+  fs.writeFileSync(path.join(cwd, 'crop.exr'), shifted);
+  const gate = '--require-coverage';
+  assert.equal(run('crop.exr').status, 0);
+  assert.equal(run(gate, 'private.exr').status, 0);
+  const crop = run(gate, 'private.exr', 'crop.exr');
+  assert.equal(crop.status, 3);
+  assert.match(crop.stderr, /position 2/);
+  assert.match(crop.stdout, /2,read,1,1,0/);
+  for (const flags of [[gate,'--changes'], ['--changes',gate]]) {
+    const same = run(...flags,'--','crop.exr','crop.exr');
+    assert.equal(same.status, 3);
+    assert.match(same.stderr, /position 1/);
+    assert.match(same.stdout, /2,read,same,same/);
+  }
+  assert.equal(run(gate,'crop.exr','missing.exr').status, 1);
+  assert.equal(run(gate,gate,'private.exr').status, 2);
+  assert.equal(run(gate,'missing.exr').status, 2);
+  shifted.writeInt32LE(0, start);
+  shifted.writeInt32LE(-1, shifted.indexOf(Buffer.from('dataWindow\0box2i\0')) + Buffer.byteLength('dataWindow\0box2i\0') + 4);
+  fs.writeFileSync(path.join(cwd, 'overscan.exr'), shifted);
+  assert.equal(run(gate,'overscan.exr').status, 0);
   const result = run(...Array(101).fill('private.exr'), 'oversize.exr', 'missing.exr', 'private.exr');
   assert.equal(result.status, 1);
   assert.doesNotMatch(result.stdout+result.stderr, /private|oversize|missing/);

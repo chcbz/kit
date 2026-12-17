@@ -35,3 +35,15 @@ node -e "const read = p => require('node:fs').readFileSync(p,'utf8').replace(/\r
 ```
 
 Against t01: 15 display changes, one data change, two aspect changes. Across the set: 12 files with uncovered display pixels, 10 with data outside the display, four with no intersection. These groups overlap.
+
+## Stop a render handoff on missing display coverage
+
+If the delivery requires every display pixel to lie inside the data window, add `--require-coverage`. With a fresh output path:
+
+```sh
+node tools/bulk/exr-sequence.cjs --require-coverage -- shot/*.exr > coverage.csv
+```
+
+Exit **3** means at least one readable header has uncovered display area and all headers were readable. The first affected position goes to stderr; check every nonzero `display_outside_data` row in the CSV. Errors 1 and 2 take precedence. With `--changes`, the same gate applies but the CSV reports differences from the first frame, not pixel counts.
+
+Try t02 twice: both headers agree but each misses 699 pixels, so the gate returns 3. Try t03 alone: 16,400 extra pixels outside the display are allowed, so it returns 0. Do not enable this rule for intentionally cropped layers. This checks rectangles, not missing tiles, alpha or image integrity. [Inspect one frame in your browser](https://kit.chcbz.net/tools/openexr-display-data-window-check/).

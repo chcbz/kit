@@ -27,8 +27,12 @@ function header(file, buffer) {
 }
 
 function main(args) {
-  const changes = args[0] === '--changes';
-  if (changes) args.shift();
+  const flags = new Set();
+  while (['--changes', '--require-coverage'].includes(args[0])) {
+    if (flags.has(args[0])) return usage();
+    flags.add(args.shift());
+  }
+  const changes = flags.has('--changes');
   if (args[0] === '--') args.shift();
   else if (args.some(arg => arg.startsWith('-'))) return usage();
   if (!args.length) return usage();
@@ -47,11 +51,24 @@ function main(args) {
   const report = windows.compare(rows);
   process.stdout.write(changes ? report.csv : report.coverageCsv);
   console.error(report.summary);
-  return rows.includes(null) ? 1 : 0;
+  if (rows.includes(null)) return 1;
+  if (flags.has('--require-coverage')) {
+    // Inclusive bounds: extra data outside the display is allowed.
+    const first = rows.findIndex(({display, data}) => {
+      const [x0,y0,x1,y1] = display.split(',').map(Number);
+      const [left,top,right,bottom] = data.split(',').map(Number);
+      return left > x0 || top > y0 || right < x1 || bottom < y1;
+    });
+    if (first !== -1) {
+      console.error('Incomplete display coverage starting at position ' + (first + 1) + '. See the coverage CSV for counts.');
+      return 3;
+    }
+  }
+  return 0;
 }
 
 function usage() {
-  console.error('Usage: node tools/bulk/exr-sequence.cjs [--changes] [--] reference.exr [frame.exr ...]');
+  console.error('Usage: node tools/bulk/exr-sequence.cjs [--changes] [--require-coverage] [--] reference.exr [frame.exr ...]');
   return 2;
 }
 
