@@ -1180,6 +1180,9 @@ const switchRows=[['../Audio/a.mp3','0s','2.5s'],['../Audio/a.mp3','2.5s','5s'],
 const switchOverlay=smilFixture(switchRows).replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/demo.xhtml">');
 const seekRows=[[true,true],[false,false],[false,true]].map(flags=>
  flags.map((explicit,i)=>['../Audio/'+(i?'b':'a')+'.mp3','0s',explicit?'10s':null]));
+const medRows=['1.5s','1s'].map(end=>toneRows[1].map((row,i)=>i===1?[row[0],row[1],end]:row));
+smilExamples.push(...medRows.map(rows=>toneOverlays[1].replace('clipEnd="2.5s"','clipEnd="'+rows[1][2]+'"')),
+ toneOverlays[1].replace('clipBegin="1.5s" clipEnd="2.5s"','clipBegin="1s" clipEnd="2s"'));
 smilExamples.push(...toneOverlays,switchOverlay,...seekRows.map(rows=>smilFixture(rows)
  .replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/demo.xhtml">')));
 const smilTimingBoundary='Continuity cues only, not EPUB conformance or playback findings. No audio, URL resolution, or different sibling sequences were checked.';
@@ -1320,7 +1323,7 @@ globalThis.KitPack=[
    fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl},smilUnverified:{capture:smilDemoUnverified}},
    switchOverlay,toneOverlays,fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,selectSmilMembers,smilMemberChoices,smilProjection,smilNanos,
    offlineInvalidFile:'epub-smil-continuity-file',
-   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo),smilDemo(switchRows),...seekRows.map(smilDemo)].includes(capture);},
+   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo),...medRows.map(smilDemo),smilDemo(switchRows),...seekRows.map(smilDemo)].includes(capture);},
    run:smilTimingReport,
    reviewCsv({capture}){
      const x=smilCapture(capture),rows=x.findings.map(([a,b,k])=>[a,b,k]);

@@ -235,7 +235,7 @@
     'zh-commerce-collection':['/zh/collections/commerce/','#tools'],
     'zh-print-collection':['/zh/collections/print/','#tools'],
     'zh-media-collection':['/zh/collections/media/','#tools'],
-    'epub-reading-order-guide':['/collections/print/epub-primary-reading-order.html','#file-clock','#switch-test','#media-overlay-clip-continuity','#chapter-missing-from-toc','#toc-heading'],
+    'epub-reading-order-guide':['/collections/print/epub-primary-reading-order.html','#med-009','#file-clock','#switch-test','#media-overlay-clip-continuity','#chapter-missing-from-toc','#toc-heading'],
     'epub-handoff-guide':['/collections/print/epub-container-and-isbn-handoff.html','#cover-declarations','#navigation-declarations','#navigation-broken-heading','#manifest-files','#rsc-001-case','#rsc-005-meta','#xml-characters','#package-metadata','#zip-member-order','#chapter-language','#chapter-image-alt','#spine-manifest-references','#audiobook-position','#chapter-fragments','#indesign-interview-handoff','#legacy-title-readback','#mdzip-embedded-bibliography','#mixed-spine-layout'],
     'sha256-delivery-guide':['/collections/media/compare-sha256-delivery-manifests.html','#zip-before-staging','#zip-directory-case','#verify-one-file','#mp4-sync-samples','#flac-stored-signature','#flac-comment-blocks','#flac-seek-table','#object-and-archive-readback','#checksum-copy-counts','#design-package','#tag-coverage','#payload-coverage'],
     'redirect-desk-landing':['/redirect-desk/','#manual-review','#redirect-template'],

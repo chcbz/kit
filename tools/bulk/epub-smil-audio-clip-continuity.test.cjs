@@ -144,3 +144,13 @@ test('reports absent ends independently of adjacency, not malformed clocks or si
   assert.match(tool.run({capture:many}),/first 60/);
   assert.match(tool.reviewCsv({capture:many}),/,61,clip_end_omitted/);
 });
+
+test('MED-008 and MED-009 samples report a bad interval without suppressing user data',()=>{
+ for(const end of ['1s','1.5s']){
+  const rows=[['0s','1s'],['1.5s',end],['2s','4s']].map(([a,b],i)=>['../Audio/tones.mp3',a,b,i>0]);
+  const example={capture:JSON.stringify(tool.smilProjection(rows,true))};
+  assert.equal(tool.isFictionalRun(example),true);
+  assert.equal(tool.isFictionalRun({capture:capture(rows)}),false);
+  assert.match(tool.reviewCsv(example),/nonpositive_interval/);
+ }
+});

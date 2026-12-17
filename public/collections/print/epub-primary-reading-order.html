@@ -20,7 +20,7 @@
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: EPUB Production" href="https://kit.chcbz.net/invitations/epub-field-notes.rss">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/epub-primary-reading-order.html">
 <link rel="stylesheet" href="/portal-assets/main.css">
-<script defer src="/portal-assets/tool-analytics-v1.js?v=epub-clock1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=epub-med1"></script>
 <main data-kit-id="epub-reading-order-guide">
   <nav aria-label="Related pages"><a href="/collections/print/">Publishing and print tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Did your EPUB extractor reorder the chapters?</h1>
@@ -50,6 +50,16 @@
   </section>
   <h2>Narration timing</h2>
   <p id="media-overlay-clip-continuity">If the spine order is correct but adjacent narration clips sound choppy or repeat words, <a href="/tools/epub-smil-audio-clip-continuity-review/#example">review gaps and overlaps in the extracted SMIL</a>, or open the final EPUB and choose one declared SMIL. In the <a href="/tools/epub-smil-audio-clip-continuity-review/fictional-overlay-selection.epub" download>metadata-only training archive</a>, chapter A has two findings, chapter B has none, and the undeclared member is never listed. The tool compares only neighbouring clips that name the same source within a sequence. Confirm timing and intentional pauses in the target reader separately.</p>
+  <h3 id="med-009">EPUBCheck MED-009 or MED-008: which SMIL time should I change?</h3>
+  <p>Check the two times on the <em>same</em> audio element first. MED-009 means the end equals the start. MED-008 means the end comes before the start. Neither code tells you where the narrator actually stopped speaking.</p>
+  <p>These four fictional books use identical audio. In <code>EPUB/Timing/part2.smil</code>, clip 1 ends at 1 second and clip 3 starts at 2 seconds. Only the middle clip changes. Download the test books for inspection, not distribution.</p>
+  <ul>
+    <li><a href="tones-equal.epub" download>Equal endpoints</a>: 1.5 to 1.5 seconds. MED-009 on line 3. There is no playing time.</li>
+    <li><a href="tones-early.epub" download>End before start</a>: 1.5 to 1 second. MED-008 on line 3. Swapping the values would still leave half a second uncovered.</li>
+    <li><a href="/tools/epub-smil-audio-clip-continuity-review/three-tones.epub" download>Positive duration with a gap and an overlap</a>: 1.5 to 2.5 seconds. No validation messages, but the middle clip skips 0.5 seconds after clip 1 and shares 0.5 seconds with clip 3.</li>
+    <li><a href="tones-repaired.epub" download>Aligned boundaries</a>: 1 to 2 seconds. No validation messages. Both joins match, and the middle clip still lasts one second.</li>
+  </ul>
+  <p>Reproduce with <a href="https://github.com/w3c/epubcheck/releases/tag/v5.4.0">EPUBCheck 5.4.0</a> (EPUB 3.4 rules): <code>java -jar epubcheck.jar tones-equal.epub --usage</code>. Substitute each filename. Then open the last two books in the <a href="/tools/epub-smil-audio-clip-continuity-review/#input-heading">SMIL timing checker</a> and compare the second SMIL file. A clean validation report is not a listening test. Before changing a real book, check the recording and any intended pauses or repeats.</p>
   <h3>Is the narration cut short if the EPUB audio is 32 bytes smaller?</h3>
   <p>Not in this example. A title tag accounts for the entire difference. Check the recording before changing the timing of a single word.</p>
   <ol>
