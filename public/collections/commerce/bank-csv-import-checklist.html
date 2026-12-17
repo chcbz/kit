@@ -196,6 +196,12 @@ continued",77.31,DEMO-B
     <h2 id="close-next">Make the next handoff about the right exception</h2>
     <p><a href="/receipt-gap-review/workflow-invite.html#close-exception-route">Separate an export error, a ledger discrepancy and a missing receipt</a>. Resolve export and ledger issues before asking a client for documents. The tools run locally and do not post entries or decide what to delete.</p>
     <p>If one bank deposit could cover two different sets of posted entries, <a href="/receipt-gap-review/workflow-invite.html#ambiguous-ledger-split">see how to record both candidate groups without marking either reconciled</a>. Once a settlement report or remittance advice confirms the group, use the linked split check to verify the sum.</p>
+    <h3>Which amounts should add up?</h3>
+    <ul>
+      <li><strong>One outgoing payment, several ledger entries.</strong> The batch balances, but one group is 0.10 short and another is 0.10 over. <a href="/tools/bank-confirmed-ledger-split-check/#example">Check each confirmed split</a> against its bank row. This checks your assignments, not which entries belong together.</li>
+      <li><strong>Several payments, one receipt.</strong> Applying 59.00 and 89.00 to a 148.00 receipt works. Applying 84.10 twice to an 84.10 receipt flags both rows. <a href="/tools/receipt-installment-allocation-cap/#example">Compare installments with the receipt total</a> before assuming a duplicate charge.</li>
+      <li><strong>One customer payment, several invoices.</strong> Applying 60.00 and 25.00 leaves 15.00 of a 100.00 payment unapplied. Applying 55.00 to a 50.00 payment goes 5.00 over. <a href="/tools/receipt-allocation-leftover-review/#example">Find the remaining or excess amount</a> before chasing paperwork.</li>
+    </ul>
     <p id="receipt-review-next">If the bank import is already reconciled and you still need a list of missing documents for a client close, <a href="/receipt-gap-review/?via=kit-bank-import-guide#one-item-check">see whether the proposed US$29 manual review fits</a>. It requires a bank CSV and a separate receipt or invoice index, not two copies of the same ledger export. This is an interest check, with no file upload or payment.</p>
   </section>
   <footer><a href="/invitations/bookkeeping-field-notes.rss">Subscribe to Kit’s bookkeeping examples (RSS)</a>. No email address is needed.</footer>

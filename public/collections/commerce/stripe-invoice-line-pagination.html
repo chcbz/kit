@@ -48,6 +48,11 @@
       <p>Before using your own empty capture, verify the request path, account and mode, the cursor actually sent, and whether the captures were made against the same invoice state. No cause is proven by these two files alone.</p>
     </section>
     <section>
+      <h2>All lines present, but the subtotal looks wrong?</h2>
+      <p>Check the price’s tier mode before fetching another page. Volume pricing applies the reached tier to all units. Graduated pricing charges each tier separately. In this example, each tier also has a flat fee.</p>
+      <p><a href="/tools/stripe-volume-graduated-tier-comparison/#example">Compare the same 12 units under both modes</a>. Volume gives 12 × 300 + 3,000 = 6,600 minor units. Graduated gives (5 × 500 + 1,000) + (5 × 400 + 2,000) + (2 × 300 + 3,000) = 11,100. The 4,500 difference is a pricing difference, not a missing line. Compare subtotals before taxes and discounts, not the final invoice total.</p>
+    </section>
+    <section>
       <h2>Are you missing a line, or expecting the wrong renewal day?</h2>
       <p>Complete pagination tells you which lines are present, not when the next cycle starts. For a fixed monthly anchor of 31, February 28, 2027 can be followed by March 31, not March 28. <a href="/tools/stripe-monthly-anchor-day-preview/">Compare two anchor days across a short month</a> before investigating a date mismatch. Check the actual subscription settings separately.</p>
     </section>
