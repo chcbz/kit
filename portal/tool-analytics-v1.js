@@ -490,11 +490,12 @@
     'ocr-sidecar-page-coverage':['#ocr-presence'],
     'opentype-hmtx-tail-metric-readback':['#font-trace'],
     'pandas-merge-null-key-preview':['#null-anti-join'],
-    'pcb-bom-placement-designator-check':['#kicad-csv-placement'],
+    'pcb-bom-placement-designator-check':['#kicad-csv-placement','#jlcpcb-cpl','#kibot-scope','#literal-designators','#grouped-refs','#native-bom','#case-only'],
     'pcb-placement-coordinate-readback':['#kicad-csv-example'],
     'pdf-page-trim-origin-outliers':['#local-trim-origin-pdf'],
     'pdf-proof-final-trim-bleed-review':['#pdfcpu-bleed-example','#local-proof-pdfs'],
     'postgres-copy-csv-null-review':['#both-force-options','#spreadsheet-save'],
+    'postgres-copy-csv-default-marker-review':['#copy-default-reproduce','#unexpected-default-marker'],
     'postgres-copy-csv-end-marker-review':['#copy-marker-case'],
     'bigquery-ndjson-physical-record-review':['#manifest-gap'],
     'sitemap-lastmod-change-review':['#clean-rebuild','#lastmod-time-zones'],
@@ -569,7 +570,7 @@
       (id === 'csv-bank-date-order-preflight' && location.hash === '#impossible-date-evidence') ||
       (id === 'srt-missing-cue-separator-review' && ['#french-crlf-example','#srt-separator-local-file'].includes(location.hash)) ||
       (id === 'csv-logical-record-width-review' && ['#compare-separators','#quoted-delimiter'].includes(location.hash) && (!location.search || entry === 'kit_csv_guide')) ||
-      (id === 'csv-record-physical-line-locator' && ['#pandas-eof-quote','#pandas-parser-error','#postgres-copy-line','#go-csv-field-count','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
+      (id === 'csv-record-physical-line-locator' && ['#pandas-eof-quote','#pandas-parser-error','#postgres-copy-line','#go-csv-field-count','#go-quote-column','#fastcsv-lookup','#message-record-example','#rust-csv-position-example','#rapidcsv-empty-line-example','#line-locator-encoding','#line-locator-file','#csv-boundary-readback','#excel-separator-example'].includes(location.hash)) ||
       (id === 'csv-money-integer-scale-readback' && ['#fixed-dot-exercise','#missing-amount-exercise'].includes(location.hash)) ||
       (id === 'csv-identifier-roundtrip-review' && location.hash === '#dbt-seed-readback') ||
       (id === 'flac-vorbis-comment-block-review' && ['#flac-comment-examples','#flac-comment-file'].includes(location.hash)) ||

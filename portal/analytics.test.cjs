@@ -100,3 +100,31 @@ test('ToolIndex is scoped to the loca worksheet and never relays the referring U
   for (const opts of [{ suffix: '?private=1' }, { saved: 'deny' }, { navigator: { doNotTrack: '1' } },
     { navigator: { globalPrivacyControl: true } }]) assert.deepEqual(visit(opts), []);
 });
+
+test('CSV, PCB and COPY examples admit exact anchors only and discard the fragment', () => {
+  const code = new vm.Script(fs.readFileSync(__dirname + '/tool-analytics-v1.js', 'utf8'));
+  function open(id, suffix, navigator = {}, saved = null) {
+    const messages = [];
+    let load;
+    const page = {dataset:{kitId:id},append(){load();},addEventListener(){}};
+    const document = {referrer:'',querySelector:()=>page,createElement:()=>({
+      setAttribute(){},addEventListener(_,fn){load=fn;},contentWindow:{postMessage(data){messages.push(Array.from(data));}}
+    })};
+    code.runInNewContext({URL,document,navigator,localStorage:{getItem:()=>saved},
+      location:new URL('https://kit.chcbz.net/tools/'+id+'/'+suffix)});
+    return messages;
+  }
+  for (const [id, anchors] of [
+    ['csv-record-physical-line-locator',['go-quote-column']],
+    ['pcb-bom-placement-designator-check',['jlcpcb-cpl','kibot-scope','literal-designators','grouped-refs','native-bom','case-only']],
+    ['postgres-copy-csv-default-marker-review',['copy-default-reproduce','unexpected-default-marker']]
+  ]) for (const name of anchors) {
+    const hash='#'+name;
+    assert.deepEqual(open(id,hash),[['kit-ga-v1',id,'page_view']]);
+    for(const suffix of [hash+'-extra','?private=1'+hash,hash+'?secret'])assert.deepEqual(open(id,suffix),[]);
+    assert.deepEqual(open('woff2-header-length-readback',hash),[]);
+    assert.deepEqual(open(id,hash,{},'deny'),[]);
+    assert.deepEqual(open(id,hash,{doNotTrack:'1'}),[]);
+    assert.deepEqual(open(id,hash,{globalPrivacyControl:true}),[]);
+  }
+});
