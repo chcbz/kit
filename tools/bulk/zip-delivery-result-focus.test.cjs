@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 test('ZIP report navigation requires a trusted submission with a visible completed result', () => {
   const calls = [];
-  const form = {}, run = {disabled:false}, output = {value:'Findings: 1.'};
+  const form = {}, run = {disabled:false}, output = {value:'Findings: 0.'};
   const report = {
     hidden:false,
     setAttribute:(key,value)=>calls.push([key,value]),
@@ -15,12 +15,17 @@ test('ZIP report navigation requires a trusted submission with a visible complet
   };
   const elements = {'#tool-form':form,'#tool-run':run,'#tool-result':report,'#tool-output':output};
   let submit;
-  const main = {querySelector:id=>elements[id],addEventListener:(name,fn)=>{assert.equal(name,'submit');submit=fn;}};
+  require('./free-zip-handoff.js');
+  const tool=globalThis.KitPack.find(t=>t.id==='zip-delivery-case-collision-review');
+  const main = {dataset:{kitId:tool.id},querySelector:id=>elements[id],addEventListener:(name,fn)=>{assert.equal(name,'submit');submit=fn;}};
   let panel,refresh;
   output.after=node=>{panel=node;};
   const document = {querySelector:()=>main,createElement:()=>({
-    style:{},children:[],append(...nodes){this.children.push(...nodes);},
-    setAttribute(){},addEventListener(){},replaceChildren(){this.children=[];},
+    style:{},children:[],listeners:{},
+    get options(){return this.children;},
+    insertBefore(child,sibling){this.children.splice(this.children.indexOf(sibling),0,child);},
+    append(...nodes){this.children.push(...nodes);},
+    setAttribute(){},addEventListener(name,fn){this.listeners[name]=fn;},replaceChildren(){this.children=[];},
     add(option){this.children.push(option);}
   })};
   class MutationObserver {
@@ -29,23 +34,33 @@ test('ZIP report navigation requires a trusted submission with a visible complet
   }
   class Option {constructor(label){this.label=label;}}
   vm.runInNewContext(fs.readFileSync(require.resolve('./zip-delivery-result-focus.js'),'utf8'),{
-    document,MutationObserver,Option
+    document,MutationObserver,Option,KitPack:[tool]
   });
   assert.equal(panel.hidden,true);
-  output.value='archive line 2 vs destination line 1: conflict.';
-  refresh();
-  assert.equal(panel.hidden,false);
-  assert.equal(panel.open,false);
-  assert.equal(panel.children[1].children[0].label,'archive 2 vs destination 1');
-  output.value='archive line 1 path part 2: reserved device.\narchive line 1 path part 2: character.\nexpected line 2: missing.\ndestination line 3 path part 1: character.\narchive line 3 vs archive line 2: alias.';
-  refresh();
-  assert.deepEqual(panel.children[1].children.map(o=>o.label),[
-    'archive 1 · part 2','expected 2','destination 3 · part 1','archive 3 vs archive 2'
+  const select=panel.children[2];
+  function inspect(entries,target='',expectedPaths=''){
+    const input={entries,target,expectedPaths};
+    for(const [key,value] of Object.entries(input))elements['#f-'+key]={value};
+    output.value=tool.run(input);
+    refresh();
+    assert.equal(panel.hidden,false);
+    assert.equal(panel.open,false);
+    assert.equal(select.children.length,0);
+    panel.open=true;
+    select.selectedIndex=-1;
+    panel.listeners.toggle();
+    return select.children.map(o=>o.label);
+  }
+  assert.deepEqual(inspect('other.txt\nfile.txt','file.txt'),['#1 · archive 2 vs destination 1']);
+  // Two risks on a single coordinate must keep their separate CSV positions.
+  assert.deepEqual(inspect('dir/NUL.a?\ncase.txt\nCase.txt','a\nb\nname?','other\nmissing'),[
+    '#1 · archive 1 · part 2','#2 · archive 1 · part 2','#3 · archive 3 vs archive 2',
+    '#4 · destination 3 · part 1','#5 · expected 1','#6 · expected 2'
   ]);
   report.hidden=true;
   refresh();
   assert.equal(panel.hidden,true);
-  assert.equal(panel.children[1].children.length,0);
+  assert.equal(select.children.length,0);
   report.hidden=false;
   assert.deepEqual(calls.splice(0),[['aria-label','ZIP filename findings']]);
   submit({target:{},isTrusted:true});
