@@ -56,7 +56,7 @@ C1&#9;DNP</pre>
   <h3 id="jlcpcb-cpl-count">Why does a JLCPCB CPL with the right row count still disagree with the BOM?</h3>
   <p>Count fitted references, not grouped BOM rows. In this fictional KiCad export, line 2 groups R1, R2 and R3 as fitted. Line 3 groups C1 and C2 as do not populate (DNP). For this exercise only, assume every fitted reference should appear once and both DNP references should be absent.</p>
   <ol>
-    <li>Download the <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-grouped-bom.csv" download>grouped BOM</a> and the <a href="fictional-cpl-swap.csv" download>three-row placement CSV</a>. Open both in the <a href="/tools/pcb-bom-placement-designator-check/#kicad-bom-file">BOM and placement checker</a> and select Run.</li>
+    <li>Download the <a href="/tools/pcb-bom-placement-designator-check/fictional-kicad-grouped-bom.csv" download>grouped BOM</a> and the <a href="fictional-cpl-swap.csv" download>three-row placement CSV</a>. Open both in the <a href="/tools/pcb-bom-placement-designator-check/#input-heading">BOM and placement checker</a> and select Run.</li>
     <li>Look for two findings: R3 is missing, and C1 appears on line 4 of the CPL. Only two of the three fitted references match. Compare the line-only export with the <a href="fictional-cpl-expected.csv" download>expected findings CSV</a>. The first blank placement cell means there was no matching placement, not that the BOM row was empty.</li>
     <li>Keep the same BOM and load the <a href="fictional-cpl-control.csv" download>three-row control CPL</a>. Run again. The last designator is R3 instead of C1. All three fitted references now match, so the line-only CSV has a header and no findings.</li>
   </ol>
