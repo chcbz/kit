@@ -213,6 +213,12 @@ test('poster seam reviews inclusive margin and distinct coordinate axes',()=>{
 
 test('WooCommerce axis review joins explicit disabled parent and variant references only',()=>{
  const t=commerce.get('woo-disabled-variation-axis-audit'),x=fixture(t);
+ const variants='parent\tvariant\tattribute\nMUG\tMUG-S\tsize';
+ const run=rows=>t.run({parents:'parent\tattribute\tused_for_variations\n'+rows,variants});
+ assert.match(run('MUG\tcolor\t1'),/attributes: 0\nReferences missing a parent decision: 1\nVariant line 2 \(MUG-S\): size has no matching parent decision for MUG$/);
+ assert.match(run('MUG\tsize\t1'),/attributes: 0\nReferences missing a parent decision: 0$/);
+ assert.match(run('MUG\tsize\t0'),/attributes: 1\nReferences missing a parent decision: 0\nVariant line 2 .*disabled on parent line 2$/);
+ assert.match(t.run({...x,variants:x.variants+'\nMUG\tM1\tsize\nMUG\tM2\tsize\nHAT\tH2\tSize'}),/attributes: 1\nReferences missing a parent decision: 3/);
  assert.equal(t.run(x),t.expected);
  assert.match(t.run({...x,variants:x.variants.replace('COAT-S\tsize','COAT-S\tSize')}),/attributes: 0/);
  assert.throws(()=>t.run({...x,parents:x.parents+'\nCOAT\tsize\t1'}),/duplicate key/);

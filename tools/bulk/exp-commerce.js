@@ -1531,17 +1531,24 @@ globalThis.KitPack=(()=>{
      if(!valid)bail(label+': paste at least one row.');
      return valid;
     };
-    const disabled=new Map(), notes=[];
+    const decisions=new Map(), notes=[];let missing=0,disabled=0;
     parse(parents,'parent\tattribute\tused_for_variations','Parent',([p,a,v],i)=>{
      if(v!=='0'&&v!=='1')bail('Parent line '+i+': expected an explicit 0 or 1.');
-     if(v==='0')disabled.set(p+'\t'+a,i);
+     decisions.set(p+'\t'+a,{line:i,enabled:v==='1'});
     });
     const count=parse(variants,'parent\tvariant\tattribute','Variant',([p,v,a],i)=>{
-     const match=disabled.get(p+'\t'+a);
-     if(match)notes.push('Variant line '+i+' ('+v+'): '+a+' is disabled on parent line '+match);
+     const match=decisions.get(p+'\t'+a);
+     const ref='Variant line '+i+' ('+v+'): '+a;
+     if(!match){
+      missing++;
+      notes.push(ref+' has no matching parent decision for '+p);
+     }else if(!match.enabled){
+      disabled++;
+      notes.push(ref+' is disabled on parent line '+match.line);
+     }
     });
-    return ['Child attribute references checked: '+count,'Conflicts with explicit disabled parent attributes: '+notes.length,...notes].join('\n');
-   },expected:'Child attribute references checked: 3\nConflicts with explicit disabled parent attributes: 1\nVariant line 3 (COAT-S): size is disabled on parent line 3'},
+    return ['Child attribute references checked: '+count,'Conflicts with explicit disabled parent attributes: '+disabled,'References missing a parent decision: '+missing,...notes].join('\n');
+   },expected:'Child attribute references checked: 3\nConflicts with explicit disabled parent attributes: 1\nReferences missing a parent decision: 0\nVariant line 3 (COAT-S): size is disabled on parent line 3'},
   {id:'payout-itemized-net-tieout',title:'Single payout itemized net and bank tie-out',zh:'单笔打款逐行净额与到账复核',
    desc:'Check gross minus fees line by line for one known payout. Review rows before the bank deposit arrives, or supply its amount for a separate comparison. No transaction matching.',
    zhDesc:'核对同一笔已知打款的逐行毛额与手续费；未到账也能先查明细，填入已核实的银行金额后再对账。不自动匹配交易。',

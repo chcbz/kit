@@ -2260,7 +2260,7 @@
     "sample": "parent\tattribute\tused_for_variations\nCOAT\tcolor\t1\nCOAT\tsize\t0\nHAT\tsize\t1",
     "steps": [
       "Prepare separate parent intent and child reference tables from the same review scope, preserving the exact parent and attribute names.",
-      "Trace each conflict to both source rows and confirm the intended variation structure before changing the parent or its children."
+      "Check missing decisions separately: a child without an exact parent and attribute match is neither enabled nor disabled by this evidence. Trace disabled conflicts to both source lines before editing."
     ]
   },
   "web-manifest-install-id-migration": {
