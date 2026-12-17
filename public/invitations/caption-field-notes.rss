@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/caption-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why 24,000 TTML frames can put an SRT cue one second early</title>
+      <link>https://kit.chcbz.net/caption-preflight/fix-srt-drift.html#ttml-frame-offset</link>
+      <guid>https://kit.chcbz.net/caption-preflight/fix-srt-drift.html#ttml-frame-offset</guid>
+      <pubDate>Thu, 17 Dec 2026 02:48:39 GMT</pubDate>
+      <category>Subtitle timing</category>
+      <description>Compare a frame offset with a frame clock, then check both ends of a fictional cue. A three-row CSV shows why adding one second to every cue would break the opening line.</description>
+    </item>
+    <item>
       <title>A −15 second gap between SRT pages with no overlapping cues</title>
       <link>https://kit.chcbz.net/tools/srt-paginated-export-boundary-review/</link>
       <guid>https://kit.chcbz.net/tools/srt-paginated-export-boundary-review/</guid>

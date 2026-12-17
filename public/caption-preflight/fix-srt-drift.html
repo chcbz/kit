@@ -53,6 +53,16 @@ That is the end.</code></pre>
       <p>If both cues are off by the same amount, use the <a href="/tools/subtitle-offset-copy/">fixed SRT offset tool</a>. In its <a href="/tools/subtitle-offset-copy/#worked-example">one-second boundary exercise</a>, an early shift of 1,001 ms is rejected but 1,000 ms moves the first cue exactly to zero. If no single timing scale fits, check for an alternate edit, an ad break or an incorrect anchor. Neither tool hears the audio or identifies cuts.</p>
       <p>If the delivery is a single uninterrupted excerpt instead, <a href="/tools/clip-subtitle-extract/#worked-example">clip the SRT to the original in/out points and move the excerpt to zero</a>. This preserves timing inside the excerpt and trims overlapping cues at its edges; it does not correct drift or handle a montage with internal edits.</p>
     </section>
+    <section id="ttml-frame-offset">
+      <h2>Why is my SRT one second early after converting 24,000 TTML frames?</h2>
+      <p>If the TTML source uses media time, a nominal rate of 24 and a frame rate multiplier of <code>1000 1001</code>, the effective rate is 24,000/1,001 fps. Dividing <code>24000f</code> by 24 gives 1,000 seconds instead of 1,001. The SRT start should be <code>00:16:41,000</code>, not <code>00:16:40,000</code>, assuming the same zero point and no parent offset.</p>
+      <ol>
+        <li><a href="/tools/ttml-media-frame-multiplier-readback/#example">Open the 23.976 fps calculator example</a>. Compare its first two results: <code>36f</code> counts every frame, but <code>00:00:01:12</code> means one whole second plus 12 frames. They round to 1.502 and 1.501 seconds respectively.</li>
+        <li>Check the third result against the <a href="fictional-ttml-frame-comparison.csv" download>three-row timing worksheet (CSV)</a>. A one-second shift fixes the last row but makes the first two nearly a second late.</li>
+        <li>To check both ends of a cue, <a href="/tools/ttml-media-frame-multiplier-readback/fictional-timing.ttml" download>download the fictional TTML</a>. In the <a href="/tools/ttml-media-frame-multiplier-readback/#ttml-cue-pairs">paragraph pair check</a>, select “Replace the expression list” before opening it. Run the check: <code>36f</code> to <code>72f</code> becomes <code>00:00:01,502</code> to <code>00:00:03,003</code> in SRT.</li>
+      </ol>
+      <p>If the converter ignored the multiplier, correct its settings and export again. Do not apply the multiplier a second time to SRT timestamps. This check is not for SMPTE drop-frame labels or nested timing.</p>
+    </section>
     <section id="before-and-after-cut">
       <h2>One checkpoint can pass while a later one fails</h2>
       <p>Keep the example anchors. Paste both lines below into <strong>Independent checkpoints</strong>. The second is a synthetic observation at a later point on the source timeline, not a cue from the three-line SRT or a new anchor. For a real delivery, use starts you can match to the same spoken cue in both versions.</p>
