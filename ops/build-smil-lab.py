@@ -21,6 +21,8 @@ def files():
     body = re.sub(r'<p id="seek-books">.*?</p>',
                   '<p>Open seek-both.epub, seek-neither.epub and seek-second.epub from this folder. '
                   'Expect 0, 2 and 1 omitted ends. <a href="seek-checks.csv" download>Save the seek worksheet</a>.</p>', body)
+    body = body.replace('<a href="/collections/print/epub-primary-reading-order.html#med-009">Compare four sample books with EPUBCheck results</a>.',
+                        'Verify the reported times against your recording before editing.')
     body = body.replace(' target="_blank"', '')
     if re.search(r'(?:href|src)="(?:/|https?:)', body) or 'analytics' in body:
         raise ValueError("Unexpected online dependency")
