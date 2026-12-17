@@ -1,0 +1,5 @@
+Redirect from,Redirect to
+/pages/old,/pages/new
+/en-ca/pages/old,/en-ca/pages/new
+/fr-ca/pages/old,/fr-ca/pages/nouveau
+/fr-fr/pages/old,/fr-fr/pages/nouveau
