@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>The PWA opens my file. Why can I still see browser controls?</title>
+      <link>https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html#handoff</link>
+      <guid isPermaLink="false">kit:pwa-launch-display-mode-probe</guid>
+      <pubDate>Thu, 17 Dec 2026 03:40:52 GMT</pubDate>
+      <category>Web apps</category>
+      <description>Change one supported mode and watch the fallback change. Compare the result with a display-mode probe in your own app, then check orientation and icon purposes separately.</description>
+    </item>
+    <item>
       <title>The ZIP checksum matches. Where did the second document go?</title>
       <link>https://kit.chcbz.net/collections/media/compare-sha256-delivery-manifests.html#zip-before-staging</link>
       <guid isPermaLink="false">kit:zip-required-files-before-staging</guid>

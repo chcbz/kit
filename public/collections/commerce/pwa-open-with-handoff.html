@@ -67,6 +67,29 @@
         <li><a href="/tools/web-manifest-shortcut-target-coverage/#example">Why is only one shortcut in scope?</a> For a manifest under <code>/shop/</code>, the relative target <code>orders</code> stays inside that scope. The root-relative <code>/account</code> does not.</li>
       </ol>
       <p>These checks explain URL resolution, not which shortcuts an operating system will display. Keep the file launch and the ordinary launch as separate rows in your handoff.</p>
+      <h3>My file opens, but why is the PWA not fullscreen?</h3>
+      <p>If the file reached the importer, keep that successful result. A window with browser controls is a different issue. Run this fictional input in all three checks below. The <code>supported</code> list models a test browser for the first check only. It is not a manifest member. Do not deploy this example.</p>
+      <pre id="presentation-case"><code>{
+  "display": "fullscreen",
+  "supported": ["minimal-ui", "browser"],
+  "orientation": "portrait-secondary",
+  "icons": [
+    {"src": "plain.png"},
+    {"src": "round.png", "purpose": "maskable any"},
+    {"src": "extra.png", "purpose": "rounded"}
+  ]
+}</code></pre>
+      <ol>
+        <li><a href="/tools/web-manifest-display-mode-fallback/">Trace the display fallback</a>. The request is fullscreen, but the first supported mode in the fallback chain is <code>minimal-ui</code>. Add <code>"standalone"</code> at the end of the supported list and rerun. Standalone now wins: the fallback chain, not the order of your support list, determines this result. This example omits <code>display_override</code>.</li>
+        <li><a href="/tools/web-manifest-orientation-token-review/">Check the orientation request</a>. The token <code>portrait-secondary</code> is valid. That does not prove the device will rotate or lock the screen.</li>
+        <li><a href="/tools/web-manifest-icon-purpose-token-review/">Check the three icon purposes</a>. The first defaults to <code>any</code>, the second offers two purposes and the third has no recognized purpose. The name <code>round.png</code> says nothing about whether the artwork survives masking.</li>
+      </ol>
+      <p>To compare with a real launch, log the following expression in your own test build at startup. Run once from a normal tab and once from the installed app, before using a fullscreen button. Record the result next to the launch method, browser and OS. An empty list means none of these four queries matched, not that the installation failed.</p>
+      <pre id="display-mode-probe"><code>console.log(
+  ["fullscreen", "standalone", "minimal-ui", "browser"]
+    .filter(mode =&gt; matchMedia("(display-mode: " + mode + ")").matches)
+);</code></pre>
+      <p>The <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/display-mode">display-mode media feature</a> reports the current presentation, not the manifest text or permission to open a file.</p>
     </section>
   </article>
   <footer><a href="/invitations/field-notes.rss">Kit Field Notes RSS</a> · <a href="/privacy.html">Privacy</a></footer>
