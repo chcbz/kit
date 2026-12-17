@@ -110,6 +110,21 @@
       <li>Choose <strong>Storage versus display</strong> and select <strong>Run</strong> with the same TSV. B4 should now show <code>CELL_MISSING</code>. This worksheet stops at B3.</li>
     </ol>
     <p>The first tab points to <code>sheet7.xml</code> even though the ZIP stores <code>sheet1.xml</code> first. The picker follows workbook relationships, not either position. No files are uploaded; the checker does not resolve shared strings or run formulas.</p>
+    <h4>Why does openpyxl report an IndexError in the shared string table?</h4>
+    <p>If the traceback stops at <code>shared_strings[int(value)]</code>, count the actual string entries, not the cells that reference them. Save the <a href="/tools/xlsx-shared-string-index-bounds/fictional-valid.xlsx" download>working XLSX</a> and the <a href="/tools/xlsx-shared-string-index-bounds/fictional-broken.xlsx" download>broken XLSX</a> together. Run this Python 3.9+ snippet from that folder. It reads only these examples, where the worksheet is known to be <code>sheet1.xml</code>.</p>
+    <pre id="xlsx-string-check"><code>from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+for label in ("valid", "broken"):
+    with ZipFile(f"fictional-{label}.xlsx") as book:
+        table = ET.fromstring(book.read("xl/sharedStrings.xml"))
+        sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+    size = len(table.findall("{*}si"))
+    print(label, "entries:", size)
+    for cell in sheet.findall(".//{*}c[@t='s']"):
+        index = int(cell.findtext("{*}v"))
+        print(cell.get("r"), index, "OK" if 0 &lt;= index &lt; size else "outside")</code></pre>
+    <p>Both tables have three references but only two entries: East at 0 and West at 1. In the broken file, A3 points to 2. <a href="/tools/xlsx-shared-string-index-bounds/">Check those cell indices</a> with entry count <code>2</code> and one pair per line: <code>A1 0</code>, <code>A2 1</code>, <code>A3 2</code>. The control uses <code>A3 0</code>. In a real export, recover the intended text from the producer instead of guessing which index should replace 2.</p>
   </section>
   <h3 id="xlsx-date-shift">Check whether the importer moved dates by 1,462 days</h3>
   <p>Pair a few known calendar dates with the actual imported dates by an unchanged record key, then remove the key and <a href="/tools/xlsx-import-epoch-shift-review/#example">compare the two date columns locally</a>. The worked example separates one 1,462-day shift, one matching row and one unrelated one-day shift. An exact shift is a reason to read the workbook declaration and rerun the importer, not a reason to add 1,462 to every value. Leave times and durations out.</p>
@@ -424,6 +439,9 @@ for version in ("after", "repaired"):
   </section>
   <h2 id="worksheet-split">Reserve the header before splitting a large export</h2>
   <p>With 1,048,576 records and one header per tab, the last record needs a second sheet. <a href="/tools/excel-export-sheet-capacity-split/#example">Check the split including repeated headers</a>, <a href="/tools/excel-proposed-sheet-name-review/#example">review the proposed tab names</a>, then <a href="/tools/excel-mixed-reference-copy-readback/#example">check one reference after copying a formula</a>. Moving the formula from D8 to F13 changes <code>$B8</code> to <code>$B13</code>, not <code>$D13</code>.</p>
+  <h3>ODS: is the last selected row really the end of the result?</h3>
+  <p><strong>Locate the row first.</strong> In a flat list of ODS row elements with repeat counts <code>[1,3,null,2]</code>, the omitted count means one. <a href="/tools/ods-repeated-row-position-readback/#example">Locate logical row 4</a>. It is the third occurrence of the second row element, not the fourth element. The four elements represent seven logical rows.</p>
+  <p><strong>Then check the selection.</strong> In a separate export, an array result fills C2:D4. <a href="/tools/ods-matrix-result-export-boundary-review/#example">Test the A1:D3 selection</a>. It includes only four of six result cells. Keep the matrix input unchanged and extend the selection to <code>[1,1,4,4]</code> (A1:D4) to include all six. This checks the rectangle, not the formula or its cached values.</p>
   <h2 id="warehouse-excerpt">Check a line-structured export before opening a warehouse load</h2>
   <p><a href="/tools/bigquery-ndjson-physical-record-review/#example">Try a BigQuery NDJSON excerpt</a> containing an array and an object split over two physical lines. The report gives line numbers without showing source records. Validate the schema, file size and eventual load result separately.</p>
   <p>For a handoff, download the findings CSV rather than forwarding the excerpt. Review the CSV before sharing: it has physical line numbers and fixed issue codes, not JSON values or filenames. Match line numbers against the unchanged excerpt on your side. If someone needs a reproducible example, create a separate synthetic fixture instead of copying the affected private record.</p>
@@ -545,6 +563,12 @@ HAVING COUNT(*) &gt; 1;</code></pre>
     <h2 id="duckdb-parquet-footer-counts">DuckDB: read the row count and row groups from a Parquet footer</h2>
     <p>When a Parquet export is empty, <code>COUNT(*) = 0</code> doesn’t tell you whether its footer declares zero row groups or one empty row group. Use these two read-only queries against one local file, replacing <code>export.parquet</code> in both.</p>
     <p><a href="duckdb-parquet-footer-counts.sql" download>Download both queries as one DuckDB SQL file</a>. Edit the path once at the top and run <code>duckdb -c '.read duckdb-parquet-footer-counts.sql'</code> from the directory containing the script. Use one local file, not a wildcard.</p>
+    <p><strong>Can you locate the metadata before reading the counts?</strong> Download the <a href="parquet-empty-row-groups.zip" download>two empty Parquet examples (ZIP)</a> and extract them. Use the individual file sizes, not the ZIP size, in the <a href="/tools/parquet-plaintext-footer-offset-readback/">plaintext footer offset checker</a>.</p>
+    <ul>
+      <li><code>zero-groups.parquet</code>: 104 bytes, ending in <code>5c 00 00 00 50 41 52 31</code>. The 92 metadata bytes start at offset 4.</li>
+      <li><code>one-empty-group.parquet</code>: 377 bytes, ending in <code>5e 01 00 00 50 41 52 31</code>. The 350 metadata bytes start at offset 19.</li>
+    </ul>
+    <p>The start is the file length minus eight trailer bytes minus the little-endian metadata length. Neither that offset nor the final <code>PAR1</code> tells you how many row groups there are. Use the queries below for that.</p>
     <pre id="parquet-footer-summary"><code>SELECT num_rows, num_row_groups
 FROM parquet_file_metadata('export.parquet');</code></pre>
     <pre id="parquet-footer-groups"><code>SELECT row_group_id, row_group_num_rows
