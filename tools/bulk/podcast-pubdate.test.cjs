@@ -51,3 +51,21 @@ test('tied instants are informational, independent of inversion and invalid rows
  assert.equal(tool.reviewCsv(demo),'item,finding,previous_item\r\n');
  assert.match(tool.run(rows(...Array(1500).fill(a))),/1499, 1500\./);
 });
+
+test('latest UTC group includes nonadjacent ties; never fills a missing date',()=>{
+ const dates=rows('1 Jan 2024 01:00 +0200','-','1 Jan 2024 01:00 GMT','31 Dec 2023 20:00 -0500','1 Jan 2024 00:00 GMT');
+ assert.match(tool.run(dates),/Latest usable pubDate at item\(s\): 3, 4\. Unusable dates excluded/);
+ assert.match(tool.run(rows('-','!')),/No usable pubDate/);
+});
+test('latest episode group uses original positions even after a reorder, and excludes additions',()=>{
+ const x=diff.quickDemos.latestSwap;
+ assert.equal(diff.isFictionalRun(x),true);
+ assert.match(diff.run(x),/1 → 2\. Latest group changed/);
+ const d='01 Jan 2024 00:00 GMT',later='01 Jan 2024 00:01 GMT';
+ const before=pairs(['hidden',later],['a',d],['b',d],['c',later]);
+ const after=pairs(['c',null],['b',d],['a',d],['added',later]);
+ assert.match(diff.run({before,after}),/2, 3 → 2, 3\. Latest group unchanged/);
+ assert.match(diff.run({before,after:pairs(['b',later],['a',d])}),/2, 3 → 3\. Latest group changed/);
+ assert.doesNotMatch(diff.run({before,after:pairs(['c',null])}),/Latest group/);
+ assert.doesNotMatch(diff.run({before,after}),/hidden|added|GMT/);
+});
