@@ -617,7 +617,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/xml10-character-codepoint-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/stripe-charge-refund-cumulative-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/podcast-feed-guid-continuity/':'2026-12-16',
-  'https://kit.chcbz.net/tools/postgres-copy-csv-default-marker-review/':'2026-12-16',
+  'https://kit.chcbz.net/tools/postgres-copy-csv-default-marker-review/':'2026-12-17',
   'https://kit.chcbz.net/tools/bagit-custom-tag-coverage/':'2026-12-16',
   'https://kit.chcbz.net/collections/media/gif-loop-playback-troubleshooting.html':'2026-12-15',
   'https://kit.chcbz.net/tools/accept-language-quality-weight-review/':'2026-12-15',

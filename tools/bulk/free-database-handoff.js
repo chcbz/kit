@@ -118,6 +118,8 @@ function copyEndMarker({data}){
     ...(!legacy&&lines.at(-1)===copyMarker?['Final line has no line ending in this excerpt; keep the original line ending when testing a marker.']:[]),
   ].join('\n');
 }
+const slashDefault={record:'\\D,"\\D",\\\\D,,\\N',fallback:'\\D',marker:'\\N',defaults:'yes,no,no,no,no'};
+const slashBlocked={...slashDefault,record:'\\D,\\D,\\\\D,,\\N'};
 function copyCsvRecord(record){
   const s=String(record??'');
   if(!s.length||s.length>20000||s.startsWith('\ufeff')||s.includes('\0')||s.replace(/\r?\n$/,'')===copyMarker)
@@ -345,14 +347,16 @@ globalThis.KitPack=[
    evidence:['https://www.postgresql.org/docs/18/sql-copy.html','https://github.com/postgres/postgres/blob/REL_18_STABLE/src/backend/commands/copyfromparse.c',
     'https://github.com/postgres/postgres/blob/REL_18_STABLE/src/test/regress/sql/copy2.sql'],
    fields:[f('record','One complete CSV data record (no header, comma and standard double quotes)','__DEFAULT__,"__DEFAULT__",,__DEFAULT__','area'),
-     f('fallback','Configured DEFAULT marker (nonempty; letters, digits, hyphen or underscore)','__DEFAULT__'),
+     f('fallback','Configured DEFAULT marker (for example, \\D; enter the value, not SQL)','__DEFAULT__'),
      f('marker','Configured NULL marker (blank is the CSV default)',''),
      f('defaults','Do COPY target columns have defaults? (yes or no for each, in COPY order)','yes,no,no,no')],
    offlineInvalid:{key:'defaults',value:'yes,no'},
+   quickDemos:{slashDefault,slashBlocked},
+   isFictionalRun:input=>[slashDefault,slashBlocked].some(demo=>Object.keys(demo).every(k=>demo[k]===input[k])),
    run({record,fallback,marker,defaults}){
      const nullValue=copyNullMarker(marker);
-     if(typeof fallback!=='string'||fallback.length<1||fallback.length>100||/[^a-z0-9_-]/i.test(fallback))
-       throw Error('Use a DEFAULT marker of 1–100 letters, digits, hyphens or underscores.');
+     if(typeof fallback!=='string'||fallback.length<1||fallback.length>100||/[^\x21-\x7e]|[,"]/.test(fallback))
+       throw Error('Use 1–100 visible ASCII characters for DEFAULT, excluding spaces, commas and double quotes.');
      if(fallback===nullValue)throw Error('DEFAULT and NULL markers must differ.');
      const cols=copyCsvRecord(record);
      const target=String(defaults??'').trim();

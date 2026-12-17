@@ -46,3 +46,17 @@ test('COPY: use reversed quotes to distinguish swapped FORCE options from no opt
   assert.deepEqual(nulls(reversed), [false,true,false]);
   assert.deepEqual(nulls(reversed,'1','2'), [true,false,false]);
 });
+
+test('CSV DEFAULT matches a single backslash marker, not a quoted or doubled one',()=>{
+ const tool=pack.find(t=>t.id==='postgres-copy-csv-default-marker-review');
+ const {slashDefault:ok,slashBlocked:bad}=tool.quickDemos;
+ assert.equal(ok.record,'\\D,"\\D",\\\\D,,\\N');
+ assert.equal(bad.record,ok.record.replace('"\\D"','\\D'));
+ assert.ok(tool.isFictionalRun(ok)&&tool.isFictionalRun(bad));
+ assert.equal(tool.isFictionalRun({...ok,marker:''}),false);
+ assert.deepEqual(tool.run(ok).split('\n'),['Column 1: use column default.','Column 2: literal DEFAULT marker (quoted).','Column 3: regular input value.','Column 4: regular input value.','Column 5: SQL NULL.']);
+ assert.match(tool.run(bad),/Column 2: DEFAULT requested but target has no default/);
+ assert.match(tool.run({...ok,record:'<auto>',fallback:'<auto>',defaults:'yes'}),/use column default/);
+ for(const fallback of ['','x,y','"x"','x\n','\t','a b','\0','x'.repeat(101)])assert.throws(()=>tool.run({...ok,fallback}),/visible ASCII/);
+ assert.throws(()=>tool.run({...ok,fallback:ok.marker}),/must differ/);
+});
