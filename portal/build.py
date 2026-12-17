@@ -1018,7 +1018,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/excel-export-sheet-capacity-split/':'2026-12-16',
   'https://kit.chcbz.net/tools/csv-identifier-roundtrip-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/pandas-merge-null-key-preview/':'2026-12-15',
-  'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-16',
+  'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':'2026-12-17',
   'https://kit.chcbz.net/tools/csv-logical-record-width-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/csv-composite-key-integer-collision/':'2026-12-15',
   'https://kit.chcbz.net/tools/duckdb-csv-generated-column-alias-review/':'2026-12-14',

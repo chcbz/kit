@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two blank lines in a CSV: which one belongs to a note?</title>
+      <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#blank-row-audit</link>
+      <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#blank-row-audit</guid>
+      <pubDate>Thu, 17 Dec 2026 05:40:39 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <description>Run an eight-line example with the standard CSV reader. Flag a blank record, two empty fields and an exact repeat. See why three rows can still mean a missing ID.</description>
+    </item>
+    <item>
       <title>Why does Python jsonschema reject 4.02 as a multiple of 0.01?</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#json-decimal-import</link>
       <guid>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#json-decimal-import</guid>

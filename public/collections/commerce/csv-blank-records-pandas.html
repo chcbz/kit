@@ -14,6 +14,7 @@
   <h1>Why four blank-looking CSV rows produce different counts in pandas</h1>
   <p>An import can have fewer rows even when nothing was truncated. Before retrying a delivery, distinguish three questions: how many physical lines are there, how many logical records are present, and which surviving cell values become missing data?</p>
   <p><a href="/tools/csv-blank-record-count-review/#example">Try the nine-line CSV in your browser</a> and select <strong>Run</strong>. Or <a href="#quoted-empty-engines">compare the pandas C and Python engines</a> if one import lost a row.</p>
+  <p>Checking for missing records? <a href="#blank-row-audit">Find a duplicate that hides a missing ID</a> without deleting a blank line inside a note.</p>
   <p>Exactly 10,000 rows? <a href="#nrows-vs-chunksize">Check whether the export or the preview stopped there</a>.</p>
   <p>Adding to an existing export? <a href="#pandas-append-readback">Check whether pandas changed old values when appending a row</a>.</p>
   <p>Import stops at EOF? <a href="#pandas-eof-engines">Trace an unclosed quote with both pandas engines</a>.</p>
@@ -40,6 +41,34 @@ False True  6 6
 True  False 5 0
 True  True  5 4</code></pre>
   <p>Here, <code>skip_blank_lines=True</code> drops line 5, but not the empty-field records on lines 6–7, the space-containing record on line 8, or the multiline record on lines 2–4. <code>keep_default_na</code> changes how empty strings are represented, not the number of rows in this fixture. To test a different import, rerun with its real engine, version, delimiter and options; these results are not a cross-parser rule.</p>
+  <h2 id="blank-row-audit">How do I find blank and duplicate CSV rows without deleting valid data?</h2>
+  <p>Parse records before filtering lines. In this eight-line file, lines 3 and 5 both look empty. Line 3 belongs to a note; deleting it changes the note. Line 5 is a separate blank record. Line 6 contains a comma, so it represents two empty fields.</p>
+  <p>Run this example with Python 3 and its standard <a href="https://docs.python.org/3/library/csv.html#csv.csvreader.line_num">CSV reader</a>. It reports the last physical line of each suspect record without printing cell values or editing the file.</p>
+  <pre><code>import csv
+from io import StringIO
+
+text = 'id,note\n1,"a\n\nb"\n\n,\n2,Sam\n2,Sam\n'
+reader = csv.reader(StringIO(text, newline=""), strict=True)
+header = next(reader)
+first = {}
+for row in reader:
+    end = reader.line_num
+    key = tuple(row)
+    if not row:
+        print(end, "blank line")
+    elif len(row) != len(header):
+        print(end, "wrong width")
+    elif not any(row):
+        print(end, "empty fields")
+    elif key in first:
+        print(end, "repeat of", first[key])
+    else:
+        first[key] = end</code></pre>
+  <pre><code>5 blank line
+6 empty fields
+8 repeat of 7</code></pre>
+  <p><strong>Why a total of three can still be wrong:</strong> set aside lines 5 and 6. The three remaining IDs are 1, 2, 2. If the source expected 1, 2, 3, the repeated row hides a missing ID. Compare key counts against the source before removing anything. Two identical rows could be two real transactions.</p>
+  <p>The <a href="/tools/csv-blank-record-count-review/">browser blank-record check</a> separates the two kinds of empty records and exports their positions. It does not check duplicates. The Python example compares entire parsed rows, including spaces and case, and keeps the first occurrence in memory. Use it on a small extract; a repeated ID with a different note is not an exact repeat.</p>
   <h2 id="nrows-vs-chunksize">Why does pandas read only 10,000 rows from my CSV?</h2>
   <p><code>nrows=10000</code> stops after at most 10,000 data rows. <code>chunksize=10000</code> lets you keep reading. If you only inspect the first chunk, the two results can look identical. Reopen the file without <code>nrows</code> and count every chunk.</p>
   <p>Try this in pandas 2.3.3. Both synthetic exports have a header and one quoted note spanning two lines. The second export has three more records. Each read starts at the beginning.</p>
