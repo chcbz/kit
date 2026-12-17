@@ -37,3 +37,12 @@ test('Case hints require one declared spelling, same fragment and an existing ZI
  assert.doesNotMatch(report([one,['EPUB/One.xhtml','other',true]]),hint);
  assert.doesNotMatch(report([['EPUB/é.xhtml','part',true]],'EPUB/É.xhtml#part'),hint);
 });
+
+test('Document-top fallback is not an exact ID or a new CSV issue',()=>{
+ const args=n=>({capture:JSON.stringify({total:2,checked:0,whole:2,findings:[],topFallbacks:n})});
+ assert.match(tool.topNav,/two.xhtml#top/);
+ assert.match(tool.run(args(1)),/without an exact ID: 1/);
+ assert.doesNotMatch(tool.run(args(0)),/fallbacks/);
+ assert.equal(tool.reviewCsv(args(1)),'toc_link,issue_code\r\n');
+ for(const v of [-1,0.5,3,'1',null])assert.throws(()=>tool.run(args(v)),/fallback count/);
+});

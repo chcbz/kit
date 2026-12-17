@@ -736,7 +736,10 @@ function tocDestination(href,base,allowSameDocument){
 const anchorOpf=studioNavOpf(true);
 const anchorNav=tocFixture(true).replace('href="two.xhtml"','href="two.xhtml#section-b"');
 const anchorChapter=present=>'<html xmlns="'+xhtmlNS+'" xml:lang="en"><head><title>Fictional chapter</title></head><body><h1 id="'+(present?'section-b':'section-c')+'">Chapter two</h1></body></html>';
+const topNav=anchorNav.replace('#section-b','#top');
 const anchorVariants={
+  'top-fallback':anchorChapter(false),
+  'top-exact':anchorChapter(false).replace('id="section-c"','id="top"'),
   stale:anchorChapter(false),restored:anchorChapter(true),
   case:anchorChapter(true).replace('id="section-b"','id="Section-B"'),
   duplicate:anchorChapter(true).replace('</body>','<p id="section-b">Another destination</p></body>')
@@ -760,6 +763,7 @@ async function readTocAnchors(file,canceled=()=>false){
   }
   let total=0,checked=0,whole=0,readCount=0,fixtureChapter=false;
   const findings=[],caseHints=[],decoder=new TextDecoder();
+  let topFallbacks=0;
   for(const a of directNavLinks(tocs[0])){
     if(canceled())throw Error('Read superseded.');
     if(++total>5000)throw Error('Use a table of contents with up to 5,000 links.');
@@ -793,13 +797,14 @@ async function readTocAnchors(file,canceled=()=>false){
     const {ids,folded}=cache.get(path);
     if(!ids){findings.push([total,'unchecked_xhtml']);continue;}
     const n=ids.get(id)||0;
-    if(!n&&/^top$/i.test(id)){whole++;continue;}
+    if(!n&&/^top$/i.test(id)){whole++;topFallbacks++;continue;}
     checked++;
     if(!n&&/^[\x21-\x7e]+$/.test(id)&&folded.has(id.toLowerCase()))caseHints.push(total);
     if(n!==1)findings.push([total,n?'duplicate_id':'missing_id']);
   }
-  return JSON.stringify({total,checked,whole,findings,caseHints,fictional:fixtureChapter&&total===2&&checked===1&&whole===1&&
-    archive.path==='EPUB/package.opf'&&navPath==='EPUB/nav.xhtml'&&decoder.decode(data)===anchorOpf&&decoder.decode(navData)===anchorNav});
+  return JSON.stringify({total,checked,whole,findings,caseHints,topFallbacks,fictional:fixtureChapter&&total===2&&
+    archive.path==='EPUB/package.opf'&&navPath==='EPUB/nav.xhtml'&&decoder.decode(data)===anchorOpf&&
+    [anchorNav,topNav].includes(decoder.decode(navData))});
 }
 function anchorCapture(capture){
   let r;try{r=JSON.parse(capture);}catch{throw Error('Open an EPUB 3 export, or run the fictional example.');}
@@ -808,19 +813,22 @@ function anchorCapture(capture){
      !Array.isArray(findings)||findings.length>total-whole||!findings.every((x,i)=>Array.isArray(x)&&x.length===2&&
      count(x[0])&&x[0]>0&&x[0]<=total&&(!i||findings[i-1][0]<x[0])&&Object.hasOwn(anchorIssues,x[1])))
     throw Error('Invalid EPUB TOC target readback.');
+  if(r.topFallbacks!==undefined&&(!count(r.topFallbacks)||r.topFallbacks>whole))
+    throw Error('Invalid EPUB TOC fallback count.');
   const attempted=findings.filter(([,c])=>c==='missing_id'||c==='duplicate_id').length;
   if(attempted>checked||findings.length-attempted!==total-checked-whole)throw Error('Invalid EPUB TOC target totals.');
   return r;
 }
 const anchorBoundary='Checks the EPUB 3 TOC only. Does not check NCX, agreed editorial destinations, text fragments, or reader behavior.';
 function anchorReport({capture}){
-  const {total,checked,whole,findings,caseHints}=anchorCapture(capture);
+  const {total,checked,whole,findings,caseHints,topFallbacks}=anchorCapture(capture);
   const hints=new Set(Array.isArray(caseHints)?caseHints:[]);
   const notVerified=findings.filter(([,code])=>code==='unchecked_xhtml'||code==='unsupported_url').length;
   const problems=findings.length-notVerified;
   return ['TOC links: '+total+'; exact fragment checks: '+checked+'; document-level only: '+whole+'; findings: '+findings.length+'.',
     'Confirmed target problems: '+problems+'; not verified: '+notVerified+'.',
     ...(!checked?['No exact fragment IDs checked.']:[]),
+    ...(topFallbacks?['Document-top fallbacks without an exact ID: '+topFallbacks+'. Verify the intended jump in a reader.']:[]),
     ...findings.slice(0,80).map(([pos,code])=>'TOC link '+pos+': '+anchorIssues[code]+'.'+(code==='missing_id'&&hints.has(pos)?' A case-only ASCII match exists in this file. Check capitalization.':'')),
     ...(findings.length>80?['First 80 shown. Download all finding positions.']:[]),anchorBoundary].join('\n');
 }
@@ -1420,7 +1428,7 @@ globalThis.KitPack=[
    desc:'Open an EPUB 3 export locally to check whether its table of contents links reach actual XHTML IDs. Distinguish missing files, stale anchors, duplicates and unsupported destinations.',
    zhDesc:'本地打开 EPUB 3，核对目录链接能否找到目标 XHTML 的 ID，区分文件缺失、锚点失效、重复 ID 和未检查的目标。',
    evidence:[spec+'#sec-nav-def-model','https://github.com/veripublica/epub-test-books/issues/99','https://github.com/praetorianer777/GoTome/issues/262'],
-   fields:[f('capture','Local EPUB TOC target readback',anchorDemo,'area')],fixture:anchorOpf,fixtureNav:anchorNav,anchorChapter,anchorVariants,
+   fields:[f('capture','Local EPUB TOC target readback',anchorDemo,'area')],fixture:anchorOpf,fixtureNav:anchorNav,topNav,anchorChapter,anchorVariants,
    readLocal:readTocAnchors,offlineInvalidFile:'epub-toc-fragment-file',
    isFictionalRun({capture}){return anchorCapture(capture).fictional===true;},
    run:anchorReport,reviewCsv({capture}){return 'toc_link,issue_code\r\n'+anchorCapture(capture).findings.map(row=>row.join(',')+'\r\n').join('');},
