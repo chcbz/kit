@@ -4,6 +4,16 @@ Start with the final EPUB and the standalone recording intended for that edition
 
 In the [online checker](https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/), open an EPUB with Media Overlays. Expand **Compare a standalone recording**, choose the corresponding **Declared audio entry**, select the standalone file and click **Compare recording**. Pick the track yourself: an audio declaration alone does not tell you which chapter uses it.
 
+## Try a metadata-only difference without Python
+
+[Download the Three tones EPUB and both MP3s](https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#media-overlay-clip-continuity). The tagged file adds a 32-byte ID3v2.3 title before the same audio frames. The tool correctly reports that the EPUB entry is smaller. To verify this particular pair independently, run the following in the download directory:
+
+```sh
+tail -c +33 three-tones-title.mp3 | cmp - three-tones-original.mp3
+```
+
+No output and exit code 0 mean the remaining bytes match. The 32-byte offset is specific to this fixture; do not use it to strip tags from other recordings.
+
 ## Try three controlled exports offline
 
 Extract the [1.4.0 ZIP](https://github.com/chcbz/kit/releases/tag/epub-smil-lab-v1.4.0). In the folder containing `three-tones.epub`, run this Python 3 example once. It reads only the synthetic fixture and creates three new files without overwriting existing ones. The two altered files are test inputs only; do not play or publish them.

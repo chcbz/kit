@@ -776,7 +776,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/sitemap-hreflang-return-link-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-placeholder-alpha-contrast-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/wcag-text-contrast-size-threshold/':'2026-12-16',
-  'https://kit.chcbz.net/collections/print/epub-primary-reading-order.html':'2026-12-16',
+  'https://kit.chcbz.net/collections/print/epub-primary-reading-order.html':'2026-12-17',
   'https://kit.chcbz.net/tools/epub-toc-spine-coverage-review/':'2026-12-17',
   'https://kit.chcbz.net/tools/audacity-label-ranges/':'2026-12-16',
   'https://kit.chcbz.net/tools/delivery-hash-compare/':'2026-12-13',

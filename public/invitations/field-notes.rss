@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Is a smaller EPUB audio entry missing narration?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#media-overlay-clip-continuity</link>
+      <guid isPermaLink="false">kit:epub-three-tones-title-tag</guid>
+      <pubDate>Thu, 17 Dec 2026 02:58:21 GMT</pubDate>
+      <category>EPUB production</category>
+      <description>Compare one EPUB and two MP3s. Adding an ID3 title changes the size by 32 bytes without changing any audio frames. Check the recording before editing SMIL boundaries.</description>
+    </item>
+    <item>
       <title>GeoJSON bbox: a seam line or a 360° band?</title>
       <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#longitude-span</link>
       <guid isPermaLink="false">kit:geojson-seam-versus-band</guid>

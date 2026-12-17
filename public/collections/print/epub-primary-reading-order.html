@@ -49,6 +49,14 @@
   </section>
   <h2>Narration timing</h2>
   <p id="media-overlay-clip-continuity">If the spine order is correct but adjacent narration clips sound choppy or repeat words, <a href="/tools/epub-smil-audio-clip-continuity-review/#example">review gaps and overlaps in the extracted SMIL</a>, or open the final EPUB and choose one declared SMIL. In the <a href="/tools/epub-smil-audio-clip-continuity-review/fictional-overlay-selection.epub" download>metadata-only training archive</a>, chapter A has two findings, chapter B has none, and the undeclared member is never listed. The tool compares only neighbouring clips that name the same source within a sequence. Confirm timing and intentional pauses in the target reader separately.</p>
+  <h3>Is the narration cut short if the EPUB audio is 32 bytes smaller?</h3>
+  <p>Not in this example. A title tag accounts for the entire difference. Check the recording before changing the timing of a single word.</p>
+  <ol>
+    <li>Save the <a href="/tools/epub-smil-audio-clip-continuity-review/three-tones.epub" download>Three tones EPUB</a>, its <a href="three-tones-original.mp3" download>original MP3</a> and the <a href="three-tones-title.mp3" download>MP3 with a title tag</a>. These are synthetic tones, not speech. No playback is required.</li>
+    <li>Open the EPUB in the <a href="/tools/epub-smil-audio-clip-continuity-review/">local audio checker</a>. Expand <strong>Compare a standalone recording</strong> and choose <code>EPUB/Audio/tones.mp3</code>. Select the original MP3 and click <strong>Compare recording</strong>. The size (32,391 bytes) and CRC-32 match the ZIP directory.</li>
+    <li>Keep the same entry and compare the tagged MP3 (32,423 bytes). The EPUB entry is smaller by 32 bytes. The extra bytes are an ID3v2.3 title, “Kit sample”. Every byte after the tag matches the original.</li>
+  </ol>
+  <p>The checker does not inspect tags or verify embedded audio bytes. For a real export, compare the uncompressed entry size, confirm the recording version and listen in the target reader. A size difference cannot tell you how many seconds are missing.</p>
   <h3 id="file-clock">How do I turn audiobook timestamps into SMIL clipBegin and clipEnd?</h3>
   <p>A seek target and a clip ending at the same instant can belong to different files. Suppose A lasts 5 seconds and B lasts 4. Your editor shows one continuous nine-second timeline. The <a href="https://www.w3.org/TR/epub-33/#sec-smil-audio-elem">SMIL audio element</a> uses offsets inside the recording named by its <code>src</code>.</p>
   <ul>
