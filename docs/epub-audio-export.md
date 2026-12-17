@@ -33,7 +33,7 @@ Both tracks should report identical across editions. At 75% the intended positio
 
 ## Try three controlled exports offline
 
-Extract the [1.4.0 ZIP](https://github.com/chcbz/kit/releases/tag/epub-smil-lab-v1.4.0). In the folder containing `three-tones.epub`, run this Python 3 example once. It reads only the synthetic fixture and creates three new files without overwriting existing ones. The two altered files are test inputs only; do not play or publish them.
+Extract the [1.5.0 ZIP](https://github.com/chcbz/kit/releases/tag/epub-smil-lab-v1.5.0). In the folder containing `three-tones.epub`, run this Python 3 example once. It reads only the synthetic fixture and creates three new files without overwriting existing ones. The two altered files are test inputs only; do not play or publish them.
 
 ```python
 from zipfile import ZipFile
