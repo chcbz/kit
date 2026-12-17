@@ -492,7 +492,7 @@ globalThis.KitPack=(()=>{
    if(Number(values.minLeft)!==11||Number(values.minRight)!==7||Number(values.uncertainty??'')!==0)return false;
    const matches=triples=>triples.some(([module,left,right])=>
     Number(values.module)===module&&Number(values.left)===left&&Number(values.right)===right);
-   if(values.unit==='px')return matches([[3,27,28],[3,33,22]]);
+   if(values.unit==='px')return matches([[3,27,28],[3,33,22],[3,33,28]]);
    // Keep pasted copies of the previous nominal-300-dpi examples out of use totals.
    return (values.unit??'mm')==='mm'&&matches([[0.254,2.286,2.371],[0.254,2.794,1.863]]);
   },

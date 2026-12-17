@@ -26,14 +26,76 @@ if(typeof document!=='undefined')(()=>{
  const get=id=>document.getElementById(id);
  const file=get('barcode-png'),status=get('barcode-readout'),apply=get('barcode-apply'),preview=get('barcode-strip');
  const field=key=>get('f-'+key);
+ // Only an explicitly applied local PNG can be padded. Never reconstruct a
+ // barcode from typed measurements or alter the scale of the source pixels.
+ const form=get('tool-form'),result=get('tool-result');
+ const box=document.createElement('div'),note=document.createElement('p'),save=document.createElement('button');
+ box.hidden=true;save.id='barcode-pad';save.type='button';save.textContent='Download PNG with white padding';
+ note.id='barcode-pad-note';note.setAttribute('role','status');
+ box.append(note,save);get('tool-output').after(box);
+ let source=null,plan=null;
+ function invalidate(){
+  box.hidden=true;note.textContent='';plan=null;save.disabled=false;
+ }
+ function valuesMatch(){
+  return source&&field('unit').value==='px'&&Number(field('uncertainty').value)===0&&
+   ['left','right','module'].every(k=>field(k).value!==''&&Number(field(k).value)===source[k]);
+ }
+ form.addEventListener('input',invalidate);
+ form.parentElement.addEventListener('submit',event=>{
+  if(event.target!==form)return;
+  invalidate();
+  if(!event.isTrusted||result.hidden||!valuesMatch())return;
+  const {width,height,module,left,right}=source;
+  const addLeft=Math.max(0,Number(field('minLeft').value)*module-left);
+  const addRight=Math.max(0,Number(field('minRight').value)*module-right);
+  if(!addLeft&&!addRight)return;
+  const padded=width+addLeft+addRight;
+  box.hidden=false;
+  if(padded>8192||padded*height>8000000){
+   save.hidden=true;note.textContent='Padded image exceeds the local export limit. Adjust the original artwork instead.';return;
+  }
+  save.hidden=false;
+  plan={source,addLeft,padded};
+  note.textContent='Wider canvas option: add '+addLeft+' px left and '+addRight+' px right → '+padded+' × '+height+' px. No scaling. Original DPI and metadata are not preserved. Check the new size before printing.';
+ });
+ save.addEventListener('click',async event=>{
+  if(!event.isTrusted||!plan||!valuesMatch()||result.hidden||save.disabled)return;
+  const pending=plan,{source:original,addLeft,padded}=pending;
+  let bitmap;
+  save.disabled=true;
+  try{
+   bitmap=await createImageBitmap(original.file);
+   if(pending!==plan)return;
+   const canvas=document.createElement('canvas');
+   canvas.width=padded;canvas.height=original.height;
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(bitmap,addLeft,0);
+   ctx.fillStyle='white';
+   ctx.fillRect(0,0,addLeft,canvas.height);
+   ctx.fillRect(addLeft+original.width,0,padded-addLeft-original.width,canvas.height);
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(pending!==plan||!valuesMatch()||result.hidden)return;
+   if(!blob)throw Error();
+   const link=document.createElement('a'),url=URL.createObjectURL(blob);
+   link.href=url;link.download='barcode-padded.png';
+   setTimeout(()=>URL.revokeObjectURL(url),30000);link.click();
+  }catch{
+   if(pending===plan)note.textContent='PNG export failed. Reopen the original file and try again.';
+  }finally{
+   bitmap?.close();
+   if(pending===plan)save.disabled=false;
+  }
+ });
  let version=0,reading=null;
  function reset(message){
-  version++;reading=null;apply.hidden=true;preview.hidden=true;preview.width=1;
+  invalidate();source=null;version++;reading=null;apply.hidden=true;preview.hidden=true;preview.width=1;
   status.textContent=message;
  }
  function clear(){file.value='';reset('');}
  preview.style.width='100%';preview.style.height='48px';preview.style.imageRendering='pixelated';
  file.disabled=false;
+ document.querySelector('a[href="#barcode-from-png"]')?.addEventListener('click',()=>{get('barcode-from-png').open=true;});
  file.addEventListener('change',async()=>{
   const [selected]=file.files;
   reset(selected?'Reading the center strip locally…':'');
@@ -64,6 +126,7 @@ if(typeof document!=='undefined')(()=>{
    const ctx=preview.getContext('2d');
    ctx.drawImage(bitmap,0,y,width,3,0,0,width,3);
    reading=measureBarcodeStrip(ctx.getImageData(0,0,width,3).data,width);
+   reading={...reading,file:selected,width,height};
    preview.hidden=false;
    status.textContent=width+' × '+height+' px, rows '+(y+1)+'–'+(y+3)+' from the top. Left '+reading.left+' px; right '+reading.right+' px; narrowest black run '+reading.module+' px. Confirm this represents one module. The preview is scaled; the measurements are not.';
    apply.hidden=false;
@@ -82,6 +145,7 @@ if(typeof document!=='undefined')(()=>{
   set('unit','px');
   for(const key of ['module','left','right'])set(key,values[key]);
   set('uncertainty','');
+  source=values;
   field('minLeft').focus();
   get('tool-status').textContent='Pixel measurements applied. Check both required counts against your specification, then select Run.';
  });

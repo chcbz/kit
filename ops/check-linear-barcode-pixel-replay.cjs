@@ -13,7 +13,7 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
    if (req.method()!=='GET'||origin!=='https://kit.chcbz.net'||new URL(req.url()).pathname.startsWith('/api/')) return route.abort();
    if (process.env.KIT_BARCODE_STAGE_HTML && req.isNavigationRequest() && req.url().split('#')[0]===url)
     return route.fulfill({path:process.env.KIT_BARCODE_STAGE_HTML,contentType:'text/html'});
-   if (process.env.KIT_BARCODE_STAGE_PNG && req.url()===url+'barcode-png-row-v1.js')
+   if (process.env.KIT_BARCODE_STAGE_PNG && req.url()===url+'barcode-png-row-v2.js')
     return route.fulfill({path:process.env.KIT_BARCODE_STAGE_PNG,contentType:'application/javascript'});
    if (process.env.KIT_BARCODE_STAGE_FOCUS && req.url()===url+'barcode-result-focus-v1.js')
     return route.fulfill({path:process.env.KIT_BARCODE_STAGE_FOCUS,contentType:'application/javascript'});
@@ -113,5 +113,40 @@ const url = 'https://kit.chcbz.net/tools/linear-barcode-quiet-zone-proof/';
   assert.equal(await page.evaluate(()=>realRuns),1);
   console.log('320px PNG measurement, confirmation, stale preview removal and fictional exclusion passed.');
   console.log('360px: guide link and two original PNG downloads verified; offline sample, manual mm, error focus, unit reset.');
+  const pad=page.locator('#barcode-pad');
+  assert.ok(await pad.isHidden());
+  page.on('dialog',d=>d.accept());
+  const load=async input=>{
+   await file.setInputFiles(input);await apply.waitFor();await apply.click();await page.click('#tool-run');
+  };
+  await load(samples[0]);
+  assert.match(await page.innerText('#barcode-pad-note'),/add 6 px left and 0 px right.*346 × 103/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const [padded]=await Promise.all([page.waitForEvent('download'),pad.click()]);
+  assert.equal(padded.suggestedFilename(),'barcode-padded.png');
+  const data=await Promise.all([samples[0],await padded.path()].map(async path=>(await fs.readFile(path)).toString('base64')));
+  assert.ok(await page.evaluate(async ([original,extended])=>{
+   const read=async b64=>{
+    const img=await createImageBitmap(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/png'}));
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    return ctx.getImageData(0,0,c.width,c.height);
+   };
+   const [a,b]=await Promise.all([read(original),read(extended)]);
+   if(b.width!==346||b.height!==a.height)return false;
+   for(let y=0;y<b.height;y++)for(let i=0;i<b.width*4;i++)
+    if(b.data[y*b.width*4+i]!== (i<24?255:a.data[y*a.width*4+i-24]))return false;
+   return true;
+  },data));
+  await load(await padded.path());
+  assert.ok(await pad.isHidden());
+  assert.match(await result.inputValue(),/Left: 33 px measured.*meets.*\nRight: 28 px measured.*meets/);
+  assert.equal(await page.evaluate(()=>realRuns),1);
+  await field('minRight').fill('10');await page.click('#tool-run');
+  assert.match(await page.innerText('#barcode-pad-note'),/add 0 px left and 2 px right/);
+  await field('uncertainty').fill('0.1');await page.click('#tool-run');assert.ok(await pad.isHidden());
+  await field('uncertainty').fill('0');await page.click('#tool-run');assert.ok(await pad.isVisible());
+  await field('module').fill('4');await page.click('#tool-run');assert.ok(await pad.isHidden());
+  console.log('Verified padded pixels, reimport, sample exclusion, right-only padding and invalidation.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
