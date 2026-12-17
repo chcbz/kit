@@ -21,32 +21,80 @@
   panel.append(summary,select,view);
   output.after(panel);
   const fields = {archive:'entries',destination:'target',expected:'expectedPaths'};
-  let findings = [];
+  main.querySelector('a[href="#zip-collision-delivery-names"]')?.addEventListener("click",event=>{
+    event.preventDefault();
+    main.querySelector("#zip-collision-delivery-names").open=true;
+    main.querySelector("#f-entries").focus();
+  });
+  const tool=globalThis.KitPack.find(t=>t.id===main.dataset.kitId);
+  const nav=document.createElement('div');
+  const number=document.createElement('input');
+  number.id='zip-finding-number';
+  number.type='number';
+  number.min='1';
+  number.inputMode='numeric';
+  number.style.maxWidth='8em';
+  const label=document.createElement('label');
+  label.htmlFor=number.id;
+  const go=document.createElement('button');
+  go.type='button';
+  go.textContent='Show finding';
+  const hint=document.createElement('p');
+  hint.textContent='Use the original CSV order. Finding 1 is the first data row, not the header.';
+  nav.append(label,number,go,hint);
+  panel.insertBefore(nav,select);
+  let findings=[],start=0;
+  const pageSize=80;
   function refresh() {
-    panel.open = false;
+    panel.open=false;
     view.replaceChildren();
     select.replaceChildren();
-    findings = report.hidden ? [] : Array.from(output.value.matchAll(
-      /^(archive|destination|expected) line (\d+)(?: path part (\d+))?(?: vs (archive|destination|expected) line (\d+))?:/gm
-    ), ([,a,i,part,b,j])=>({
-      pair:b?[[a,Number(i)],[b,Number(j)]]:[[a,Number(i)]],
-      part:Number(part||0)
-    }));
-    panel.hidden = !findings.length;
-    // Multiple findings on the same coordinates need only one option.
-    const unique = new Map();
-    for (const finding of findings) {
-      const {pair,part}=finding;
-      const label=pair.map(([side,n])=>side+' '+n).join(' vs ')+(part?' · part '+part:'');
-      unique.set(label,finding);
-    }
-    findings = [...unique.values()];
-    for (const label of unique.keys()) select.add(new Option(label));
+    findings=[];
+    start=0;
+    panel.hidden=report.hidden||!/^Findings: [1-9]/m.test(output.value);
   }
+  function show(index) {
+    const offset=Math.floor(index/pageSize)*pageSize;
+    if(offset!==start||!select.options.length){
+      start=offset;
+      select.replaceChildren();
+      findings.slice(start,start+pageSize).forEach(({pair,part},i)=>{
+        const text=pair.map(([side,n])=>side+' '+n).join(' vs ')+(part?' · part '+part:'');
+        select.add(new Option('#'+(start+i+1)+' · '+text));
+      });
+    }
+    select.selectedIndex=index-start;
+    number.value=String(index+1);
+    inspect();
+  }
+  function jump(){
+    if(!number.reportValidity())return;
+    const n=number.valueAsNumber;
+    if(Number.isInteger(n)&&n>=1&&n<=findings.length)show(n-1);
+  }
+  go.addEventListener('click',jump);
+  number.addEventListener('keydown',event=>{
+    if(event.key==='Enter'){event.preventDefault();jump();}
+  });
+  panel.addEventListener('toggle',()=>{
+    if(!panel.open||report.hidden){view.replaceChildren();return;}
+    if(!findings.length){
+      const input=Object.fromEntries(Object.values(fields).map(key=>[key,main.querySelector('#f-'+key).value]));
+      findings=tool.inspectionRows(input);
+      nav.hidden=findings.length<=pageSize;
+      number.max=String(findings.length);
+      label.textContent='Finding number (1–'+findings.length+')';
+    }
+    show(Math.max(0,start+select.selectedIndex));
+  });
+  select.addEventListener('change',()=>show(start+select.selectedIndex));
   function inspect() {
     view.replaceChildren();
-    const finding = findings[select.selectedIndex];
+    const finding = findings[start+select.selectedIndex];
     if (!panel.open || report.hidden || !finding) return;
+    const why=document.createElement('p');
+    why.textContent='Finding '+(start+select.selectedIndex+1)+': '+finding.reason+'.';
+    view.append(why);
     const {pair,part} = finding;
     const paths = pair.map(([side,n])=>main.querySelector('#f-'+fields[side]).value.split('\n')[n-1]);
     if (paths.some(path=>!path)) return;
@@ -88,8 +136,6 @@
       view.append(row);
     }
   }
-  panel.addEventListener('toggle',inspect);
-  select.addEventListener('change',inspect);
   new MutationObserver(refresh).observe(report,{attributes:true,attributeFilter:['hidden']});
   refresh();
   // Bubble after the runner has committed the report. Do not move focus on

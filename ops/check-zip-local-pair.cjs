@@ -36,5 +36,29 @@ try{
  assert.equal(await pair.locator('b').count(),0);
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
  console.log('passed: Unicode, exact, case, destination, checklist, clear, long text, CSV');
+ const paths=Array.from({length:165},(_,i)=>'private-'+i+'/NUL.txt').join('\n');
+ await enter('entries',paths);await run();
+ const preview=await p.inputValue('#tool-output');
+ assert.match(preview,/First 80 shown/);
+ assert.doesNotMatch(preview,/archive line 81|private-/);
+ await pair.locator('summary').click();await pair.locator('mark').waitFor();
+ const jump=pair.locator('#zip-finding-number');
+ for(const n of [81,165,80,1]){
+   await jump.fill(String(n));await jump.press('Enter');
+   assert.equal(await pair.locator('bdi').textContent(),'private-'+(n-1)+'/NUL.txt');
+   assert.equal(await pair.locator('mark').textContent(),'NUL.txt');
+   assert.ok(await pair.locator('option').count()<=80);
+ }
+ await jump.fill('166');await pair.locator('button').click();
+ assert.equal(await pair.locator('bdi').textContent(),'private-0/NUL.txt');
+ await jump.fill('82');await pair.locator('button').click();
+ await pair.locator('select').selectOption({index:2});
+ assert.equal(await pair.locator('bdi').textContent(),'private-82/NUL.txt');
+ assert.equal(await jump.inputValue(),'83');
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+ await pair.locator('summary').click();await pair.locator('bdi').waitFor({state:'detached'});
+ assert.doesNotMatch(await pair.textContent(),/private-/);
+ await enter('entries','ok.csv');await run();assert(await pair.isHidden());
+ console.log('passed: ZIP finding 81, last, bounds, paging, privacy and reset');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

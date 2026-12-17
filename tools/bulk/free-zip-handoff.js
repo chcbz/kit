@@ -461,8 +461,14 @@ globalThis.KitPack=[
       !hasArchiveFiles&&!issues.length?'No directory-name findings.':'Findings: '+issues.length+'.',
       ...issues.slice(0,80).map(([side,n,peer,p,code,part])=>side+' line '+n+(part?' path part '+part:'')+(p?' vs '+peer+' line '+p:'')+': '+zipCaseLabels[code]+'.'+
         (['folded_file_path','existing_folded_path','expected_alias_only'].includes(code)?firstAliasDifference(rows[side][n-1],rows[peer][p-1]):'')),
-      ...(issues.length>80?['First 80 shown. Download the CSV for all positions.']:[]),
+      ...(issues.length>80?['First 80 shown. Inspect any finding by number below or download all positions as CSV.']:[]),
       'Comparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'].join('\n');
+   },
+   // Same ordering as the CSV, but no names or file contents.
+   inspectionRows(input){
+    return zipCaseAudit(input).issues.map(([side,n,peer,p,code,part])=>({
+     pair:p?[[side,n],[peer,p]]:[[side,n]],part:part||0,reason:zipCaseLabels[code]
+    }));
    },
    reviewCsv(input){return ['source,line,other_source,other_line,issue_code',...zipCaseAudit(input).issues.map(([s,n,p,k,c])=>[s,n,p,k||'',c].join(','))].join('\r\n')+'\r\n';},
    expected:'Archive entries: 6; destination entries: 3.\nFindings: 4.\narchive line 2 vs archive line 1: distinct archive filenames match under the selected name comparison. First difference: path part 2 (ASCII letter case).\narchive line 3 vs archive line 4: a file and a directory, including an implied parent, use the same comparison key.\narchive line 5 vs destination line 1: destination has a differently spelled file at the same comparison key. First difference: path part 2 (ASCII letter case).\narchive line 6 vs destination line 2: destination already has this exact file path.\nComparison only: NFC plus ASCII letter folding, not a complete filesystem or extraction simulation. ZIP payloads are not opened.'},
