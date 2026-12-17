@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MapLibre line-gradient not showing? Check lineMetrics and the source · Kit</title>
-  <meta name="description" content="If a route is visible but its gradient is missing, inspect the active MapLibre style. Compare two JSON fixtures that differ only in lineMetrics, and distinguish GeoJSON from vector tiles.">
+  <meta name="description" content="MapLibre line-gradient still missing with lineMetrics enabled? Compare GeoJSON styles with line-dasharray on the same layer, on a separate layer or removed.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/print/maplibre-line-gradient-troubleshooting.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="MapLibre line-gradient not showing? Check lineMetrics and the source">
-  <meta property="og:description" content="A short troubleshooting sequence and two downloadable style files that differ by one boolean.">
+  <meta property="og:description" content="Compare missing lineMetrics with a dash conflict on the gradient layer. Download the JSON styles and check each finding by layer position.">
   <meta property="og:url" content="https://kit.chcbz.net/collections/print/maplibre-line-gradient-troubleshooting.html">
   <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
 <meta property="og:image:alt" content="Kit / CHCBZ field tools">
@@ -38,6 +38,17 @@
       <p>Download the <a href="/tools/maplibre-line-gradient-source-check/fictional-gradient-missing-metrics.json" download>style without lineMetrics (JSON)</a> and the <a href="/tools/maplibre-line-gradient-source-check/fictional-gradient-aligned.json" download>style with lineMetrics (JSON)</a>. The inlined GeoJSON route and <code>line-gradient</code> expression are identical; the second file adds only <code>lineMetrics: true</code> to the source.</p>
       <p><a class="cta" href="/tools/maplibre-line-gradient-source-check/?via=kit-print-guide#example">Open the local checker</a></p>
       <p>The first file reports one finding at style layer 1. The second clears it. The checker never fetches source URLs; it reports declarations, not whether the map actually drew the gradient.</p>
+    </section>
+    <section aria-labelledby="gradient-dash">
+      <h2 id="gradient-dash">Can line-gradient and line-dasharray share a layer?</h2>
+      <p>No. The <a href="https://maplibre.org/maplibre-style-spec/layers/#line-gradient">MapLibre style specification</a> excludes both <code>line-dasharray</code> and <code>line-pattern</code> on the gradient layer. Setting <code>lineMetrics: true</code> on the source does not remove a paint conflict.</p>
+      <p>Open these fictional styles one at a time in the <a href="/tools/maplibre-line-gradient-source-check/#input-heading">gradient checker</a>. All three use the same inline route with metrics enabled. The background counts as layer 1.</p>
+      <ol>
+        <li><a href="gradient-dash-same.json" download>Dash on the gradient layer (JSON)</a>: expect one finding. The CSV row <code>2,dash_declared</code> points to the second entry in the full layers array, not the second line feature.</li>
+        <li><a href="gradient-dash-removed.json" download>Dash removed (JSON)</a>: only the dash declaration changed. Expect one gradient and no findings.</li>
+        <li><a href="gradient-dash-separate.json" download>Dash on a sibling layer (JSON)</a>: the new third layer shares the source. Expect no same-layer conflict. The dashed line may still cover the gradient. Toggle the third layer off to compare in your renderer.</li>
+      </ol>
+      <p>In a check with <code>@maplibre/maplibre-gl-style-spec</code> 27.5.0, <code>validateStyleMin</code> returned no errors for all three files. Its empty result did not distinguish the conflicting pair. This comparison checks declarations, not rendered pixels or compatibility with a particular map client.</p>
     </section>
     <section aria-labelledby="still-missing">
       <h2 id="still-missing">3. If declarations agree, isolate the display problem</h2>

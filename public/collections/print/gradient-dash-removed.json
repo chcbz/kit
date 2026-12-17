@@ -1,0 +1,48 @@
+{
+  "version": 8,
+  "sources": {
+    "route": {
+      "type": "geojson",
+      "data": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "lineMetrics": true
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background"
+    },
+    {
+      "id": "route-preview",
+      "type": "line",
+      "source": "route",
+      "paint": {
+        "line-gradient": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "line-progress"
+          ],
+          0,
+          "#057e91",
+          1,
+          "#d24234"
+        ]
+      }
+    }
+  ]
+}

@@ -25,3 +25,16 @@ test('no gradient is explicit; non-style documents and oversized inputs are reje
   s.layers=Array(2001).fill({type:'background'});
   assert.throws(()=>check(s),/2,000 layers/);
 });
+
+test('guide controls distinguish a same-layer dash from a sibling and exclude sample runs',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  for(const mode of ['same','removed','separate']){
+    const file=path.join(__dirname,'../../public/collections/print/gradient-dash-'+mode+'.json');
+    const style=fs.readFileSync(file,'utf8');
+    assert.equal(tool.isFictionalRun({style}),true);
+    const parsed=JSON.parse(style);
+    assert.equal(check(parsed),'style_layer_position,issue\r\n'+(mode==='same'?'2,dash_declared\r\n':''));
+    parsed.sources.route.data.coordinates[1]=[3,4];
+    assert.equal(tool.isFictionalRun({style:JSON.stringify(parsed)}),false);
+  }
+});

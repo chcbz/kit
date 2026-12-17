@@ -6,7 +6,16 @@ const gradient=['interpolate',['linear'],['line-progress'],0,'#057e91',1,'#d2423
 const make=lineMetrics=>JSON.stringify({version:8,sources:{route:{type:'geojson',data:{type:'LineString',coordinates:[[0,0],[1,1]]},...(lineMetrics?{lineMetrics:true}:{})}},
   layers:[{id:'route-preview',type:'line',source:'route',paint:{'line-gradient':gradient}}]},null,2);
 const fixture=make(false),repairedFixture=make(true);
-const fixtures=[fixture,repairedFixture].map(x=>JSON.stringify(JSON.parse(x)));
+function dashExample(mode){
+  const style=JSON.parse(repairedFixture);
+  const line=style.layers[0];
+  style.layers.unshift({id:'background',type:'background'});
+  if(mode==='same')line.paint['line-dasharray']=[1,2];
+  if(mode==='separate')style.layers.push({id:'route-dashes',type:'line',source:'route',paint:{'line-dasharray':[1,2]}});
+  return JSON.stringify(style);
+}
+const fixtures=[fixture,repairedFixture].map(x=>JSON.stringify(JSON.parse(x)))
+  .concat(['same','removed','separate'].map(dashExample));
 const messages={
   source_unresolved:'No matching source declaration in this saved style.',
   source_not_geojson:'The declared source is not GeoJSON.',

@@ -949,6 +949,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/webvtt-cue-time-order-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/caption-drift-two-anchor/':'2026-12-13',
   'https://kit.chcbz.net/caption-preflight/fix-srt-drift.html':'2026-12-17',
+  'https://kit.chcbz.net/collections/print/maplibre-line-gradient-troubleshooting.html':'2026-12-17',
   'https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html':'2026-12-17',
   'https://kit.chcbz.net/collections/commerce/questionnaire-full-page-capture-handoff.html':'2026-12-13',
   'https://kit.chcbz.net'+bank_csv_guide:'2026-12-17',
