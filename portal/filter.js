@@ -285,6 +285,17 @@
       (/\bopf\b|电子书|\bepub3?\b/.test(q)&&/\b(?:overlay duration|duration mismatch|duplicate durations?|media duration|missing duration)\b|时长(?:声明|不一致|重复)|重复时长/.test(q)||
        /\bmedia duration refines\b|缺少 media duration 声明/.test(q)))
     return 'tools/epub-overlay-duration-total-tieout';
+   if(/\b(?:xsd|xml schema)\b/.test(q)&&
+      /\b(?:(?:min|max) ?occurs|child elements? repeats?|occurrences? per parent)\b|出现次数|子元素重复/.test(q)&&
+      !/\b(?:validator|generate|nillable|xsi nil)\b|生成|校验器/.test(q))
+    return 'tools/xsd-particle-occurrence-count-review';
+   if(/\b(?:vcard|vcf)\b/.test(q)&&/\b(?:members?|kind group)\b|群组成员|成员缺少群组类型/.test(q)&&
+      !/\b(?:convert|merge|deduplicate|export)\b|转换|合并|去重|导出/.test(q))
+    return 'tools/vcard-kind-member-rule-review';
+   if(/\b(?:pwa|webmanifest|manifest)\b/.test(q)&&/\bscope\b|作用域/.test(q)&&
+      /\b(?:start ?url|fallback|relative|effective|outside)\b|启动地址|回退|相对|超出/.test(q)&&
+      !/\b(?:service ?worker|oauth|sw js|scope extensions?)\b|服务工作线程|扩展作用域/.test(q))
+    return 'tools/web-manifest-effective-scope-preview';
    // These DNS helpers work on supplied values, not live lookups.
    if(!/\b(?:lookup|resolve|online|live|propagation|nameservers?)\b|查询|在线|解析器/.test(q)){
     if(/\bsrv\b/.test(q)&&/\b(?:dot target|root target|priority|priorities|weight|service names?)\b|点目标|根目标|优先级|权重|服务名/.test(q))
