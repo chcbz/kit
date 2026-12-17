@@ -38,3 +38,28 @@ for(const [id,[slug,project]] of Object.entries(pcbRuntimes)){
   }
  });
 }
+
+test('three placements can hide a missing FIT and an unexpected DNP',()=>{
+  const id='pcb-bom-placement-designator-check';
+  const read=file=>fs.readFileSync(__dirname+'/../../'+file,'utf8').replace(/\r\n/g,'\n');
+  const bom=read('docs/pcb-placement/grouped-bom.csv');
+  const fixture=key=>read('public/collections/commerce/fictional-cpl-'+key+'.csv');
+  const swap=fixture('swap'),control=fixture('control'),answer=fixture('expected');
+  assert.equal(swap.replace('\nC1,','\nR3,'),control);
+  assert.equal(control.trim().split('\n').length,4);
+  assert.match(control,/,180\n/);
+  for(const code of [source,pcbRuntimes[id][1](source)]){
+    const tool=load(code).find(t=>t.id===id);
+    assert.equal(bom,tool.kicadGroupedFixture().replace(/\r\n/g,'\n'));
+    tool.validateCsvFile('bom',bom);
+    for(const placement of [swap,control]){
+      const input={bom,placement};
+      tool.validateCsvFile('placement',placement);
+      assert.equal(tool.isFictionalRun(input),true);
+      assert.equal(tool.detailCsv(input).replace(/\r\n/g,'\n'),
+        placement===swap?answer:answer.split('\n')[0]+'\n');
+      assert.match(tool.run(input),placement===swap?/Findings: 2\nR3: .*\nC1: /:/Findings: 0$/);
+    }
+    assert.match(tool.run({bom,placement:control.replace(',180\n',',90\n')}),/Findings: 0$/);
+  }
+});

@@ -22,6 +22,7 @@
 
 - [Check a ZIP for filenames that collide on extraction](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#report-archive-case). Compare `orders/Day.csv` with `orders/day.csv` before handing the archive to a Windows user. [Check the final ZIP in CI](docs/zip-delivery.md) even if one file was already lost during staging. [Download the standalone Node.js 22 checker](https://github.com/chcbz/kit/releases/tag/zip-delivery-v1.0.0).
 - [Check a BOM against a KiCad placement file](https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/). See why `R1` and `r1` produce two findings, then export line numbers without sharing component names.
+- [Three placements, two discrepancies](docs/pcb-placement/README.md). Compare a grouped BOM with two JLCPCB-style CPL files. Reproduce the missing FIT and unexpected DNP in a browser or offline with Node.js.
 
 ### EPUB and subtitles
 
