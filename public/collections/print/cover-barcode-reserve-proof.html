@@ -17,6 +17,12 @@
 <h1>Check the empty barcode space on an IngramSpark cover</h1>
 <p>Use this when IngramSpark will add the barcode and you already have a cover PDF. Inspect the exported cover against the current template for this book, not a screenshot from another edition or an old cover.</p></header>
 <section aria-labelledby="template"><h2 id="template">Start with the template for this exact edition</h2>
+<h3>Did the printer revise the spine after the last export?</h3>
+<p>First compare the full width. A file for a different spine can have the right barcode clearance on the wrong template. For a plain paperback without flaps or extra allowances, add both trim panels, the supplied spine and both outside bleeds. Do not add bleed at the folds.</p>
+<p>Fictional example: two 138 mm panels + an 8 mm spine + two 3 mm bleeds = 290 mm. An export of 284 mm matches trim only. A 287 mm export is 3 mm short; the number alone cannot tell which side is wrong.</p>
+<p><a href="paperback-wrap-width-check.csv" download>Download the three width comparisons (CSV)</a>. Use the <a href="/tools/perfect-bind-cover-spine/#export-width-check">paperback cover width calculator</a> with 138 mm per panel, 8 mm for the spine and <strong>6 mm total</strong> outer bleed. Leave pages and paper thickness blank. Check the measured PDF width, then overlay the current printer template to verify height, fold position and the barcode area. These dimensions are not IngramSpark specifications.</p>
+<p>Working on separate pages instead? <a href="book-interior-binding-bleed.html#export-size-before-bleed">Check the interior export size and mirrored bleed</a>.</p>
+<h3>Check the empty area on the back cover</h3>
 <p>The <a href="https://www.ingramspark.com/blog/file-requirements-for-print-books">official file requirements</a> say to leave a 1.75 in wide × 1 in high area free of text and graphics that are not meant to be covered. Use the template for the position and confirm the applicable background requirements. In PDF points the placement area is 126 × 72 pt. If you are supplying your own barcode, follow the separate barcode requirements; this exercise does not verify it.</p>
 </section>
 <section aria-labelledby="pdf-exercise"><h2 id="pdf-exercise">Measure the PDF yourself</h2>

@@ -21,6 +21,13 @@
 <section><h2>Start with physical page 1, not the printed page number</h2>
 <p>Use a PDF of single interior pages in reading order. Exclude separate covers, facing spreads and imposed sheets. Keep intentional blank pages in the sequence. In a facing-page preview, identify the side of physical page 1 closest to the binding; choose that edge in the checker. If your print PDF starts with the opposite page, change this choice rather than adding a blank to make the report pass.</p>
 <p>Use the printer’s required values. The worked settings below are fictional, not a platform policy or instructions for art that crosses the spine.</p></section>
+<section><h2>Can two pages be the right size with bleed on the wrong side?</h2>
+<p>Yes. On an unrotated 152.4 × 228.6 mm interior page, allow 3.175 mm at the top, bottom and outside, with none at the binding. Use the <a href="/tools/asymmetric-bleed-artboard/">four-edge artboard calculator</a> to check both layouts. The origin here is the top left of the trim rectangle, measured from the top left of the artboard.</p>
+<ul>
+<li>Binding on the left: enter left 0 and right 3.175. The trim starts at (0, 3.175) mm.</li>
+<li>Binding on the right: enter left 3.175 and right 0. The trim starts at (3.175, 3.175) mm.</li>
+</ul>
+<p>Both artboards measure 155.575 × 234.95 mm. A size check alone misses the 3.175 mm shift. These are layout coordinates, not PDF coordinates. For the separate paperback cover, <a href="cover-barcode-reserve-proof.html#template">check the full spread against the latest spine width</a> before checking barcode space.</p></section>
 <p>Was the cover rejected, not the interior? <a href="cover-barcode-reserve-proof.html#pdf-exercise">Use the separate cover PDF exercise and blank barcode-reserve handoff</a> when the printer supplies the barcode.</p>
 <section id="fixture"><h2>Reproduce the mismatch with prefilled settings</h2>
 <ol>

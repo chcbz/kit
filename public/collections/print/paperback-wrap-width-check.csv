@@ -1,0 +1,4 @@
+example,panel_trim_mm,supplied_spine_mm,total_outer_bleed_mm,export_width_mm,target_width_mm,shortfall_mm
+trim only,138,8,6,284,290,6
+partial allowance,138,8,6,287,290,3
+width matches,138,8,6,290,290,0
