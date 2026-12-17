@@ -688,11 +688,14 @@ globalThis.KitPack=(()=>{
  }
  function kicadPlacementRecords(raw,label,membership=false){
   const [head,...records]=boundedCsvRecords(raw,label,true);
-  const cpl=membership&&head?.cells.join(',')==='Designator,Val,Package,Mid X,Mid Y,Rotation,Layer';
-  if(head?.cells.length!==7||(!cpl&&head.cells.join(',')!==placementCsvHeader))
-   bail(label+': use the exact KiCad placement CSV header or the normalized TSV template.');
+  const header=head?.cells.join(',');
+  const compact=membership&&head?.cells.length===5&&(
+   header==='Designator,Mid X,Mid Y,Layer,Rotation'||header==='Designator,Mid X,Mid Y,Rotation,Layer');
+  const cpl=membership&&header==='Designator,Val,Package,Mid X,Mid Y,Rotation,Layer';
+  if(!compact&&(head?.cells.length!==7||(!cpl&&header!==placementCsvHeader)))
+   bail(label+': use the exact KiCad placement CSV header'+(membership?', a supported JLCPCB CPL header':'')+' or the normalized TSV template.');
   for(const {line,cells} of records)
-   if(cells.length!==7)bail(label+' line '+line+': expected seven KiCad placement columns.');
+   if(cells.length!==head.cells.length)bail(label+' line '+line+': expected '+(compact?'five JLCPCB':cpl?'seven KiBot':'seven KiCad')+' placement columns.');
   return records;
  }
  function placementDesignators(raw,csvOnly=false){
@@ -2281,7 +2284,7 @@ globalThis.KitPack=(()=>{
    evidence:['https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly','https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html#component_placement_files','https://github.com/KiCad/kicad-source-mirror/blob/9.0.0/pcbnew/exporters/place_file_exporter.cpp','https://github.com/FindMyCat/hardware-files/issues/8','https://github.com/nikki-uwu/Meower/issues/7'],
    dnpReviewNote:'A DNP reference in the placement file may be intentional. Confirm the export setting and the assembler’s instructions for this build before changing either file.',
    fields:[['bom','KiCad BOM CSV or designators, intent TSV (comma lists with FIT or DNP)','designators\tintent\nR1,R2\tFIT\nC1\tDNP\nU1\tFIT','area'],
-    ['placement','Placement CSV or ASCII POS from KiCad, or normalized designator TSV','designator\nR1\nR2\nC1\nTP1','area']],
+    ['placement','JLCPCB CPL CSV, KiCad CSV or ASCII POS, or normalized designator TSV','designator\nR1\nR2\nC1\nTP1','area']],
    holdFailedFileInputs:true,failedFileLabels:{bom:'BOM',placement:'placement'},
    kicadBomFixture(){
     return ['"Refs","Value","Footprint","Qty","DNP"',...['R1','R2','C1','U1'].map(id=>

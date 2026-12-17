@@ -220,3 +220,17 @@ test('Shopify variant ambiguity shows bounded physical before lines without inve
  assert.doesNotMatch(t.run(many)+t.reviewCsv(many),/Teal|Sample|A9/);
  assert.equal(t.run(sample(t)),t.expected);
 });
+
+test('Five-column JLCPCB placement accepts both documented layouts for membership only',()=>{
+ for(const [end,row] of [['Layer,Rotation','Top,90'],['Rotation,Layer','90,Top']]){
+  const placement='\uFEFFDesignator,Mid X,Mid Y,'+end+'\r\n"R1",1,2,'+row+'\r\nC1,1,2,'+row;
+  refs.validateCsvFile('placement',placement);
+  const x={bom:'designators\tintent\nR1,R2\tFIT\nC1\tDNP',placement};
+  assert.equal(refs.detailCsv(x),'bom_tsv_lines,placement_csv_start_lines,issue_code\r\n2,,fit_missing\r\n3,3,dnp_in_placement\r\n');
+  assert.throws(()=>pos.validateCsvFile('plan',placement),/exact KiCad/);
+  for(const bad of [placement+',extra',placement.replace('Mid X','Mid Y'),placement.replace('R1','R1,R2'),placement.replace('C1,1','C1')]){
+   assert.throws(()=>refs.validateCsvFile('placement',bad));
+   assert.throws(()=>refs.run({...x,placement:bad}));
+  }
+ }
+});
