@@ -18,7 +18,9 @@ def files():
     body = re.sub(r'<p>Checking the package rather than a recording\?.*?</p>', '', body)
     body = re.sub(r'<p>Using Ogg Opus narration\? <a href="/tools/ogg-opus-granule-position-readback/#opus-clip-end">[^<]*</a>[^<]*</p>', '', body)
     body = re.sub(r'<section id="smil-review-pilot"[^>]*>.*?</section>', "", body)
-    body = re.sub(r'<p id="seek-books">.*?</p>', '', body)
+    body = re.sub(r'<p id="seek-books">.*?</p>',
+                  '<p>Open seek-both.epub, seek-neither.epub and seek-second.epub from this folder. '
+                  'Expect 0, 2 and 1 omitted ends. <a href="seek-checks.csv" download>Save the seek worksheet</a>.</p>', body)
     body = body.replace(' target="_blank"', '')
     if re.search(r'(?:href|src)="(?:/|https?:)', body) or 'analytics' in body:
         raise ValueError("Unexpected online dependency")
@@ -33,6 +35,8 @@ def files():
 {body}</main></body></html>"""
     yield "index.html", html.encode()
     yield "START-HERE.txt", (root / "docs/smil-lab.txt").read_bytes()
+    for name in ("seek-both.epub", "seek-neither.epub", "seek-second.epub", "seek-checks.csv"):
+        yield name, (root / "public/collections/print" / name).read_bytes()
     yield "LICENSE", (root / "LICENSE").read_bytes()
     for name in (pack, "tool.css", "tool-runner.js"):
         yield name, (assets / name).read_bytes()

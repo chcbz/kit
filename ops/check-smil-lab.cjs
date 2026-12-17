@@ -53,6 +53,20 @@ const dir=path.resolve(process.argv[2]);
   await page.setInputFiles('#epub-smil-continuity-file',path.join(dir,'stop-at-five.epub'));
   await page.selectOption('#epub-smil-member','0');
   await run(/audio clips: 3[\s\S]*same-source pairs compared: 1[\s\S]*findings: 0/);
+  const [worksheet]=await Promise.all([page.waitForEvent('download'),page.click('a[href="seek-checks.csv"]')]);
+  const sheet=fs.readFileSync(await worksheet.path(),'utf8');
+  assert.equal(sheet,fs.readFileSync(path.join(dir,'seek-checks.csv'),'utf8'));
+  assert.equal(sheet.trim().split(/\r?\n/).length,13);
+  for(const [book,omitted] of [['both',0],['neither',2],['second',1]]){
+   await page.setInputFiles('#epub-smil-continuity-file',path.join(dir,'seek-'+book+'.epub'));
+   await page.selectOption('#epub-smil-member','0');
+   await run(/audio clips: 2[\s\S]*same-source pairs compared: 0[\s\S]*findings: 0/);
+   assert.ok((await page.inputValue('#tool-output')).includes('Omitted clipEnd attributes: '+omitted+'.'));
+   await summaryRows(['3,checked,2,0,0,0,0,0,'+omitted]);
+   const [positions]=await Promise.all([page.waitForEvent('download'),page.click('#tool-review-csv')]);
+   const lines=fs.readFileSync(await positions.path(),'utf8').trim().split(/\r?\n/);
+   assert.deepEqual(lines,['prior_par,current_par,issue',...Array.from({length:omitted},(_,i)=>','+(i+1)+',clip_end_omitted')]);
+  }
   assert.deepEqual(errors,[]);
   console.log('Offline file:// 320px: two members, CSV, three SMIL files, no remote requests.');
  }finally{await browser.close()}

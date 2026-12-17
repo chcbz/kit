@@ -62,3 +62,25 @@ audio entry and the corresponding standalone export. Compare recording
 uses ZIP directory metadata, not the bytes of the embedded audio.
 A size mismatch or a different CRC-32 is a reason to investigate,
 not proof of lost playback time. No result is added to the timing CSV.
+
+Twenty seconds: does the recorded timeline survive a seek?
+
+Open each of these in the lab, choose the only SMIL member, then Run.
+The audio recordings are identical across all three books. Titles and
+identifiers differ so that you can keep the books side by side.
+
+  seek-both.epub     A and B explicit    0 omitted ends
+  seek-neither.epub  both omitted        2 omitted ends (par 1 and 2)
+  seek-second.epub   only B explicit     1 omitted end (par 1)
+
+All three show zero same-source comparisons: A and B are different files.
+For a listening test open each in a reader that supports Media Overlays.
+Select recorded narration, not text-to-speech. Start at low volume.
+Use seek-checks.csv to record the reader version and compare controls.
+Seek within the chapter, not the book's page progress. At normal speed:
+
+  0%   A + 0 s   330 Hz       25%   A + 5 s   440 Hz
+  50%  B + 0 s   660 Hz       75%   B + 5 s   880 Hz
+
+These are targets, not measured playback outcomes. Allow for rounding
+and decoder padding. Leave unsupported controls marked "not tested".
