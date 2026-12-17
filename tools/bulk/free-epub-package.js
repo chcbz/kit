@@ -1189,12 +1189,13 @@ const smilTimingBoundary='Continuity cues only, not EPUB conformance or playback
 function smilNanos(raw){
  if(typeof raw!=='string'||raw.length>40)return null;
  const scale=1000000000n,frac=(s='')=>BigInt(s.padEnd(9,'0'));
- const clock=/^(?:(\d{1,7}):)?([0-5]\d):([0-5]\d)(?:\.(\d{1,6}))?$/.exec(raw);
+ const clock=/^(?:(\d{1,7}):)?([0-5]\d):([0-5]\d)(?:\.(\d{1,9}))?$/.exec(raw);
  if(clock)return (BigInt(clock[1]||0)*3600n+BigInt(clock[2])*60n+BigInt(clock[3]))*scale+frac(clock[4]);
- const offset=/^(\d{1,10})(?:\.(\d{1,6}))?(ms|min|h|s)?$/.exec(raw);
+ const offset=/^(\d{1,10})(?:\.(\d{1,9}))?(ms|min|h|s)?$/.exec(raw);
  if(!offset)return null;
  const unit={h:3600n*scale,min:60n*scale,s:scale,ms:1000000n}[offset[3]||'s'];
- return BigInt(offset[1])*unit+(frac(offset[2])*unit)/scale;
+ const part=frac(offset[2])*unit;
+ return part%scale?null:BigInt(offset[1])*unit+part/scale;
 }
 function smilProjection(rows,fictional=false){
  let prior=null,checked=0,clips=0;

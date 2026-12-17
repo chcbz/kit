@@ -21,7 +21,7 @@ test('uses integer arithmetic for decimal seconds, all four time units and both 
   for(const value of ['76.2s','01:16.2','0:01:16.200','76200ms','76.2','1.27min'])assert.equal(tool.smilNanos(value),76200000000n,value);
   assert.equal(tool.smilNanos('7.75h'),27900000000000n);
   assert.equal(tool.smilNanos('0.000001ms'),1n);
-  for(const value of [null,'','-1s','1:16.2','01:60','55:70:00','1.1234567s','indefinite',' 0.5s','1e3s','00:04.'])assert.equal(tool.smilNanos(value),null,value);
+  for(const value of [null,'','-1s','1:16.2','01:60','55:70:00','1.1234567891s','0.0000001ms','0.000001001ms','00:00:01.1234567891','indefinite',' 0.5s','1e3s','00:04.'])assert.equal(tool.smilNanos(value),null,value);
 });
 test('does not infer across missing bounds, invalid intervals, different sequences, different file names or silent pars',()=>{
   const summary=capture([['there.mp3','0s','1s',false],['THERE.mp3','3s','4s',true],
@@ -165,4 +165,13 @@ test('distinguishes equal and reversed clocks after unit conversion without chan
  assert.doesNotMatch(tool.run(summary('2s')),/MED-00[89]/);
  for(const invalid of ['-0','-01','1','-1.0'])
    assert.throws(()=>tool.run({capture:reversed.capture.replace('-500000000',invalid)}),/Open a local/);
+});
+
+test('seven-digit overlay clocks and single nanosecond joins remain exact',()=>{
+ for(const clock of ['00:00:01.5067574','00:01.506757400','1.5067574s','1506.7574000ms'])
+  assert.equal(tool.smilNanos(clock),1506757400n);
+ for(const [begin,expected] of [['1.506757400s','findings: 0'],['1.506757401s','0.000000001 s gap'],['1.506757399s','0.000000001 s overlap']]){
+  const rows=[['x.mp3','0s','00:00:01.5067574',false],['x.mp3',begin,'2s',true]];
+  assert.ok(tool.run({capture:capture(rows)}).includes(expected));
+ }
 });
