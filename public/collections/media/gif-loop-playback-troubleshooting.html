@@ -52,6 +52,25 @@
     <p>Open the matching file in the <a href="/tools/apng-animation-control-frame-count-review/#example">local APNG checker</a> and run it. It reports two frame controls and includes the default image as frame 1. Replace it with the malformed file: the checker stops at the default-frame width mismatch and removes the previous report. This is an intentionally broken fixture, not a repaired image or a viewer playback test.</p>
     <p>The <a href="https://www.w3.org/TR/png-3/#fcTL-chunk">PNG specification</a> requires the frame backed by the default image to match the full canvas and use zero offsets. Later animation frames can describe smaller regions. A matching CRC checks the stored bytes, not whether those bytes describe a valid frame.</p>
   </section>
+  <section id="png-frame-transparency">
+    <h2>PNG frame: why is one pixel transparent when both palette colors are present?</h2>
+    <p>When a frame changes after animation export, first isolate the still image from the player’s compositing. Download this <a href="fictional-palette-frame.png" download>two-pixel indexed PNG</a>. The left pixel is transparent black; the right is opaque green. This is a static control, not an animation. Inspect alpha rather than the viewer’s background.</p>
+    <details><summary>Copy the entire 141-byte file as hex</summary>
+      <p><code id="palette-frame-hex">89 50 4E 47 0D 0A 1A 0A 00 00 00 0D 49 48 44 52 00 00 00 02 00 00 00 01 08 03 00 00 00 C3 FC 8F B8 00 00 00 04 67 41 4D 41 00 00 B1 8F 0B FC 61 05 00 00 00 01 73 52 47 42 00 AE CE 1C E9 00 00 00 06 50 4C 54 45 00 00 00 00 FF 00 36 43 44 BD 00 00 00 01 74 52 4E 53 00 40 E6 D8 66 00 00 00 01 62 4B 47 44 01 FF 02 2D DE 00 00 00 0B 49 44 41 54 78 9C 63 60 60 04 00 00 04 00 02 BF 7A 3F 4A 00 00 00 00 49 45 4E 44 AE 42 60 82</code></p>
+    </details>
+    <h3>Is a complete chunk also a correct chunk?</h3>
+    <p>Paste the full hex into the <a href="/tools/png-chunk-byte-span-walk/">PNG chunk walker</a>. The eight chunks include <code>tRNS</code> at offsets 80 through 92. Its 13 bytes include four length bytes, the four-letter name, one alpha byte and four checksum bytes. The next chunk starts at 93.</p>
+    <p>In the <a href="/tools/png-single-chunk-crc32-readback/">single-chunk CRC checker</a>, paste just <code>00 00 00 01 74 52 4E 53 00 40 E6 D8 66</code>. The CRC matches. Change the last byte of that chunk from <code>66</code> to <code>67</code> in each tool’s input. The checksum now fails but all eight spans remain identical. Do not change the downloaded file.</p>
+    <h3>What does the palette actually say?</h3>
+    <p>Replace the sample input in each checker with the JSON shown. These checks use copied values; none decodes pixels.</p>
+    <ul>
+      <li><a href="/tools/png-trns-payload-shape-review/">Check the transparency length</a>: <code>{"type":3,"bits":8,"length":1,"paletteEntries":2}</code>. The single alpha byte is zero for index 0. The omitted alpha for index 1 defaults to opaque.</li>
+      <li><a href="/tools/png-indexed-background-index-review/">Check the suggested background</a>: <code>{"paletteEntries":2,"backgroundIndex":1}</code>. This selects green from the palette. It does not replace the transparent pixel in the file. Try index 2 to see an out-of-range value.</li>
+      <li><a href="/tools/png-srgb-fallback-color-consistency/">Compare color hints</a>: <code>{"srgbIntent":0,"gama":45455,"chrm":null}</code>. The gamma value matches the sRGB fallback. Changing it to 50000 creates a discrepancy in this check, not a change to the alpha bytes.</li>
+    </ul>
+    <p><strong>Can a valid-length field still be unusable?</strong> In the <a href="/tools/png-gama-fixed-point-readback/">gAMA byte check</a>, compare this file’s <code>00 00 B1 8F</code> with <code>00 00 00 00</code>, keeping 45455 as the expected value. Both inputs have four bytes, but zero is not a usable gamma. This frame has no <code>pHYs</code> chunk. For a separate <a href="/tools/png-phys-density-readback/">density example</a>, enter 11811 on both axes with unit 1 (metres). That gives about 300 PPI. A zero axis cannot provide a usable density. With positive counts and unit 0, only the ratio is known.</p>
+    <p>See the <a href="https://www.w3.org/TR/png-3/#11tRNS">PNG transparency rules</a>. If the still frame decodes as expected, compare how the animation clears or blends the previous frame before changing the palette.</p>
+  </section>
   <section id="apng-webp-loop-handoff">
     <h2>Did converting APNG to animated WebP change the loop count?</h2>
     <p>Keep both files. First read <a href="/tools/apng-animation-control-frame-count-review/#example">the APNG source’s acTL num_plays</a>, then <a href="/tools/webp-animation-loop-count-readback/#example">the delivered WebP’s ANIM count</a>. The fictional source declares three plays; the paired WebPs declare three or zero (unlimited). Only the latter shows a changed file declaration. If both say three and the target keeps looping, check the viewer or a later transformation separately.</p>
