@@ -941,7 +941,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/jpeg-icc-app2-segment-coverage/':'2026-12-06',
   'https://kit.chcbz.net/tools/csv-repeated-header-row-review/':'2026-12-10',
   'https://kit.chcbz.net/tools/csv-import-header-collision-review/':'2026-12-15',
-  'https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html':'2026-12-15',
+  'https://kit.chcbz.net/collections/commerce/csv-duplicate-header-case.html':'2026-12-17',
   'https://kit.chcbz.net/tools/utf8-txt-hidden-character-locator/':'2026-12-15',
   'https://kit.chcbz.net/tools/srt-shot-edge-distance/':'2026-12-15',
   'https://kit.chcbz.net/tools/bilingual-cue-pairer/':'2026-12-16',
