@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-xNyCd1/8zZzw8lR1BBIsGubJn6WDIfz9rOjOulIVOrE='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-oplEt4FYfMvVU6NNC5PpwMYQzSEayoUDkuWLk0Z5408='; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src https://metrics.chcbz.net; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light"><title>Shopify Redirect CSV Checker Before Import · Redirect Desk</title>
 <meta name="description" content="Check Shopify redirects in comma CSV, semicolon CSV or TSV for loops and conflicting targets. Download findings and merchant sign-off CSVs locally. No upload.">
 <link rel="canonical" href="https://kit.chcbz.net/redirect-desk/check.html">
@@ -114,7 +114,7 @@
 <input id="by-record" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 4" aria-describedby="record-help" aria-controls="rows">
 <button type="button" id="reset-filters" hidden>Clear filters</button>
 <p class="fine" id="record-help">Use the Record number in the findings CSV, not the line number in a text editor. The header is record 1. Blank records count; a line break inside quotes does not.</p>
-<p id="finding-range" role="status" tabindex="-1"></p>
+<p id="finding-range" style="overflow-wrap:anywhere" role="status" tabindex="-1"></p>
 <div id="finding-pagination"><button type="button" id="prev-page" aria-controls="rows">Previous</button><button type="button" id="next-page" aria-controls="rows">Next</button></div>
 <p class="fine">Filters only change the table. The findings CSV includes every page and type. Merchant decisions and review limits still use the full map.</p>
 </div>
@@ -148,6 +148,7 @@
 <p><strong>Another hop</strong> can lead into the loop without being part of it. Select <strong>Go to loop entry</strong> to jump to the first affected rule, then <strong>Next in loop</strong> to follow each record, even across result pages. The buttons replace your filters without changing the CSV or visiting the URLs. Record numbers include the header and blank records. A quoted line break does not start a new record. For duplicate pairs the trace uses the first record; for long loops it shows only the first eight hops.</p>
 <p><a href="?example=map-findings#finding-tools" target="_blank" rel="noopener">See just the loop in the sample map (new tab)</a> or <a href="example-map.csv" download>download the fictional CSV</a>. This checks the literal paths in the file, not live browser redirects.</p></details>
 <details id="find-redirect-conflicts"><summary>How do I find conflicting Shopify redirects in a large CSV?</summary>
+<p>Choose <strong>Compare targets</strong> on a conflict to see all competing records for that exact source, even across result pages. If a chain stops at a conflict, choose <strong>Show blocking conflict</strong> on the incoming hop. The comparison counts distinct destinations separately from repeated records. Choose <strong>Clear filters</strong> to return to the full map.</p>
 <p>Run the check, then choose <strong>Conflicting targets</strong> under Show findings by type. If it is the only finding type, all conflicts are already visible across the result pages. Two different destinations for one source require a decision; a duplicate pair repeats the same destination.</p>
 <p><a href="?example=map-findings">Try the example map</a>. Compare the two destinations for <code>/old-rug</code> with the repeated <code>/old-mug</code> pair. Download the merchant sign-off CSV for the unresolved choice, not as a replacement import file.</p></details>
 <section id="deleted-products" aria-labelledby="deleted-products-title">
@@ -176,7 +177,7 @@
 <p class="fine">Does <code>/index.html</code> still load the homepage? <a href="/collections/commerce/soft-404-after-migration.html#index-html-versus-root">Distinguish a canonical link from a working 301</a>. A CSV row cannot verify the first response.</p>
 <p class="fine"><a href="/invitations/migration-field-notes.rss">Website migration examples (RSS)</a></p>
 </main>
-<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=loopnav1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
+<script src="/kit-events.js?v=shopify1"></script><script src="./preflight.js?v=conflict-nav1"></script><script src="signoff/signoff.js?v=paste-cells1"></script><script src="review-scope.js?v=scope-reason1"></script><script>
 'use strict';
 const el = id => document.getElementById(id);
 const setReviewCounts = window.KitReviewCounts(el('review-counts'),{inquiryLink:el('offerLink')});
@@ -187,6 +188,7 @@ const isExample=input=>RedirectQA.isExample(input,RedirectSignoff.sample)||
   RedirectQA.isExample(input,oneRowExample)||RedirectQA.isExample(input,dotExample);
 const retryFile=el('retry-file');
 function reset() {
+  conflictSource=null;
   retryFile.hidden=true;
   retryFile.onclick=null;
   el('finding-tools').hidden=true; el('by-rule').replaceChildren(); el('finding-range').textContent='';
@@ -213,6 +215,14 @@ function node(tag, value, cls) {
   if (cls) n.className = cls; return n;
 }
 const pageSize=100;
+let conflictSource=null;
+function compareTargets(source){
+  conflictSource=source;
+  el('by-record').value='';
+  el('by-rule').value='Conflicting targets';
+  filterFindings();
+  el('finding-range').focus();
+}
 let pageStart=0, visibleIssues=[];
 function renderPage(){
   const end=Math.min(visibleIssues.length,pageStart+pageSize);
@@ -222,10 +232,21 @@ function renderPage(){
   el('prev-page').disabled=pageStart===0;
   el('next-page').disabled=end===visibleIssues.length;
   el('finding-range').textContent=end?'Showing '+(pageStart+1)+'–'+end+' of '+visibleIssues.length+' findings.':'';
+  if(conflictSource!==null){
+    const targets=new Set(visibleIssues.map(item=>item.to));
+    el('finding-range').textContent+=' '+targets.size+' distinct destinations for '+conflictSource+'.';
+  }
   for (const r of visibleIssues.slice(pageStart, end)) {
     const row = document.createElement('tr'), finding = document.createElement('td'), paths = document.createElement('td');
     finding.append(node('span',r.level,'tag ' + r.level.toLowerCase()), node('div',r.rule));
     paths.append(node('code', r.from || '(empty)','path'), node('code','→ ' + (r.to || '(empty)'),'path'));
+    if(conflictSource===null&&(r.rule==='Conflicting targets'||r.conflictSource)){
+      const jump=node('button',r.conflictSource?'Show blocking conflict':'Compare targets');
+      jump.type='button';
+      jump.setAttribute('aria-label',jump.textContent+' for record '+r.record);
+      jump.onclick=()=>compareTargets(r.conflictSource||r.from);
+      finding.append(jump);
+    }
     if(r.nextLoopRecord){
       const jump=node('button',(r.rule==='Another hop'?'Go to loop entry: ':'Next in loop: ')+'record '+r.nextLoopRecord);
       jump.type='button';
@@ -247,6 +268,7 @@ function filterFindings(){
   el('reset-filters').hidden=!rule&&!el('by-record').value;
   const matches=invalid?[]:query?current.filter(item=>item.record===Number(query)):current;
   visibleIssues=rule?matches.filter(item=>item.rule===rule):matches;
+  if(conflictSource!==null)visibleIssues=visibleIssues.filter(item=>item.from===conflictSource);
   pageStart=0;
   renderPage();
   el('list').hidden=!visibleIssues.length;
@@ -255,9 +277,12 @@ function filterFindings(){
     ?'This record has findings under other types. Choose All findings.'
     :'No findings for this record. It may be blank or outside the map.';
 }
-el('by-rule').onchange=filterFindings;
-el('by-record').oninput=filterFindings;
+el('by-rule').onchange=el('by-record').oninput=()=>{
+  conflictSource=null;
+  filterFindings();
+};
 el('reset-filters').onclick=()=>{
+  conflictSource=null;
   el('by-rule').value='';
   el('by-record').value='';
   filterFindings();
@@ -272,7 +297,7 @@ for(const [id,step] of [['prev-page',-1],['next-page',1]]){
   };
 }
 function show(input, name, canOffer = false, sourceFilename = name) {
-  const {count, issues, shared:groups, queryTests:tests} = RedirectQA.check(input,{sharedTargets:true,queryTests:true,loopNavigation:true});
+  const {count, issues, shared:groups, queryTests:tests} = RedirectQA.check(input,{sharedTargets:true,queryTests:true,loopNavigation:true,conflictNavigation:true});
   queryTests=tests;
   el('query-panel').hidden=!tests.length;
   el('query-summary').textContent='Paths at risk: '+tests.length+'. Records to test: '+tests.reduce((n,g)=>n+g.requests.length,0)+'.';
@@ -292,6 +317,7 @@ function show(input, name, canOffer = false, sourceFilename = name) {
     item.append(details);
     return item;
   }));
+  conflictSource=null;
   current = issues;
   el('download-counts').onclick=()=>{
     const text=JSON.stringify(RedirectQA.countSummary(count,issues))+'\n';

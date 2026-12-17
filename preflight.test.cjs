@@ -286,3 +286,12 @@ test('sign-off separates merchant decisions from URL-free migration team positio
     '"6","Destination outside scope"\r\n"6","Duplicate pair"\r\n');
   assert.deepEqual(s.group(issues).map(r=>r.from),['/old']);
 });
+
+test('conflict navigation follows unresolved chains without changing the report',()=>{
+  const path='/long-'+'x'.repeat(200);
+  const csv='Redirect from,Redirect to\n/in,/via\n/via,'+path+'\n'+path+',/one\n'+path+',/two\n'+path+',/two\n/ok,/external\n/external,https://example.org/\n';
+  const base=check(csv), nav=check(csv,{conflictNavigation:true});
+  assert.deepEqual(nav.issues.filter(x=>x.conflictSource).map(x=>[x.record,x.conflictSource]),[[2,path],[3,path]]);
+  assert.equal(report(nav.issues),report(base.issues));
+  assert(!base.issues.some(x=>'conflictSource' in x));
+});

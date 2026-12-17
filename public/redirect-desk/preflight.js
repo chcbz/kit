@@ -326,6 +326,8 @@ const RedirectQA = (() => {
           : 'CSV chain ends at ' + path + ' after ' + end.hops + ' hops. Verify this destination on the store before shortening it.';
         const finding=add(r,'Review','Another hop',detail);
         if(options?.loopNavigation&&end.type==='loop')finding.nextLoopRecord=edges.get(end.path).record;
+        if(options?.conflictNavigation&&end.type==='unresolved'&&groups.get(end.path)?.size>1)
+          finding.conflictSource=end.path;
       }
     }
     issues.sort((x, y) => (x.level === 'Review') - (y.level === 'Review') || x.record - y.record);
