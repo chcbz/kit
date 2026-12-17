@@ -42,9 +42,9 @@ sys.stdout.buffer.write(b.getvalue())
   assert(!/chapter|broken|\.smil/.test(s));
   return s;
  }
- const initial=await csv();assert.match(initial,/1,read_error,,,,,,\r\n2,unchecked,,,,,,/);
+ const initial=await csv();assert.match(initial,/1,read_error,,,,,,,\r\n2,unchecked,,,,,,,/);
  await p.click(next);await p.waitForSelector('#tool-run:enabled');assert.equal(await p.inputValue(choice),'1');
- await p.click('#tool-run');assert(await p.isDisabled(next));assert.match(await csv(),/1,read_error,,,,,,\r\n2,checked,/);
+ await p.click('#tool-run');assert(await p.isDisabled(next));assert.match(await csv(),/1,read_error,,,,,,,\r\n2,checked,/);
  await p.selectOption(choice,'0');await p.waitForFunction(()=>!document.getElementById('epub-smil-continuity-status').textContent.startsWith('Reading'));
  assert(await p.isDisabled(next));
  await upload('public'+base+'fictional-overlay-selection.epub');

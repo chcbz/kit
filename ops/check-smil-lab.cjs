@@ -27,10 +27,10 @@ const dir=path.resolve(process.argv[2]);
   async function summaryRows(expected){
     const [file]=await Promise.all([page.waitForEvent('download'),page.click('#smil-summary')]);
     const rows=fs.readFileSync(await file.path(),'utf8').trim().split(/\r?\n/);
-    assert.deepEqual(rows,['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries',...expected]);
+    assert.deepEqual(rows,['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries,omitted_clip_ends',...expected]);
   }
   assert(await page.isDisabled('#smil-revisit'));
-  await summaryRows(['1,checked,5,3,1,1,0,0','2,unchecked,,,,,,']);
+  await summaryRows(['1,checked,5,3,1,1,0,0,0','2,unchecked,,,,,,,']);
   await page.click('#smil-next');
   assert(await page.isHidden('#tool-result'));
   await run(/findings: 0/);
@@ -41,7 +41,7 @@ const dir=path.resolve(process.argv[2]);
   assert(await page.isHidden('#tool-result'));
   await run(/0\.2 s gap/);
   assert(await page.isDisabled('#smil-revisit'));
-  await summaryRows(['1,checked,5,3,1,1,0,0','2,checked,5,3,0,0,0,0']);
+  await summaryRows(['1,checked,5,3,1,1,0,0,0','2,checked,5,3,0,0,0,0,0']);
   for(const [file,pattern] of [['missing-end',/unsupported boundaries: 1; findings: 0/],['contiguous',/findings: 0/],['timing',/findings: 2/]]){
    await open('clip-'+file+'.smil');
    await run(pattern);

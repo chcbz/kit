@@ -1178,7 +1178,10 @@ const toneOverlays=toneRows.map((rows,i)=>smilFixture(rows)
  .replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/part'+(i+1)+'.xhtml">'));
 const switchRows=[['../Audio/a.mp3','0s','2.5s'],['../Audio/a.mp3','2.5s','5s'],['../Audio/b.mp3','0s','4s']];
 const switchOverlay=smilFixture(switchRows).replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/demo.xhtml">');
-smilExamples.push(...toneOverlays,switchOverlay);
+const seekRows=[[true,true],[false,false],[false,true]].map(flags=>
+ flags.map((explicit,i)=>['../Audio/'+(i?'b':'a')+'.mp3','0s',explicit?'10s':null]));
+smilExamples.push(...toneOverlays,switchOverlay,...seekRows.map(rows=>smilFixture(rows)
+ .replace('<seq>','<seq xmlns:epub="http://www.idpf.org/2007/ops" epub:textref="../Text/demo.xhtml">')));
 const smilTimingBoundary='Continuity cues only, not EPUB conformance or playback findings. No audio, URL resolution, or different sibling sequences were checked.';
 function smilNanos(raw){
  if(typeof raw!=='string'||raw.length>40)return null;
@@ -1192,13 +1195,15 @@ function smilNanos(raw){
 }
 function smilProjection(rows,fictional=false){
  let prior=null,checked=0,clips=0;
- const findings=[],pending=[];
+ const findings=[],pending=[],omittedEnds=[];
  for(const [i,row] of rows.entries()){
    const pos=i+1;
    if(!row){prior=null;continue;}
    const [src,start,stop,sameScope]=row,begin=smilNanos(start),end=smilNanos(stop);
    const invalid=begin!==null&&end!==null&&end<=begin;
    const clip={src,begin,end,invalid};clips++;
+   // Attribute absence is distinct from an empty or unsupported clock.
+   if(stop===null)omittedEnds.push(pos);
    if(invalid)findings.push([0,pos,'nonpositive_interval','0']);
    if(sameScope&&src&&src===prior?.src){
      if(invalid||prior.invalid||begin===null||prior.end===null)pending.push(pos);
@@ -1210,7 +1215,7 @@ function smilProjection(rows,fictional=false){
    }
    prior=clip;
  }
- return {positions:rows.length,clips,checked,unresolved:pending.length,findings,fictional,...(pending.length?{pending}:{})};
+ return {positions:rows.length,clips,checked,omittedEnds,unresolved:pending.length,findings,fictional,...(pending.length?{pending}:{})};
 }
 function smilDemo(rows){return JSON.stringify(smilProjection(rows.map((row,i)=>[...row,i>0]),true));}
 async function readSmilContinuity(file){
@@ -1277,6 +1282,8 @@ const smilDemoGap=smilDemo(smilExampleRows),smilDemoControl=smilDemo(smilControl
 function smilCapture(raw){
  let c;try{c=JSON.parse(raw);}catch{}
  if(!c||![c.positions,c.clips,c.checked,c.unresolved].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=1600)||c.clips>c.positions||
+    !Array.isArray(c.omittedEnds)||c.omittedEnds.length>c.clips||
+    !c.omittedEnds.every((n,i,a)=>Number.isSafeInteger(n)&&n>=1&&n<=c.positions&&(!i||n>a[i-1]))||
     c.checked+c.unresolved>Math.max(0,c.clips-1)||!Array.isArray(c.findings)||c.findings.length>c.positions*2||
     (c.unresolved||Object.hasOwn(c,'pending'))&&(!Array.isArray(c.pending)||c.pending.length!==c.unresolved||
       !c.pending.every((n,i,a)=>Number.isSafeInteger(n)&&n>=2&&n<=c.positions&&(i===0||n>a[i-1])))||
@@ -1296,6 +1303,9 @@ function smilTimingReport({capture}){
  const seconds=delta=>{const a=delta<0n?-delta:delta;return String(a/1000000000n)+(a%1000000000n?'.'+String(a%1000000000n).padStart(9,'0').replace(/0+$/,''):'');};
  return ['SMIL par positions: '+x.positions+'; audio clips: '+x.clips+'.',
   'Adjacent same-source pairs compared: '+x.checked+'; omitted or unsupported boundaries: '+x.unresolved+'; findings: '+x.findings.length+'.',
+  'Omitted clipEnd attributes: '+x.omittedEnds.length+'.'+(x.omittedEnds.length?
+   ' Par positions: '+x.omittedEnds.slice(0,60).join(', ')+(x.omittedEnds.length>60?' (first 60; download all positions)':'')+
+   '. An omitted end can use the recording duration. Check seeking separately; this is not a confirmed gap.':''),
   ...x.findings.slice(0,60).map(([left,right,kind,ns])=>kind==='nonpositive_interval'?'Par '+right+': explicit end is not after begin.':
    'Par '+left+' → '+right+': '+seconds(BigInt(ns))+' s '+kind+'.'),
   ...(x.findings.length>60?['Preview shows 60 findings; download all positions.']:[]),
@@ -1310,11 +1320,12 @@ globalThis.KitPack=[
    fields:[f('capture','Local Media Overlay SMIL readback',smilDemoGap,'area')],quickDemos:{smilContinuousControl:{capture:smilDemoControl},smilUnverified:{capture:smilDemoUnverified}},
    switchOverlay,toneOverlays,fixture:smilExamples[0],repairedFixture:smilExamples[1],unverifiedFixture:smilExamples[2],readLocal:readSmilContinuity,selectSmilMembers,smilMemberChoices,smilProjection,smilNanos,
    offlineInvalidFile:'epub-smil-continuity-file',
-   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo),smilDemo(switchRows)].includes(capture);},
+   isFictionalRun({capture}){return [smilDemoGap,smilDemoControl,smilDemoUnverified,...toneRows.map(smilDemo),smilDemo(switchRows),...seekRows.map(smilDemo)].includes(capture);},
    run:smilTimingReport,
    reviewCsv({capture}){
      const x=smilCapture(capture),rows=x.findings.map(([a,b,k])=>[a,b,k]);
      if(!x.clips)rows.push(['','',x.positions?'no_direct_audio':'no_par']);
+     for(const pos of x.omittedEnds)rows.push(['',pos,'clip_end_omitted']);
      for(const right of x.pending??[])rows.push([right-1,right,'unverified_boundary']);
      rows.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
      return ['prior_par,current_par,issue',...rows.map(([a,b,k])=>[a||'',b,k].join(','))].join('\r\n')+'\r\n';

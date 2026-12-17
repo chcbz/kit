@@ -18,6 +18,7 @@ def files():
     body = re.sub(r'<p>Checking the package rather than a recording\?.*?</p>', '', body)
     body = re.sub(r'<p>Using Ogg Opus narration\? <a href="/tools/ogg-opus-granule-position-readback/#opus-clip-end">[^<]*</a>[^<]*</p>', '', body)
     body = re.sub(r'<section id="smil-review-pilot"[^>]*>.*?</section>', "", body)
+    body = re.sub(r'<p id="seek-books">.*?</p>', '', body)
     body = body.replace(' target="_blank"', '')
     if re.search(r'(?:href|src)="(?:/|https?:)', body) or 'analytics' in body:
         raise ValueError("Unexpected online dependency")

@@ -42,10 +42,10 @@ async function compareSmilRecording(entry,file,canceled){
   const failed=new Set(),checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
   summary.addEventListener('click',()=>{
     if(!book||(!checked.size&&!failed.size))return;
-    const rows=['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries'];
+    const rows=['manifest_position,status,audio_clips,compared_pairs,gaps,overlaps,nonpositive_intervals,unverified_boundaries,omitted_clip_ends'];
     for(const [i,member] of book.choices.entries()){
       const counts=checked.get(String(i));
-      rows.push(member.position+','+(counts?(noTiming.get(String(i))||'checked')+','+counts.join(','):failed.has(String(i))?'read_error,,,,,,':'unchecked,,,,,,'));
+      rows.push(member.position+','+(counts?(noTiming.get(String(i))||'checked')+','+counts.join(','):failed.has(String(i))?'read_error,,,,,,,':'unchecked,,,,,,,'));
     }
     const url=URL.createObjectURL(new Blob([rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
     const link=document.createElement('a');
@@ -65,7 +65,7 @@ async function compareSmilRecording(entry,file,canceled){
     const count=book.choices.length;
     progress.textContent=checked.size+' of '+count+' available members checked in this session.'+
       (failed.size?' Read errors: '+failed.size+'. Select an affected member to retry.':'')+
-      ' Flagged: '+marked.length+' of '+checked.size+' checked (includes unverified boundaries).'+
+      ' Flagged: '+marked.length+' of '+checked.size+' checked (includes unverified boundaries and omitted clip ends).'+
       (noTiming.size?' No comparable audio clips: '+noTiming.size+'.':'')+
       (book.skipped?' '+book.skipped+' declaration(s) omitted.':'')+
       ' Checked means a report was produced, not that playback passed.';
@@ -81,10 +81,10 @@ async function compareSmilRecording(entry,file,canceled){
   });
   function record(key,value){
     if(checked.has(key))return;
-    const {positions,clips,checked:pairs,findings,unresolved}=JSON.parse(value);
+    const {positions,clips,checked:pairs,findings,unresolved,omittedEnds}=JSON.parse(value);
     const count=kind=>findings.filter(row=>row[2]===kind).length;
     if(!clips)noTiming.set(key,positions?'no_direct_audio':'no_par');
-    checked.set(key,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved]);
+    checked.set(key,[clips,pairs,count('gap'),count('overlap'),count('nonpositive_interval'),unresolved,omittedEnds.length]);
     const item=chooser.options[Number(key)+1];
     item.textContent=(!clips?(positions?'No direct audio · ':'No par · '):flagged(checked.get(key))?'Checked · flagged · ':'Checked · ')+item.textContent;
   }

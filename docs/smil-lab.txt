@@ -16,6 +16,9 @@ analytics script. It does not play or modify your book.
    members with gaps, overlaps, nonpositive intervals or unverified
    boundaries. It never runs a check or reads an unchecked member.
    Download member summary CSV to compare counts across this EPUB.
+   omitted_clip_ends includes final clips and recording changes. An
+   omitted end can be intentional, not a gap. Its par is listed as
+   clip_end_omitted and may also contribute to an unverified boundary.
    Manifest positions are not spine order. An unchecked member has blank
    counts. If a member cannot be read before its first report, its status
    is read_error with blank counts. Next unchecked SMIL skips those rows.

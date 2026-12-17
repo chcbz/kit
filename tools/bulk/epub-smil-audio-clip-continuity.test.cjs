@@ -40,7 +40,7 @@ test('retains the missing-end boundary in a zero-findings handoff without export
   const capture=tool.quickDemos.smilUnverified.capture;
   assert.match(tool.run({capture}),/unverified|unsupported boundaries: 1; findings: 0/);
   assert.match(tool.run({capture}),/Par 1 → 2: boundary not verified/);
-  assert.equal(tool.reviewCsv({capture}),'prior_par,current_par,issue\r\n1,2,unverified_boundary\r\n');
+  assert.equal(tool.reviewCsv({capture}),'prior_par,current_par,issue\r\n,1,clip_end_omitted\r\n1,2,unverified_boundary\r\n');
   assert.equal(tool.isFictionalRun({capture}),true);
   assert.throws(()=>tool.run({capture:capture.replace('"pending":[2]','"pending":[1]')}),/Open a local/);
   assert.throws(()=>tool.run({capture:capture.replace(',"pending":[2]','')}),/Open a local/);
@@ -131,4 +131,16 @@ test('no par is distinct from positions with no audio and from a single timed cl
  const single={capture:capture([['x.mp3','0s','1s',false]])};
  assert.doesNotMatch(tool.run(single),/No audio boundaries/);
  assert.equal(tool.reviewCsv(single),'prior_par,current_par,issue\r\n');
+});
+
+test('reports absent ends independently of adjacency, not malformed clocks or silent pars',()=>{
+  const s=capture([['one.mp3','0s',null,false],null,['two.mp3','0s','',false],
+    ['three.mp3','0s','indefinite',true],['four.mp3','0s',null,true]]);
+  assert.match(tool.run({capture:s}),/findings: 0.[\s\S]*Omitted clipEnd attributes: 2. Par positions: 1, 5\./);
+  assert.equal(tool.reviewCsv({capture:s}),'prior_par,current_par,issue\r\n,1,clip_end_omitted\r\n,5,clip_end_omitted\r\n');
+  for(const omittedEnds of [[1,1],[5,1],[0],[6],['1'],null])
+    assert.throws(()=>tool.run({capture:JSON.stringify({...JSON.parse(s),omittedEnds})}),/Open a local/);
+  const many=capture(Array.from({length:61},()=>['private.mp3','0s',null,false]));
+  assert.match(tool.run({capture:many}),/first 60/);
+  assert.match(tool.reviewCsv({capture:many}),/,61,clip_end_omitted/);
 });

@@ -52,11 +52,11 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#smil-summary')]);
   const rows=fs.readFileSync(await dl.path(),'utf8').trim().split('\r\n');
   assert.equal(rows.length,13);assert(!rows.join('').includes('private'));
-  assert.equal(rows[3],'3,read_error,,,,,,');assert.equal(rows[11],'11,unchecked,,,,,,');
-  assert.equal(rows[4],'4,no_par,0,0,0,0,0,0');
-  assert.equal(rows[5],'5,no_direct_audio,0,0,0,0,0,0');
+  assert.equal(rows[3],'3,read_error,,,,,,,');assert.equal(rows[11],'11,unchecked,,,,,,,');
+  assert.equal(rows[4],'4,no_par,0,0,0,0,0,0,0');
+  assert.equal(rows[5],'5,no_direct_audio,0,0,0,0,0,0,0');
   assert.match(await p.innerText('#smil-progress'),/Flagged: 2 of 9/);
-  assert.equal(rows[10],'10,checked,2,1,0,0,0,0');
+  assert.equal(rows[10],'10,checked,2,1,0,0,0,0,0');
   await p.click(batch);await done();assert(await p.isDisabled(batch));
   assert.match(await p.innerText('#smil-progress'),/^11 of 12.*Read errors: 1/);
   assert.equal(await p.evaluate(()=>window.runs),offline?0:2);

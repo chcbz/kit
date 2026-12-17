@@ -1042,7 +1042,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/mp4-stts-decode-cadence-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/dxf-reference-line-length-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/pdf-page-size-outliers/':'2026-12-15',
-  'https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/':'2026-12-16',
+  'https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/':'2026-12-17',
   'https://kit.chcbz.net/tools/zip-unicode-path-name-crc-review/':'2026-12-14',
   'https://kit.chcbz.net/tools/woo-media-attachment-reregistration-review/':'2026-12-07',
   'https://kit.chcbz.net/tools/zip-filename-utf8-flag-review/':'2026-12-07',
