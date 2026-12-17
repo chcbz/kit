@@ -7,6 +7,15 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/python-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why does Python csv.DictReader return None instead of an empty string?</title>
+      <link>https://kit.chcbz.net/tools/csv-logical-record-width-review/#compare-separators</link>
+      <guid>https://kit.chcbz.net/tools/csv-logical-record-width-review/#compare-separators</guid>
+      <pubDate>Thu, 17 Dec 2026 06:09:53 GMT</pubDate>
+      <dc:creator>Hugh Chen</dc:creator>
+      <category>Python</category>
+      <description>Compare A;box; with B;bag in a three-column file. Reproduce the difference in Python and see how a custom restval can hide a missing field.</description>
+    </item>
+    <item>
       <title>Two blank lines in a CSV: which one belongs to a note?</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#blank-row-audit</link>
       <guid>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#blank-row-audit</guid>
