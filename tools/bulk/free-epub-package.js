@@ -21,13 +21,13 @@ function utc(s){
   return d.getUTCMonth()===+m[2]-1&&d.getUTCDate()===+m[3];
 }
 function sec(raw,label){
-  const m=/^(\d{1,10})(?:\.(\d{1,6}))?$/.exec(String(raw??'').trim());
-  if(!m)throw Error(label+' needs nonnegative seconds with up to six fractional digits.');
-  return BigInt(m[1])*1000000n+BigInt((m[2]||'').padEnd(6,'0'));
+  const m=/^(\d{1,10})(?:\.(\d{1,9}))?$/.exec(String(raw??'').trim());
+  if(!m)throw Error(label+' needs nonnegative seconds with up to nine fractional digits.');
+  return BigInt(m[1])*1000000000n+BigInt((m[2]||'').padEnd(9,'0'));
 }
-function number(micro){
-  const a=micro<0n?-micro:micro;
-  return (micro<0n?'-':'')+a/1000000n+'.'+String(a%1000000n).padStart(6,'0').replace(/0{1,3}$/,'');
+function number(nano){
+  const a=nano<0n?-nano:nano;
+  return (nano<0n?'-':'')+a/1000000000n+'.'+String(a%1000000000n).padStart(9,'0').replace(/0{1,6}$/,'');
 }
 const layouts=new Set(['reflowable','pre-paginated']);
 function spineLayout({globalLayout,properties}){
@@ -132,8 +132,8 @@ async function readOverlayTimes(file,canceled){
     if(key!==null&&!overlays.has(key))throw Error('A media:duration target does not match a local SMIL manifest ID.');
     if((key===null?total:overlays.get(key))!==null)
       throw Error('Duplicate '+(key===null?'package':'overlay')+' media:duration. Keep one declaration per target, even if the values agree.');
-    const match=/^(?:(\d{2,7}):)?([0-5]\d):([0-5]\d)(\.\d{1,6})?$/.exec(m.textContent.trim());
-    if(!match||m.children.length)throw Error('Expected HH:MM:SS or MM:SS with up to six fractional digits. Enter other times manually in seconds.');
+    const match=/^(?:(\d{2,7}):)?([0-5]\d):([0-5]\d)(\.\d{1,9})?$/.exec(m.textContent.trim());
+    if(!match||m.children.length)throw Error('Expected HH:MM:SS or MM:SS with up to nine fractional digits. Enter other times manually in seconds.');
     const seconds=String(Number(match[1]||0)*3600+Number(match[2])*60+Number(match[3]))+(match[4]||'');
     sec(seconds,'Declared duration');
     if(key===null)total=seconds;else overlays.set(key,seconds);
@@ -1643,7 +1643,7 @@ globalThis.KitPack=[
    run({total,parts,anchors}){
      const t=sec(total,'Package duration'),sum=rows(parts,'Overlay durations').reduce((n,[s,i])=>n+sec(s,'Line '+i),0n),d=t-sum;
      const report=['Sum of document durations: '+number(sum)+' s.','Package minus sum: '+(d>0n?'+':'')+number(d)+' s.',
-       d<-1000000n||d>1000000n?'Outside the one-second recommendation.':'Within the one-second recommendation.'];
+       d<-1000000000n||d>1000000000n?'Outside the one-second recommendation.':'Within the one-second recommendation.'];
      if(String(anchors??'').trim()){
        const entries=rows(anchors,'Audiobook anchors');
        if(entries.length>25)throw Error('Use at most 25 audiobook anchor rows.');

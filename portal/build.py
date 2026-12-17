@@ -1028,7 +1028,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/epub-page-list-spine-order-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/epub-nav-landmarks-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/epub-nav-page-list-declaration-review/':'2026-12-16',
-  'https://kit.chcbz.net/tools/epub-overlay-duration-total-tieout/':'2026-12-16',
+  'https://kit.chcbz.net/tools/epub-overlay-duration-total-tieout/':'2026-12-17',
   'https://kit.chcbz.net/tools/receipt-pilot-csv-capacity-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/receipt-close-export-scope-check/':'2026-12-15',
   'https://kit.chcbz.net/tools/returns-disposition/':'2026-12-15',
