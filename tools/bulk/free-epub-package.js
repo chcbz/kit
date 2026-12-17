@@ -1207,7 +1207,7 @@ function smilProjection(rows,fictional=false){
    const clip={src,begin,end,invalid};clips++;
    // Attribute absence is distinct from an empty or unsupported clock.
    if(stop===null)omittedEnds.push(pos);
-   if(invalid)findings.push([0,pos,'nonpositive_interval','0']);
+   if(invalid)findings.push([0,pos,'nonpositive_interval',String(end-begin)]);
    if(sameScope&&src&&src===prior?.src){
      if(invalid||prior.invalid||begin===null||prior.end===null)pending.push(pos);
      else {
@@ -1291,7 +1291,7 @@ function smilCapture(raw){
     (c.unresolved||Object.hasOwn(c,'pending'))&&(!Array.isArray(c.pending)||c.pending.length!==c.unresolved||
       !c.pending.every((n,i,a)=>Number.isSafeInteger(n)&&n>=2&&n<=c.positions&&(i===0||n>a[i-1])))||
     !c.findings.every(row=>Array.isArray(row)&&row.length===4&&Number.isSafeInteger(row[1])&&row[1]>0&&row[1]<=c.positions&&
-     (/^-?\d{1,24}$/.test(row[3])&&(row[2]==='nonpositive_interval'?row[0]===0&&row[3]==='0':
+     (/^-?\d{1,24}$/.test(row[3])&&(row[2]==='nonpositive_interval'?row[0]===0&&typeof row[3]==='string'&&/^(?:0|-[1-9]\d{0,23})$/.test(row[3]):
        ['gap','overlap'].includes(row[2])&&row[1]>1&&row[0]===row[1]-1&&(row[2]==='gap'?BigInt(row[3])>0n:BigInt(row[3])<0n)))))
    throw Error('Open a local Media Overlay SMIL document or load a fictional example.');
  return c;
@@ -1309,7 +1309,9 @@ function smilTimingReport({capture}){
   'Omitted clipEnd attributes: '+x.omittedEnds.length+'.'+(x.omittedEnds.length?
    ' Par positions: '+x.omittedEnds.slice(0,60).join(', ')+(x.omittedEnds.length>60?' (first 60; download all positions)':'')+
    '. An omitted end can use the recording duration. Check seeking separately; this is not a confirmed gap.':''),
-  ...x.findings.slice(0,60).map(([left,right,kind,ns])=>kind==='nonpositive_interval'?'Par '+right+': explicit end is not after begin.':
+  ...x.findings.slice(0,60).map(([left,right,kind,ns])=>kind==='nonpositive_interval'?'Par '+right+
+   (ns==='0'?': clipEnd equals clipBegin (zero duration; compare EPUBCheck MED-009).':
+    ': clipEnd is '+seconds(BigInt(ns))+' s before clipBegin (compare EPUBCheck MED-008).'):
    'Par '+left+' → '+right+': '+seconds(BigInt(ns))+' s '+kind+'.'),
   ...(x.findings.length>60?['Preview shows 60 findings; download all positions.']:[]),
   ...(x.pending??[]).slice(0,60).map(right=>'Par '+(right-1)+' → '+right+': boundary not verified; check missing, unsupported or invalid timing.'),

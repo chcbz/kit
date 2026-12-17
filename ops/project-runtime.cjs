@@ -29,7 +29,7 @@ function smilRuntime(source){
     ['const elementChildren=','const coverFixture='],
     ['function relativeOpfMember(','function coverReport('],
     ['const smilNs=','globalThis.KitPack='],
-  ]);
+  ]).replace(/^ +\/\/ (?:A bounded container-relative lookup\.|Attribute absence is distinct )[^\n]*\n/gm,'');
 }
 
 

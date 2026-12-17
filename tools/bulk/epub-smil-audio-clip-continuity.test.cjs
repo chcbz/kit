@@ -154,3 +154,15 @@ test('MED-008 and MED-009 samples report a bad interval without suppressing user
   assert.match(tool.reviewCsv(example),/nonpositive_interval/);
  }
 });
+
+test('distinguishes equal and reversed clocks after unit conversion without changing CSV',()=>{
+ const summary=end=>({capture:capture([['private.mp3','1.5s',end,false]])});
+ const same=summary('1500ms'),reversed=summary('1s');
+ assert.match(tool.run(same),/clipEnd equals clipBegin .*MED-009/);
+ assert.match(tool.run(reversed),/0[.]5 s before clipBegin .*MED-008/);
+ assert.equal(tool.reviewCsv(same),tool.reviewCsv(reversed));
+ assert.doesNotMatch(tool.run(summary(null)),/MED-00[89]/);
+ assert.doesNotMatch(tool.run(summary('2s')),/MED-00[89]/);
+ for(const invalid of ['-0','-01','1','-1.0'])
+   assert.throws(()=>tool.run({capture:reversed.capture.replace('-500000000',invalid)}),/Open a local/);
+});
