@@ -1,0 +1,5 @@
+build,toc_label,expected_target,epub_nav_target,target_id_matches,entry_point,reader_and_version,observed_heading,review_status
+wrong-section,Chapter two,EPUB/two.xhtml#section-b,EPUB/two.xhtml#section-a,1,book page,,,check destination
+wrong-section,Chapter two,EPUB/two.xhtml#section-b,EPUB/two.xhtml#section-a,1,reader menu,,,check destination
+correct-section,Chapter two,EPUB/two.xhtml#section-b,EPUB/two.xhtml#section-b,1,book page,,,test jump
+correct-section,Chapter two,EPUB/two.xhtml#section-b,EPUB/two.xhtml#section-b,1,reader menu,,,test jump

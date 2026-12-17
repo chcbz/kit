@@ -26,6 +26,7 @@
 
 ### EPUB and subtitles
 
+- [Check a clickable EPUB table of contents](https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#chapter-missing-from-toc). Compare two valid IDs that land on different headings. Keep source checks separate from reader observations in the downloadable CSV.
 - [Check EPUB read-aloud timing in your browser](https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/). Export a CSV of gaps, overlaps and unverified boundaries. Unchecked rows are blank, not zero. The summary is not in the 1.0 ZIP.
 - [Why 121 clips yield 99 comparisons](https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#overlay-coverage). Check the public EPUBTest Media Overlays book, then [compare the downloaded CSV independently](ops/verify-overlay-reference.py) with Python 3.11.
 - [Try Three Tones](https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#three-tones). Both chapters last four seconds, but one skips half a second and repeats another half. [Compare three boundary types](https://kit.chcbz.net/tools/epub-smil-audio-clip-continuity-review/#clip-boundaries).

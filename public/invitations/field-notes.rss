@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Both EPUB targets exist. Which link points to the agreed section?</title>
+      <link>https://kit.chcbz.net/collections/print/epub-primary-reading-order.html#chapter-missing-from-toc</link>
+      <guid isPermaLink="false">kit:epub-toc-handoff</guid>
+      <pubDate>Thu, 17 Dec 2026 05:49:33 GMT</pubDate>
+      <category>EPUB</category>
+      <description>Compare two EPUB exports with identical chapters but different TOC links. Download a four-row handoff sheet to separate the source target from the reader menu and contents page tests.</description>
+    </item>
+    <item>
       <title>Two blank lines in a CSV: which one belongs to a note?</title>
       <link>https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html#blank-row-audit</link>
       <guid isPermaLink="false">kit:csv-blank-row-audit</guid>
