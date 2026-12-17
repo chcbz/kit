@@ -255,6 +255,9 @@ globalThis.KitPack=[
    holdFailedFileInputs:true,
    failedFileLabels:{geojson:'GeoJSON'},
    quickDemos:{
+     bboxSeam:{geojson:'',bbox:'[180,-5,-180,5]',point:''},
+     bboxSeamPoint:{geojson:'',bbox:'[180,-5,-180,5]',point:'[-180,0]'},
+     bboxBand:{geojson:'',bbox:'[-180,-5,180,5]',point:''},
      bboxHeight:{geojson:'',bbox:'[177,-20,40,-178,-16,1250]',point:''},
      bboxAbove:{geojson:'',bbox:'[177,-20,40,-178,-16,1250]',point:'[-179,-18,1251]'},
      bboxStac:{geojson:'',bbox:'[177,-20,-178,-16]',point:''},
@@ -277,10 +280,11 @@ globalThis.KitPack=[
      const three=low!==undefined;
      const wrap=e<w,limit=180n*unit;
      const summary=(wrap?'Crosses the antimeridian.':'Does not cross the antimeridian.')+'\nLongitude span: '+fmt(wrap?360n*unit-w+e:e-w)+'°.'+
+       (w===-limit&&e===limit?'\nAll longitudes in the supplied latitude range. Reversing the endpoints would select only the seam.':'')+
        (three?'\nElevation: '+fmt(low)+' to '+fmt(high)+' m. Horizontal bbox: ['+[w,s,e,n].map(v=>fmt(v)).join(',')+'].':'');
      const ranges=wrap?[[w,limit],[-limit,e]].filter(([l,r])=>l<r):[[w,e]];
      const windows=ranges.map(([l,r])=>(three?[l,s,low,r,n,high]:[l,s,r,n]).map(v=>fmt(v)).join(','));
-     const zero='Zero-width extent at ±180°. No positive-width boxes to split.';
+     const zero='Zero-width extent at ±180°. No positive-width boxes to split. Sorting these endpoints would cover all longitudes.';
      if(!String(point??'').trim()){
        if(!windows.length)return summary+'\n'+zero;
        return [summary,'STAC Item Search (relative GET paths; no requests sent):',

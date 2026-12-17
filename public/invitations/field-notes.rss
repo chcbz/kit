@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>GeoJSON bbox: a seam line or a 360° band?</title>
+      <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#longitude-span</link>
+      <guid isPermaLink="false">kit:geojson-seam-versus-band</guid>
+      <pubDate>Thu, 17 Dec 2026 02:11:56 GMT</pubDate>
+      <category>GIS</category>
+      <description>Compare three examples before sorting longitude endpoints. A point on the seam can fit a box with no positive-width STAC search window. Reversing just two coordinates covers every longitude.</description>
+    </item>
+    <item>
       <title>Two CRM contacts share an email. Should I delete a row?</title>
       <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#contact-import</link>
       <guid isPermaLink="false">kit:crm-shared-inbox-different-id</guid>

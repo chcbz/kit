@@ -48,3 +48,19 @@ test('STAC 3D: preserve the Z range in each window, not as longitude',()=>{
  for(const bbox of ['0,1,5,2,3,4','0,1,0,2,3,1e12','0,1,0,2,3,1e-10','0,1,0,2,3'])
    assert.throws(()=>tool.run({bbox}));
 });
+
+test('seam and full longitude band differ only in endpoint order',()=>{
+ const {bboxSeam:seam,bboxSeamPoint:point,bboxBand:band}=tool.quickDemos;
+ for(const input of [seam,point,band])assert(tool.isFictionalRun(input));
+ assert.deepEqual(paths(seam),[]);
+ assert.match(tool.run(seam),/span: 0°.*\nZero-width.*Sorting/);
+ assert.match(tool.run(point),/inside or on the boundary/);
+ assert.deepEqual(paths(band),['-180,-5,180,5']);
+ assert.match(tool.run(band),/span: 360°.*\nAll longitudes/);
+ for(const lon of [-180,-179,0,179,180])for(const lat of [-6,-5,0,5,6]){
+   for(const sample of [seam,band]){
+     const result=tool.run({...sample,point:JSON.stringify([lon,lat])});
+     assert.equal(result.includes('inside or on'),Math.abs(lat)<=5&&(sample===band||Math.abs(lon)===180));
+   }
+ }
+});
