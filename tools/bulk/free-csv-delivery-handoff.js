@@ -2051,6 +2051,7 @@ function primaryKeyReview({width,rows,format='json',columns,payload}){
 const asString=x=>JSON.stringify(x);
 const importExisting='Email,Display name\ncase@example.test,Existing example\nUser@other.example,Another example';
 const importIncoming='Email Address,Campaign\ncase@EXAMPLE.test,New batch\ncase@example.test,New batch\nuser@other.example,New batch\n,New batch\ncase+demo@example.test,New batch';
+const sharedInboxSample='ContactID,Email\nC101,desk@example.test\nC202,desk@EXAMPLE.test';
 const mailKey=value=>{
   const email=value.trim();
   // Compare usual ASCII dot-atoms only; no mailbox existence or provider rules.
@@ -2063,6 +2064,7 @@ function crmSnapshot(text,side){
   if(!header)throw Error(side+': missing CSV header.');
   const columns=header.cells.flatMap((cell,i)=>['email','email address'].includes(cell.trim().toLowerCase())?[i]:[]);
   if(columns.length!==1)throw Error(side+': expected exactly one Email or Email Address column.');
+  const ids=side==='Incoming'?header.cells.flatMap((s,i)=>/^(?:contact ?id|record id)$/i.test(s.trim())?[i]:[]):[];
   const byAddress=new Map(),byFolded=new Map(),bad=[],ordered=[];
   const connect=(map,key,line)=>{
     if(!map.has(key))map.set(key,{first:line,count:0});
@@ -2075,9 +2077,9 @@ function crmSnapshot(text,side){
     const email=cells[columns[0]],address=mailKey(email);
     if(!address){bad.push({line:start,issue:email.trim()?'address_outside_check':'missing_email'});continue;}
     const folded=address.toLowerCase();
-    connect(byAddress,address,start);connect(byFolded,folded,start);ordered.push({line:start,address,folded});
+    connect(byAddress,address,start);connect(byFolded,folded,start);ordered.push({line:start,address,folded,id:ids.length===1?cells[ids[0]]:''});
   }
-  return {byAddress,byFolded,bad,ordered};
+  return {byAddress,byFolded,bad,ordered,idColumns:ids.length};
 }
 function crmChecks({existing,incoming,scope='both'}){
   if(!['both','batch'].includes(scope))throw Error('Choose a comparison scope.');
@@ -2086,14 +2088,20 @@ function crmChecks({existing,incoming,scope='both'}){
   if(!b.ordered.length&&!b.bad.length)throw Error('Incoming: add at least one data record.');
   for(const {line,issue} of a.bad)add('existing',line,issue);
   for(const {line,issue} of b.bad)add('incoming',line,issue);
-  for(const {line,address,folded} of b.ordered){
+  const firstId=new Map();
+  for(const {line,address,folded,id} of b.ordered){
     const same=b.byAddress.get(address),foldedIncoming=b.byFolded.get(folded),matches=a.byAddress.get(address),similar=a.byFolded.get(folded);
     if(line!==same.first)add('incoming',line,'repeated_in_batch',same.first,same.count);
     else if(foldedIncoming.first!==line)add('incoming',line,'case_only_in_batch',foldedIncoming.first,foldedIncoming.count);
+    if(same.count>1&&id.trim()){
+      const first=firstId.get(address);
+      if(!first)firstId.set(address,{id,line});
+      else if(first.id!==id)add('incoming',line,'different_id_same_email',first.line,same.count);
+    }
     if(matches)add('incoming',line,matches.count===1?'present_in_existing':'multiple_existing_matches',matches.first,matches.count);
     else if(similar)add('incoming',line,'case_only_existing',similar.first,similar.count);
   }
-  return {valid:b.ordered.length,findings};
+  return {valid:b.ordered.length,findings,idColumns:b.idColumns};
 }
 const idExisting='Record ID,Name\n9007199254740992,Fictional A\n9007199254740993,Fictional B';
 const idIncoming='Record ID,Status\n9007199254740993,Ready\n9007199254740993,Hold\n9007199254740994,Ready\n9.00719925474E15,Ready\n,Ready\n9007199254740992,Ready';
@@ -2581,16 +2589,20 @@ globalThis.KitPack=[
    validateCsvFile:(key,text)=>crmSnapshot(text,key==='existing'?'Existing':'Incoming'),
    normalizeExample:(_key,input)=>String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd(),
    examplePeerFields:['existing','incoming'],
-   isFictionalRun:({scope,incoming})=>scope==='batch'&&csvSampleMatch(incoming,importIncoming),
+   sharedInboxSample,
+   isFictionalRun:({scope,incoming})=>scope==='batch'&&csvSampleMatch(incoming,importIncoming,sharedInboxSample,sharedInboxSample.replace('C202','C101')),
    clearExamplePeersWhen:(key,input)=>key!=='scope'&&String(input).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trimEnd()!==(key==='existing'?importExisting:importIncoming),
    clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,
    run(input){
-     const {valid,findings}=crmChecks(input);
+     const {valid,findings,idColumns}=crmChecks(input);
+     const idNote=idColumns===1?['Incoming only: compared nonblank IDs for repeated addresses. Group size includes rows without IDs.']:
+       idColumns>1?['ID comparison skipped: multiple ID columns. Keep one ContactID, Contact ID or Record ID heading.']:[];
      const label={missing_email:'no email to check',address_outside_check:'address outside the supported comparison',
+       different_id_same_email:'same email, different incoming ID; review before merging',
        repeated_in_batch:'repeated in incoming batch',case_only_in_batch:'mailbox spelling differs only in case within the batch',
        present_in_existing:'email already present in existing export',multiple_existing_matches:'more than one match in existing export',
        case_only_existing:'mailbox spelling differs only in case from existing export'};
-     return [...(input.scope==='batch'?['Incoming file only. Destination CRM contacts were not checked.']:[]),'Comparable incoming records: '+valid+'; findings: '+findings.length+'.',
+     return [...(input.scope==='batch'?['Incoming file only. Destination CRM contacts were not checked.']:[]),...idNote,'Comparable incoming records: '+valid+'; findings: '+findings.length+'.',
        ...findings.slice(0,100).map(([side,line,issue,other,count])=>
          (side==='incoming'?'Incoming':'Existing')+' line '+line+': '+label[issue]+(other?' (first comparison line '+other+'; '+count+(count===1?' record':' records')+' in group)':'')+'.'),
        ...(findings.length>100?['First 100 findings shown; download the CSV for all findings.']:[])].join('\n');

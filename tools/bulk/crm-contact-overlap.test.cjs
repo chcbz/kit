@@ -39,3 +39,23 @@ test('explicit incoming-only scope ignores a saved destination but cannot silent
   assert.equal(tool.isFictionalRun({...batch,incoming:tool.fields.find(f=>f[0]==='incoming')[2]}),true);
   assert.equal(tool.isFictionalRun(batch),false);
 });
+
+test('Shared inboxes flag different incoming IDs without exposing the address or either ID',()=>{
+ const x={scope:'batch',incoming:tool.sharedInboxSample};
+ assert.ok(tool.isFictionalRun(x));
+ assert.deepEqual(rows(x).slice(1),['incoming,3,repeated_in_batch,2,2','incoming,3,different_id_same_email,2,2']);
+ assert.doesNotMatch(tool.run(x)+tool.reviewCsv(x),/C101|C202|@/);
+ const same={...x,incoming:x.incoming.replace('C202','C101')};
+ assert.ok(tool.isFictionalRun(same));
+ assert.deepEqual(rows(same).slice(1),['incoming,3,repeated_in_batch,2,2']);
+});
+test('ID comparisons preserve spelling, use the first nonblank physical line and ignore case-only mailbox variants',()=>{
+ const incoming='Email,Contact ID,Note\na@b.test, ,"a\nb"\na@b.test,001,\na@b.test,1,\nA@b.test,002,\na@b.test,001 ,';
+ const x={incoming,existing:'Email,Record ID\na@b.test,77'};
+ assert.deepEqual(rows(x).filter(r=>r.includes('different_id')),['incoming,5,different_id_same_email,4,4','incoming,7,different_id_same_email,4,4']);
+ assert.equal(tool.reviewCsv({...x,incoming:incoming.replace('Contact ID','record id')}),tool.reviewCsv(x));
+ const ambiguous={...x,incoming:incoming.replace('Note','Record ID')};
+ assert.match(tool.run(ambiguous),/ID comparison skipped/);
+ assert.doesNotMatch(tool.reviewCsv(ambiguous),/different_id/);
+ assert.doesNotMatch(tool.run({incoming:'Email,Record ID\na@b.test,1',existing:x.existing}),/different incoming ID/);
+});
