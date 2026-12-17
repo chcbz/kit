@@ -368,7 +368,7 @@
       push('config', stream, { send_page_view:false, page_location:route, page_referrer:'',
         page_title:id, cookie_domain:'metrics.chcbz.net', cookie_prefix:'kit_tools',
         // Project the existing verified label into acquisition reports; never forward the referrer.
-        ...(githubEntry || townEntry || editorialEntry ? {campaign_source:entry,campaign_medium:'referral',campaign_name:'kit_external'} : {}),
+        ...(githubEntry || townEntry || editorialEntry || stacEntry || khronosEntry ? {campaign_source:entry,campaign_medium:'referral',campaign_name:'kit_external'} : {}),
         allow_google_signals:false, allow_ad_personalization_signals:false });
       const script = document.createElement('script');
       script.async = true;

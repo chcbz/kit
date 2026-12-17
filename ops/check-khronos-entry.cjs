@@ -56,6 +56,13 @@ const source='https://ecosystem.khronos.org/private-ref?data=private-ref';
    if(id!==bbox)await page.evaluate(({relay,id})=>document.querySelector('iframe.kit-analytics-frame').contentWindow.postMessage(['kit-ga-v1',id,'kit_tool_run','stac_index_origin'],relay),{relay,id});
    if(id!==glb)await page.evaluate(({relay,id})=>document.querySelector('iframe.kit-analytics-frame').contentWindow.postMessage(['kit-ga-v1',id,'kit_tool_run','khronos_origin'],relay),{relay,id});
    await page.waitForTimeout(120);
+   const configs=await frame.evaluate(()=>window.dataLayer.filter(e=>e[0]==='config').map(e=>e[2]));
+   assert.equal(configs.length,1);
+   assert.equal(configs[0].page_referrer,'');
+   assert.equal(configs[0].page_location,url);
+   assert(!/private-ref|PRIVATE_INPUT|179[.]5/.test(JSON.stringify(configs)));
+   const campaign=Object.fromEntries(Object.entries(configs[0]).filter(([k])=>k.startsWith('campaign_')));
+   assert.deepEqual(campaign,label?{campaign_source:label,campaign_medium:'referral',campaign_name:'kit_external'}:{});
    assert.deepEqual(await events(),(action==='run'?['page_view','kit_tool_run']:['page_view']).map(e=>[e,{
     send_to:'G-0WGPEMDPND',page_location:url,page_referrer:'',page_title:id,...(label?{kit_entry:label}:{})
    }]));
