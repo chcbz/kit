@@ -20,7 +20,7 @@
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: EPUB Production" href="https://kit.chcbz.net/invitations/epub-field-notes.rss">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/epub-primary-reading-order.html">
 <link rel="stylesheet" href="/portal-assets/main.css">
-<script defer src="/portal-assets/tool-analytics-v1.js?v=epub-med1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=epub-joins1"></script>
 <main data-kit-id="epub-reading-order-guide">
   <nav aria-label="Related pages"><a href="/collections/print/">Publishing and print tools</a> · <a href="/invitations/">Worked examples</a></nav>
   <h1>Did your EPUB extractor reorder the chapters?</h1>
@@ -50,6 +50,20 @@
   </section>
   <h2>Narration timing</h2>
   <p id="media-overlay-clip-continuity">If the spine order is correct but adjacent narration clips sound choppy or repeat words, <a href="/tools/epub-smil-audio-clip-continuity-review/#example">review gaps and overlaps in the extracted SMIL</a>, or open the final EPUB and choose one declared SMIL. In the <a href="/tools/epub-smil-audio-clip-continuity-review/fictional-overlay-selection.epub" download>metadata-only training archive</a>, chapter A has two findings, chapter B has none, and the undeclared member is never listed. The tool compares only neighbouring clips that name the same source within a sequence. Confirm timing and intentional pauses in the target reader separately.</p>
+  <h3 id="overlay-coverage">Why do 121 EPUB audio clips produce only 99 timing checks?</h3>
+  <p>A clip count is not a count of joins. The DAISY Consortium’s <a href="https://www.epubtest.org/test-books">Advanced Accessibility Tests: Media Overlays</a> v1.0.0 contains three SMIL files. That leaves 118 possible joins within files, not 120. At another 19 joins the next paragraph has a different XML parent. Kit does not compare across those boundaries.</p>
+  <ol>
+    <li>Download the Media Overlays test book from EPUBTest, not the separate Read Aloud book. Open it in the <a href="/tools/epub-smil-audio-clip-continuity-review/#input-heading">SMIL checker</a>. Choose <strong>Check up to 10 unchecked</strong>, then <strong>Download member summary CSV</strong>.</li>
+    <li>Compare the rows below. Read <code>compared_pairs</code> alongside <code>audio_clips</code>. A pair outside the comparison scope is not an attempted comparison with an unreadable clock.</li>
+  </ol>
+  <ul>
+    <li>Manifest position 5: 16 clips − 1 first clip − 3 parent changes = 12 comparisons.</li>
+    <li>Position 8: 65 − 1 − 13 = 51.</li>
+    <li>Position 11: 40 − 1 − 3 = 36.</li>
+  </ul>
+  <p>All 99 pairs were consecutive siblings referring to the same audio file. None showed a gap or overlap. If you get zero comparisons, check whether your importer accepts seven decimal places, such as <code>00:00:01.5067574</code>. An earlier Kit build left all 99 unresolved.</p>
+  <p>For a separate test, open the same book in the <a href="/tools/epub-overlay-duration-total-tieout/">EPUB duration checker</a>. The three declared durations add up to 1192.5231745 seconds, exactly the package total. This does not test playback or accessibility. The book is a public reference, not an endorsement.</p>
+  <p>To reproduce the counts independently, use <a href="https://github.com/chcbz/kit/blob/main/ops/verify-overlay-reference.py">the Python 3.11 reference script</a>. Save the original download as <code>book.epub</code> and the CSV as <code>summary.csv</code>. From the repository root, run <code>python3.11 ops/verify-overlay-reference.py book.epub summary.csv</code>. The script checks the edition by file hash before opening it.</p>
   <h3 id="med-009">EPUBCheck MED-009 or MED-008: which SMIL time should I change?</h3>
   <p>Check the two times on the <em>same</em> audio element first. MED-009 means the end equals the start. MED-008 means the end comes before the start. Neither code tells you where the narrator actually stopped speaking.</p>
   <p>These four fictional books use identical audio. In <code>EPUB/Timing/part2.smil</code>, clip 1 ends at 1 second and clip 3 starts at 2 seconds. Only the middle clip changes. Download the test books for inspection, not distribution.</p>
