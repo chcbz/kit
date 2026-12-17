@@ -209,7 +209,18 @@ function renderFindings(){
           'Keep timing: at most '+capacity+' counted '+(capacity===1?'character':'characters')+
           ' ('+excess+' fewer). Keep text: at least '+requiredMs+' ms ('+extraMs+' ms more) for speed alone. '+
           (maxConflict?'That exceeds the maximum cue duration. ':'')+
-          'Check sync, cue limits and the next gap before editing.';
+          'Check sync and cue limits before editing.';
+        const {nextBlock,gapAfterMs,videoRoomMs}=reading;
+        if(nextBlock){
+          const boundary='block '+nextBlock;
+          budget.textContent+=' Keeping the start fixed, the CPS end would '+
+            (gapAfterMs<0?'fall '+(-gapAfterMs)+' ms after the start of '+boundary:
+              'leave '+gapAfterMs+' ms before '+boundary)+'.';
+          if(current.minGap && gapAfterMs<current.minGap)
+            budget.textContent+=' Short by '+(current.minGap-gapAfterMs)+' ms for the '+current.minGap+' ms gap.';
+        }
+        if(videoRoomMs!==undefined)budget.textContent+=' The CPS end would be '+
+          (videoRoomMs<0?(-videoRoomMs)+' ms past the video end':videoRoomMs+' ms before the video end')+'.';
       }
       el('block-preview').hidden=false;
       el('block-preview-title').focus();

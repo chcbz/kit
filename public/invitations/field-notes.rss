@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Can I extend a fast subtitle without hitting the next cue?</title>
+      <link>https://kit.chcbz.net/caption-preflight/#caption-input-heading</link>
+      <guid isPermaLink="false">kit:srt-cps-gap</guid>
+      <pubDate>Thu, 17 Dec 2026 06:14:26 GMT</pubDate>
+      <category>Subtitle timing</category>
+      <description>Try the three-cue example. Block 2 needs 2.9 seconds at 20 CPS but has only 1.25. Preview the new end against the next start, minimum gap and video end without editing the SRT.</description>
+    </item>
+    <item>
       <title>Why does Python csv.DictReader return None instead of an empty string?</title>
       <link>https://kit.chcbz.net/tools/csv-logical-record-width-review/#compare-separators</link>
       <guid isPermaLink="false">kit:csv-dictreader-missing-note</guid>

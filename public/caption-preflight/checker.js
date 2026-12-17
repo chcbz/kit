@@ -263,13 +263,24 @@ const CaptionPreflight = (() => {
         const duration=end-start, required=Math.ceil(total*1000/speed);
         flag('Fast reading',total+' characters / '+(duration/1000).toFixed(3)+' s exceeds '+speed+' CPS.');
         // Keep the exported note stable. Only the local preview uses these numbers.
-        rows[rows.length-1].reading={
+        cue.reading=rows[rows.length-1].reading={
           characters:total, durationMs:duration, capacity:Math.floor(speed*duration/1000),
           requiredMs:required, extraMs:required-duration
         };
       }
     }
     cues.sort((a,b)=>a.start-b.start||a.block-b.block);
+    // Project only the CPS change. Never change the timestamps used for QA.
+    cues.forEach((cue,i)=>{
+      if(!cue.reading)return;
+      const projectedEnd=cue.start+cue.reading.requiredMs;
+      const next=cues[i+1];
+      if(next){
+        cue.reading.nextBlock=next.block;
+        cue.reading.gapAfterMs=next.start-projectedEnd;
+      }
+      if(videoEndMs)cue.reading.videoRoomMs=videoEndMs-projectedEnd;
+    });
     // A min-heap of active end times. A later, shorter cue must not
     // shorten the interval shared by the cues already on screen.
     const ends=[];

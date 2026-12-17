@@ -380,3 +380,20 @@ test('a one-ms reversal can identify a same-start neighbor without inferring a r
  const chain=raw.replace('05,000','01,999').replace('07,000','02,000');
  a.equal(q.check(chain).rows.filter(r=>r.note.includes('exporter cut')).length,2);
 });
+
+test('projected CPS end respects chronological order, gap boundaries and video end without rewriting QA',()=>{
+ const fast=blk(7,tick(1),tick(2),'abcdefghijkl');
+ const other=blk(7,'00:00:02,300',tick(3));
+ const source=[other,fast,blk(8,'00:00:02,050',tick(2))].join('\n\n');
+ const r=q.check(source,42,10,'',100,0,false,'2.199');
+ const row=r.rows.find(v=>v.reading);
+ a.equal(row.reading.nextBlock,1);
+ a.equal(row.reading.gapAfterMs,100);
+ a.equal(row.reading.videoRoomMs,-1);
+ a.doesNotMatch(q.report(r)+q.handoff(r),/abcdefghijkl|gapAfterMs|videoRoomMs/);
+ const tied=q.check(fast+'\n\n'+blk(8,tick(1),tick(3)),42,10);
+ a.equal(tied.rows.find(v=>v.reading).reading.gapAfterMs,-1200);
+ const ex=q.check(q.sample);
+ a.equal(ex.rows.find(v=>v.reading).reading.gapAfterMs,-1650);
+ a.equal(ex.rows.filter(v=>v.rule==='Time overlap').length,1);
+});

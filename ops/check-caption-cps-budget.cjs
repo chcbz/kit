@@ -46,6 +46,13 @@ const {chromium}=require(process.argv[2]||'playwright'),base='https://kit.chcbz.
   assert(await p.isHidden('#reading-budget'));
   await p.fill('#speed','21');
   assert(await p.isHidden('#block-preview'));
+  await p.fill('#speed','10');
+  await p.fill('#gap','150');
+  await p.fill('#video-end','2.199');
+  await p.fill('#paste','7\n00:00:01,000 --> 00:00:02,000\nabcdefghijkl\n\n8\n00:00:02,300 --> 00:00:03,000\nOk');
+  await p.click('#run');
+  assert.match(await preview(1),/leave 100 ms before block 2.*Short by 50 ms.*1 ms past the video end/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
   assert.deepEqual(errors,[]);assert.deepEqual(attempts,[]);
   console.log('PASS 320px CPS demo, rounding, max duration, duplicate ID, offline and stable CSV.');
  }finally{await b.close()}

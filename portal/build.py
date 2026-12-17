@@ -843,7 +843,7 @@ if manifest.exists() and not args.directories_only:
  'https://kit.chcbz.net/tools/woo-disabled-variation-axis-audit/':'2026-12-17',
  'https://kit.chcbz.net/collections/commerce/woocommerce-csv-update-identity.html':'2026-12-17',
   'https://kit.chcbz.net/collections/print/pdf-text-extraction-proof.html':'2026-12-15',
-  'https://kit.chcbz.net/caption-preflight/':'2026-12-15',
+  'https://kit.chcbz.net/caption-preflight/':'2026-12-17',
   'https://kit.chcbz.net/caption-preflight/checklist-sample.html':'2026-12-15',
   'https://kit.chcbz.net/tools/month-end-receipt-reply-control/':'2026-12-16',
   'https://kit.chcbz.net/tools/csv-negative-apostrophe-roundtrip-review/':'2026-12-16',
