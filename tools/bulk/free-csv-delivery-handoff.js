@@ -40,9 +40,13 @@ function records(raw,d=',',capture=false,headerOnly=false,spanColumn=0,preserveB
       if(selected)spans[fields]=position;else span=position;
     }
   };
-  const error=(why,inspectLine=line)=>{
+  const error=(why,inspectLine=line,quoteIndex)=>{
     const fault=Error('Physical line '+line+': '+why);
     if(trackSyntaxPosition)fault.csvSyntaxPosition={startLine:start,inspectLine,detectedLine:line};
+    if(trackSyntaxPosition&&quoteIndex!==undefined){
+      const prefix=s.slice(lineOffset,quoteIndex);
+      fault.quotePoint={bytes:new TextEncoder().encode(prefix).length+1,characters:Array.from(prefix).length+1,bare:state===1};
+    }
     throw fault;
   };
   const row=offset=>{
@@ -72,9 +76,9 @@ function records(raw,d=',',capture=false,headerOnly=false,spanColumn=0,preserveB
     }
     active=true;
     if(x===d){field(i);fields++;fieldLine=line;fieldColumn=i-lineOffset+2;state=0;continue;}
-    if(state===3)error('Unexpected text after a closing quote.');
+    if(state===3)error('Unexpected text after a closing quote.',line,i-1);
     if(x==='"'){
-      if(state===1)error('Quote inside an unquoted field.');
+      if(state===1)error('Quote inside an unquoted field.',line,i);
       state=2;continue;
     }
     append(x);state=1;
@@ -210,12 +214,14 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
   const fastCsv=/^Record ([0-9]{1,7}) has [0-9]{1,7} fields?, but first record had [0-9]{1,7} fields?\.?$/i.exec(lookup);
   // Go encoding/csv ErrFieldCount identifies the physical start of the record.
   const goWidth=/^record on line ([0-9]{1,7}): wrong number of fields$/.exec(lookup);
+  const goQuote=/^(?:record on line ([1-9]\d{0,6}); )?parse error on line ([1-9]\d{0,6}), column ([1-9]\d{0,6}): (bare " in non-quoted-field|extraneous or missing " in quoted-field)$/.exec(lookup);
+  if(goQuote?.[1]&&Number(goQuote[1])>=Number(goQuote[2]))throw Error('The Go record start must precede the cited error line.');
   const compare=pair||diagnostic||fastCsv;
   // An EOF tokenization diagnostic is a request to inspect the quoting,
   // not a one-based lookup. A multiline field can put the opener on a later line.
   const eof=/^(?:(?:pandas\.errors\.)?ParserError: )?(?:Error tokenizing data\. C error: )?EOF inside string starting at row [0-9]{1,12}\.?$/i.test(lookup)||
     /^(?:(?:(?:pandas\.errors\.)?ParserError|_?csv\.Error): )?unexpected end of data$/i.test(lookup);
-  const queries=eof?[]:goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
+  const queries=eof||goQuote?[]:goWidth?['line='+goWidth[1]]:compare?['line='+compare[1],'record='+compare[1]]:
     lookup?lookup.split(/[,\r\n]+/).map(s=>s.trim()):[];
   if(queries.length>100)throw Error('Look up at most 100 positions at a time.');
   const positions=queries.map(query=>{
@@ -238,6 +244,13 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     a=records(layout.data,layout.sep,false,false,0,false,lineLocatorChars,
       {recordLimit:lineLocatorRecords,trackBlankLines:true,trackSyntaxPosition:true,firstPhysicalLine:layout.lineOffset+1});
   }catch(error){
+    if(goQuote&&error.csvSyntaxPosition){
+      const {startLine,detectedLine}=error.csvSyntaxPosition,q=error.quotePoint;
+      const same=q&&q.bare===goQuote[4].startsWith('bare')&&q.bytes===Number(goQuote[3])&&
+        detectedLine+offset===Number(goQuote[2])&&startLine+offset===Number(goQuote[1]||goQuote[2]);
+      const point=q?'Local quote: UTF-8 byte column '+q.bytes+', Unicode code point '+q.characters+' (both 1-based). ':'';
+      error.message=(same?'Go quote position matches. ':'Go position not confirmed. ')+point+error.message;
+    }
     if(eof&&error.csvSyntaxPosition)error.message='Checked CSV quoting independently of parser row numbers. '+error.message;
     if(offset&&error.csvSyntaxPosition)error.message='In the excerpt: '+error.message;
     throw error;
@@ -259,7 +272,7 @@ function locateRecords({data,where,delimiter='comma',firstOriginalLine}){
     ' Physical lines: '+(a.at(-1)?.end??0)+'; records spanning multiple lines: '+multiline+'.'+
     (layout.lineOffset?' Physical line 1 is the Excel sep= declaration, not a CSV record.':'')+
     (offset?' Original physical lines covered: '+(offset+1)+'–'+(offset+a.at(-1).end)+'. Record numbers are relative to the excerpt.':'');
-  return {results,summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. No parser row number was used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
+  return {results,summary:goQuote?'No quote error found with this separator. Check excerpt boundaries and Go reader settings. No position confirmed.\n'+summary:eof?'No unclosed field found in this input with the selected separator. Check the original file, excerpt boundaries and parser settings. No parser row number was used as a physical line.\n'+summary:summary,hasDirective:layout.lineOffset===1,offset};
 }
 const blankHeaderSample='\nid,qty\nA,3';
 const blankRecordSample='id,notes\na,"start\n\nend"\n\n,\n"",""\n ,  \nb,done';
@@ -3101,7 +3114,7 @@ globalThis.KitPack=[
      pipeDirective:{data:lineLocatorPipeSample,where:'line=1,data=1,line=4,record=3',delimiter:'excel-pipe',firstOriginalLine:''},
      excelDirective:{data:lineLocatorExcelSample,where:'line=1,record=1,line=4,line=6',delimiter:'excel-semicolon'},
      boundaryRows:{data:boundaryLocatorSample,where:'line=3,record=3,record=4,line=6',delimiter:'comma'}},
-   isFictionalRun:({data})=>csvSampleMatch(data,pandasEofSample,pandasEofFixed,copyEndSample,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
+   isFictionalRun:({data})=>csvSampleMatch(data,'id,note\n1,"start\n中文"x','id,note\n1,"start\n中文"',pandasEofSample,pandasEofFixed,copyEndSample,blankRecordSample,blankRecordSample.replace('\n,\n','\n,,extra\n'),lineLocatorSample,lineLocatorSample+',extra',offsetLocatorSample,evalintOverwide,evalintValid,messageLocatorSample,rustLocatorSample,rapidcsvLocatorSample,lineLocatorExcelSample,lineLocatorPipeSample,boundaryLocatorSample,
      'id\tnotes\n006\t"Résumé\tfirst\nsecond"\n007\tReady'),
    run(input){return this.runWithLocalPositions(input).text;},
    runWithLocalPositions(input){
