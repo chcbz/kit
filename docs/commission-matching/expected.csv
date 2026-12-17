@@ -1,0 +1,5 @@
+expected_row,policy_id,expected_usd
+E1,P-A,50.00
+E2,P-B,40.00
+E3,P-C,25.00
+E4,P-D,10.00

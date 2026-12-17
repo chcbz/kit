@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why does a balanced invoice still show $5 too much due?</title>
+      <link>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#payment-rounding</link>
+      <guid>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#payment-rounding</guid>
+      <pubDate>Thu, 17 Dec 2026 04:26:53 GMT</pubDate>
+      <category>Accounts payable</category>
+      <description>Compare a $25 prepayment on an invoice with $30 allocated in the ledger. Download the editable Excel workbook and check a second case where opposite rounding entries cancel but exceed a review limit.</description>
+    </item>
+    <item>
       <title>Where did the last $15 of a $100 payment go?</title>
       <link>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#close-next</link>
       <guid>https://kit.chcbz.net/collections/commerce/bank-csv-import-checklist.html#close-next</guid>

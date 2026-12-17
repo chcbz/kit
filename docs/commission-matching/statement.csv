@@ -1,0 +1,6 @@
+source_row,transaction_id,policy_id,paid_usd
+S1,T-10,P-A,50.00
+S2,T-11,P-B,35.00
+S3,T-12,P-X,20.00
+S4,T-13,P-D,10.00
+S5,T-13,P-D,10.00

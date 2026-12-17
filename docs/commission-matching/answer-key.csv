@@ -1,0 +1,6 @@
+status,expected_row,source_row,second_source_row,review_delta_usd
+matched,E1,S1,,0.00
+short_paid,E2,S2,,-5.00
+missing,E3,,,-25.00
+unknown_policy,,S3,,20.00
+duplicate_id_review,E4,S4,S5,10.00
