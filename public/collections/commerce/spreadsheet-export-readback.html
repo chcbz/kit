@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>[data-kit-id="spreadsheet-export-guide"] pre{white-space:pre-wrap;overflow-wrap:anywhere}[data-kit-id="spreadsheet-export-guide"] code{overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js?v=parquet-types1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=crm-ids1"></script>
 <main data-kit-id="spreadsheet-export-guide" data-ga4>
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/commerce/">Commerce</a> › <span aria-current="page">Spreadsheet export handoff</span></nav>
   <p><a href="/invitations/">Browse more worked examples</a>.</p>
@@ -681,6 +681,13 @@ bottom"
   <h2 id="contact-import">Find duplicate contact emails before a CRM CSV import</h2>
   <p>Compare an authorized, fresh export of the destination CRM contacts with the separate incoming file. <a href="/tools/crm-contact-import-email-overlap-check/?via=kit-spreadsheet-guide#crm-email-existing">Open your files in the local contact CSV checker</a> or <a href="/tools/crm-contact-import-email-overlap-check/?via=kit-spreadsheet-guide#example">try fictional contacts first</a>. The findings download contains physical line numbers and codes, not addresses.</p>
   <p>Only checking for repeats within the incoming file? Choose <a href="/tools/crm-contact-import-email-overlap-check/#f-scope">Incoming file only</a> and load the incoming contacts. No empty baseline file is needed. This deliberately skips matching against the destination CRM, so a clean report does not mean that the destination has no matching contacts.</p>
+  <h3>Two contacts share an email. Should I delete one row?</h3>
+  <p>No. A repeated address identifies an inbox, not necessarily a person. In these fictional files, the sales desk address is the same apart from domain capitalization. Only the ID on line 3 changes between files.</p>
+  <ol>
+    <li>Open the <a href="/tools/crm-contact-import-email-overlap-check/#f-scope">CRM duplicate email checker</a> and choose <strong>Incoming file only</strong>. Load the <a href="/tools/crm-contact-import-email-overlap-check/fictional-shared-inbox.csv" download>different IDs CSV</a> and run it. Expect two findings on line 3: <code>repeated_in_batch</code> and <code>different_id_same_email</code>. Both compare against line 2. Check whether the two IDs belong to different people before making changes.</li>
+    <li>Keep the same setting, load the <a href="crm-same-inbox-same-id.csv" download>same ID CSV</a> and run again. Only <code>repeated_in_batch</code> remains. The matching ID does not tell you which row to keep: check for updates or associations first.</li>
+  </ol>
+  <p>For a review without sharing contact details, download the findings CSV and keep the original file unchanged so line numbers still match. Include exactly one <code>ContactID</code>, <code>Contact ID</code> or <code>Record ID</code> heading to compare nonblank incoming IDs. This check does not match IDs against the destination. For an update keyed by ID, <a href="#contact-id-update">compare the Record IDs with a current export</a>.</p>
   <p>If the report shows a batch repeat, review both cited lines before keeping one row. For an existing match, check whether the intended import updates that record. A case-only candidate is a manual review, and an empty or unsupported email was not compared. You can export just the email column on each side if you do not need any accompanying fields.</p>
   <p>Use the findings to review the import, not to merge records automatically. Shared inboxes and secondary addresses can be ambiguous, and your CRM may use record IDs or other identifiers. See <a href="https://knowledge.hubspot.com/import-and-export/set-up-your-import-file">HubSpot’s import file documentation</a> for one example and verify the mapping used in your own CRM.</p>
   <p lang="zh-CN">导入前，用有权访问的目标 CRM 最新导出对照待导入表；区分批内重复、已有匹配和本地部分仅大小写不同的邮箱。结果仅供复核，不会自动合并。</p>

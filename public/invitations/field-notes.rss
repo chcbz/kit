@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two CRM contacts share an email. Should I delete a row?</title>
+      <link>https://kit.chcbz.net/collections/commerce/spreadsheet-export-readback.html#contact-import</link>
+      <guid isPermaLink="false">kit:crm-shared-inbox-different-id</guid>
+      <pubDate>Thu, 17 Dec 2026 01:46:03 GMT</pubDate>
+      <category>CSV import</category>
+      <description>Run two fictional contact files that differ by one ID. Compare the line numbers and issue codes to see why a duplicate email alone is not a merge instruction.</description>
+    </item>
+    <item>
       <title>Why 300 px square artwork can clip in a 512 px maskable icon</title>
       <link>https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/</link>
       <guid>https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/#mask-placement</guid>
