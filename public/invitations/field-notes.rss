@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>PCB placement: why a 0.141 mm move passes a 0.10 mm axis check</title>
+      <link>https://kit.chcbz.net/tools/pcb-placement-coordinate-readback/#axis-tolerance</link>
+      <guid isPermaLink="false">kit:pcb-placement-axis-tolerance</guid>
+      <pubDate>Thu, 17 Dec 2026 23:58:41 GMT</pubDate>
+      <category>PCB assembly</category>
+      <description>Move a fictional component along both axes. Compare the inclusive boundary with a 0.01 mm overrun and see why a radial tolerance needs a separate check.</description>
+    </item>
+    <item>
       <title>Three Shopify redirect rows, two paths and no target changes</title>
       <link>https://kit.chcbz.net/redirect-desk/compare.html?example=repeat-import#results</link>
       <guid isPermaLink="false">kit:redirect-pair-counts</guid>
