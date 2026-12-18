@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Word table header not repeating? Separate a skipped row from a manual break</title>
+      <link>https://kit.chcbz.net/tools/docx-table-repeating-header-readback/#repeat-header-rows</link>
+      <guid isPermaLink="false">kit:word-header-breaks</guid>
+      <pubDate>Fri, 18 Dec 2026 15:38:29 GMT</pubDate>
+      <category>Document production</category>
+      <description>Compare two three-row DOCX files with two marks each. Check which rows can repeat, interpret a missing position and decide when to inspect Print Layout.</description>
+    </item>
+    <item>
       <title>PCB placement: why a 0.141 mm move passes a 0.10 mm axis check</title>
       <link>https://kit.chcbz.net/tools/pcb-placement-coordinate-readback/#axis-tolerance</link>
       <guid isPermaLink="false">kit:pcb-placement-axis-tolerance</guid>

@@ -492,6 +492,7 @@
     'pandas-merge-null-key-preview':['#null-anti-join'],
     'pcb-bom-placement-designator-check':['#kicad-csv-placement','#jlcpcb-cpl','#kibot-scope','#literal-designators','#grouped-refs','#native-bom','#case-only'],
     'pcb-placement-coordinate-readback':['#kicad-csv-example','#axis-tolerance'],
+    'docx-table-repeating-header-readback':['#repeat-header-rows'],
     'pdf-page-trim-origin-outliers':['#local-trim-origin-pdf'],
     'pdf-proof-final-trim-bleed-review':['#pdfcpu-bleed-example','#local-proof-pdfs'],
     'postgres-copy-csv-null-review':['#both-force-options','#spreadsheet-save'],
