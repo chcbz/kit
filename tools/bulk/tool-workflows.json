@@ -6206,5 +6206,21 @@
       "Keep the normalized vendor list in its original row order and retain the same saved copy when sharing the position-only findings.",
       "Use each reported line number to locate its rule in that copy, then inspect the whole affected tier before resolving overlapping dates."
     ]
+  },
+  "csv-import-iso-date-readback-review": {
+    "field": "approved",
+    "sample": "record_key\tiso_date\nsynthetic-01\t2026-11-03\nsynthetic-02\t2026-11-04\nsynthetic-03\t2026-11-13\nsynthetic-04\t2026-11-14\nsynthetic-05\t2026-11-15",
+    "steps": [
+      "Prepare both tab-separated inventories for the same import and date field, with one unique exact record key per row and real ISO dates.",
+      "Run the comparison and investigate duplicate key errors or changed and missing rows against the independent source before correcting records."
+    ]
+  },
+  "csv-import-receipt-key-tieout": {
+    "field": "submitted",
+    "sample": "record_key\n0001\n0002\n0003\n0004\n0005",
+    "steps": [
+      "Prepare submitted, receipt and saved tables for the same batch, with each exact record key appearing at most once in each table.",
+      "If a duplicate key error appears, stop and investigate the source rows rather than removing duplicates and treating the result as proof."
+    ]
   }
 }
