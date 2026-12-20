@@ -341,7 +341,8 @@
       (id==='geotiff-single-nodata-tag-fit'&&entry==='gisuser_origin')||
       (id==='geojson-antimeridian-bbox-readback'&&entry==='geospatial_directory_origin')||
       (id==='csv-import-header-collision-review'&&entry==='opennews_origin')||
-      (id==='csv-r-header-guide'&&entry==='rweekly_origin');
+      (id==='csv-r-header-guide'&&entry==='rweekly_origin')||
+      (id==='html-video-webvtt-guide'&&entry==='searchfeed_origin');
     const townEntry=entry==='tinytooltown_origin'&&id==='csv-duplicate-header-guide';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
     if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !editorialEntry && !townEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||

@@ -39,6 +39,11 @@ const [gis,geo,news,r,font,loca]=[
    const data=await read(),config=data.find(e=>e[0]==='config')[2];
    if(process.env.KIT_REF_BASELINE){console.log(route,tail,config.campaign_source||'no campaign');return}
    assert.equal(config.campaign_source||null,expected);
+   if(expected==='searchfeed_origin'){
+    assert.equal(config.campaign_medium,'referral');
+    assert.equal(config.campaign_name,'kit_external');
+   }
+   assert.doesNotMatch(JSON.stringify(data),/searchfeed\.github\.io|#get-cue-by-id|private-path|private-ref/);
    assert.equal(config.page_referrer,'');assert.equal(config.page_location,host+route);
    const run=domain===gis[2]&&expected===label;
    if(run){
@@ -52,6 +57,20 @@ const [gis,geo,news,r,font,loca]=[
    assert.doesNotMatch(JSON.stringify(entries),/private-path|private-ref|913721|#nodata-per-band|gisuser\.com|geospatial\.directory|opennews\.org|rweekly\.org|typedesignresources\.com|toolindex\.org/);
   }finally{await p.close()}
  }
+ const feed=['/caption-preflight/webvtt-for-html-video.html','#get-cue-by-id','searchfeed.github.io','searchfeed_origin'];
+ await check(feed);
+ if(!process.env.KIT_REF_BASELINE){
+  const origin='https://searchfeed.github.io';
+  for(const ref of ['',origin+'.invalid',origin+':8443','http://searchfeed.github.io'])await check(feed,ref,null);
+  await check(feed,origin,null,'');
+  await check(feed,origin,null,'#find-all-cue-matches');
+  await check(feed,origin,false,'?private=1'+feed[1]);
+  await check(feed,origin,false,'#get-cue-by-id-private');
+  await check(feed,'https://github.com','github_origin');
+  await check(news,origin,null);
+  for(const mode of ['dnt','gpc','deny'])await check(feed,origin,false,feed[1],mode);
+ }
+ if(process.env.KIT_SEARCHFEED_ONLY){console.log('SearchFeed origin checks finished. Google stubbed.');return}
  for(const id of ['pdfimages-effective-ppi-review','opentype-loca-glyph-byte-span-review','pcb-bom-placement-designator-check','openexr-display-data-window-check','shot-handle-pull','odoo-external-id-model-scope-review','openapi-operation-id-uniqueness-review', 'opentype-style-flag-agreement-review', 'woff2-header-length-readback', 'epub-smil-audio-clip-continuity-review']){
   const item=['/tools/'+id+'/','','github.com','github_origin'];
   await check(item);

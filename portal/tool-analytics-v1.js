@@ -767,9 +767,11 @@
     'geotiff-single-nodata-tag-fit':['https://gisuser.com','gisuser_origin'],
     'geojson-antimeridian-bbox-readback':['https://geospatial.directory','geospatial_directory_origin'],
     'csv-import-header-collision-review':['https://source.opennews.org','opennews_origin'],
-    'csv-r-header-guide':['https://rweekly.org','rweekly_origin']
+    'csv-r-header-guide':['https://rweekly.org','rweekly_origin'],
+    'html-video-webvtt-guide':['https://searchfeed.github.io','searchfeed_origin']
   };
-  if (!observedEntry && !location.search && Object.hasOwn(editorial,id)) {
+  if (!observedEntry && !location.search && Object.hasOwn(editorial,id) &&
+      (id !== 'html-video-webvtt-guide' || location.hash === '#get-cue-by-id')) {
     try {
       const [source,label] = editorial[id];
       const ref = new URL(document.referrer);
