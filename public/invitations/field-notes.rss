@@ -7,6 +7,22 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Same 720 × 576 frames, three display shapes: test your video preview</title>
+      <link>https://kit.chcbz.net/tools/mp4-pasp-display-aspect-preview/?via=kit-field-notes#sd-test-clips</link>
+      <guid isPermaLink="false">kit:sd-pixel-ratio-controls</guid>
+      <pubDate>Sun, 20 Dec 2026 09:33:56 GMT</pubDate>
+      <category>Video delivery</category>
+      <description>Download four one-second MP4s with identical decoded frames. Compare 4:3, 16:9 and 5:4 on a 1280 × 720 canvas, then check whether your player distinguishes an absent pixel ratio from explicit square pixels.</description>
+    </item>
+    <item>
+      <title>Can an 1800 px figure span two columns at 300 PPI?</title>
+      <link>https://kit.chcbz.net/tools/png-physical-placement-size-review/?via=kit-field-notes#figure-width-ppi</link>
+      <guid isPermaLink="false">kit:png-column-limit</guid>
+      <pubDate>Sun, 20 Dec 2026 09:33:55 GMT</pubDate>
+      <category>Print production</category>
+      <description>At 300 PPI the maximum width is 152.4 mm. An 89 mm layout fits, but 183 mm needs 362 more pixels. Check your own PNG locally at a chosen resolution without relying on its DPI tag.</description>
+    </item>
+    <item>
       <title>Word table header not repeating? Separate a skipped row from a manual break</title>
       <link>https://kit.chcbz.net/tools/docx-table-repeating-header-readback/#repeat-header-rows</link>
       <guid isPermaLink="false">kit:word-header-breaks</guid>

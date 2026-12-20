@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/print-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Can an 1800 px figure span two columns at 300 PPI?</title>
+      <link>https://kit.chcbz.net/tools/png-physical-placement-size-review/?via=kit-field-notes#figure-width-ppi</link>
+      <guid isPermaLink="false">kit:png-column-limit</guid>
+      <pubDate>Sun, 20 Dec 2026 09:33:55 GMT</pubDate>
+      <category>Print production</category>
+      <description>At 300 PPI the maximum width is 152.4 mm. An 89 mm layout fits, but 183 mm needs 362 more pixels. Check your own PNG locally at a chosen resolution without relying on its DPI tag.</description>
+    </item>
+    <item>
       <title>Three frames, two gaps: leave 250 mm for a light switch</title>
       <link>https://kit.chcbz.net/print-size-check/metric-frame-guide.html#gallery-wall-width</link>
       <guid isPermaLink="true">https://kit.chcbz.net/print-size-check/metric-frame-guide.html#gallery-wall-width</guid>
