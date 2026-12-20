@@ -13,8 +13,10 @@
 <meta property="og:title" content="Soft 404 after migration: the URL returns 200, but the page is missing">
 <meta property="og:description" content="Use three fictional captures to distinguish a routing fallback from a valid destination.">
 <meta property="og:url" content="https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html">
-<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
-<meta property="og:image:alt" content="Kit / CHCBZ field tools">
+<meta property="og:image" content="https://kit.chcbz.net/collections/commerce/redirect-final-200-comparison.png">
+<meta property="og:image:alt" content="Four paths return a final 200. Only old-guide passes. The others lead to the wrong URL, add a hop or serve the wrong content.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head><body><main data-kit-id="migration-status-guide" data-ga4>
 <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/commerce/">Commerce tools</a> › <span aria-current="page">Soft 404 after migration</span></nav>
@@ -110,6 +112,7 @@
 </ul>
 <p><a href="redirect-cutover-status-readback.cjs" download>Download the six-route Node.js loopback example</a>. Run <code>node redirect-cutover-status-readback.cjs</code> with Node.js 18 or later; no packages or external requests are needed. Checking only the final status accepts all six. Checking the approved outcome accepts three and flags a wrong destination, a second redirect, and a fallback that returns 200 at the correct URL. Keep the approved outcome separate from what you observe, and keep URLs without an owner decision unresolved.</p>
 <h3 id="cutover-captures">How can two redirects end in 200 but fail different checks?</h3>
+<figure style="margin:1.25rem 0"><a href="redirect-final-200-comparison.png"><img src="redirect-final-200-comparison.png" width="1200" height="630" loading="lazy" decoding="async" style="display:block;width:100%;max-width:760px;height:auto" alt="Four paths return a final 200. Only old-guide passes. The others lead to the wrong URL, add a hop or serve the wrong content."></a><figcaption>The same status pair can hide different failures. The example checks the response text as well as the URL. Open the image for a larger view.</figcaption></figure>
 <p>Download the <a href="redirect-cutover-status-readback.cjs" download>local capture exercise</a> and run <code>node redirect-cutover-status-readback.cjs --captures</code>. Each output line describes one fictional route. Requests stay on loopback. The output replaces the temporary host and port with <code>https://cutover.invalid</code> for comparison.</p>
 <p>Open the <a href="/tools/http-redirect-captured-hop-linkage-review/#cutover-check">redirect chain and destination checker</a>. Copy just the JSON array after <code>requests</code> into the first field, then the full <code>approved</code> URL without quotes into the second. Run each case separately:</p>
 <ul><li><code>/old-reference</code> ends at the homepage instead of <code>/guides/reference</code>. The requests link correctly but the URL differs.</li>

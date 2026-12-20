@@ -1126,6 +1126,8 @@ if manifest.exists() and not args.directories_only:
  ET.register_namespace('image',image_ns)
  image_tag='{'+image_ns+'}image'
  illustrations={
+  'https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html':('redirect-final-200-comparison.png',),
+  'https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html':('ifc-door-duplicate-globalid.png',),
   'https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html':('wms-bbox-axis-order.png',),
   'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':('offsetting-ledger-splits.png',),
   'https://kit.chcbz.net/collections/commerce/csv-blank-records-pandas.html':('csv-line-vs-record.png',),

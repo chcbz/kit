@@ -11,9 +11,11 @@
 <meta property="og:title" content="How to find duplicate IFC GlobalIds with IfcOpenShell and CSV">
 <meta property="og:description" content="Use two fictional inventories to distinguish regenerated IDs from duplicates and unconfirmed removals. Download the example and its position-only answer.">
 <meta property="og:url" content="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
-<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
+<meta property="og:image" content="https://kit.chcbz.net/collections/print/ifc-door-duplicate-globalid.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:image:alt" content="Kit browser checks and worked examples">
+<meta property="og:image:alt" content="Doors D and E in rows 3 and 4 share the same GlobalId ending in 0004. Hold both rows for review.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 </head><body><main>
 <nav aria-label="Site"><a href="/collections/print/">Print and drawing tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
 <article>
@@ -24,6 +26,7 @@
 <section id="examples">
 <h2>Compare four elements in the first export with five in the second</h2>
 <p><a href="/tools/ifc-revision-globalid-inventory-review/#example">Run the inventory comparison locally</a>. It uses the same fictional rows and can download the same position-only report. For a live review, supply both inventories; do not compare a live extract against the fictional example.</p>
+<figure style="margin:1.25rem 0"><a href="ifc-door-duplicate-globalid.png"><img src="ifc-door-duplicate-globalid.png" width="1200" height="630" loading="lazy" decoding="async" style="display:block;width:100%;max-width:760px;height:auto" alt="Doors D and E in rows 3 and 4 share the same GlobalId ending in 0004. Hold both rows for review."></a><figcaption>The diagram abbreviates the IDs. Compare all 22 characters, not just the ending. Open the image for a larger view.</figcaption></figure>
 <p>Download the <a href="ifc-id-before.csv" download>before inventory</a>, <a href="ifc-id-after.csv" download>after inventory</a> and <a href="ifc-id-findings.csv" download>answer with data-row positions</a>. These are fictional exports of selected elements, not IFC files or architectural designs. The independent keys A–F represent values whose uniqueness you would check in the authoring register. Row numbers start at 1 after the header.</p>
 <ol>
 <li>Check for duplicated GlobalIds within each inventory before accepting any stable pair. After rows 3 and 4 share an ID. Hold both; one of them also shares its ID with its own before row, which does not make that pair safe.</li>
