@@ -1067,7 +1067,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/print-size-check/crop-guide.html':'2026-12-13',
   'https://kit.chcbz.net/print-size-check/metric-frame-guide.html':'2026-12-17',
   'https://kit.chcbz.net/print-size-check/collection-guide-sample.html':'2026-12-16',
-  'https://kit.chcbz.net'+webvtt_guide:'2026-12-16',
+  'https://kit.chcbz.net'+webvtt_guide:'2026-12-20',
   'https://kit.chcbz.net/tools/webvtt-export-cue-preservation-review/':'2026-12-16',
   'https://kit.chcbz.net/collections/commerce/localization-export-handoff.html':'2026-12-07',
   'https://kit.chcbz.net/tools/gettext-po-source-duplicate-key-review/':'2026-12-07',
@@ -1126,6 +1126,7 @@ if manifest.exists() and not args.directories_only:
  ET.register_namespace('image',image_ns)
  image_tag='{'+image_ns+'}image'
  illustrations={
+  'https://kit.chcbz.net'+webvtt_guide:('webvtt-clock.png',),
   'https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html':('redirect-final-200-comparison.png',),
   'https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html':('ifc-door-duplicate-globalid.png',),
   'https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html':('wms-bbox-axis-order.png',),

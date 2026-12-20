@@ -25,6 +25,7 @@
   <script defer src="/portal-assets/tool-analytics-v1.js?v=vtt-italics-1"></script>
   <script defer src="webvtt-served-track-demo-v1.js?v=served-type1"></script>
   <script defer src="webvtt-id-lookup-v1.js"></script>
+  <script defer src="webvtt-local-id-v1.js"></script>
   <script defer src="webvtt-track-mode-v1.js"></script>
   <script defer src="webvtt-literal-check-v1.js"></script>
   <script defer src="webvtt-italics-v1.js"></script>
@@ -160,6 +161,7 @@ Welcome!</code></pre>
     <section id="classroom-starter" aria-labelledby="classroom-starter-title">
       <h2 id="classroom-starter-title">Reproduce it with a minimal starter page</h2>
       <p><a class="cta" href="webvtt-clock.zip" download>Download the four-second WebVTT test (ZIP)</a></p>
+      <figure style="margin-inline:0"><img src="webvtt-clock.png" width="1200" height="630" loading="lazy" decoding="async" style="display:block;width:100%;max-width:700px;height:auto" alt="Four-second WebVTT test: no caption at 0.5 seconds, Welcome! at 2 seconds, no caption at 3.5 seconds."><figcaption>Use these three checkpoints to distinguish a missing track from a cue that has not started yet.</figcaption></figure>
       <p>Start with a known timeline. The ZIP includes a silent VP9 WebM clock, an HTML player, a separate English caption file and a README. Extract it to its own folder. With Python 3 installed, run this in that folder:</p>
       <pre><code>python3 -m http.server 8000 --bind 127.0.0.1</code></pre>
       <p>Open <code>http://127.0.0.1:8000/</code> in a WebM-capable browser. Turn on English captions and play the clip. Stop the local server with Ctrl+C when finished.</p>
@@ -219,6 +221,16 @@ Part B caption</code></pre>
       <p>Even if both captions load, <a href="https://html.spec.whatwg.org/multipage/media.html#dom-texttrackcuelist-getcuebyid"><code>cues.getCueById("1")</code> returns the first match</a>, not a list. In the joined file above, both cues have ID 1. Looking up ID 2 returns <code>null</code>. In the renumbered file, ID 2 points to Part B at 1 second.</p>
       <button type="button" id="cue-lookup-check" hidden>Compare both tracks in this browser</button>
       <div id="cue-lookup-result" role="status" aria-atomic="true"></div>
+      <fieldset id="local-lookup" hidden>
+        <legend>Look up a cue ID in your own WebVTT</legend>
+        <p>Choose a UTF-8 track up to 1 MiB. It stays in this browser. No video needed.</p>
+        <p><label>Local WebVTT file <input type="file" accept=".vtt,text/vtt" style="max-width:100%"></label></p>
+        <p><label>Exact cue ID <input type="text" value="1" autocomplete="off" spellcheck="false" autocapitalize="none" style="max-width:100%"></label></p>
+        <button type="button">Find matching cues</button>
+        <p role="status" aria-atomic="true"></p>
+        <p>Positions start at 1 in the browser cue list, not in the source file. The browser may reorder cues or skip malformed entries. IDs are case-sensitive. The result shows up to 20 positions, not caption text.</p>
+      </fieldset>
+      <details lang="zh-CN"><summary>为什么合并字幕后只能查到第一条？</summary><p>浏览器的 <code>getCueById</code> 只返回第一条匹配的字幕。点击上方的英文对比按钮，两份样例都能加载两条字幕，但第一份的两条 ID 都是 1。选择自己的 VTT 文件并输入 ID，可查出所有匹配项的数量和前 20 个位置。位置不是文件行号。<a href="/tools/webvtt-cue-identifier-uniqueness-review/">查看重复 ID 的源文件行号（英文）</a>。</p></details>
       <p>This compares two fictional tracks in hidden mode, not video playback. For your own file, <a href="/tools/webvtt-cue-identifier-uniqueness-review/">find the lines with repeated cue IDs</a> before changing references.</p>
       <h4 id="find-all-cue-matches">How do I find every WebVTT cue with the same ID?</h4>
       <p>For a workshop, <a href="https://github.com/chcbz/kit/releases/tag/webvtt-lab-v1.1.0">get the offline WebVTT lab (ZIP)</a>. Extract it and open <code>index.html</code>. Choose <strong>Compare repeated and distinct IDs</strong> for a one-click test, or use the included files to show that identical text and timing can hide a missing ID.</p>
