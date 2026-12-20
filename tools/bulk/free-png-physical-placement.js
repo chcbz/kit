@@ -55,7 +55,7 @@ globalThis.KitPack=[{
  desc:'Open a local PNG and compare its declared width and height in millimetres with a single-DPI import at scale 1. Unitless metadata never supplies a physical size.',
  zhDesc:'本地打开 PNG，核对横纵元数据声明的毫米尺寸与单 DPI、比例 1 的放置值；无单位不推算绝对尺寸。',
  evidence:['https://www.w3.org/TR/png-3/#11pHYs','https://github.com/storytold/pdfcraft/issues/2061','https://github.com/ImageMagick/ImageMagick/issues/8875'],
- fields:[['capture','Local PNG metadata',rawSample,'area'],['dpi','Optional single DPI at scale 1','254','text'],['placed','Optional final figure width in mm (e.g. 89 or 183)','','text']],
+ fields:[['capture','Local PNG metadata',rawSample,'area'],['dpi','Optional single DPI at scale 1','254','text'],['placed','Optional final figure width in mm (e.g. 89 or 183)','','text'],['target','Optional target PPI for figure placement (default 300 with a final width)','','text']],
  offlineInvalidFile:'png-placement-file',
  async readLocal(file,cancel){
   if(file.size<45||file.size>limit)fail('Choose a complete PNG no larger than 32 MiB.');
@@ -69,7 +69,7 @@ globalThis.KitPack=[{
   try{const {width,height,phys}=capture(text);return width===100&&height===100&&
    (phys===null||phys[0]===10000&&phys[1]===5000);}catch{return false;}
  },
- run({capture:text,dpi,placed}){
+ run({capture:text,dpi,placed,target}){
   const {width,height,phys}=capture(text),entered=String(dpi??'').trim();
   const dpiNumber=Number(entered);
   if(entered&&(!/^\d{1,5}(?:\.\d{1,4})?$/.test(entered)||dpiNumber<=0||dpiNumber>10000))
@@ -90,15 +90,30 @@ globalThis.KitPack=[{
    if(declared)out.push('Single-DPI minus declared (X × Y): '+pair(...guessed.map((v,i)=>v-declared[i])));
   }
   const mm=String(placed??'').trim();
+  const goal=String(target??'').trim();
+  if(goal&&(!/^[1-9]\d{0,4}$/.test(goal)||Number(goal)>10000))
+   fail('Enter a whole target PPI from 1 to 10,000, or leave it blank.');
+  const ppi=Number(goal||300);
+  // Use integer micrometres. Never round an allowed width up past the limit.
+  const pixels=microns=>Math.ceil(microns*ppi/25400);
   if(mm){
    if(!/^\d{1,5}(?:\.\d{1,3})?$/.test(mm)||Number(mm)<=0||Number(mm)>10000)
     fail('Enter a figure width above 0 and at most 10,000 mm, with up to three decimal places.');
    // Round the width requirement up before comparing, not the displayed PPI.
    const microns=Math.round(Number(mm)*1000);
-   const needed=Math.ceil(microns*300/25400);
+   const needed=pixels(microns);
    out.push('Final width: '+fmt(Number(mm))+' mm. Effective horizontal resolution: '+fmt(width*25400/microns)+' PPI.',
-    'At 300 PPI: need at least '+needed+' px across; '+(needed>width?'short by '+(needed-width)+' px.':'width meets target.'),
-    'Uses the entire canvas, including blank margins. No cropping or resampling assumed.');
+    'At '+ppi+' PPI: need at least '+needed+' px across; '+(needed>width?'short by '+(needed-width)+' px.':'width meets target.'),
+    'Width comparison uses the requested placement, not the density tag.');
+  }
+  if(mm||goal){
+   const maxMicrons=Math.floor(width*25400/ppi);
+   out.push('Maximum width at '+ppi+' PPI (rounded down): '+fmt(maxMicrons/1000)+' mm.');
+   for(const column of [89,183]){
+    const required=pixels(column*1000);
+    out.push(column+' mm column: '+required+' px needed; '+(width>=required?'fits.':'short by '+(required-width)+' px.'));
+   }
+   out.push('Uses the entire canvas, including blank margins. No cropping or resampling assumed.');
   }
   return [...out,'Metadata and arithmetic only. No pixel decode, physical print, or CAD placement verified.'].join('\n');
  },

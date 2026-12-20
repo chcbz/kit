@@ -33,3 +33,14 @@ test('final column width uses raw pixels, not a rounded PPI or the density tag',
  assert.doesNotMatch(run(100,' '),/Final width/);
  for(const width of ['0','-1','1e2','10.0001','10000.01','NaN'])assert.throws(()=>run(100,width),/figure width/);
 });
+
+test('a PPI target alone checks both columns and never rounds maximum width up',()=>{
+ const run=(width,target,placed='',phys=null)=>tool.run({capture:JSON.stringify({width,height:40,phys}),target,placed});
+ assert.match(run(1800,'300'),/152[.]400 mm[.]\n89 mm column: 1052 px needed; fits[.]\n183 mm column: 2162 px needed; short by 362 px/);
+ assert.match(run(1051,'300'),/88[.]984 mm/);
+ assert.match(run(1051,'300','88.984'),/1051 px across; width meets/);
+ assert.match(run(1051,'300','88.985'),/short by 1 px/);
+ assert.match(run(1800,'600','89',[10000,5000,1]),/At 600 PPI: need at least 2103 px across; short by 303 px/);
+ assert.doesNotMatch(run(1800,' '),/Maximum width/);
+ for(const invalid of ['0','1.5','-2','1e3','10001','NaN'])assert.throws(()=>run(1,invalid),/whole target PPI/);
+});

@@ -3448,7 +3448,9 @@ ${t.id==='ical-timed-exclusive-end-local-day-review'?'<p>Use two already-resolve
 ${t.id==='png-physical-placement-size-review'?`<section aria-labelledby="figure-width-ppi">
 <h2 id="figure-width-ppi">Is a 1051 px figure enough for an 89 mm column at 300 PPI?</h2>
 <p>Not quite. Divide the pixel width by the placed width in inches: 1051 × 25.4 ÷ 89 ≈ 299.948 PPI. Rounding that to 300 hides a one-pixel shortfall. At 89 mm you need at least <strong>1052 px</strong>; at 183 mm you need <strong>2162 px</strong>.</p>
-<p>Open your PNG and enter the final width in millimetres. You can leave single DPI blank. The calculation uses the whole canvas, even if a blank band makes the plot itself smaller. If you trim whitespace, recheck the exported file at its final width.</p>
+<h3>Can I move the same figure from one column to two?</h3>
+<p>Enter the target PPI from your publication instructions, even if you do not yet know the final width. A 1800 px image at 300 PPI can span at most 152.4 mm without resampling. It fits an 89 mm column but falls 362 pixels short at 183 mm. Changing the DPI tag alone cannot add those pixels.</p>
+<p>Use the optional final width for other layouts. Leave single DPI blank unless you also want to simulate an import setting. The width check counts the entire canvas, including blank margins. If you trim whitespace, recheck the exported file.</p>
 <p>The widths come from <a href="https://www.nature.com/nature/for-authors/final-submission">Nature’s figure size guidance</a>. The 300 PPI comparison is illustrative, not a journal acceptance rule. Check the publication’s requirements for your figure type.</p>
 </section>`:''}
 ${t.id==='png-phys-density-readback'?'<p id="two-axis-size">When placing a 100 × 100 scan, a single 254 DPI gives 10 × 10 mm. Two metre densities of 10,000 and 5,000 instead imply 10 × 20 mm. <a href="/tools/png-physical-placement-size-review/#example">Open the metadata check and download both PNG controls</a>.</p>':''}
