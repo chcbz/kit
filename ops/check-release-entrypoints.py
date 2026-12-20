@@ -5,6 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = {
+    "sd-pixel-aspect": "tools/mp4-pasp-display-aspect-preview/index.html",
     "zip-delivery": "tools/zip-delivery-case-collision-review/index.html",
     "epub-smil-lab": "tools/epub-smil-audio-clip-continuity-review/index.html",
     "woff2-delivery": "tools/woff2-header-length-readback/index.html",

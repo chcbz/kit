@@ -80,7 +80,7 @@
 
 ### Podcasts and video
 
-- [Test how your editor displays non-square pixels](docs/sd-pixel-aspect/README.md). Compare four 720 × 576 MP4s with identical decoded frames. The offline worksheet records browser dimensions and exports differences from your measured editor widths.
+- [Test how your editor displays non-square pixels](docs/sd-pixel-aspect/README.md). Compare four 720 × 576 MP4s with identical decoded frames. [Download the offline worksheet and clips](https://github.com/chcbz/kit/releases/tag/sd-pixel-aspect-v1.0.0) to compare browser dimensions with your editor and export width differences as CSV.
 
 - [Which podcast episode is newest?](https://kit.chcbz.net/tools/podcast-rss-pubdate-order-check/#example) On the same day, 09:00 at UTC−04:00 comes after 12:00 UTC. [Compare two feeds by episode GUID](https://kit.chcbz.net/tools/podcast-rss-release-date-migration-diff/#guid-coverage) to separate a real change from a feed reorder.
 - [Find missing RSS subscriptions when both OPML files have three feeds](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#opml-compare). Run the fictional comparison or download the [original](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-before.opml) and [new export](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-after.opml). Two URLs match. Before position 2 and after position 3 differ. A URL change can look like a removal and an addition; no feeds are contacted.
