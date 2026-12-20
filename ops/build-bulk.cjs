@@ -707,6 +707,8 @@ function page(t,theme,category,bundle,runner){
   t=publicCopy(t);
   const e=esc,title=e(t.title),url='https://kit.chcbz.net/tools/'+t.id+'/';
   const notesFeed={
+    'png-physical-placement-size-review':'print-field-notes',
+    'mp4-pasp-display-aspect-preview':'field-notes',
     'csv-logical-record-width-review':'python-field-notes',
     'epub-smil-audio-clip-continuity-review':'epub-field-notes',
     'perfect-bind-cover-spine':'print-field-notes',
