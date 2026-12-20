@@ -24,7 +24,7 @@ const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',id='epub-sm
     return r.fulfill({path:'public'+file+(file.endsWith('/')?'index.html':'')});
    });
    await p.goto(canonical+(pref==='normal'?'':pref==='unknown'?'#smil-review-pilot-private':'#smil-review-pilot'));
-   const offer=p.locator('#smil-review-pilot'),sample=offer.locator('summary'),email=offer.locator('a[href^="mailto:"]');
+   const offer=p.locator('#smil-review-pilot'),sample=offer.locator('#smil-review-sample summary'),email=offer.locator('a[href^="mailto:"]');
    assert.match(await email.getAttribute('href'),/USD%2019/);
    assert(await sample.isVisible());
    if(!['normal','fragment'].includes(pref)){
@@ -43,6 +43,9 @@ const site='https://kit.chcbz.net',relay='https://metrics.chcbz.net',id='epub-sm
    await p.locator('main').evaluate(el=>el.dispatchEvent(new Event('kit:real-tool-run')));
    await wait('kit_tool_run');
    assert.deepEqual((await events()).map(x=>x[0]),['page_view','kit_pilot_scope_view','kit_tool_run']);
+   const webmail=offer.locator('#smil-webmail summary');
+   await webmail.click();assert(await offer.locator('#smil-inquiry').isVisible());
+   await webmail.click();assert.equal((await events()).length,3);
    await sample.click();await wait('kit_pilot_sample_click');
    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
    await sample.click();await sample.click();
