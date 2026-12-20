@@ -12,9 +12,9 @@ test('bundle capacity rejects fractional source text even if Number rounds to an
  }
  assert.throws(()=>bundle('10','0'),/Per kit must be a whole number ≥ 1/);
  assert.throws(()=>bundle('1000000001','1'),/1 billion input limit/);
- assert.equal(bundle('00010.000','0002.00'),'Complete kits: 5\nLimiting: Lid');
- assert.equal(bundle('0.0','1'),'Complete kits: 0\nLimiting: Lid');
- assert.equal(bundle('1000000000.0','1'),'Complete kits: 1000000000\nLimiting: Lid');
+ assert.equal(bundle('00010.000','0002.00'),'Complete kits: 5\nLimiting: Lid\nNext kit: add 2 at row 1');
+ assert.equal(bundle('0.0','1'),'Complete kits: 0\nLimiting: Lid\nNext kit: add 1 at row 1');
+ assert.equal(bundle('1000000000.0','1'),'Complete kits: 1000000000\nLimiting: Lid\nNext kit: add 1 at row 1');
 });
 
 test('other commerce counts reject precision-hidden fractions while preserving zero decimal padding',()=>{
@@ -46,4 +46,16 @@ test('an unmatched SKU cannot establish barcode preservation',()=>{
  assert.match(t.run(skuCaseSame),/columns: 1\.\nFindings: 0\./);
  assert(t.isFictionalRun(skuCaseShift)&&t.isFictionalRun(skuCaseSame));
  assert.doesNotMatch(t.reviewCsv(skuCaseShift),/A-1|00123456/i);
+});
+
+test('next kit requires all shortages; CSV contains positions and quantities only',()=>{
+ const t=tool('bundle-build-capacity'), head='data_row,units_left,units_to_add\r\n';
+ const data=csv=>({csv:t.inputCsvHeader+'\n'+csv});
+ const x=data('"=private,soap",17,2\n\nPouch,8,1\nRibbon,29,3');
+ assert.equal(t.reviewCsv(x),head+'1,1,1\r\n2,0,1\r\n');
+ assert.match(t.run(x),/Next kit: add 1 at row 1; add 1 at row 2$/);
+ assert.equal(t.reviewCsv(data('Soap,21,2\nPouch,8,1')),head+'2,0,1\r\n');
+ assert.equal(t.reviewCsv(data('A,0,1000000000\nB,3,5')),head+'1,0,1000000000\r\n2,3,2\r\n');
+ assert.throws(()=>t.reviewCsv(data('A,1,2\nA,2,3')),/Duplicate component/);
+ assert.throws(()=>t.reviewCsv(data('A,2,1.0000000000000001')),/whole number/);
 });

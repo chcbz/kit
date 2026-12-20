@@ -379,7 +379,29 @@ pack.at(-1).availabilityReview=values=>({
  scope:availabilityScope(values),rows:availabilityRows(table(values.csv,availabilityHeader))
 });
 pack.at(-1).exampleIgnoreFields=['pool','cutoff'];
-csv('bundle-build-capacity','Bundle assembly ceiling','套装可组装数量','Compute the number of identical kits possible from distinct component rows and identify bottlenecks.','从不重复的零件库存与每套用量算出最大套数及瓶颈。','component,available,per_kit','Soap,21,2\nPouch,8,1',rows=>{const seen=new Set;const vals=rows.map(([s,a,b])=>{req(s,'Component');ok(!seen.has(s),'Duplicate component: '+s);seen.add(s);return [s,Math.floor(count(a,'Available')/count(b,'Per kit',1))]});const lim=Math.min(...vals.map(x=>x[1]));return 'Complete kits: '+lim+'\nLimiting: '+vals.filter(x=>x[1]===lim).map(x=>x[0]).join(', ')},'Complete kits: 8\nLimiting: Pouch');
+function kitCapacity(rows){
+ const seen=new Set();
+ const parts=rows.map(([name,a,b],i)=>{
+  req(name,'Component');ok(!seen.has(name),'Duplicate component: '+name);seen.add(name);
+  const available=count(a,'Available'),per=count(b,'Per kit',1);
+  return {row:i+1,name,available,per,limit:Math.floor(available/per)};
+ });
+ const kits=Math.min(...parts.map(p=>p.limit));
+ const short=parts.filter(p=>p.limit===kits).map(p=>{
+  const left=p.available-kits*p.per;
+  return {...p,left,needed:p.per-left};
+ });
+ return {kits,short};
+}
+csv('bundle-build-capacity','Bundle assembly ceiling','套装可组装数量','Compute the number of identical kits possible from distinct component rows and identify bottlenecks.','从不重复的零件库存与每套用量算出最大套数及瓶颈。','component,available,per_kit','Soap,21,2\nPouch,8,1',rows=>{
+ const {kits,short}=kitCapacity(rows);
+ return 'Complete kits: '+kits+'\nLimiting: '+short.map(p=>p.name).join(', ')+
+  '\nNext kit: '+short.map(p=>'add '+p.needed+' at row '+p.row).join('; ');
+},'Complete kits: 8\nLimiting: Pouch\nNext kit: add 1 at row 2');
+pack.at(-1).reviewCsv=function({csv}){
+ const {short}=kitCapacity(table(csv,this.inputCsvHeader));
+ return ['data_row,units_left,units_to_add',...short.map(p=>[p.row,p.left,p.needed].join(','))].join('\r\n')+'\r\n';
+};
 function stockCount(raw,label){
  const units=n(raw,label);
  ok(/^\d+(?:\.0+)?$/.test(string(raw)),label+' must be a whole number ≥ 0.');
