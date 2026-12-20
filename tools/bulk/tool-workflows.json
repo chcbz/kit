@@ -6222,5 +6222,37 @@
       "Prepare submitted, receipt and saved tables for the same batch, with each exact record key appearing at most once in each table.",
       "If a duplicate key error appears, stop and investigate the source rows rather than removing duplicates and treating the result as proof."
     ]
+  },
+  "csv-import-retry-key-multiplicity-review": {
+    "field": "scope",
+    "sample": "record_key\n0001\n0002\n0003\n0004\n1",
+    "steps": [
+      "Prepare the submitted keys and saved rows from before and after the retry using the same key rule, preserving repeated keys and leading zeros.",
+      "Trace each changed or absent scope line to the three lists, and stop before concluding the retry caused a change if other writes or filters are unresolved."
+    ]
+  },
+  "ical-tzid-vtimezone-coverage-review": {
+    "field": "calendar",
+    "sample": "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Kit//Timezone coverage sample//EN\nBEGIN:VTIMEZONE\nTZID:Fictional/Desk\nBEGIN:STANDARD\nDTSTART:19700101T000000\nTZOFFSETFROM:+0100\nTZOFFSETTO:+0100\nEND:STANDARD\nEND:VTIMEZONE\nBEGIN:VEVENT\nUID:kit-fictional-zone@example.test\nDTSTAMP:20261201T000000Z\nDTSTART;TZID=Fictional/Desk:20261208T090000\nDTEND;TZID=Fictional/Desk:20261208T100000\nEXDATE;TZID=Fictional/Missing:20261215T090000\nEND:VEVENT\nEND:VCALENDAR",
+    "steps": [
+      "Open one complete calendar export with its embedded timezone definitions, preserving the original physical lines for review.",
+      "Trace each finding to its original line and stop before assuming matching definitions prove the timezone rules or local dates are correct."
+    ]
+  },
+  "spreadsheet-print-area-block-coverage": {
+    "field": "blocks",
+    "sample": "A3:J20\nB23:I39",
+    "steps": [
+      "Record each proposed print rectangle and each required table or chart boundary from the same worksheet, with one rectangle per line.",
+      "Review every partial or outside block before printing, then check the print preview for page breaks, scaling, margins and chart rendering."
+    ]
+  },
+  "training-routine-csv-set-rep-preflight": {
+    "field": "data",
+    "sample": "day,exercise,sets,reps,notes\nA,Squat,3,oops,\"Top set, then\nback-off\"\nB,Row,3,8,\"Keep ROM\"",
+    "steps": [
+      "Open the original UTF-8 routine file and select its actual separator, preserving quotes, line breaks and the exact sets and reps headings.",
+      "Trace each finding to the original record and field before migration. Stop and confirm the intended count rather than guessing a replacement."
+    ]
   }
 }
