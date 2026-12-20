@@ -356,7 +356,7 @@
     'ogg-opus-granule-position-readback':['#audio-clock','#opus-clip-end'],
     'opentype-loca-glyph-byte-span-review':['#font-trace','#space-width'],
     'json-i-json-duplicate-member-review':['#staged-json','#unicode-names','#before-rewrite','#format-compare','#check-json-ci'],
-    'openexr-display-data-window-check':['#exr-trace'],
+    'openexr-display-data-window-check':['#exr-trace','#sample-exr'],
     'podcast-rss-transcript-declaration-review':['#format-pair'],
     'mp4-sync-sample-table-readback':['#sync-coverage'],
     'podcast-transcript-json-timing-check':['#trim-point'],
