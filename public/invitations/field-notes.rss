@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Four sample EXR files with identical RGB data but different framing</title>
+      <link>https://kit.chcbz.net/tools/openexr-display-data-window-check/#sample-exr</link>
+      <guid isPermaLink="false">kit:sample-exr-framing</guid>
+      <pubDate>Sun, 20 Dec 2026 11:12:38 GMT</pubDate>
+      <category>VFX delivery</category>
+      <description>Why can a frame appear blank in one viewer and complete in another? Compare four downloadable grid images. A shifted display loses 699 pixels; a disjoint display loses all 120,000. A pixel aspect change alone loses none.</description>
+    </item>
+    <item>
       <title>Why four six-packs and two twelve-packs cannot share 24 units</title>
       <link>https://kit.chcbz.net/collections/commerce/inventory-handoff.html#shared-pack-stock</link>
       <guid isPermaLink="false">kit:shared-pack-stock</guid>
