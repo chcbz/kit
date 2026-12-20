@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Shopify sales don't match your bank payout? Start here · Kit</title>
-  <meta name="description" content="Find Shopify's monthly payments activity report, export a specific payout, and check a bank deposit separately. See why a Printify balance credit is separate.">
+  <meta name="description" content="Reconcile Shopify payouts with bank deposits. Trace partial refunds across months, compare two identical deposits and download a payout exception log.">
   <link rel="canonical" href="https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html">
+  <link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Bookkeeping" href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Why Shopify sales don’t match a bank payout">
   <meta property="og:description" content="Check the payment method, the payout batch and the bank entry separately. A matching deposit can still hide two wrong detail rows.">
@@ -22,7 +23,7 @@
       <p class="kicker">Store bookkeeping · Worked example</p>
       <h1>Why Shopify sales don’t match your bank payout</h1>
       <p>A sales report describes orders over a period. The Shopify Payments activity report explains changes in your Shopify Payments balance. An individual payout describes one transfer. Your bank statement records cash that actually arrived. Check which number you have before treating the difference as missing money.</p>
-      <p><a href="#monthly-reconciliation-report">Find the monthly report</a> · <a href="#fictional-payout">Check one payout with a worked example</a> · <a href="#printify-balance-credit">Trace a Printify credit</a></p>
+      <p><a href="#monthly-reconciliation-report">Find the monthly report</a> · <a href="#refund-next-payout">Trace refunds in a later payout</a> · <a href="#fictional-payout">Check one payout with a worked example</a> · <a href="#printify-balance-credit">Trace a Printify credit</a></p>
     </header>
     <ol>
       <li><strong>Check the payment method on the order.</strong> A cash-on-delivery order is not a Shopify Payments transaction. If a courier collects the cash, compare the courier’s remittance report against those deliveries separately. For another provider, start with that provider’s settlement record.</li>
@@ -34,6 +35,21 @@
       <p>For opening and closing balances, go to <strong>Finance → Documents → Shopify Payments activity report</strong> in Shopify admin. Select <strong>Last month</strong> or the dates you want, then choose the payout currency. The <a href="https://help.shopify.com/en/manual/payments/shopify-payments/payouts/payouts-activity-report.md">official instructions</a> explain how to export the summary and balance activity as PDF, and what the report excludes. It covers Shopify Payments, not third-party processors, and is not a statement of revenue.</p>
       <p>For one bank deposit, open the <a href="https://help.shopify.com/en/manual/payments/shopify-payments/payouts/view-details.md#export-a-payout">specific payout on the Payouts page and export its transactions as CSV</a>. Keep the monthly PDF as the period record and the bank statement as independent evidence of receipt. If several payouts share a date, select the actual payout rather than combining the whole day.</p>
       <p><strong>Example:</strong> Shopify sends a 117.00 USD payout on April 30; the bank posts 117.00 USD on May 2. Check Shopify’s April payout and the May bank entry together using the payout ID, bank reference if shown, and receiving account. Keep both dates in your reconciliation notes. If you can’t identify the deposit, leave it unmatched rather than moving either date or using the payout amount as proof of receipt.</p>
+    </section>
+    <section aria-labelledby="refund-next-payout">
+      <h2 id="refund-next-payout">How do I reconcile a Shopify refund in the next month’s payout?</h2>
+      <p>Group transactions by <strong>payout ID</strong> first. Keep the order ID for tracing the refund. If a July sale is refunded in August, subtract the refund only in the payout that actually includes it. This is a cash transfer check, not a rule for recognizing revenue.</p>
+      <p>Try two fictional exports: <a href="fictional-payout-history.csv" download>four payout lines</a> and <a href="fictional-same-amount-deposits.csv" download>three bank deposits</a>. They are teaching files, not Shopify import templates. All amounts are USD for one account.</p>
+      <ol>
+        <li><strong>July: 116.00.</strong> P-JUL contains a 120.00 charge less a 4.00 fee. The transfer advice in this exercise gives REF-JUL, which agrees with bank row B01. Keep that match intact.</li>
+        <li><strong>August: 47.00.</strong> P-AUG contains another order’s 90.00 charge less 3.00, then two refunds of 25.00 and 15.00 against July’s Order-A. The refunds have different line IDs. Keep both: 87.00 − 25.00 − 15.00 = 47.00. Moving those refunds into July as well would deduct 40.00 twice.</li>
+        <li><strong>Two deposits fit.</strong> B02 and B03 are both 47.00. Neither carries a reference. A zero difference with either amount is not a match. Record both candidates, leave the confirmed row blank and request transfer details. Do not select the first date by default.</li>
+      </ol>
+      <details><summary>What evidence would resolve the two deposits?</summary>
+        <p>Suppose the bank later identifies B02 as a transfer from another account you own and provides a trace for B03 matching the processor’s payout confirmation. Only then record B03 against P-AUG. Without that evidence, leave the payout unresolved. Do not count the other deposit as a second payout.</p>
+      </details>
+      <p><a href="payout-exception-log.csv" download>Download the blank exception log</a>. Keep one row per payout. Use private aliases for the account and candidate rows; keep the original bank evidence separately.</p>
+      <p>To check the arithmetic, filter the payout file to P-AUG. Copy the <strong>line_id, gross, fee and reported_net</strong> columns into the <a href="/tools/payout-itemized-net-tieout/payout-input-template.tsv" download>TSV template</a>, using line_id as row_id. <a href="/tools/payout-itemized-net-tieout/#payout-inputs">Check those three rows locally</a>. Leave the bank amount blank until the transfer is identified. Expect 47.00 with no row discrepancies and no bank comparison. The checker cannot identify a deposit for you.</p>
     </section>
     <section aria-labelledby="what-to-review">
       <h2 id="what-to-review">What should I check when the numbers differ?</h2>
@@ -62,6 +78,6 @@
       <p>If your evidence shows a card refund instead, check the card statement. If you only see a cancellation, leave the supplier credit unconfirmed until you can identify the amount and destination. The example does not establish a refund policy or entitlement.</p>
     </section>
   </article>
-  <footer><a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
+  <footer><a href="/invitations/bookkeeping-field-notes.rss">Subscribe to Kit Field Notes: Bookkeeping (RSS)</a> · <a href="/invitations/field-notes.rss">Follow worked examples (RSS)</a> · <a href="/privacy.html">Privacy</a></footer>
 </main></body>
 </html>

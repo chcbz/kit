@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/bookkeeping-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two refunds, two identical deposits: which bank row belongs to the payout?</title>
+      <link>https://kit.chcbz.net/collections/commerce/shopify-sales-payout-bank-check.html#refund-next-payout</link>
+      <guid isPermaLink="false">kit:shopify-later-refunds</guid>
+      <pubDate>Sun, 20 Dec 2026 09:40:02 GMT</pubDate>
+      <category>Bookkeeping</category>
+      <description>Trace a July sale through two August refunds. Compare four payout lines with three bank deposits and leave the ambiguous match open in a blank exception log.</description>
+    </item>
+    <item>
       <title>Why does a balanced invoice still show $5 too much due?</title>
       <link>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#payment-rounding</link>
       <guid>https://kit.chcbz.net/collections/commerce/supplier-statement-ap-exception-handoff.html#payment-rounding</guid>

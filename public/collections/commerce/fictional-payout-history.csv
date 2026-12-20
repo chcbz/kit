@@ -1,0 +1,5 @@
+payout_id,issued_on,currency,account_alias,line_id,order_alias,activity,gross,fee,reported_net
+P-JUL,2026-07-29,USD,Store-A,S01,Order-A,charge,120.00,4.00,116.00
+P-AUG,2026-08-06,USD,Store-A,S02,Order-B,charge,90.00,3.00,87.00
+P-AUG,2026-08-06,USD,Store-A,R01,Order-A,partial_refund,-25.00,0.00,-25.00
+P-AUG,2026-08-06,USD,Store-A,R02,Order-A,partial_refund,-15.00,0.00,-15.00

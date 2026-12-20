@@ -1,0 +1,4 @@
+bank_row,posted_on,currency,account_alias,amount,bank_reference
+B01,2026-07-31,USD,Store-A,116.00,REF-JUL
+B02,2026-08-07,USD,Store-A,47.00,
+B03,2026-08-10,USD,Store-A,47.00,
