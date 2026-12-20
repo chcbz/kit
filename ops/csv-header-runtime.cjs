@@ -108,4 +108,25 @@ function directionRuntime(source){
   ],'  {id:directionId,');
 }
 
-module.exports={directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};
+const copyMatchId='postgres-copy-csv-header-match-review';
+const blankId='csv-blank-record-count-review';
+function copyMatchRuntime(source){
+  return projectRuntime(source,copyMatchId,'csv-identifier-roundtrip-review',[
+    ['const f=','function uint('],
+    ['function json(','const mixedSeparators='],
+    ['function headerRecord(','function csvwHeaderFindings('],
+    ['const copyHeaderExample=','const excelCsvDirective='],
+  ]);
+}
+function blankRuntime(source){
+  return projectRuntime(source,blankId,'pandas-csv-na-marker-review',[
+    ['const rfc=','const frag='],
+    ['const f=','function uint('],
+    ['function dialect(','const mixedSeparators='],
+    ['const blankHeaderSample=','const pandasEofSample='],
+    ['const csvSampleMatch=','const depotRows='],
+    ['const shortExport=','const headerExample='],
+  ]);
+}
+
+module.exports={blankId,blankRuntime,copyMatchId,copyMatchRuntime,directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime};

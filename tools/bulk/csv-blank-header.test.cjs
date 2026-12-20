@@ -1,7 +1,18 @@
 'use strict';
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync(require.resolve('./free-csv-delivery-handoff.js'),'utf8');
-const t=vm.runInNewContext(source+';KitPack',{TextEncoder,TextDecoder,URL}).find(x=>x.id==='csv-blank-record-count-review');
+const {blankId,blankRuntime}=require('../../ops/csv-header-runtime.cjs');
+const script=blankRuntime(source);
+const [t]=vm.runInNewContext(script+';KitPack',{TextEncoder,TextDecoder,URL});
+test('blank record projection preserves source totals and exports',()=>{
+ const full=vm.runInNewContext(source+';KitPack',{TextEncoder,TextDecoder,URL}).find(x=>x.id===blankId);
+ assert.equal(JSON.stringify(t),JSON.stringify(full));
+ assert.ok(require('node:zlib').gzipSync(script).length<5000);
+ for(const sample of Object.values(t.quickDemos)){
+  assert.equal(t.run(sample),full.run(sample));
+  assert.equal(t.reviewCsv(sample),full.reviewCsv(sample));
+ }
+});
 test('blank first record consumes the header only in header mode',()=>{
  const demo=t.quickDemos.blankHeader;
  for(const eol of ['\n','\r','\r\n']){

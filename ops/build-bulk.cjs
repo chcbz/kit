@@ -10,9 +10,11 @@ const opmlBefore=opmlExample(['city','science','arts']);
 const opmlAfter=opmlExample(['arts','city','weather']);
 
 const addStockVarianceExport=require('../operations/stock-count/install-export.cjs');
-const {directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id:csvHeaderId,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime}=require('./csv-header-runtime.cjs');
+const {blankId,blankRuntime,copyMatchId,copyMatchRuntime,directionId,directionRuntime,sqliteId,sqliteRuntime,roundtripRuntimes,id:csvHeaderId,csvHeaderRuntime,catalogCaptureId,catalogCaptureRuntime}=require('./csv-header-runtime.cjs');
 const {smilId,smilRuntime,pcbRuntimes}=require('./project-runtime.cjs');
 const isolatedRuntimes={
+  [copyMatchId]: ['copy-header',copyMatchRuntime],
+  [blankId]: ['blank-records',blankRuntime],
   ...pcbRuntimes,
   [smilId]: ['smil',smilRuntime],
   ...roundtripRuntimes,

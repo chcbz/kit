@@ -4,8 +4,14 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{gzi
 const {id,csvHeaderRuntime}=require('../../ops/csv-header-runtime.cjs');
 require('./free-csv-delivery-handoff.js');
 const fullTool=KitPack.find(x=>x.id===id);
-const match=KitPack.find(x=>x.id==='postgres-copy-csv-header-match-review');
+const {copyMatchId,copyMatchRuntime}=require('../../ops/csv-header-runtime.cjs');
 const source=fs.readFileSync(path.join(__dirname,'free-csv-delivery-handoff.js'),'utf8');
+const matchScript=copyMatchRuntime(source);
+const [match]=vm.runInNewContext(matchScript+';KitPack',{TextDecoder});
+test('COPY header projection retains only its own checker',()=>{
+ assert.equal(JSON.stringify(match),JSON.stringify(KitPack.find(x=>x.id===copyMatchId)));
+ assert.ok(gzipSync(matchScript).length<5000);
+});
 const isolated=csvHeaderRuntime(source);
 // Run the detailed header suite against the same artifact the browser receives.
 const localGlobal={};
