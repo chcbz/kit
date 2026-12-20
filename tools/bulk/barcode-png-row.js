@@ -32,10 +32,12 @@ if(typeof document!=='undefined')(()=>{
  const box=document.createElement('div'),note=document.createElement('p'),save=document.createElement('button');
  box.hidden=true;save.id='barcode-pad';save.type='button';save.textContent='Download PNG with white padding';
  note.id='barcode-pad-note';note.setAttribute('role','status');
- box.append(note,save);get('tool-output').after(box);
+ const shift=document.createElement('button'),message=document.createElement('p');
+ shift.id='barcode-shift';shift.type='button';message.setAttribute('role','status');
+ box.append(note,save,shift,message);get('tool-output').after(box);
  let source=null,plan=null;
  function invalidate(){
-  box.hidden=true;note.textContent='';plan=null;save.disabled=false;
+  box.hidden=true;note.textContent=message.textContent='';plan=null;save.disabled=shift.disabled=false;shift.hidden=true;
  }
  function valuesMatch(){
   return source&&field('unit').value==='px'&&Number(field('uncertainty').value)===0&&
@@ -52,39 +54,62 @@ if(typeof document!=='undefined')(()=>{
   if(!addLeft&&!addRight)return;
   const padded=width+addLeft+addRight;
   box.hidden=false;
+  const delta=addLeft-addRight;
+  const possible=left+delta>=Number(field('minLeft').value)*module&&right-delta>=Number(field('minRight').value)*module;
+  plan={source,addLeft,padded,delta:possible?delta:0};
+  if(possible){
+   shift.hidden=false;
+   shift.textContent='Check edges and save at '+width+' px (shift '+Math.abs(delta)+' px '+(delta>0?'right':'left')+')';
+   message.textContent='Moves all artwork. Only opaque white columns may be removed. DPI and metadata are not preserved.';
+  }
   if(padded>8192||padded*height>8000000){
    save.hidden=true;note.textContent='Padded image exceeds the local export limit. Adjust the original artwork instead.';return;
   }
   save.hidden=false;
-  plan={source,addLeft,padded};
   note.textContent='Wider canvas option: add '+addLeft+' px left and '+addRight+' px right → '+padded+' × '+height+' px. No scaling. Original DPI and metadata are not preserved. Check the new size before printing.';
  });
- save.addEventListener('click',async event=>{
+ for(const control of [save,shift])control.addEventListener('click',async event=>{
+  const fixed=control===shift;
+  if(control.hidden||fixed&&!plan?.delta)return;
   if(!event.isTrusted||!plan||!valuesMatch()||result.hidden||save.disabled)return;
   const pending=plan,{source:original,addLeft,padded}=pending;
   let bitmap;
-  save.disabled=true;
+  save.disabled=shift.disabled=true;
   try{
    bitmap=await createImageBitmap(original.file);
    if(pending!==plan)return;
    const canvas=document.createElement('canvas');
-   canvas.width=padded;canvas.height=original.height;
+   canvas.width=fixed?original.width:padded;canvas.height=original.height;
    const ctx=canvas.getContext('2d');
+   if(fixed){
+    const {delta}=pending,cut=Math.abs(delta);
+    ctx.drawImage(bitmap,0,0);
+    const removed=ctx.getImageData(delta>0?canvas.width-cut:0,0,cut,canvas.height);
+    if(!removed.data.every(value=>value===255)){
+     message.textContent='No file saved. The edge to remove contains artwork or transparency. Adjust the original instead.';
+     return;
+    }
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(bitmap,delta,0);
+    ctx.fillStyle='white';
+    ctx.fillRect(delta>0?0:canvas.width-cut,0,cut,canvas.height);
+   }else{
    ctx.drawImage(bitmap,addLeft,0);
    ctx.fillStyle='white';
    ctx.fillRect(0,0,addLeft,canvas.height);
    ctx.fillRect(addLeft+original.width,0,padded-addLeft-original.width,canvas.height);
+   }
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(pending!==plan||!valuesMatch()||result.hidden)return;
    if(!blob)throw Error();
    const link=document.createElement('a'),url=URL.createObjectURL(blob);
-   link.href=url;link.download='barcode-padded.png';
+   link.href=url;link.download=fixed?'barcode-shifted.png':'barcode-padded.png';
    setTimeout(()=>URL.revokeObjectURL(url),30000);link.click();
   }catch{
    if(pending===plan)note.textContent='PNG export failed. Reopen the original file and try again.';
   }finally{
    bitmap?.close();
-   if(pending===plan)save.disabled=false;
+   if(pending===plan)save.disabled=shift.disabled=false;
   }
  });
  let version=0,reading=null;
