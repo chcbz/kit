@@ -40,13 +40,23 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   assert.equal(await p.evaluate(()=>window.runs),0);
   const open=async data=>{await p.setInputFiles(file,data);await p.waitForSelector(batch+':enabled')};
   const custom={name:'book.epub',mimeType:'application/epub+zip',buffer};
+  const progress=()=>p.innerText('#smil-progress');
+  const pairTotals=/Checked members only. Clips: 6; compared pairs: 4; gaps: 1; overlaps: 1/;
   const done=()=>p.locator(status).filter({hasText:'Batch complete'}).waitFor();
+  await open('public'+path+'three-tones.epub');
+  assert.match(await progress(),/Unchecked: 2\. Partial coverage\. No reports yet/);
+  await p.click(batch);await done();
+  assert.match(await progress(),pairTotals);
+  assert.doesNotMatch(await progress(),/Partial coverage/);
+  await p.click('#smil-revisit');await p.click('#tool-run');
+  assert.match(await progress(),pairTotals);
   await open(sample);await p.click(batch);await done();
   assert.match(await p.innerText('#smil-progress'),/^2 of 2.*Flagged: 1 of 2/);
   assert.equal(await p.evaluate(()=>window.runs),0);
   await p.click('#smil-revisit');await p.click('#tool-run');assert.match(await p.inputValue('#tool-output'),/0\.2 s gap/);
   await open(custom);await p.click(batch);await done();
   assert.match(await p.innerText('#smil-progress'),/^9 of 12.*Read errors: 1/);
+  assert.ok((await progress()).includes('Unchecked: 2. Partial coverage. Checked members only. Clips: 14; compared pairs: 7'));
   assert.equal(await p.evaluate(()=>window.runs),offline?0:1);
   assert(await p.isHidden('#tool-result'));assert(await p.isEnabled(batch));
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#smil-summary')]);
@@ -59,6 +69,7 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   assert.equal(rows[10],'10,checked,2,1,0,0,0,0,0');
   await p.click(batch);await done();assert(await p.isDisabled(batch));
   assert.match(await p.innerText('#smil-progress'),/^11 of 12.*Read errors: 1/);
+  assert.ok((await progress()).includes('Unchecked: 0. Partial coverage. Checked members only. Clips: 18; compared pairs: 9'));
   assert.equal(await p.evaluate(()=>window.runs),offline?0:2);
   for(const message of ['No SMIL par elements','No direct SMIL audio child']){
     await p.click('#smil-revisit');await p.click('#tool-run');

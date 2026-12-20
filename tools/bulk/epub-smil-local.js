@@ -63,11 +63,21 @@ async function compareSmilRecording(entry,file,canceled){
     revisit.disabled=!book||!marked.some(([key])=>key!==chooser.value);
     if(!book){progress.textContent='';next.disabled=true;return;}
     const count=book.choices.length;
+    // Same unique member rows as the CSV. Read errors are not zero findings.
+    const totals=[0,0,0,0,0,0,0];
+    for(const row of checked.values())row.forEach((n,i)=>{totals[i]+=n;});
+    const [clips,pairs,gaps,overlaps,nonpositive,unresolved,omitted]=totals;
+    const remaining=count-checked.size-failed.size;
+    const coverage=remaining||failed.size||book.skipped?' Partial coverage.':'';
+    const summaryText=checked.size?' Checked members only. Clips: '+clips+'; compared pairs: '+pairs+'; '+
+      'gaps: '+gaps+'; overlaps: '+overlaps+'; nonpositive intervals: '+nonpositive+'; '+
+      'unverified boundaries: '+unresolved+'; omitted ends: '+omitted+'.':' No reports yet.';
     progress.textContent=checked.size+' of '+count+' available members checked in this session.'+
       (failed.size?' Read errors: '+failed.size+'. Select an affected member to retry.':'')+
       ' Flagged: '+marked.length+' of '+checked.size+' checked (includes unverified boundaries and omitted clip ends).'+
       (noTiming.size?' No comparable audio clips: '+noTiming.size+'.':'')+
       (book.skipped?' '+book.skipped+' declaration(s) omitted.':'')+
+      ' Unchecked: '+remaining+'.'+coverage+summaryText+
       ' Checked means a report was produced, not that playback passed.';
     next.disabled=checked.size+failed.size===count||
       (!failed.has(chooser.value)&&!checked.has(chooser.value));
