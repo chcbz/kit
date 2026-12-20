@@ -103,6 +103,18 @@ function kmlReview({tuples}){
 // Three synthetic encodings of POINT (1 2) in SRS 4326.
 const gpLittlePoint='0101000000000000000000f03f0000000000000040';
 const gpXY='000000000000f03f'.repeat(2)+'0000000000000040'.repeat(2);
+function gpHex(bytes){
+  const text=String(bytes??'').trim();
+  // SQLite quote(BLOB) returns a single X'...' literal. No SQL evaluation.
+  const literal=/^x'([a-f0-9]{16,154})'$/i.exec(text);
+  return (literal?literal[1]:text.replace(/[ \t\r\n]/g,'')).toLowerCase();
+}
+function coreWkbName(type){
+  const family=type%1000,layout=Math.floor(type/1000);
+  if(layout>3||family<1||family>7)return '';
+  const names=['Point','LineString','Polygon','MultiPoint','MultiLineString','MultiPolygon','GeometryCollection'];
+  return names[family-1]+['',' Z',' M',' ZM'][layout];
+}
 const gpDemos={
  plainPoint:{bytes:'47500001e6100000'+gpLittlePoint},
  xyPoint:{bytes:'47500003e6100000'+gpXY+gpLittlePoint},
@@ -147,10 +159,10 @@ globalThis.KitPack=[
    zhDesc:'粘贴 GeoPackage 几何字段的十六进制前缀，核对 SRS ID、包围盒长度、WKB 偏移、字节序和类型码。不上传数据库。',
    evidence:[gp+'#gpb_format'],
    quickDemos:gpDemos,
-   isFictionalRun({bytes}){return Object.values(gpDemos).some(x=>x.bytes===String(bytes).toLowerCase().replace(/[ \t\r\n]/g,''));},
+   isFictionalRun({bytes}){return Object.values(gpDemos).some(x=>x.bytes===gpHex(bytes));},
    fields:[f('bytes','Geometry BLOB prefix in hex (8 to 77 bytes)','47 50 00 03 e6 10 00 00')],
    run({bytes}){
-     const raw=String(bytes??'').trim().replace(/[ \t\r\n]/g,'');
+     const raw=gpHex(bytes);
      if(raw.length>154||!/^(?:[\da-f]{2}){8,77}$/i.test(raw))throw Error('Supply 8 to 77 complete hex bytes, starting with the GP header.');
      const b=raw.toLowerCase().match(/../g).map(s=>parseInt(s,16));
      if(b[0]!==0x47||b[1]!==0x50||b[2]!==0)throw Error('Expected GP magic and header version byte 0.');
@@ -168,7 +180,8 @@ globalThis.KitPack=[
      const order='\nWKB order: '+(marker?'little-endian':'big-endian')+(Boolean(marker)===little?'.':' (different from the header).');
      if(available<5)return header+order+'\nIncomplete WKB type code: supply '+(offset+5)+' bytes in total.';
      const type=new DataView(Uint8Array.from(b).buffer).getUint32(offset+1,marker===1);
-     return header+order+'\nWKB type code: '+type+'. Coordinates not checked.';
+     const name=coreWkbName(type);
+     return header+order+'\nWKB type code: '+type+'. Coordinates not checked.'+(name?'\nDeclared WKB type: '+name+'.':'');
    },expected:'Header order: little-endian. SRS id: 4326.\nGeometry: non-empty; standard.\nEnvelope: XY (32 bytes).\nExpected WKB offset: 40 bytes from the start.'},
   {id:'geopackage-tile-matrix-span-tieout',title:'GeoPackage tile matrix span tie-out',zh:'GeoPackage 瓦片矩阵幅宽核对',
    desc:'Check one GeoPackage zoom matrix against its matrix-set extent. Compares matrix cells × tile pixels × pixel size to the declared width and height in native CRS units. Uses your absolute tolerance; no reprojection or coverage check.',
