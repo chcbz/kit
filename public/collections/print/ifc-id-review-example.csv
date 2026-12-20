@@ -1,0 +1,6 @@
+before_data_row,after_data_row,issue,next_check,responsible_role,status
+2,2,changed_id_for_unchanged_key,Repeat export without edits,Exporter,Open
+3,,before_only_unconfirmed,Check earlier selection against register,Coordinator,Open
+4,3,ambiguous_duplicate_after,Compare later rows 3 and 4,Exporter,Open
+,4,ambiguous_duplicate_after,Compare later rows 3 and 4,Exporter,Open
+,5,after_only_unconfirmed,Check later selection against register,Coordinator,Open

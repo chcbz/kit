@@ -50,3 +50,34 @@ test('inventory errors identify the field and logical record without leaking val
    e.message.includes('After: invalid inventory fields at data row 2.')&&reason.test(e.message)&&
    !e.message.includes('PRIVATE')&&!e.message.includes(uuid));
 });
+
+test('review worksheet preserves every finding and the guide explains each issue',()=>{
+ const source=fixture('findings').trimEnd().split(/\r?\n/);
+ const review=fixture('review-example').trimEnd().split(/\r?\n/);
+ assert.equal(review[0],source[0]+',next_check,responsible_role,status');
+ assert.equal(fixture('review-template').trimEnd(),review[0]);
+ assert.equal(review.length,source.length);
+ review.slice(1).forEach((line,i)=>{
+   const fields=line.split(',');
+   assert.equal(fields.length,6);
+   assert.equal(fields.slice(0,3).join(','),source[i+1]);
+   assert.match(fields[3],/^[A-Za-z0-9 ]+$/);
+   assert.match(fields[4],/^(Coordinator|Exporter)$/);
+   assert.equal(fields[5],'Open');
+ });
+ const guide=fs.readFileSync(__dirname+'/../public/collections/print/ifc-revision-id-handoff.html','utf8');
+ for(const part of ['example','template'])assert.ok(guide.includes('href="ifc-id-review-'+part+'.csv" download'));
+ const cases=[
+   [[row('A','1'),row('B','1')],[row('A','2'),row('B','2')]],
+   [[row('A','1'),row('B','1')],[row('A','1')]],
+   [[row('A','1')],[row('A','2'),row('B','2')]],
+   [[row('A','1'),row('A','2')],[row('A','1')]],
+   [[row('A','1'),row('B','2'),row('C','3'),row('D','4')],
+    [row('A','1','unchanged','IfcDoor'),row('B','5'),row('C','6','unconfirmed'),row('E','7')]]
+ ];
+ const issues=new Set();
+ for(const [a,b] of cases)for(const line of tool.reviewCsv({before:read(...a),after:read(...b)}).trimEnd().split(/\r?\n/).slice(1))
+   issues.add(line.split(',')[2]);
+ assert.equal(issues.size,9);
+ for(const code of issues)assert.ok(guide.includes('<code>'+code+'</code>'),code);
+});

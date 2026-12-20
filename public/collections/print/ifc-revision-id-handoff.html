@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss"><title>IFC GlobalId changes and duplicates: an IfcOpenShell CSV example · Kit</title>
-<meta name="description" content="Use Python and IfcOpenShell to export two IFC element inventories to CSV. See why comparing GlobalId sets misses a duplicate, then check the rows locally.">
+<link rel="alternate" type="application/rss+xml" title="Kit Field Notes: Python" href="https://kit.chcbz.net/invitations/python-field-notes.rss"><title>How to find duplicate IFC GlobalIds with IfcOpenShell and CSV · Kit</title>
+<meta name="description" content="Compare IFC revisions by authoring key. Find duplicate GlobalIds that a set comparison misses, trace changed IDs to CSV rows and download a review worksheet.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
 <link rel="stylesheet" href="/portal-assets/pilot.css">
 <link rel="alternate" type="application/rss+xml" title="Kit Field Notes" href="/invitations/field-notes.rss">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Did unchanged IFC elements keep their GlobalIds?">
+<meta property="og:title" content="How to find duplicate IFC GlobalIds with IfcOpenShell and CSV">
 <meta property="og:description" content="Use two fictional inventories to distinguish regenerated IDs from duplicates and unconfirmed removals. Download the example and its position-only answer.">
 <meta property="og:url" content="https://kit.chcbz.net/collections/print/ifc-revision-id-handoff.html">
 <meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
@@ -17,10 +17,12 @@
 </head><body><main>
 <nav aria-label="Site"><a href="/collections/print/">Print and drawing tools</a> · <a href="#zh-note" lang="zh-CN">中文摘要</a></nav>
 <article>
-<header><p class="kicker">Worked example · BIM delivery</p><h1>Did unchanged IFC elements keep their GlobalIds?</h1>
+<header><p class="kicker">Worked example · BIM delivery</p><h1>How to find duplicate and changed IFC GlobalIds</h1>
+<p>Count each GlobalId within each export before comparing revisions. If two doors share an ID, a set keeps only one copy. In this example, <strong>both doors need review</strong>, even though one kept its original ID.</p>
+<p><a href="#issue-codes">Read a findings CSV</a> · <a href="#unchanged-export-control">Check an unedited model</a> · <a href="#ifcopenshell-csv">See the Python example</a></p>
 <p>When an unchanged element gets a new identifier, a receiver comparing only identifiers can report a deletion plus an addition. Use an independent key from your authoring-side revision register to check that claim. Do not use the GlobalId or a STEP line number as that independent key.</p><p><a href="#ifcopenshell-csv">Generate both CSVs with Python and IfcOpenShell</a> or use the downloads below.</p></header>
 <section id="examples">
-<h2>Compare a pair of six-key inventories</h2>
+<h2>Compare four elements in the first export with five in the second</h2>
 <p><a href="/tools/ifc-revision-globalid-inventory-review/#example">Run the inventory comparison locally</a>. It uses the same fictional rows and can download the same position-only report. For a live review, supply both inventories; do not compare a live extract against the fictional example.</p>
 <p>Download the <a href="ifc-id-before.csv" download>before inventory</a>, <a href="ifc-id-after.csv" download>after inventory</a> and <a href="ifc-id-findings.csv" download>answer with data-row positions</a>. These are fictional exports of selected elements, not IFC files or architectural designs. The independent keys A–F represent values whose uniqueness you would check in the authoring register. Row numbers start at 1 after the header.</p>
 <ol>
@@ -29,6 +31,22 @@
 <li>C appears only before and F only after. Check the issued change register before calling either a deletion or addition. A partial element inventory can also omit a row.</li>
 </ol>
 <p>For a live handoff, start from the <a href="ifc-id-inventory-template.csv" download>blank inventory template</a>. Import both identifier columns as text in a spreadsheet so leading zeros and letter case stay intact. Compare the same model scope and export profile. Keep relationships and property sets separate from the element scope in this exercise. With no independently verified correspondence, mark the rows unresolved; matching by similar geometry is beyond this check. No uploads, IFC parsing, geometry checks or project sign-off.</p>
+</section>
+<section id="issue-codes">
+<h2>How to read the IFC comparison report</h2>
+<p>Keep the original CSVs in their exported order. The first record after the header is row 1. A blank position means the report did not pair a row on that side. It does not prove that an element was deleted.</p>
+<p>For example, <code>4,3,ambiguous_duplicate_after</code> points to before row 4 and after row 3. The next finding, <code>,4,ambiguous_duplicate_after</code>, points only to after row 4. Look up after rows 3 and 4 together: both share the ID ending in 4. Do not discard either door or assign a replacement ID from this report.</p>
+<details><summary>Duplicate GlobalId: which export should I inspect?</summary>
+<p>For <code>ambiguous_duplicate_before</code>, count matching IDs in the earlier inventory. For <code>ambiguous_duplicate_after</code>, use the later inventory. For <code>ambiguous_duplicate_both</code>, check each inventory separately. The two repeated IDs need not be identical across revisions. Verify the selected elements in the source model before accepting any match.</p></details>
+<details><summary>Repeated authoring key or a different IFC class</summary>
+<p>For <code>ambiguous_authoring_key</code>, reconcile the repeated key with the authoring register first. The checker lists positions separately rather than guessing a pair. For <code>entity_type_changed</code>, verify that the key still identifies the same element and compare class mappings in the export profiles.</p></details>
+<details><summary>Changed GlobalId: was the element supposed to stay unchanged?</summary>
+<p><code>changed_id_for_unchanged_key</code> means both rows were marked unchanged. Repeat the export without edits. For <code>changed_id_review_scope</code>, at least one state is unconfirmed. Check the revision register before attributing the difference to the exporter.</p></details>
+<details><summary>Only in one revision</summary>
+<p>For <code>before_only_unconfirmed</code> or <code>after_only_unconfirmed</code>, compare selection filters, model scope and approved changes. A row outside one export is not evidence of demolition or construction.</p></details>
+<h3>Hand off the findings without copying element IDs</h3>
+<p>Download the <a href="ifc-id-review-example.csv" download>five-row review example</a> or the <a href="ifc-id-review-template.csv" download>blank review worksheet</a>. Paste the three report columns below the header, then record the next check, responsible role and status. Keep the source files and the row mapping with the authorized reviewer. The worksheet does not remove sensitive text you add.</p>
+<p><a href="/tools/ifc-revision-globalid-inventory-review/?via=kit-ifc-handoff#ifc-before-file">Compare two CSV exports locally</a></p>
 </section>
 <section id="unchanged-export-control">
 <h2>Before comparing revisions, run a no-edit control</h2>
@@ -84,6 +102,7 @@ print([k for k, n in new.items() if n &gt; 1])  # ID ending in 4
 <p><a href="/invitations/python-field-notes.rss">Subscribe to Python Field Notes</a></p>
 </section>
 <section id="zh-note" lang="zh-CN"><h2>中文摘要：先按原生记录配对，再核对 IFC 标识</h2>
+<p><a href="#issue-codes">查看报告代码与复核表</a>。行号从表头后的第一条记录算起；位置为空不代表构件已删除。请保留原始排序。</p>
 <p>样例中 A 保留标识，B 是未改动但换号；D、E 在后版共用一个 GlobalId，必须先排除歧义。C、F 只出现在一版，不能直接判为删除或新增。真实项目请使用经核实的原生台账键，不能用待核对的 GlobalId 本身配对。浏览器只读 CSV。上方 Python 示例用 IfcOpenShell 在本地生成两版清单，对比集合与计数结果。</p></section>
 <p>Further reading: <a href="https://github.com/chopinregis/CreaBIM/issues/173">a real save/export identity report</a> and <a href="https://github.com/IfcOpenShell/IfcOpenShell/issues/2563">a separate duplicate-ID report after splitting an element</a>. Neither is a validation of a particular receiver.</p>
 </article>
