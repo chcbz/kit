@@ -412,6 +412,7 @@
     'pandoc-citation-id-library-review':['#duplicate-csl'],
     'discount-stack-audit':['#coupon-order-example'],
     'json-schema-required-presence-review':['#required-case'],
+    'json-schema-no-additional-property-review':['#array-items'],
     'unicode-normalized-key-collision-review':['#nfkc-width'],
     'odoo-external-id-model-scope-review':['#duplicate-registry'],
     'sqlite-bind-parameter-batch-plan':['#sqlite-variable-limit'],
