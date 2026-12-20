@@ -137,9 +137,11 @@ globalThis.KitPack=[
    zhDesc:'核对同一个子 Schema 里只有显式 properties、additionalProperties:false 且无 patternProperties 时的额外键。不合并其他子 Schema 或检查属性值。',
    evidence:[core+'#name-additionalproperties'],
    fields:[f('data','Instance JSON document','{"order":"A17","note":null,"debug":true}','area'),
-     f('pointer','Object to check: JSON Pointer (blank for root, e.g. /profile)',''),
+     f('pointer','JSON Pointer to one object or an array of objects (blank for root)',''),
      f('allowed','Explicit property names for the selected object as a JSON array','["order","note"]')],
    quickDemos:{
+     lines:{data:'{"lines":[{"sku":"A","qty":1},{"sku":"B","qty":2,"debug":null},{"sku":"C","qty":1,"tax/id":"X"}]}',pointer:'/lines',allowed:'["sku","qty"]'},
+     cleanLines:{data:'{"lines":[{"sku":"A","qty":1},{"sku":"B","qty":2},{"sku":"C","qty":1}]}',pointer:'/lines',allowed:'["sku","qty"]'},
      root:{data:'{"profile":{"mode":"fast","debug":true}}',pointer:'',allowed:'["profile"]'},
      nested:{data:'{"profile":{"mode":"fast","debug":true}}',pointer:'/profile',allowed:'["mode"]'},
      fixed:{data:'{"profile":{"mode":"fast"}}',pointer:'/profile',allowed:'["mode"]'}
@@ -161,6 +163,29 @@ globalThis.KitPack=[
            throw Error('Pointer step '+(i+1)+' does not exist in the instance.');
          value=value[key];
        }
+     }
+     if(Array.isArray(value)){
+       if(!value.length)throw Error('No JSON objects to check in the selected array. An empty array is not necessarily invalid.');
+       const allowedKeys=new Set(names(parse(allowed,'explicit properties'),'Explicit properties'));
+       let findings=0,affected=0;
+       const paths=[];
+       for(const [i,item] of value.entries()){
+         const keys=Object.keys(record(item,'Array item at index '+i));
+         const before=findings;
+         for(const key of keys){
+           if(allowedKeys.has(key))continue;
+           findings++;
+           if(paths.length<20){
+             const token=key.replace(/~/g,'~0').replace(/\//g,'~1');
+             paths.push(JSON.stringify(pointer+'/'+i+'/'+token));
+           }
+         }
+         if(findings>before)affected++;
+       }
+       return 'Objects checked: '+value.length+'; objects with extra keys: '+affected+
+         '; additionalProperties findings: '+findings+'.'+
+         (findings?'\nUnexpected properties (JSON Pointer):\n'+paths.join('\n'):'')+
+         (findings>paths.length?'\nMore paths not shown: '+(findings-paths.length)+'.':'');
      }
      const o=record(value,pointer?'Selected value':'Instance');
      const s=new Set(names(parse(allowed,'explicit properties'),'Explicit properties')),keys=Object.keys(o);
