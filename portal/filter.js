@@ -220,6 +220,32 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  // A symptom should select both the checker and its matching worked example.
  const handoffExamples=[
+  ['mp4-pasp-display-aspect-preview','sd-test-clips',
+   'Test 720 × 576 clips with different pixel ratios','下载非方形像素测试视频（英文）',
+   q=>!/\b(?:convert|encode|compress|repair|rotate)\b|转码|压缩|修复|旋转/.test(q)&&
+    (/\b(?:non square pixel|anamorphic) test (?:clips?|videos?)\b|非方形像素测试/.test(q)||
+     /\b720 ?x ?576\b/.test(q)&&/\b(?:sample|test) (?:videos?|clips?|mp4)\b|测试视频|样片/.test(q)||
+     /\bmp4\b/.test(q)&&/\b(?:looks? stretched|wrong aspect ratio|pixel aspect ratio)\b|画面被拉宽|像素宽高比/.test(q))],
+  ['png-physical-placement-size-review','figure-width-ppi',
+   'Check a PNG at journal column width','核对论文插图在单栏和双栏的分辨率（英文）',
+   q=>!/\b(?:pdf|tiff?|jpe?g|svg|resize|upscale|excel|css)\b|放大|转换/.test(q)&&
+    (/\bjournal figure width\b|论文插图分辨率|双栏图片宽度/.test(q)||
+     /\bpng\b/.test(q)&&/\b(?:column width|figure too small|maximum print width)\b|单栏宽度|双栏宽度/.test(q))],
+  ['iiif-edge-tile-region-readback','edge-rounding',
+   'Check an IIIF edge tile that is one pixel off','核对 IIIF 边缘分块为何差一个像素（英文）',
+   q=>/\biiif\b/.test(q)&&!/\b(?:maxwidth|maxheight|maxarea|canvas)\b/.test(q)&&
+    /\b(?:last tile width|edge rounding|tile off by one|edge tile size|tile rounding)\b|边缘少一个像素|最后一块宽度|分块取整/.test(q)],
+  ['web-manifest-start-url-resolution','pwa-routes',
+   'Check why a PWA opens the install page','排查 PWA 启动时打开安装页（英文）',
+   q=>!/\b(?:scope|shortcuts?|icons?|launch handler)\b|作用域|图标|快捷方式/.test(q)&&
+    (/\bstart url (?:ignored|fallback)\b/.test(q)||
+     /\bpwa\b/.test(q)&&/\b(?:opens? (?:the )?(?:install(?:ation)?|wrong) page|manifest cdn|start url)\b|打开安装页|启动地址错误/.test(q))],
+  ['payout-itemized-net-tieout','refund-next-payout',
+   'Trace a Shopify refund in the next payout','核对 Shopify 跨月退款与下一笔打款（英文）',
+   q=>/\bshopify\b/.test(q)&&/\brefunds?\b|退款/.test(q)&&
+    /\b(?:next payout|payout refund timing|following payout)\b|跨月退款|下一笔打款/.test(q)&&
+    !/\b(?:api|webhooks?|taxes|chargeback)\b|拒付|税务/.test(q),
+   '/collections/commerce/shopify-sales-payout-bank-check.html'],
   ['json-schema-tuple-tail-migration-check','zod-rest',
    'Compare Zod tuple exports with and without a rest rule','对照 Zod 元组导出前后的剩余项规则（英文）',
    q=>/\bzod\b/.test(q)&&/\b(?:tuple|prefixitems|additionalitems)\b|元组/.test(q)&&
@@ -673,7 +699,7 @@
   ['/collections/print/epub-primary-reading-order.html#med-009',
    'EPUBCheck MED-008 and MED-009: compare four SMIL clips','EPUBCheck MED-008 和 MED-009：对照四本示例书的音频时间（英文）',
    [],q=>overlayDiagnostic(q)==='clip'],
-  ...handoffExamples.map(([slug,anchor,en,zh,match])=>['/tools/'+slug+'/#'+anchor,en,zh,[],q=>q.length<=200&&match(q)]),
+  ...handoffExamples.map(([slug,anchor,en,zh,match,guide])=>[(guide||'/tools/'+slug+'/')+'#'+anchor,en,zh,[],q=>q.length<=200&&match(q)]),
   ['/collections/print/epub-container-and-isbn-handoff.html#rsc-001-case',
    'EPUBCheck RSC-001: check a missing chapter for a ZIP path case mismatch','EPUBCheck RSC-001：核对章节路径大小写（英文）',
    [],q=>/\brsc ?001\b/.test(q)||/\bepub(?:check)?\b|电子书/.test(q)&&/\b(?:file|chapter|path|zip)\b|章节|路径|文件/.test(q)&&/\b(?:case mismatch|case sensitive|filename case|path case|file not found)\b|大小写|找不到文件/.test(q)],

@@ -114,6 +114,8 @@ bank_csv_guide='/collections/commerce/bank-csv-import-checklist.html'
 soft404_guide='/collections/commerce/soft-404-after-migration.html'
 guide_routes={
  'route':[
+  ('/tools/web-manifest-start-url-resolution/#pwa-routes','PWA','Check why a PWA opens the install page','排查 PWA 启动时打开安装页（英文）'),
+  ('/collections/commerce/shopify-sales-payout-bank-check.html#refund-next-payout','Shopify','Trace a Shopify refund in the next payout','核对 Shopify 跨月退款与下一笔打款（英文）'),
   (bank_csv_guide,'CSV','Check a bank CSV before and after import','银行 CSV 导入前后核对清单（英文）'),
   ('/collections/commerce/supplier-statement-ap-exception-handoff.html','AP','Compare supplier statements with the AP ledger','供应商对账单与应付明细核对（英文）'),
   ('/collections/commerce/timesheet-export-discrepancy-preview.html','TIME','Compare final timesheets without relying on totals','工时表交接：合计相同也要核对逐行差异'),
@@ -129,6 +131,8 @@ guide_routes={
   ('/collections/commerce/spreadsheet-export-readback.html#contact-import','CRM','Review duplicate contact emails before a CSV import','CRM 导入前复核联系人邮箱重复（英文）'),
  ],
  'print':[
+  ('/tools/png-physical-placement-size-review/#figure-width-ppi','PNG','Check a PNG at journal column width','核对论文插图在单栏和双栏的分辨率（英文）'),
+  ('/tools/iiif-edge-tile-region-readback/#edge-rounding','IIIF','Check an IIIF edge tile that is one pixel off','核对 IIIF 边缘分块为何差一个像素（英文）'),
   ('/collections/print/pdf-column-reading-order-proof.html','TXT','Catch interleaved PDF columns in a TXT handoff','PDF 转 TXT：文字没丢，顺序却串栏'),
   ('/collections/print/epub-primary-reading-order.html','EPUB','Compare the chapter order before EPUB release','EPUB 发布前核对章节顺序（英文）'),
   ('/collections/print/pdf-flatten-field-readback.html','PDF','Check if a filled value survives PDF flattening','核对 PDF 扁平化后填写值是否保留'),
@@ -139,6 +143,7 @@ guide_routes={
   ('/collections/print/maplibre-line-gradient-troubleshooting.html','GIS','Troubleshoot a missing MapLibre line gradient','排查 MapLibre 线渐变不显示（英文）'),
  ],
  'caption':[
+  ('/tools/mp4-pasp-display-aspect-preview/#sd-test-clips','MP4','Test 720 × 576 clips with different pixel ratios','下载非方形像素测试视频（英文）'),
   ('/caption-preflight/srt-upload-troubleshooting.html#reversed-srt-time','SRT','Separate zero-length subtitles from reversed times','区分零时长和起止时间颠倒的字幕（英文）'),
   ('/caption-preflight/checklist-sample.html#ffprobe-srt-duration','SRT','Compare the final subtitle with the video length from ffprobe','用 ffprobe 核对末条字幕与成片时长（英文）'),
   ('/tools/ffprobe-chapter-boundary-audit/#m4b-readback-example','M4B','Compare detached chapter metadata with the final M4B audiobook','对照有声书章节元数据与最终 M4B 文件（英文）'),
