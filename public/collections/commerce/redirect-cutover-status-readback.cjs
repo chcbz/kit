@@ -21,6 +21,8 @@ const responses=new Map([
 ]);
 
 async function main(){
+  const exportCaptures=process.argv[2]==='--captures';
+  const fixtureOrigin='https://cutover.invalid';
   // Two independent responses for the same homepage alias. A canonical link
   // can be present even when the server sends no redirect at all.
   let redirectAlias=false;
@@ -40,14 +42,17 @@ async function main(){
   await once(server,'listening');
   try{
     const origin=`http://127.0.0.1:${server.address().port}`;
-    console.log('source | observed statuses | observed final path | status-only | approved-outcome check');
+    if(!exportCaptures)console.log('source | observed statuses | observed final path | status-only | approved-outcome check');
     for(const [source,first,target,last,marker,expected] of approved){
-      const chain=[];
+      const chain=[],requests=[];
       let url=new URL(source,origin), response;
       for(;;){
         assert.equal(url.origin,origin);
         response=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(2500)});
         chain.push(response.status);
+        const record={url:fixtureOrigin+url.pathname,status:response.status};
+        if(response.headers.has('location'))record.location=response.headers.get('location');
+        requests.push(record);
         if(![301,302].includes(response.status))break;
         await response.arrayBuffer();
         assert.ok(chain.length<=2,'Unexpected redirect in the bounded fixture');
@@ -61,8 +66,10 @@ async function main(){
         marker!==null&&body!==marker?'WRONG_CONTENT':'PASS';
       assert.equal(statusOnly,true,source);
       assert.equal(result,expected,source);
-      console.log([source,chain.join(' -> '),url.pathname,'PASS',result].join(' | '));
+      if(exportCaptures)console.log(JSON.stringify({source,approved:fixtureOrigin+target,requests,result}));
+      else console.log([source,chain.join(' -> '),url.pathname,'PASS',result].join(' | '));
     }
+    if(exportCaptures)return;
     console.log('Homepage alias: first GET | Location | final canonical | required 301');
     const get=path=>fetch(origin+path,{redirect:'manual',signal:AbortSignal.timeout(2500)});
     for(const enabled of [false,true]){

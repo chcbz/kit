@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/migration-field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Two redirects end in 200. One lands on the wrong page, one serves the wrong text.</title>
+      <link>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-captures</link>
+      <guid>https://kit.chcbz.net/collections/commerce/soft-404-after-migration.html#cutover-captures</guid>
+      <pubDate>Sun, 20 Dec 2026 11:31:15 GMT</pubDate>
+      <description>Export six local HTTP captures with Node.js. Compare the approved destination, hop count and response content separately, without contacting a live store.</description>
+    </item>
+    <item>
       <title>Three Shopify redirect rows, two paths and no target changes</title>
       <link>https://kit.chcbz.net/redirect-desk/compare.html?example=repeat-import#results</link>
       <guid>https://kit.chcbz.net/redirect-desk/compare.html?example=repeat-import#results</guid>
