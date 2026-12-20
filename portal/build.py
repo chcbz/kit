@@ -710,7 +710,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/podcast-rss-transcript-declaration-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-rss-transcript-migration-diff/':'2026-12-15',
   'https://kit.chcbz.net/tools/podcast-transcript-json-timing-check/':'2026-12-15',
-  'https://kit.chcbz.net/tools/postgres-copy-csv-null-review/':'2026-12-16',
+  'https://kit.chcbz.net/tools/postgres-copy-csv-null-review/':'2026-12-20',
   'https://kit.chcbz.net/tools/print-run-paper-mass/':'2026-12-15',
   'https://kit.chcbz.net/tools/product-variant-option-publish-order-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/python-compatible-release-prefix-review/':'2026-12-15',

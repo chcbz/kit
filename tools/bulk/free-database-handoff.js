@@ -317,6 +317,8 @@ globalThis.KitPack=[
      f('forceNull','FORCE_NULL positions in COPY order (optional, e.g. 2,4 or *)',''),
      f('forceNotNull','FORCE_NOT_NULL positions in COPY order (optional, e.g. 2,4 or *)',''),
      f('saved','Optional: same record after spreadsheet save (same column order)','', 'area')],
+   quickDemos:Object.fromEntries([['copyPlain',''],['copyBoth','2,3'],['copySecond','2']].map(([name,forceNull])=>
+     [name,{record:'XY,,"",note',saved:'"XY","","","note"',marker:'',forceNull,forceNotNull:''}])),
    isFictionalRun:({record})=>['XY,,"",note','invoice-12,,"","paid, online"','NA,"NA",ordinary'].includes(String(record??'').replace(/\r?\n$/,'')),
    offlineInvalid:{key:'record',value:'"not closed'},
    run({record,marker,forceNull,forceNotNull,saved}){
@@ -335,13 +337,17 @@ globalThis.KitPack=[
      if(!saved)return detail;
      const after=copyCsvRecord(saved);
      if(after.length!==values.length)throw Error('Different column counts. Compare the same record in the same column order.');
-     const changes=[];
-     after.forEach((field,i)=>{
-       const from=before[i].category,to=classify(field,i).category;
+     const summary=(label,row)=>{
+       const count=kind=>row.filter(x=>x.category===kind).length;
+       return label+': '+count('SQL NULL')+' SQL NULL, '+count('empty string')+' empty string(s), '+count('nonempty text')+' nonempty text.';
+     };
+     const changes=[],savedFields=after.map(classify);
+     savedFields.forEach((field,i)=>{
+       const from=before[i].category,to=field.category;
        if(from!==to)changes.push('Column '+(i+1)+': '+from+' -> '+to+'.');
      });
      return ['After save: '+changes.length+' field classification change(s).',
-       ...changes,'Same COPY options for both rows. Nonempty text values are not compared.',
+       ...changes,summary('Original',before),summary('Saved',savedFields),'Same COPY options for both rows. Nonempty text values are not compared.',
        '', 'Original record:',detail].join('\n');
    },expected:'Column 1: text.\nColumn 2: SQL NULL.\nColumn 3: text matching the NULL marker (quoted).\nColumn 4: text.'},
   {id:'postgres-copy-csv-default-marker-review',title:'PostgreSQL COPY CSV DEFAULT marker preflight',zh:'PostgreSQL COPY CSV DEFAULT 标记预检',

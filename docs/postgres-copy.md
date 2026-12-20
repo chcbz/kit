@@ -57,6 +57,20 @@ Use the [NULL checker](https://kit.chcbz.net/tools/postgres-copy-csv-null-review
 
 The last row looks like the first. This one input cannot distinguish swapped options from no options. To tell them apart, reverse the quotes: use `"NA",NA,ordinary`. With no options the first field is text; with FORCE_NULL on position 1 it becomes SQL NULL.
 
+## Why can zero CSV changes still lose an empty string?
+
+[Run all three spreadsheet comparisons](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#spreadsheet-save) one at a time. The original row has an unquoted blank in column 2 and a quoted empty string in column 3. The saved row quotes both. If the column contract requires NULL in the second column and empty text in the third, compare these results across the two records:
+
+| COPY policy | Rows with NULL in column 2 | Rows with empty text in column 3 |
+| --- | ---: | ---: |
+| CSV defaults | 1 | 2 |
+| FORCE_NULL on both columns | 2 | 0 |
+| FORCE_NULL on column 2 only | 2 | 2 |
+
+Both forced policies report zero classification changes between versions. Only the last policy preserves the intended values here. If column 2 sometimes needs a real empty string, keep the original export instead of forcing that whole column.
+
+[Download the three-policy SQL comparison](copy-save.sql) and run it from the repository root with `psql -X -v ON_ERROR_STOP=1 -d disposable_db -f docs/copy-save.sql`. It uses temporary tables and rolls back. The example models a particular quoting change, not every spreadsheet export.
+
 ## Verify without production data
 
 From the repository root, run the checker cases in Node.js 22. This reads the actual example rows and does not start PostgreSQL.
