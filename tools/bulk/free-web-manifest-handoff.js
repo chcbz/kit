@@ -30,7 +30,24 @@ function iconPurposeInput(data,requireIcons=false){
   ...(icon&&typeof icon==='object'&&!Array.isArray(icon)?purpose(icon.purpose):{tokens:[],status:'not_icon_object'})
  }))};
 }
-add('web-manifest-start-url-resolution','Web manifest start_url resolution','Web Manifest 启动 URL 解析','Resolve start_url relative to the manifest location, then check against the owner document origin. Reports the default when the candidate fails.','按清单地址解析 start_url，并检查所属文档的源，候选失败时报告回退。','start_url-member','Object with document, manifest and optional start_url',{document:'https://app.example/web/install',manifest:'https://cdn.example/app.webmanifest',start_url:'/start'},x=>{const d=need(x.document),m=need(x.manifest),u=parsed(x.start_url,m);return 'Effective start URL: '+(u&&u.origin===d.origin?u.href:d.href+' (document fallback)')+'.';},'Effective start URL: https://app.example/web/install (document fallback).');
+add('web-manifest-start-url-resolution','Web manifest start_url resolution','Web Manifest 启动 URL 解析','Resolve start_url relative to the manifest location, then check against the owner document origin. Reports the default when the candidate fails.','按清单地址解析 start_url，并检查所属文档的源，候选失败时报告回退。','start_url-member','Object with document, manifest and optional start_url',{document:'https://app.example/web/install',manifest:'https://cdn.example/app.webmanifest',start_url:'/start'},x=>{
+ const doc=need(x.document);
+ function resolve(base,value,label){
+  const manifest=need(base);
+  const u=parsed(value,manifest);
+  const reason=typeof value!=='string'||!value?'Missing, empty or non-string start_url.':
+   !u?'Invalid or unsupported URL. Use HTTP(S) without credentials.':
+   u.origin!==doc.origin?'Different origin: '+u.origin+' does not match '+doc.origin+'.':'Same origin as the document.';
+  const ok=u&&u.origin===doc.origin;
+  const href=ok?u.href:doc.href;
+  return {href,text:label+href+(ok?'':' (document fallback)')+'.\n'+reason};
+ }
+ const current=resolve(x.manifest,x.start_url,'Effective start URL: ');
+ if(!own(x,'next_manifest')&&!own(x,'next_start_url'))return current.text;
+ const next=resolve(own(x,'next_manifest')?x.next_manifest:x.manifest,
+                    own(x,'next_start_url')?x.next_start_url:x.start_url,'Proposed effective start URL: ');
+ return current.text+'\n'+next.text+'\nEffective launch URL '+(next.href===current.href?'unchanged.':'changed.');
+},'Effective start URL: https://app.example/web/install (document fallback).\nDifferent origin: https://cdn.example does not match https://app.example.');
 add('web-manifest-effective-scope-preview','Web manifest effective scope preview','Web Manifest 生效导航范围预览','Resolve a proposed scope against the manifest URL and test the processed start URL; show its directory fallback if necessary.','基于清单 URL 解析 scope，以已处理的启动 URL 检查是否匹配，必要时显示目录回退。','scope-member','Object with manifest, processed start URL and optional raw scope',{manifest:'https://app.example/assets/app.webmanifest',start:'https://app.example/shop/index?launch=1',scope:'/assets/'},x=>{const m=need(x.manifest),s=need(x.start),scope=parsed(x.scope,m);if(scope){scope.search='';scope.hash='';}const keep=scope&&inside(s,scope);return 'Effective scope: '+(keep?scope.href:new URL('.',s).href+' (start directory fallback)')+'.';},'Effective scope: https://app.example/shop/ (start directory fallback).');
 add('web-manifest-navigation-prefix-boundary','Web manifest navigation prefix boundary','Web Manifest 导航前缀边界核对','Test which links remain in an already processed scope, including surprising path-prefix matches without a trailing slash.','检查链接是否仍在既定 scope 内，特别是没有末尾斜线时的意外前缀匹配。','dfn-within-scope','Object with processed scope URL and targets (relative to scope or absolute)',{scope:'https://app.example/shop',targets:['/shop/item','/shopping','https://cdn.example/shop']},x=>{
  const original=need(x.scope),targets=arr(x.targets);

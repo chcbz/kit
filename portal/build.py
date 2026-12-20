@@ -825,7 +825,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/collections/commerce/pwa-open-with-handoff.html':'2026-12-17',
   'https://kit.chcbz.net/tools/gs1-sscc-label-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-navigation-prefix-boundary/':'2026-12-16',
-  'https://kit.chcbz.net/tools/web-manifest-start-url-resolution/':'2026-12-16',
+  'https://kit.chcbz.net/tools/web-manifest-start-url-resolution/':'2026-12-20',
   'https://kit.chcbz.net/tools/web-manifest-effective-scope-preview/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-install-id-migration/':'2026-12-16',
   'https://kit.chcbz.net/tools/web-manifest-maskable-artwork-bounds/':'2026-12-16',

@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Will moving a PWA manifest to a CDN change its launch page?</title>
+      <link>https://kit.chcbz.net/tools/web-manifest-start-url-resolution/?via=kit-field-notes#pwa-routes</link>
+      <guid isPermaLink="false">kit:pwa-cdn-start-url</guid>
+      <pubDate>Sun, 20 Dec 2026 10:03:02 GMT</pubDate>
+      <category>Web development</category>
+      <description>Compare the current and proposed start_url values. See when a relative path falls back to the installation page and when an absolute app URL keeps the same destination.</description>
+    </item>
+    <item>
       <title>Why is the last IIIF tile one pixel wider?</title>
       <link>https://kit.chcbz.net/tools/iiif-edge-tile-region-readback/?via=kit-field-notes#edge-rounding</link>
       <guid isPermaLink="false">kit:iiif-edge-rounding</guid>

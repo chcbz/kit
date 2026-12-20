@@ -4403,3 +4403,16 @@ test('compare decoded IIIF tile dimensions after clipping and rounding both axes
   for(const v of [{observedWidth:'1'},{observedHeight:'1'}])assert.throws(()=>run(id,v),/both observed/);
   for(const value of ['0','-1','2.5','1e3','1000000000'])assert.throws(()=>run(id,{...pair,observedWidth:value}),/Observed width/);
 });
+
+test('PWA launch comparison uses the fetched manifest as base and the owner as origin',()=>{
+ const check=extra=>run('web-manifest-start-url-resolution',{data:JSON.stringify({
+  document:'https://p.example/install',manifest:'https://p.example/v1/manifest.json',start_url:'home',...extra})});
+ assert.match(check({next_manifest:'https://p.example/v2/m'}),/v1\/home[\s\S]*v2\/home[\s\S]*URL changed/);
+ assert.match(check({next_manifest:'https://p.example:8443/m'}),/install \(document fallback\)[\s\S]*Different origin/);
+ assert.match(check({next_manifest:'https://cdn.example/m',next_start_url:'https://p.example:443/v1/home'}),/URL unchanged/);
+ for(const v of [null,'',false])assert.match(check({next_start_url:v}),/document fallback[\s\S]*Missing/);
+ assert.match(check({next_start_url:'https://['}),/Invalid or unsupported/);
+ assert.throws(()=>check({next_manifest:'bad'}),/HTTP/);
+ assert.doesNotMatch(check({next_start_url:'https://a:secret@p.example/private'}),/secret|private/);
+ assert.doesNotMatch(check({}),/Proposed/);
+});
