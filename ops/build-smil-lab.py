@@ -17,6 +17,7 @@ def files():
     body = re.sub(r'<p class="muted"><a id="tool-example-link".*?</p>', '', body)
     body = re.sub(r'<p>Checking the package rather than a recording\?.*?</p>', '', body)
     body = re.sub(r'<p>Using Ogg Opus narration\? <a href="/tools/ogg-opus-granule-position-readback/#opus-clip-end">[^<]*</a>[^<]*</p>', '', body)
+    body = re.sub(r'<p id="smil-boundary-help">.*?</p>', "", body)
     body = re.sub(r'<section id="smil-review-pilot"[^>]*>.*?</section>', "", body)
     body = re.sub(r'<p id="seek-books">.*?</p>',
                   '<p>Open seek-both.epub, seek-neither.epub and seek-second.epub from this folder. '
@@ -24,6 +25,8 @@ def files():
     body = body.replace('<a href="/collections/print/epub-primary-reading-order.html#med-009">Compare four sample books with EPUBCheck results</a>.',
                         'Verify the reported times against your recording before editing.')
     body = body.replace(' target="_blank"', '')
+    if any(token in body for token in ('smil-review-pilot', 'smil-webmail', 'mailto:', 'cn00522321@')):
+        raise ValueError("Web-only review prompt in offline package")
     if re.search(r'(?:href|src)="(?:/|https?:)', body) or 'analytics' in body:
         raise ValueError("Unexpected online dependency")
     html = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
