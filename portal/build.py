@@ -1075,7 +1075,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/receipt-gap-review/workflow-invite.html':'2026-12-15',
   'https://kit.chcbz.net/receipt-gap-review/':'2026-12-16',
   'https://kit.chcbz.net/tools/parquet-row-group-count-tieout/':'2026-12-16',
-  'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-14',
+  'https://kit.chcbz.net/tools/iiif-image-output-limit-check/':'2026-12-20',
   'https://kit.chcbz.net/tools/pcb-placement-coordinate-readback/':'2026-12-18',
   'https://kit.chcbz.net/tools/purchase-order-receiving/':'2026-12-14',
   'https://kit.chcbz.net/tools/csv-saved-mapping-header-review/':'2026-12-15',

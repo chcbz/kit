@@ -181,7 +181,8 @@ globalThis.KitPack=[
       field('sizing','Dimensions to check','manual'),
       field('info','Paste saved Image API 3 info.json (optional)','', 'area'),
       field('maxWidth','Optional maxWidth (px)','1500'),field('maxHeight','Optional explicit maxHeight (px)',''),
-      field('maxArea','Optional maxArea (px²)','1500000')],
+      field('maxArea','Optional maxArea (px²)','1500000'),
+      field('clientSide','Optional client limit per side (px)','')],
     holdFailedFileInputs:true,
     clearExamplePeersWhen:(key,text)=>key==='info'&&Boolean(text.trim()),
     examplePeerFields:['maxWidth','maxHeight','maxArea'],preserveEditedExamplePeers:true,
@@ -216,6 +217,18 @@ globalThis.KitPack=[
       const specs=[[w,mw,'Width'],[h,mh||mw,mh?'Height':'Height (inferred maxHeight)'],[w*h,ma,'Area']];
       const flags=specs.filter(([n,max])=>max&&n>max).map(([n,max,label])=>label+': '+n+' exceeds '+max+'.');
       const summary=native?'Full image from info.json: '+w+' × '+h+' px.\n':'';
+      const client=optional(v.clientSide,dim,'Client side limit');
+      if(client){
+        const over=[w>client?'width':null,h>client?'height':null].filter(Boolean);
+        const service=flags.length?flags.join(' '):'Within declared limits.';
+        const local=over.length?over.join(' and ')+' over limit.':'Within limit.';
+        const rows=['Service: '+service,'Client ('+client+' px per side): '+local];
+        if(flags.length||over.length){
+          const fit=exactRatioFit(w,h,min(mw||client,client),min(mh||mw||client,client),ma);
+          rows.push('Both limits: '+fit);
+        }else rows.push('Actual service support was not verified.');
+        return summary+rows.join('\n');
+      }
       return summary+(flags.length?[...flags,exactRatioFit(w,h,mw,mh||mw,ma)].join('\n'):'Within the supplied declared limits. Actual service support was not verified.');
     },
     expected:'Area: 1750000 exceeds 1500000.\nLargest exact-ratio fit under these caps: 1288 × 1150 px. Service support not verified.'},
