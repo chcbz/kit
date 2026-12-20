@@ -4,6 +4,23 @@
 
 The intersection is 399 × 299 = 119,301 pixels. The last column and last row of the display extend beyond the data: 300 + 400 − 1 = **699**. Subtract the corner once. Another 699 data pixels lie outside the display. Neither count says anything about transparency.
 
+## Download a controlled four-frame test
+
+[Open the sample EXR comparison](https://kit.chcbz.net/tools/openexr-display-data-window-check/#sample-exr) or run the command below from the repository root. These original single-part scanline files use ZIP compression and the same 400 × 300 RGB half-float grid. They are complete images, not header stubs. All data windows run from (0, 0) through (399, 299).
+
+| Sample | Display origin | Pixel aspect | Shared pixels | Uncovered |
+| --- | --- | ---: | ---: | ---: |
+| [Aligned](fictional-aligned.exr) | 0, 0 | 1 | 120000 | 0 |
+| [Disjoint](fictional-edge.exr) | 400, 0 | 1 | 0 | 120000 |
+| [Shifted](fictional-shifted.exr) | 1, 1 | 1 | 119301 | 699 |
+| [Wide](fictional-wide.exr) | 0, 0 | 1.5 | 120000 | 0 |
+
+```sh
+node tools/bulk/exr-sequence.cjs -- docs/fictional-aligned.exr docs/fictional-edge.exr docs/fictional-shifted.exr docs/fictional-wide.exr
+```
+
+Add `--changes` before `--` to see the aspect change. If the disjoint image looks identical to the aligned one, check whether the viewer fits the data window rather than clipping to the display. An unchanged coverage count alone cannot tell you whether the image will look stretched.
+
 ## Reproduce with real headers
 
 1. Save [t02.exr](https://raw.githubusercontent.com/AcademySoftwareFoundation/openexr-images/e38ffb0790f62f05a6f083a6fa4cac150b3b7452/DisplayWindow/t02.exr) from the Academy Software Foundation's [DisplayWindow set](https://github.com/AcademySoftwareFoundation/openexr-images/tree/e38ffb0790f62f05a6f083a6fa4cac150b3b7452/DisplayWindow). Open the file in the checker and choose **Download pixel coverage CSV**. The first row should read `1,read,119301,699,699`.

@@ -688,7 +688,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/ogg-opus-granule-position-readback/':'2026-12-16',
   'https://kit.chcbz.net/tools/openapi-response-header-name-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/openapi-content-media-type-match-review/':'2026-12-16',
-  'https://kit.chcbz.net/tools/openexr-display-data-window-check/':'2026-12-16',
+  'https://kit.chcbz.net/tools/openexr-display-data-window-check/':'2026-12-20',
   'https://kit.chcbz.net/tools/opentype-cmap-format12-glyph-lookup/':'2026-12-15',
   'https://kit.chcbz.net/tools/opentype-head-core-field-readback/':'2026-12-15',
   'https://kit.chcbz.net/tools/opentype-hmtx-tail-metric-readback/':'2026-12-15',
