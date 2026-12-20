@@ -45,32 +45,69 @@
   panel.insertBefore(nav,select);
   let findings=[],start=0;
   const pageSize=80;
+  select.id='zip-finding-row';
+  const filter=document.createElement('select');
+  filter.id='zip-finding-type';
+  const typeLabel=document.createElement('label');
+  typeLabel.htmlFor=filter.id;
+  typeLabel.textContent='Finding type';
+  const stepper=document.createElement('div');
+  const prev=document.createElement('button'),next=document.createElement('button');
+  prev.type=next.type='button';
+  prev.textContent='Previous match';
+  next.textContent='Next match';
+  const status=document.createElement('p');
+  status.setAttribute('aria-live','polite');
+  stepper.append(prev,next,status);
+  panel.insertBefore(typeLabel,select);
+  panel.insertBefore(filter,select);
+  panel.insertBefore(stepper,select);
+  let groups=[],matches=[],position=0;
+  function useGroup(group,index=0){
+    filter.selectedIndex=group;
+    matches=groups[group];
+    start=-1;
+    show(index);
+  }
+  filter.addEventListener('change',()=>useGroup(filter.selectedIndex));
+  prev.addEventListener('click',()=>show(position-1));
+  next.addEventListener('click',()=>show(position+1));
   function refresh() {
     panel.open=false;
     view.replaceChildren();
     select.replaceChildren();
-    findings=[];
+    findings=[];groups=[];matches=[];position=0;filter.replaceChildren();status.textContent="";
     start=0;
     panel.hidden=report.hidden||!/^Findings: [1-9]/m.test(output.value);
   }
   function show(index) {
+    if(index<0||index>=matches.length)return;
+    position=index;
     const offset=Math.floor(index/pageSize)*pageSize;
     if(offset!==start||!select.options.length){
       start=offset;
       select.replaceChildren();
-      findings.slice(start,start+pageSize).forEach(({pair,part},i)=>{
+      matches.slice(start,start+pageSize).forEach(i=>{
+        const {pair,part}=findings[i];
         const text=pair.map(([side,n])=>side+' '+n).join(' vs ')+(part?' · part '+part:'');
-        select.add(new Option('#'+(start+i+1)+' · '+text));
+        select.add(new Option('#'+(i+1)+' · '+text));
       });
     }
     select.selectedIndex=index-start;
-    number.value=String(index+1);
+    number.value=String(matches[index]+1);
+    status.textContent='Match '+(index+1)+' of '+matches.length+' · Original finding '+number.value;
+    prev.disabled=index===0;
+    next.disabled=index===matches.length-1;
     inspect();
   }
   function jump(){
     if(!number.reportValidity())return;
     const n=number.valueAsNumber;
-    if(Number.isInteger(n)&&n>=1&&n<=findings.length)show(n-1);
+    if(Number.isInteger(n)&&n>=1&&n<=findings.length){
+      const index=matches.indexOf(n-1);
+      if(index<0)useGroup(0,n-1);
+      else show(index);
+    }
   }
   go.addEventListener('click',jump);
   number.addEventListener('keydown',event=>{
@@ -84,16 +121,29 @@
       nav.hidden=findings.length<=pageSize;
       number.max=String(findings.length);
       label.textContent='Finding number (1–'+findings.length+')';
+      const byReason=new Map();
+      findings.forEach(({reason},i)=>{
+        if(!byReason.has(reason))byReason.set(reason,[]);
+        byReason.get(reason).push(i);
+      });
+      groups=[findings.map((_,i)=>i),...byReason.values()];
+      filter.add(new Option('All types ('+findings.length+')'));
+      for(const [reason,ids] of byReason)filter.add(new Option(ids.length+' · '+reason));
+      filter.hidden=typeLabel.hidden=byReason.size<=1;
+      stepper.hidden=findings.length<=1;
+      useGroup(0);
+      return;
+
     }
-    show(Math.max(0,start+select.selectedIndex));
+    show(position);
   });
   select.addEventListener('change',()=>show(start+select.selectedIndex));
   function inspect() {
     view.replaceChildren();
-    const finding = findings[start+select.selectedIndex];
+    const finding = findings[matches[position]];
     if (!panel.open || report.hidden || !finding) return;
     const why=document.createElement('p');
-    why.textContent='Finding '+(start+select.selectedIndex+1)+': '+finding.reason+'.';
+    why.textContent='Finding '+(matches[position]+1)+': '+finding.reason+'.';
     view.append(why);
     const {pair,part} = finding;
     const paths = pair.map(([side,n])=>main.querySelector('#f-'+fields[side]).value.split('\n')[n-1]);

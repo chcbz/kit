@@ -37,7 +37,7 @@ test('ZIP report navigation requires a trusted submission with a visible complet
     document,MutationObserver,Option,KitPack:[tool]
   });
   assert.equal(panel.hidden,true);
-  const select=panel.children[2];
+  const select=panel.children.find(el=>el.id==='zip-finding-row');
   function inspect(entries,target='',expectedPaths=''){
     const input={entries,target,expectedPaths};
     for(const [key,value] of Object.entries(input))elements['#f-'+key]={value};
@@ -57,6 +57,14 @@ test('ZIP report navigation requires a trusted submission with a visible complet
     '#1 · archive 1 · part 2','#2 · archive 1 · part 2','#3 · archive 3 vs archive 2',
     '#4 · destination 3 · part 1','#5 · expected 1','#6 · expected 2'
   ]);
+  const type=panel.children.find(el=>el.id==='zip-finding-type');
+  assert.equal(type.children[0].label,'All types (6)');
+  assert.equal(type.children.length,5);
+  assert.doesNotMatch(type.children.map(o=>o.label).join(' '),/NUL|case.txt|missing/);
+  type.selectedIndex=2;type.listeners.change();
+  assert.deepEqual(select.children.map(o=>o.label),['#2 · archive 1 · part 2','#4 · destination 3 · part 1']);
+  type.selectedIndex=4;type.listeners.change();
+  assert.deepEqual(select.children.map(o=>o.label),['#5 · expected 1','#6 · expected 2']);
   report.hidden=true;
   refresh();
   assert.equal(panel.hidden,true);

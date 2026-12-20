@@ -24,7 +24,7 @@ try{
  await pair.locator('summary').click();await pair.locator('bdi').first().waitFor({state:'detached'});
  await enter('entries','Secret.txt');await enter('target','Secret.txt\nsecret.txt');await run();
  await pair.locator('summary').click();await pair.getByText('Identical path spelling.').waitFor();
- await pair.locator('select').selectOption({index:1});assert.match(await pair.innerText(),/U\+0053 vs U\+0073/);
+ await pair.locator('#zip-finding-row').selectOption({index:1});assert.match(await pair.innerText(),/U\+0053 vs U\+0073/);
  assert.doesNotMatch(await p.inputValue('#tool-output'),/Secret/i);
  const [d]=await Promise.all([p.waitForEvent('download'),p.click('#tool-review-csv')]);assert.doesNotMatch(fs.readFileSync(await d.path(),'utf8'),/Secret/i);
  await enter('target','');await enter('expectedPaths','SECRET.TXT');await run();await pair.locator('summary').click();
@@ -47,12 +47,12 @@ try{
    await jump.fill(String(n));await jump.press('Enter');
    assert.equal(await pair.locator('bdi').textContent(),'private-'+(n-1)+'/NUL.txt');
    assert.equal(await pair.locator('mark').textContent(),'NUL.txt');
-   assert.ok(await pair.locator('option').count()<=80);
+   assert.ok(await pair.locator('#zip-finding-row option').count()<=80);
  }
- await jump.fill('166');await pair.locator('button').click();
+ await jump.fill('166');await pair.getByText('Show finding',{exact:true}).click();
  assert.equal(await pair.locator('bdi').textContent(),'private-0/NUL.txt');
- await jump.fill('82');await pair.locator('button').click();
- await pair.locator('select').selectOption({index:2});
+ await jump.fill('82');await pair.getByText('Show finding',{exact:true}).click();
+ await pair.locator('#zip-finding-row').selectOption({index:2});
  assert.equal(await pair.locator('bdi').textContent(),'private-82/NUL.txt');
  assert.equal(await jump.inputValue(),'83');
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
@@ -60,5 +60,32 @@ try{
  assert.doesNotMatch(await pair.textContent(),/private-/);
  await enter('entries','ok.csv');await run();assert(await pair.isHidden());
  console.log('passed: ZIP finding 81, last, bounds, paging, privacy and reset');
+ const mixed=Array.from({length:166},(_,i)=>'hidden-'+i+'/'+(i%2?'NUL.txt':'bad?.txt')).join('\n');
+ await enter('entries',mixed);await run();await pair.locator('summary').click();
+ const type=pair.locator('#zip-finding-type'),row=pair.locator('#zip-finding-row');
+ await type.selectOption({index:2});
+ assert.equal(await jump.inputValue(),'2');
+ assert.equal(await row.locator('option').count(),80);
+ assert.doesNotMatch(await type.textContent(),/hidden-/);
+ await row.selectOption({index:79});
+ assert.equal(await jump.inputValue(),'160');
+ await pair.getByText('Next match',{exact:true}).click();
+ assert.equal(await jump.inputValue(),'162');
+ assert.equal(await row.locator('option').count(),3);
+ assert.equal(await pair.locator('bdi').textContent(),'hidden-161/NUL.txt');
+ await pair.getByText('Previous match',{exact:true}).click();
+ assert.equal(await jump.inputValue(),'160');
+ await jump.fill('165');await jump.press('Enter');
+ assert.equal(await type.evaluate(el=>el.selectedIndex),0);
+ assert.equal(await pair.locator('bdi').textContent(),'hidden-164/bad?.txt');
+ await type.selectOption({index:1});
+ const [csv]=await Promise.all([p.waitForEvent('download'),p.click('#tool-review-csv')]);
+ const content=fs.readFileSync(await csv.path(),'utf8');
+ assert.doesNotMatch(content,/hidden-/);
+ assert.equal(content.trim().split('\n').length,167);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+ await enter('entries','ok.csv');await run();assert(await pair.isHidden());
+ assert.equal(await type.locator('option').count(),0);
+ console.log('passed: mixed types, filtered paging, jump, complete CSV, reset');
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
