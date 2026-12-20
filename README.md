@@ -19,7 +19,6 @@
 - [Check a partial NDJSON or JSONL export](https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/#billing-log-completeness). Find a truncated last line or compare up to 1,200 objects with an independent count for that same excerpt. [Reproduce three missing-record cases before a BigQuery load](docs/bigquery-ndjson-counts.md).
 
 ### ZIP and electronics
-- [Why can a BagIt checksum pass with an unlisted rights file?](docs/bagit-tag-coverage.md) Check two sample bags, then change one byte in memory. Compare the checksum failures with the [tag coverage report](https://kit.chcbz.net/tools/bagit-custom-tag-coverage/).
 
 - [Why can a BagIt checksum pass with an unlisted rights file?](docs/bagit-tag-coverage.md) Check two sample bags, then change one byte in memory. Compare the checksum failures with the [tag coverage report](https://kit.chcbz.net/tools/bagit-custom-tag-coverage/).
 - [Check a ZIP for filenames that collide on extraction](https://kit.chcbz.net/tools/zip-delivery-case-collision-review/#report-archive-case). Compare `orders/Day.csv` with `orders/day.csv` before handing the archive to a Windows user. [Check the final ZIP in CI](docs/zip-delivery.md) even if one file was already lost during staging. [Download the standalone Node.js 22 checker](https://github.com/chcbz/kit/releases/tag/zip-delivery-v1.0.0).
