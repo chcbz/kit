@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>720 × 576 pixel aspect ratio test · Kit</title>
+<style>
+*{box-sizing:border-box}body{font:1rem/1.5 system-ui,sans-serif;color:#132c39;background:#eef3f3;max-width:65rem;margin:auto;padding:1rem}
+h1,h2{line-height:1.15;margin:0 0 .75rem}h1{font-size:clamp(1.7rem,5vw,2.7rem)}h2{font-size:1.2rem}
+header p{max-width:75ch}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:1rem}
+article{min-width:0;border:1px solid #bdd0d5;background:white;border-radius:.8rem;padding:1rem}
+video{display:block;width:100%;aspect-ratio:16/9;background:#172028;object-fit:contain}
+small,output{display:block;margin:.5rem 0}small{color:#425e66}output{font-weight:600}
+input,button{font:inherit;border-radius:.4rem;padding:.5rem;border:1px solid #54727a}
+input{width:6rem}button{color:white;background:#005f58;cursor:pointer}a{color:#005f58}
+footer{margin:1rem 0}code{overflow-wrap:anywhere}
+</style>
+<header>
+<p>Kit / Playback QA · 1.0</p>
+<h1>Same pixels, different display shapes</h1>
+<p>Four silent H.264 clips share the same 25 decoded frames. Play each to compare how this browser treats non-square pixels. The dark player box is 16:9; compare the picture inside it, not the box.</p>
+<p>For an editor test, import the MP4s into a 1280 × 720 project. Fit the entire picture with aspect ratio preserved, no crop, rotation, padding or manual pixel override. Enter the displayed picture width in project pixels, not CSS pixels. The picture should fill the 720 px height for the three tagged clips.</p>
+</header>
+<main></main>
+<footer>
+<button type="button">Save observations as CSV</button>
+<p>Blank means not measured. Browser dimensions come from videoWidth and videoHeight, not the raw file header. A matching ratio does not verify rendered content, the editor preview or an export. An untagged clip can look square without declaring square pixels.</p>
+<p>No uploads or analytics. Reload to clear. <a href="https://kit.chcbz.net/tools/mp4-pasp-display-aspect-preview/#sd-test-clips" rel="noreferrer">Calculate another pixel ratio online</a></p>
+</footer>
+<script>
+'use strict';
+const cases=[['16-15','16:15','4:3',960],['64-45','64:45','16:9',1280],['1-1','1:1','5:4',900],['unspecified','Unspecified','','']];
+const records=cases.map(([key,sar,dar,width])=>{
+ const file='sd-'+key+'.mp4';
+ const card=document.createElement('article');
+ card.innerHTML='<h2></h2><video controls playsinline preload="metadata"></video><small></small><p></p><label>Editor width (px) <input inputmode="numeric" maxlength="5" placeholder="—"></label><output aria-live="polite"></output>';
+ document.querySelector('main').append(card);
+ const el=tag=>card.querySelector(tag),video=el('video'),input=el('input');
+ el('h2').textContent=dar?sar+' pixels → '+dar:'No pixel ratio declared';
+ video.setAttribute('aria-label',file);
+ input.setAttribute('aria-label',sar+' — editor width in pixels');
+ const row=[file,sar,dar,width,'','','','',''];
+ function metadata(){
+  const w=video.videoWidth,h=video.videoHeight;
+  row[4]=w||'';row[5]=h||'';
+  row[6]=!w||!h?'unavailable':!width?'control':w*720===width*h?'ratio matches':'ratio differs';
+  el('small').textContent=file+' · '+(w&&h?'Browser: '+w+' × '+h+' · '+row[6]:'No browser dimensions. Try an external player.');
+ }
+ el('small').textContent=file+' · Waiting for metadata';
+ video.addEventListener('loadedmetadata',metadata);
+ video.addEventListener('resize',metadata);
+ video.addEventListener('error',metadata);
+ video.src=file;
+ el('p').textContent=width?'Expected picture: '+width+' × 720 px. Each side bar: '+(1280-width)/2+' px.':'Control only. No target width; record the fallback.';
+ function compare(){
+  const value=input.value.trim(),invalid=value!==''&&!/^[1-9][0-9]{0,4}$/.test(value);
+  input.setCustomValidity(invalid?'Enter a positive whole width (up to 5 digits).':'');
+  row[7]=value&&!invalid?Number(value):'';
+  row[8]=width&&row[7]?row[7]-width:'';
+  el('output').textContent=invalid?input.validationMessage:!value?'Not measured':!width?'Control recorded':row[8]===0?'Width matches':Math.abs(row[8])+' px too '+(row[8]>0?'wide':'narrow');
+ }
+ input.addEventListener('input',compare);compare();
+ return {row,input,compare};
+});
+document.querySelector('button').onclick=()=>{
+ for(const {input,compare} of records){compare();if(!input.reportValidity())return}
+ const header='file,pixel_ratio,display_ratio,expected_width_px,browser_width,browser_height,browser_ratio_check,editor_width_px,editor_minus_expected_px';
+ const csv=[header,...records.map(r=>r.row.join(','))].join('\r\n')+'\r\n';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='sd-playback.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+};
+</script>
+</html>

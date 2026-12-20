@@ -80,6 +80,8 @@
 
 ### Podcasts and video
 
+- [Test how your editor displays non-square pixels](docs/sd-pixel-aspect/README.md). Compare four 720 × 576 MP4s with identical decoded frames. The offline worksheet records browser dimensions and exports differences from your measured editor widths.
+
 - [Which podcast episode is newest?](https://kit.chcbz.net/tools/podcast-rss-pubdate-order-check/#example) On the same day, 09:00 at UTC−04:00 comes after 12:00 UTC. [Compare two feeds by episode GUID](https://kit.chcbz.net/tools/podcast-rss-release-date-migration-diff/#guid-coverage) to separate a real change from a feed reorder.
 - [Find missing RSS subscriptions when both OPML files have three feeds](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/#opml-compare). Run the fictional comparison or download the [original](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-before.opml) and [new export](https://kit.chcbz.net/tools/podcast-opml-feed-url-preflight/three-after.opml). Two URLs match. Before position 2 and after position 3 differ. A URL change can look like a removal and an addition; no feeds are contacted.
 - [Reproduce a stale RSS length after adding an MP3 title](https://kit.chcbz.net/collections/media/podcast-migration-missing-episode.html#tagged-tone). Run `python3 ops/check-podcast-tone.py` from the repository root. Add `--live` to verify the public HEAD, full GET and two-byte range responses. No packages required.
