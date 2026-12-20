@@ -10,8 +10,8 @@
 <meta property="og:title" content="Map delivery examples: check zoom ranges, tile keys and raster alignment">
 <meta property="og:description" content="Compare fictional TileJSON and MapLibre examples or reproduce a coordinate mismatch. No tile requests or source uploads.">
 <meta property="og:url" content="https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html">
-<meta property="og:image" content="https://kit.chcbz.net/portal-assets/share-card.png">
-<meta property="og:image:alt" content="Kit browser tools for commerce, print and media delivery">
+<meta property="og:image" content="https://kit.chcbz.net/collections/print/wms-bbox-axis-order.png">
+<meta property="og:image:alt" content="EPSG:4326 coordinate order in WMS 1.1.1 and 1.3.0">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>main pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
@@ -59,7 +59,13 @@ node turf-wrapped-bbox-reproduction.cjs</code></pre>
   <p>In the <a href="/tools/geojson-antimeridian-bbox-readback/#example">local bbox check</a>, paste that bbox and try the same points. The first two fit the 20° box, <code>[0,0]</code> is outside its longitude interval, and <code>[175,12]</code> is outside its latitude interval. This checks only the rectangle; for polygon containment, test the geometry and the exact Turf version you ship.</p>
   <h2 id="kml-route-positions">A route has two points but one latitude is invalid</h2>
   <p>In KML, <code>6,7 8,95</code> contains two tuples, but latitude 95 is out of range. Before converting a MultiGeometry, <a href="/tools/kml-linestring-coordinate-tuple-review/">check every KML LineString and export the affected point numbers</a>. A valid range alone cannot detect swapped axes.</p>
-  <p>For a GeoPackage geometry instead, <a href="/tools/geopackage-binary-header-wkb-offset/">read the first eight bytes to locate the WKB payload</a> before interpreting coordinates. An XY envelope adds 32 bytes to the eight-byte header.</p>
+  <h2 id="gpkg-prefix">How do I read a GeoPackage WKB type in SQLite without copying the bounding box?</h2>
+  <p>The first 77 bytes of a geometry can include both a bounding box and coordinates. For a trusted copy, use the <a href="gpkg-prefix.sql" download>SQLite prefix query</a> instead. Replace <code>features</code> and <code>geom</code> with your table and geometry column. To find those names, run:</p>
+  <pre>SELECT table_name, column_name
+FROM gpkg_geometry_columns;</pre>
+  <p>The query samples up to 20 BLOBs. For standard geometries it keeps the eight-byte header, substitutes zeros for the envelope, and takes only the WKB byte-order marker and four-byte type. An XY envelope adds 32 bytes: the zero-based offset is 40, so SQLite reads from position 41. Without an envelope the corresponding values are 8 and 9.</p>
+  <p>Paste one <code>synthetic_prefix_hex</code> into the <a href="/tools/geopackage-binary-header-wkb-offset/#wkb-type-codes">GeoPackage WKB type reader</a>. Try <code style="overflow-wrap:anywhere">47500001E610000001E9030000</code> for Point Z. The header uses SRS 4326. The WKB marker controls the type word independently of header byte order.</p>
+  <p>These prefixes are not valid replacement geometries. SRS and type remain visible. The query assumes correct headers, skips extended and some incomplete records, and cannot sanitize malformed data. Keep results local. Do not use the returned row count as a feature count.</p>
   <h2 id="geojson-line-parts">The bounding box is right, but a line may still take the long way around</h2>
   <p>In the <a href="/tools/geojson-antimeridian-line-jump-check/#example">local line check</a>, open the <a href="/tools/geojson-antimeridian-line-jump-check/fictional-unsplit-route.geojson" download>fictional unsplit route</a>. A single edge joins <code>[177,-18]</code> to <code>[-178,-18]</code>. The report points to feature 1, part 1, positions 1 and 2. The <a href="/tools/geojson-antimeridian-line-jump-check/fictional-split-route.geojson" download>two-part version</a> ends one part at <code>[180,-18]</code> and starts the other at <code>[-180,-18]</code>, with no edge between parts.</p>
   <p>The split clears the one reported jump without changing the intended short route. Decide whether a different real route is meant to take the long way around, and test the final file in the target renderer. This check does not modify coordinates or validate polygon geometry.</p>
