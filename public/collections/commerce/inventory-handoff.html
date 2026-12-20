@@ -115,6 +115,17 @@ Soap,21,2
 Pouch,8,1</pre>
       <p><a href="/tools/bundle-build-capacity/#example">Load the gift-kit example</a>, then select <strong>Run</strong> to identify the bottleneck and download the review. Enter only stock that is eligible to assemble at one cutoff in one stock pool, after any holds or commitments. Counts like <code>0008.00</code> are whole units; fractional counts are rejected. If multiple kits share parts, check their competing allocations separately. This calculation does not reserve stock or post an assembly.</p>
     </section>
+    <section id="shared-pack-stock">
+      <h2>Can I sell four six-packs and two twelve-packs from 24 units?</h2>
+      <p>No. Each number is a maximum <em>if you sell only that size</em>. Adding the two storefront quantities promises 48 units from a pool of 24. Count units committed across all sizes before promising the next pack.</p>
+      <ol>
+        <li>Open the <a href="/tools/bundle-build-capacity/">bundle inventory calculator</a>. Load the <a href="pack-six-start.csv" download>six-pack CSV</a>: 24 units make four packs. The <a href="pack-twelve-start.csv" download>twelve-pack CSV</a> uses those same 24 units and gives two packs. These are alternatives.</li>
+        <li>Commit one six-pack. If your count still shows 24, subtract six once. If the available balance already shows 18, do not subtract again.</li>
+        <li>Load the <a href="pack-twelve-after.csv" download>remaining stock CSV</a> and run. One twelve-pack fits. Six units remain after that build, so a second twelve-pack needs six more units. Check the shortages CSV: <code>1,6,6</code> means data row 1, six left, six to add.</li>
+      </ol>
+      <p>One feasible mix is two six-packs plus one twelve-pack. The inputs assume enough packaging. If boxes also limit supply, add one row per box type required by that recipe, not another copy of the shared stock.</p>
+      <p>Comparing with <a href="https://help.shopify.com/en/manual/products/bundles/eligibility-and-considerations#inventory">Shopify bundle availability</a>? Check inventory tracking and whether each component can sell when out of stock. Shopify can exclude those components; the calculator counts every supplied row. It does not sync channels, reserve stock or diagnose a sold-out badge.</p>
+    </section>
     <section id="lot-expiry">
       <h2>Hand off a dated list of lots to verify</h2>
       <p>For a separate stock snapshot dated May 10, 2026, a three-day window includes May 13. The fictional list distinguishes a past date from a date that falls today, skips a row with zero units, and excludes May 14 from the normal pull list.</p>

@@ -749,6 +749,7 @@ function page(t,theme,category,bundle,runner){
   const notesTitle={'epub-field-notes':'Kit Field Notes: EPUB Production','print-field-notes':'Kit Field Notes: Print Production','caption-field-notes':'Kit Field Notes: Caption Delivery',
     'python-field-notes':'Kit Field Notes: Python','bookkeeping-field-notes':'Kit Field Notes: Bookkeeping'}[notesFeed]||'Kit Field Notes';
   const preview={
+    'web-manifest-start-url-resolution':['PWA start_url: check why the install page opens instead','Resolve a relative start_url against the manifest URL. Check when a different origin makes the launch URL fall back to the document that installed the app.'],
     'xsd-xsi-nil-nillable-review':['XSD nillable false: why xsi:nil 0 is not the same as absent','Compare an omitted xsi:nil with a supplied false value. Check the nillable declaration, whitespace and fixed values without validating a full XML document.'],
     'docx-table-repeating-header-readback':['Word table header not repeating? Check DOCX header rows','Check which Word table rows can repeat. Find gaps in DOCX header flags, compare the expected row count and export findings locally. No upload required.'],
     'json-schema-required-presence-review':['JSON Schema required: missing property vs null, false or zero','Test which required names are missing in a JSON object. Compare a case mismatch with a present null, false or zero without evaluating a full schema.'],
