@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>When zero changes hide a lost empty string in PostgreSQL COPY</title>
+      <link>https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#spreadsheet-save</link>
+      <guid isPermaLink="false">kit:copy-save-column-policy</guid>
+      <pubDate>Sun, 20 Dec 2026 11:57:37 GMT</pubDate>
+      <category>CSV imports</category>
+      <description>Compare one row before and after every cell gets quoted. Two FORCE_NULL settings report zero changes, but one turns an intentional empty string into NULL. Run all three policies on the fictional row and check the counts.</description>
+    </item>
+    <item>
       <title>Four sample EXR files with identical RGB data but different framing</title>
       <link>https://kit.chcbz.net/tools/openexr-display-data-window-check/#sample-exr</link>
       <guid isPermaLink="false">kit:sample-exr-framing</guid>

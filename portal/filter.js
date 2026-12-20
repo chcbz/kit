@@ -220,6 +220,29 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  // A symptom should select both the checker and its matching worked example.
  const handoffExamples=[
+  ['geopackage-binary-header-wkb-offset','gpkg-prefix',
+   'Read a GeoPackage type without exporting the envelope','用 SQLite 读取 GeoPackage 几何类型，不导出包围盒（英文）',
+   q=>/\b(?:gpkg|geopackage)\b/.test(q)&&!/\b(?:convert|reproject|tiles?|spatial index)\b|转换|瓦片|投影/.test(q)&&
+    (/\b(?:wkb|geometry) type(?:s)?\b|几何类型/.test(q)||/\b(?:hide|omit|mask|without) (?:the )?(?:bounding box|envelope)\b|隐藏包围盒/.test(q)),
+   '/collections/print/map-delivery-coordinate-readback.html'],
+  ['ifc-revision-globalid-inventory-review','ifc-command-line',
+   'Compare IFC GlobalId CSVs offline with Node.js','用 Node.js 离线比较 IFC 构件清单 CSV（英文）',
+   q=>/\bifc\b/.test(q)&&/\b(?:global ?ids?|guids?|inventor(?:y|ies))\b|构件清单/.test(q)&&
+    /\b(?:cli|command line|offline|node ?js)\b|命令行|离线/.test(q)&&
+    !/\b(?:generat\w*|convert|repair|extract|viewer)\b|生成|转换|提取|修复/.test(q),
+   '/collections/print/ifc-revision-id-handoff.html'],
+  ['http-redirect-captured-hop-linkage-review','cutover-captures',
+   'Check a redirect that ends at the wrong page with HTTP 200','排查重定向返回 200 却落到错误页面（英文）',
+   q=>/\b(?:redirects?|301|302)\b|重定向/.test(q)&&
+    /\b(?:wrong (?:final )?(?:url|destination|page|target)|unexpected final url)\b|目标错误|最终地址不对/.test(q)&&
+    /\b(?:200|chain|final|hops?)\b|重定向链|最终/.test(q)&&!/\b(?:crawler|live scan|nginx|htaccess)\b|爬虫|配置/.test(q),
+   '/collections/commerce/soft-404-after-migration.html'],
+  ['bundle-build-capacity','shared-pack-stock',
+   'Compare two pack sizes that share the same stock','用同一批库存比较两种套装的可组装量（英文）',
+   q=>/\b(?:bundles?|packs?|multipacks?)\b|套装|件装/.test(q)&&
+    /\b(?:share|sharing|shared) (?:the same )?(?:stock|inventory)\b|共用库存|共享库存/.test(q)&&
+    !/\b(?:sync|discount|prices?|api)\b|同步|价格|折扣/.test(q),
+   '/collections/commerce/inventory-handoff.html'],
   ['mp4-pasp-display-aspect-preview','sd-test-clips',
    'Test 720 × 576 clips with different pixel ratios','下载非方形像素测试视频（英文）',
    q=>!/\b(?:convert|encode|compress|repair|rotate)\b|转码|压缩|修复|旋转/.test(q)&&
