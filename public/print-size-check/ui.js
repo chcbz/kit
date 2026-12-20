@@ -362,11 +362,41 @@ function cropPreview(){
   $('crop-note').textContent=r.loss<1e-7?'The frame keeps the full composition.':
     'Image area cropped: '+(r.loss<0.1?'<0.1':r.loss.toFixed(1))+'%. '+(r.keepWidth<r.keepHeight?edge(r.keepWidth)+' off each side.':edge(r.keepHeight)+' off the top and bottom, each.');
 }
+// Compare edge-to-edge options only. Width and height are already in inches.
+function renderFrameChoice(rows,fit,min){
+  const choice=$('print-frame-choice-result');
+  if(!choice)return;
+  choice.replaceChildren();
+  choice.hidden=fit;
+  if(fit)return;
+  let best=-1;
+  rows.forEach((r,i)=>{
+    if(!r.passes)return;
+    const b=rows[best];
+    if(!b||r.loss<b.loss-1e-7||
+       (Math.abs(r.loss-b.loss)<1e-7&&r.width*r.height>b.width*b.height))best=i;
+  });
+  if(best<0){
+    choice.textContent='No listed frame reaches '+min+' PPI edge to edge. Try a smaller custom opening or fit with borders.';
+    return;
+  }
+  const r=rows[best],button=document.createElement('button');
+  button.type='button';
+  button.className='frame-preview-link';
+  button.textContent='Preview '+r.label;
+  button.onclick=()=>{
+    const row=$('rows').querySelector('[data-preview-frame="'+best+'"]');
+    if(row)row.click();
+  };
+  choice.append('Least crop at '+min+' PPI or higher: ',button,
+    '. '+PrintMath.crop(r.loss)+'. Largest area breaks a tie.');
+}
 function renderSizes(){
   const {w,h,source,sample,min}=last,fit=$('crop-mode').value==='fit';
   const data=fit?PrintMath.fitReport(w,h,min,previewRows):previewRows;
   const n=data.filter(r=>r.passes).length;
   $('summary').textContent=source+' · '+w+' × '+h+' px · '+n+' of '+data.length+' sizes reach '+min+' PPI · '+(fit?'Fit without crop.':'Edge-to-edge fill.');
+  renderFrameChoice(previewRows,fit,min);
   const limit=PrintMath.nativePrintLimit(w,h,min);
   $('native-print-limit').textContent='Maximum artwork size at '+min+' PPI without upscaling or crop: '+
     limit.inches.join(' × ')+' in ('+limit.centimetres.join(' × ')+' cm), width × height.';
