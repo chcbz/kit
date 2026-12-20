@@ -19,6 +19,7 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
   A.deepEqual(JSON.parse(khr.buffer).extensionsRequired,['KHR_mesh_quantization','KHR_meshopt_compression']);
   await c.route('**/*',r=>(r.request().url().startsWith(base)||/^https:\/\/kit\.chcbz\.net\/portal-assets\/(?:tool\.css|kit-free-gltf-extension-gate-[a-f0-9]+\.js|tool-runner\.js)(?:\?|$)/.test(r.request().url()))?r.continue():r.abort());
   if(process.argv[4])await c.route(base,r=>r.fulfill({path:process.argv[4]}));
+  if(process.argv[5])await c.route(base+'gltf-extension-picker-v3.js',r=>r.fulfill({path:process.argv[5]}));
   await p.goto(base);
   await p.locator('#glb-extension-file:enabled').waitFor();
   const demo=p.locator('#tool-quick-example');
@@ -77,11 +78,33 @@ const pinned='https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/
   A.equal(await out.inputValue(),saved);
   A.equal(await p.locator('#f-support').inputValue(),allow);
   A.equal(await p.evaluate(()=>window.runs),2);
+  const first=p.locator('#export-before'),second=p.locator('#export-after'),diff=p.locator('#export-diff');
+  async function check(a,b,pattern){
+   await p.locator('#export-reset').click();
+   await first.setInputFiles(a);
+   await second.setInputFiles(b);
+   await diff.filter({hasText:pattern}).waitFor();
+  }
+  await check(optional,required,/previously optional: KHR_draco_mesh_compression/);
+  await check(required,optional,/still used: KHR_draco_mesh_compression/);
+  await check(ext,khr,/Newly required: KHR_meshopt_compression/);
+  A.match(await diff.innerText(),/No longer required: EXT_meshopt_compression/);
+  A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  await check(khr,khr,/Same required/);
+  const bad=json=>({...khr,buffer:Buffer.from('{"asset":{"version":"2.0"},'+json+'}')});
+  await check(required,bad('"extensionsRequired":["EXT_test"]'),/New export: .*missing from extensionsUsed/);
+  await check(bad('"extensionsUsed":[],"extensionsUsed":[]'),optional,/Earlier export: .*extensionsUsed/);
+  await p.locator('#export-reset').click();
+  A.match(await diff.innerText(),/Choose both/);
+  A.equal(await first.inputValue(),'');
+  A.equal(await second.inputValue(),'');
+  A.equal(await out.inputValue(),saved);
+  A.equal(await p.evaluate(()=>window.runs),2);
   await file.setInputFiles({...required,buffer:required.buffer.subarray(0,-1)});
   await status.filter({hasText:/complete GLB/}).waitFor();
   A.equal(await out.inputValue(),'');
   A.equal(await p.locator('#f-manifest').inputValue(),'');
   A.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
-  console.log('Live 320px offline: required vs optional GLB, pinned BrainStem EXT/KHR declarations, stale output cleared, sample GA4 excluded.');
+  console.log('320px offline: export differences, required vs optional GLB, pinned BrainStem EXT/KHR declarations, stale output cleared, sample GA4 excluded.');
  }finally{await b.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

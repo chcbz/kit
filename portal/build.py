@@ -967,7 +967,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/catalog-product-page-capture-check/':'2026-12-13',
   'https://kit.chcbz.net/tools/bin-replenishment-moves/':'2026-12-13',
   'https://kit.chcbz.net/redirect-desk/sample-review.html':'2026-12-17',
-  'https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/':'2026-12-16',
+  'https://kit.chcbz.net/tools/gltf-required-extension-receiver-check/':'2026-12-20',
   'https://kit.chcbz.net/redirect-desk/':'2026-12-16',
   'https://kit.chcbz.net/redirect-desk/check.html':'2026-12-16',
   'https://kit.chcbz.net/redirect-desk/signoff/':'2026-12-13',

@@ -30,4 +30,46 @@
   refresh();
   el('meshopt-comparison').hidden=false;
  }
+ const before=el('export-before'),after=el('export-after'),result=el('export-diff'),clear=el('export-reset');
+ if(!before||!after||!result||!clear)return;
+ let revision=0;
+ async function compare(){
+  const id=++revision,stale=()=>revision!==id;
+  const files=[before.files[0],after.files[0]];
+  if(!files.every(Boolean)){
+   result.textContent='Choose both exports to compare their requirements.';
+   return;
+  }
+  result.textContent='Reading local declarations…';
+  let label='Earlier export';
+  async function read(file){
+   const doc=JSON.parse(await tool.readLocal(file,stale));
+   const used=new Set(doc.extensionsUsed),required=new Set(doc.extensionsRequired);
+   for(const name of required)if(!used.has(name))throw Error(name+' is required but missing from extensionsUsed.');
+   return {used,required};
+  }
+  try{
+   const old=await read(files[0]);
+   if(stale())return;
+   label='New export';
+   const next=await read(files[1]);
+   if(stale())return;
+   const added=[...next.required].filter(n=>!old.required.has(n));
+   const removed=[...old.required].filter(n=>!next.required.has(n));
+   const list=names=>names.sort().join(', ')||'none';
+   result.textContent=[
+    added.length||removed.length?'Required extensions changed.':'Same required extensions.',
+    'Newly required: '+list(added),
+    'Of those, previously optional: '+list(added.filter(n=>old.used.has(n))),
+    'No longer required: '+list(removed),
+    'Of those, still used: '+list(removed.filter(n=>next.used.has(n)))
+   ].join('\n');
+  }catch(error){if(!stale())result.textContent=label+': '+error.message;}
+ }
+ for(const picker of [before,after]){
+  picker.addEventListener('input',e=>e.stopPropagation());
+  picker.addEventListener('change',e=>{e.stopPropagation();compare();});
+ }
+ clear.addEventListener('click',()=>{before.value=after.value='';compare();});
+ el('compare-exports').hidden=false;
 })();
