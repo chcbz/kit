@@ -1295,15 +1295,22 @@ globalThis.KitPack=[
    desc:'Check a saved HTTP redirect chain for a missing hop, a mismatched Location, or a return to an earlier URL. Runs locally without visiting URLs or reading HAR.',
    zhDesc:'本地核对已记录的 HTTP 重定向链，区分缺下一跳、Location 与下个请求不符、实际返回旧网址。不访问网址或读取 HAR。',
    evidence:[rfc(9110)+'10.2.2',rfc(9110)+'15.4'],
-   fields:[['data','JSON array: {url,status,location}; location may be omitted for the final response',JSON.stringify([{url:'https://old-store.invalid/old-rug',status:301,location:'https://new-store.invalid/products/rug'},{url:'https://new-store.invalid/products/rug',status:200}],null,2),'area']],
+   fields:[['data','JSON array: {url,status,location}; location may be omitted for the final response',JSON.stringify([{url:'https://old-store.invalid/old-rug',status:301,location:'https://new-store.invalid/products/rug'},{url:'https://new-store.invalid/products/rug',status:200}],null,2),'area'],['approved','Approved final HTTP(S) URL (optional, fragment ignored)','','text']],
+   quickDemos:{
+     approvedProduct:{data:'[{"url":"https://shop.invalid/old-rug","status":301,"location":"/products/rug"},{"url":"https://shop.invalid/products/rug","status":200}]',approved:'https://shop.invalid/products/rug'},
+     wrongHome:{data:'[{"url":"https://shop.invalid/old-rug","status":301,"location":"/"},{"url":"https://shop.invalid/","status":200}]',approved:'https://shop.invalid/products/rug'}
+   },
    isFictionalRun({data}){
+     if(Object.values(this.quickDemos).some(example=>example.data===data))return true;
      try{
        const rows=JSON.parse(data);
        return Array.isArray(rows) && rows.length===2 && rows[0].url==='https://demo.invalid/search?q=blue&tag=a&tag=b' &&
          ['https://demo.invalid/search/','https://demo.invalid/search/?q=blue&tag=a&tag=b'].includes(rows[1].url);
      }catch{return false;}
    },
-   run({data}){
+   run({data,approved=''}){
+     if(approved!==''&&(typeof approved!=='string'||approved.length>8192||!launchUrl(approved)))
+       throw Error('Use an approved HTTP(S) URL without credentials (up to 8,192 characters).');
      if(typeof data!=='string'||!data.trim()||data.length>40000)throw Error('Paste a JSON capture of up to 40,000 characters.');
      const rows=JSON.parse(data),redirect=new Set([301,302,303,307,308]);
      if(!Array.isArray(rows)||!rows.length||rows.length>100)throw Error('Use one to 100 document request records.');
@@ -1331,9 +1338,12 @@ globalThis.KitPack=[
          }
        }
      }
+     const approval=approved===''?'':issues.length?'\nApproved destination: not checked because the sequence needs review.':
+       requestKey(rows.at(-1).url)===requestKey(approved)?'\nApproved destination: final request URL matches. Check response status and content separately.':
+       '\nApproved destination: final request URL differs.';
      return 'Captured requests: '+rows.length+'.\n'+(issues.length?'Sequence needs review:\n'+issues.join('\n'):
        'Captured requests link in order.\n'+(rows.length>1?'Worksheet status text: '+rows[0].status+' then final '+rows.at(-1).status+'.':'Single response status: '+rows[0].status+'.'))+
-       (queryNotes.length?'\nQuery review (separate from linkage):\n'+queryNotes.join('\n'):'');
+       approval+(queryNotes.length?'\nQuery review (separate from linkage):\n'+queryNotes.join('\n'):'');
    },expected:'Captured requests: 2.\nCaptured requests link in order.\nWorksheet status text: 301 then final 200.'},
   {id:'redirect-utm-hop-check',title:'UTM Redirect Hop Checker',zh:'跳转链 UTM 参数丢失核对',
    desc:'Find which HTTP redirect drops or changes UTM tags. Open one Chromium HAR or a local TSV and export findings to CSV without request URLs or tag values.',

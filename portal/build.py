@@ -874,7 +874,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net/tools/stripe-charge-captured-amount-review/':'2026-12-10',
     'https://kit.chcbz.net/tools/bigquery-ndjson-physical-record-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/csvw-string-list-separator-preview/':'2026-12-15',
-    'https://kit.chcbz.net/tools/http-redirect-captured-hop-linkage-review/':'2026-12-15',
+    'https://kit.chcbz.net/tools/http-redirect-captured-hop-linkage-review/':'2026-12-20',
     'https://kit.chcbz.net/tools/openapi-server-variable-substitution-review/':'2026-12-08',
   'https://kit.chcbz.net/tools/odoo-external-id-model-scope-review/':'2026-12-15',
   'https://kit.chcbz.net/tools/json-schema-required-presence-review/':'2026-12-20',
