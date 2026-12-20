@@ -1,6 +1,20 @@
 'use strict';
 // Fixed, fictional demo results only. Never render a visitor's inputs.
 const cards={
+ "weighted-mat-borders":["Mat borders / front view", "How far does the opening move?", "12 mm weight", "6 mm up", "Top: 54 mm. Bottom: 66 mm. Both sides: 60 mm.", "Top / bottom: 54 / 66 mm"],
+ "bundle-build-capacity":["Inventory / gift sets", "What stops the ninth kit?", "8 kits ready", "1 pouch short", "Five soaps remain, but every kit needs a pouch.", "Limiting: Pouch\nNext kit: add 1 at row 2"],
+ "bagit-custom-tag-coverage":["BagIt / tag manifest", "Are both expected files listed?", "2 paths listed", "1 still missing", "Inventory row 2 is missing from the manifest.", "Expected tag paths not listed: 1\nNot listed: \"metadata/source.xml\""],
+ "web-manifest-start-url-resolution":["PWA / start_url", "Why does the install page open?", "CDN origin", "Fallback", "The launch URL must share the document origin.", "/web/install (document fallback)."],
+ "iiif-edge-tile-region-readback":["IIIF / edge tiles", "How big is the last tile?", "452 × 576", "226 × 288 px", "Clip to the source edge before scaling by a factor of 2.", "Tile output at the scale factor: 226 × 288 px."],
+ "epub-smil-audio-clip-continuity-review":["EPUB / read-aloud timing", "Where does the narration repeat?", "0.2 s gap", "0.25 s overlap", "Check the boundaries before clips 2 and 3.", "Par 1 → 2: 0.2 s gap.\nPar 2 → 3: 0.25 s overlap."],
+ "postgres-copy-csv-default-marker-review":["PostgreSQL / COPY FROM CSV", "Which column needs a default?", "Column 4", "No default", "Column 2 keeps the quoted marker as text.", "Column 4: DEFAULT requested but target has no default."],
+ "postgres-copy-csv-null-review":["PostgreSQL / COPY FROM CSV", "Does quoting change a NULL?", "Field 2: NULL", "Field 3: text", "The quoted marker is text with these COPY options.", "Column 2: SQL NULL.\nColumn 3: text matching the NULL marker (quoted)."],
+ "json-schema-no-additional-property-review":["JSON Schema / additionalProperties", "Which key is unexpected?", "3 properties", "1 extra key", "The unexpected property is at JSON Pointer /debug.", "First unexpected property (JSON Pointer): \"/debug\""],
+ "openexr-display-data-window-check":["OpenEXR / window bounds", "Same size, different pixels?", "10 px shift", "10,800 missing", "Both windows are 1920 × 1080. Compare their origins.", "Display pixels outside data window: 10800."],
+ "cue-file-index-bounds-review":["CD audio / CUE sheet", "Which indexes need review?", "4 indexes", "2 findings", "Check a late index and a missing file duration.", "Indexes checked: 4\nIndexes to review: 2"],
+ "hls-program-date-time-anchor-drift":["HLS / program date time", "Which clock is ahead?", "12.000 s media", "12.040 s clock", "The anchor interval is 40 ms longer than the media.", "Wall-clock minus media elapsed: +0.040 s."],
+ "png-physical-placement-size-review":["PNG / physical dimensions", "Why is the PNG height halved?", "10 × 20 mm", "10 × 10 mm", "A single DPI value loses the separate vertical scale.", "Single-DPI minus declared (X × Y): 0.000 × -10.000 mm."],
+ "docx-table-repeating-header-readback":["Word / repeating table headers", "Why does only one row repeat?", "2 rows marked", "1 leading row", "Row 2 interrupts the header. Row 3 cannot restart it.", "Declared repeat marks: 2. Effective leading repeat rows: 1."],
  "bank-confirmed-ledger-split-check":["Bank vs ledger", "Do matching totals prove a match?", "3 payments", "2 differences", "A shortfall and an excess cancel each other out.", "Batch totals agree, but group differences cancel out."],
  "wms-epsg4326-bbox-axis-preview":["WMS / EPSG:4326", "Which coordinate comes first?", "1.1.1: longitude", "1.3.0: latitude", "Swap both coordinate pairs when changing versions.", "BBOX=40.5,-74.1,40.9,-73.7"],
  "pcb-bom-placement-designator-check":["KiCad / assembly", "Which references need review?", "4 BOM refs", "3 findings", "One DNP placement, one missing FIT, one extra reference.", "Findings: 3"],
