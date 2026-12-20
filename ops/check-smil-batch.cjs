@@ -83,6 +83,33 @@ const buffer=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['E
   await p.waitForSelector('#epub-smil-member',{state:'hidden'});
   await open(sample);await p.click(batch);await done();
   assert.match(await p.innerText('#smil-progress'),/^2 of 2.*Flagged: 1 of 2/);
+  const variants=[xml.replace('clipEnd="2s"','clipEnd="1.5s"'),
+    xml.replace('clipEnd="2s"','clipEnd="2.5s"'),xml.replace(' clipEnd="3s"',''),
+    xml.replace(/<par>.*<\/par>/,''),xml.replace('clipEnd="2s"','clipEnd="2.1s"')];
+  const mixed=require('./epub-opf-fixture.cjs')(opf,{members:names.map((x,i)=>['EPUB/'+x,variants[i]||xml,8])});
+  await open({...custom,buffer:mixed});await p.click(batch);await done();
+  const filter=p.locator('#smil-filter'),revisit=p.locator('#smil-revisit'),picker=p.locator('#epub-smil-member');
+  const save=async()=>{
+    const [d]=await Promise.all([p.waitForEvent('download'),p.click('#smil-summary')]);
+    return fs.readFileSync(await d.path(),'utf8');
+  };
+  const before=await save();
+  const jump=async index=>{
+    await revisit.click();await p.waitForSelector('#tool-run:enabled');
+    assert.equal(await picker.inputValue(),String(index));
+  };
+  await filter.selectOption('overlap');
+  assert.match(await p.innerText('#smil-matches'),/Matching members: 2/);
+  await jump(1);await jump(4);await jump(1);
+  await filter.selectOption('gap');await jump(0);
+  assert.ok(await revisit.isDisabled());
+  assert.match(await p.innerText('#smil-matches'),/including current/);
+  await filter.selectOption('end');await jump(2);
+  await filter.selectOption('empty');await jump(3);
+  await filter.selectOption('interval');assert.ok(await revisit.isDisabled());
+  assert.match(await p.innerText('#smil-matches'),/Matching members: 0/);
+  assert.equal(await save(),before);
+  await open(sample);assert.equal(await filter.inputValue(),'all');assert.ok(await filter.isDisabled());
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=320));
   assert.deepEqual(errors,[]);
   console.log('Batch cap, errors, resume, stop, reset, privacy, sample and action count OK:',mode||'local');

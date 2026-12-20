@@ -40,6 +40,12 @@ analytics script. It does not play or modify your book.
    note and three rising notes. The high marker near 6 s of recording A
    is outside its selected first 5 s. The checker does not test playback.
 
+After checking Three tones, expect 6 clips and 4 within-member pairs:
+one gap and one overlap. Choose Overlaps under Revisit by finding.
+The second member is the only match. If it is already selected, choose
+Run. Otherwise select Revisit flagged SMIL and then Run. The filter
+does not limit the summary CSV or inspect unchecked members.
+
 For a faster summary, open the two-member example again and select
 Check up to 10 unchecked. Expect two checked and one flagged. Larger
 books take up to ten attempts per click in manifest order. Stop after

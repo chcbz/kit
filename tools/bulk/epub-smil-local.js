@@ -38,6 +38,15 @@ async function compareSmilRecording(entry,file,canceled){
   const batch=el('smil-batch'),stop=el('smil-stop');
   let running=false,stopping=false;
   const flagged=counts=>counts?.[0]===0||counts?.slice(2).some(n=>n>0);
+  const filter=el('smil-filter'),matches=el('smil-matches');
+  const findingIndex={gap:2,overlap:3,interval:4,boundary:5,end:6};
+  function selected(counts){
+    if(!counts)return false;
+    if(filter.value==='all')return flagged(counts);
+    if(filter.value==='empty')return counts[0]===0;
+    return counts[findingIndex[filter.value]]>0;
+  }
+  filter.addEventListener('change',showProgress);
   const noTiming=new Map();
   const failed=new Set(),checked=new Map(),progress=el('smil-progress'),next=el('smil-next');
   summary.addEventListener('click',()=>{
@@ -57,10 +66,16 @@ async function compareSmilRecording(entry,file,canceled){
     batch.disabled=running||!book||checked.size+failed.size>=book.choices.length;
     stop.hidden=!running;
     stop.disabled=stopping;
+    filter.disabled=running||!book||!checked.size;
+    if(!book)filter.value='all';
+    matches.textContent='';
     if(running){next.disabled=revisit.disabled=summary.disabled=true;return;}
     summary.disabled=!book||(!checked.size&&!failed.size);
     const marked=[...checked].filter(([,counts])=>flagged(counts));
-    revisit.disabled=!book||!marked.some(([key])=>key!==chooser.value);
+    const filtered=marked.filter(([,counts])=>selected(counts));
+    revisit.disabled=!book||!filtered.some(([key])=>key!==chooser.value);
+    if(book&&checked.size)matches.textContent='Matching members: '+filtered.length+
+      (filtered.some(([key])=>key===chooser.value)?' (including current).':'.');
     if(!book){progress.textContent='';next.disabled=true;return;}
     const count=book.choices.length;
     // Same unique member rows as the CSV. Read errors are not zero findings.
@@ -146,7 +161,7 @@ async function compareSmilRecording(entry,file,canceled){
     const start=chooser.value===''?-1:Number(chooser.value);
     for(let step=1;step<=count;step++){
       const value=String((start+step)%count);
-      if(value===chooser.value||(toFlagged?!flagged(checked.get(value)):checked.has(value)||failed.has(value)))continue;
+      if(value===chooser.value||(toFlagged?!selected(checked.get(value)):checked.has(value)||failed.has(value)))continue;
       chooser.value=value;
       chooser.dispatchEvent(new Event('change'));
       chooser.focus();
@@ -158,7 +173,7 @@ async function compareSmilRecording(entry,file,canceled){
   function clearCapture(){
     capture.value='';
     capture.dispatchEvent(new Event('input',{bubbles:true}));
-    run.disabled=true;next.disabled=true;revisit.disabled=true;
+    run.disabled=true;next.disabled=true;revisit.disabled=true;filter.disabled=true;matches.textContent="";
   }
   const track=el('smil-audio-member'),original=el('smil-audio-original');
   const compare=el('smil-compare-audio'),audioStatus=el('smil-audio-status');
