@@ -51,6 +51,13 @@
 <p>Download the <a href="ifc-id-review-example.csv" download>five-row review example</a> or the <a href="ifc-id-review-template.csv" download>blank review worksheet</a>. Paste the three report columns below the header, then record the next check, responsible role and status. Keep the source files and the row mapping with the authorized reviewer. The worksheet does not remove sensitive text you add.</p>
 <p><a href="/tools/ifc-revision-globalid-inventory-review/?via=kit-ifc-handoff#ifc-before-file">Compare two CSV exports locally</a></p>
 </section>
+<section id="ifc-command-line">
+<h2>Compare two IFC inventory CSVs from the command line</h2>
+<p><a href="ifc-inventory-lab.zip" download>Download the offline IFC exercise (ZIP)</a>. Extract it, then open a terminal in the folder containing <code>ops</code> and <code>public</code>. Use Node.js 22 or later. No packages or model uploads are required.</p>
+<pre tabindex="0" style="max-width:100%;overflow:auto"><code>node ops/ifc-inventory.cjs public/collections/print/ifc-id-before.csv public/collections/print/ifc-id-after.csv</code></pre>
+<p>Expect five findings and exit code <strong>1</strong>, not a failed installation. Compare the positions with <code>ifc-id-findings.csv</code>. A completed check with no findings returns <strong>0</strong>. Code <strong>2</strong> means the check could not finish. Never approve a job just because the output is empty.</p>
+<p>For your own inventories, see <a href="https://github.com/chcbz/kit/blob/main/docs/ifc-inventory.md">the CSV format and automation instructions</a>. This command compares selected rows, not geometry or raw IFC models.</p>
+</section>
 <section id="unchanged-export-control">
 <h2>Before comparing revisions, run a no-edit control</h2>
 <p>Export a small, fixed set of elements twice from the same unedited model. Record the authoring build, export profile, selection and independent key source for both exports. If a key or GlobalId fails the control, flag that evidence before asking a receiver to review the actual revision. Do not substitute STEP line numbers or a visual resemblance for a verified key. If the control passes, repeat the check against the actual delivered revisions; passing a control does not certify the full exports.</p>
