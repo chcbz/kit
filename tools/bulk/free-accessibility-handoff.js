@@ -205,11 +205,11 @@ globalThis.KitPack=[
        const dx=Math.max(b.x-a.cx,a.cx-(b.x+b.w),0),dy=Math.max(b.y-a.cy,a.cy-(b.y+b.h),0);
        const rectangle=Math.hypot(dx,dy)<12-1e-9;
        const circle=(b.w<24||b.h<24)&&Math.hypot(a.cx-b.cx,a.cy-b.cy)<24-1e-9;
-       if(rectangle||circle)hits.push('Neighbor '+(i+1)+': '+(rectangle&&circle?'rectangle and spacing circle':rectangle?'target rectangle':'spacing circle')+' overlap.');
+       if(rectangle||circle)hits.push('Neighbor '+(i+1)+': The 24 px diameter circle around the target center overlaps '+(rectangle&&circle?'both the neighboring rectangle and its spacing circle':rectangle?'the neighboring rectangle':'the neighboring spacing circle')+'.');
      });
      return hits.length?'Undersized target: spacing conflict in the supplied geometry.\n'+hits.join('\n'):
        'Undersized target: no spacing overlap with the supplied rectangles. Check that all nearby targets were included.';
-   },expected:'Undersized target: spacing conflict in the supplied geometry.\nNeighbor 1: target rectangle overlap.'},
+   },expected:'Undersized target: spacing conflict in the supplied geometry.\nNeighbor 1: The 24 px diameter circle around the target center overlaps the neighboring rectangle.'},
   {id:'wcag-visible-label-name-readback',title:'WCAG visible label vs accessible name readback',zh:'WCAG 可见标签与无障碍名称核对',
    desc:'Compare visible text with a computed accessible name. Flags matches inside longer words and matches that require ignoring punctuation. Does not compute names, segment language-specific words, or determine compliance.',
    zhDesc:'比较可见文字和计算后的无障碍名称。标出嵌在长词中或仅忽略标点才出现的匹配。不推算名称、不做特定语言分词、不判整体合规。',

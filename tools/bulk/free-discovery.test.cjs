@@ -2865,7 +2865,10 @@ test('gray contrast controls separate the color-pair ratio from the size thresho
 test('target spacing distinguishes tangent geometry from rectangular and circular overlap',()=>{
   const id='wcag-rectangular-target-spacing-check';
   assert.match(run(id,{neighbors:'20,0,24,24'}),/no spacing overlap/);
-  assert.match(run(id,{neighbors:'20,0,16,16'}),/spacing circle overlap/);
+  assert.match(run(id,{neighbors:'20,0,16,16'}),/overlaps the neighboring spacing circle/);
+  assert.match(run(id,{neighbors:'19,0,28,30'}),/24 px diameter circle around the target center overlaps the neighboring rectangle/);
+  assert.match(run(id,{neighbors:'19,0,16,16'}),/overlaps both the neighboring rectangle and its spacing circle/);
+  assert.match(run(id,{neighbors:'21,0,28,30'}),/no spacing overlap/);
   assert.match(run(id,{target:'0,0,24,24'}),/no spacing exception is needed/);
 });
 test('label in name distinguishes visible prefix, containment and changed order',()=>{
