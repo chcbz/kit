@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Why is the last IIIF tile one pixel wider?</title>
+      <link>https://kit.chcbz.net/tools/iiif-edge-tile-region-readback/#edge-rounding</link>
+      <guid isPermaLink="false">kit:iiif-edge-rounding</guid>
+      <pubDate>Sun, 20 Dec 2026 09:59:16 GMT</pubDate>
+      <category>Digital collections</category>
+      <description>Compare a 2500 px image with one extra source pixel. Check a delivered tile against the rounded edge dimensions without contacting the image server.</description>
+    </item>
+    <item>
       <title>Same 720 × 576 frames, three display shapes: test your video preview</title>
       <link>https://kit.chcbz.net/tools/mp4-pasp-display-aspect-preview/?via=kit-field-notes#sd-test-clips</link>
       <guid isPermaLink="false">kit:sd-pixel-ratio-controls</guid>

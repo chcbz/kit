@@ -226,7 +226,8 @@ globalThis.KitPack=[
     iiifTileSample,
     fields:[field('info','Saved Image API 3 info.json (optional)',''),field('width','Full image width (source px)','2500'),field('height','Full image height (source px)','1600'),
       field('tw','Declared tile width','512'),field('th','Optional declared tile height (defaults to width)',''),
-      field('scale','Declared scaleFactor','2'),field('column','Tile column (zero-based)','2'),field('row','Tile row (zero-based)','1')],
+      field('scale','Declared scaleFactor','2'),field('column','Tile column (zero-based)','2'),field('row','Tile row (zero-based)','1'),
+      field('observedWidth','Observed tile width in pixels (optional pair)',''),field('observedHeight','Observed tile height in pixels (optional pair)','')],
     run(v){
       const scale=dim(v.scale,'Scale factor'),col=int(v.column,'Column'),row=int(v.row,'Row');
       const body=String(v.info??'').trim();
@@ -236,7 +237,14 @@ globalThis.KitPack=[
       const sw=tw*scale,sh=th*scale,x=sw*col,y=sh*row;
       need(x<w&&y<h,'Tile is outside the grid ('+divUp(w,sw)+' columns × '+divUp(h,sh)+' rows).');
       const cw=min(sw,w-x),ch=min(sh,h-y);
-      return 'Source region x,y,w,h: '+[x,y,cw,ch].join(',')+'\nTile output at the scale factor: '+divUp(cw,scale)+' × '+divUp(ch,scale)+' px.'+
+      const outW=divUp(cw,scale),outH=divUp(ch,scale);
+      const ow=optional(v.observedWidth,dim,'Observed width'),oh=optional(v.observedHeight,dim,'Observed height');
+      need((ow===null)===(oh===null),'Enter both observed pixel dimensions or leave both blank.');
+      const delta=n=>n>0n?'+'+n:String(n);
+      const comparison=ow===null?'':'\nObserved: '+ow+' × '+oh+' px. '+(ow===outW&&oh===outH?
+        'Dimensions match. Content and alignment not checked.':
+        'Observed minus expected: width '+delta(ow-outW)+' px, height '+delta(oh-outH)+' px.');
+      return 'Source region x,y,w,h: '+[x,y,cw,ch].join(',')+'\nTile output at the scale factor: '+outW+' × '+outH+' px.'+comparison+
         (captured?'\nSelected tile group (1-based): '+captured.group+' ('+tw+' × '+th+' declared tile px).':'');
     },
     expected:'Source region x,y,w,h: 2048,1024,452,576\nTile output at the scale factor: 226 × 288 px.'}

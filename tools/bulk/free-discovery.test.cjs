@@ -4392,3 +4392,14 @@ test('COPY CSV spreadsheet round trip compares classes, not values, under identi
   assert.throws(()=>run(id,{...pair,saved:'x,y'}),/Different column counts/);
   assert.throws(()=>run(id,{...pair,saved:'"oops'}),/Unclosed/);
 });
+
+test('compare decoded IIIF tile dimensions after clipping and rounding both axes',()=>{
+  const id='iiif-edge-tile-region-readback',pair={observedWidth:'226',observedHeight:'288'};
+  const sample=JSON.parse(tools.get(id).iiifTileSample);
+  assert.match(run(id,{...pair,info:JSON.stringify(sample)}),/Dimensions match\. Content and alignment not checked/);
+  sample.width=2501;
+  assert.match(run(id,{...pair,info:JSON.stringify(sample)}),/width -1 px, height 0 px/);
+  assert.match(run(id,{...pair,width:'2497',height:'1601'}),/width \+1 px, height -1 px/);
+  for(const v of [{observedWidth:'1'},{observedHeight:'1'}])assert.throws(()=>run(id,v),/both observed/);
+  for(const value of ['0','-1','2.5','1e3','1000000000'])assert.throws(()=>run(id,{...pair,observedWidth:value}),/Observed width/);
+});
