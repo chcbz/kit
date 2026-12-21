@@ -104,6 +104,15 @@ async function compareSmilRecording(entry,file,canceled){
     record(chooser.value,capture.value);
     showProgress();
   });
+  // Keep sample, batch and offline-lab navigation unchanged.
+  if(el('smil-boundary-help'))main.addEventListener('submit',event=>{
+    const panel=el('tool-result');
+    if(!event.isTrusted||event.target!==el('tool-form')||(event.submitter&&event.submitter!==run)||
+       run.disabled||panel.hidden||!el('tool-output').value)return;
+    panel.tabIndex=-1;
+    panel.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start'});
+  });
   function record(key,value){
     if(checked.has(key))return;
     const {positions,clips,checked:pairs,findings,unresolved,omittedEnds}=JSON.parse(value);
