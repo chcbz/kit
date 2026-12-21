@@ -865,7 +865,7 @@ if manifest.exists() and not args.directories_only:
   'https://kit.chcbz.net'+bound_bleed_guide:'2026-12-17',
   'https://kit.chcbz.net'+drawing_bookmark_guide:'2026-12-06',
   'https://kit.chcbz.net'+reorder_labels_guide:'2026-12-06',
-  'https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html':'2026-12-20',
+  'https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html':'2026-12-21',
   'https://kit.chcbz.net/collections/print/iiif-delivered-edge-tile-preview.html':'2026-12-12',
   'https://kit.chcbz.net/tools/tilejson-vector-layer-zoom-check/':'2026-12-14',
   'https://kit.chcbz.net/tools/tilejson-scheme-request-row-readback/':'2026-12-15',

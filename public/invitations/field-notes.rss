@@ -7,6 +7,14 @@
     <language>en</language>
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
+      <title>Identical raster samples, different footprints: a rotated crop test</title>
+      <link>https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#rotated-crop-files</link>
+      <guid isPermaLink="true">https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html#rotated-crop-files</guid>
+      <pubDate>Mon, 21 Dec 2026 04:28:59 GMT</pubDate>
+      <category>GIS</category>
+      <description>Compare two 40 by 10 GeoTIFFs with the same pixel array and origin. A 0.01 difference in one coefficient moves both bottom corners by 0.10 map units. Download the source, two outputs and three grid reports to repeat the test locally.</description>
+    </item>
+    <item>
       <title>Two BagIt tag manifests pass their listed checksums. Which one covers rights.xml?</title>
       <link>https://kit.chcbz.net/tools/bagit-custom-tag-coverage/</link>
       <guid isPermaLink="false">kit:bagit-rights-coverage</guid>

@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Map handoff: check antimeridian bounds, tile keys, and raster alignment · Kit</title>
-<meta name="description" content="Check WMTS tile matrix bounds, TileJSON zoom ranges, MapLibre layer declarations, and raster alignment with local worked examples.">
+<meta name="description" content="Check WMTS bounds, TileJSON zooms and MapLibre layers. Download a rotated GeoTIFF crop test to spot misaligned rasters even when pixel values match.">
 <link rel="canonical" href="https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Kit","item":"https://kit.chcbz.net/"},{"@type":"ListItem","position":2,"name":"Design and publishing tools","item":"https://kit.chcbz.net/collections/print/"},{"@type":"ListItem","position":3,"name":"Map delivery coordinate checks","item":"https://kit.chcbz.net/collections/print/map-delivery-coordinate-readback.html"}]}</script>
 <meta property="og:type" content="article">
@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/portal-assets/main.css">
 <style>main pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
-<script defer src="/portal-assets/tool-analytics-v1.js?v=map-guide1"></script>
+<script defer src="/portal-assets/tool-analytics-v1.js?v=map-guide2"></script>
 <main data-kit-id="map-delivery-guide">
   <nav aria-label="Breadcrumb"><a href="/">Kit</a> › <a href="/collections/print/">Design and publishing tools</a> › <span aria-current="page">Map delivery coordinate checks</span></nav>
   <p><a href="/invitations/">Browse more worked examples</a></p>
@@ -29,6 +29,7 @@
       <li><a href="#tilejson-request-y">Tile rows appear upside down</a></li>
       <li><a href="#half-pixel-handoff">A raster moved half a pixel (download test files)</a></li>
       <li><a href="#geotiff-source-priority">GDAL ignores a GeoTIFF world file</a></li>
+      <li><a href="#rotated-crop-files">Two cropped rasters match at the top but drift at the bottom</a></li>
       <li><a href="#point-to-pixel">A point lands in the wrong pixel</a></li>
     </ul>
   </nav>
@@ -152,6 +153,14 @@ gdalinfo -json -oo GEOREF_SOURCES=WORLDFILE image.tif</code></pre>
   <h2 id="crop-and-resize">The top-left corner agrees, but the far edge drifts after a resize</h2>
   <p><a href="/tools/gdal-srcwin-output-corner-check/#example">Try the 80 × 30 source window written at 40 × 10</a>. The output column vector is twice the source column vector; the row vector is three times its source counterpart. Not scaling the rotation terms, or rounding a coefficient before writing it, can leave one corner unchanged while moving another.</p>
   <p>In the fictional readback, the Y row coefficient is −29.99 rather than −30. Across ten output rows that becomes a 0.10 map-unit drift, above the 0.05 tolerance. Compare four edge corners only within the same CRS. A geometric match does not certify that the resampled pixels are correct.</p>
+  <h3 id="rotated-crop-files">Can two identical pixel arrays land in different places?</h3>
+  <p>Yes. <a href="rotated-crop.zip" download>Download three GeoTIFFs and their grid reports (23 KB ZIP)</a>. In this synthetic example the two output rasters contain identical pixel values. One has different georeferencing. No coordinate reference system is assigned.</p>
+  <ol>
+    <li>Extract the archive. Open <a href="/tools/gdal-srcwin-output-corner-check/">the crop comparison</a> and expand <strong>Load a local gdalinfo JSON report</strong>. Select <code>source.json</code> first, then <code>match.json</code> as the saved output.</li>
+    <li>Enter <code>10,4,80,30</code> as the source window and <code>0.05</code> as the tolerance. Run the check. All four corners agree.</li>
+    <li>Change only the saved output to <code>drift.json</code> and run again. The top edge still matches. Both bottom corners now differ by +0.10 in Y, twice the allowed error.</li>
+  </ol>
+  <p>Each JSON file contains only <code>size</code> and <code>geoTransform</code> read back from its TIFF. To verify independently, run <code>gdalinfo -json drift.tif</code> after extraction. Look for −29.99 in the last coefficient. <a href="https://github.com/chcbz/kit/blob/main/ops/check-rotated-crop.py">Rebuild and test the files with Rasterio</a> (1.4.3, GDAL 3.9.3).</p>
   <h2 id="point-to-pixel">Find the cell containing a map point on a rotated grid</h2>
   <p><a href="/tools/gdal-map-point-containing-pixel/#example">Invert a fictional GDAL transform</a>. The map point (128.5, 184.5) resolves to fractional column 2.25 and row 2. The containing pixel is column 2, row 2, with zero-based indexing. A coordinate just beyond the left edge floors to a negative column; the right and bottom outer edges are also outside. This is a pixel lookup, not a reprojection or elevation read.</p>
   <h2 id="integer-nodata">A NoData value can stop fitting after a format change</h2>
