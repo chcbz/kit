@@ -81,7 +81,7 @@
       const names=tool.sharedHeadings(data);
       if(names.length<2||names.length>200){
         status.textContent=names.length<2
-          ?'Fewer than two exact, unique headings are shared. Check the separator and headings in both exports.'
+          ?'Fewer than two exact, unique headings are shared. Check the separators. For renamed columns, enter the original and new headings below.'
           :'More than 200 headings are shared. Enter the two exact headings manually.';
         if(names.length<2)offer(data);
         return;

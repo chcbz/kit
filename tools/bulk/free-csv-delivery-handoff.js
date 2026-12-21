@@ -545,6 +545,8 @@ function locateField({data,where,column,delimiter}){
   return {row:all[i],record:i+1,field};
 }
 const identifierBefore='row_key,code,note\nalpha,0007,"sample\nline"\nbeta,000,zero\ngamma,0015,same';
+const renamedIds={before:'row_key,code\nA,0042\nB,42',after:'SKU,Reference\n42,B\n42,A',
+  key:'row_key',code:'code',afterKey:'Reference',afterCode:'SKU',delimiter:'comma',afterDelimiter:'same'};
 const identifierAfter='code,note,row_key\n0015,same,gamma\n0,zero,beta\n7,sample,alpha';
 const identifierCollisionBefore=identifierBefore.replace('beta,000,zero','beta,7,already unpadded');
 const identifierCollisionAfter=identifierAfter.replace('0,zero,beta','7,already unpadded,beta');
@@ -559,8 +561,8 @@ const notationAfter='row_key,code\nc,1234567890123450\nb,9.007199254740992E+15\n
 const wasmIdBefore='row_key,id\nA,001234\nB,123456789012345678';
 const wasmIdAfter='row_key,id\nB,123456789012345000\nA,1234';
 const identifierSampleField=(key,text)=>key==='before'
-  ?csvSampleMatch(text,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore,notationBefore,wasmIdBefore)
-  :key==='after'&&csvSampleMatch(text,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText,notationAfter,wasmIdAfter);
+  ?csvSampleMatch(text,renamedIds.before,identifierBefore,identifierCollisionBefore,dbtSeedBefore,pandasAppendBefore,notationBefore,wasmIdBefore)
+  :key==='after'&&csvSampleMatch(text,renamedIds.after,identifierAfter,identifierCollisionAfter,dbtSeedInferred,dbtSeedTyped,pandasAppendDefault,pandasAppendText,notationAfter,wasmIdAfter);
 function identifierChangeHint(original,saved){
   const wanted=unpadIdentifier(original);
   const match=/^\+?(\d+)(?:\.(\d+))?[eE]([+-]?)(\d+)$/.exec(saved);
@@ -587,15 +589,15 @@ const unpadIdentifier=value=>value.replace(/^0+(?=\d)/,'');
 function identifierAfterSeparator({delimiter,afterDelimiter='same'}){
   return dialect(afterDelimiter==='same'?delimiter:afterDelimiter);
 }
-function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false,afterSeparator,beforeSeparator){
+function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false,afterSeparator,beforeSeparator,afterNames){
   if(!String(key??'').trim()||!String(column??'').trim()||key===column||/[\r\n]/.test(key+column))throw Error('Choose two different, nonblank single-line headers.');
   const separator=beforeSeparator??dialect(delimiter),findings=[];
   const add=(issue,a,b)=>findings.push({issue,a,b,group:0});
-  function collect(text,side,sep){
+  function collect(text,side,sep,names=[key,column]){
     if(String(text??'').includes('\0'))throw Error(side+': use UTF-8 delimited text, not a workbook or binary file.');
     const rows=records(text,sep,true,false,0,preserveBreaks),h=rows.shift();
     if(!h||h.blankLine)throw Error(side+': the first record must be the header.');
-    const positions=[key,column].map(name=>h.cells.flatMap((value,i)=>value===name?[i]:[]));
+    const positions=names.map(name=>h.cells.flatMap((value,i)=>value===name?[i]:[]));
     if(positions.some(matches=>matches.length!==1))throw Error(side+': each selected header must occur exactly once.');
     const [[k],[c]]=positions,m=new Map();
     rows.forEach((row,i)=>{
@@ -611,7 +613,7 @@ function pairCsvExports({before,after,delimiter,key},column,preserveBreaks=false
     });
     return m;
   }
-  const old=collect(before,'Before',separator),next=collect(after,'After',afterSeparator??separator);
+  const old=collect(before,'Before',separator),next=collect(after,'After',afterSeparator??separator,afterNames);
   let paired=0;
   const ordered=[];
   for(const name of new Set([...old.keys(),...next.keys()])){
@@ -639,7 +641,10 @@ function sharedIdentifierHeadings(input){
   return [...left].filter(([name,n])=>n===1&&right.get(name)===1&&name.trim()&&!/[\r\n]/.test(name)).map(([name])=>name);
 }
 function identifierRoundtrip(input){
-  const {paired,ordered}=pairCsvExports(input,input.code,false,identifierAfterSeparator(input)),findings=[];
+  const names=[input.afterKey||input.key,input.afterCode||input.code];
+  if(names[0]===names[1]||names.some(name=>typeof name!=='string'||!name.trim()||/[\r\n]/.test(name)))
+    throw Error('Choose two different, nonblank single-line headers for the export.');
+  const {paired,ordered}=pairCsvExports(input,input.code,false,identifierAfterSeparator(input),undefined,names),findings=[];
   if(!ordered.length)throw Error('Neither CSV contains data records. Re-export the rows as well as the headers before comparing identifiers.');
   let unchanged=0;
   const byAfterIdentifier=new Map(),add=(issue,a,b,group=0)=>findings.push({issue,a,b,group});
@@ -2919,11 +2924,15 @@ globalThis.KitPack=[
    zhDesc:'用单独的稳定键核对 CSV 导出前后的编号，定位前导零丢失、科学计数法和长编号末位变化。导出双方源位置，不含实际编号。',
    evidence:[rfc+'#section-2','https://github.com/portolan-sdi/portolan-cli/issues/1184','https://github.com/storytold/gridcraft/issues/5065'],
    fields:[f('before','Original CSV text',identifierBefore,'area'),f('after','Re-exported CSV text',identifierAfter,'area'),
-     f('key','Exact heading of the separate stable key','row_key'),f('code','Exact heading of the digit identifier to check','code'),
-     f('delimiter','Original file separator','comma'),f('afterDelimiter','Re-exported file separator','same')],
+     f('key','Original stable key heading','row_key'),f('code','Original digit identifier heading','code'),
+     f('delimiter','Original file separator','comma'),f('afterDelimiter','Re-exported file separator','same'),
+     f('afterKey','New stable key heading (blank if unchanged)',''),
+     f('afterCode','New identifier heading (blank if unchanged)','')],
+   resetDependentFields:{before:['afterKey','afterCode'],after:['afterKey','afterCode'],key:['afterKey'],code:['afterCode']},
+   resetDependentMessage:'Renamed column settings cleared for the changed input. Check the export headings before running.',
    validateCsvFile(_key,text){if(text.length>140000||text.includes('\0'))throw Error('Use UTF-8 text of at most 140,000 characters.');},
    collisionFixtures:[identifierCollisionBefore,identifierCollisionAfter],
-   quickDemos:{scientificIdentifiers:{before:notationBefore,after:notationAfter,key:'row_key',code:'code',delimiter:'comma'},dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},
+   quickDemos:{renamedIds,scientificIdentifiers:{before:notationBefore,after:notationAfter,key:'row_key',code:'code',delimiter:'comma'},dbtSeedInferred:{before:dbtSeedBefore,after:dbtSeedInferred,key:'row_key',code:'code',delimiter:'comma'},
      dbtSeedTyped:{before:dbtSeedBefore,after:dbtSeedTyped,key:'row_key',code:'code',delimiter:'comma'},
      pandasAppendDefault:{before:pandasAppendBefore,after:pandasAppendDefault,key:'key',code:'code',delimiter:'tab'},
      pandasAppendText:{before:pandasAppendBefore,after:pandasAppendText,key:'key',code:'code',delimiter:'tab'}},

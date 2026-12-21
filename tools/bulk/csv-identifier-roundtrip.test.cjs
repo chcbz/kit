@@ -92,3 +92,20 @@ test('all nine explicit separator pairs use the same parsing for suggestions, ma
   }
   for(const method of ['sharedHeadings','run','reviewCsv'])assert.throws(()=>t[method]({...d,afterDelimiter:'auto'}),/Choose comma/);
 });
+
+test('explicit renamed columns allow reordered TSV rows, not a positional join',()=>{
+ const input={...d,before:'row_key,code\nhidden,0042\nother,42',after:'SKU\tReference\n42\tother\n42\thidden',
+   afterDelimiter:'tab',afterKey:'Reference',afterCode:'SKU'};
+ assert.match(t.run(input),/Exact unique key pairs: 2; unchanged digit identifiers: 1/);
+ assert.match(t.run(input),/Leading zeros removed · before record 2 .*after record 3/);
+ assert.match(t.run(input),/New shared-identifier groups among matched rows: 1/);
+ assert.doesNotMatch(t.reviewCsv(input)+t.run(input),/SKU|hidden|0042|Reference/);
+ assert.throws(()=>t.run({...input,afterKey:'SKU'}),/different/);
+ assert.throws(()=>t.run({...input,afterKey:'REFERENCE'}),/exactly once/);
+ assert.throws(()=>t.run({...input,afterCode:'  '}),/nonblank/);
+ assert.throws(()=>t.run({...input,after:'SKU\tReference\tSKU\n42\tother\t13'}),/exactly once/);
+ const single={...input,afterKey:'',after:input.after.replace('Reference','row_key')};
+ assert.match(t.run(single),/Exact unique key pairs: 2/);
+ assert.match(t.run({...single,after:single.after.replace('other','hidden')}),/Exact unique key pairs: 0/);
+ assert.ok(t.isFictionalRun(t.quickDemos.renamedIds));
+});
