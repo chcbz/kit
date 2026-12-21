@@ -6,6 +6,44 @@
   const run = main.querySelector('#tool-run');
   const report = main.querySelector('#tool-result');
   const output = main.querySelector('#tool-output');
+  const folder=main.querySelector('#zip-local-folder');
+  if(folder && 'webkitdirectory' in folder){
+    const target=main.querySelector('#f-target');
+    const notice=main.querySelector('#zip-folder-status');
+    folder.closest('[hidden]').hidden=false;
+    folder.disabled=false;
+    // Use only relative paths. Never read file bodies or retain File references.
+    folder.addEventListener('change',()=>{
+      const files=folder.files;
+      if(!files.length)return;
+      try{
+        if(run.disabled)throw Error('Wait for the ZIP to finish loading.');
+        if(files.length>2000)throw Error('Choose a folder with at most 2,000 files.');
+        let root, length=0;
+        const paths=[];
+        for(const file of files){
+          const raw=file.webkitRelativePath;
+          if(!raw||/[\x00-\x1f\x7f]/.test(raw))throw Error('Cannot represent these paths one per line.');
+          const [first,...parts]=raw.split('/');
+          if(!first||!parts.length||parts.some(x=>!x||x==='.'||x==='..')||(root && root!==first))
+            throw Error('Select a single folder with relative file paths.');
+          root=first;
+          const path=parts.join('/');
+          length+=path.length+(paths.length?1:0);
+          if(length>140000)throw Error('Destination paths exceed 140,000 characters.');
+          paths.push(path);
+        }
+        target.value=paths.sort().join('\n');
+        target.dispatchEvent(new Event('input',{bubbles:true}));
+        notice.textContent='Loaded '+paths.length+' destination file path(s), sorted by name. Review the list and select Run.';
+      }catch(error){
+        notice.textContent=error.message+' Folder not loaded. Previous destination kept.';
+      }finally{folder.value='';}
+    });
+    form.addEventListener('input',()=>{notice.textContent='';});
+    form.addEventListener('change',event=>{if(event.target!==folder)notice.textContent='';});
+    main.querySelector('#tool-example').addEventListener('click',()=>{notice.textContent='';});
+  }
   report.setAttribute('aria-label','ZIP filename findings');
   // Reveal only the coordinates the reader explicitly opens. No names
   // enter report text, option labels, URLs, storage, or analytics events.

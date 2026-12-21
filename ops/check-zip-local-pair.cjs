@@ -87,5 +87,35 @@ try{
  await enter('entries','ok.csv');await run();assert(await pair.isHidden());
  assert.equal(await type.locator('option').count(),0);
  console.log('passed: mixed types, filtered paging, jump, complete CSV, reset');
+ const dir=fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'zip-local-'));
+ try{
+  fs.mkdirSync(dir+'/orders');
+  fs.writeFileSync(dir+'/orders/Day.csv','secret bytes');
+  fs.writeFileSync(dir+'/one.txt','');
+  await enter('entries','orders/day.csv');
+  await enter('target','');
+  const folder=p.locator('#zip-local-folder');
+  await folder.setInputFiles(dir);
+  await p.waitForFunction(()=>document.querySelector('#f-target').value.includes('Day.csv'));
+  assert.equal(await p.inputValue('#f-target'),'one.txt\norders/Day.csv');
+  assert.equal(await folder.evaluate(el=>el.files.length),0);
+  await run();
+  const result=await p.inputValue('#tool-output');
+  assert.match(result,/differently spelled file/);
+  assert.doesNotMatch(result,/Day.csv|one.txt|secret bytes|zip-local-/);
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),320);
+  for(const paths of [['root/a\nb'],['one/a','two/b'],Array(2001).fill('root/a'),['root/'+'a'.repeat(140001)]]){
+    await folder.evaluate((el,paths)=>{
+      Object.defineProperty(el,'files',{configurable:true,value:paths.map(webkitRelativePath=>({webkitRelativePath}))});
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+      delete el.files;
+    },paths);
+    assert.match(await p.textContent('#zip-folder-status'),/Previous destination kept/);
+    assert.equal(await p.inputValue('#f-target'),'one.txt\norders/Day.csv');
+  }
+  await enter('target','');
+  assert.equal(await p.textContent('#zip-folder-status'),'');
+  console.log('passed: real destination directory, path-only report, size limits, invalid input, reset');
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

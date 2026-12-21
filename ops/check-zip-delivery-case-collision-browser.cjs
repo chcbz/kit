@@ -24,7 +24,7 @@ const slug='zip-delivery-case-collision-review',url=host+'/tools/'+slug+'/';
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_HTML,contentType:'text/html'});
       if(process.env.KIT_ZIP_STAGED_ASSET&&u.origin===host&&/^\/portal-assets\/kit-free-zip-handoff-[a-f0-9]+\.js$/.test(u.pathname))
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_ASSET,contentType:'application/javascript'});
-      if(process.env.KIT_ZIP_STAGED_FOCUS&&u.href===url+'zip-delivery-result-focus-v4.js')
+      if(process.env.KIT_ZIP_STAGED_FOCUS&&u.href===url+'zip-delivery-result-focus-v5.js')
         return route.fulfill({path:process.env.KIT_ZIP_STAGED_FOCUS,contentType:'application/javascript'});
       if(!stage&&((u.origin===host&&!u.pathname.startsWith('/api/'))||u.origin===relay))return route.continue();
       if(u.origin==='https://www.googletagmanager.com'&&u.pathname==='/gtag/js')return route.fulfill({contentType:'application/javascript',body:'/* intercepted */'});
