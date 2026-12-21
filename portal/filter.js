@@ -367,6 +367,31 @@
     if(/\b(?:svcb|https records?)\b|https\s*记录/.test(q)&&/\bmandatory\b|必需(?:键|参数)/.test(q))
      return 'tools/dns-svcb-mandatory-key-membership';
    }
+   // Interpret a short handoff symptom, not arbitrary file paths or URL parameters.
+   if(!/\b(?:create|generate|calculate|rehash|crack|verify hashes)\b|生成|计算哈希|验证哈希/.test(q)){
+    if(/^(?:bagit )?tagmanifest sha256 txt$/.test(q)||/^(?:bagit )?标签清单(?:缺少文件|漏列文件)$/.test(q))
+     return 'tools/bagit-custom-tag-coverage';
+    if(/^(?:bagit )?manifest sha(?:256|512) txt$/.test(q)||
+       (/\bbagit\b/.test(q)&&!/\b(?:tagmanifest|tag manifest)\b|标签/.test(q)&&
+        /\b(?:percent escape|encoded space|space in (?:a )?file ?name)\b|文件名空格|百分号转义/.test(q)))
+     return 'tools/bagit-payload-manifest-inventory-review';
+   }
+   if(/\b(?:zip|unzipping|unzip)\b|解压/.test(q)&&
+      /\b(?:overwrite|overwrites|overwriting|clash|conflicts?)\b|同名文件|覆盖已有|覆盖现有/.test(q)&&
+      /\b(?:existing|destination|folder|directory)\b|同名文件|已有|现有/.test(q)&&
+      !/\b(?:recover|restore|password|encrypt|command|powershell|script)\b|恢复|密码|命令|脚本/.test(q))
+    return 'tools/zip-delivery-case-collision-review';
+   if(/\b(?:glb|gltf)\b/.test(q)&&/\b(?:re export(?:ing|ed)?|reexport(?:ing|ed)?|new export)\b|重新导出|再次导出/.test(q)&&
+      /\b(?:stopped opening|won t open|cannot open|failed to load|decoder|extensions?)\b|打不开|加载失败|扩展/.test(q)&&
+      !/\b(?:texture|textures|missing files?|external|sidecar)\b|贴图|纹理|外部文件/.test(q))
+    return 'tools/gltf-required-extension-receiver-check';
+   if(/\b(?:podcasts?|itunes)\b|播客/.test(q)&&/\bguids?\b/.test(q)&&
+      /\b(?:migration|old feed|changed|compare)\b|迁移|变更|对比/.test(q))
+    return 'tools/podcast-feed-guid-continuity';
+   if(/\b(?:podcasts?|itunes)\b|播客/.test(q)&&/\b(?:301|redirects?|new feed url|migration)\b|跳转|迁移|重定向/.test(q)&&
+      /\b(?:old (?:domain|host|feed)|relative location|wrong host|new feed url)\b|旧域名|原域名|相对地址/.test(q)&&
+      !/\b(?:guids?|enclosures?|transcripts?|opml)\b|音频文件|逐字稿/.test(q))
+    return 'tools/podcast-feed-move-301-check';
    // Route handoff questions by their specific task, not the format alone.
    if(/\bbagit\b/.test(q)&&!/\b(?:generate|create|rehash|calculate hashes)\b|生成|计算哈希/.test(q)){
     if(/\b(?:tagmanifest|tag manifest|tag files?)\b|标签(?:文件|清单)/.test(q))

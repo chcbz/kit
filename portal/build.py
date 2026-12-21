@@ -160,6 +160,8 @@ handoff_examples={
 def collection_path(lang,group):
  return ('/zh' if lang=='zh' else '')+f'/collections/{collections[group][0]}/'
 paths=(
+ ('epub-voice-path', 'Find gaps in EPUB read-aloud audio', '查找 EPUB 朗读音频间隙', 'tools/epub-smil-audio-clip-continuity-review', 'Check the declared total duration separately', '另查声明的有声书总时长', 'tools/epub-overlay-duration-total-tieout'),
+ ('zip-folder-path', 'Check ZIP names against a folder', '解压前对比 ZIP 与目标文件夹', 'tools/zip-delivery-case-collision-review', 'Names look garbled? Inspect the UTF-8 flag', '文件名乱码？检查 UTF-8 标记', 'tools/zip-filename-utf8-flag-review'),
  ('migration-path','Compare two redirect exports','对比两份跳转表','redirect-desk/compare',
   'Then group conflicts for merchant approval','再把冲突整理成商家签核表','redirect-desk/signoff'),
  ('print-path','Check which print sizes fit','检查图片适用的印刷尺寸','print-size-check',
