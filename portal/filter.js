@@ -220,6 +220,27 @@
  const subtitleConversion=q=>/\b(?:srt|vtt|webvtt)\b/.test(q)&&/\b(?:ttml2?|dfxp)\b/.test(q);
  // A symptom should select both the checker and its matching worked example.
  const handoffExamples=[
+  ['gdal-srcwin-output-corner-check','rotated-crop-files',
+   'Compare a shifted crop with a reference GeoTIFF','对照 GeoTIFF 样例检查裁剪偏移（英文）',
+   q=>/\b(?:gdalinfo|gdal|geotiff)\b/.test(q)&&/\b(?:crop|cropped|srcwin)\b|裁剪/.test(q)&&
+    /\b(?:corners?|shift(?:ed)?|offset|misaligned)\b|偏移|边角|角点/.test(q),
+   '/collections/print/map-delivery-coordinate-readback.html'],
+  ['gdal-map-point-containing-pixel','point-to-pixel',
+   'Find the cell containing a point on a rotated grid','在旋转栅格中定位地图坐标所在的像元（英文）',
+   q=>!/\b(?:reproject|srcwin|nodata|crop|pixel to)\b|重投影|裁剪/.test(q)&&(
+    (/\b(?:gdalinfo|gdal|geotiff)\b/.test(q)&&/\b(?:coordinates?|point|xy)\b/.test(q)&&/\b(?:pixels?|cell|row)\b/.test(q))||
+    /(?:地图坐标|地理坐标|坐标点).*(?:像元|栅格行列|像素)/.test(q)),
+   '/collections/print/map-delivery-coordinate-readback.html'],
+  ['apng-frame-canvas-containment','verified-example',
+   'See when a frame crosses the canvas by one pixel','查看动画帧超出画布一个像素的例子（英文）',
+   q=>/\b(?:apng|animated png)\b/.test(q)&&/\b(?:frames?|fctl)\b|帧/.test(q)&&
+    /\b(?:outside|overflow|beyond|off canvas|canvas edge)\b|超出画布|越界/.test(q)],
+  ['png-filtered-scanline-byte-reconstruction','verified-example',
+   'Trace the bytes restored by the PNG Sub filter','逐字节查看 PNG Sub 滤波还原过程（英文）',
+   q=>/\bpng\b/.test(q)&&/\b(?:sub filter|filter sub|unfilter|reverse filter)\b|反向滤波|滤波还原/.test(q)],
+  ['xsd-xsi-nil-nillable-review','verified-example',
+   'Compare xsi:nil="false" with an omitted attribute','对照 xsi:nil="false" 与省略属性的差异（英文）',
+   q=>/\bxsi nil\b/.test(q)&&/\b(?:false|nillable|absent|omitted)\b|省略|缺失/.test(q)],
   ['geopackage-binary-header-wkb-offset','gpkg-prefix',
    'Read a GeoPackage type without exporting the envelope','用 SQLite 读取 GeoPackage 几何类型，不导出包围盒（英文）',
    q=>/\b(?:gpkg|geopackage)\b/.test(q)&&!/\b(?:convert|reproject|tiles?|spatial index)\b|转换|瓦片|投影/.test(q)&&
