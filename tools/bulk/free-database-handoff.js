@@ -122,6 +122,7 @@ function copyEndMarker({data}){
   ].join('\n');
 }
 const slashDefault={record:'\\D,"\\D",\\\\D,,\\N',fallback:'\\D',marker:'\\N',defaults:'yes,no,no,no,no'};
+const quoteAll={record:'__DEFAULT__,"__DEFAULT__",',saved:'"__DEFAULT__","__DEFAULT__",""',fallback:'__DEFAULT__',marker:'',defaults:'yes,no,no'};
 const slashBlocked={...slashDefault,record:'\\D,\\D,\\\\D,,\\N'};
 function copyCsvRecord(record){
   const s=String(record??'');
@@ -358,11 +359,12 @@ globalThis.KitPack=[
    fields:[f('record','One complete CSV data record (no header, comma and standard double quotes)','__DEFAULT__,"__DEFAULT__",,__DEFAULT__','area'),
      f('fallback','Configured DEFAULT marker (for example, \\D; enter the value, not SQL)','__DEFAULT__'),
      f('marker','Configured NULL marker (blank is the CSV default)',''),
-     f('defaults','Do COPY target columns have defaults? (yes or no for each, in COPY order)','yes,no,no,no')],
+     f('defaults','Do COPY target columns have defaults? (yes or no for each, in COPY order)','yes,no,no,no'),
+     f('saved','Optional: same record after export (same COPY column order)','','area')],
    offlineInvalid:{key:'defaults',value:'yes,no'},
-   quickDemos:{slashDefault,slashBlocked},
-   isFictionalRun:input=>[slashDefault,slashBlocked].some(demo=>Object.keys(demo).every(k=>demo[k]===input[k])),
-   run({record,fallback,marker,defaults}){
+   quickDemos:{slashDefault,slashBlocked,quoteAll},
+   isFictionalRun:input=>[slashDefault,slashBlocked,quoteAll].some(demo=>Object.keys(demo).every(k=>demo[k]===input[k])),
+   run({record,fallback,marker,defaults,saved}){
      const nullValue=copyNullMarker(marker);
      if(typeof fallback!=='string'||fallback.length<1||fallback.length>100||/[^\x21-\x7e]|[,"]/.test(fallback))
        throw Error('Use 1–100 visible ASCII characters for DEFAULT, excluding spaces, commas and double quotes.');
@@ -374,11 +376,20 @@ globalThis.KitPack=[
      const hasDefault=target.split(',').map(s=>s.trim()==='yes');
      if(cols.length!==hasDefault.length||cols.length>300)
        throw Error('Enter one default status per CSV field, up to 300 columns.');
-     return cols.map(({value,quoted},i)=>{
-       const kind=value===fallback?(quoted?'literal DEFAULT marker (quoted)':hasDefault[i]?'use column default':'DEFAULT requested but target has no default'):
+     const classify=({value,quoted},i)=>value===fallback?(quoted?'literal DEFAULT marker (quoted)':hasDefault[i]?'use column default':'DEFAULT requested but target has no default'):
          !quoted&&value===nullValue?'SQL NULL':'regular input value';
-       return 'Column '+(i+1)+': '+kind+'.';
-     }).join('\n');
+     const original=cols.map(classify);
+     const detail=row=>row.map((kind,i)=>'Column '+(i+1)+': '+kind+'.').join('\n');
+     if(!saved)return detail(original);
+     const after=copyCsvRecord(saved);
+     if(after.length!==cols.length)throw Error('Different column counts. Use the same COPY column order for both records.');
+     const revised=after.map(classify),changes=[];
+     revised.forEach((kind,i)=>{
+       if(kind!==original[i])changes.push('Column '+(i+1)+': '+original[i]+' -> '+kind+'.');
+     });
+     return ['After export: '+changes.length+' marker classification change(s).',...changes,
+       'Same COPY options. Regular input values are not compared. No type checks.',
+       '', 'Original record:',detail(original),'', 'Exported record:',detail(revised)].join('\n');
    },expected:'Column 1: use column default.\nColumn 2: literal DEFAULT marker (quoted).\nColumn 3: SQL NULL.\nColumn 4: DEFAULT requested but target has no default.'},
   {id:'postgres-copy-writer-column-order-review',title:'PostgreSQL COPY writer-to-target order check',zh:'PostgreSQL COPY 写出与目标列顺序核对',
    desc:'Compare the intended target names in CSV writer order with an explicit COPY column list. Find silent field swaps in headerless imports. Positions only; no rows, table lookup, SQL execution or implicit-column inference.',

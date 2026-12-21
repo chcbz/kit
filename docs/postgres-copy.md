@@ -45,6 +45,38 @@ psql -X -v ON_ERROR_STOP=1 -f docs/copy-backslash.sql
 
 Expect five `t` values and a rollback. The script sets `standard_conforming_strings` locally for the SQL literals; that setting does not rewrite the CSV row. We verified the five comparisons and the missing-default error with PostgreSQL 17.5 and 18.3 in PGlite using its file adapter, not the inline psql client.
 
+## Can quoting all CSV fields silently replace a column default?
+
+Yes. [Compare both records in Kit](https://kit.chcbz.net/tools/postgres-copy-csv-default-marker-review/#copy-quote-all). With text columns and the default CSV NULL marker, both records in [the SQL fixture](copy-quote-all.sql) import without error. Only the quoting changed.
+
+| Record | Status | Label | Comment |
+| --- | --- | --- | --- |
+| Original | pending | `__DEFAULT__` (literal) | SQL NULL |
+| Rewritten | `__DEFAULT__` (literal) | `__DEFAULT__` (literal) | Empty string |
+
+Reproduce the rewrite with Python's standard library:
+
+~~~python
+import csv
+import io
+
+source = '__DEFAULT__,"__DEFAULT__",'
+row = next(csv.reader([source]))
+out = io.StringIO(newline="")
+csv.writer(out, quoting=csv.QUOTE_ALL).writerow(row)
+print(out.getvalue().rstrip("\r\n"))  # "__DEFAULT__","__DEFAULT__",""
+~~~
+
+The two marker strings are identical after reading. The reader did not retain the original quoting. Minimal quoting is not a general fix either: removing the second marker's quotes requests a default the second column does not have. Preserve the original record or rebuild it from the intended column semantics.
+
+Run this in a disposable PostgreSQL 18 session from the repository root:
+
+~~~sh
+psql -X -v ON_ERROR_STOP=1 -f docs/copy-quote-all.sql
+~~~
+
+Expect the last two columns to read t, f and then f, t. The table rolls back. The browser compares marker classifications, not default expressions or ordinary text edits. See [PostgreSQL COPY CSV](https://www.postgresql.org/docs/18/sql-copy.html#SQL-COPY-CSV-FORMAT).
+
 ## Why did quoted NA become NULL?
 
 Use the [NULL checker](https://kit.chcbz.net/tools/postgres-copy-csv-null-review/#input-heading) for this separate import. Set the NULL marker to `NA` and paste `NA,"NA",ordinary`. The [FORCE fixture](../public/collections/commerce/postgres-copy-force-null-fixture.sql) declares the quoted column first but puts it **second** in the COPY list. PostgreSQL takes column names; the checker takes positions in that list.
