@@ -1,6 +1,8 @@
 # Check two IFC GlobalId inventories before delivery
 
-Use Node.js 22 or newer in the extracted folder or a Kit checkout. No packages or connection needed. This compares selected element **CSVs**, not IFC files, geometry or the entire authoring model.
+**Without Node.js:** download the [offline exercise](https://kit.chcbz.net/collections/print/ifc-inventory-lab.zip), extract the entire ZIP and open its top-level `index.html` in a browser. Select **Try five fictional findings**, or choose both revision CSVs and compare. Save the findings before clearing the inputs. The sample files are under `public/collections/print/`.
+
+**Command line:** use Node.js 22 or newer in the extracted folder or a Kit checkout. No packages or connection needed. This compares selected element **CSVs**, not IFC files, geometry or the entire authoring model.
 
 ## Reproduce the five findings
 

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>IFC GlobalId inventory comparison · Kit offline</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:52rem;margin:auto;padding:clamp(1rem,4vw,2rem);font:1rem/1.5 system-ui,sans-serif;color:#183345;background:#f3f6f5}
+h1,h2{line-height:1.2;margin:.45em 0}h1{font-size:clamp(1.6rem,5vw,2.3rem)}h2{font-size:1.18rem}
+header,footer{color:#275b60}header{font-weight:700;letter-spacing:.1em}
+section{background:white;padding:1rem;border:1px solid #c7d3d6;border-radius:.75rem;margin:1rem 0}
+label,summary{display:block;font-weight:600}input{display:block;max-width:100%;margin:.4rem 0 1rem;font-size:1rem}
+button{padding:.7rem .9rem;font:inherit;color:#174549;background:white;border:1px solid #236260;border-radius:.5rem;margin:.2rem .25rem .2rem 0;cursor:pointer}
+#compare{background:#145955;color:white}button:disabled{opacity:.55;cursor:default}
+pre,code{white-space:pre-wrap;overflow-wrap:anywhere}
+pre{font:inherit}a{color:#12596a}summary{cursor:pointer;text-decoration:underline}
+</style>
+<script defer src="tools/bulk/free-csv-delivery-handoff.js"></script>
+<script defer src="compare.js"></script>
+</head><body>
+<header>KIT · OFFLINE / BIM</header>
+<main>
+<h1>Compare IFC GlobalIds across revisions</h1>
+<p>Did an unchanged element get a new ID? Compare two CSV inventories by an independent authoring key. This does not open IFC models or compare geometry.</p>
+<section>
+<h2>Choose your two exports</h2>
+<label for="before">Before revision</label><input id="before" type="file" accept=".csv,text/csv">
+<label for="after">After revision</label><input id="after" type="file" accept=".csv,text/csv">
+<button id="compare" disabled>Compare files</button>
+<button id="example" disabled>Try five fictional findings</button>
+<button id="clear" disabled>Clear</button>
+<p id="status" role="status">Extract the full ZIP and open index.html with JavaScript enabled.</p>
+<details><summary>Prepare the CSVs</summary>
+<p>Start with the <a download href="public/collections/print/ifc-id-inventory-template.csv">inventory template</a>. Keep the four header names, case and leading zeros. Use UTF-8 and commas. Each file may have up to 5,000 records including its header and 140,000 UTF-16 code units after removing a leading BOM.</p>
+<p>Use an independently verified key from the authoring register, not a GlobalId or STEP number. Mark a row <code>unchanged</code> only if confirmed; otherwise use <code>unconfirmed</code>. Export the same scope both times. Missing rows do not prove deletion.</p></details>
+</section>
+<section id="result" hidden tabindex="-1" aria-labelledby="heading">
+<h2 id="heading">Review positions</h2>
+<pre id="report"></pre>
+<p>Count data rows from 1 after the header. Keep the original order. The CSV includes all findings but no keys or GlobalIds. Keep it private.</p>
+<button id="download">Download findings CSV</button>
+<a download href="public/collections/print/ifc-id-review-template.csv">Blank review sheet</a>
+</section>
+</main><footer>Local files only · No upload, storage or tracking. Keep all extracted files together.</footer>
+</body></html>
