@@ -121,6 +121,8 @@ function moveURL(value,base){
 }
 const feedDestination=feedMoveTarget+'?show=weekly';
 const feedMoveCases={
+  oldHost:{...feedMoveDemo,head:'HTTP/2 301\nLocation: /show.xml'},
+  newHost:{...feedMoveDemo,head:'HTTP/2 301\nLocation: '+feedMoveTarget},
   queryLost:{...feedMoveDemo,expected:feedDestination,head:'HTTP/2 301\nLocation: '+feedMoveTarget,tag:feedDestination},
   samePreview:{...feedMoveDemo,tag:'https://new.example/show-preview.xml'},
   queryKept:{...feedMoveDemo,expected:feedDestination,head:'HTTP/2 301\nLocation: '+feedDestination,tag:feedDestination}
@@ -154,6 +156,8 @@ function feedMoveReport({old,expected,head,tag}){
     !marker?'New feed tag: missing or not supplied.':marker==='!multiple'?'New feed tag: repeated or not plain text.':
       !tagged?'New feed tag: not an absolute HTTP(S) URL.':tagged===target?'New feed tag: matches the intended new feed.':'New feed tag: does not match the intended new feed.'
   ];
+  if(location&&!/^(?:https?:)?\/\//i.test(header.trim())&&new URL(start).host!==new URL(target).host)
+    summary.push('Relative Location keeps the old host. Check the redirect rule for an absolute URL on the intended host.');
   if(location&&location===tagged&&location!==target)
     summary.push('Both sources agree with each other, but not with the intended feed. Check the migration settings and intended URL.');
   for(const [label,value] of [['Location',location],['New feed tag',tagged]]){
