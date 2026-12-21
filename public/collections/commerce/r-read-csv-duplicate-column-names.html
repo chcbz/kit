@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <script defer src="/portal-assets/tool-analytics-v1.js?v=commerce-guides1"></script>
 <title>Why R read.csv renames duplicate column names · Kit</title>
-  <meta name="description" content="Reproduce why base R turns a duplicate Amount header into Amount.2 when Amount.1 already exists. Compare readr name repair and copy just the headings for review.">
+  <meta name="description" content="Why does read.csv add .2 to a column name? Run two base R examples, compare readr, and find changed positions even when your original CSV headers were unique.">
   <!-- Kit guide share -->
 <meta property="og:image" content="https://kit.chcbz.net/portal-assets/guide-r-read-csv-duplicate-column-names-d9797b2e4619.png">
 <meta property="og:image:type" content="image/png">
@@ -29,7 +29,7 @@
     <article>
       <header>
         <h1>Why R read.csv renames duplicate column names</h1>
-        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time> · Updated <time datetime="2026-12-15">December 15, 2026</time></p>
+        <p>By Hugh Chen · <time datetime="2026-12-10">December 10, 2026</time> · Updated <time datetime="2026-12-21">December 21, 2026</time></p>
         <p>If a CSV contains <code>Amount,Amount,Amount.1</code>, base R can import those three columns as <code>Amount,Amount.2,Amount.1</code>. The suffix is not a column number. Both original amounts survive the import, but a lookup by name can still choose the wrong column for your report.</p>
         <p><a href="/tools/csv-import-header-collision-review/#r-name-repair">Compare all four example headers in your browser</a> without typing them. The checker compares fixed results; the R code below verifies the values.</p>
       </header>
@@ -60,6 +60,16 @@ stopifnot(
   identical(repaired[["Amount.2"]], 25L)
 )</code></pre>
         <p>The default <code>check.names = TRUE</code> asks R to make syntactically valid, unique names. In this fixture the original <code>Amount.1</code> already uses that suffix, so the other <code>Amount</code> gets <code>.2</code>. With <code>check.names = FALSE</code>, R preserves the duplicate names, but <code>literal[["Amount"]]</code> retrieves the first one, not both.</p>
+        <h3>Why did R add .2 when the original names were unique?</h3>
+        <p>Try three distinct headings. The first contains a space, but the second already has the dot R would put in its place. The third reserves the <code>.1</code> suffix. Which value would you get by asking for <code>Gross.amount</code>?</p>
+        <pre tabindex="0" aria-label="Distinct column names in base R"><code id="unique-source">x &lt;- read.csv(text = "Gross amount,Gross.amount,Gross.amount.1\n10,20,30\n")
+names(x)
+# "Gross.amount.2" "Gross.amount" "Gross.amount.1"
+x[["Gross.amount"]]
+# [1] 20</code></pre>
+        <p>It returns the <strong>second</strong> value, not 10. <a href="https://stat.ethz.ch/R-manual/R-devel/library/base/html/make.names.html">R’s make.names</a> gives the already valid spelling priority here. A duplicate check on the original header alone will miss this change.</p>
+        <p><a href="r-csv-header-positions.R" download>Download the base R position check</a> and run <code>Rscript r-csv-header-positions.R</code>. Only position 1 changed; neither header contains an exact duplicate. The fictional example was tested in R 4.6.0 using webR.</p>
+        <p>To check your own import, source the script in a fresh session and call <code>header_positions(before, after)</code> with two data frames in the same column order, one read without name repair and one from your normal import. The report shows positions and flags, not field names or values. Repeated flags mark later occurrences. Different widths stop the check; equal widths do not rule out a reorder.</p>
       </section>
       <section aria-labelledby="readr">
         <h2 id="readr">Why does readr rename both columns?</h2>
