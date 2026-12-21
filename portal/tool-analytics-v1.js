@@ -276,7 +276,9 @@
   };
   const mediaBookmarks = {'caption-preflight':'#caption-input-heading','srt-utf8':'#convert-title','srt-webvtt-export':'#webvtt-srt-file','webvtt-cue-time-order-review':'#tool-vtt-file'};
   const printOffer = id === 'print-collection-offer';
-  const entry = printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
+  const entry = id === 'gltf-required-extension-receiver-check' && location.search === '?ref=threejsresources' && !location.hash
+    ? 'threejsresources_link'
+    : printOffer && location.search === '?via=kit-print-results' && location.hash === '#scope'
     ? 'kit_print_results'
     : captionSample && location.search === '?via=kit-caption-results' && location.hash === '#checklist-pilot'
     ? 'kit_caption_results'

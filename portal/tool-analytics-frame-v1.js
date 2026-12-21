@@ -333,6 +333,7 @@
     const flacAudioFieldsEntry=id==='flac-streaminfo-md5-handoff-review'&&entry==='kit_flac_audio_fields';
     const ifcHandoffEntry=id==='ifc-revision-globalid-inventory-review'&&entry==='kit_ifc_handoff';
     const stacEntry=entry==='stac_index_origin'&&id==='geojson-antimeridian-bbox-readback';
+    const threeEntry=entry==='threejsresources_link'&&id==='gltf-required-extension-receiver-check';
     const khronosEntry=entry==='khronos_origin'&&id==='gltf-required-extension-receiver-check';
     const editorialEntry=((id==='redirect-check'||id==='redirect-desk-landing')&&entry==='ever_seo_origin')||
       (id==='json-patch-array-move-index-preview'&&entry==='jsonpatch_origin')||
@@ -345,7 +346,7 @@
       (id==='html-video-webvtt-guide'&&entry==='searchfeed_origin');
     const townEntry=entry==='tinytooltown_origin'&&id==='csv-duplicate-header-guide';
     const githubEntry=entry==='github_origin'&&githubLandings.includes(id);
-    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !editorialEntry && !townEntry && !stacEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
+    if (data.length === 4 && !captionSample && !printOffer && !githubEntry && !editorialEntry && !townEntry && !stacEntry && !threeEntry && !khronosEntry && !receiptEntry && !redirectEntry && !mapGuideEntry && !printGuideEntry && !txtLocatorEntry && !scormDirectoryEntry && !kitReadmeEntry && !timingGuideEntry && !webvttGuideEntry && !mediaDirectoryEntry && !checksumGuideEntry && !srtAlignmentGuideEntry && !tilejsonZoomEntry && !flacAudioFieldsEntry && !ifcHandoffEntry && (!entryIds.includes(id) ||
         (!entryLabels.includes(entry) && !(podcastEntries.includes(id) && entry === 'kit_podcast_guide') &&
          !(stripeEntries.includes(id) && entry === 'kit_stripe_guide') &&
          !(bankEntries.includes(id) && entry === 'kit_bank_guide') &&
@@ -371,7 +372,7 @@
       push('config', stream, { send_page_view:false, page_location:route, page_referrer:'',
         page_title:id, cookie_domain:'metrics.chcbz.net', cookie_prefix:'kit_tools',
         // Project the existing verified label into acquisition reports; never forward the referrer.
-        ...(githubEntry || townEntry || editorialEntry || stacEntry || khronosEntry ? {campaign_source:entry,campaign_medium:'referral',campaign_name:'kit_external'} : {}),
+        ...(githubEntry || townEntry || editorialEntry || stacEntry || threeEntry || khronosEntry ? {campaign_source:entry,campaign_medium:'referral',campaign_name:'kit_external'} : {}),
         allow_google_signals:false, allow_ad_personalization_signals:false });
       const script = document.createElement('script');
       script.async = true;

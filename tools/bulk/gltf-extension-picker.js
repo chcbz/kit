@@ -32,8 +32,18 @@
  }
  const before=el('export-before'),after=el('export-after'),result=el('export-diff'),clear=el('export-reset');
  if(!before||!after||!result||!clear)return;
- let revision=0;
+ const support=el('export-support'),coverage=el('export-support-result');
+ let revision=0,latest=null;
+ function updateSupport(){
+  coverage.textContent='';
+  if(!latest||!support.value.trim())return;
+  try{coverage.textContent=tool.run({manifest:latest,support:support.value});}
+  catch(error){coverage.textContent=error.message;}
+ }
+ support.addEventListener('input',updateSupport);
+
  async function compare(){
+  latest=null;updateSupport();
   const id=++revision,stale=()=>revision!==id;
   const files=[before.files[0],after.files[0]];
   if(!files.every(Boolean)){
@@ -46,7 +56,7 @@
    const doc=JSON.parse(await tool.readLocal(file,stale));
    const used=new Set(doc.extensionsUsed),required=new Set(doc.extensionsRequired);
    for(const name of required)if(!used.has(name))throw Error(name+' is required but missing from extensionsUsed.');
-   return {used,required};
+   return {used,required,manifest:JSON.stringify(doc)};
   }
   try{
    const old=await read(files[0]);
@@ -64,6 +74,7 @@
     'No longer required: '+list(removed),
     'Of those, still used: '+list(removed.filter(n=>next.used.has(n)))
    ].join('\n');
+   latest=next.manifest;updateSupport();
   }catch(error){if(!stale())result.textContent=label+': '+error.message;}
  }
  for(const picker of [before,after]){

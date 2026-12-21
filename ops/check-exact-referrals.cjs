@@ -55,3 +55,15 @@ for(const [id,suffix] of cases){
 }
 replay(...cases[2],'https://jsonpatch.com/'+secret,'jsonpatch_origin');
 console.log('Five GitHub entries and JSON Patch editorial distinction: 41 offline relay scenarios passed.');
+
+const gltf='gltf-required-extension-receiver-check',listing='?ref=threejsresources';
+replay(gltf,listing,'','threejsresources_link');
+replay(gltf,listing,github,'threejsresources_link');
+replay(gltf,'','',undefined);
+replay(gltf,listing,'',false,{doNotTrack:'1'});
+replay(gltf,listing,'',false,{globalPrivacyControl:true});
+replay(gltf,listing,'',false,{},true);
+for(const tail of ['&extra=private-example','&ref=threejsresources','#private-example','#example','-fake'])
+ replay(gltf,listing+tail,'',false);
+replay('bundle-build-capacity',listing,'',false);
+console.log('Three.js Resources: 12 exact-link and privacy checks passed.');
