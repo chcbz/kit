@@ -2291,8 +2291,9 @@ globalThis.KitPack=(()=>{
    evidence:['https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly','https://docs.kicad.org/9.0/en/pcbnew/pcbnew.html#component_placement_files','https://github.com/KiCad/kicad-source-mirror/blob/9.0.0/pcbnew/exporters/place_file_exporter.cpp','https://github.com/FindMyCat/hardware-files/issues/8','https://github.com/nikki-uwu/Meower/issues/7'],
    dnpReviewNote:'A DNP reference in the placement file may be intentional. Confirm the export setting and the assembler’s instructions for this build before changing either file.',
    fields:[['bom','KiCad BOM CSV or designators, intent TSV (comma lists with FIT or DNP)','designators\tintent\nR1,R2\tFIT\nC1\tDNP\nU1\tFIT','area'],
-    ['placement','JLCPCB CPL CSV, KiCad CSV or ASCII POS, or normalized designator TSV','designator\nR1\nR2\nC1\nTP1','area']],
-   holdFailedFileInputs:true,failedFileLabels:{bom:'BOM',placement:'placement'},
+    ['placement','JLCPCB CPL CSV, KiCad CSV or ASCII POS, or normalized designator TSV','designator\nR1\nR2\nC1\nTP1','area'],
+    ['second','Paste second placement CSV or POS (optional)','','area']],
+   holdFailedFileInputs:true,failedFileLabels:{bom:'BOM',placement:'placement',second:'second placement'},
    kicadBomFixture(){
     return ['"Refs","Value","Footprint","Qty","DNP"',...['R1','R2','C1','U1'].map(id=>
      '"'+id+'","Fictional, only","Demo_Footprint","1","'+(id==='C1'?'DNP':'')+'"')].join('\n')+'\n';
@@ -2311,7 +2312,7 @@ globalThis.KitPack=(()=>{
    },
    validateCsvFile(key,raw){
     if(key==='bom'){kicadBomRows(raw);return;}
-    if(key!=='placement')bail('Choose a BOM or placement CSV.');
+    if(key!=='placement'&&key!=='second')bail('Choose a BOM or placement CSV.');
     const {rows}=placementDesignators(raw,true);
     for(const {id,line} of rows)
      if(!/^[A-Za-z0-9][A-Za-z0-9_.+-]{0,63}$/.test(id))bail('Placement line '+line+': use explicit references, not ranges or wildcard patterns.');
@@ -2321,7 +2322,7 @@ globalThis.KitPack=(()=>{
     if(key==='placement')try{return JSON.stringify(placementDesignators(text).rows.map(r=>r.id).sort());}catch{}
     return text;
    },
-   clearExamplePeersWhen:(key,raw)=>['bom','placement'].includes(key)&&Boolean(raw.trim()),
+   clearExamplePeersWhen:(key,raw)=>['bom','placement','second'].includes(key)&&Boolean(raw.trim()),
    clearExamplePeersOnCsv:true,preserveEditedExamplePeers:true,preserveImportedExamplePeers:true,
    examplePeerFields:['bom','placement'],
    examplePeerNotice:'The other fictional input was cleared. Open the matching BOM or placement export before running the comparison.',
@@ -2335,7 +2336,7 @@ globalThis.KitPack=(()=>{
    reviewCsv(values){return pcbCsv(this.review(values));},
    detailExportSuffix:'positions',
    detailCsv(values){return this.review(values,true).positionCsv;},
-   review({bom,placement},positionsOnly=false){
+   review({bom,placement,second=''},positionsOnly=false){
     const validate=(id,label)=>{if(!/^[A-Za-z0-9][A-Za-z0-9_.+-]{0,63}$/.test(id))bail(label+': use explicit references, not ranges or wildcard patterns.');};
     const a=new Map(),b=new Map(),findings=[];
     const note=(id,code,detail)=>findings.push([id,code,detail]);
@@ -2353,7 +2354,11 @@ globalThis.KitPack=(()=>{
     }
     if(!a.size)bail('Provide at least one BOM designator.');
     const {format,rows:placementRows}=placementDesignators(placement);
-    for(const {id,line} of placementRows){
+    const extra=second?placementDesignators(second,true):null;
+    if(extra&&placementRows.length+extra.rows.length>2000)bail('Limit the combined placements to 2,000 records.');
+    for(const [prefix,rows] of extra?[['A:',placementRows],['B:',extra.rows]]:[['',placementRows]])
+    for(const {id,line:sourceLine} of rows){
+     const line=prefix?prefix+sourceLine:sourceLine;
      validate(id,'Placement line '+line);
      if(!b.has(id))b.set(id,[]);
      b.get(id).push(line);
@@ -2378,6 +2383,15 @@ globalThis.KitPack=(()=>{
      if(!a.has(id))note(id,'not_in_bom','in placement but not in BOM');
      if(lines.length>1)note(id,'repeated_placement','repeated placement reference on lines '+lines.join(', '));
     }
+    if(positionsOnly&&extra){
+     const column=(file,kind)=>'placement_'+file+'_'+kind+(kind==='csv'?'_start_lines':'_lines');
+     const header=[csvBom?'bom_csv_start_lines':'bom_tsv_lines',column('A',format),column('B',extra.format),'issue_code'];
+     const rows=findings.map(([id,code])=>{
+      const lines=prefix=>(b.get(id)??[]).filter(x=>x.startsWith(prefix)).map(x=>x.slice(2)).join('|');
+      return [(a.get(id)??[]).map(row=>row.line).join('|'),lines('A:'),lines('B:'),code];
+     });
+     return {positionCsv:[header,...rows].map(row=>row.join(',')+'\r\n').join('')};
+    }
     if(positionsOnly)return {positionCsv:(csvBom?'bom_csv_start_lines,':'bom_tsv_lines,')+({csv:'placement_csv_start_lines',pos:'placement_pos_lines',tsv:'placement_tsv_lines'})[format]+',issue_code\r\n'+findings.map(([id,code])=>
      (a.get(id)??[]).map(row=>row.line).join('|')+','+(b.get(id)??[]).join('|')+','+code+'\r\n').join('')};
     // Only point to one-to-one candidates. Exact identity still governs both exports.
@@ -2398,6 +2412,7 @@ globalThis.KitPack=(()=>{
     }
     return {findings,text:[...(membershipOnly?['KiBot JLCPCB BOM: membership only. No assembly intent inferred.']:csvBom?['KiCad BOM CSV: blank DNP treated as FIT. Confirm the build variant.',
       ...(bomRows.some(row=>row.cells[0].includes(','))?['Grouped BOM: every reference inherits its row’s DNP status. Verify all members share that intent.']:[])]:[]),'BOM references: '+a.size+(membershipOnly?'':' (unambiguous FIT '+fit+', DNP '+dnp+')'),'Placement references: '+b.size,
+     ...(extra?['Placement rows: A '+placementRows.length+', B '+extra.rows.length+'. File labels do not verify board side.']:[]),
      (membershipOnly?'Unique listed references present exactly once: ':'FIT references present exactly once: ')+matched,'Findings: '+findings.length,...findings.map(([id,,detail])=>id+': '+detail),
      ...hints,
      ...(findings.some(([,code])=>code==='dnp_in_placement')?[this.dnpReviewNote]:[])].join('\n')};

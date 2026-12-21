@@ -13,6 +13,10 @@ A row count can pass even when an assembler is about to place the wrong part. Th
 | R1, R2, C1 | R3 (BOM line 2) | C1 (BOM line 3, CPL line 4) | 2 |
 | R1, R2, R3 | — | — | 0 |
 
+## Split placement exports
+
+Keep both headers. For this example, put the R1 and R2 records from the control in file A and the R3 record in B. With only A, R3 appears missing. [Open both files](https://kit.chcbz.net/tools/pcb-bom-placement-designator-check/) to clear that finding. Copy R1 into B as well: the line-only report now points to A line 2 and B line 3. A and B are input order, not inferred sides. This checks membership only; do not combine different variants or load the same parts twice.
+
 ## Reproduce offline
 
 From the repository root with Node.js 22, no package installation:

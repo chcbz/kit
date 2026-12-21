@@ -63,3 +63,24 @@ test('three placements can hide a missing FIT and an unexpected DNP',()=>{
     assert.match(tool.run({bom,placement:control.replace(',180\n',',90\n')}),/Findings: 0$/);
   }
 });
+
+test('split front and back placements retain separate physical line numbers',()=>{
+ const id='pcb-bom-placement-designator-check';
+ for(const code of [source,pcbRuntimes[id][1](source)]){
+  const t=load(code).find(x=>x.id===id);
+  const header='Ref,Val,Package,PosX,PosY,Rot,Side\n';
+  const input={bom:'designators\tintent\nR1,R2\tFIT\nC1\tDNP',
+   placement:header+'R1,"long\nlabel",P,10,20,0,top\n',
+   second:header+'R2,demo,P,10,20,0,bottom\n'};
+  t.validateCsvFile('second',input.second);
+  assert.match(t.run({...input,second:''}),/R2: marked FIT but missing/);
+  assert.match(t.run(input),/Findings: 0$/);
+  const bad={...input,second:input.second+'C1,demo,P,3,2,0,bottom\nR1,demo,P,4,8,0,bottom\n'};
+  assert.equal(t.detailCsv(bad),'bom_tsv_lines,placement_A_csv_start_lines,placement_B_csv_start_lines,issue_code\r\n3,,3,dnp_in_placement\r\n2,2,4,repeated_placement\r\n');
+  assert.match(t.reviewCsv(bad),/A:2, B:4/);
+  assert.match(t.run({...input,second:t.kicadPosFixture()}),/A:2, B:6/);
+  assert.throws(()=>t.run({...input,second:'bad header'}),/header/);
+  assert.throws(()=>t.run({...input,second:' '}),/header/);
+  assert.throws(()=>t.run({...input,second:header+'R2,demo,P,3,2,0,bottom\n'.repeat(2000)}),/combined/);
+ }
+});
