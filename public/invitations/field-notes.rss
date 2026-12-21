@@ -8,7 +8,7 @@
     <atom:link href="https://kit.chcbz.net/invitations/field-notes.rss" rel="self" type="application/rss+xml"/>
     <item>
       <title>A podcast 301 can point to the right path on the wrong host</title>
-      <link>https://kit.chcbz.net/tools/podcast-feed-move-301-check/?via=kit-field-notes#feed-route</link>
+      <link>https://kit.chcbz.net/tools/podcast-feed-move-301-check/#feed-route</link>
       <guid isPermaLink="false">kit:podcast-relative-location</guid>
       <pubDate>Mon, 21 Dec 2026 03:41:28 GMT</pubDate>
       <category>Podcast migration</category>
